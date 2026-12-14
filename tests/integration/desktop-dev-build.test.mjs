@@ -32,7 +32,7 @@ test("runs only on manual dispatch in the fork", () => {
   for (const job of Object.values(builds)) {
     assert.match(
       job.if,
-      /github\.repository == 'aigentis-global-services\/buzz-app'/,
+      /github\.repository == 'aigentis-global-services\/cl-agents-desktop'/,
     );
   }
 });
@@ -293,5 +293,8 @@ test("tells testers how to capture logs the pilot actually writes", () => {
   // ~/Library/Logs, so the guide captures stderr from the bundled binary.
   const guide = read("docs/pilot-install-guide.es.md");
   assert.doesNotMatch(guide, /Library\/Logs/);
-  assert.match(guide, /"\/Applications\/Colmenis Pilot\.app\/Contents\/MacOS\/Colmenis" 2>&1/);
+  assert.match(
+    guide,
+    /"\/Applications\/Colmenis Pilot\.app\/Contents\/MacOS\/Colmenis" 2>&1/,
+  );
 });

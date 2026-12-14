@@ -135,7 +135,7 @@ test("previews build main daily and after each stable release, with one version 
   assert.equal(build.env.PREVIEW_VERSION, `\${{ inputs.preview_version }}`);
 });
 
-const colmenis = "aigentis-global-services/buzz-app";
+const colmenis = "aigentis-global-services/cl-agents-desktop";
 
 test("all-platform releases preserve candidate isolation and read-only installer jobs", () => {
   // Upstream's preview caller stays in the fork but never runs here.

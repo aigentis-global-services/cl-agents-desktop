@@ -338,7 +338,7 @@ test("the release job's feed and asset locations must match the version's channe
   assert.match(
     execute("generate", undefined, {
       BUZZ_UPDATER_ASSET_BASE_URL:
-        "https://github.com/aigentis-global-services/buzz-app/releases/download/colmenis-v0.0.0-beta.22",
+        "https://github.com/aigentis-global-services/cl-agents-desktop/releases/download/colmenis-v0.0.0-beta.22",
     }).stderr,
     /BUZZ_UPDATER_ASSET_BASE_URL/,
   );

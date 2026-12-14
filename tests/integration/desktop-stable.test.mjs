@@ -18,7 +18,7 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const workflow = (name) =>
   parse(readFileSync(join(root, ".github/workflows", name), "utf8"));
 const sha = "a".repeat(40);
-const repository = "aigentis-global-services/buzz-app";
+const repository = "aigentis-global-services/cl-agents-desktop";
 
 function temp(t) {
   const dir = mkdtempSync(join(tmpdir(), "desktop-stable-"));

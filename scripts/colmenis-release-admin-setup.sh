@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One-time repository settings the Colmenis desktop release workflows require
-# (REQ-004). Run by a human with admin rights on aigentis-global-services/buzz-app,
+# (REQ-004). Run by a human with admin rights on aigentis-global-services/cl-agents-desktop,
 # after the REQ-004-T2 Terraform apply and the updater key generation.
 # Prints every call by default; pass --apply to execute. Idempotent.
 #
@@ -17,7 +17,7 @@
 # None of these values is secret; never pass the private key or its password here.
 set -euo pipefail
 
-repo=aigentis-global-services/buzz-app
+repo=aigentis-global-services/cl-agents-desktop
 apply=false
 [[ "${1:-}" == --apply ]] && apply=true
 run() {
