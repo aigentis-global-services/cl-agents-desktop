@@ -20,7 +20,7 @@ concurrency:
 jobs:
   source:
     if: >-
-      github.repository == 'aigentis-global-services/buzz-app' &&
+      github.repository == 'aigentis-global-services/cl-agents-desktop' &&
       (github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'desktop-candidates'))
     name: Derive candidate version
     runs-on: ubuntu-latest

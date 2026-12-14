@@ -45,7 +45,7 @@ jobs:
   # One runner builds Apple Silicon, then Intel: a run needs a single macOS
   # runner, which hosted capacity grants far more reliably than two at once.
   macos:
-    if: github.repository == 'aigentis-global-services/buzz-app'
+    if: github.repository == 'aigentis-global-services/cl-agents-desktop'
     name: Build Colmenis dev (macOS aarch64 + x64)
     runs-on: macos-latest
     timeout-minutes: 180
@@ -155,7 +155,7 @@ jobs:
 
   # Mac first (REQ-005): Windows is ready but runs only when the dispatch asks.
   windows:
-    if: github.repository == 'aigentis-global-services/buzz-app' && inputs.windows
+    if: github.repository == 'aigentis-global-services/cl-agents-desktop' && inputs.windows
     name: Build Colmenis dev (Windows x64)
     runs-on: windows-2025
     timeout-minutes: 120
