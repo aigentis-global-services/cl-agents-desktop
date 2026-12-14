@@ -55,7 +55,7 @@ jobs:
   # One runner builds Apple Silicon, then Intel: hosted macOS capacity grants a
   # single runner far more reliably than two at once (same as desktop-dev-build).
   build:
-    if: github.repository == 'aigentis-global-services/buzz-app'
+    if: github.repository == 'aigentis-global-services/cl-agents-desktop'
     name: Build and ad-hoc sign macOS (aarch64 + x64)
     runs-on: macos-latest
     # Two sequential release builds; each took up to ~75 minutes alone.
@@ -288,7 +288,7 @@ jobs:
           done
 
   windows:
-    if: github.repository == 'aigentis-global-services/buzz-app'
+    if: github.repository == 'aigentis-global-services/cl-agents-desktop'
     name: Windows x64 installer (unsigned)
     runs-on: windows-2025
     timeout-minutes: 120
@@ -389,7 +389,7 @@ jobs:
           retention-days: 7
 
   linux:
-    if: github.repository == 'aigentis-global-services/buzz-app'
+    if: github.repository == 'aigentis-global-services/cl-agents-desktop'
     name: Linux x64 installers
     runs-on: ubuntu-latest
     # Shipped old-Buzz recipe, without its mesh/Kubernetes/updater dependencies.
@@ -496,7 +496,7 @@ jobs:
     # The only job that reads the updater key and the only one with
     # id-token: write. Build jobs never receive it; this signs their verified bytes.
     if: >-
-      github.repository == 'aigentis-global-services/buzz-app' && !inputs.candidates &&
+      github.repository == 'aigentis-global-services/cl-agents-desktop' && !inputs.candidates &&
       github.ref == format('refs/tags/colmenis-v{0}', inputs.release_version)
     name: Sign updater artifacts
     needs: [build, windows, linux]

@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   source:
-    if: github.repository == 'aigentis-global-services/buzz-app'
+    if: github.repository == 'aigentis-global-services/cl-agents-desktop'
     name: Verify release tag
     runs-on: ubuntu-latest
     timeout-minutes: 5

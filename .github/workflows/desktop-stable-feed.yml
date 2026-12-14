@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   promote:
-    if: github.repository == 'aigentis-global-services/buzz-app'
+    if: github.repository == 'aigentis-global-services/cl-agents-desktop'
     name: Promote release to its feed
     runs-on: ubuntu-latest
     # Required reviewers approve each promotion; deploys only from main.
