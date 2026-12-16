@@ -227,6 +227,7 @@ it.each([
         canUseRemoteAgents,
         canUseBuilderlabDecisions: false,
         canUseHostedTranscription: false,
+        canAdministerOrganization: false,
       },
     }));
     await session.signIn();

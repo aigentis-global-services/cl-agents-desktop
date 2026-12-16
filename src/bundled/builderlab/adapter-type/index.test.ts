@@ -47,6 +47,7 @@ async function fixture(subject = "account-a") {
         canUseRemoteAgents: true,
         canUseBuilderlabDecisions: false,
         canUseHostedTranscription: false,
+        canAdministerOrganization: false,
       },
     }),
     undefined,
@@ -370,6 +371,7 @@ it("rejects a stop at once when signed out, without signing in or reaching Build
       canUseRemoteAgents: true,
       canUseBuilderlabDecisions: false,
       canUseHostedTranscription: false,
+      canAdministerOrganization: false,
     },
   }));
   const session = createTestSession(acquire, undefined, {

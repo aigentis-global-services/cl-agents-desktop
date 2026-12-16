@@ -101,6 +101,7 @@ const login = {
     canUseRemoteAgents: true,
     canUseBuilderlabDecisions: false,
     canUseHostedTranscription: false,
+    canAdministerOrganization: false,
   },
 } as const;
 const builderlab = {

@@ -137,6 +137,7 @@ it("completes browser sign-in through a loopback callback without exposing the c
       can_use_remote_agents: false,
       can_use_builderlab_decisions: false,
       can_use_hosted_transcription: false,
+      can_administer_organization: false,
     },
   });
   expect(JSON.stringify(auth)).not.toContain("secret");
@@ -252,6 +253,21 @@ it.each([
     can_use_remote_agents: false,
     can_use_builderlab_decisions: false,
     can_use_hosted_transcription: false,
+    can_administer_organization: false,
+  });
+});
+
+it("maps organization administration only from literal true, and an absent field is false", async () => {
+  const h = account({
+    "/v1/auth/me": () =>
+      Response.json({
+        subject: "auth0|owner",
+        expires_at: "2030",
+        capabilities: { can_administer_organization: true },
+      }),
+  });
+  expect((await signIn(h)).capabilities).toMatchObject({
+    can_administer_organization: true,
   });
 });
 
@@ -629,6 +645,53 @@ it("preserves encoded Apps IDs and query values after resolving the allowed URL"
 });
 
 it.each([
+  "/v1/colmenis/admin/orgs/list",
+  "/v1/colmenis/admin/connections/verify",
+])(
+  "forwards the organization admin route %s with the session",
+  async (path) => {
+    const h = account({ [path]: () => Response.json({ organizations: [] }) });
+    await signIn(h);
+    await h.builderlab.request(
+      {
+        revision: h.builderlab.snapshot().revision,
+        path,
+        method: "POST",
+        body: "{}",
+      },
+      new AbortController().signal,
+    );
+    expect(h.requests.at(-1).init.headers["X-BB-Session-Credential"]).toBe(
+      "secret",
+    );
+    h.builderlab.signOut();
+  },
+);
+
+it.each([
+  "/v1/colmenis/admin/",
+  "/v1/colmenis/admin/orgs",
+  "/v1/colmenis/admin/orgs/list/extra",
+  "/v1/colmenis/admin/../auth/me",
+  "/v1/colmenis/admin/orgs/%2e%2e/list",
+])(
+  "refuses the malformed organization admin path %s before dispatch",
+  async (path) => {
+    const h = account();
+    await signIn(h);
+    const count = h.requests.length;
+    await expect(
+      h.builderlab.request(
+        { revision: h.builderlab.snapshot().revision, path },
+        new AbortController().signal,
+      ),
+    ).rejects.toThrow("Unsupported");
+    expect(h.requests).toHaveLength(count);
+    h.builderlab.signOut();
+  },
+);
+
+it.each([
   "/v1/auth/login/exchange",
   "/v1/auth/me",
   "/v1/buzz/communities/list",
@@ -986,6 +1049,7 @@ it("keeps the broker sign-in and account projection when a capability-only check
       can_use_builderlab_decisions: false,
       can_use_hosted_transcription: false,
       can_delete_buzz_communities: false,
+      can_administer_organization: false,
     },
   });
   expect(h.builderlab.snapshot()).toEqual({

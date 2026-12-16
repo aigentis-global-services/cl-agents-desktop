@@ -236,6 +236,9 @@ const capabilityFlags = (capabilities) => ({
     capabilities?.can_delete_buzz_communities === true,
   can_use_hosted_transcription:
     capabilities?.can_use_hosted_transcription === true,
+  // An absent field is false. The runtime enforces the capability itself.
+  can_administer_organization:
+    capabilities?.can_administer_organization === true,
 });
 
 export function createBuilderlab({
@@ -548,7 +551,7 @@ export function createBuilderlab({
             ].includes(path)
           : apps
             ? /^\/v1\/agent\//.test(path)
-            : /^\/(?:v3\/beekeeper\/|v1\/buzz\/known-communities\/(?:list|add|remove)$)/.test(
+            : /^\/(?:v3\/beekeeper\/|v1\/buzz\/known-communities\/(?:list|add|remove)$|v1\/colmenis\/admin\/[a-z]+\/[a-z-]+$)/.test(
                 path,
               ))
       )
