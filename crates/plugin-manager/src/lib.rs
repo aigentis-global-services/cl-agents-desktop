@@ -454,6 +454,37 @@ const BUILDERLAB_FI_ROUTES: &[&str] = &[
     "v1/buzz/known-communities/list",
     "v1/buzz/known-communities/add",
     "v1/buzz/known-communities/remove",
+    // Organization admin API served by the agent runtime under the same origin.
+    "v1/colmenis/admin/orgs/list",
+    "v1/colmenis/admin/orgs/get",
+    "v1/colmenis/admin/orgs/update",
+    "v1/colmenis/admin/quotas/get",
+    "v1/colmenis/admin/workspaces/list",
+    "v1/colmenis/admin/workspaces/create",
+    "v1/colmenis/admin/workspaces/get",
+    "v1/colmenis/admin/workspaces/update",
+    "v1/colmenis/admin/workspaces/delete",
+    "v1/colmenis/admin/workspaces/restore",
+    "v1/colmenis/admin/members/list",
+    "v1/colmenis/admin/members/add",
+    "v1/colmenis/admin/members/update",
+    "v1/colmenis/admin/members/remove",
+    "v1/colmenis/admin/members/set-default",
+    "v1/colmenis/admin/directory/search",
+    "v1/colmenis/admin/connections/list",
+    "v1/colmenis/admin/connections/create",
+    "v1/colmenis/admin/connections/get",
+    "v1/colmenis/admin/connections/update",
+    "v1/colmenis/admin/connections/verify",
+    "v1/colmenis/admin/connections/delete",
+    "v1/colmenis/admin/agents/list",
+    "v1/colmenis/admin/agents/get",
+    "v1/colmenis/admin/agents/update",
+    "v1/colmenis/admin/agents/move",
+    "v1/colmenis/admin/agents/suspend",
+    "v1/colmenis/admin/agents/resume",
+    "v1/colmenis/admin/agents/delete",
+    "v1/colmenis/admin/spend/summary",
 ];
 /// The matching Builderlab API base path, or empty when unconfigured.
 pub const BUILDERLAB_API_BASE_PATH: &str = env!("BUZZ_BUILDERLAB_API_BASE_PATH");
@@ -3190,6 +3221,54 @@ mod tests {
             super::apps_control_plane("https://builderlab.example"),
             None
         );
+    }
+
+    /// The organization admin API (contract section 3): every route is a POST
+    /// to a fixed path, and the whole list still fits one grant.
+    #[test]
+    fn builderlab_routes_include_the_organization_admin_api_within_one_grant() {
+        const ADMIN_ROUTES: [&str; 30] = [
+            "orgs/list",
+            "orgs/get",
+            "orgs/update",
+            "quotas/get",
+            "workspaces/list",
+            "workspaces/create",
+            "workspaces/get",
+            "workspaces/update",
+            "workspaces/delete",
+            "workspaces/restore",
+            "members/list",
+            "members/add",
+            "members/update",
+            "members/remove",
+            "members/set-default",
+            "directory/search",
+            "connections/list",
+            "connections/create",
+            "connections/get",
+            "connections/update",
+            "connections/verify",
+            "connections/delete",
+            "agents/list",
+            "agents/get",
+            "agents/update",
+            "agents/move",
+            "agents/suspend",
+            "agents/resume",
+            "agents/delete",
+            "spend/summary",
+        ];
+        for route in ADMIN_ROUTES {
+            let path = format!("v1/colmenis/admin/{route}");
+            assert!(
+                super::BUILDERLAB_FI_ROUTES.contains(&path.as_str()),
+                "missing {path}"
+            );
+        }
+        let unique: std::collections::HashSet<_> = super::BUILDERLAB_FI_ROUTES.iter().collect();
+        assert_eq!(unique.len(), super::BUILDERLAB_FI_ROUTES.len());
+        assert!(super::BUILDERLAB_FI_ROUTES.len() <= 64);
     }
 
     #[test]

@@ -1,0 +1,435 @@
+// An in-memory stand-in for the runtime's organization admin routes, built
+// from docs/admin-api-contract.md. Only tests and the browser fixture import
+// it: the shipped panel never shows made-up data.
+import type { HostRequest, HostResponse } from "../../../features/host/service";
+import {
+  CONN_AIGENTIS,
+  CONN_BEDROCK,
+  ORG_ID,
+  WS_OPS,
+  WS_RESEARCH,
+  wireBedrockConnection,
+  wireConnection,
+  wireMember,
+  wireOrganization,
+  wireQuota,
+  wireWorkspace,
+} from "./wire-fixtures";
+
+// biome-ignore lint/suspicious/noExplicitAny: a stand-in for loosely typed JSON bodies in a test double.
+type Json = Record<string, any>;
+
+export type FakeAdmin = ReturnType<typeof createFakeAdmin>;
+
+const json = (body: unknown, status = 200): HostResponse => ({
+  status,
+  headers: {},
+  body: JSON.stringify(body),
+});
+export const apiError = (
+  status: number,
+  code: string,
+  headers: Record<string, string> = {},
+): HostResponse => ({
+  status,
+  headers,
+  body: JSON.stringify({
+    error: { code, message: "words for the log" },
+    correlation_id: "corr-fixture",
+  }),
+});
+
+export function createFakeAdmin(
+  options: {
+    /** `false` answers every route as Builderlab does before the runtime serves it. */
+    served?: boolean;
+    directory?: boolean;
+    workspaces?: boolean;
+    orgs?: { org_id: string; alias: string; status?: string }[];
+  } = {},
+) {
+  const state = {
+    served: options.served ?? true,
+    directory: options.directory ?? true,
+    orgs: options.orgs ?? [{ org_id: ORG_ID, alias: "acme" }],
+    organization: wireOrganization() as Json,
+    connections: [wireConnection()] as Json[],
+    workspaces: (options.workspaces === false
+      ? []
+      : [
+          wireWorkspace(),
+          wireWorkspace({
+            workspace_id: WS_OPS,
+            name: "Operations",
+            allowed_harnesses: ["goose"],
+            default_harness: "goose",
+            agent_count: 0,
+            member_count: 1,
+            revision: 1,
+          }),
+        ]) as Json[],
+    members: {
+      [WS_RESEARCH]: [
+        wireMember(),
+        wireMember({
+          subject: "b2f0-subject-ben",
+          email: "ben@acme.example",
+          name: "Ben",
+          role: "admin",
+          is_default: false,
+        }),
+      ],
+      [WS_OPS]: [wireMember()],
+    } as Record<string, Json[]>,
+    people: [
+      { subject: "c3-subject-cora", email: "cora@acme.example", name: "Cora" },
+      { subject: "d4-subject-dan", email: "dan@acme.example", name: "Dan" },
+      {
+        subject: "8c1e0000-subject-ana",
+        email: "ana@acme.example",
+        name: "Ana",
+      },
+    ],
+    /** What `connections/verify` reports next. */
+    verification: { result: "succeeded", error_code: null } as Json,
+    /** One-shot failures, by route. */
+    failures: new Map<string, HostResponse>(),
+    /** Routes whose next reply is lost on the way back, after the server acted. */
+    lostReplies: new Set<string>(),
+    /** Every request, in order, secrets included: tests assert on the wire. */
+    calls: [] as { route: string; body: Json }[],
+    idempotent: new Map<string, { body: string; response: HostResponse }>(),
+    nextId: 100,
+  };
+  const at = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
+  const find = (list: Json[], key: string, id: unknown) =>
+    list.find((item) => item[key] === id);
+  const bump = (item: Json) => {
+    item.revision += 1;
+    item.updated_at = at();
+  };
+  const conflict = (item: Json, body: Json) =>
+    body.expected_revision !== undefined &&
+    body.expected_revision !== item.revision;
+  const taken = (list: Json[], name: string, except?: Json) =>
+    list.some(
+      (item) =>
+        item !== except &&
+        item.name.toLowerCase() === String(name).toLowerCase(),
+    );
+  const page = (items: Json[], body: Json, key: string): HostResponse => {
+    const limit = body.limit ?? 50;
+    const start = body.cursor ? Number(body.cursor) : 0;
+    const slice = items.slice(start, start + limit);
+    return json({
+      [key]: slice,
+      ...(start + limit < items.length
+        ? { next_cursor: String(start + limit) }
+        : {}),
+    });
+  };
+  const secretState = (connection: Json, secret: unknown) => {
+    if (typeof secret === "string" && secret) {
+      connection.has_secret = true;
+      connection.secret_updated_at = at();
+    }
+  };
+  const models = (input: Json[], orgId: string) =>
+    input.map((model) => ({
+      model_id: `org-${orgId}/${model.name}`,
+      ...model,
+    }));
+
+  function handle(route: string, body: Json): HostResponse {
+    if (!state.served)
+      return { status: 404, headers: {}, body: "404 page not found" };
+    const failure = state.failures.get(route);
+    if (failure) {
+      state.failures.delete(route);
+      return failure;
+    }
+    if (route === "orgs/list")
+      return json({
+        organizations: state.orgs.map((org) => ({
+          status: "active",
+          ...org,
+        })),
+      });
+    if (!state.orgs.some((org) => org.org_id === body.org_id))
+      return apiError(404, "organization_not_found");
+    // Any route with an organization id sets it up on first access.
+    for (const org of state.orgs)
+      if (org.org_id === body.org_id) org.status = "active";
+    if (route === "orgs/get") return json({ organization: state.organization });
+    if (route === "quotas/get")
+      return json({
+        org: {
+          quota: wireQuota("org"),
+          usage: {
+            workspaces: state.workspaces.length,
+            agents: 4,
+            volume_used_gib: 3.1,
+            spend_usd: 12.5,
+          },
+        },
+        workspaces: state.workspaces.map((w) => ({
+          workspace_id: w.workspace_id,
+          name: w.name,
+          quota: w.quota,
+          usage: {
+            agents: w.agent_count,
+            volume_used_gib: 1.2,
+            spend_usd: 9.75,
+          },
+        })),
+        defaults: { org: wireQuota("org"), workspace: wireQuota("workspace") },
+      });
+
+    // Creates are replayed for a repeated key, and refused for a changed body.
+    if (route === "workspaces/create" || route === "connections/create") {
+      const key = `${route}:${body.idempotency_key}`;
+      const known = state.idempotent.get(key);
+      const text = JSON.stringify(body);
+      if (known)
+        return known.body === text
+          ? known.response
+          : apiError(409, "idempotency_key_reused");
+      const response = create(route, body);
+      if (response.status < 300)
+        state.idempotent.set(key, { body: text, response });
+      return response;
+    }
+
+    if (route === "workspaces/list")
+      return page(
+        state.workspaces.filter(
+          (w) => !body.status || w.status === body.status,
+        ),
+        body,
+        "workspaces",
+      );
+    if (route.startsWith("workspaces/")) return workspaceRoute(route, body);
+    if (route.startsWith("members/")) return memberRoute(route, body);
+    if (route === "directory/search") {
+      if (!state.directory) return apiError(503, "directory_unavailable");
+      const query = String(body.query ?? "").toLowerCase();
+      return page(
+        state.people.filter(
+          (p) =>
+            p.email.startsWith(query) || p.name.toLowerCase().startsWith(query),
+        ),
+        body,
+        "people",
+      );
+    }
+    if (route === "connections/list")
+      return page(state.connections, body, "connections");
+    if (route.startsWith("connections/")) return connectionRoute(route, body);
+    return apiError(400, "invalid_request");
+  }
+
+  function create(route: string, body: Json): HostResponse {
+    if (route === "workspaces/create") {
+      if (taken(state.workspaces, body.name))
+        return apiError(409, "name_taken");
+      if (state.workspaces.length >= 5) return apiError(422, "quota_exceeded");
+      const created = wireWorkspace({
+        workspace_id: `01930000-0000-7000-8000-${String(state.nextId++).padStart(12, "0")}`,
+        name: body.name,
+        allowed_harnesses: body.allowed_harnesses ?? ["buzz-agent"],
+        default_harness: body.default_harness ?? "buzz-agent",
+        connection_id: body.connection_id ?? CONN_AIGENTIS,
+        allowed_models: body.allowed_models,
+        default_model: body.default_model,
+        quota: { ...wireQuota("workspace"), ...body.quota },
+        volume: { state: "provisioning", used_gib: null, measured_at: null },
+        agent_count: 0,
+        member_count: 0,
+        revision: 1,
+      });
+      state.workspaces.push(created);
+      state.members[created.workspace_id] = [];
+      return json({ workspace: created }, 201);
+    }
+    if (taken(state.connections, body.name)) return apiError(409, "name_taken");
+    if (
+      body.kind === "aigentis_bedrock" &&
+      state.connections.some((c) => c.kind === "aigentis_bedrock")
+    )
+      return apiError(422, "connection_exists");
+    const id = `01930000-0000-7000-8000-${String(state.nextId++).padStart(12, "0")}`;
+    const settings =
+      body.kind === "customer_bedrock"
+        ? {
+            ...body.settings,
+            external_id: "cxi_4kq0abcdefghijklmnopqrstuvwxyz12",
+            trusted_principal_arn:
+              "arn:aws:iam::350146358209:role/dev-iam-litellm",
+          }
+        : (body.settings ?? {});
+    const created = wireConnection({
+      connection_id: id,
+      name: body.name,
+      kind: body.kind,
+      status: "pending_verification",
+      settings,
+      models: models(body.models ?? [], body.org_id),
+      workspace_count: 0,
+      revision: 1,
+    });
+    secretState(created, body.secret);
+    state.connections.push(created);
+    return json({ connection: created }, 201);
+  }
+
+  function workspaceRoute(route: string, body: Json): HostResponse {
+    const workspace = find(state.workspaces, "workspace_id", body.workspace_id);
+    if (!workspace) return apiError(404, "not_found");
+    if (route === "workspaces/get") return json({ workspace });
+    if (route === "workspaces/delete") {
+      if (workspace.agent_count > 0)
+        return apiError(409, "workspace_not_empty");
+      workspace.status = "deleting";
+      workspace.purge_after = "2027-01-14T10:04:05Z";
+      bump(workspace);
+      return json({ workspace });
+    }
+    if (route === "workspaces/restore") {
+      if (workspace.status !== "deleting")
+        return apiError(409, "invalid_state");
+      workspace.status = "active";
+      workspace.purge_after = null;
+      bump(workspace);
+      return json({ workspace });
+    }
+    if (workspace.status === "deleting")
+      return apiError(409, "workspace_deleting");
+    if (conflict(workspace, body)) return apiError(409, "revision_conflict");
+    if (
+      body.name !== undefined &&
+      taken(state.workspaces, body.name, workspace)
+    )
+      return apiError(409, "name_taken");
+    const {
+      quota,
+      org_id: _o,
+      workspace_id: _w,
+      expected_revision: _e,
+      ...rest
+    } = body;
+    Object.assign(workspace, rest);
+    if (quota) workspace.quota = { ...workspace.quota, ...quota };
+    bump(workspace);
+    return json({ workspace });
+  }
+
+  function memberRoute(route: string, body: Json): HostResponse {
+    if (route === "members/set-default") {
+      for (const list of Object.values(state.members))
+        for (const m of list)
+          if (m.subject === body.subject) m.is_default = false;
+      if (body.workspace_id === null) return json({});
+      const member = find(
+        state.members[body.workspace_id] ?? [],
+        "subject",
+        body.subject,
+      );
+      if (!member) return apiError(404, "not_found");
+      member.is_default = true;
+      return json({ member });
+    }
+    const workspace = find(state.workspaces, "workspace_id", body.workspace_id);
+    if (!workspace) return apiError(404, "not_found");
+    const list = state.members[workspace.workspace_id] ?? [];
+    state.members[workspace.workspace_id] = list;
+    if (route === "members/list") return page(list, body, "members");
+    const member = find(list, "subject", body.subject);
+    if (route === "members/add") {
+      if (member) return json({ member });
+      const person = state.people.find((p) => p.subject === body.subject);
+      const added = wireMember({
+        subject: body.subject,
+        role: body.role ?? "member",
+        is_default: false,
+        email: person?.email,
+        name: person?.name,
+      });
+      list.push(added);
+      workspace.member_count = list.length;
+      return json({ member: added });
+    }
+    if (!member) {
+      return route === "members/remove"
+        ? json({ removed: false })
+        : apiError(404, "not_found");
+    }
+    if (route === "members/update") {
+      member.role = body.role;
+      return json({ member });
+    }
+    if (member.subject === "owner-of-agents")
+      return apiError(409, "member_owns_agents");
+    list.splice(list.indexOf(member), 1);
+    workspace.member_count = list.length;
+    return json({ removed: true });
+  }
+
+  function connectionRoute(route: string, body: Json): HostResponse {
+    const connection = find(
+      state.connections,
+      "connection_id",
+      body.connection_id,
+    );
+    if (!connection) return apiError(404, "not_found");
+    if (route === "connections/get") return json({ connection });
+    if (route === "connections/verify") {
+      connection.last_verification = { ...state.verification, at: at() };
+      connection.status =
+        state.verification.result === "succeeded" ? "active" : "failed";
+      return json({ connection });
+    }
+    if (route === "connections/delete") {
+      if (
+        state.workspaces.some(
+          (w) => w.connection_id === connection.connection_id,
+        )
+      )
+        return apiError(409, "connection_in_use");
+      state.connections.splice(state.connections.indexOf(connection), 1);
+      return json({ deleted: true });
+    }
+    if (conflict(connection, body)) return apiError(409, "revision_conflict");
+    if (
+      body.name !== undefined &&
+      taken(state.connections, body.name, connection)
+    )
+      return apiError(409, "name_taken");
+    if (body.name !== undefined) connection.name = body.name;
+    if (body.settings)
+      connection.settings = {
+        ...connection.settings,
+        ...body.settings,
+      };
+    if (body.models) connection.models = models(body.models, body.org_id);
+    if (body.settings || body.secret || body.models)
+      connection.status = "pending_verification";
+    secretState(connection, body.secret);
+    bump(connection);
+    return json({ connection });
+  }
+
+  return {
+    state,
+    /** Plays the host: the URL is the Builderlab API root plus the route. */
+    async request(input: HostRequest): Promise<HostResponse> {
+      const route = input.url.split("/v1/colmenis/admin/")[1] ?? "";
+      const body = input.body ? (JSON.parse(input.body) as Json) : {};
+      state.calls.push({ route, body });
+      const response = handle(route, body);
+      if (state.lostReplies.delete(route)) throw new Error("connection lost");
+      return response;
+    },
+    ids: { WS_RESEARCH, WS_OPS, CONN_AIGENTIS, CONN_BEDROCK },
+    bedrock: () => wireBedrockConnection(),
+  };
+}

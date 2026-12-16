@@ -1,0 +1,498 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { Host, HostResponse } from "../../../features/host/service";
+import { createTestSession } from "../test-helpers";
+import { AdminApiError, createAdminClient } from "./client";
+import {
+  CONN_BEDROCK,
+  ORG_ID,
+  WS_RESEARCH,
+  wireBedrockConnection,
+  wireConnection,
+  wireMember,
+  wireOrganization,
+  wireQuotas,
+  wireWorkspace,
+} from "./wire-fixtures";
+
+beforeEach(() => {
+  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+const route = (path: string) =>
+  `https://builderlab.example/api/goose/v1/colmenis/admin/${path}`;
+const reply = (
+  body: unknown,
+  status = 200,
+  headers: Record<string, string> = {},
+): HostResponse => ({
+  status,
+  headers,
+  body: typeof body === "string" ? body : JSON.stringify(body),
+});
+const failure = (
+  status: number,
+  code: string,
+  headers: Record<string, string> = {},
+) =>
+  reply(
+    { error: { code, message: "server words" }, correlation_id: "corr-1" },
+    status,
+    headers,
+  );
+
+async function fixture(answer: HostResponse | (() => HostResponse)) {
+  const host: Host = {
+    runCommand: vi.fn(),
+    request: vi.fn(async () =>
+      typeof answer === "function" ? answer() : answer,
+    ),
+  };
+  const session = createTestSession(
+    async () => ({
+      revision: "secret-revision",
+      account: {
+        subject: "admin",
+        email: "admin@acme.example",
+        canUseRemoteAgents: false,
+        canUseBuilderlabDecisions: false,
+        canUseHostedTranscription: false,
+        canAdministerOrganization: true,
+      },
+    }),
+    undefined,
+    { request: (input) => host.request(input) },
+  );
+  await session.signIn();
+  return {
+    host,
+    client: createAdminClient(session),
+    signal: new AbortController().signal,
+  };
+}
+const sent = (h: Awaited<ReturnType<typeof fixture>>) => {
+  const call = vi.mocked(h.host.request).mock.calls.at(-1)?.[0];
+  return {
+    url: call?.url,
+    method: call?.method,
+    body: JSON.parse(call?.body ?? "null"),
+  };
+};
+
+it("posts each call as JSON to its fixed admin path and reads the reply", async () => {
+  const h = await fixture(
+    reply({
+      organizations: [
+        { org_id: ORG_ID, alias: "acme", status: "not_provisioned" },
+      ],
+    }),
+  );
+  expect(await h.client.organizations(h.signal)).toEqual([
+    { orgId: ORG_ID, alias: "acme", status: "not_provisioned" },
+  ]);
+  expect(h.host.request).toHaveBeenCalledWith({
+    url: route("orgs/list"),
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: "{}",
+  });
+});
+
+it("reads an organization with its quota and the quota usage", async () => {
+  const h = await fixture(reply({ organization: wireOrganization() }));
+  const organization = await h.client.organization(ORG_ID, h.signal);
+  expect(organization).toMatchObject({
+    orgId: ORG_ID,
+    alias: "acme",
+    status: "active",
+    revision: 1,
+    quota: { maxAgents: 10, maxWorkspaces: 5, monthlyBudgetUsd: 50 },
+  });
+  const quotas = await (async () => {
+    const q = await fixture(reply(wireQuotas()));
+    return q.client.quotas(ORG_ID, q.signal);
+  })();
+  expect(quotas.org.usage).toEqual({
+    workspaces: 2,
+    agents: 4,
+    volumeUsedGib: 3.1,
+    spendUsd: 12.5,
+  });
+  expect(quotas.workspaces[0]).toMatchObject({
+    name: "Research",
+    usage: { agents: 3 },
+  });
+  expect(quotas.defaults.workspace.maxAgents).toBe(5);
+});
+
+it("reads storage and spend the server has not measured yet", async () => {
+  const wire = wireQuotas();
+  const h = await fixture(
+    reply({
+      ...wire,
+      org: {
+        ...wire.org,
+        usage: { ...wire.org.usage, volume_used_gib: null, spend_usd: null },
+      },
+      workspaces: wire.workspaces.map((workspace) => ({
+        ...workspace,
+        usage: { agents: 0, volume_used_gib: null, spend_usd: null },
+      })),
+    }),
+  );
+  const quotas = await h.client.quotas(ORG_ID, h.signal);
+  expect(quotas.org.usage).toEqual({
+    workspaces: 2,
+    agents: 4,
+    volumeUsedGib: null,
+    spendUsd: null,
+  });
+  expect(quotas.workspaces[0]?.usage).toEqual({
+    agents: 0,
+    volumeUsedGib: null,
+    spendUsd: null,
+  });
+});
+
+it("keeps working when the server sends a value this client does not know", async () => {
+  const h = await fixture(
+    reply({
+      workspaces: [
+        wireWorkspace({
+          status: "archived",
+          allowed_harnesses: ["buzz-agent", "future-harness"],
+          volume: { state: "snapshotting", used_gib: null, measured_at: null },
+        }),
+      ],
+      next_cursor: "c2",
+    }),
+  );
+  const page = await h.client.listWorkspaces(ORG_ID, {}, h.signal);
+  expect(page.nextCursor).toBe("c2");
+  expect(page.items[0]).toMatchObject({
+    status: "unknown",
+    allowedHarnesses: ["buzz-agent", "future-harness"],
+    volume: { state: "unknown", usedGib: null },
+  });
+  const connection = await (async () => {
+    const c = await fixture(
+      reply({
+        connection: wireConnection({
+          kind: "customer_gemini",
+          status: "awaiting_approval",
+          last_verification: {
+            result: "partial",
+            error_code: "quota",
+            at: null,
+          },
+        }),
+      }),
+    );
+    return c.client.getConnection(ORG_ID, CONN_BEDROCK, c.signal);
+  })();
+  expect(connection).toMatchObject({
+    kind: "unknown",
+    status: "unknown",
+    lastVerification: { result: "unknown", errorCode: "quota" },
+  });
+});
+
+it.each([
+  ["a body that is not JSON", "<html>"],
+  ["a reply without the workspace list", {}],
+  [
+    "a workspace without an id",
+    { workspaces: [{ ...wireWorkspace(), workspace_id: 7 }] },
+  ],
+  [
+    "a negative revision",
+    { workspaces: [{ ...wireWorkspace(), revision: "x" }] },
+  ],
+])("refuses %s as an invalid reply", async (_name, body) => {
+  const h = await fixture(reply(body));
+  await expect(
+    h.client.listWorkspaces(ORG_ID, {}, h.signal),
+  ).rejects.toMatchObject({
+    code: "invalid_response",
+  });
+});
+
+it.each([
+  [401, "session_expired", /sign in again/i],
+  [403, "authorization_denied", /administrator/i],
+  [403, "operator_only", /Colmenis operators/i],
+  [404, "organization_not_found", /organization/i],
+  [409, "revision_conflict", /someone else/i],
+  [409, "name_taken", /already uses that name/i],
+  [409, "workspace_not_empty", /agents/i],
+  [409, "connection_in_use", /workspace/i],
+  [409, "member_owns_agents", /agents/i],
+  [409, "model_in_use", /workspace/i],
+  [422, "quota_exceeded", /limit/i],
+  [422, "connection_exists", /already/i],
+  [422, "model_not_allowed", /model/i],
+  [429, "rate_limited", /wait/i],
+  [503, "temporarily_unavailable", /try again/i],
+  [413, "request_too_large", /too large/i],
+])("explains %s %s in plain words", async (status, code, words) => {
+  const h = await fixture(
+    failure(status, code, status === 429 ? { "retry-after": "7" } : {}),
+  );
+  const error = await h.client
+    .getWorkspace(ORG_ID, WS_RESEARCH, h.signal)
+    .catch((e) => e);
+  expect(error).toBeInstanceOf(AdminApiError);
+  expect(error).toMatchObject({ code, status, correlationId: "corr-1" });
+  expect(error.message).toMatch(words);
+  expect(error.message).not.toContain("server words");
+});
+
+it("says an unknown error code in neutral words, never in the server's", async () => {
+  const h = await fixture(failure(418, "teapot"));
+  const error = await h.client.organization(ORG_ID, h.signal).catch((e) => e);
+  expect(error.message).toBe("Colmenis couldn’t complete this request.");
+  expect(error.code).toBe("teapot");
+});
+
+it("tells an API that is not there from a resource that is not", async () => {
+  const missing = await fixture(reply("not found", 404));
+  await expect(
+    missing.client.organizations(missing.signal),
+  ).rejects.toMatchObject({
+    code: "api_unavailable",
+  });
+  // Even an envelope: no organization list can be a missing resource.
+  const enveloped = await fixture(failure(404, "not_found"));
+  await expect(
+    enveloped.client.organizations(enveloped.signal),
+  ).rejects.toMatchObject({
+    code: "api_unavailable",
+  });
+  const gone = await fixture(failure(404, "not_found"));
+  await expect(
+    gone.client.getWorkspace(ORG_ID, WS_RESEARCH, gone.signal),
+  ).rejects.toMatchObject({ code: "not_found" });
+  const bare = await fixture(reply("", 404));
+  await expect(
+    bare.client.getWorkspace(ORG_ID, WS_RESEARCH, bare.signal),
+  ).rejects.toMatchObject({ code: "api_unavailable" });
+});
+
+it("reports an unreachable server and a refusal of the session as such", async () => {
+  const h = await fixture(() => {
+    throw new Error("offline");
+  });
+  await expect(h.client.organizations(h.signal)).rejects.toMatchObject({
+    code: "network",
+  });
+  const plain = await fixture(reply("", 401));
+  await expect(plain.client.organizations(plain.signal)).rejects.toMatchObject({
+    code: "unauthorized",
+  });
+});
+
+it("sends only the changed fields of an update, with the revision it read", async () => {
+  const h = await fixture(reply({ workspace: wireWorkspace({ revision: 5 }) }));
+  await h.client.updateWorkspace(
+    ORG_ID,
+    WS_RESEARCH,
+    { name: "Lab", quota: { maxAgents: 3 } },
+    4,
+    h.signal,
+  );
+  expect(sent(h)).toEqual({
+    url: route("workspaces/update"),
+    method: "POST",
+    body: {
+      org_id: ORG_ID,
+      workspace_id: WS_RESEARCH,
+      expected_revision: 4,
+      name: "Lab",
+      quota: { max_agents: 3 },
+    },
+  });
+});
+
+it("creates with the idempotency key it is given and a snake_case body", async () => {
+  const h = await fixture(reply({ workspace: wireWorkspace() }, 201));
+  await h.client.createWorkspace(
+    ORG_ID,
+    "11111111-1111-4111-8111-111111111111",
+    {
+      name: "Research",
+      allowedHarnesses: ["buzz-agent"],
+      defaultHarness: "buzz-agent",
+      connectionId: "c1",
+      allowedModels: ["m1"],
+      defaultModel: { modelId: "m1", reasoningEffort: "low" },
+    },
+    h.signal,
+  );
+  expect(sent(h).body).toEqual({
+    org_id: ORG_ID,
+    idempotency_key: "11111111-1111-4111-8111-111111111111",
+    name: "Research",
+    allowed_harnesses: ["buzz-agent"],
+    default_harness: "buzz-agent",
+    connection_id: "c1",
+    allowed_models: ["m1"],
+    default_model: { model_id: "m1", reasoning_effort: "low" },
+  });
+});
+
+it("sends a connection secret once and never returns, logs or reports it", async () => {
+  const secret = "sk-ant-very-secret-value";
+  const logs = [
+    vi.spyOn(console, "log").mockImplementation(() => {}),
+    vi.spyOn(console, "error").mockImplementation(() => {}),
+    vi.spyOn(console, "warn").mockImplementation(() => {}),
+  ];
+  const input = {
+    name: "Anthropic",
+    kind: "customer_anthropic" as const,
+    settings: {},
+    secret,
+    models: [
+      {
+        name: "sonnet",
+        upstreamModel: "claude-sonnet-4-5",
+        displayName: "Sonnet",
+        reasoningEfforts: ["low"],
+        fast: false,
+      },
+    ],
+  };
+  const ok = await fixture(
+    reply(
+      {
+        connection: wireConnection({
+          kind: "customer_anthropic",
+          has_secret: true,
+          secret_updated_at: "2026-12-15T10:05:00Z",
+        }),
+      },
+      201,
+    ),
+  );
+  const created = await ok.client.createConnection(
+    ORG_ID,
+    "k1",
+    input,
+    ok.signal,
+  );
+  expect(sent(ok).body.secret).toBe(secret);
+  expect(created).toMatchObject({
+    hasSecret: true,
+    secretUpdatedAt: "2026-12-15T10:05:00Z",
+  });
+  expect(JSON.stringify(created)).not.toContain(secret);
+
+  const bad = await fixture(failure(422, "quota_exceeded"));
+  const error = await bad.client
+    .createConnection(ORG_ID, "k2", input, bad.signal)
+    .catch((e) => e);
+  expect(
+    JSON.stringify([error.message, error.code, error.stack]),
+  ).not.toContain(secret);
+  for (const log of logs) {
+    expect(log).not.toHaveBeenCalled();
+    log.mockRestore();
+  }
+});
+
+it("builds the settings of each connection kind and omits what it does not own", async () => {
+  const h = await fixture(reply({ connection: wireBedrockConnection() }, 201));
+  await h.client.createConnection(
+    ORG_ID,
+    "k3",
+    {
+      name: "Acme AWS",
+      kind: "customer_bedrock",
+      settings: {
+        roleArn: "arn:aws:iam::123456789012:role/x",
+        region: "us-east-2",
+      },
+      models: [],
+    },
+    h.signal,
+  );
+  expect(sent(h).body).toMatchObject({
+    kind: "customer_bedrock",
+    settings: {
+      role_arn: "arn:aws:iam::123456789012:role/x",
+      region: "us-east-2",
+    },
+  });
+  expect(sent(h).body).not.toHaveProperty("secret");
+  expect(sent(h).body.settings).not.toHaveProperty("external_id");
+});
+
+it("reads the customer-facing trust values of a Bedrock connection", async () => {
+  const h = await fixture(reply({ connection: wireBedrockConnection() }));
+  const connection = await h.client.getConnection(
+    ORG_ID,
+    CONN_BEDROCK,
+    h.signal,
+  );
+  expect(connection.settings).toMatchObject({
+    externalId: "cxi_4kq0abcdefghijklmnopqrstuvwxyz12",
+    trustedPrincipalArn: "arn:aws:iam::350146358209:role/dev-iam-litellm",
+    roleArn: "arn:aws:iam::123456789012:role/colmenis-bedrock",
+    region: "us-east-2",
+  });
+});
+
+it("reads members, with optional directory details left out when unknown", async () => {
+  const h = await fixture(
+    reply({
+      members: [
+        wireMember(),
+        {
+          subject: "s2",
+          role: "owner",
+          is_default: false,
+          added_at: "2026-12-15T10:04:05Z",
+        },
+      ],
+    }),
+  );
+  const page = await h.client.listMembers(ORG_ID, WS_RESEARCH, {}, h.signal);
+  expect(page.items[0]).toMatchObject({
+    email: "ana@acme.example",
+    role: "member",
+  });
+  expect(page.items[1]).toEqual({
+    subject: "s2",
+    role: "unknown",
+    isDefault: false,
+    addedAt: "2026-12-15T10:04:05Z",
+  });
+  expect(page.nextCursor).toBeUndefined();
+});
+
+it("distinguishes a missing directory from a failing one", async () => {
+  const down = await fixture(failure(503, "directory_unavailable"));
+  await expect(
+    down.client.searchDirectory(ORG_ID, "an", {}, down.signal),
+  ).rejects.toMatchObject({ code: "directory_unavailable" });
+  const ok = await fixture(
+    reply({ people: [{ subject: "s1", email: "a@x.example" }] }),
+  );
+  expect(await ok.client.searchDirectory(ORG_ID, "a", {}, ok.signal)).toEqual({
+    items: [{ subject: "s1", email: "a@x.example" }],
+  });
+  expect(sent(ok).body).toEqual({ org_id: ORG_ID, query: "a" });
+});
+
+it("stops when the sign-in changes while a call is in flight", async () => {
+  const h = await fixture(reply({ organizations: [] }));
+  const controller = new AbortController();
+  controller.abort();
+  await expect(h.client.organizations(controller.signal)).rejects.toMatchObject(
+    {
+      name: "AbortError",
+    },
+  );
+});

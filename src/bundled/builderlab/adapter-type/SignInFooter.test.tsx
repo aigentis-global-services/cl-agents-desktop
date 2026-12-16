@@ -36,6 +36,7 @@ const credential: Credential = {
     canUseRemoteAgents: true,
     canUseBuilderlabDecisions: false,
     canUseHostedTranscription: false,
+    canAdministerOrganization: false,
   },
 };
 afterEach(() => {

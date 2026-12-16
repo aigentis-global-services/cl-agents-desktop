@@ -131,6 +131,7 @@ it("keeps a pending login mounted while navigating between management and overvi
         canUseRemoteAgents: true,
         canUseBuilderlabDecisions: false,
         canUseHostedTranscription: false,
+        canAdministerOrganization: false,
       },
     }),
   );
@@ -253,4 +254,38 @@ it("shows request states, populated previews, empty and unavailable prompts", ()
     within(agents).getByText("Not available for this account"),
   ).toBeVisible();
   expect(screen.queryByText("Set up an agent")).not.toBeInTheDocument();
+});
+
+it("offers the Organization section only when the host gives one, and builds it only once opened", async () => {
+  const built = vi.fn();
+  const props = {
+    active: () => true,
+    account: null,
+    communities: () => null,
+    agents: null,
+  };
+  const view = render(<BuilderlabSettings {...props} />);
+  expect(screen.queryByRole("region", { name: "Organization" })).toBeNull();
+  view.rerender(
+    <BuilderlabSettings
+      {...props}
+      organization={(navigation) => {
+        built();
+        return (
+          <ManagementHeader title="Organization" navigation={navigation} />
+        );
+      }}
+    />,
+  );
+  const card = screen.getByRole("region", { name: "Organization" });
+  // Nothing reads the organization until someone opens the section.
+  expect(built).not.toHaveBeenCalled();
+  const user = userEvent.setup();
+  await user.click(within(card).getByRole("button", { name: /^Open / }));
+  expect(built).toHaveBeenCalled();
+  expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
+    "Organization",
+  );
+  await user.click(screen.getByRole("button", { name: "Back to Builderlab" }));
+  expect(screen.getByRole("heading", { name: "Builderlab" })).toBeVisible();
 });

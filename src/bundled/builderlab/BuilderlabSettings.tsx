@@ -9,6 +9,7 @@ import {
   CaretLeftIcon,
   ArrowRightIcon,
   ArrowUpRightIcon,
+  BuildingIcon,
   GlobeIcon,
   RobotIcon,
 } from "../../shared/design-system/icons";
@@ -19,7 +20,7 @@ import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
 import type { OverviewSnapshot } from "./overview";
 import styles from "./BuilderlabSettings.module.css";
 
-const sections = [
+const baseSections = [
   {
     id: "agents",
     title: "Remote agents",
@@ -35,7 +36,16 @@ const sections = [
     action: "Create a community",
   },
 ] as const;
-type Section = (typeof sections)[number]["id"];
+/** Offered only when the host passes `organization`: the account administers one. */
+const organizationSection = {
+  id: "organization",
+  title: "Organization",
+  icon: BuildingIcon,
+  description:
+    "Workspaces, members and model connections for your organization.",
+  action: "Manage the organization",
+} as const;
+type Section = "agents" | "communities" | "organization";
 
 /** A section keeps navigation beside its heading and outside the heading name. */
 export function ManagementHeader({
@@ -64,6 +74,7 @@ export function BuilderlabSettings({
   initialSection,
   communities,
   agents,
+  organization,
   summaries,
   agentServer,
 }: {
@@ -74,11 +85,25 @@ export function BuilderlabSettings({
   initialSection?: Section | undefined;
   communities(navigation: ReactNode): ReactNode;
   agents: ReactNode;
-  summaries?: Record<Section, OverviewSnapshot>;
+  /** The organization admin section, for an account that administers one.
+   * Built only once it has been opened, so nothing is read before then. */
+  organization?: ((navigation: ReactNode) => ReactNode) | undefined;
+  summaries?: Partial<Record<Section, OverviewSnapshot>>;
   /** The sign-in server remote agents use, when it is not this account's. */
   agentServer?: string | undefined;
 }) {
-  const [selected, setSelected] = useState(initialSection);
+  const sections = organization
+    ? [...baseSections, organizationSection]
+    : baseSections;
+  const [chosen, setSelected] = useState(initialSection);
+  // A section the account no longer has, such as after a permissions
+  // re-read, is not shown.
+  const selected = sections.some(({ id }) => id === chosen)
+    ? chosen
+    : undefined;
+  const [organizationOpened, setOrganizationOpened] = useState(false);
+  if (selected === "organization" && !organizationOpened)
+    setOrganizationOpened(true);
   const triggers = useRef<Partial<Record<Section, HTMLElement | null>>>({});
   const back = useRef<HTMLButtonElement | null>(null);
   const previous = useRef(selected);
@@ -92,7 +117,7 @@ export function BuilderlabSettings({
   const section = sections.find(({ id }) => id === selected);
   const hideAccount = !!selected && !keepAccountVisible;
   const agentCount =
-    summaries?.agents.kind === "filled"
+    summaries?.agents?.kind === "filled"
       ? summaries.agents.items.length
       : undefined;
   const open = (id: Section) => {
@@ -112,10 +137,10 @@ export function BuilderlabSettings({
   );
   const ordered = [...sections].sort((a, b) => {
     const aEmpty = ["empty", "unavailable"].includes(
-      summaries?.[a.id].kind ?? "empty",
+      summaries?.[a.id]?.kind ?? "empty",
     );
     const bEmpty = ["empty", "unavailable"].includes(
-      summaries?.[b.id].kind ?? "empty",
+      summaries?.[b.id]?.kind ?? "empty",
     );
     return (
       Number(aEmpty) - Number(bEmpty) ||
@@ -126,7 +151,7 @@ export function BuilderlabSettings({
   });
   return (
     <section aria-label="Builderlab">
-      {selected !== "communities" && (
+      {selected !== "communities" && selected !== "organization" && (
         <ManagementHeader
           navigation={section && navigation}
           id="builderlab-title"
@@ -226,7 +251,10 @@ export function BuilderlabSettings({
         <div key={id} hidden={selected !== id} inert={selected !== id}>
           {id === "communities"
             ? communities(selected === id ? navigation : undefined)
-            : agents}
+            : id === "organization"
+              ? organizationOpened &&
+                organization?.(selected === id ? navigation : undefined)
+              : agents}
         </div>
       ))}
     </section>

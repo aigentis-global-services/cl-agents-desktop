@@ -107,6 +107,9 @@ if that desktop app is up and running.
     checks.
   - **Plugins**: **Manage plugins**, plus each plugin's own page (Builderlab,
     Attention, Claude, GitHub, Focus and so on).
+    In Builderlab, an organization administrator also sees **Organization**:
+    status and limits, **Workspaces** (create, edit, delete, restore, and who
+    is in each), and **Connections** (the models a workspace may use).
 
 ## Getting started
 

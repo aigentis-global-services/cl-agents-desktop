@@ -101,6 +101,7 @@ const credential: Credential = {
     canUseRemoteAgents: false,
     canUseBuilderlabDecisions: false,
     canUseHostedTranscription: false,
+    canAdministerOrganization: false,
   },
 };
 const welcomeHeading = () => screen.getByRole("heading", { name: "Colmenis" });

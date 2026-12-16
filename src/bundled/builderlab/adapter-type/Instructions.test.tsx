@@ -89,6 +89,7 @@ async function fixture(signedIn = true, openIdentity?: () => void) {
       canUseRemoteAgents,
       canUseBuilderlabDecisions: false,
       canUseHostedTranscription: false,
+      canAdministerOrganization: false,
     },
   }));
   const release = vi.fn();
@@ -290,6 +291,7 @@ it.each(["cancel", "timeout"] as const)(
           canUseRemoteAgents: true,
           canUseBuilderlabDecisions: false,
           canUseHostedTranscription: false,
+          canAdministerOrganization: false,
         },
       });
       h.session.dispose();
@@ -716,6 +718,7 @@ it("recovers an unloaded no-access account through logout and normal sign-in, re
             canUseRemoteAgents: true,
             canUseBuilderlabDecisions: false,
             canUseHostedTranscription: false,
+            canAdministerOrganization: false,
           },
         }),
       );
@@ -1109,6 +1112,7 @@ it("shows the remote execution hint only while the shared account is signed in",
           canUseRemoteAgents: true,
           canUseBuilderlabDecisions: false,
           canUseHostedTranscription: false,
+          canAdministerOrganization: false,
         },
       });
       await signIn.mock.results[0]?.value;

@@ -19,6 +19,8 @@ import {
   nativeBuilderlab,
 } from "./session";
 import { createAgentClient } from "./agents/client";
+import { createAdminClient } from "./admin/client";
+import { AdminPanel } from "./admin/AdminPanel";
 import { startTurnStatusRecovery } from "./agents/turn-status";
 import { RemoteAgents } from "./agents/RemoteAgents";
 import { builderlabType } from "./adapter-type";
@@ -125,6 +127,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
       }),
     );
   const agents = createAgentClient(agentSession);
+  const admin = createAdminClient(session);
   if (loginAvailable)
     ctx.effect(() =>
       startTurnStatusRecovery({
@@ -370,6 +373,19 @@ export const apply: PluginModule["apply"] = (ctx) => {
             onOverview={setCommunityOverview}
           />
         )}
+        organization={
+          // A courtesy: the server decides on every request.
+          state.status === "signed-in" &&
+          state.account?.canAdministerOrganization
+            ? (back) => (
+                <AdminPanel
+                  key={state.account?.subject}
+                  client={admin}
+                  navigation={back}
+                />
+              )
+            : undefined
+        }
         agents={
           <RemoteAgents
             client={agents}
