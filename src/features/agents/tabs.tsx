@@ -191,7 +191,8 @@ export function agentSections({
         ),
       });
   // Only the owner, on the device holding the agent's key, decides who may
-  // instruct it; hosted agents and those on other devices show no Access.
+  // instruct it. A hosted type brings its own Access tab, saved by its
+  // provider; agents on other devices show none.
   if (agent.place === "here")
     tabs.push({
       value: "agent:access",

@@ -1,5 +1,6 @@
-// Who besides its owner may send one of the owner's local agents instructions.
-// Shown only for an agent that runs here; tabs.tsx decides that.
+// Who besides its owner may send one of the owner's agents instructions.
+// tabs.tsx shows it for an agent that runs here; a hosted type shows
+// HostedAgentAccess in a tab of its own, since its provider keeps the list.
 import {
   useEffect,
   useId,
@@ -25,6 +26,7 @@ import { abbreviatedPublicKey } from "../../shared/identity/public-key";
 import {
   MAX_ALLOWED,
   normalizePubkey,
+  OWNER_ONLY,
   type AccessEdit,
   type AgentAccess,
   type AgentAccessMode,
@@ -94,10 +96,58 @@ export function AgentAccessSettings({
    * it, only the owner's instructions run, whatever the policy says. */
   guestTurns: boolean;
 }) {
-  return guestTurns ? <AccessEditor {...props} /> : <OwnerOnlyAccess />;
+  return guestTurns ? (
+    <AccessEditor {...props} />
+  ) : (
+    <OwnerOnlyAccess>
+      This agent type only takes instructions from its owner.
+    </OwnerOnlyAccess>
+  );
 }
 
-function OwnerOnlyAccess() {
+/** The people a hosted agent's provider lets instruct it: only the owner, or
+ * the owner and a list. Its own turns run elsewhere, with all of its tools. */
+export function HostedAgentAccess({
+  agent,
+  allowed,
+  save,
+  session,
+}: {
+  agent: Agent;
+  /** The provider's list; undefined when it can't keep one. */
+  allowed: readonly string[] | undefined;
+  save(allowed: readonly string[]): Promise<void>;
+  session?: RelaySession | undefined;
+}) {
+  const shown = useMemo<Agent>(
+    () => ({
+      ...agent,
+      access: allowed?.length
+        ? { ...OWNER_ONLY, mode: "allowlist", allowed }
+        : OWNER_ONLY,
+    }),
+    [agent, allowed],
+  );
+  if (!allowed)
+    return (
+      <OwnerOnlyAccess>
+        This agent's server doesn't let other people send it instructions.
+      </OwnerOnlyAccess>
+    );
+  return (
+    <AccessEditor
+      hosted
+      agents={{
+        save: (_, { access }) =>
+          save(access?.mode === "allowlist" ? (access.allowed ?? []) : []),
+      }}
+      agent={shown}
+      session={session}
+    />
+  );
+}
+
+function OwnerOnlyAccess({ children }: { children: ReactNode }) {
   return (
     <div className="grid gap-4">
       <InlineHeader title="Who can send instructions" />
@@ -115,7 +165,7 @@ function OwnerOnlyAccess() {
         </RadioGroup>
       </Field>
       <p role="note" className="text-body-sm text-subtle">
-        This agent type only takes instructions from its owner.
+        {children}
       </p>
     </div>
   );
@@ -125,10 +175,13 @@ function AccessEditor({
   agents,
   agent,
   session,
+  hosted = false,
 }: {
   agents: Pick<Agents, "save">;
   agent: Agent;
   session?: RelaySession | undefined;
+  /** Offers only people, and says what they can do with a hosted agent. */
+  hosted?: boolean;
 }) {
   const current: AgentAccess = agent.access;
   const form = useId();
@@ -263,20 +316,22 @@ function AccessEditor({
             variant="card"
             label="Me and people I choose"
           />
-          <Radio
-            value="channels"
-            variant="card"
-            label="Members of channels I choose"
-            description="Members of a chosen channel can ask the agent for work only inside that channel."
-          />
+          {!hosted && (
+            <Radio
+              value="channels"
+              variant="card"
+              label="Members of channels I choose"
+              description="Members of a chosen channel can ask the agent for work only inside that channel."
+            />
+          )}
         </RadioGroup>
       </Field>
       {draft.mode === "allowlist" && (
         <>
           <p className="text-body-sm text-subtle">
-            People you add can make this agent act with its tools and access,
-            such as files, terminal and connected accounts. Its tool permissions
-            and approvals still apply. Only add people you trust.
+            {hosted
+              ? "People you add can do everything this agent can: run commands, read and change the files in its workspace, and use its credentials and model budget. Only add people you trust with all of that."
+              : "People you add can make this agent act with its tools and access, such as files, terminal and connected accounts. Its tool permissions and approvals still apply. Only add people you trust."}
           </p>
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1">
@@ -360,18 +415,37 @@ function AccessEditor({
           onToggle={toggleChannel}
         />
       )}
-      <Switch
-        label="Answer DMs from anyone"
-        checked={draft.dmFromAnyone}
-        disabled={saving}
-        onCheckedChange={(checked) => edit({ ...draft, dmFromAnyone: checked })}
-      />
+      {!hosted && (
+        <Switch
+          label="Answer DMs from anyone"
+          checked={draft.dmFromAnyone}
+          disabled={saving}
+          onCheckedChange={(checked) =>
+            edit({ ...draft, dmFromAnyone: checked })
+          }
+        />
+      )}
       {draft.dmFromAnyone && (
         <p role="note" className="text-body-sm text-danger">
           Anyone who can send this agent a direct message can ask it for work.
         </p>
       )}
-      {(draft.mode !== "owner_only" || draft.dmFromAnyone) && (
+      {hosted && draft.mode === "allowlist" && (
+        <p role="note" className="text-body-sm text-subtle">
+          They ask by mentioning it in a channel it belongs to, and share its
+          conversation there with you: a message of theirs can redirect what it
+          is doing for you. It ignores their DMs, and only you can use its stop
+          and reset commands or change its settings. Your other agents can
+          always instruct it.
+        </p>
+      )}
+      {hosted && dirty && (
+        <p role="note" className="text-body-sm text-subtle">
+          Saving restarts the agent, which can interrupt its current task.
+          People you remove keep their access until it has restarted.
+        </p>
+      )}
+      {!hosted && (draft.mode !== "owner_only" || draft.dmFromAnyone) && (
         <p role="note" className="text-body-sm text-subtle">
           The agent's instructions are visible to the people you authorize.
           Don't put secrets, internal paths or customer data in the
@@ -388,7 +462,7 @@ function AccessEditor({
       )}
       {done && !dirty && (
         <p role="status" className="text-body-sm text-subtle">
-          Saved
+          {hosted ? "Saved. The agent restarts to apply it." : "Saved"}
         </p>
       )}
       <div className="flex items-center gap-2">

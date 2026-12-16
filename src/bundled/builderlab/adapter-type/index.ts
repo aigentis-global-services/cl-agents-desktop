@@ -1,4 +1,5 @@
 import { BuilderlabLogoIcon } from "../../../shared/design-system/icons";
+import { createAccessTab } from "./Access";
 import { createRemoteActivityTab } from "./RemoteActivityTab";
 import { createSettingsTab } from "./Instructions";
 import { createProfileActions } from "./SignInFooter";
@@ -162,6 +163,11 @@ export function builderlabType(
         role: "settings",
         splitSettings: true,
         component: createSettingsTab(client, session, openIdentity),
+      },
+      {
+        id: "access",
+        title: "Access",
+        component: createAccessTab(relay, client, session),
       },
       {
         id: "activity",

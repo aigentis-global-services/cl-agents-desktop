@@ -272,10 +272,17 @@ if that desktop app is up and running.
   can only read and reply in that channel or DM, with no commands, files,
   memory or settings, and each person can have at most three requests
   waiting. The agent's instructions are visible to the people you authorize,
-  so don't put secrets, internal paths or customer data in them. Other agent
-  types only take instructions from their owner. Every decision, without
+  so don't put secrets, internal paths or customer data in them. Other local
+  agent types only take instructions from their owner. Every decision, without
   message content, is logged to `agent-access.log` in the app's log folder
   (`~/Library/Logs/<app identifier>/` on macOS).
+- **Who can send a remote agent instructions.** Its **Access** tab offers
+  **Only me** and **Me and people I choose**, when its server allows sharing.
+  These people are not restricted: in channels the agent belongs to, they can
+  make it use all of its tools, files and credentials, in the conversation it
+  shares with the owner. It still ignores their DMs, and only the owner can use
+  its stop and reset commands or change its settings. Saving restarts the
+  agent; people removed keep access until it has restarted.
 
 ## Huddles
 

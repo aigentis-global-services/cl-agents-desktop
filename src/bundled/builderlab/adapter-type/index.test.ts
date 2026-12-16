@@ -412,6 +412,7 @@ it("supplies the Settings and Activity tabs", async () => {
   const { type } = await fixture();
   expect(type.tabs?.map(({ title, role }) => [title, role])).toEqual([
     ["Settings", "settings"],
+    ["Access", undefined],
     ["Activity", "activity"],
   ]);
 });

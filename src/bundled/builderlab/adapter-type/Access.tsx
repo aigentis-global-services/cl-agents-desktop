@@ -1,0 +1,90 @@
+// Who besides its owner may instruct a remote agent, kept by Builderlab.
+import {
+  type ComponentType,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { HostedAgentAccess } from "../../../features/agents/AgentAccess";
+import type { Agent, AgentViewProps } from "../../../features/agents/service";
+import { useRelayConnection } from "../../../features/relay/react";
+import type { RelayData } from "../../../features/relay/service";
+import { Button } from "../../../shared/design-system/ui/Button";
+import type { AgentClient, RemoteAgent } from "../agents/client";
+import type { BuilderlabSession } from "../session";
+import { SignInAction } from "./SignInAction";
+
+export function createAccessTab(
+  relay: RelayData,
+  client: AgentClient,
+  session: BuilderlabSession,
+): ComponentType<AgentViewProps> {
+  /** One account's view of one agent; mounted afresh for another. */
+  function Access({ agent, retry }: { agent: Agent; retry(): void }) {
+    const connection = useRelayConnection(relay);
+    const [remote, setRemote] = useState<RemoteAgent>();
+    const [error, setError] = useState("");
+    useEffect(() => {
+      const abort = new AbortController();
+      void client
+        .list(abort.signal)
+        .then((agents) => {
+          const row = agents.find(({ pubkey }) => pubkey === agent.pubkey);
+          if (!row)
+            throw new Error("Agent not found in this Builderlab account.");
+          if (!abort.signal.aborted) setRemote(row);
+        })
+        .catch((reason: unknown) => {
+          if (!abort.signal.aborted)
+            setError(reason instanceof Error ? reason.message : String(reason));
+        });
+      return () => abort.abort();
+    }, [agent.pubkey]);
+    if (error)
+      return (
+        <div className="grid justify-items-start gap-2">
+          <p role="alert" className="buzz-field-error">
+            {error}
+          </p>
+          <Button onClick={retry}>Retry</Button>
+        </div>
+      );
+    if (!remote)
+      return (
+        <p role="status" className="text-body-sm text-subtle">
+          Loading…
+        </p>
+      );
+    return (
+      <HostedAgentAccess
+        agent={agent}
+        allowed={remote.allowedPubkeys}
+        // Leaving the tab must not cut off a save the owner asked for.
+        save={(allowed) =>
+          client.updateAllowed(remote, allowed, new AbortController().signal)
+        }
+        session={connection.status === "ready" ? connection.session : undefined}
+      />
+    );
+  }
+  return function AccessTab({ agent }) {
+    const login = useSyncExternalStore(session.subscribe, session.snapshot);
+    const [attempt, setAttempt] = useState(0);
+    if (login.status !== "signed-in")
+      return (
+        <div className="grid justify-items-start gap-2">
+          <p className="text-body-sm text-subtle">
+            Sign in to see and choose who can send this agent instructions.
+          </p>
+          <SignInAction session={session} />
+        </div>
+      );
+    return (
+      <Access
+        key={`${agent.pubkey}/${login.account?.subject ?? ""}/${attempt}`}
+        agent={agent}
+        retry={() => setAttempt((value) => value + 1)}
+      />
+    );
+  };
+}

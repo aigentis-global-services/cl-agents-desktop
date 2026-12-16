@@ -87,6 +87,10 @@ configuration and branding so upstream merges stay cheap:
   three queued requests per non-owner. Every decision, without message
   content, is appended to `agent-access.log` in the app log directory
   (`src-tauri/src/agent_access_log.rs`).
+- Access for remote agents (`src/bundled/builderlab/adapter-type/Access.tsx`):
+  the owner of a hosted agent can let chosen people instruct it, through
+  `allowed_pubkeys` of the Beekeeper routes `list-agents` and `update-agent`.
+  Offered only by servers that list the field.
 - Desktop release pipeline (REQ-004): release workflows run only in
   `aigentis-global-services/buzz-app`, from protected `colmenis-v*` tags, and
   publish `Colmenis_*` artifacts. macOS apps are ad-hoc signed (no Developer ID
