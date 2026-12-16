@@ -35,6 +35,9 @@ export type RemoteAgent = Readonly<{
     | "model-unavailable"
     | "effort-unsupported"
     | "unknown";
+  /** Who besides the owner may instruct it. Absent when the server doesn't
+   * let owners choose people. */
+  allowedPubkeys?: readonly string[];
 }>;
 
 /** One of a remote agent's conversations, as Builderlab stores it. */
@@ -91,6 +94,7 @@ function modelSelectionStatus(
 }
 
 export const MAX_INSTRUCTIONS_LENGTH = 20_000;
+const PUBLIC_KEY = /^[0-9a-f]{64}$/;
 const AGENT_NAME = /^[\w .-]{1,64}$/;
 const INVALID_NAME =
   "Use 1–64 letters, numbers, spaces, dots, hyphens or underscores for the agent name.";
@@ -612,6 +616,22 @@ export function createAgentClient(
         signal,
       );
     },
+    /** Replaces who besides the owner may instruct it; none is owner only.
+     * Sent alone: a server without the field then refuses the request instead
+     * of ignoring it. */
+    async updateAllowed(
+      agent: RemoteAgent,
+      allowed: readonly string[],
+      signal: AbortSignal,
+    ): Promise<void> {
+      if (agent.status !== "Active" || !PUBLIC_KEY.test(agent.pubkey))
+        throw new Error("Only Active agents can have their access edited.");
+      await request(
+        "update-agent",
+        { agent_pubkey: agent.pubkey, allowed_pubkeys: allowed },
+        signal,
+      );
+    },
     /** Republishes the agent's profile; Beekeeper keeps the stored picture when none is sent. */
     async updateProfile(
       profile: Readonly<{
@@ -801,7 +821,13 @@ export function createAgentClient(
             typeof row.agent_pubkey !== "string" ||
             !/^[0-9a-f]{64}$/.test(row.agent_pubkey) ||
             (row.agent_instructions !== undefined &&
-              !validInstructions(row.agent_instructions)),
+              !validInstructions(row.agent_instructions)) ||
+            (row.allowed_pubkeys !== undefined &&
+              (!Array.isArray(row.allowed_pubkeys) ||
+                row.allowed_pubkeys.some(
+                  (key: unknown) =>
+                    typeof key !== "string" || !PUBLIC_KEY.test(key),
+                ))),
         )
       )
         throw new Error("Builderlab returned an invalid agent list.");
@@ -826,6 +852,9 @@ export function createAgentClient(
                   row.model_selection_status,
                 ),
               }
+            : {}),
+          ...(row.allowed_pubkeys
+            ? { allowedPubkeys: row.allowed_pubkeys }
             : {}),
         };
       });

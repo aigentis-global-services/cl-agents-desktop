@@ -309,6 +309,7 @@ it.each([
   { status: 1, agents: [null] },
   { status: 1, agents: [{ ...row, agent_pubkey: "bad" }] },
   { status: 1, agents: [{ ...row, agent_instructions: 42 }] },
+  { status: 1, agents: [{ ...row, allowed_pubkeys: ["npub1"] }] },
 ])("rejects invalid responses %j", async (value) => {
   const h = await fixture();
   vi.mocked(h.host.request).mockResolvedValue(response(value));
