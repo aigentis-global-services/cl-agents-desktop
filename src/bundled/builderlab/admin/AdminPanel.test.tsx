@@ -13,7 +13,7 @@ import { ToastProvider } from "../../../shared/design-system/ui/Toast";
 import { AdminPanel } from "./AdminPanel";
 import { apiError } from "./fake-server";
 import { adminFixture } from "./testing";
-import { WS_RESEARCH } from "./wire-fixtures";
+import { WS_OPS, WS_RESEARCH } from "./wire-fixtures";
 
 const written = vi.hoisted(() => ({ text: [] as string[] }));
 vi.mock("../../../shared/clipboard", () => ({
@@ -473,4 +473,177 @@ it("asks before opening an organization that has not been set up, because readin
   await h.user.click(screen.getByRole("button", { name: "Set up acme" }));
   expect(await tab("Workspaces")).toBeVisible();
   expect(h.fake.state.calls.map((call) => call.route)).toContain("orgs/get");
+});
+
+it("says nothing is granted yet, and that documents are not loaded here", async () => {
+  const h = mount({ available: [] });
+  await openTab(h.user, "Knowledge");
+  expect(await screen.findByText("No knowledge bases yet")).toBeVisible();
+  expect(screen.getByText(/ask aiGentis to grant/i)).toBeVisible();
+  expect(screen.getByText(/documents are loaded in AWS/i)).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "Register a base" }),
+  ).toBeDisabled();
+});
+
+it("registers a granted base for chosen workspaces, once even after a lost reply", async () => {
+  const h = mount({ available: ["ABCDEFGHIJ", "KLMNOPQRST"] });
+  await openTab(h.user, "Knowledge");
+  await h.user.click(
+    await screen.findByRole("button", { name: "Register a base" }),
+  );
+  const form = await dialog("Register a knowledge base");
+  await choose(h.user, "Base", "KLMNOPQRST");
+  await h.user.type(
+    within(form).getByRole("textbox", { name: "Name" }),
+    "hr-policies",
+  );
+  await h.user.type(
+    within(form).getByRole("textbox", { name: "Description" }),
+    "Vacation and travel",
+  );
+  await h.user.click(within(form).getByRole("checkbox", { name: "Research" }));
+  expect(
+    within(form).getByText(
+      /everybody who can use an agent of a chosen workspace/i,
+    ),
+  ).toBeVisible();
+  expect(within(form).getByText(/restarts the agents/i)).toBeVisible();
+  expect(
+    within(form).getByText(/interrupts what they are doing/i),
+  ).toBeVisible();
+  h.fake.state.lostReplies.add("knowledge/create");
+  await h.user.click(within(form).getByRole("button", { name: "Register" }));
+  await within(form).findByRole("alert");
+  await h.user.click(within(form).getByRole("button", { name: "Register" }));
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
+  const sent = calls(h, "knowledge/create");
+  expect(sent).toHaveLength(2);
+  expect(sent[0]?.body.idempotency_key).toBe(sent[1]?.body.idempotency_key);
+  expect(sent[1]?.body).toMatchObject({
+    name: "hr-policies",
+    description: "Vacation and travel",
+    knowledge_base_id: "KLMNOPQRST",
+    workspace_ids: [WS_RESEARCH],
+  });
+  expect(h.fake.state.knowledge).toHaveLength(1);
+  expect(await screen.findByText("hr-policies")).toBeVisible();
+  expect(screen.getByText(/Research/)).toBeVisible();
+});
+
+it("explains a name that is taken and a base that is not granted", async () => {
+  const h = mount({ available: ["ABCDEFGHIJ"] });
+  await openTab(h.user, "Knowledge");
+  await h.user.click(
+    await screen.findByRole("button", { name: "Register a base" }),
+  );
+  const form = await dialog("Register a knowledge base");
+  await h.user.type(within(form).getByRole("textbox", { name: "Name" }), "hr");
+  await h.user.type(
+    within(form).getByRole("textbox", { name: "Description" }),
+    "HR",
+  );
+  h.fake.state.failures.set(
+    "knowledge/create",
+    apiError(422, "knowledge_base_not_granted"),
+  );
+  await h.user.click(within(form).getByRole("button", { name: "Register" }));
+  expect(await within(form).findByRole("alert")).toHaveTextContent(
+    /ask aiGentis/i,
+  );
+});
+
+it("edits only what changed, with the revision it read, and says what saving does", async () => {
+  const h = mount({
+    available: [],
+    knowledge: [{ name: "hr-policies", workspace_ids: [WS_RESEARCH] }],
+  });
+  await openTab(h.user, "Knowledge");
+  await h.user.click(
+    await screen.findByRole("button", { name: "Edit hr-policies" }),
+  );
+  const form = await dialog("Edit hr-policies");
+  expect(
+    within(form).getByRole("checkbox", { name: "Research" }),
+  ).toBeChecked();
+  await h.user.click(
+    within(form).getByRole("checkbox", { name: "Operations" }),
+  );
+  expect(within(form).getByText(/restarts the agents/i)).toBeVisible();
+  await h.user.click(
+    within(form).getByRole("button", { name: "Save changes" }),
+  );
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
+  expect(calls(h, "knowledge/update").at(-1)?.body).toEqual({
+    org_id: expect.any(String),
+    knowledge_id: expect.any(String),
+    expected_revision: 1,
+    workspace_ids: expect.arrayContaining([WS_RESEARCH, WS_OPS]),
+  });
+  expect(h.fake.state.knowledge[0]?.revision).toBe(2);
+});
+
+it("does not overwrite another admin's change to a knowledge base", async () => {
+  const h = mount({
+    knowledge: [{ name: "hr-policies", workspace_ids: [] }],
+  });
+  await openTab(h.user, "Knowledge");
+  await h.user.click(
+    await screen.findByRole("button", { name: "Edit hr-policies" }),
+  );
+  const form = await dialog("Edit hr-policies");
+  const stored = h.fake.state.knowledge[0];
+  if (!stored) throw new Error("fixture");
+  stored.description = "Changed elsewhere";
+  stored.revision = 2;
+  await h.user.click(within(form).getByRole("checkbox", { name: "Research" }));
+  await h.user.click(
+    within(form).getByRole("button", { name: "Save changes" }),
+  );
+  expect(
+    await within(form).findByText(/someone else changed this/i),
+  ).toBeVisible();
+  await h.user.click(
+    within(form).getByRole("button", { name: "Load the latest changes" }),
+  );
+  const latest = await dialog("Edit hr-policies");
+  expect(
+    within(latest).getByRole("textbox", { name: "Description" }),
+  ).toHaveValue("Changed elsewhere");
+  expect(stored.workspace_ids).toEqual([]);
+});
+
+it("removes a base after confirming, and says the base and its documents stay in AWS", async () => {
+  const h = mount({
+    available: [],
+    knowledge: [{ name: "hr-policies", workspace_ids: [WS_RESEARCH] }],
+  });
+  await openTab(h.user, "Knowledge");
+  await h.user.click(
+    await screen.findByRole("button", { name: "Remove hr-policies" }),
+  );
+  const confirm = await screen.findByRole("alertdialog");
+  expect(confirm).toHaveTextContent(/not deleted/i);
+  expect(confirm).toHaveTextContent(/stay in AWS/i);
+  expect(calls(h, "knowledge/delete")).toHaveLength(0);
+  await h.user.click(
+    within(confirm).getByRole("button", { name: "Remove base" }),
+  );
+  await waitFor(() =>
+    expect(screen.queryByText("hr-policies")).not.toBeInTheDocument(),
+  );
+  expect(calls(h, "knowledge/delete")).toHaveLength(1);
+  expect(h.fake.state.available).toEqual(["BASE000000"]);
+});
+
+it("says the section is not available yet on a server without these routes, and leaves the rest working", async () => {
+  const h = mount({ knowledgeServed: false });
+  await openTab(h.user, "Knowledge");
+  expect(await screen.findByText("Not available yet")).toBeVisible();
+  await openTab(h.user, "Workspaces");
+  expect(await screen.findByText("Research")).toBeVisible();
 });

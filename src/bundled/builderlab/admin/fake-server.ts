@@ -10,6 +10,7 @@ import {
   WS_RESEARCH,
   wireBedrockConnection,
   wireConnection,
+  wireKnowledge,
   wireMember,
   wireOrganization,
   wireQuota,
@@ -45,6 +46,12 @@ export function createFakeAdmin(
     served?: boolean;
     directory?: boolean;
     workspaces?: boolean;
+    /** `false` answers the knowledge routes as a server without them does. */
+    knowledgeServed?: boolean;
+    /** Granted bases nobody registered. */
+    available?: string[];
+    /** Registered bases, as patches of the wire fixture. */
+    knowledge?: Json[];
     orgs?: { org_id: string; alias: string; status?: string }[];
   } = {},
 ) {
@@ -68,6 +75,15 @@ export function createFakeAdmin(
             revision: 1,
           }),
         ]) as Json[],
+    knowledgeServed: options.knowledgeServed ?? true,
+    available: options.available ?? ["ABCDEFGHIJ"],
+    knowledge: (options.knowledge ?? []).map((patch, index) =>
+      wireKnowledge({
+        knowledge_id: `01930000-0000-7000-8000-0000000000b${index + 1}`,
+        knowledge_base_id: `BASE${String(index).padStart(6, "0")}`,
+        ...patch,
+      }),
+    ) as Json[],
     members: {
       [WS_RESEARCH]: [
         wireMember(),
@@ -141,7 +157,10 @@ export function createFakeAdmin(
     }));
 
   function handle(route: string, body: Json): HostResponse {
-    if (!state.served)
+    if (
+      !state.served ||
+      (route.startsWith("knowledge/") && !state.knowledgeServed)
+    )
       return { status: 404, headers: {}, body: "404 page not found" };
     const failure = state.failures.get(route);
     if (failure) {
@@ -186,7 +205,11 @@ export function createFakeAdmin(
       });
 
     // Creates are replayed for a repeated key, and refused for a changed body.
-    if (route === "workspaces/create" || route === "connections/create") {
+    if (
+      route === "workspaces/create" ||
+      route === "connections/create" ||
+      route === "knowledge/create"
+    ) {
       const key = `${route}:${body.idempotency_key}`;
       const known = state.idempotent.get(key);
       const text = JSON.stringify(body);
@@ -225,10 +248,29 @@ export function createFakeAdmin(
     if (route === "connections/list")
       return page(state.connections, body, "connections");
     if (route.startsWith("connections/")) return connectionRoute(route, body);
+    if (route.startsWith("knowledge/")) return knowledgeRoute(route, body);
     return apiError(400, "invalid_request");
   }
 
   function create(route: string, body: Json): HostResponse {
+    if (route === "knowledge/create") {
+      if (taken(state.knowledge, body.name)) return apiError(409, "name_taken");
+      if (!state.available.includes(body.knowledge_base_id))
+        return apiError(422, "knowledge_base_not_granted");
+      const created = wireKnowledge({
+        knowledge_id: `01930000-0000-7000-8000-${String(state.nextId++).padStart(12, "0")}`,
+        name: body.name,
+        description: body.description,
+        knowledge_base_id: body.knowledge_base_id,
+        workspace_ids: body.workspace_ids ?? [],
+        revision: 1,
+      });
+      state.available = state.available.filter(
+        (id) => id !== body.knowledge_base_id,
+      );
+      state.knowledge.push(created);
+      return json({ knowledge: created }, 201);
+    }
     if (route === "workspaces/create") {
       if (taken(state.workspaces, body.name))
         return apiError(409, "name_taken");
@@ -372,6 +414,28 @@ export function createFakeAdmin(
     list.splice(list.indexOf(member), 1);
     workspace.member_count = list.length;
     return json({ removed: true });
+  }
+
+  function knowledgeRoute(route: string, body: Json): HostResponse {
+    if (route === "knowledge/list")
+      return json({
+        knowledge: state.knowledge,
+        available: state.available.map((id) => ({ knowledge_base_id: id })),
+      });
+    const base = find(state.knowledge, "knowledge_id", body.knowledge_id);
+    if (!base) return apiError(404, "not_found");
+    if (route === "knowledge/delete") {
+      state.knowledge.splice(state.knowledge.indexOf(base), 1);
+      state.available.push(base.knowledge_base_id);
+      return json({});
+    }
+    if (conflict(base, body)) return apiError(409, "revision_conflict");
+    if (body.name !== undefined && taken(state.knowledge, body.name, base))
+      return apiError(409, "name_taken");
+    for (const key of ["name", "description", "workspace_ids"])
+      if (body[key] !== undefined) base[key] = body[key];
+    bump(base);
+    return json({ knowledge: base });
   }
 
   function connectionRoute(route: string, body: Json): HostResponse {

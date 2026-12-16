@@ -317,6 +317,10 @@ workspace) authorizes every call. Nothing is read until the section is opened.
   contract's code, and the words shown come from this client, never from the
   server's message. A 404 without the runtime's code, or from `orgs/list`, means
   the API is not served yet and the panel says so instead of showing data.
+- `Knowledge` lists the bases of `knowledge/list`, registers one of the
+  `available` (granted by aiGentis, documents live in AWS) and edits or
+  removes it. A server without the routes (404) says the section is not
+  available yet; the other sections keep working.
 - Secrets are write-only. A connection's key is sent once in
   `connections/create|update`, the form field is emptied at submit, and
   replies only carry `has_secret` and `secret_updated_at`. Nothing is cached.

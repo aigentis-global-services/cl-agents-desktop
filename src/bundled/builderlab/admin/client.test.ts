@@ -8,6 +8,7 @@ import {
   WS_RESEARCH,
   wireBedrockConnection,
   wireConnection,
+  wireKnowledge,
   wireMember,
   wireOrganization,
   wireQuotas,
@@ -495,4 +496,81 @@ it("stops when the sign-in changes while a call is in flight", async () => {
       name: "AbortError",
     },
   );
+});
+
+it("reads knowledge bases and what is available, and sends the writes as the contract says", async () => {
+  let h: Awaited<ReturnType<typeof fixture>>;
+  h = await fixture(() => {
+    const path = sent(h).url?.split("/colmenis/admin/")[1];
+    if (path === "knowledge/list")
+      return reply({
+        knowledge: [wireKnowledge()],
+        available: [{ knowledge_base_id: "KLMNOPQRST" }],
+      });
+    if (path === "knowledge/delete") return reply({});
+    return reply({ knowledge: wireKnowledge({ revision: 2 }) });
+  });
+  const listed = await h.client.listKnowledge(ORG_ID, h.signal);
+  expect(listed.knowledge[0]).toMatchObject({
+    name: "hr-policies",
+    knowledgeBaseId: "ABCDEFGHIJ",
+    workspaceIds: [WS_RESEARCH],
+    revision: 1,
+  });
+  expect(listed.available).toEqual(["KLMNOPQRST"]);
+  await h.client.createKnowledge(
+    ORG_ID,
+    "key-1",
+    {
+      name: "hr-policies",
+      description: "d",
+      knowledgeBaseId: "ABCDEFGHIJ",
+      workspaceIds: [WS_RESEARCH],
+    },
+    h.signal,
+  );
+  await h.client.updateKnowledge(
+    ORG_ID,
+    "k1",
+    { description: "e" },
+    1,
+    h.signal,
+  );
+  await h.client.deleteKnowledge(ORG_ID, "k1", h.signal);
+  expect(sent(h)).toMatchObject({
+    url: route("knowledge/delete"),
+    body: { org_id: ORG_ID, knowledge_id: "k1" },
+  });
+  const bodies = vi
+    .mocked(h.host.request)
+    .mock.calls.map(([call]) => JSON.parse(call.body ?? "null"));
+  expect(bodies).toEqual([
+    { org_id: ORG_ID },
+    {
+      org_id: ORG_ID,
+      idempotency_key: "key-1",
+      name: "hr-policies",
+      description: "d",
+      knowledge_base_id: "ABCDEFGHIJ",
+      workspace_ids: [WS_RESEARCH],
+    },
+    {
+      org_id: ORG_ID,
+      knowledge_id: "k1",
+      expected_revision: 1,
+      description: "e",
+    },
+    { org_id: ORG_ID, knowledge_id: "k1" },
+  ]);
+});
+
+it("reads a runtime's 404 for the knowledge list as the routes not being served", async () => {
+  const named = await fixture(failure(404, "not_found"));
+  await expect(
+    named.client.listKnowledge(ORG_ID, named.signal),
+  ).rejects.toMatchObject({ code: "api_unavailable" });
+  const gone = await fixture(failure(404, "organization_not_found"));
+  await expect(
+    gone.client.listKnowledge(ORG_ID, gone.signal),
+  ).rejects.toMatchObject({ code: "organization_not_found" });
 });

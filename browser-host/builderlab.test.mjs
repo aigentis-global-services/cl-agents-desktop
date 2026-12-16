@@ -647,6 +647,7 @@ it("preserves encoded Apps IDs and query values after resolving the allowed URL"
 it.each([
   "/v1/colmenis/admin/orgs/list",
   "/v1/colmenis/admin/connections/verify",
+  "/v1/colmenis/admin/knowledge/create",
 ])(
   "forwards the organization admin route %s with the session",
   async (path) => {

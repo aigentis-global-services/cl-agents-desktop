@@ -1,0 +1,243 @@
+import { useState } from "react";
+import { AlertDialog } from "../../../shared/design-system/ui/AlertDialog";
+import { Button } from "../../../shared/design-system/ui/Button";
+import { EmptyState } from "../../../shared/design-system/ui/EmptyState";
+import { InlineHeader } from "../../../shared/design-system/ui/Header";
+import { LoadingRegion } from "../../../shared/design-system/ui/LoadingRegion";
+import { BookIcon, PlusIcon } from "../../../shared/design-system/icons";
+import { ManagementRow } from "../ManagementRow";
+import type { AdminClient } from "./client";
+import { KnowledgeForm } from "./KnowledgeForm";
+import { ErrorLine, LoadFailure } from "./parts";
+import type { Knowledge, Workspace } from "./schema";
+import { useLoad } from "./use-load";
+import { useSubmit } from "./use-submit";
+
+type Dialogs =
+  | { kind: "register" }
+  | { kind: "edit"; knowledge: Knowledge; notice?: string }
+  | { kind: "remove"; knowledge: Knowledge };
+
+const GRANT_NOTE =
+  "aiGentis grants a base to your organization before you can register it, and the documents are loaded in AWS, not here. To get a base, ask aiGentis to grant it.";
+
+/** Knowledge bases: register a granted base, choose its workspaces, edit, remove. */
+export function KnowledgeView({
+  client,
+  orgId,
+}: {
+  client: AdminClient;
+  orgId: string;
+}) {
+  const bases = useLoad((signal) => client.listKnowledge(orgId, signal), orgId);
+  // Names for the rows, and the choices of the form.
+  const workspaces = useLoad<Workspace[]>(async (signal) => {
+    const all: Workspace[] = [];
+    let cursor: string | undefined;
+    do {
+      const page = await client.listWorkspaces(
+        orgId,
+        { cursor, limit: 100 },
+        signal,
+      );
+      all.push(...page.items);
+      cursor = page.nextCursor;
+    } while (cursor);
+    return all;
+  }, orgId);
+  const [dialog, setDialog] = useState<Dialogs>();
+
+  if (bases.state.kind === "loading")
+    return (
+      <LoadingRegion pending label="Loading knowledge bases">
+        <div className="min-h-24" />
+      </LoadingRegion>
+    );
+  if (bases.state.kind === "failed")
+    return (
+      <LoadFailure
+        error={bases.state.error}
+        onRetry={bases.reload}
+        what="knowledge bases"
+      />
+    );
+  const { knowledge, available } = bases.state.value;
+  const known = workspaces.state.kind === "ready" ? workspaces.state.value : [];
+  const canChange = workspaces.state.kind === "ready";
+  const nameOf = (id: string) =>
+    known.find((w) => w.workspaceId === id)?.name ?? "A removed workspace";
+  const close = () => setDialog(undefined);
+  return (
+    <div className="grid gap-4">
+      <InlineHeader
+        title="Knowledge"
+        subtitle="Documents that agents of chosen workspaces can search and cite."
+        actions={
+          <Button
+            variant="prominent"
+            disabled={available.length === 0 || !canChange}
+            onClick={() => setDialog({ kind: "register" })}
+          >
+            <PlusIcon size={16} aria-hidden="true" /> Register a base
+          </Button>
+        }
+      />
+      {workspaces.state.kind === "failed" && (
+        <p className="m-0 text-body-sm text-subtle">
+          Workspaces couldn’t be loaded, so bases can’t be registered or edited
+          right now.
+        </p>
+      )}
+      {knowledge.length === 0 ? (
+        <EmptyState
+          icon={<BookIcon size={24} aria-hidden="true" />}
+          title="No knowledge bases yet"
+          description={
+            available.length === 0
+              ? GRANT_NOTE
+              : "Register a base that aiGentis granted to your organization, and choose the workspaces whose agents may search it."
+          }
+        />
+      ) : (
+        <>
+          <ul className="m-0 grid list-none gap-2 p-0">
+            {knowledge.map((base) => (
+              <li key={base.knowledgeId}>
+                <ManagementRow
+                  icon={<BookIcon size={20} />}
+                  title={base.name}
+                  detail={[
+                    base.description,
+                    base.workspaceIds.length
+                      ? `Workspaces: ${base.workspaceIds.map(nameOf).join(", ")}`
+                      : "No workspace can search it yet",
+                  ].join(" · ")}
+                  actions={
+                    <>
+                      <Button
+                        size="sm"
+                        aria-label={`Edit ${base.name}`}
+                        disabled={!canChange}
+                        onClick={() =>
+                          setDialog({ kind: "edit", knowledge: base })
+                        }
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        aria-label={`Remove ${base.name}`}
+                        onClick={() =>
+                          setDialog({ kind: "remove", knowledge: base })
+                        }
+                      >
+                        Remove
+                      </Button>
+                    </>
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+          {available.length === 0 && (
+            <p className="m-0 text-caption text-subtle">{GRANT_NOTE}</p>
+          )}
+        </>
+      )}
+      {(dialog?.kind === "register" || dialog?.kind === "edit") && (
+        <KnowledgeForm
+          key={
+            dialog.kind === "edit"
+              ? `${dialog.knowledge.knowledgeId}:${dialog.knowledge.revision}`
+              : "register"
+          }
+          client={client}
+          orgId={orgId}
+          knowledge={dialog.kind === "edit" ? dialog.knowledge : undefined}
+          notice={dialog.kind === "edit" ? dialog.notice : undefined}
+          available={available}
+          workspaces={known}
+          onClose={close}
+          onSaved={() => {
+            close();
+            bases.reload();
+          }}
+          onLatest={(latest) => {
+            bases.reload();
+            setDialog({
+              kind: "edit",
+              knowledge: latest,
+              notice:
+                "This is the latest version. Your earlier changes weren’t saved; make them again if you still want them.",
+            });
+          }}
+          onGone={() => {
+            close();
+            bases.reload();
+          }}
+        />
+      )}
+      {dialog?.kind === "remove" && (
+        <RemoveKnowledge
+          client={client}
+          orgId={orgId}
+          knowledge={dialog.knowledge}
+          onClose={close}
+          onRemoved={() => {
+            close();
+            bases.reload();
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function RemoveKnowledge({
+  client,
+  orgId,
+  knowledge,
+  onClose,
+  onRemoved,
+}: {
+  client: AdminClient;
+  orgId: string;
+  knowledge: Knowledge;
+  onClose(): void;
+  onRemoved(): void;
+}) {
+  const { pending, error, run } = useSubmit();
+  return (
+    <AlertDialog
+      title={`Remove ${knowledge.name}?`}
+      description="Agents can no longer search it, and the agents of its workspaces restart, which interrupts what they are doing. The base is not deleted: it and its documents stay in AWS."
+      pending={pending}
+      onClose={onClose}
+      actions={
+        <>
+          <Button disabled={pending} onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            variant="destructive"
+            loading={pending}
+            onClick={() =>
+              void run(async (signal) => {
+                await client.deleteKnowledge(
+                  orgId,
+                  knowledge.knowledgeId,
+                  signal,
+                );
+              }).then((done) => done && onRemoved())
+            }
+          >
+            Remove base
+          </Button>
+        </>
+      }
+    >
+      {error !== undefined && <ErrorLine error={error} />}
+    </AlertDialog>
+  );
+}
