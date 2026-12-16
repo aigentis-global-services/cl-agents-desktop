@@ -95,6 +95,28 @@ test("an admin walks the organization, workspaces, members and connections", asy
     details.getByText("cxi_4kq0abcdefghijklmnopqrstuvwxyz12", { exact: true }),
   ).toBeVisible();
   await shot(page, "07-bedrock-trust-values");
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("tab", { name: "Knowledge" }).click();
+  await expect(page.getByText("No knowledge bases yet")).toBeVisible();
+  await page.getByRole("button", { name: "Register a base" }).click();
+  const base = page.getByRole("dialog", { name: "Register a knowledge base" });
+  await base.getByRole("textbox", { name: "Name" }).fill("hr-policies");
+  await base
+    .getByRole("textbox", { name: "Description" })
+    .fill("Vacation and travel");
+  await base.getByRole("checkbox", { name: "Research" }).click();
+  await expect(base.getByText(/interrupts what they are doing/)).toBeVisible();
+  await shot(page, "10-register-knowledge");
+  await base.getByRole("button", { name: "Register" }).click();
+  await expect(page.getByText("hr-policies")).toBeVisible();
+  await expect(page.getByText(/Workspaces: Research/)).toBeVisible();
+  await page.getByRole("button", { name: "Remove hr-policies" }).click();
+  const confirm = page.getByRole("alertdialog");
+  await expect(confirm.getByText(/stay in AWS/)).toBeVisible();
+  await shot(page, "11-remove-knowledge");
+  await confirm.getByRole("button", { name: "Remove base" }).click();
+  await expect(page.getByText("hr-policies")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -123,5 +145,18 @@ test("the directory being down falls back to entering a subject, in the dark the
     page.getByRole("textbox", { name: /Account subject/ }),
   ).toBeVisible();
   await shot(page, "09-subject-fallback-dark");
+  expect(errors).toEqual([]);
+});
+
+test("a server without the knowledge routes says so and the rest still works", async ({
+  page,
+}) => {
+  const { errors } = watchPageErrors(page);
+  await page.setViewportSize({ width: 900, height: 600 });
+  await page.goto(`${url}?knowledge=0`);
+  await page.getByRole("tab", { name: "Knowledge" }).click();
+  await expect(page.getByText("Not available yet")).toBeVisible();
+  await page.getByRole("tab", { name: "Workspaces" }).click();
+  await expect(page.getByText("Research")).toBeVisible();
   expect(errors).toEqual([]);
 });

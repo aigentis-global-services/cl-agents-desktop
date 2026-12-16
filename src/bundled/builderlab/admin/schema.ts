@@ -434,6 +434,51 @@ export function parsePerson(value: unknown): Person {
   };
 }
 
+// ---- Knowledge bases ---------------------------------------------------
+
+export type Knowledge = Readonly<{
+  knowledgeId: string;
+  orgId: string;
+  name: string;
+  description: string;
+  /** The base in AWS; never changes. */
+  knowledgeBaseId: string;
+  workspaceIds: readonly string[];
+  createdAt: string;
+  updatedAt: string;
+  revision: number;
+}>;
+export type KnowledgeList = Readonly<{
+  knowledge: Knowledge[];
+  /** Bases aiGentis granted that nobody registered, by AWS id. */
+  available: string[];
+}>;
+
+export function parseKnowledge(value: unknown): Knowledge {
+  const raw = record(value, "knowledge");
+  return {
+    knowledgeId: text(raw, "knowledge_id"),
+    orgId: text(raw, "org_id"),
+    name: text(raw, "name"),
+    description: text(raw, "description"),
+    knowledgeBaseId: text(raw, "knowledge_base_id"),
+    workspaceIds: strings(raw, "workspace_ids"),
+    createdAt: text(raw, "created_at"),
+    updatedAt: text(raw, "updated_at"),
+    revision: integer(raw, "revision"),
+  };
+}
+
+export function parseKnowledgeList(value: unknown): KnowledgeList {
+  const raw = record(value, "reply");
+  return {
+    knowledge: list(raw, "knowledge", parseKnowledge),
+    available: list(raw, "available", (item) =>
+      text(record(item, "available base"), "knowledge_base_id"),
+    ),
+  };
+}
+
 // ---- Envelopes ---------------------------------------------------------
 
 export type Page<T> = Readonly<{ items: T[]; nextCursor?: string }>;

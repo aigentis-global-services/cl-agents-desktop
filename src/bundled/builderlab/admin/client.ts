@@ -8,6 +8,8 @@ import {
   InvalidReply,
   parseConnection,
   parseFlag,
+  parseKnowledge,
+  parseKnowledgeList,
   parseList,
   parseMember,
   parseOne,
@@ -65,6 +67,8 @@ const MESSAGES: Record<string, string> = {
   model_not_allowed:
     "That model isn’t offered by the connection or allowed in the workspace.",
   effort_unsupported: "That model doesn’t support the chosen reasoning effort.",
+  knowledge_base_not_granted:
+    "This base can’t be registered. It may already be registered, or aiGentis hasn’t granted it to your organization yet. Ask aiGentis to grant it.",
   connection_exists:
     "This organization already has an aiGentis Bedrock connection.",
   temporarily_unavailable:
@@ -162,6 +166,18 @@ export type ConnectionCreate = Readonly<{
   /** Written once and never read back. */
   secret?: string;
   models?: readonly ModelInput[];
+}>;
+export type KnowledgeCreate = Readonly<{
+  name: string;
+  description: string;
+  knowledgeBaseId: string;
+  workspaceIds: readonly string[];
+}>;
+export type KnowledgeUpdate = Readonly<{
+  name?: string;
+  description?: string;
+  /** Replaces the whole set. */
+  workspaceIds?: readonly string[];
 }>;
 export type ConnectionUpdate = Readonly<{
   name?: string;
@@ -290,7 +306,14 @@ export function createAdminClient(session: BuilderlabSession) {
       // no resource, and an answer without the runtime's code is not its.
       const resource =
         named === "not_found" || named === "organization_not_found";
-      if (path === "orgs/list" || !resource) code = "api_unavailable";
+      // The list has no resource either: a runtime without the knowledge
+      // routes can still answer its own envelope for them.
+      if (
+        path === "orgs/list" ||
+        !resource ||
+        (path === "knowledge/list" && named === "not_found")
+      )
+        code = "api_unavailable";
     } else if (response.status === 413) code ??= "request_too_large";
     else if (response.status === 429) code ??= "rate_limited";
     else if (
@@ -331,6 +354,12 @@ export function createAdminClient(session: BuilderlabSession) {
     org_id: orgId,
     connection_id: connectionId,
   });
+  const knowledgeIn = (orgId: string, knowledgeId: string) => ({
+    org_id: orgId,
+    knowledge_id: knowledgeId,
+  });
+  const oneKnowledge = (value: unknown) =>
+    parseOne(value, "knowledge", parseKnowledge);
   const oneWorkspace = (value: unknown) =>
     parseOne(value, "workspace", parseWorkspace);
   const oneConnection = (value: unknown) =>
@@ -583,6 +612,62 @@ export function createAdminClient(session: BuilderlabSession) {
         connectionIn(orgId, connectionId),
         signal,
         (value) => parseFlag(value, "deleted"),
+      ),
+
+    listKnowledge: (orgId: string, signal: AbortSignal) =>
+      read("knowledge/list", { org_id: orgId }, signal, parseKnowledgeList),
+    /** Registers a base aiGentis granted; the same key replays the first reply. */
+    createKnowledge: (
+      orgId: string,
+      idempotencyKey: string,
+      input: KnowledgeCreate,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "knowledge/create",
+        {
+          org_id: orgId,
+          idempotency_key: idempotencyKey,
+          name: input.name,
+          description: input.description,
+          knowledge_base_id: input.knowledgeBaseId,
+          workspace_ids: input.workspaceIds,
+        },
+        signal,
+        oneKnowledge,
+      ),
+    updateKnowledge: (
+      orgId: string,
+      knowledgeId: string,
+      patch: KnowledgeUpdate,
+      expectedRevision: number,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "knowledge/update",
+        {
+          ...knowledgeIn(orgId, knowledgeId),
+          expected_revision: expectedRevision,
+          ...drop({
+            name: patch.name,
+            description: patch.description,
+            workspace_ids: patch.workspaceIds,
+          }),
+        },
+        signal,
+        oneKnowledge,
+      ),
+    /** Removes it from Colmenis; the base and its documents stay in AWS. */
+    deleteKnowledge: (
+      orgId: string,
+      knowledgeId: string,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "knowledge/delete",
+        knowledgeIn(orgId, knowledgeId),
+        signal,
+        () => undefined,
       ),
   };
 }

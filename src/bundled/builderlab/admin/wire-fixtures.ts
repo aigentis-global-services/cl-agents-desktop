@@ -163,3 +163,16 @@ export const wireQuotas = () => ({
   ],
   defaults: { org: wireQuota("org"), workspace: wireQuota("workspace") },
 });
+
+export const wireKnowledge = (patch: Record<string, unknown> = {}) => ({
+  knowledge_id: "01930000-0000-7000-8000-0000000000b1",
+  org_id: ORG_ID,
+  name: "hr-policies",
+  description: "Vacation, travel and benefits policies",
+  knowledge_base_id: "ABCDEFGHIJ",
+  workspace_ids: [WS_RESEARCH],
+  created_at: at,
+  updated_at: at,
+  revision: 1,
+  ...patch,
+});

@@ -6,6 +6,7 @@ import { EmptyState } from "../../../shared/design-system/ui/EmptyState";
 import { Select } from "../../../shared/design-system/ui/Select";
 import { Tabs } from "../../../shared/design-system/ui/Tabs";
 import {
+  BookIcon,
   BuildingIcon,
   FolderSimpleIcon,
   PlugIcon,
@@ -15,11 +16,12 @@ import { ManagementHeader } from "../BuilderlabSettings";
 import type { AdminClient } from "./client";
 import { ConnectionsView } from "./ConnectionsView";
 import { OrganizationView } from "./OrganizationView";
+import { KnowledgeView } from "./KnowledgeView";
 import { LoadFailure } from "./parts";
 import { useLoad } from "./use-load";
 import { WorkspacesView } from "./WorkspacesView";
 
-type Tab = "organization" | "workspaces" | "connections";
+type Tab = "organization" | "workspaces" | "connections" | "knowledge";
 
 /**
  * The organization admin panel. Offered only to an account whose capability
@@ -138,6 +140,11 @@ export function AdminPanel({
             label: "Connections",
             icon: <PlugIcon size={16} />,
           },
+          {
+            value: "knowledge",
+            label: "Knowledge",
+            icon: <BookIcon size={16} />,
+          },
         ]}
         renderPanel={(value) =>
           // Only the shown tab reads, and it reads again each time it is shown.
@@ -150,6 +157,12 @@ export function AdminPanel({
               />
             ) : value === "workspaces" ? (
               <WorkspacesView
+                key={org.orgId}
+                client={client}
+                orgId={org.orgId}
+              />
+            ) : value === "knowledge" ? (
+              <KnowledgeView
                 key={org.orgId}
                 client={client}
                 orgId={org.orgId}
