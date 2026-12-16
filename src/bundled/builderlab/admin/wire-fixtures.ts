@@ -1,0 +1,165 @@
+// Replies built from docs/admin-api-contract.md (sections 4 and 5). Used only
+// by tests and the browser fixture: the shipped panel never shows made-up data.
+
+export const ORG_ID = "0b6c1f0e-5d2a-4c35-9f0e-6a2b7a1c3d11";
+export const WS_RESEARCH = "01930000-0000-7000-8000-000000000001";
+export const WS_OPS = "01930000-0000-7000-8000-000000000002";
+export const CONN_AIGENTIS = "01930000-0000-7000-8000-0000000000a1";
+export const CONN_BEDROCK = "01930000-0000-7000-8000-0000000000a2";
+
+const at = "2026-12-15T10:04:05Z";
+
+export const wireQuota = (
+  scope: "org" | "workspace",
+  patch: Record<string, unknown> = {},
+) =>
+  scope === "org"
+    ? {
+        scope,
+        max_agents: 10,
+        max_workspaces: 5,
+        volume_gib: 20,
+        monthly_budget_usd: 50,
+        rpm: 120,
+        tpm: 200000,
+        ...patch,
+      }
+    : {
+        scope,
+        max_agents: 5,
+        max_workspaces: null,
+        volume_gib: 10,
+        monthly_budget_usd: 25,
+        rpm: 60,
+        tpm: 100000,
+        ...patch,
+      };
+
+export const wireOrganization = (patch: Record<string, unknown> = {}) => ({
+  org_id: ORG_ID,
+  alias: "acme",
+  status: "active",
+  litellm: {
+    team_id: `org:${ORG_ID}`,
+    blocked: false,
+    max_budget_usd: 50,
+    budget_duration: "1mo",
+    rpm: 120,
+    tpm: 200000,
+    models: ["claude-sonnet-4-5"],
+  },
+  quota: wireQuota("org"),
+  created_at: at,
+  updated_at: at,
+  revision: 1,
+  ...patch,
+});
+
+export const wireModel = (patch: Record<string, unknown> = {}) => ({
+  model_id: "claude-sonnet-4-5",
+  name: "sonnet",
+  upstream_model: "us.anthropic.claude-sonnet-4-5-20250929-v1:0",
+  display_name: "Claude Sonnet 4.5",
+  reasoning_efforts: ["low", "medium", "high"],
+  fast: false,
+  ...patch,
+});
+
+export const wireConnection = (patch: Record<string, unknown> = {}) => ({
+  connection_id: CONN_AIGENTIS,
+  org_id: ORG_ID,
+  name: "aiGentis Bedrock",
+  kind: "aigentis_bedrock",
+  status: "active",
+  settings: {},
+  has_secret: false,
+  secret_updated_at: null,
+  models: [
+    wireModel(),
+    wireModel({
+      model_id: "claude-haiku-4-5",
+      name: "haiku",
+      display_name: "Claude Haiku 4.5",
+      reasoning_efforts: ["low", "medium"],
+    }),
+  ],
+  last_verification: null,
+  workspace_count: 1,
+  created_at: at,
+  updated_at: at,
+  revision: 1,
+  ...patch,
+});
+
+export const wireBedrockConnection = (patch: Record<string, unknown> = {}) =>
+  wireConnection({
+    connection_id: CONN_BEDROCK,
+    name: "Acme AWS",
+    kind: "customer_bedrock",
+    status: "pending_verification",
+    settings: {
+      role_arn: "arn:aws:iam::123456789012:role/colmenis-bedrock",
+      external_id: "cxi_4kq0abcdefghijklmnopqrstuvwxyz12",
+      region: "us-east-2",
+      trusted_principal_arn: "arn:aws:iam::350146358209:role/dev-iam-litellm",
+    },
+    models: [
+      wireModel({
+        model_id: `org-${ORG_ID}/sonnet`,
+        display_name: "Claude Sonnet 4.5 (Acme)",
+      }),
+    ],
+    workspace_count: 0,
+    ...patch,
+  });
+
+export const wireWorkspace = (patch: Record<string, unknown> = {}) => ({
+  workspace_id: WS_RESEARCH,
+  org_id: ORG_ID,
+  name: "Research",
+  status: "active",
+  allowed_harnesses: ["buzz-agent", "claude-code"],
+  default_harness: "buzz-agent",
+  connection_id: CONN_AIGENTIS,
+  allowed_models: ["claude-sonnet-4-5", "claude-haiku-4-5"],
+  default_model: { model_id: "claude-sonnet-4-5", reasoning_effort: "medium" },
+  quota: wireQuota("workspace"),
+  volume: {
+    state: "ready",
+    used_gib: 1.2,
+    measured_at: "2026-12-15T09:00:00Z",
+  },
+  agent_count: 3,
+  member_count: 2,
+  purge_after: null,
+  created_at: at,
+  updated_at: at,
+  revision: 4,
+  ...patch,
+});
+
+export const wireMember = (patch: Record<string, unknown> = {}) => ({
+  subject: "8c1e0000-subject-ana",
+  role: "member",
+  is_default: true,
+  email: "ana@acme.example",
+  name: "Ana",
+  added_at: at,
+  ...patch,
+});
+
+export const wireQuotas = () => ({
+  org: {
+    quota: wireQuota("org"),
+    usage: { workspaces: 2, agents: 4, volume_used_gib: 3.1, spend_usd: 12.5 },
+  },
+  workspaces: [
+    {
+      workspace_id: WS_RESEARCH,
+      name: "Research",
+      quota: wireQuota("workspace"),
+      usage: { agents: 3, volume_used_gib: 1.2, spend_usd: 9.75 },
+    },
+  ],
+  defaults: { org: wireQuota("org"), workspace: wireQuota("workspace") },
+});

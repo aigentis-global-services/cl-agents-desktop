@@ -1,0 +1,470 @@
+// Types and runtime validation for the organization admin API
+// (docs/admin-api-contract.md). The server is another team's code and may be
+// ahead of or behind this client, so every reply is checked as it is read.
+// A value outside a known set of strings becomes "unknown", never an error;
+// a missing or mistyped field the panel needs is an invalid reply.
+
+/** A reply that does not have the shape the contract promises. */
+export class InvalidReply extends Error {}
+
+type Raw = Record<string, unknown>;
+
+function record(value: unknown, what: string): Raw {
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw new InvalidReply(`${what} is not an object`);
+  return value as Raw;
+}
+function text(raw: Raw, key: string): string {
+  const value = raw[key];
+  if (typeof value !== "string") throw new InvalidReply(`${key} is not text`);
+  return value;
+}
+function optionalText(raw: Raw, key: string): string | undefined {
+  const value = raw[key];
+  return typeof value === "string" ? value : undefined;
+}
+function nullableText(raw: Raw, key: string): string | null {
+  const value = raw[key];
+  if (value === null || value === undefined) return null;
+  if (typeof value !== "string") throw new InvalidReply(`${key} is not text`);
+  return value;
+}
+function number(raw: Raw, key: string): number {
+  const value = raw[key];
+  if (typeof value !== "number" || !Number.isFinite(value))
+    throw new InvalidReply(`${key} is not a number`);
+  return value;
+}
+function nullableNumber(raw: Raw, key: string): number | null {
+  const value = raw[key];
+  if (value === null || value === undefined) return null;
+  return number(raw, key);
+}
+function integer(raw: Raw, key: string): number {
+  const value = number(raw, key);
+  if (!Number.isInteger(value)) throw new InvalidReply(`${key} is not whole`);
+  return value;
+}
+function list<T>(raw: Raw, key: string, read: (item: unknown) => T): T[] {
+  const value = raw[key];
+  if (!Array.isArray(value)) throw new InvalidReply(`${key} is not a list`);
+  return value.map(read);
+}
+function strings(raw: Raw, key: string): string[] {
+  return list(raw, key, (item) => {
+    if (typeof item !== "string")
+      throw new InvalidReply(`${key} has a non-text item`);
+    return item;
+  });
+}
+/** A string from a set that may grow: anything else reads as "unknown". */
+function oneOf<T extends string>(
+  values: readonly T[],
+  value: unknown,
+): T | "unknown" {
+  return values.find((candidate) => candidate === value) ?? "unknown";
+}
+
+// ---- Quotas ------------------------------------------------------------
+
+export type Quota = Readonly<{
+  maxAgents: number;
+  /** Set for an organization only. */
+  maxWorkspaces: number | null;
+  volumeGib: number;
+  monthlyBudgetUsd: number;
+  rpm: number;
+  tpm: number;
+}>;
+/** The workspace fields an admin may set; each is optional. */
+export type QuotaInput = Partial<Omit<Quota, "maxWorkspaces">>;
+
+export function parseQuota(value: unknown): Quota {
+  const raw = record(value, "quota");
+  return {
+    maxAgents: number(raw, "max_agents"),
+    maxWorkspaces: nullableNumber(raw, "max_workspaces"),
+    volumeGib: number(raw, "volume_gib"),
+    monthlyBudgetUsd: number(raw, "monthly_budget_usd"),
+    rpm: number(raw, "rpm"),
+    tpm: number(raw, "tpm"),
+  };
+}
+
+export type QuotaUsage = Readonly<{
+  workspaces?: number;
+  agents: number;
+  volumeUsedGib: number;
+  spendUsd: number;
+}>;
+export type QuotaReport = Readonly<{
+  org: Readonly<{ quota: Quota; usage: QuotaUsage & { workspaces: number } }>;
+  workspaces: readonly Readonly<{
+    workspaceId: string;
+    name: string;
+    quota: Quota;
+    usage: QuotaUsage;
+  }>[];
+  defaults: Readonly<{ org: Quota; workspace: Quota }>;
+}>;
+
+function parseUsage(value: unknown): QuotaUsage {
+  const raw = record(value, "usage");
+  return {
+    ...(typeof raw.workspaces === "number"
+      ? { workspaces: raw.workspaces }
+      : {}),
+    agents: number(raw, "agents"),
+    volumeUsedGib: number(raw, "volume_used_gib"),
+    spendUsd: number(raw, "spend_usd"),
+  };
+}
+
+export function parseQuotaReport(value: unknown): QuotaReport {
+  const raw = record(value, "quotas");
+  const org = record(raw.org, "org");
+  const defaults = record(raw.defaults, "defaults");
+  const usage = parseUsage(org.usage);
+  return {
+    org: {
+      quota: parseQuota(org.quota),
+      usage: { ...usage, workspaces: usage.workspaces ?? 0 },
+    },
+    workspaces: list(raw, "workspaces", (item) => {
+      const row = record(item, "workspace quota");
+      return {
+        workspaceId: text(row, "workspace_id"),
+        name: text(row, "name"),
+        quota: parseQuota(row.quota),
+        usage: parseUsage(row.usage),
+      };
+    }),
+    defaults: {
+      org: parseQuota(defaults.org),
+      workspace: parseQuota(defaults.workspace),
+    },
+  };
+}
+
+// ---- Organization ------------------------------------------------------
+
+const ORG_STATUSES = [
+  "active",
+  "suspended",
+  "offboarding",
+  "not_provisioned",
+] as const;
+export type OrganizationStatus = (typeof ORG_STATUSES)[number] | "unknown";
+
+export type OrganizationSummary = Readonly<{
+  orgId: string;
+  alias: string;
+  status: OrganizationStatus;
+}>;
+export type Organization = Readonly<{
+  orgId: string;
+  alias: string;
+  status: OrganizationStatus;
+  quota: Quota;
+  createdAt: string;
+  updatedAt: string;
+  revision: number;
+}>;
+
+export function parseOrganizationSummary(value: unknown): OrganizationSummary {
+  const raw = record(value, "organization");
+  return {
+    orgId: text(raw, "org_id"),
+    alias: text(raw, "alias"),
+    status: oneOf(ORG_STATUSES, raw.status),
+  };
+}
+export function parseOrganization(value: unknown): Organization {
+  const raw = record(value, "organization");
+  return {
+    ...parseOrganizationSummary(raw),
+    quota: parseQuota(raw.quota),
+    createdAt: text(raw, "created_at"),
+    updatedAt: text(raw, "updated_at"),
+    revision: integer(raw, "revision"),
+  };
+}
+
+// ---- Workspaces --------------------------------------------------------
+
+/** The harnesses this client knows by name; the set is open. */
+export const KNOWN_HARNESSES = ["buzz-agent", "goose", "claude-code"] as const;
+const WORKSPACE_STATUSES = ["active", "deleting"] as const;
+const VOLUME_STATES = ["provisioning", "ready", "failed", "purged"] as const;
+
+export type WorkspaceStatus = (typeof WORKSPACE_STATUSES)[number] | "unknown";
+export type VolumeState = (typeof VOLUME_STATES)[number] | "unknown";
+export type ModelChoice = Readonly<{
+  modelId: string;
+  reasoningEffort: string;
+}>;
+export type Workspace = Readonly<{
+  workspaceId: string;
+  orgId: string;
+  name: string;
+  status: WorkspaceStatus;
+  /** Harness ids as sent; one this client does not know is kept as is. */
+  allowedHarnesses: readonly string[];
+  defaultHarness: string;
+  connectionId: string;
+  allowedModels: readonly string[];
+  defaultModel: ModelChoice | null;
+  quota: Quota;
+  volume: Readonly<{
+    state: VolumeState;
+    usedGib: number | null;
+    measuredAt: string | null;
+  }>;
+  agentCount: number;
+  memberCount: number;
+  purgeAfter: string | null;
+  createdAt: string;
+  updatedAt: string;
+  revision: number;
+}>;
+
+export function parseWorkspace(value: unknown): Workspace {
+  const raw = record(value, "workspace");
+  const volume = record(raw.volume, "volume");
+  const defaultModel =
+    raw.default_model && typeof raw.default_model === "object"
+      ? record(raw.default_model, "default_model")
+      : undefined;
+  return {
+    workspaceId: text(raw, "workspace_id"),
+    orgId: text(raw, "org_id"),
+    name: text(raw, "name"),
+    status: oneOf(WORKSPACE_STATUSES, raw.status),
+    allowedHarnesses: strings(raw, "allowed_harnesses"),
+    defaultHarness: text(raw, "default_harness"),
+    connectionId: text(raw, "connection_id"),
+    allowedModels: strings(raw, "allowed_models"),
+    defaultModel: defaultModel
+      ? {
+          modelId: text(defaultModel, "model_id"),
+          reasoningEffort: text(defaultModel, "reasoning_effort"),
+        }
+      : null,
+    quota: parseQuota(raw.quota),
+    volume: {
+      state: oneOf(VOLUME_STATES, volume.state),
+      usedGib: nullableNumber(volume, "used_gib"),
+      measuredAt: nullableText(volume, "measured_at"),
+    },
+    agentCount: integer(raw, "agent_count"),
+    memberCount: integer(raw, "member_count"),
+    purgeAfter: nullableText(raw, "purge_after"),
+    createdAt: text(raw, "created_at"),
+    updatedAt: text(raw, "updated_at"),
+    revision: integer(raw, "revision"),
+  };
+}
+
+// ---- Connections -------------------------------------------------------
+
+export const CONNECTION_KINDS = [
+  "aigentis_bedrock",
+  "customer_bedrock",
+  "customer_anthropic",
+  "customer_openai_compatible",
+] as const;
+const CONNECTION_STATUSES = [
+  "pending_verification",
+  "active",
+  "failed",
+] as const;
+const VERIFICATION_RESULTS = ["succeeded", "failed"] as const;
+
+export type ConnectionKind = (typeof CONNECTION_KINDS)[number] | "unknown";
+export type ConnectionStatus = (typeof CONNECTION_STATUSES)[number] | "unknown";
+export type ConnectionModel = Readonly<{
+  modelId: string;
+  name: string;
+  upstreamModel: string;
+  displayName: string;
+  reasoningEfforts: readonly string[];
+  fast: boolean;
+}>;
+export type ConnectionSettings = Readonly<{
+  roleArn?: string;
+  region?: string;
+  /** Issued by the server; the customer puts it in the role's trust policy. */
+  externalId?: string;
+  trustedPrincipalArn?: string;
+  baseUrl?: string;
+}>;
+export type Verification = Readonly<{
+  result: "succeeded" | "failed" | "unknown";
+  /** Verification error codes are an open set; shown through `verificationMessage`. */
+  errorCode: string | null;
+  at: string | null;
+}>;
+/** Secrets are write-only: only whether one is stored, and when it changed. */
+export type Connection = Readonly<{
+  connectionId: string;
+  orgId: string;
+  name: string;
+  kind: ConnectionKind;
+  status: ConnectionStatus;
+  settings: ConnectionSettings;
+  hasSecret: boolean;
+  secretUpdatedAt: string | null;
+  models: readonly ConnectionModel[];
+  lastVerification: Verification | null;
+  workspaceCount: number;
+  createdAt: string;
+  updatedAt: string;
+  revision: number;
+}>;
+
+function parseModel(value: unknown): ConnectionModel {
+  const raw = record(value, "model");
+  const modelId = text(raw, "model_id");
+  return {
+    modelId,
+    name: optionalText(raw, "name") ?? modelId,
+    upstreamModel: optionalText(raw, "upstream_model") ?? "",
+    displayName: optionalText(raw, "display_name") ?? modelId,
+    reasoningEfforts: Array.isArray(raw.reasoning_efforts)
+      ? raw.reasoning_efforts.filter(
+          (effort): effort is string => typeof effort === "string",
+        )
+      : [],
+    fast: raw.fast === true,
+  };
+}
+
+export function parseConnection(value: unknown): Connection {
+  const raw = record(value, "connection");
+  const settings = record(raw.settings ?? {}, "settings");
+  const verification =
+    raw.last_verification && typeof raw.last_verification === "object"
+      ? record(raw.last_verification, "last_verification")
+      : undefined;
+  return {
+    connectionId: text(raw, "connection_id"),
+    orgId: text(raw, "org_id"),
+    name: text(raw, "name"),
+    kind: oneOf(CONNECTION_KINDS, raw.kind),
+    status: oneOf(CONNECTION_STATUSES, raw.status),
+    settings: {
+      ...(optionalText(settings, "role_arn") !== undefined
+        ? { roleArn: optionalText(settings, "role_arn") as string }
+        : {}),
+      ...(optionalText(settings, "region") !== undefined
+        ? { region: optionalText(settings, "region") as string }
+        : {}),
+      ...(optionalText(settings, "external_id") !== undefined
+        ? { externalId: optionalText(settings, "external_id") as string }
+        : {}),
+      ...(optionalText(settings, "trusted_principal_arn") !== undefined
+        ? {
+            trustedPrincipalArn: optionalText(
+              settings,
+              "trusted_principal_arn",
+            ) as string,
+          }
+        : {}),
+      ...(optionalText(settings, "base_url") !== undefined
+        ? { baseUrl: optionalText(settings, "base_url") as string }
+        : {}),
+    },
+    hasSecret: raw.has_secret === true,
+    secretUpdatedAt: nullableText(raw, "secret_updated_at"),
+    models: list(raw, "models", parseModel),
+    lastVerification: verification
+      ? {
+          result: oneOf(VERIFICATION_RESULTS, verification.result),
+          errorCode: nullableText(verification, "error_code"),
+          at: nullableText(verification, "at"),
+        }
+      : null,
+    workspaceCount: integer(raw, "workspace_count"),
+    createdAt: text(raw, "created_at"),
+    updatedAt: text(raw, "updated_at"),
+    revision: integer(raw, "revision"),
+  };
+}
+
+// ---- Members and directory --------------------------------------------
+
+const MEMBER_ROLES = ["member", "admin"] as const;
+export type MemberRole = (typeof MEMBER_ROLES)[number] | "unknown";
+export type Member = Readonly<{
+  subject: string;
+  role: MemberRole;
+  isDefault: boolean;
+  email?: string;
+  name?: string;
+  addedAt: string;
+}>;
+export type Person = Readonly<{
+  subject: string;
+  email?: string;
+  name?: string;
+}>;
+
+export function parseMember(value: unknown): Member {
+  const raw = record(value, "member");
+  const email = optionalText(raw, "email");
+  const name = optionalText(raw, "name");
+  return {
+    subject: text(raw, "subject"),
+    role: oneOf(MEMBER_ROLES, raw.role),
+    isDefault: raw.is_default === true,
+    ...(email ? { email } : {}),
+    ...(name ? { name } : {}),
+    addedAt: text(raw, "added_at"),
+  };
+}
+export function parsePerson(value: unknown): Person {
+  const raw = record(value, "person");
+  const email = optionalText(raw, "email");
+  const name = optionalText(raw, "name");
+  return {
+    subject: text(raw, "subject"),
+    ...(email ? { email } : {}),
+    ...(name ? { name } : {}),
+  };
+}
+
+// ---- Envelopes ---------------------------------------------------------
+
+export type Page<T> = Readonly<{ items: T[]; nextCursor?: string }>;
+
+export function parsePage<T>(
+  value: unknown,
+  key: string,
+  read: (item: unknown) => T,
+): Page<T> {
+  const raw = record(value, "reply");
+  const nextCursor = optionalText(raw, "next_cursor");
+  return {
+    items: list(raw, key, read),
+    ...(nextCursor ? { nextCursor } : {}),
+  };
+}
+
+/** The resource under `key` in a `{ key: resource }` reply. */
+export function parseOne<T>(
+  value: unknown,
+  key: string,
+  read: (item: unknown) => T,
+): T {
+  return read(record(value, "reply")[key]);
+}
+export function parseList<T>(
+  value: unknown,
+  key: string,
+  read: (item: unknown) => T,
+): T[] {
+  return list(record(value, "reply"), key, read);
+}
+export function parseFlag(value: unknown, key: string): boolean {
+  return record(value, "reply")[key] === true;
+}

@@ -97,3 +97,14 @@ configuration and branding so upstream merges stay cheap:
   S3 + CloudFront) and public key. Feed promotion uploads through a separate
   OIDC role in the `colmenis-desktop-feed` environment and refuses any version
   that is not newer than the one served (`scripts/feed-version-guard.mjs`).
+- Organization admin panel: Settings → Plugins → Builderlab gains an
+  **Organization** section, shown only when `v1/auth/me` returns
+  `capabilities.can_administer_organization: true` (absent reads as false; the
+  server enforces it on every call). It manages an organization's workspaces,
+  their members, and model connections, and shows its status, limits and usage
+  (`src/bundled/builderlab/admin/`). The client speaks the runtime's
+  organization admin API (`/api/goose/v1/colmenis/admin/*`, 30 `POST` routes),
+  which the forwarder allow-list (`BUILDERLAB_FI_ROUTES` in
+  `crates/plugin-manager/src/lib.rs`) and the development broker
+  (`browser-host/builderlab.mjs`, which also maps the new capability) admit.
+  Agents and spend screens are not built yet.

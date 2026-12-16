@@ -265,6 +265,103 @@ it.each([undefined, "", "http://builderlab.example"])(
   },
 );
 
+it.each([
+  [true, { can_administer_organization: true }],
+  [false, { can_administer_organization: false }],
+  [false, {}],
+])(
+  "offers the organization admin section only to an administrator (%s, %o)",
+  async (offered, capabilities) => {
+    const viewer = "01".repeat(32);
+    native.invoke.mockImplementation(async (command) => {
+      if (command === "nsec_backup_session" || command === "nsec_backup_retry")
+        return;
+      if (command === "identity_restore") return viewer;
+      throw new Error(`Unexpected command ${command}`);
+    });
+    const identity = fiBuild(async (url) =>
+      reply(
+        url.endsWith("/v1/auth/me")
+          ? { subject: "admin", expires_at: "2030", capabilities }
+          : url.endsWith("/v1/colmenis/admin/orgs/list")
+            ? { organizations: [] }
+            : url.endsWith("/nostr-identities/current")
+              ? { identity: { pubkey_hex: viewer } }
+              : { communities: [], can_create: true, agents: [], status: 1 },
+      ),
+    );
+    vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+    const root = new Context();
+    const runtime = new PluginRuntime(root, fiPlugin);
+    new HostService(root);
+    provideApps(root);
+    const cards = new SettingsCardsService(root);
+    new DecisionsService(root, localStorage);
+    new SpeechService(root, localStorage);
+    const community = communityFixture(null);
+    root.provide("relay", community.relay as never);
+    root.provide("navigation", { open: vi.fn() } as never);
+    root.provide("federatedIdentity", identity.service);
+    provideKnownCommunities(root, community.viewer);
+    provideAgents(root, community);
+    try {
+      runtime.reconcile([
+        {
+          manifest: { ...manifest, apiVersion: 1 },
+          source: "bundled",
+          revision: "bundled",
+          enabled: true,
+          previous: null,
+          reloadable: false,
+          error: null,
+        },
+      ]);
+      await waitFor(() => expect(cards.snapshot()).toHaveLength(1));
+      const Card = cards.snapshot()[0]?.component;
+      if (!Card) throw new Error("Missing Builderlab card");
+      await identity.service.signIn();
+      render(<Card active={() => true} />);
+      await screen.findByRole("region", { name: "Communities" });
+      if (offered) {
+        const card = await screen.findByRole("region", {
+          name: "Organization",
+        });
+        // Offering it reads nothing from the admin API.
+        expect(
+          identity
+            .forwarded()
+            .some((call) => call.path.includes("/colmenis/admin/")),
+        ).toBe(false);
+        await userEvent.click(
+          within(card).getByRole("button", { name: /^Open / }),
+        );
+        await waitFor(() =>
+          expect(identity.forwarded().map((call) => call.url)).toContain(
+            "https://builderlab.example/api/goose/v1/colmenis/admin/orgs/list",
+          ),
+        );
+      } else {
+        // Hosted communities load once signed in, with the account read.
+        await waitFor(() =>
+          expect(
+            identity
+              .forwarded()
+              .some((call) => call.url.endsWith("/v1/buzz/communities/list")),
+          ).toBe(true),
+        );
+        expect(
+          screen.queryByRole("region", { name: "Organization" }),
+        ).toBeNull();
+      }
+    } finally {
+      cleanup();
+      await runtime.dispose();
+      await root.fiber.dispose();
+      await community.dispose();
+    }
+  },
+);
+
 it("a build with neither NIP-FI nor the development broker has no Builderlab", async () => {
   vi.stubEnv("VITE_BUZZ_FEDERATED_IDENTITY", "0");
   vi.stubEnv("VITE_BUZZ_LIVE", "0");

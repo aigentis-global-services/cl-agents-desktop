@@ -297,3 +297,28 @@ cap: 30 seconds unless the listen asks for longer with `maxSeconds`, sent as
 `max_seconds`, so a forgotten microphone cannot run long. Voice commands never
 ask. Builderlab may grant less than was asked (its ceiling is an hour), and the
 granted `max_seconds` reaches the listen's `onCallLimit`.
+
+## Organization admin
+
+`admin/` is the Organization section of Settings → Plugins → Builderlab, for
+an account whose `capabilities.can_administer_organization` is true (an absent
+field is false). Hiding it is a courtesy; the runtime that serves
+`/api/goose/v1/colmenis/admin/*` (contract: `docs/admin-api-contract.md` in the
+workspace) authorizes every call. Nothing is read until the section is opened.
+
+- `client.ts` posts each route to its fixed path (the forwarder grants exact
+  paths) and checks every reply in `schema.ts`: an unknown enum value reads as
+  `"unknown"`, a malformed reply is `invalid_response`. Errors carry the
+  contract's code, and the words shown come from this client, never from the
+  server's message. A 404 without the runtime's code, or from `orgs/list`, means
+  the API is not served yet and the panel says so instead of showing data.
+- Secrets are write-only. A connection's key is sent once in
+  `connections/create|update`, the form field is emptied at submit, and
+  replies only carry `has_secret` and `secret_updated_at`. Nothing is cached.
+- A create keeps one idempotency key while its request is unchanged (a hash of
+  the body, in memory) and takes a new one when it changes. Updates send the
+  `revision` they read; a `revision_conflict` offers the latest version and
+  never overwrites it.
+- `fake-server.ts` and `wire-fixtures.ts` build contract-shaped replies for
+  tests and `tests/browser/org-admin-panel.spec.mjs`. The shipped app never
+  imports them.

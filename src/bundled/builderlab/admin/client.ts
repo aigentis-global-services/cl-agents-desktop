@@ -1,0 +1,589 @@
+import type { HostResponse } from "../../../features/host/service";
+import {
+  UNAUTHORIZED,
+  type BuilderlabSession,
+  type Credential,
+} from "../session";
+import {
+  InvalidReply,
+  parseConnection,
+  parseFlag,
+  parseList,
+  parseMember,
+  parseOne,
+  parseOrganization,
+  parseOrganizationSummary,
+  parsePage,
+  parsePerson,
+  parseQuotaReport,
+  parseWorkspace,
+  type ConnectionKind,
+  type MemberRole,
+  type ModelChoice,
+  type QuotaInput,
+} from "./schema";
+
+/** The admin routes the runtime serves under the Builderlab API root. */
+const ROOT = "/v1/colmenis/admin/";
+
+const MESSAGES: Record<string, string> = {
+  session_required: "Your sign-in has ended. Sign in again.",
+  session_expired: "Your sign-in has ended. Sign in again.",
+  unauthorized: UNAUTHORIZED,
+  authorization_denied:
+    "Your account isn’t an administrator of this organization.",
+  operator_only: "Only Colmenis operators can make this change.",
+  organization_not_found: "This organization isn’t available to your account.",
+  not_found: "That item no longer exists. Reload to see the current list.",
+  invalid_request:
+    "Colmenis didn’t accept these details. Check them and try again.",
+  request_too_large:
+    "That request is too large. Shorten the details and try again.",
+  revision_conflict:
+    "Someone else changed this while you were editing. Load their changes, then make yours again.",
+  idempotency_key_reused:
+    "These details changed after they were first sent. Check them and submit again.",
+  name_taken: "Another item in this organization already uses that name.",
+  organization_offboarding:
+    "This organization is being offboarded, so it can’t be changed.",
+  organization_suspended: "This organization is suspended.",
+  workspace_not_empty:
+    "This workspace still has agents. Move or delete them first.",
+  workspace_deleting:
+    "This workspace is being deleted. Restore it to change it.",
+  connection_in_use:
+    "A workspace still uses this connection. Switch those workspaces to another connection first.",
+  model_in_use:
+    "A workspace still allows a model you removed. Remove it from that workspace first.",
+  member_owns_agents:
+    "This member owns agents in the workspace. Move or delete their agents first.",
+  owner_inactive: "The owner of this agent is no longer active.",
+  invalid_state: "That isn’t possible in the current state.",
+  quota_exceeded:
+    "This would go over a limit. Choose a lower amount, or ask a Colmenis operator to raise the organization’s limit.",
+  harness_not_allowed: "This workspace doesn’t allow that harness.",
+  model_not_allowed:
+    "That model isn’t offered by the connection or allowed in the workspace.",
+  effort_unsupported: "That model doesn’t support the chosen reasoning effort.",
+  connection_exists:
+    "This organization already has an aiGentis Bedrock connection.",
+  temporarily_unavailable:
+    "Colmenis is temporarily unavailable. Try again in a moment.",
+  directory_unavailable: "The member directory isn’t available.",
+  api_unavailable:
+    "The organization admin service isn’t available on this server yet.",
+  network: "Couldn’t reach Colmenis. Check your connection and try again.",
+  invalid_response: "Colmenis sent a reply this version of the app can’t read.",
+};
+const NEUTRAL = "Colmenis couldn’t complete this request.";
+
+/** A refusal or failure, with the words to show. `code` is the contract's
+ * error code, or one of this client's: `api_unavailable`, `network`,
+ * `unauthorized`, `invalid_response`. The server's own message is never
+ * shown: it is written for logs, not for this panel. */
+export class AdminApiError extends Error {
+  readonly code: string;
+  readonly status: number | undefined;
+  /** For support: the request's id in the runtime's log. */
+  readonly correlationId: string | undefined;
+  readonly retryAfterSeconds: number | undefined;
+  constructor(
+    code: string,
+    status?: number,
+    details: {
+      correlationId?: string | undefined;
+      retryAfterSeconds?: number | undefined;
+    } = {},
+  ) {
+    const retry =
+      code === "rate_limited"
+        ? details.retryAfterSeconds
+          ? `Too many requests. Wait ${details.retryAfterSeconds} seconds and try again.`
+          : "Too many requests. Wait a moment and try again."
+        : undefined;
+    super(retry ?? MESSAGES[code] ?? NEUTRAL);
+    this.name = "AdminApiError";
+    this.code = code;
+    this.status = status;
+    this.correlationId = details.correlationId;
+    this.retryAfterSeconds = details.retryAfterSeconds;
+  }
+}
+
+/** The words for any failure the panel catches. */
+export function adminErrorMessage(error: unknown): string {
+  return error instanceof AdminApiError ? error.message : NEUTRAL;
+}
+/** The API is absent or down, rather than refusing this request. */
+export function isUnavailable(error: unknown): boolean {
+  return (
+    error instanceof AdminApiError &&
+    ["api_unavailable", "temporarily_unavailable", "network"].includes(
+      error.code,
+    )
+  );
+}
+
+const header = (response: HostResponse, name: string) =>
+  Object.entries(response.headers).find(
+    ([key]) => key.toLowerCase() === name,
+  )?.[1];
+
+export type WorkspaceFields = {
+  name: string;
+  allowedHarnesses: readonly string[];
+  defaultHarness: string;
+  connectionId: string;
+  allowedModels: readonly string[];
+  defaultModel: ModelChoice;
+  quota: QuotaInput;
+};
+export type WorkspaceCreate = Omit<WorkspaceFields, "quota"> & {
+  quota?: QuotaInput;
+};
+export type WorkspaceUpdate = Partial<WorkspaceFields>;
+
+export type ModelInput = Readonly<{
+  name: string;
+  upstreamModel: string;
+  displayName: string;
+  reasoningEfforts: readonly string[];
+  fast: boolean;
+}>;
+export type ConnectionSettingsInput = Readonly<{
+  roleArn?: string;
+  region?: string;
+  baseUrl?: string;
+}>;
+export type ConnectionCreate = Readonly<{
+  name: string;
+  kind: Exclude<ConnectionKind, "unknown">;
+  settings: ConnectionSettingsInput;
+  /** Written once and never read back. */
+  secret?: string;
+  models?: readonly ModelInput[];
+}>;
+export type ConnectionUpdate = Readonly<{
+  name?: string;
+  settings?: ConnectionSettingsInput;
+  /** Replaces the stored secret; absent keeps it. */
+  secret?: string;
+  models?: readonly ModelInput[];
+}>;
+
+const drop = (value: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined));
+
+const nonEmpty = (value: Record<string, unknown>) =>
+  Object.keys(value).length ? value : undefined;
+
+const wireQuota = (quota: QuotaInput) =>
+  drop({
+    max_agents: quota.maxAgents,
+    volume_gib: quota.volumeGib,
+    monthly_budget_usd: quota.monthlyBudgetUsd,
+    rpm: quota.rpm,
+    tpm: quota.tpm,
+  });
+const wireWorkspace = (fields: Partial<WorkspaceFields>) =>
+  drop({
+    name: fields.name,
+    allowed_harnesses: fields.allowedHarnesses,
+    default_harness: fields.defaultHarness,
+    connection_id: fields.connectionId,
+    allowed_models: fields.allowedModels,
+    default_model: fields.defaultModel && {
+      model_id: fields.defaultModel.modelId,
+      reasoning_effort: fields.defaultModel.reasoningEffort,
+    },
+    quota: fields.quota && nonEmpty(wireQuota(fields.quota)),
+  });
+const wireSettings = (settings: ConnectionSettingsInput) =>
+  drop({
+    role_arn: settings.roleArn,
+    region: settings.region,
+    base_url: settings.baseUrl,
+  });
+const wireModels = (models: readonly ModelInput[]) =>
+  models.map((model) => ({
+    name: model.name,
+    upstream_model: model.upstreamModel,
+    display_name: model.displayName,
+    reasoning_efforts: model.reasoningEfforts,
+    fast: model.fast,
+  }));
+
+type Paging = Readonly<{ cursor?: string | undefined; limit?: number }>;
+
+/**
+ * The organization admin routes under the signed-in Builderlab session. Each
+ * call is one POST to a fixed path (the forwarder grants exact paths only);
+ * ids travel in the body. Nothing is retried here: a read is repeated by the
+ * view, and a create is repeated with the same idempotency key by its form.
+ */
+export function createAdminClient(session: BuilderlabSession) {
+  function check(credential: Credential, signal: AbortSignal) {
+    signal.throwIfAborted();
+    if (
+      session.snapshot().status !== "signed-in" ||
+      session.credential() !== credential
+    )
+      throw new DOMException("Builderlab session changed.", "AbortError");
+  }
+  async function call(
+    path: string,
+    body: Record<string, unknown>,
+    signal: AbortSignal,
+  ): Promise<unknown> {
+    signal.throwIfAborted();
+    const credential = session.credential();
+    let response: HostResponse;
+    try {
+      response = await session.request(credential, {
+        path: `${ROOT}${path}`,
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+    } catch {
+      // Not the error itself: it can echo what was sent.
+      check(credential, signal);
+      throw new AdminApiError("network");
+    }
+    check(credential, signal);
+    let value: unknown;
+    try {
+      value = JSON.parse(response.body);
+    } catch {
+      /* A plain-text refusal: the status carries the meaning. */
+    }
+    if (response.status >= 200 && response.status < 300) {
+      if (!value || typeof value !== "object" || Array.isArray(value))
+        throw new AdminApiError("invalid_response", response.status);
+      return value;
+    }
+    const envelope = value as
+      | { error?: { code?: unknown }; correlation_id?: unknown }
+      | null
+      | undefined;
+    const named =
+      typeof envelope?.error?.code === "string"
+        ? envelope.error.code
+        : undefined;
+    const retry = Number(header(response, "retry-after"));
+    const details = {
+      correlationId:
+        typeof envelope?.correlation_id === "string"
+          ? envelope.correlation_id
+          : undefined,
+      retryAfterSeconds:
+        Number.isFinite(retry) && retry > 0 ? retry : undefined,
+    };
+    let code = named;
+    if (response.status === 401) code ??= "unauthorized";
+    else if (response.status === 404) {
+      // Until the runtime serves these paths, Builderlab answers 404 for
+      // them. Only a resource lookup can mean "not found": `orgs/list` has
+      // no resource, and an answer without the runtime's code is not its.
+      const resource =
+        named === "not_found" || named === "organization_not_found";
+      if (path === "orgs/list" || !resource) code = "api_unavailable";
+    } else if (response.status === 413) code ??= "request_too_large";
+    else if (response.status === 429) code ??= "rate_limited";
+    else if (
+      response.status === 502 ||
+      response.status === 503 ||
+      response.status === 504
+    )
+      code ??= "temporarily_unavailable";
+    throw new AdminApiError(
+      code ?? `http_${response.status}`,
+      response.status,
+      details,
+    );
+  }
+  /** Reads a reply; a shape the contract does not promise is an invalid reply. */
+  async function read<T>(
+    path: string,
+    body: Record<string, unknown>,
+    signal: AbortSignal,
+    parse: (value: unknown) => T,
+  ): Promise<T> {
+    const value = await call(path, body, signal);
+    try {
+      return parse(value);
+    } catch (error) {
+      if (error instanceof InvalidReply)
+        throw new AdminApiError("invalid_response");
+      throw error;
+    }
+  }
+  const paging = (page: Paging) =>
+    drop({ cursor: page.cursor, limit: page.limit });
+  const workspaceIn = (orgId: string, workspaceId: string) => ({
+    org_id: orgId,
+    workspace_id: workspaceId,
+  });
+  const connectionIn = (orgId: string, connectionId: string) => ({
+    org_id: orgId,
+    connection_id: connectionId,
+  });
+  const oneWorkspace = (value: unknown) =>
+    parseOne(value, "workspace", parseWorkspace);
+  const oneConnection = (value: unknown) =>
+    parseOne(value, "connection", parseConnection);
+
+  return {
+    /** The organizations the account administers; never provisions one. */
+    organizations: (signal: AbortSignal) =>
+      read("orgs/list", {}, signal, (value) =>
+        parseList(value, "organizations", parseOrganizationSummary),
+      ),
+    /** Provisions the organization on first access. */
+    organization: (orgId: string, signal: AbortSignal) =>
+      read("orgs/get", { org_id: orgId }, signal, (value) =>
+        parseOne(value, "organization", parseOrganization),
+      ),
+    quotas: (orgId: string, signal: AbortSignal) =>
+      read("quotas/get", { org_id: orgId }, signal, parseQuotaReport),
+
+    listWorkspaces: (
+      orgId: string,
+      page: Paging & { status?: "active" | "deleting" },
+      signal: AbortSignal,
+    ) =>
+      read(
+        "workspaces/list",
+        { org_id: orgId, ...drop({ status: page.status }), ...paging(page) },
+        signal,
+        (value) => parsePage(value, "workspaces", parseWorkspace),
+      ),
+    getWorkspace: (orgId: string, workspaceId: string, signal: AbortSignal) =>
+      read(
+        "workspaces/get",
+        workspaceIn(orgId, workspaceId),
+        signal,
+        oneWorkspace,
+      ),
+    createWorkspace: (
+      orgId: string,
+      idempotencyKey: string,
+      input: WorkspaceCreate,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "workspaces/create",
+        {
+          org_id: orgId,
+          idempotency_key: idempotencyKey,
+          ...wireWorkspace(input),
+        },
+        signal,
+        oneWorkspace,
+      ),
+    /** Only the fields in `patch` change; a stale `expectedRevision` is a
+     * 409 `revision_conflict` and changes nothing. */
+    updateWorkspace: (
+      orgId: string,
+      workspaceId: string,
+      patch: WorkspaceUpdate,
+      expectedRevision: number,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "workspaces/update",
+        {
+          ...workspaceIn(orgId, workspaceId),
+          expected_revision: expectedRevision,
+          ...wireWorkspace(patch),
+        },
+        signal,
+        oneWorkspace,
+      ),
+    deleteWorkspace: (
+      orgId: string,
+      workspaceId: string,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "workspaces/delete",
+        workspaceIn(orgId, workspaceId),
+        signal,
+        oneWorkspace,
+      ),
+    restoreWorkspace: (
+      orgId: string,
+      workspaceId: string,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "workspaces/restore",
+        workspaceIn(orgId, workspaceId),
+        signal,
+        oneWorkspace,
+      ),
+
+    listMembers: (
+      orgId: string,
+      workspaceId: string,
+      page: Paging,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "members/list",
+        { ...workspaceIn(orgId, workspaceId), ...paging(page) },
+        signal,
+        (value) => parsePage(value, "members", parseMember),
+      ),
+    addMember: (
+      orgId: string,
+      workspaceId: string,
+      subject: string,
+      role: Exclude<MemberRole, "unknown">,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "members/add",
+        { ...workspaceIn(orgId, workspaceId), subject, role },
+        signal,
+        (value) => parseOne(value, "member", parseMember),
+      ),
+    updateMember: (
+      orgId: string,
+      workspaceId: string,
+      subject: string,
+      role: Exclude<MemberRole, "unknown">,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "members/update",
+        { ...workspaceIn(orgId, workspaceId), subject, role },
+        signal,
+        (value) => parseOne(value, "member", parseMember),
+      ),
+    /** False when the subject was not a member. */
+    removeMember: (
+      orgId: string,
+      workspaceId: string,
+      subject: string,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "members/remove",
+        { ...workspaceIn(orgId, workspaceId), subject },
+        signal,
+        (value) => parseFlag(value, "removed"),
+      ),
+    /** `null` clears the account's default workspace. */
+    setDefaultWorkspace: (
+      orgId: string,
+      subject: string,
+      workspaceId: string | null,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "members/set-default",
+        { org_id: orgId, subject, workspace_id: workspaceId },
+        signal,
+        () => undefined,
+      ),
+    /** Rejects with `directory_unavailable` while the server has no directory. */
+    searchDirectory: (
+      orgId: string,
+      query: string,
+      page: Paging,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "directory/search",
+        { org_id: orgId, ...(query ? { query } : {}), ...paging(page) },
+        signal,
+        (value) => parsePage(value, "people", parsePerson),
+      ),
+
+    listConnections: (orgId: string, page: Paging, signal: AbortSignal) =>
+      read(
+        "connections/list",
+        { org_id: orgId, ...paging(page) },
+        signal,
+        (value) => parsePage(value, "connections", parseConnection),
+      ),
+    getConnection: (orgId: string, connectionId: string, signal: AbortSignal) =>
+      read(
+        "connections/get",
+        connectionIn(orgId, connectionId),
+        signal,
+        oneConnection,
+      ),
+    /** `secret` goes into this one request and nowhere else. */
+    createConnection: (
+      orgId: string,
+      idempotencyKey: string,
+      input: ConnectionCreate,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "connections/create",
+        {
+          org_id: orgId,
+          idempotency_key: idempotencyKey,
+          name: input.name,
+          kind: input.kind,
+          settings: wireSettings(input.settings),
+          ...(input.secret ? { secret: input.secret } : {}),
+          ...(input.models ? { models: wireModels(input.models) } : {}),
+        },
+        signal,
+        oneConnection,
+      ),
+    updateConnection: (
+      orgId: string,
+      connectionId: string,
+      patch: ConnectionUpdate,
+      expectedRevision: number,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "connections/update",
+        {
+          ...connectionIn(orgId, connectionId),
+          expected_revision: expectedRevision,
+          ...drop({
+            name: patch.name,
+            settings: patch.settings && wireSettings(patch.settings),
+            secret: patch.secret || undefined,
+            models: patch.models && wireModels(patch.models),
+          }),
+        },
+        signal,
+        oneConnection,
+      ),
+    /** A failed check is still a reply: read `lastVerification`. */
+    verifyConnection: (
+      orgId: string,
+      connectionId: string,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "connections/verify",
+        connectionIn(orgId, connectionId),
+        signal,
+        oneConnection,
+      ),
+    deleteConnection: (
+      orgId: string,
+      connectionId: string,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "connections/delete",
+        connectionIn(orgId, connectionId),
+        signal,
+        (value) => parseFlag(value, "deleted"),
+      ),
+  };
+}
+export type AdminClient = ReturnType<typeof createAdminClient>;
