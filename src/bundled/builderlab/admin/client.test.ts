@@ -127,6 +127,35 @@ it("reads an organization with its quota and the quota usage", async () => {
   expect(quotas.defaults.workspace.maxAgents).toBe(5);
 });
 
+it("reads storage and spend the server has not measured yet", async () => {
+  const wire = wireQuotas();
+  const h = await fixture(
+    reply({
+      ...wire,
+      org: {
+        ...wire.org,
+        usage: { ...wire.org.usage, volume_used_gib: null, spend_usd: null },
+      },
+      workspaces: wire.workspaces.map((workspace) => ({
+        ...workspace,
+        usage: { agents: 0, volume_used_gib: null, spend_usd: null },
+      })),
+    }),
+  );
+  const quotas = await h.client.quotas(ORG_ID, h.signal);
+  expect(quotas.org.usage).toEqual({
+    workspaces: 2,
+    agents: 4,
+    volumeUsedGib: null,
+    spendUsd: null,
+  });
+  expect(quotas.workspaces[0]?.usage).toEqual({
+    agents: 0,
+    volumeUsedGib: null,
+    spendUsd: null,
+  });
+});
+
 it("keeps working when the server sends a value this client does not know", async () => {
   const h = await fixture(
     reply({

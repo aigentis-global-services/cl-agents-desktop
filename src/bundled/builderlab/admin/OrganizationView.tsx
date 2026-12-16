@@ -8,6 +8,15 @@ import type { Quota } from "./schema";
 import { useLoad } from "./use-load";
 
 const of = (used: string, limit: string) => `${used} of ${limit}`;
+/** Usage against its limit; what the server has not measured is not shown as zero. */
+const measured = (
+  used: number | null,
+  limit: number,
+  show: (value: number) => string,
+) =>
+  used === null
+    ? `not measured yet, limit ${show(limit)}`
+    : of(show(used), show(limit));
 
 /** The organization's status, its limits and what each workspace uses. */
 export function OrganizationView({
@@ -83,11 +92,11 @@ export function OrganizationView({
             },
             {
               label: "Storage",
-              value: `${of(amount(usage.volumeUsedGib), amount(limit.volumeGib))} GiB`,
+              value: `${measured(usage.volumeUsedGib, limit.volumeGib, amount)} GiB`,
             },
             {
               label: "Spend this month",
-              value: of(money(usage.spendUsd), money(limit.monthlyBudgetUsd)),
+              value: measured(usage.spendUsd, limit.monthlyBudgetUsd, money),
             },
             { label: "Requests per minute", value: amount(limit.rpm) },
             { label: "Tokens per minute", value: amount(limit.tpm) },
@@ -115,17 +124,18 @@ export function OrganizationView({
                     String(workspace.usage.agents),
                     String(workspace.quota.maxAgents),
                   )}{" "}
-                  agents ·{" "}
-                  {of(
-                    amount(workspace.usage.volumeUsedGib),
-                    amount(workspace.quota.volumeGib),
+                  agents · Storage:{" "}
+                  {measured(
+                    workspace.usage.volumeUsedGib,
+                    workspace.quota.volumeGib,
+                    amount,
                   )}{" "}
-                  GiB ·{" "}
-                  {of(
-                    money(workspace.usage.spendUsd),
-                    money(workspace.quota.monthlyBudgetUsd),
-                  )}{" "}
-                  this month
+                  GiB · Spend this month:{" "}
+                  {measured(
+                    workspace.usage.spendUsd,
+                    workspace.quota.monthlyBudgetUsd,
+                    money,
+                  )}
                 </span>
               </li>
             ))}

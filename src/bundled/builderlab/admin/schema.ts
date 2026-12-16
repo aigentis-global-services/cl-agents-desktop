@@ -94,8 +94,9 @@ export function parseQuota(value: unknown): Quota {
 export type QuotaUsage = Readonly<{
   workspaces?: number;
   agents: number;
-  volumeUsedGib: number;
-  spendUsd: number;
+  /** Null while the server has no measurement. */
+  volumeUsedGib: number | null;
+  spendUsd: number | null;
 }>;
 export type QuotaReport = Readonly<{
   org: Readonly<{ quota: Quota; usage: QuotaUsage & { workspaces: number } }>;
@@ -115,8 +116,8 @@ function parseUsage(value: unknown): QuotaUsage {
       ? { workspaces: raw.workspaces }
       : {}),
     agents: number(raw, "agents"),
-    volumeUsedGib: number(raw, "volume_used_gib"),
-    spendUsd: number(raw, "spend_usd"),
+    volumeUsedGib: nullableNumber(raw, "volume_used_gib"),
+    spendUsd: nullableNumber(raw, "spend_usd"),
   };
 }
 
