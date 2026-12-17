@@ -17,6 +17,7 @@ const h = adminFixture({
   knowledgeServed: params.get("knowledge") !== "0",
   agentsServed: params.get("agents") !== "0",
   spendServed: params.get("usage") !== "0",
+  usersServed: params.get("users") !== "0",
 });
 if (params.has("bedrock")) h.fake.state.connections.push(h.fake.bedrock());
 const root = document.getElementById("root");

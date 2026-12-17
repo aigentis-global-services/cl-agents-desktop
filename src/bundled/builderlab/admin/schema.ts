@@ -640,6 +640,66 @@ export function parseSpendSummary(value: unknown): SpendSummary {
   };
 }
 
+// ---- Users -------------------------------------------------------------
+
+/** A person of the organization as BuilderLab recorded them at their last
+ * sign-in, with the agents they own and this month's spend. */
+export type OrgUser = Readonly<{
+  subject: string;
+  email?: string;
+  name?: string;
+  /** Keycloak realm roles that matter to Colmenis, as of the last sign-in. */
+  roles: readonly string[];
+  /** In the organization's administrators group at the last sign-in. */
+  orgAdmin: boolean;
+  lastSignInAt: string;
+  /** Set when an operator revoked access after the last sign-in. */
+  accessRevokedAt: string | null;
+  /** Agents they own that are not deleted. */
+  agents: number;
+  /** Null while spend cannot be read. */
+  spendUsd: number | null;
+}>;
+export type UsersPage = Page<OrgUser> &
+  Readonly<{
+    /** The month spend covers; null while spend cannot be read. */
+    spend: Readonly<{ periodStart: string; asOf: string }> | null;
+  }>;
+
+export function parseOrgUser(value: unknown): OrgUser {
+  const raw = record(value, "user");
+  if (typeof raw.org_admin !== "boolean")
+    throw new InvalidReply("org_admin is not a flag");
+  const email = optionalText(raw, "email");
+  const name = optionalText(raw, "name");
+  return {
+    subject: text(raw, "subject"),
+    ...(email ? { email } : {}),
+    ...(name ? { name } : {}),
+    roles: strings(raw, "roles"),
+    orgAdmin: raw.org_admin,
+    lastSignInAt: text(raw, "last_sign_in_at"),
+    accessRevokedAt: nullableText(raw, "access_revoked_at"),
+    agents: integer(raw, "agents"),
+    spendUsd: nullableNumber(raw, "spend_usd"),
+  };
+}
+
+export function parseUsersPage(value: unknown): UsersPage {
+  const raw = record(value, "reply");
+  const spend =
+    raw.spend === null || raw.spend === undefined
+      ? null
+      : record(raw.spend, "spend");
+  return {
+    ...parsePage(value, "users", parseOrgUser),
+    spend: spend && {
+      periodStart: text(spend, "period_start"),
+      asOf: text(spend, "as_of"),
+    },
+  };
+}
+
 // ---- Envelopes ---------------------------------------------------------
 
 export type Page<T> = Readonly<{ items: T[]; nextCursor?: string }>;

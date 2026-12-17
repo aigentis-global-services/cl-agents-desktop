@@ -20,6 +20,8 @@ import {
   wireOrganization,
   wireQuota,
   wireSpend,
+  wireUser,
+  wireUsers,
   wireWorkspace,
 } from "./wire-fixtures";
 
@@ -62,6 +64,12 @@ export function createFakeAdmin(
     agents?: Json[];
     /** The spend summary, as a patch of the wire fixture. */
     spend?: Json;
+    /** `false` answers `users/list` as a server without it does. */
+    usersServed?: boolean;
+    /** People of the organization, as patches of the wire fixture; the default is three. */
+    users?: Json[];
+    /** The period of `users/list`; `null` as when spend cannot be read. */
+    usersSpend?: Json | null;
     /** Granted bases nobody registered. */
     available?: string[];
     /** Registered bases, as patches of the wire fixture. */
@@ -121,6 +129,14 @@ export function createFakeAdmin(
       ]
     ).map((patch) => wireAgent(patch)) as Json[],
     spend: options.spend ?? ({} as Json),
+    usersServed: options.usersServed ?? true,
+    users: (options.users
+      ? options.users.map((patch) => wireUser(patch))
+      : wireUsers().users) as Json[],
+    usersSpend:
+      options.usersSpend === undefined
+        ? (wireUsers().spend as Json)
+        : options.usersSpend,
     /** Subjects that can no longer own a running agent: resuming theirs is refused. */
     inactiveOwners: new Set<string>(),
     /** Makes resuming answer 422 `quota_exceeded`. */
@@ -210,7 +226,8 @@ export function createFakeAdmin(
       !state.served ||
       (route.startsWith("knowledge/") && !state.knowledgeServed) ||
       (route.startsWith("agents/") && !state.agentsServed) ||
-      (route === "spend/summary" && !state.spendServed)
+      (route === "spend/summary" && !state.spendServed) ||
+      (route === "users/list" && !state.usersServed)
     )
       return { status: 404, headers: {}, body: "404 page not found" };
     const failure = state.failures.get(route);
@@ -303,6 +320,31 @@ export function createFakeAdmin(
     if (route.startsWith("agents/")) return agentRoute(route, body);
     if (route === "spend/summary")
       return json(wireSpend(state.spend as Record<string, unknown>));
+    if (route === "users/list") {
+      if (!state.directory) return apiError(503, "directory_unavailable");
+      const query = String(body.query ?? "").toLowerCase();
+      const found = state.users.filter((user) =>
+        [user.name, user.email].some((text) =>
+          String(text ?? "")
+            .toLowerCase()
+            .startsWith(query),
+        ),
+      );
+      const listed = JSON.parse(page(found, body, "users").body);
+      return json({
+        ...listed,
+        // Without spend, no one's spend is known either.
+        ...(state.usersSpend === null
+          ? {
+              users: listed.users.map((user: Json) => ({
+                ...user,
+                spend_usd: null,
+              })),
+            }
+          : {}),
+        spend: state.usersSpend,
+      });
+    }
     return apiError(400, "invalid_request");
   }
 

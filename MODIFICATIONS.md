@@ -117,4 +117,8 @@ configuration and branding so upstream merges stay cheap:
   read-only) and a **Usage** section (this month's spend against the budget,
   tokens, by workspace and by agent), over `agents/*` and `spend/summary`
   (already in the allow-list). Editing or moving an agent is not offered until
-  the runtime serves those routes.
+  the runtime serves those routes. A read-only **Users** section lists the
+  people of the organization (`users/list`, added to the allow-list, 62 of 64
+  operations): their Keycloak roles, administrators group, last sign-in and
+  revoked access as of their last sign-in, the agents they own and this
+  month's spend.

@@ -489,6 +489,7 @@ const BUILDERLAB_FI_ROUTES: &[&str] = &[
     "v1/colmenis/admin/agents/resume",
     "v1/colmenis/admin/agents/delete",
     "v1/colmenis/admin/spend/summary",
+    "v1/colmenis/admin/users/list",
 ];
 /// The matching Builderlab API base path, or empty when unconfigured.
 pub const BUILDERLAB_API_BASE_PATH: &str = env!("BUZZ_BUILDERLAB_API_BASE_PATH");
@@ -3231,7 +3232,7 @@ mod tests {
     /// to a fixed path, and the whole list still fits one grant.
     #[test]
     fn builderlab_routes_include_the_organization_admin_api_within_one_grant() {
-        const ADMIN_ROUTES: [&str; 34] = [
+        const ADMIN_ROUTES: [&str; 35] = [
             "orgs/list",
             "orgs/get",
             "orgs/update",
@@ -3266,6 +3267,7 @@ mod tests {
             "agents/resume",
             "agents/delete",
             "spend/summary",
+            "users/list",
         ];
         for route in ADMIN_ROUTES {
             let path = format!("v1/colmenis/admin/{route}");

@@ -13,6 +13,7 @@ import {
   PlugIcon,
   RobotIcon,
   ShieldIcon,
+  UsersIcon,
 } from "../../../shared/design-system/icons";
 import { ManagementHeader } from "../BuilderlabSettings";
 import { AgentsView } from "./AgentsView";
@@ -23,11 +24,13 @@ import { KnowledgeView } from "./KnowledgeView";
 import { LoadFailure } from "./parts";
 import { useLoad } from "./use-load";
 import { UsageView } from "./UsageView";
+import { UsersView } from "./UsersView";
 import { WorkspacesView } from "./WorkspacesView";
 
 type Tab =
   | "organization"
   | "workspaces"
+  | "users"
   | "agents"
   | "usage"
   | "connections"
@@ -129,7 +132,7 @@ export function AdminPanel({
       ) : (
         <InlineHeader level={3} title={org.alias} />
       )}
-      {/* Six sections outgrow a narrow settings column: let the strip wrap. */}
+      {/* Seven sections outgrow a narrow settings column: let the strip wrap. */}
       <div className="grid [&_.buzz-tabs-list]:max-w-full [&_.buzz-tabs-list]:flex-wrap">
         <Tabs<Tab>
           variant="capsule"
@@ -146,6 +149,11 @@ export function AdminPanel({
               value: "workspaces",
               label: "Workspaces",
               icon: <FolderSimpleIcon size={16} />,
+            },
+            {
+              value: "users",
+              label: "Users",
+              icon: <UsersIcon size={16} />,
             },
             {
               value: "agents",
@@ -183,6 +191,8 @@ export function AdminPanel({
                   client={client}
                   orgId={org.orgId}
                 />
+              ) : value === "users" ? (
+                <UsersView key={org.orgId} client={client} orgId={org.orgId} />
               ) : value === "agents" ? (
                 <AgentsView key={org.orgId} client={client} orgId={org.orgId} />
               ) : value === "usage" ? (

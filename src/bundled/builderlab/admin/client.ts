@@ -20,6 +20,7 @@ import {
   parsePerson,
   parseQuotaReport,
   parseSpendSummary,
+  parseUsersPage,
   parseWorkspace,
   type AgentStatus,
   type ConnectionKind,
@@ -314,7 +315,12 @@ export function createAdminClient(session: BuilderlabSession) {
       if (
         path === "orgs/list" ||
         !resource ||
-        (["knowledge/list", "agents/list", "spend/summary"].includes(path) &&
+        ([
+          "knowledge/list",
+          "agents/list",
+          "spend/summary",
+          "users/list",
+        ].includes(path) &&
           named === "not_found")
       )
         code = "api_unavailable";
@@ -651,6 +657,22 @@ export function createAdminClient(session: BuilderlabSession) {
       read("agents/delete", agentIn(orgId, agentId), signal, () => undefined),
     spendSummary: (orgId: string, signal: AbortSignal) =>
       read("spend/summary", { org_id: orgId }, signal, parseSpendSummary),
+    /** Read-only. Rejects with `directory_unavailable` while the server has no directory. */
+    listUsers: (
+      orgId: string,
+      page: Paging & { query?: string | undefined },
+      signal: AbortSignal,
+    ) =>
+      read(
+        "users/list",
+        {
+          org_id: orgId,
+          ...(page.query ? { query: page.query } : {}),
+          ...paging(page),
+        },
+        signal,
+        parseUsersPage,
+      ),
 
     listKnowledge: (orgId: string, signal: AbortSignal) =>
       read("knowledge/list", { org_id: orgId }, signal, parseKnowledgeList),

@@ -1032,3 +1032,85 @@ it("says the totals can exceed what the workspaces and agents add up to", async 
     screen.getByText(/name no agent, so they can be higher/i),
   ).toBeVisible();
 });
+
+it("lists each person with their Keycloak roles, last sign-in, agents and spend, read-only", async () => {
+  const h = mount();
+  await openTab(h.user, "Users");
+  const ana = await rowOf("Ana");
+  expect(ana.getByText("ana@acme.example")).toBeVisible();
+  expect(ana.getByText("Agent enrollment")).toBeVisible();
+  expect(ana.getByText("Remote agents")).toBeVisible();
+  expect(ana.getByText("Colmenis access")).toBeVisible();
+  expect(
+    ana.getByText("buzz-agents, buzz-remote-agents, buzz-user"),
+  ).toBeVisible();
+  expect(ana.getByText(/Dec 14, 2026/)).toBeVisible();
+  expect(ana.getByText("1 agent")).toBeVisible();
+  expect(ana.getByText("$8.60")).toBeVisible();
+  expect(ana.queryByText("Access revoked")).not.toBeInTheDocument();
+  const ben = await rowOf("Ben");
+  expect(ben.getByText("Organization administrator")).toBeVisible();
+  expect(ben.getByText("Community administrator")).toBeVisible();
+  expect(ben.getByText("Organization admin role")).toBeVisible();
+  const cora = await rowOf("Cora");
+  expect(cora.getByText("Access revoked")).toBeVisible();
+  expect(cora.getByText(/revoked on Dec 10, 2026/i)).toBeVisible();
+  expect(cora.getByText("No agents")).toBeVisible();
+  // The roles are a snapshot, and are changed in Keycloak, not here.
+  expect(screen.getByText(/as of each person’s last sign-in/i)).toBeVisible();
+  expect(screen.getByText(/next sign-in/i)).toBeVisible();
+  expect(screen.getByText(/spend since/i)).toBeVisible();
+  expect(
+    screen.queryByRole("button", { name: /edit|remove|revoke/i }),
+  ).not.toBeInTheDocument();
+  expect(calls(h, "users/list")[0]?.body).toEqual({
+    org_id: expect.any(String),
+  });
+});
+
+it("searches people on the server and shows more when there is another page", async () => {
+  const many = Array.from({ length: 51 }, (_, index) => ({
+    subject: `subject-${index}`,
+    name: `Person ${String(index).padStart(2, "0")}`,
+    email: `p${index}@acme.example`,
+  }));
+  const h = mount({ users: many });
+  await openTab(h.user, "Users");
+  expect(await screen.findByText("Person 49")).toBeVisible();
+  expect(screen.queryByText("Person 50")).not.toBeInTheDocument();
+  await h.user.click(screen.getByRole("button", { name: "Show more" }));
+  expect(await screen.findByText("Person 50")).toBeVisible();
+  await h.user.type(
+    screen.getByRole("searchbox", { name: "Search people" }),
+    "Person 07",
+  );
+  await waitFor(() =>
+    expect(screen.queryByText("Person 08")).not.toBeInTheDocument(),
+  );
+  expect(screen.getByText("Person 07")).toBeVisible();
+  expect(calls(h, "users/list").at(-1)?.body).toEqual({
+    org_id: expect.any(String),
+    query: "Person 07",
+  });
+});
+
+it("still lists people when this month's spend can't be read", async () => {
+  mount({ usersSpend: null });
+  await screen.findByRole("tab", { name: "Users" });
+  await userEvent.setup().click(await tab("Users"));
+  const ana = await rowOf("Ana");
+  expect(ana.getByText("Not available")).toBeVisible();
+  expect(screen.getByText(/spend isn’t available right now/i)).toBeVisible();
+});
+
+it("says users are not available yet on a server without the route, or without its directory", async () => {
+  const h = mount({ usersServed: false });
+  await openTab(h.user, "Users");
+  expect(await screen.findByText("Not available yet")).toBeVisible();
+  await openTab(h.user, "Agents");
+  expect(await screen.findByText("Ops helper")).toBeVisible();
+  cleanup();
+  const d = mount({ directory: false });
+  await openTab(d.user, "Users");
+  expect(await screen.findByText(/directory isn’t available/i)).toBeVisible();
+});
