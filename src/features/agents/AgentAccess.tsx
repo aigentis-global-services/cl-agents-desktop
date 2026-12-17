@@ -25,6 +25,7 @@ import { XIcon } from "../../shared/design-system/icons";
 import { abbreviatedPublicKey } from "../../shared/identity/public-key";
 import {
   MAX_ALLOWED,
+  MAX_HOSTED_CHANNELS,
   normalizePubkey,
   OWNER_ONLY,
   type AccessEdit,
@@ -53,9 +54,17 @@ const copy = ({ mode, allowed, channels, dmFromAnyone }: Policy): Policy => ({
 });
 
 /** The policy a draft saves as: sorted, and owner only with nobody added. */
-function effective({ mode, allowed, channels, dmFromAnyone }: Policy): Policy {
+function effective(
+  { mode, allowed, channels, dmFromAnyone }: Policy,
+  hosted = false,
+): Policy {
   const keys = [...allowed].sort();
   const ids = [...channels].sort();
+  // A hosted agent's people and channels combine; a local one has one list.
+  if (hosted)
+    return mode === "allowlist" && (keys.length || ids.length)
+      ? { mode, allowed: keys, channels: ids, dmFromAnyone: false }
+      : { mode: "owner_only", allowed: [], channels: [], dmFromAnyone: false };
   if (mode === "allowlist" && keys.length)
     return { mode, allowed: keys, channels: [], dmFromAnyone };
   if (mode === "channels" && ids.length)
@@ -64,13 +73,18 @@ function effective({ mode, allowed, channels, dmFromAnyone }: Policy): Policy {
 }
 
 /** The edit a saved-as policy sends: only the list its mode uses. */
-function accessEdit({ mode, allowed, channels, dmFromAnyone }: Policy) {
+function accessEdit(
+  { mode, allowed, channels, dmFromAnyone }: Policy,
+  hosted = false,
+) {
   const edit: AccessEdit =
-    mode === "allowlist"
-      ? { mode, allowed, dmFromAnyone }
-      : mode === "channels"
-        ? { mode, channels, dmFromAnyone }
-        : { mode, dmFromAnyone };
+    hosted && mode === "allowlist"
+      ? { mode, allowed, channels, dmFromAnyone }
+      : mode === "allowlist"
+        ? { mode, allowed, dmFromAnyone }
+        : mode === "channels"
+          ? { mode, channels, dmFromAnyone }
+          : { mode, dmFromAnyone };
   return edit;
 }
 
@@ -105,28 +119,63 @@ export function AgentAccessSettings({
   );
 }
 
-/** The people a hosted agent's provider lets instruct it: only the owner, or
- * the owner and a list. Its own turns run elsewhere, with all of its tools. */
+/** The people and channels a hosted agent's provider lets instruct it: only
+ * the owner, or the owner and any mix of the two. Its own turns run
+ * elsewhere, with all of its tools. */
 export function HostedAgentAccess({
   agent,
   allowed,
+  channels,
   save,
   session,
 }: {
   agent: Agent;
   /** The provider's list; undefined when it can't keep one. */
   allowed: readonly string[] | undefined;
-  save(allowed: readonly string[]): Promise<void>;
+  /** The provider's channels; undefined when it can't keep any, which
+   * offers none and never sends the field. */
+  channels?: readonly string[] | undefined;
+  /** Replaces only the lists that changed. */
+  save(
+    change: Readonly<{
+      allowed?: readonly string[];
+      channels?: readonly string[];
+    }>,
+  ): Promise<void>;
   session?: RelaySession | undefined;
 }) {
   const shown = useMemo<Agent>(
     () => ({
       ...agent,
-      access: allowed?.length
-        ? { ...OWNER_ONLY, mode: "allowlist", allowed }
-        : OWNER_ONLY,
+      access:
+        allowed?.length || channels?.length
+          ? {
+              ...OWNER_ONLY,
+              mode: "allowlist",
+              allowed: allowed ?? [],
+              channels: channels ?? [],
+            }
+          : OWNER_ONLY,
     }),
-    [agent, allowed],
+    [agent, allowed, channels],
+  );
+  const offersChannels = channels !== undefined;
+  const saveChanges = useMemo(
+    () => ({
+      save: (_: string, { access }: { access?: AccessEdit }) => {
+        const people =
+          access?.mode === "allowlist" ? (access.allowed ?? []) : [];
+        const chosen =
+          access?.mode === "allowlist" ? (access.channels ?? []) : [];
+        const change: { allowed?: string[]; channels?: string[] } = {};
+        if (!sameList(people, [...(allowed ?? [])].sort()))
+          change.allowed = [...people];
+        if (offersChannels && !sameList(chosen, [...(channels ?? [])].sort()))
+          change.channels = [...chosen];
+        return save(change);
+      },
+    }),
+    [allowed, channels, offersChannels, save],
   );
   if (!allowed)
     return (
@@ -137,10 +186,8 @@ export function HostedAgentAccess({
   return (
     <AccessEditor
       hosted
-      agents={{
-        save: (_, { access }) =>
-          save(access?.mode === "allowlist" ? (access.allowed ?? []) : []),
-      }}
+      hostedChannels={offersChannels}
+      agents={saveChanges}
       agent={shown}
       session={session}
     />
@@ -176,12 +223,16 @@ function AccessEditor({
   agent,
   session,
   hosted = false,
+  hostedChannels = false,
 }: {
   agents: Pick<Agents, "save">;
   agent: Agent;
   session?: RelaySession | undefined;
-  /** Offers only people, and says what they can do with a hosted agent. */
+  /** Offers people, and channels with them, never DMs, and says what they
+   * can do with a hosted agent. */
   hosted?: boolean;
+  /** A hosted agent's provider keeps channels as well as people. */
+  hostedChannels?: boolean;
 }) {
   const current: AgentAccess = agent.access;
   const form = useId();
@@ -197,16 +248,16 @@ function AccessEditor({
   const [done, setDone] = useState(false);
   const [picked, setPicked] =
     useState<ReadonlyMap<string, Profile>>(noProfiles);
-  const next = effective(draft);
+  const next = effective(draft, hosted);
   // Follow a policy saved elsewhere while nothing here is unsaved.
   if (basis !== current) {
-    const clean = samePolicy(next, effective(committed ?? basis));
+    const clean = samePolicy(next, effective(committed ?? basis, hosted));
     setBasis(current);
     setCommitted(undefined);
     if (clean && !saving) setDraft(copy(current));
   }
   const saved = committed ?? current;
-  const dirty = !samePolicy(next, effective(saved));
+  const dirty = !samePolicy(next, effective(saved, hosted));
 
   const profiles = useSyncExternalStore(
     session?.profiles.subscribe ?? noSubscribe,
@@ -237,8 +288,9 @@ function AccessEditor({
         channels: draft.channels.filter((item) => item !== id),
       });
     if (draft.channels.includes(id)) return;
-    if (draft.channels.length >= MAX_ALLOWED) {
-      setChannelError(`You can choose at most ${MAX_ALLOWED} channels.`);
+    const limit = hosted ? MAX_HOSTED_CHANNELS : MAX_ALLOWED;
+    if (draft.channels.length >= limit) {
+      setChannelError(`You can choose at most ${limit} channels.`);
       return;
     }
     edit({ ...draft, channels: [...draft.channels, id] });
@@ -276,7 +328,7 @@ function AccessEditor({
     setSaving(true);
     setSaveError("");
     try {
-      await agents.save(agent.key, { access: accessEdit(next) });
+      await agents.save(agent.key, { access: accessEdit(next, hosted) });
       setCommitted(next);
       setDraft(next);
       setDone(true);
@@ -314,7 +366,11 @@ function AccessEditor({
           <Radio
             value="allowlist"
             variant="card"
-            label="Me and people I choose"
+            label={
+              hosted && hostedChannels
+                ? "Me and people or channels I choose"
+                : "Me and people I choose"
+            }
           />
           {!hosted && (
             <Radio
@@ -330,7 +386,7 @@ function AccessEditor({
         <>
           <p className="text-body-sm text-subtle">
             {hosted
-              ? "People you add can do everything this agent can: run commands, read and change the files in its workspace, and use its credentials and model budget. Only add people you trust with all of that."
+              ? "People you add can do everything this agent can: run commands, read and change the files in its workspace, use its credentials and model budget, and search its knowledge bases. Only add people you trust with all of that."
               : "People you add can make this agent act with its tools and access, such as files, terminal and connected accounts. Its tool permissions and approvals still apply. Only add people you trust."}
           </p>
           <div className="flex items-start gap-2">
@@ -400,7 +456,36 @@ function AccessEditor({
             </ul>
           ) : (
             <p role="status" className="text-body-sm text-subtle">
-              No one added yet: only you can send instructions.
+              {hosted
+                ? "No one added yet."
+                : "No one added yet: only you can send instructions."}
+            </p>
+          )}
+          {hosted && hostedChannels && (
+            <>
+              <p className="text-body-sm text-subtle">
+                Every member of a channel you choose, including people added to
+                it later, can do everything this agent can: run commands, read
+                and change its files, use its credentials and model budget, and
+                search its knowledge bases. They can do it only inside that
+                channel, by mentioning the agent. Whoever can add people to the
+                channel can give that access. People who leave the channel lose
+                it within seconds, without a restart.
+              </p>
+              <ChannelPicker
+                session={session}
+                agentPubkey={agent.pubkey}
+                chosen={draft.channels}
+                disabled={saving}
+                error={channelError}
+                onToggle={toggleChannel}
+                hosted
+              />
+            </>
+          )}
+          {hosted && !next.allowed.length && !next.channels.length && (
+            <p role="status" className="text-body-sm text-subtle">
+              Nobody is chosen yet: only you can send instructions.
             </p>
           )}
         </>
@@ -442,7 +527,8 @@ function AccessEditor({
       {hosted && dirty && (
         <p role="note" className="text-body-sm text-subtle">
           Saving restarts the agent, which can interrupt its current task.
-          People you remove keep their access until it has restarted.
+          People and channels you remove keep their access until it has
+          restarted.
         </p>
       )}
       {!hosted && (draft.mode !== "owner_only" || draft.dmFromAnyone) && (
@@ -499,7 +585,9 @@ function ChannelPicker({
   disabled,
   error,
   onToggle,
+  hosted = false,
 }: {
+  hosted?: boolean;
   session: RelaySession | undefined;
   agentPubkey: string;
   chosen: readonly string[];
@@ -529,16 +617,33 @@ function ChannelPicker({
       )
       .map(({ id, name }) => ({ id, name }));
     const listed = new Set(member.map(({ id }) => id));
+    const known = new Map(list.channels.map((item) => [item.id, item]));
     const rest = chosen
       .filter((id) => !listed.has(id))
-      .map((id) => ({ id, name: names.get(id) ?? id }));
-    return [...member, ...rest].sort((a, b) => a.name.localeCompare(b.name));
-  }, [list, agentPubkey, chosen]);
+      .map((id) => {
+        const item = known.get(id);
+        // Said only once the list is read, or "not found" would be a guess.
+        const problem: string | undefined =
+          !hosted || list.status !== "ready"
+            ? undefined
+            : !item
+              ? "Can't be found, so it gives nobody access."
+              : item.channelType === "dm" || item.channelType === "solo"
+                ? "A direct message gives nobody access."
+                : "The agent isn't in this channel, so it gives nobody access.";
+        return { id, name: names.get(id) ?? id, problem };
+      });
+    const all: { id: string; name: string; problem?: string | undefined }[] = [
+      ...member,
+      ...rest,
+    ];
+    return all.sort((a, b) => a.name.localeCompare(b.name));
+  }, [list, agentPubkey, chosen, hosted]);
   return (
     <>
       {options.length ? (
         <ul aria-label="Channels" className="grid gap-2">
-          {options.map(({ id, name }) => (
+          {options.map(({ id, name, problem }) => (
             <li key={id}>
               <Checkbox
                 label={`#${name}`}
@@ -546,6 +651,9 @@ function ChannelPicker({
                 disabled={disabled}
                 onCheckedChange={(checked) => onToggle(id, checked)}
               />
+              {problem && (
+                <p className="pl-6 text-caption text-danger">{problem}</p>
+              )}
             </li>
           ))}
         </ul>
@@ -561,7 +669,7 @@ function ChannelPicker({
           {error}
         </p>
       )}
-      {!chosen.length && options.length > 0 && (
+      {!hosted && !chosen.length && options.length > 0 && (
         <p role="status" className="text-body-sm text-subtle">
           No channel chosen yet: only you can send instructions.
         </p>

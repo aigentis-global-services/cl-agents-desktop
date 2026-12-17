@@ -1,3 +1,4 @@
+import { MAX_HOSTED_CHANNELS } from "../../../features/agents/access-policy";
 import { transientStatus } from "../../../features/relay/errors";
 import { terminalOutcome } from "../../../features/agents/observer";
 import { retryRead } from "../../../features/relay/read-retry";
@@ -38,6 +39,9 @@ export type RemoteAgent = Readonly<{
   /** Who besides the owner may instruct it. Absent when the server doesn't
    * let owners choose people. */
   allowedPubkeys?: readonly string[];
+  /** Ids of channels whose members may instruct it, each only inside that
+   * channel. Absent when the server doesn't let owners choose channels. */
+  allowedChannels?: readonly string[];
 }>;
 
 /** One of a remote agent's conversations, as Builderlab stores it. */
@@ -95,6 +99,12 @@ function modelSelectionStatus(
 
 export const MAX_INSTRUCTIONS_LENGTH = 20_000;
 const PUBLIC_KEY = /^[0-9a-f]{64}$/;
+const CHANNEL_ID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const validChannels = (value: unknown): value is readonly string[] =>
+  Array.isArray(value) &&
+  value.length <= MAX_HOSTED_CHANNELS &&
+  value.every((id) => typeof id === "string" && CHANNEL_ID.test(id));
 const AGENT_NAME = /^[\w .-]{1,64}$/;
 const INVALID_NAME =
   "Use 1–64 letters, numbers, spaces, dots, hyphens or underscores for the agent name.";
@@ -616,19 +626,37 @@ export function createAgentClient(
         signal,
       );
     },
-    /** Replaces who besides the owner may instruct it; none is owner only.
-     * Sent alone: a server without the field then refuses the request instead
-     * of ignoring it. */
-    async updateAllowed(
+    /** Replaces the lists it is given of who besides the owner may instruct
+     * it; an empty list is none, and a list left out stays as it is. Sent
+     * without other settings: a server without a field then refuses the
+     * request instead of ignoring it. */
+    async updateAccess(
       agent: RemoteAgent,
-      allowed: readonly string[],
+      access: Readonly<{
+        allowed?: readonly string[];
+        channels?: readonly string[];
+      }>,
       signal: AbortSignal,
     ): Promise<void> {
       if (agent.status !== "Active" || !PUBLIC_KEY.test(agent.pubkey))
         throw new Error("Only Active agents can have their access edited.");
+      if (access.allowed === undefined && access.channels === undefined)
+        throw new Error("Nothing to change in who can instruct this agent.");
+      if (access.channels !== undefined && !validChannels(access.channels))
+        throw new Error(
+          `Choose at most ${MAX_HOSTED_CHANNELS} valid channels.`,
+        );
       await request(
         "update-agent",
-        { agent_pubkey: agent.pubkey, allowed_pubkeys: allowed },
+        {
+          agent_pubkey: agent.pubkey,
+          ...(access.allowed === undefined
+            ? {}
+            : { allowed_pubkeys: access.allowed }),
+          ...(access.channels === undefined
+            ? {}
+            : { allowed_channels: access.channels }),
+        },
         signal,
       );
     },
@@ -827,7 +855,9 @@ export function createAgentClient(
                 row.allowed_pubkeys.some(
                   (key: unknown) =>
                     typeof key !== "string" || !PUBLIC_KEY.test(key),
-                ))),
+                ))) ||
+            (row.allowed_channels !== undefined &&
+              !validChannels(row.allowed_channels)),
         )
       )
         throw new Error("Builderlab returned an invalid agent list.");
@@ -855,6 +885,9 @@ export function createAgentClient(
             : {}),
           ...(row.allowed_pubkeys
             ? { allowedPubkeys: row.allowed_pubkeys }
+            : {}),
+          ...(row.allowed_channels
+            ? { allowedChannels: row.allowed_channels }
             : {}),
         };
       });

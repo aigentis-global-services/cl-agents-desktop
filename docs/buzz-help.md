@@ -277,12 +277,18 @@ if that desktop app is up and running.
   message content, is logged to `agent-access.log` in the app's log folder
   (`~/Library/Logs/<app identifier>/` on macOS).
 - **Who can send a remote agent instructions.** Its **Access** tab offers
-  **Only me** and **Me and people I choose**, when its server allows sharing.
-  These people are not restricted: in channels the agent belongs to, they can
-  make it use all of its tools, files and credentials, in the conversation it
-  shares with the owner. It still ignores their DMs, and only the owner can use
-  its stop and reset commands or change its settings. Saving restarts the
-  agent; people removed keep access until it has restarted.
+  **Only me** and **Me and people or channels I choose**, when its server
+  allows sharing; people and channels can be combined, and the channels are
+  ones the agent is in (never DMs, at most 50). These people are not
+  restricted: in channels the agent belongs to, they can make it use all of
+  its tools, files, credentials, model budget and knowledge bases, in the
+  conversation it shares with the owner. Every member of a chosen channel,
+  including people added later, gets that access, only in that channel and by
+  mentioning the agent; whoever can add people to the channel can give it, and
+  people who leave lose it within seconds. It still ignores DMs, and only the
+  owner can use its stop and reset commands or change its settings. Saving
+  restarts the agent; people and channels removed keep access until it has
+  restarted.
 
 ## Huddles
 
@@ -417,7 +423,8 @@ computer running Buzz, then select **Retry upload**.
 ### An agent ignores a mention
 
 1. **Is it yours?** It only works for its owner and the people listed in its
-   **Who can send instructions** setting.
+   **Who can send instructions** setting, or are members of a channel listed
+   there and mention it in that channel.
 2. **Was it notified?** Mention it from the **@** picker. It must be a member
    of the conversation.
 3. **Is it running?** A local agent needs its owner's desktop app open. A grey
