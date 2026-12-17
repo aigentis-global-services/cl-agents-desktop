@@ -330,6 +330,23 @@ workspace) authorizes every call. Nothing is read until the section is opened.
   `available` (granted by aiGentis, documents live in AWS) and edits or
   removes it. A server without the routes (404) says the section is not
   available yet; the other sections keep working.
+- `Agents` lists every agent of the organization (`agents/list`, paginated,
+  filtered by workspace and status on the server): owner, workspace, harness,
+  model, status, observed state and who may instruct it (only the counts of
+  the access lists; the owner alone changes them, and the panel offers no edit
+  or move because `agents/update` and `agents/move` are not served yet). The
+  owner's subject becomes a name through the members of the agent's workspace
+  (`members/list`, read once per workspace), and shows the subject itself when
+  no member matches. Suspend, Resume and Delete each ask first and say what
+  they do; the runtime's refusals (`owner_inactive`, `organization_suspended`,
+  `quota_exceeded`, `invalid_state`) are explained in plain words.
+- `Usage` shows `spend/summary`: this month's total against the budget,
+  tokens, then workspaces and agents highest first (deleted agents marked,
+  `agents_truncated`, the unattributed amount, `as_of`) in plain tables with a
+  native `<meter>`. Agents on someone's own computer with their own account
+  never reach the gateway and are not counted. Each section reads its own
+  routes: a runtime without them (404) says "Not available yet" there and
+  leaves the other sections working.
 - Secrets are write-only. A connection's key is sent once in
   `connections/create|update`, the form field is emptied at submit, and
   replies only carry `has_secret` and `secret_updated_at`. Nothing is cached.

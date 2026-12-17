@@ -112,4 +112,9 @@ configuration and branding so upstream merges stay cheap:
   which the forwarder allow-list (`BUILDERLAB_FI_ROUTES` in
   `crates/plugin-manager/src/lib.rs`) and the development broker
   (`browser-host/builderlab.mjs`, which also maps the new capability) admit.
-  Agents and spend screens are not built yet.
+  The panel also has an **Agents** section (list, filter, suspend, resume and
+  delete agents of the organization; owners, access counts and states are
+  read-only) and a **Usage** section (this month's spend against the budget,
+  tokens, by workspace and by agent), over `agents/*` and `spend/summary`
+  (already in the allow-list). Editing or moving an agent is not offered until
+  the runtime serves those routes.

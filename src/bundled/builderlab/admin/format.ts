@@ -3,8 +3,12 @@ import type {
   ConnectionKind,
   ConnectionStatus,
   MemberRole,
+  AgentStatus,
+  ModelStatus,
   OrganizationStatus,
   Person,
+  RuntimeState,
+  SuspendedReason,
   Verification,
   VolumeState,
   WorkspaceStatus,
@@ -103,3 +107,90 @@ export const amount = (value: number) =>
 
 export const date = (value: string | null) =>
   (value && managementDate(value)) || "";
+
+/** Usage amounts are shown to the cent, or to the fourth decimal for fractions of one. */
+const spendFormat = new Intl.NumberFormat(undefined, {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 4,
+});
+export const spendMoney = (value: number) => spendFormat.format(value);
+export const count = (value: number) =>
+  new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(value);
+
+export const dateTime = (value: string | null) => {
+  const time = value ? Date.parse(value) : NaN;
+  return Number.isFinite(time)
+    ? new Date(time).toLocaleString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      })
+    : "";
+};
+
+export const agentStatusLabel = (status: AgentStatus) =>
+  ({
+    unattested: "Not verified yet",
+    active: "Active",
+    suspended: "Suspended",
+    moving: "Moving",
+    unknown: "Status unknown",
+  })[status];
+
+export const runtimeStateLabel = (state: RuntimeState) =>
+  ({
+    pending: "Starting",
+    running: "Running",
+    stopped: "Stopped",
+    failed: "Failed",
+    unknown: "State unknown",
+  })[state];
+
+export const suspendedReasonText = (reason: SuspendedReason | null) =>
+  reason === "admin"
+    ? "Suspended by an administrator."
+    : reason === "owner_inactive"
+      ? "Suspended because its owner left the organization or can no longer use remote agents."
+      : reason === "organization_suspended"
+        ? "Suspended because the organization is suspended."
+        : "Suspended.";
+
+export const modelStatusText = (status: ModelStatus | null) =>
+  status === null
+    ? undefined
+    : {
+        valid: undefined,
+        setup_required: "Model setup is required.",
+        model_unavailable: "Its model isn’t available in the workspace.",
+        effort_unsupported: "Its model doesn’t support the chosen effort.",
+        unknown: undefined,
+      }[status];
+
+const plural = (n: number, one: string, many: string) =>
+  `${n} ${n === 1 ? one : many}`;
+/** Who can instruct an agent besides its owner. */
+export function accessText(access: {
+  sharing: boolean;
+  people: number;
+  channels: number;
+}) {
+  const shared = [
+    access.people ? plural(access.people, "person", "people") : "",
+    access.channels ? plural(access.channels, "channel", "channels") : "",
+  ].filter(Boolean);
+  if (!access.sharing)
+    return {
+      summary: "Only the owner",
+      note: shared.length
+        ? `Sharing is turned off on this server. The saved ${shared.join(" and ")} have no effect.`
+        : "Sharing is turned off on this server.",
+    };
+  return {
+    summary: shared.length ? `Owner, ${shared.join(", ")}` : "Only the owner",
+    note: undefined,
+  };
+}
