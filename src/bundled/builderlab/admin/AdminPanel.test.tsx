@@ -13,7 +13,13 @@ import { ToastProvider } from "../../../shared/design-system/ui/Toast";
 import { AdminPanel } from "./AdminPanel";
 import { apiError } from "./fake-server";
 import { adminFixture } from "./testing";
-import { WS_OPS, WS_RESEARCH } from "./wire-fixtures";
+import {
+  AGENT_NIGHT,
+  AGENT_OPS,
+  AGENT_RESEARCH,
+  WS_OPS,
+  WS_RESEARCH,
+} from "./wire-fixtures";
 
 const written = vi.hoisted(() => ({ text: [] as string[] }));
 vi.mock("../../../shared/clipboard", () => ({
@@ -646,4 +652,383 @@ it("says the section is not available yet on a server without these routes, and 
   expect(await screen.findByText("Not available yet")).toBeVisible();
   await openTab(h.user, "Workspaces");
   expect(await screen.findByText("Research")).toBeVisible();
+});
+
+type FakeMount = ReturnType<typeof mount>;
+const rowOf = async (name: string) => {
+  const row = (await screen.findByText(name)).closest("li");
+  if (!row) throw new Error(`No row for ${name}`);
+  return within(row);
+};
+
+it("lists every agent with its owner by name, workspace, harness, model, state and who can instruct it", async () => {
+  const h = mount();
+  await openTab(h.user, "Agents");
+  const ops = await rowOf("Ops helper");
+  expect(await ops.findByText("Ana (ana@acme.example)")).toBeVisible();
+  expect(ops.getByText("Research")).toBeVisible();
+  expect(ops.getByText("Colmenis agent")).toBeVisible();
+  expect(ops.getByText(/claude-sonnet-4-5/)).toBeVisible();
+  expect(ops.getByText("Active")).toBeVisible();
+  expect(ops.getByText("Running")).toBeVisible();
+  expect(ops.getByText("Owner, 2 people, 1 channel")).toBeVisible();
+  const research = await rowOf("Research bot");
+  expect(research.getByText("Only the owner")).toBeVisible();
+  expect(research.getByText(/suspended by an administrator/i)).toBeVisible();
+  const night = await rowOf("Night shift");
+  expect(night.getByText("Operations")).toBeVisible();
+  expect(night.getByText(/no model chosen/i)).toBeVisible();
+  expect(night.getByText("Not verified yet")).toBeVisible();
+  // The access lists themselves are the owner's: nothing here edits them.
+  expect(
+    screen.queryByRole("button", { name: /edit|move/i }),
+  ).not.toBeInTheDocument();
+  expect(calls(h, "agents/list")[0]?.body).toEqual({
+    org_id: expect.any(String),
+  });
+});
+
+it("falls back to the account's subject when the owner cannot be named", async () => {
+  const h = mount({
+    agents: [{ owner_subject: "ghost-subject-0001" }],
+  });
+  await openTab(h.user, "Agents");
+  const row = await rowOf("Ops helper");
+  expect(await row.findByText(/ghost-subject-0001/)).toBeVisible();
+  expect(row.queryByText(/ana@acme/)).not.toBeInTheDocument();
+});
+
+it("says when sharing is off, and that the saved lists have no effect", async () => {
+  const h = mount({
+    agents: [
+      { access: { sharing: false, people: 2, channels: 1 } },
+      {
+        agent_id: AGENT_RESEARCH,
+        agent_name: "Research bot",
+        access: { sharing: false, people: 0, channels: 0 },
+      },
+    ],
+  });
+  await openTab(h.user, "Agents");
+  const shared = await rowOf("Ops helper");
+  expect(shared.getByText(/only the owner/i)).toBeVisible();
+  expect(shared.getByText(/sharing is turned off/i)).toBeVisible();
+  expect(shared.getByText(/no effect/i)).toBeVisible();
+  const plain = await rowOf("Research bot");
+  expect(plain.getByText(/sharing is turned off/i)).toBeVisible();
+});
+
+it("filters by workspace and by status on the server", async () => {
+  const h = mount();
+  await openTab(h.user, "Agents");
+  await screen.findByText("Ops helper");
+  await choose(h.user, "Workspace", "Operations");
+  await waitFor(() =>
+    expect(screen.queryByText("Ops helper")).not.toBeInTheDocument(),
+  );
+  expect(screen.getByText("Night shift")).toBeVisible();
+  expect(calls(h, "agents/list").at(-1)?.body).toMatchObject({
+    workspace_id: WS_OPS,
+  });
+  await choose(h.user, "Workspace", "All workspaces");
+  await choose(h.user, "Status", "Suspended");
+  await waitFor(() =>
+    expect(screen.queryByText("Ops helper")).not.toBeInTheDocument(),
+  );
+  expect(screen.getByText("Research bot")).toBeVisible();
+  expect(calls(h, "agents/list").at(-1)?.body).toMatchObject({
+    status: "suspended",
+  });
+  expect(calls(h, "agents/list").at(-1)?.body).not.toHaveProperty(
+    "workspace_id",
+  );
+});
+
+it("says there are no agents, and none matching a filter", async () => {
+  const h = mount({ agents: [] });
+  await openTab(h.user, "Agents");
+  expect(await screen.findByText("No agents yet")).toBeVisible();
+});
+
+it("shows more agents when the server has another page", async () => {
+  const many = Array.from({ length: 51 }, (_, index) => ({
+    agent_id: `01930000-0000-7000-8000-00000000${String(index).padStart(4, "0")}`,
+    agent_name: `Agent ${String(index).padStart(2, "0")}`,
+  }));
+  const h = mount({ agents: many });
+  await openTab(h.user, "Agents");
+  expect(await screen.findByText("Agent 49")).toBeVisible();
+  expect(screen.queryByText("Agent 50")).not.toBeInTheDocument();
+  await h.user.click(screen.getByRole("button", { name: "Show more" }));
+  expect(await screen.findByText("Agent 50")).toBeVisible();
+});
+
+it("suspends an agent after saying what it does, and keeps its identity", async () => {
+  const h = mount();
+  await openTab(h.user, "Agents");
+  const ops = await rowOf("Ops helper");
+  await h.user.click(ops.getByRole("button", { name: "Suspend Ops helper" }));
+  const confirm = await screen.findByRole("alertdialog");
+  expect(confirm).toHaveTextContent(/stops/i);
+  expect(confirm).toHaveTextContent(/keeps its identity/i);
+  expect(calls(h, "agents/suspend")).toHaveLength(0);
+  await h.user.click(
+    within(confirm).getByRole("button", { name: "Suspend agent" }),
+  );
+  await waitFor(() =>
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
+  );
+  expect(calls(h, "agents/suspend")[0]?.body).toMatchObject({
+    agent_id: AGENT_OPS,
+  });
+  const after = await rowOf("Ops helper");
+  expect(await after.findByText("Suspended")).toBeVisible();
+  expect(
+    after.getByRole("button", { name: "Resume Ops helper" }),
+  ).toBeEnabled();
+  expect(
+    after.queryByRole("button", { name: "Suspend Ops helper" }),
+  ).not.toBeInTheDocument();
+});
+
+it("resumes a suspended agent after confirming", async () => {
+  const h = mount();
+  await openTab(h.user, "Agents");
+  const row = await rowOf("Research bot");
+  await h.user.click(row.getByRole("button", { name: "Resume Research bot" }));
+  const confirm = await screen.findByRole("alertdialog");
+  await h.user.click(
+    within(confirm).getByRole("button", { name: "Resume agent" }),
+  );
+  await waitFor(() =>
+    expect(
+      h.fake.state.agents.find((a) => a.agent_id === AGENT_RESEARCH),
+    ).toMatchObject({ status: "active" }),
+  );
+  expect(
+    await (await rowOf("Research bot")).findByText("Active"),
+  ).toBeVisible();
+});
+
+it.each([
+  [
+    "owner_inactive",
+    /owner .*(left|no longer)/i,
+    (h: FakeMount) => h.fake.state.inactiveOwners.add("b2f0-subject-ben"),
+  ],
+  [
+    "organization_suspended",
+    /organization is suspended/i,
+    (h: FakeMount) => {
+      h.fake.state.organization.status = "suspended";
+    },
+  ],
+  [
+    "quota_exceeded",
+    /limit/i,
+    (h: FakeMount) => {
+      h.fake.state.agentQuotaFull = true;
+    },
+  ],
+])(
+  "explains in plain words why resuming is refused: %s",
+  async (_code, words, setup) => {
+    const h = mount();
+    setup(h);
+    await openTab(h.user, "Agents");
+    const row = await rowOf("Research bot");
+    await h.user.click(
+      row.getByRole("button", { name: "Resume Research bot" }),
+    );
+    const confirm = await screen.findByRole("alertdialog");
+    await h.user.click(
+      within(confirm).getByRole("button", { name: "Resume agent" }),
+    );
+    expect(await within(confirm).findByRole("alert")).toHaveTextContent(words);
+    expect(within(confirm).getByRole("alert")).not.toHaveTextContent(
+      /words for the log/,
+    );
+  },
+);
+
+it("says an agent can no longer be resumed when someone else already did", async () => {
+  const h = mount();
+  await openTab(h.user, "Agents");
+  const row = await rowOf("Research bot");
+  await h.user.click(row.getByRole("button", { name: "Resume Research bot" }));
+  const confirm = await screen.findByRole("alertdialog");
+  const stored = h.fake.state.agents.find((a) => a.agent_id === AGENT_RESEARCH);
+  if (!stored) throw new Error("fixture");
+  stored.status = "active";
+  await h.user.click(
+    within(confirm).getByRole("button", { name: "Resume agent" }),
+  );
+  expect(await within(confirm).findByRole("alert")).toHaveTextContent(
+    /isn’t suspended/i,
+  );
+});
+
+it("deletes an agent only after saying it is permanent", async () => {
+  const h = mount();
+  await openTab(h.user, "Agents");
+  const row = await rowOf("Night shift");
+  await h.user.click(row.getByRole("button", { name: "Delete Night shift" }));
+  const confirm = await screen.findByRole("alertdialog");
+  expect(confirm).toHaveTextContent(/permanent/i);
+  expect(confirm).toHaveTextContent(/can’t be restored/i);
+  expect(calls(h, "agents/delete")).toHaveLength(0);
+  await h.user.click(
+    within(confirm).getByRole("button", { name: "Delete agent" }),
+  );
+  await waitFor(() =>
+    expect(screen.queryByText("Night shift")).not.toBeInTheDocument(),
+  );
+  expect(calls(h, "agents/delete")[0]?.body).toMatchObject({
+    agent_id: AGENT_NIGHT,
+  });
+  expect(screen.getByText("Ops helper")).toBeVisible();
+});
+
+it("says the agents are not available yet on a server without the routes, and leaves the rest working", async () => {
+  const h = mount({ agentsServed: false });
+  await openTab(h.user, "Agents");
+  expect(await screen.findByText("Not available yet")).toBeVisible();
+  await openTab(h.user, "Workspaces");
+  expect(await screen.findByText("Research")).toBeVisible();
+});
+
+it("shows this month's spend against the budget, tokens, and each workspace and agent, highest first", async () => {
+  const h = mount();
+  await openTab(h.user, "Usage");
+  const total = await screen.findByRole("region", { name: "This month" });
+  expect(within(total).getByText(/\$12\.50/)).toBeVisible();
+  expect(within(total).getByText(/\$50\.00/)).toBeVisible();
+  expect(within(total).getByText(/144,438/)).toBeVisible();
+  expect(within(total).getByText(/4,080/)).toBeVisible();
+  expect(
+    within(total).getByRole("meter", { name: "Spend against the budget" }),
+  ).toHaveAttribute("aria-valuenow", "12.5");
+  const workspaces = within(
+    screen.getByRole("table", { name: "Spend by workspace" }),
+  );
+  const names = workspaces
+    .getAllByRole("row")
+    .slice(1)
+    .map((row) => within(row).getAllByRole("rowheader")[0]?.textContent);
+  expect(names).toEqual(["Research", "Operations"]);
+  const agents = within(screen.getByRole("table", { name: "Spend by agent" }));
+  const agentRows = agents.getAllByRole("row").slice(1);
+  expect(
+    agentRows.map(
+      (row) =>
+        within(row).getAllByRole("rowheader")[0]?.firstElementChild
+          ?.textContent,
+    ),
+  ).toEqual(["Ops helper", "Research bot", "Old importer"]);
+  expect(
+    within(agentRows[2] as HTMLElement).getByText("Deleted"),
+  ).toBeVisible();
+  expect(
+    within(agentRows[0] as HTMLElement).queryByText("Deleted"),
+  ).not.toBeInTheDocument();
+  expect(
+    await within(agentRows[0] as HTMLElement).findByText(
+      "Ana (ana@acme.example)",
+    ),
+  ).toBeVisible();
+  expect(screen.getByText(/not attributed to an agent/i)).toHaveTextContent(
+    /\$0\.25/,
+  );
+  expect(screen.getByText(/as of/i)).toBeVisible();
+  expect(screen.getByText(/own computer/i)).toBeVisible();
+  expect(screen.getByText(/own account/i)).toBeVisible();
+  expect(screen.queryByText(/only the .* highest/i)).not.toBeInTheDocument();
+});
+
+it("says when only the highest-spending agents are listed", async () => {
+  const h = mount({ spend: { agents_truncated: true } });
+  await openTab(h.user, "Usage");
+  expect(await screen.findByText(/highest-spending agents/i)).toBeVisible();
+});
+
+it("says there is no spend yet this month", async () => {
+  const h = mount({
+    spend: {
+      total_usd: 0,
+      total_tokens: { input: 0, output: 0 },
+      workspaces: [],
+      agents: [],
+      unattributed_usd: 0,
+    },
+  });
+  await openTab(h.user, "Usage");
+  expect(await screen.findByText(/no agent has used a model/i)).toBeVisible();
+});
+
+it("says usage is not available yet on a server without it, and leaves the agents working", async () => {
+  const h = mount({ spendServed: false });
+  await openTab(h.user, "Usage");
+  expect(await screen.findByText("Not available yet")).toBeVisible();
+  await openTab(h.user, "Agents");
+  expect(await screen.findByText("Ops helper")).toBeVisible();
+});
+
+it("says a gateway outage in words and recovers on retry", async () => {
+  const h = mount(undefined, ({ fake }) =>
+    fake.state.failures.set(
+      "spend/summary",
+      apiError(503, "temporarily_unavailable"),
+    ),
+  );
+  await openTab(h.user, "Usage");
+  expect(await screen.findByText(/temporarily unavailable/i)).toBeVisible();
+  await h.user.click(screen.getByRole("button", { name: "Try again" }));
+  expect(
+    await screen.findByRole("region", { name: "This month" }),
+  ).toBeVisible();
+});
+
+it("shows no model warning when the gateway could not say, and explains the other refusals of a resume", async () => {
+  const h = mount({
+    agents: [
+      {
+        agent_id: AGENT_RESEARCH,
+        agent_name: "Research bot",
+        status: "suspended",
+        suspended_reason: "admin",
+        model_status: null,
+      },
+    ],
+  });
+  await openTab(h.user, "Agents");
+  const row = await rowOf("Research bot");
+  expect(row.queryByText(/model/i, { selector: "p" })).not.toBeInTheDocument();
+  for (const [status, code, words] of [
+    [503, "directory_unavailable", /couldn’t check whether the owner/i],
+    [409, "invalid_state", /another agent waiting to be verified/i],
+  ] as const) {
+    h.fake.state.failures.set("agents/resume", apiError(status, code));
+    await h.user.click(
+      row.getByRole("button", { name: "Resume Research bot" }),
+    );
+    const confirm = await screen.findByRole("alertdialog");
+    expect(confirm).toHaveTextContent(/never verified/i);
+    await h.user.click(
+      within(confirm).getByRole("button", { name: "Resume agent" }),
+    );
+    expect(await within(confirm).findByRole("alert")).toHaveTextContent(words);
+    await h.user.click(within(confirm).getByRole("button", { name: "Cancel" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
+    );
+  }
+});
+
+it("says the totals can exceed what the workspaces and agents add up to", async () => {
+  const h = mount({ spend: { total_tokens: { input: 999999, output: 1 } } });
+  await openTab(h.user, "Usage");
+  expect(await screen.findByText(/999,999/)).toBeVisible();
+  expect(
+    screen.getByText(/name no agent, so they can be higher/i),
+  ).toBeVisible();
 });

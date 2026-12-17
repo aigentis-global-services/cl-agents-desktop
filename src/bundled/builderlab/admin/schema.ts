@@ -479,6 +479,167 @@ export function parseKnowledgeList(value: unknown): KnowledgeList {
   };
 }
 
+// ---- Agents ------------------------------------------------------------
+
+const AGENT_STATUSES = ["unattested", "active", "suspended", "moving"] as const;
+const SUSPENDED_REASONS = [
+  "admin",
+  "owner_inactive",
+  "organization_suspended",
+] as const;
+const RUNTIME_STATES = [
+  "pending",
+  "running",
+  "stopped",
+  "failed",
+  "unknown",
+] as const;
+const MODEL_STATUSES = [
+  "valid",
+  "setup_required",
+  "model_unavailable",
+  "effort_unsupported",
+] as const;
+
+export type AgentStatus = (typeof AGENT_STATUSES)[number] | "unknown";
+export type SuspendedReason = (typeof SUSPENDED_REASONS)[number] | "unknown";
+export type RuntimeState = (typeof RUNTIME_STATES)[number];
+export type ModelStatus = (typeof MODEL_STATUSES)[number] | "unknown";
+
+/** An agent as an administrator sees it. The access lists are only counted. */
+export type Agent = Readonly<{
+  agentId: string;
+  name: string;
+  ownerSubject: string;
+  workspaceId: string;
+  harness: string;
+  modelId: string | null;
+  reasoningEffort: string | null;
+  /** Null while the model gateway does not answer: no warning is shown. */
+  modelStatus: ModelStatus | null;
+  status: AgentStatus;
+  /** Set only while suspended. */
+  suspendedReason: SuspendedReason | null;
+  runtimeState: RuntimeState;
+  access: Readonly<{ sharing: boolean; people: number; channels: number }>;
+  createdAt: string;
+  updatedAt: string;
+  revision: number;
+}>;
+
+export function parseAgent(value: unknown): Agent {
+  const raw = record(value, "agent");
+  const access = record(raw.access, "access");
+  if (typeof access.sharing !== "boolean")
+    throw new InvalidReply("sharing is not a flag");
+  const reason = nullableText(raw, "suspended_reason");
+  return {
+    agentId: text(raw, "agent_id"),
+    name: text(raw, "agent_name"),
+    ownerSubject: text(raw, "owner_subject"),
+    workspaceId: text(raw, "workspace_id"),
+    harness: text(raw, "harness"),
+    modelId: nullableText(raw, "model_id"),
+    reasoningEffort: nullableText(raw, "reasoning_effort"),
+    modelStatus:
+      raw.model_status === null || raw.model_status === undefined
+        ? null
+        : oneOf(MODEL_STATUSES, raw.model_status),
+    status: oneOf(AGENT_STATUSES, raw.status),
+    suspendedReason: reason === null ? null : oneOf(SUSPENDED_REASONS, reason),
+    runtimeState: oneOf(RUNTIME_STATES, raw.runtime_state),
+    access: {
+      sharing: access.sharing,
+      people: integer(access, "people"),
+      channels: integer(access, "channels"),
+    },
+    createdAt: text(raw, "created_at"),
+    updatedAt: text(raw, "updated_at"),
+    revision: integer(raw, "revision"),
+  };
+}
+
+// ---- Spend -------------------------------------------------------------
+
+export type Tokens = Readonly<{ input: number; output: number }>;
+export type WorkspaceSpend = Readonly<{
+  workspaceId: string;
+  name: string;
+  spendUsd: number;
+  tokens: Tokens;
+  budgetUsd: number | null;
+}>;
+export type AgentSpend = Readonly<{
+  agentId: string;
+  name: string;
+  workspaceId: string;
+  ownerSubject: string;
+  /** Deleted agents are listed from their tombstones. */
+  deleted: boolean;
+  spendUsd: number;
+  tokens: Tokens;
+}>;
+export type SpendSummary = Readonly<{
+  periodStart: string;
+  asOf: string;
+  totalUsd: number;
+  totalTokens: Tokens;
+  budgetUsd: number | null;
+  workspaces: readonly WorkspaceSpend[];
+  agents: readonly AgentSpend[];
+  /** More agents spent than the summary lists. */
+  agentsTruncated: boolean;
+  unattributedUsd: number;
+}>;
+
+function parseTokens(raw: Raw): Tokens {
+  const tokens = record(raw.tokens, "tokens");
+  return { input: number(tokens, "input"), output: number(tokens, "output") };
+}
+
+export function parseSpendSummary(value: unknown): SpendSummary {
+  const raw = record(value, "spend");
+  if (typeof raw.agents_truncated !== "boolean")
+    throw new InvalidReply("agents_truncated is not a flag");
+  const total = record(raw.total_tokens, "total_tokens");
+  return {
+    periodStart: text(raw, "period_start"),
+    asOf: text(raw, "as_of"),
+    totalUsd: number(raw, "total_usd"),
+    totalTokens: {
+      input: number(total, "input"),
+      output: number(total, "output"),
+    },
+    budgetUsd: nullableNumber(raw, "budget_usd"),
+    workspaces: list(raw, "workspaces", (item) => {
+      const row = record(item, "workspace spend");
+      return {
+        workspaceId: text(row, "workspace_id"),
+        name: text(row, "name"),
+        spendUsd: number(row, "spend_usd"),
+        tokens: parseTokens(row),
+        budgetUsd: nullableNumber(row, "budget_usd"),
+      };
+    }),
+    agents: list(raw, "agents", (item) => {
+      const row = record(item, "agent spend");
+      if (typeof row.deleted !== "boolean")
+        throw new InvalidReply("deleted is not a flag");
+      return {
+        agentId: text(row, "agent_id"),
+        name: text(row, "agent_name"),
+        workspaceId: text(row, "workspace_id"),
+        ownerSubject: text(row, "owner_subject"),
+        deleted: row.deleted,
+        spendUsd: number(row, "spend_usd"),
+        tokens: parseTokens(row),
+      };
+    }),
+    agentsTruncated: raw.agents_truncated,
+    unattributedUsd: number(raw, "unattributed_usd"),
+  };
+}
+
 // ---- Envelopes ---------------------------------------------------------
 
 export type Page<T> = Readonly<{ items: T[]; nextCursor?: string }>;

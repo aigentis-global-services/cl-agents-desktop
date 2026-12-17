@@ -48,7 +48,9 @@ const shot = async (page, name) => {
   // Let dialogs finish opening before the picture.
   await page.evaluate(() =>
     Promise.all(
-      document.getAnimations().map((animation) => animation.finished),
+      document
+        .getAnimations()
+        .map((animation) => animation.finished.catch(() => {})),
     ),
   );
   await page.screenshot({ path: join(shots, `${name}.png`) });
@@ -158,5 +160,90 @@ test("a server without the knowledge routes says so and the rest still works", a
   await expect(page.getByText("Not available yet")).toBeVisible();
   await page.getByRole("tab", { name: "Workspaces" }).click();
   await expect(page.getByText("Research")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("an admin reviews the agents and acts on them, then reads this month's usage", async ({
+  page,
+}) => {
+  const { errors } = watchPageErrors(page);
+  await page.setViewportSize({ width: 900, height: 1100 });
+  await page.goto(url);
+  await page.getByRole("tab", { name: "Agents" }).click();
+  const ops = page.getByRole("listitem").filter({ hasText: "Ops helper" });
+  await expect(ops.getByText("Ana (ana@acme.example)")).toBeVisible();
+  await expect(ops.getByText("Owner, 2 people, 1 channel")).toBeVisible();
+  await expect(
+    page
+      .getByRole("listitem")
+      .filter({ hasText: "Research bot" })
+      .getByText(/suspended by an administrator/i),
+  ).toBeVisible();
+  await shot(page, "12-agents");
+
+  await page.getByRole("combobox", { name: "Status" }).click();
+  await page.getByRole("option", { name: "Suspended" }).click();
+  await expect(page.getByText("Ops helper")).toHaveCount(0);
+  await page.getByRole("combobox", { name: "Status" }).click();
+  await page.getByRole("option", { name: "Any status" }).click();
+  await expect(page.getByText("Ops helper")).toBeVisible();
+
+  await page.getByRole("button", { name: "Suspend Ops helper" }).click();
+  const confirm = page.getByRole("alertdialog");
+  await expect(confirm.getByText(/keeps its identity/)).toBeVisible();
+  await shot(page, "13-suspend-agent");
+  await confirm.getByRole("button", { name: "Suspend agent" }).click();
+  await expect(
+    page.getByRole("button", { name: "Resume Ops helper" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Delete Night shift" }).click();
+  await expect(
+    page.getByRole("alertdialog").getByText(/permanent/i),
+  ).toBeVisible();
+  await shot(page, "14-delete-agent");
+  await page.getByRole("button", { name: "Delete agent" }).click();
+  await expect(page.getByText("Night shift")).toHaveCount(0);
+
+  await page.getByRole("tab", { name: "Usage" }).click();
+  const month = page.getByRole("region", { name: "This month" });
+  await expect(month.getByText(/\$12\.50/)).toBeVisible();
+  await expect(
+    page.getByRole("table", { name: "Spend by agent" }),
+  ).toContainText("Old importer");
+  await expect(page.getByText(/own computer/)).toBeVisible();
+  await shot(page, "15-usage");
+  expect(errors).toEqual([]);
+});
+
+test("a server without agents or usage says so in that section only, in the dark theme", async ({
+  page,
+}) => {
+  const { errors } = watchPageErrors(page);
+  await page.setViewportSize({ width: 900, height: 700 });
+  await page.goto(`${url}?agents=0&usage=0&theme=dark`);
+  await page.getByRole("tab", { name: "Agents" }).click();
+  await expect(page.getByText("Not available yet")).toBeVisible();
+  await shot(page, "16-agents-not-available-dark");
+  await page.getByRole("tab", { name: "Usage" }).click();
+  await expect(page.getByText("Not available yet")).toBeVisible();
+  await page.getByRole("tab", { name: "Workspaces" }).click();
+  await expect(page.getByText("Research")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("the usage tables fit a narrow window", async ({ page }) => {
+  const { errors } = watchPageErrors(page);
+  await page.setViewportSize({ width: 420, height: 900 });
+  await page.goto(`${url}?theme=dark`);
+  await page.getByRole("tab", { name: "Usage" }).click();
+  await expect(
+    page.getByRole("table", { name: "Spend by agent" }),
+  ).toBeVisible();
+  await shot(page, "17-usage-narrow-dark");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
   expect(errors).toEqual([]);
 });

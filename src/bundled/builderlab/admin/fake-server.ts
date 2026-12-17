@@ -3,17 +3,23 @@
 // it: the shipped panel never shows made-up data.
 import type { HostRequest, HostResponse } from "../../../features/host/service";
 import {
+  AGENT_NIGHT,
+  AGENT_OPS,
+  AGENT_RESEARCH,
   CONN_AIGENTIS,
   CONN_BEDROCK,
   ORG_ID,
   WS_OPS,
   WS_RESEARCH,
+  SUBJECT_BEN,
+  wireAgent,
   wireBedrockConnection,
   wireConnection,
   wireKnowledge,
   wireMember,
   wireOrganization,
   wireQuota,
+  wireSpend,
   wireWorkspace,
 } from "./wire-fixtures";
 
@@ -48,6 +54,14 @@ export function createFakeAdmin(
     workspaces?: boolean;
     /** `false` answers the knowledge routes as a server without them does. */
     knowledgeServed?: boolean;
+    /** `false` answers the agent routes as a server without them does. */
+    agentsServed?: boolean;
+    /** `false` answers `spend/summary` as a server without it does. */
+    spendServed?: boolean;
+    /** Agents of the organization, as patches of the wire fixture; the default is three. */
+    agents?: Json[];
+    /** The spend summary, as a patch of the wire fixture. */
+    spend?: Json;
     /** Granted bases nobody registered. */
     available?: string[];
     /** Registered bases, as patches of the wire fixture. */
@@ -76,6 +90,41 @@ export function createFakeAdmin(
           }),
         ]) as Json[],
     knowledgeServed: options.knowledgeServed ?? true,
+    agentsServed: options.agentsServed ?? true,
+    spendServed: options.spendServed ?? true,
+    agents: (
+      options.agents ?? [
+        {},
+        {
+          agent_id: AGENT_RESEARCH,
+          agent_name: "Research bot",
+          owner_subject: SUBJECT_BEN,
+          status: "suspended",
+          suspended_reason: "admin",
+          runtime_state: "stopped",
+          access: { sharing: true, people: 0, channels: 0 },
+          revision: 2,
+        },
+        {
+          agent_id: AGENT_NIGHT,
+          agent_name: "Night shift",
+          workspace_id: WS_OPS,
+          harness: "goose",
+          model_id: null,
+          reasoning_effort: null,
+          model_status: "setup_required",
+          status: "unattested",
+          runtime_state: "pending",
+          access: { sharing: true, people: 0, channels: 0 },
+          revision: 1,
+        },
+      ]
+    ).map((patch) => wireAgent(patch)) as Json[],
+    spend: options.spend ?? ({} as Json),
+    /** Subjects that can no longer own a running agent: resuming theirs is refused. */
+    inactiveOwners: new Set<string>(),
+    /** Makes resuming answer 422 `quota_exceeded`. */
+    agentQuotaFull: false,
     available: options.available ?? ["ABCDEFGHIJ"],
     knowledge: (options.knowledge ?? []).map((patch, index) =>
       wireKnowledge({
@@ -159,7 +208,9 @@ export function createFakeAdmin(
   function handle(route: string, body: Json): HostResponse {
     if (
       !state.served ||
-      (route.startsWith("knowledge/") && !state.knowledgeServed)
+      (route.startsWith("knowledge/") && !state.knowledgeServed) ||
+      (route.startsWith("agents/") && !state.agentsServed) ||
+      (route === "spend/summary" && !state.spendServed)
     )
       return { status: 404, headers: {}, body: "404 page not found" };
     const failure = state.failures.get(route);
@@ -249,6 +300,9 @@ export function createFakeAdmin(
       return page(state.connections, body, "connections");
     if (route.startsWith("connections/")) return connectionRoute(route, body);
     if (route.startsWith("knowledge/")) return knowledgeRoute(route, body);
+    if (route.startsWith("agents/")) return agentRoute(route, body);
+    if (route === "spend/summary")
+      return json(wireSpend(state.spend as Record<string, unknown>));
     return apiError(400, "invalid_request");
   }
 
@@ -416,6 +470,51 @@ export function createFakeAdmin(
     return json({ removed: true });
   }
 
+  function agentRoute(route: string, body: Json): HostResponse {
+    if (route === "agents/list")
+      return page(
+        state.agents.filter(
+          (a) =>
+            (!body.workspace_id || a.workspace_id === body.workspace_id) &&
+            (!body.owner_subject || a.owner_subject === body.owner_subject) &&
+            (!body.status || a.status === body.status),
+        ),
+        body,
+        "agents",
+      );
+    const agent = find(state.agents, "agent_id", body.agent_id);
+    if (route === "agents/delete") {
+      if (agent) state.agents.splice(state.agents.indexOf(agent), 1);
+      return json({ status: agent ? "deleted" : "not_found" });
+    }
+    if (!agent) return apiError(404, "not_found");
+    if (route === "agents/get") return json({ agent });
+    if (route === "agents/suspend") {
+      if (agent.status !== "suspended") {
+        agent.status = "suspended";
+        agent.suspended_reason = "admin";
+        agent.runtime_state = "stopped";
+        bump(agent);
+      }
+      return json({ agent });
+    }
+    if (route === "agents/resume") {
+      if (agent.status !== "suspended") return apiError(409, "invalid_state");
+      if (state.organization.status === "suspended")
+        return apiError(409, "organization_suspended");
+      if (state.inactiveOwners.has(agent.owner_subject))
+        return apiError(409, "owner_inactive");
+      if (state.agentQuotaFull) return apiError(422, "quota_exceeded");
+      agent.status = "active";
+      agent.suspended_reason = null;
+      agent.runtime_state = "running";
+      bump(agent);
+      return json({ agent });
+    }
+    // `agents/update` and `agents/move` are not served by the runtime yet.
+    return { status: 404, headers: {}, body: "404 page not found" };
+  }
+
   function knowledgeRoute(route: string, body: Json): HostResponse {
     if (route === "knowledge/list")
       return json({
@@ -493,7 +592,7 @@ export function createFakeAdmin(
       if (state.lostReplies.delete(route)) throw new Error("connection lost");
       return response;
     },
-    ids: { WS_RESEARCH, WS_OPS, CONN_AIGENTIS, CONN_BEDROCK },
+    ids: { AGENT_OPS, WS_RESEARCH, WS_OPS, CONN_AIGENTIS, CONN_BEDROCK },
     bedrock: () => wireBedrockConnection(),
   };
 }

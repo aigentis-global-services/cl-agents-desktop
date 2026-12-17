@@ -8,20 +8,30 @@ import { Tabs } from "../../../shared/design-system/ui/Tabs";
 import {
   BookIcon,
   BuildingIcon,
+  ChartBarIcon,
   FolderSimpleIcon,
   PlugIcon,
+  RobotIcon,
   ShieldIcon,
 } from "../../../shared/design-system/icons";
 import { ManagementHeader } from "../BuilderlabSettings";
+import { AgentsView } from "./AgentsView";
 import type { AdminClient } from "./client";
 import { ConnectionsView } from "./ConnectionsView";
 import { OrganizationView } from "./OrganizationView";
 import { KnowledgeView } from "./KnowledgeView";
 import { LoadFailure } from "./parts";
 import { useLoad } from "./use-load";
+import { UsageView } from "./UsageView";
 import { WorkspacesView } from "./WorkspacesView";
 
-type Tab = "organization" | "workspaces" | "connections" | "knowledge";
+type Tab =
+  | "organization"
+  | "workspaces"
+  | "agents"
+  | "usage"
+  | "connections"
+  | "knowledge";
 
 /**
  * The organization admin panel. Offered only to an account whose capability
@@ -119,64 +129,81 @@ export function AdminPanel({
       ) : (
         <InlineHeader level={3} title={org.alias} />
       )}
-      <Tabs<Tab>
-        variant="capsule"
-        label="Organization sections"
-        value={tab}
-        onValueChange={setTab}
-        items={[
-          {
-            value: "organization",
-            label: "Organization",
-            icon: <ShieldIcon size={16} />,
-          },
-          {
-            value: "workspaces",
-            label: "Workspaces",
-            icon: <FolderSimpleIcon size={16} />,
-          },
-          {
-            value: "connections",
-            label: "Connections",
-            icon: <PlugIcon size={16} />,
-          },
-          {
-            value: "knowledge",
-            label: "Knowledge",
-            icon: <BookIcon size={16} />,
-          },
-        ]}
-        renderPanel={(value) =>
-          // Only the shown tab reads, and it reads again each time it is shown.
-          value === tab ? (
-            value === "organization" ? (
-              <OrganizationView
-                key={org.orgId}
-                client={client}
-                orgId={org.orgId}
-              />
-            ) : value === "workspaces" ? (
-              <WorkspacesView
-                key={org.orgId}
-                client={client}
-                orgId={org.orgId}
-              />
-            ) : value === "knowledge" ? (
-              <KnowledgeView
-                key={org.orgId}
-                client={client}
-                orgId={org.orgId}
-              />
-            ) : (
-              <ConnectionsView
-                key={org.orgId}
-                client={client}
-                orgId={org.orgId}
-              />
-            )
-          ) : null
-        }
-      />
+      {/* Six sections outgrow a narrow settings column: let the strip wrap. */}
+      <div className="grid [&_.buzz-tabs-list]:max-w-full [&_.buzz-tabs-list]:flex-wrap">
+        <Tabs<Tab>
+          variant="capsule"
+          label="Organization sections"
+          value={tab}
+          onValueChange={setTab}
+          items={[
+            {
+              value: "organization",
+              label: "Organization",
+              icon: <ShieldIcon size={16} />,
+            },
+            {
+              value: "workspaces",
+              label: "Workspaces",
+              icon: <FolderSimpleIcon size={16} />,
+            },
+            {
+              value: "agents",
+              label: "Agents",
+              icon: <RobotIcon size={16} />,
+            },
+            {
+              value: "usage",
+              label: "Usage",
+              icon: <ChartBarIcon size={16} />,
+            },
+            {
+              value: "connections",
+              label: "Connections",
+              icon: <PlugIcon size={16} />,
+            },
+            {
+              value: "knowledge",
+              label: "Knowledge",
+              icon: <BookIcon size={16} />,
+            },
+          ]}
+          renderPanel={(value) =>
+            // Only the shown tab reads, and it reads again each time it is shown.
+            value === tab ? (
+              value === "organization" ? (
+                <OrganizationView
+                  key={org.orgId}
+                  client={client}
+                  orgId={org.orgId}
+                />
+              ) : value === "workspaces" ? (
+                <WorkspacesView
+                  key={org.orgId}
+                  client={client}
+                  orgId={org.orgId}
+                />
+              ) : value === "agents" ? (
+                <AgentsView key={org.orgId} client={client} orgId={org.orgId} />
+              ) : value === "usage" ? (
+                <UsageView key={org.orgId} client={client} orgId={org.orgId} />
+              ) : value === "knowledge" ? (
+                <KnowledgeView
+                  key={org.orgId}
+                  client={client}
+                  orgId={org.orgId}
+                />
+              ) : (
+                <ConnectionsView
+                  key={org.orgId}
+                  client={client}
+                  orgId={org.orgId}
+                />
+              )
+            ) : null
+          }
+        />
+      </div>
     </div>
   );
 }

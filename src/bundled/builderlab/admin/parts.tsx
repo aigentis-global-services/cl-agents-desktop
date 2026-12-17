@@ -8,10 +8,18 @@ import {
   CopyIcon,
   WarningCircleIcon,
 } from "../../../shared/design-system/icons";
+import styles from "./Meter.module.css";
 import { AdminApiError, adminErrorMessage, isUnavailable } from "./client";
 
 /** A failure the person can act on, with the request's id for support. */
-export function ErrorLine({ error }: { error: unknown }) {
+export function ErrorLine({
+  error,
+  message,
+}: {
+  error: unknown;
+  /** Words for this failure where the general ones don't fit the action. */
+  message?: string | undefined;
+}) {
   const reference =
     error instanceof AdminApiError ? error.correlationId : undefined;
   return (
@@ -22,7 +30,7 @@ export function ErrorLine({ error }: { error: unknown }) {
         className="mt-0.5 shrink-0"
       />
       <span className="min-w-0 wrap-anywhere">
-        {adminErrorMessage(error)}
+        {message ?? adminErrorMessage(error)}
         {reference && (
           <span className="block text-caption text-subtle">
             Reference {reference}
@@ -127,5 +135,27 @@ export function Facts({
         </div>
       ))}
     </dl>
+  );
+}
+
+/** A bar showing `value` out of `max`, for a spend against its budget. */
+export function Meter({
+  label,
+  value,
+  max,
+}: {
+  label: string;
+  value: number;
+  max: number;
+}) {
+  return (
+    <meter
+      aria-label={label}
+      min={0}
+      max={max}
+      value={Math.min(value, max)}
+      aria-valuenow={value}
+      className={`${styles.meter} ${value > max ? styles.over : ""}`}
+    />
   );
 }

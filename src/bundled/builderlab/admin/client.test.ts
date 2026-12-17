@@ -3,15 +3,18 @@ import type { Host, HostResponse } from "../../../features/host/service";
 import { createTestSession } from "../test-helpers";
 import { AdminApiError, createAdminClient } from "./client";
 import {
+  AGENT_OPS,
   CONN_BEDROCK,
   ORG_ID,
   WS_RESEARCH,
+  wireAgent,
   wireBedrockConnection,
   wireConnection,
   wireKnowledge,
   wireMember,
   wireOrganization,
   wireQuotas,
+  wireSpend,
   wireWorkspace,
 } from "./wire-fixtures";
 
@@ -573,4 +576,140 @@ it("reads a runtime's 404 for the knowledge list as the routes not being served"
   await expect(
     gone.client.listKnowledge(ORG_ID, gone.signal),
   ).rejects.toMatchObject({ code: "organization_not_found" });
+});
+
+it("reads agents with their filters and paging, and sends the actions as the contract says", async () => {
+  let h: Awaited<ReturnType<typeof fixture>>;
+  h = await fixture(() => {
+    const path = sent(h).url?.split("/colmenis/admin/")[1];
+    if (path === "agents/list")
+      return reply({ agents: [wireAgent()], next_cursor: "c2" });
+    if (path === "agents/delete") return reply({ status: "not_found" });
+    return reply({ agent: wireAgent({ status: "suspended" }) });
+  });
+  const page = await h.client.listAgents(
+    ORG_ID,
+    { workspaceId: WS_RESEARCH, status: "active", cursor: "c1" },
+    h.signal,
+  );
+  expect(page.nextCursor).toBe("c2");
+  expect(page.items[0]).toMatchObject({
+    agentId: AGENT_OPS,
+    name: "Ops helper",
+    ownerSubject: "8c1e0000-subject-ana",
+    workspaceId: WS_RESEARCH,
+    harness: "buzz-agent",
+    modelId: "claude-sonnet-4-5",
+    status: "active",
+    runtimeState: "running",
+    suspendedReason: null,
+    access: { sharing: true, people: 2, channels: 1 },
+  });
+  await h.client.suspendAgent(ORG_ID, AGENT_OPS, h.signal);
+  await h.client.resumeAgent(ORG_ID, AGENT_OPS, h.signal);
+  await h.client.deleteAgent(ORG_ID, AGENT_OPS, h.signal);
+  const bodies = vi
+    .mocked(h.host.request)
+    .mock.calls.map(([call]) => [call.url, JSON.parse(call.body ?? "null")]);
+  expect(bodies).toEqual([
+    [
+      route("agents/list"),
+      {
+        org_id: ORG_ID,
+        workspace_id: WS_RESEARCH,
+        status: "active",
+        cursor: "c1",
+      },
+    ],
+    [route("agents/suspend"), { org_id: ORG_ID, agent_id: AGENT_OPS }],
+    [route("agents/resume"), { org_id: ORG_ID, agent_id: AGENT_OPS }],
+    [route("agents/delete"), { org_id: ORG_ID, agent_id: AGENT_OPS }],
+  ]);
+});
+
+it("reads an unknown agent status, state or model status as unknown, and a malformed agent as invalid", async () => {
+  const odd = await fixture(
+    reply({
+      agents: [
+        wireAgent({
+          status: "hibernating",
+          runtime_state: "teleporting",
+          model_status: "mystery",
+          suspended_reason: "new_reason",
+        }),
+      ],
+    }),
+  );
+  const page = await odd.client.listAgents(ORG_ID, {}, odd.signal);
+  expect(page.items[0]).toMatchObject({
+    status: "unknown",
+    runtimeState: "unknown",
+    modelStatus: "unknown",
+    suspendedReason: "unknown",
+  });
+  const quiet = await fixture(
+    reply({ agents: [wireAgent({ model_status: null })] }),
+  );
+  expect(
+    (await quiet.client.listAgents(ORG_ID, {}, quiet.signal)).items[0]
+      ?.modelStatus,
+  ).toBeNull();
+  const bad = await fixture(
+    reply({ agents: [wireAgent({ access: { sharing: true, people: "2" } })] }),
+  );
+  await expect(
+    bad.client.listAgents(ORG_ID, {}, bad.signal),
+  ).rejects.toMatchObject({ code: "invalid_response" });
+});
+
+it("reads the spend summary and refuses one without its totals", async () => {
+  const h = await fixture(reply(wireSpend()));
+  const spend = await h.client.spendSummary(ORG_ID, h.signal);
+  expect(sent(h)).toMatchObject({
+    url: route("spend/summary"),
+    body: { org_id: ORG_ID },
+  });
+  expect(spend).toMatchObject({
+    totalUsd: 12.5,
+    totalTokens: { input: 144438, output: 4080 },
+    budgetUsd: 50,
+    agentsTruncated: false,
+    unattributedUsd: 0.25,
+    asOf: "2026-12-15T10:04:00Z",
+  });
+  expect(spend.workspaces[0]).toMatchObject({
+    name: "Research",
+    spendUsd: 9.75,
+    budgetUsd: 25,
+  });
+  expect(spend.agents.map((a) => [a.name, a.deleted])).toEqual([
+    ["Ops helper", false],
+    ["Research bot", false],
+    ["Old importer", true],
+  ]);
+  const bad = await fixture(reply(wireSpend({ total_tokens: null })));
+  await expect(
+    bad.client.spendSummary(ORG_ID, bad.signal),
+  ).rejects.toMatchObject({ code: "invalid_response" });
+});
+
+it("reads a 404 for the agent list or the spend summary as the routes not being served", async () => {
+  for (const call of ["agents", "spend"] as const) {
+    const named = await fixture(failure(404, "not_found"));
+    await expect(
+      call === "agents"
+        ? named.client.listAgents(ORG_ID, {}, named.signal)
+        : named.client.spendSummary(ORG_ID, named.signal),
+    ).rejects.toMatchObject({ code: "api_unavailable" });
+    const plain = await fixture(reply("404 page not found", 404));
+    await expect(
+      call === "agents"
+        ? plain.client.listAgents(ORG_ID, {}, plain.signal)
+        : plain.client.spendSummary(ORG_ID, plain.signal),
+    ).rejects.toMatchObject({ code: "api_unavailable" });
+  }
+  const gone = await fixture(failure(404, "not_found"));
+  await expect(
+    gone.client.suspendAgent(ORG_ID, AGENT_OPS, gone.signal),
+  ).rejects.toMatchObject({ code: "not_found" });
 });

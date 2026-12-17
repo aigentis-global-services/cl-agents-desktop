@@ -6,6 +6,11 @@ export const WS_RESEARCH = "01930000-0000-7000-8000-000000000001";
 export const WS_OPS = "01930000-0000-7000-8000-000000000002";
 export const CONN_AIGENTIS = "01930000-0000-7000-8000-0000000000a1";
 export const CONN_BEDROCK = "01930000-0000-7000-8000-0000000000a2";
+export const AGENT_OPS = "01930000-0000-7000-8000-0000000000c1";
+export const AGENT_RESEARCH = "01930000-0000-7000-8000-0000000000c2";
+export const AGENT_NIGHT = "01930000-0000-7000-8000-0000000000c3";
+export const SUBJECT_ANA = "8c1e0000-subject-ana";
+export const SUBJECT_BEN = "b2f0-subject-ben";
 
 const at = "2026-12-15T10:04:05Z";
 
@@ -174,5 +179,82 @@ export const wireKnowledge = (patch: Record<string, unknown> = {}) => ({
   created_at: at,
   updated_at: at,
   revision: 1,
+  ...patch,
+});
+
+export const wireAgent = (patch: Record<string, unknown> = {}) => ({
+  agent_id: AGENT_OPS,
+  agent_pubkey: "ab".repeat(32),
+  agent_name: "Ops helper",
+  owner_subject: SUBJECT_ANA,
+  workspace_id: WS_RESEARCH,
+  harness: "buzz-agent",
+  model_id: "claude-sonnet-4-5",
+  reasoning_effort: "medium",
+  model_status: "valid",
+  status: "active",
+  suspended_reason: null,
+  runtime_state: "running",
+  access: { sharing: true, people: 2, channels: 1 },
+  created_at: at,
+  updated_at: at,
+  revision: 3,
+  ...patch,
+});
+
+export const wireSpend = (patch: Record<string, unknown> = {}) => ({
+  currency: "USD",
+  period_start: "2026-12-01T00:00:00Z",
+  as_of: "2026-12-15T10:04:00Z",
+  total_usd: 12.5,
+  total_tokens: { input: 144438, output: 4080 },
+  budget_usd: 50,
+  workspaces: [
+    {
+      workspace_id: WS_RESEARCH,
+      name: "Research",
+      spend_usd: 9.75,
+      tokens: { input: 110000, output: 3000 },
+      budget_usd: 25,
+    },
+    {
+      workspace_id: WS_OPS,
+      name: "Operations",
+      spend_usd: 2.5,
+      tokens: { input: 34000, output: 1000 },
+      budget_usd: 25,
+    },
+  ],
+  agents: [
+    {
+      agent_id: AGENT_OPS,
+      agent_name: "Ops helper",
+      workspace_id: WS_RESEARCH,
+      owner_subject: SUBJECT_ANA,
+      deleted: false,
+      spend_usd: 6.1,
+      tokens: { input: 70000, output: 2000 },
+    },
+    {
+      agent_id: AGENT_RESEARCH,
+      agent_name: "Research bot",
+      workspace_id: WS_RESEARCH,
+      owner_subject: SUBJECT_BEN,
+      deleted: false,
+      spend_usd: 3.65,
+      tokens: { input: 40000, output: 1000 },
+    },
+    {
+      agent_id: "01930000-0000-7000-8000-0000000000c9",
+      agent_name: "Old importer",
+      workspace_id: WS_OPS,
+      owner_subject: SUBJECT_ANA,
+      deleted: true,
+      spend_usd: 2.5,
+      tokens: { input: 34000, output: 1000 },
+    },
+  ],
+  agents_truncated: false,
+  unattributed_usd: 0.25,
   ...patch,
 });

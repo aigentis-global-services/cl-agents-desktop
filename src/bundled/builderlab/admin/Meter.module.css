@@ -1,0 +1,41 @@
+/* A native <meter> drawn from design-system tokens, the same in every engine. */
+.meter {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 4rem;
+  height: 0.375rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--affordance-subtle);
+}
+
+.meter::-webkit-meter-bar {
+  height: 100%;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--affordance-subtle);
+}
+
+.meter::-webkit-meter-optimum-value,
+.meter::-webkit-meter-suboptimum-value,
+.meter::-webkit-meter-even-less-good-value {
+  border-radius: var(--radius-pill);
+  background: var(--affordance-prominent);
+}
+
+.meter::-moz-meter-bar {
+  border-radius: var(--radius-pill);
+  background: var(--affordance-prominent);
+}
+
+.over::-webkit-meter-optimum-value,
+.over::-webkit-meter-suboptimum-value,
+.over::-webkit-meter-even-less-good-value {
+  background: var(--affordance-danger);
+}
+
+.over::-moz-meter-bar {
+  background: var(--affordance-danger);
+}

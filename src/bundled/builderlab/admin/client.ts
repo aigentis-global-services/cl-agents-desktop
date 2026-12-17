@@ -6,6 +6,7 @@ import {
 } from "../session";
 import {
   InvalidReply,
+  parseAgent,
   parseConnection,
   parseFlag,
   parseKnowledge,
@@ -18,7 +19,9 @@ import {
   parsePage,
   parsePerson,
   parseQuotaReport,
+  parseSpendSummary,
   parseWorkspace,
+  type AgentStatus,
   type ConnectionKind,
   type MemberRole,
   type ModelChoice,
@@ -311,7 +314,8 @@ export function createAdminClient(session: BuilderlabSession) {
       if (
         path === "orgs/list" ||
         !resource ||
-        (path === "knowledge/list" && named === "not_found")
+        (["knowledge/list", "agents/list", "spend/summary"].includes(path) &&
+          named === "not_found")
       )
         code = "api_unavailable";
     } else if (response.status === 413) code ??= "request_too_large";
@@ -358,6 +362,11 @@ export function createAdminClient(session: BuilderlabSession) {
     org_id: orgId,
     knowledge_id: knowledgeId,
   });
+  const agentIn = (orgId: string, agentId: string) => ({
+    org_id: orgId,
+    agent_id: agentId,
+  });
+  const oneAgent = (value: unknown) => parseOne(value, "agent", parseAgent);
   const oneKnowledge = (value: unknown) =>
     parseOne(value, "knowledge", parseKnowledge);
   const oneWorkspace = (value: unknown) =>
@@ -613,6 +622,35 @@ export function createAdminClient(session: BuilderlabSession) {
         signal,
         (value) => parseFlag(value, "deleted"),
       ),
+
+    listAgents: (
+      orgId: string,
+      page: Paging & {
+        workspaceId?: string | undefined;
+        status?: Exclude<AgentStatus, "unknown"> | undefined;
+      },
+      signal: AbortSignal,
+    ) =>
+      read(
+        "agents/list",
+        {
+          org_id: orgId,
+          ...drop({ workspace_id: page.workspaceId, status: page.status }),
+          ...paging(page),
+        },
+        signal,
+        (value) => parsePage(value, "agents", parseAgent),
+      ),
+    /** Stops the agent and keeps its identity; idempotent. */
+    suspendAgent: (orgId: string, agentId: string, signal: AbortSignal) =>
+      read("agents/suspend", agentIn(orgId, agentId), signal, oneAgent),
+    resumeAgent: (orgId: string, agentId: string, signal: AbortSignal) =>
+      read("agents/resume", agentIn(orgId, agentId), signal, oneAgent),
+    /** Permanent. Idempotent: an agent already gone is a success too. */
+    deleteAgent: (orgId: string, agentId: string, signal: AbortSignal) =>
+      read("agents/delete", agentIn(orgId, agentId), signal, () => undefined),
+    spendSummary: (orgId: string, signal: AbortSignal) =>
+      read("spend/summary", { org_id: orgId }, signal, parseSpendSummary),
 
     listKnowledge: (orgId: string, signal: AbortSignal) =>
       read("knowledge/list", { org_id: orgId }, signal, parseKnowledgeList),
