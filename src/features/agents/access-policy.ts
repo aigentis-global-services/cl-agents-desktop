@@ -42,6 +42,8 @@ export const GUEST_TAG = "buzz:guest";
 
 /** The most people or channels a policy holds. */
 export const MAX_ALLOWED = 500;
+/** The most channels a hosted agent's server lets an owner choose. */
+export const MAX_HOSTED_CHANNELS = 50;
 
 const EMPTY = Object.freeze([]) as readonly string[];
 export const OWNER_ONLY: AgentAccess = Object.freeze({

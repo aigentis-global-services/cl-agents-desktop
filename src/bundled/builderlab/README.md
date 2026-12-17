@@ -121,10 +121,19 @@ logout. If an agent is missing
 from the current list, Retry reloads it without signing out. Slow settings/catalog
 reads offer a scoped retry after three seconds.
 The Access tab shows who besides the owner may instruct the agent: only the
-owner, or up to 500 people by Nostr key. It reads `allowed_pubkeys` from
-`list-agents` and replaces the list with `update-agent`; a server that leaves
-the field out doesn't support sharing, and the tab says so without offering it.
-The agent's own server enforces the list, and restarts the agent to apply it.
+owner, or any mix of up to 500 people by Nostr key and up to 50 channels the
+agent belongs to (never DMs). It reads `allowed_pubkeys` and `allowed_channels`
+from `list-agents`, validating both strictly, and replaces each list with
+`update-agent`, sending only the lists that changed. A server that leaves
+`allowed_pubkeys` out doesn't support sharing, and the tab says so without
+offering it; one that leaves `allowed_channels` out gets no channel picker and
+never receives the field. A saved channel the agent has left, or that can't be
+found, stays listed so it can be removed. Every member of a listed channel,
+including people added later, can do everything the agent can, but only in
+that channel and by mentioning it, so the tab says so before saving. The
+agent's own server enforces both lists, checks channel membership when each
+instruction arrives (people who leave lose access within seconds), and
+restarts the agent to apply a changed list.
 The Identity tab also loads a separate model catalog from Builderlab. Choose a
 model and one of that model's thinking levels, then save the pair for new tasks.
 There is no default or fallback selection. Missing or unavailable saved choices

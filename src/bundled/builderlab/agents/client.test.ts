@@ -302,6 +302,7 @@ it.each([
     expect((await h.client.list(h.signal))[0]?.status).toBe(expected);
   },
 );
+const channelA = "0b8a7f4e-5c1d-4e2a-9f3b-6d7c8e9a0b1c";
 it.each([
   null,
   { status: 2 },
@@ -310,6 +311,25 @@ it.each([
   { status: 1, agents: [{ ...row, agent_pubkey: "bad" }] },
   { status: 1, agents: [{ ...row, agent_instructions: 42 }] },
   { status: 1, agents: [{ ...row, allowed_pubkeys: ["npub1"] }] },
+  { status: 1, agents: [{ ...row, allowed_channels: "x" }] },
+  { status: 1, agents: [{ ...row, allowed_channels: [7] }] },
+  { status: 1, agents: [{ ...row, allowed_channels: ["general"] }] },
+  {
+    status: 1,
+    agents: [{ ...row, allowed_channels: [channelA.toUpperCase()] }],
+  },
+  {
+    status: 1,
+    agents: [
+      {
+        ...row,
+        allowed_channels: Array.from(
+          { length: 51 },
+          (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+        ),
+      },
+    ],
+  },
 ])("rejects invalid responses %j", async (value) => {
   const h = await fixture();
   vi.mocked(h.host.request).mockResolvedValue(response(value));
@@ -1151,4 +1171,51 @@ it("exhausts Builderlab reads once and cancels the same backoff on account chang
   } finally {
     vi.useRealTimers();
   }
+});
+
+it("reads the channels whose members may instruct an agent, if sent", async () => {
+  const h = await fixture();
+  vi.mocked(h.host.request).mockResolvedValue(
+    response({
+      status: 1,
+      agents: [
+        { ...row, allowed_channels: [channelA] },
+        { ...row, agent_id: "two" },
+      ],
+    }),
+  );
+  const [shared, plain] = await h.client.list(h.signal);
+  expect(shared?.allowedChannels).toEqual([channelA]);
+  expect(plain).not.toHaveProperty("allowedChannels");
+});
+it("sends only the access lists it is given", async () => {
+  const h = await fixture();
+  vi.mocked(h.host.request).mockResolvedValue(response({}));
+  await h.client.updateAccess(remoteAgent, { channels: [channelA] }, h.signal);
+  await h.client.updateAccess(
+    remoteAgent,
+    { allowed: [row.agent_pubkey], channels: [] },
+    h.signal,
+  );
+  const bodies = vi
+    .mocked(h.host.request)
+    .mock.calls.map(([call]) => JSON.parse(call.body ?? "{}"));
+  expect(bodies).toEqual([
+    { agent_pubkey: row.agent_pubkey, allowed_channels: [channelA] },
+    {
+      agent_pubkey: row.agent_pubkey,
+      allowed_pubkeys: [row.agent_pubkey],
+      allowed_channels: [],
+    },
+  ]);
+});
+it("refuses an access change with nothing to change or a bad channel", async () => {
+  const h = await fixture();
+  await expect(
+    h.client.updateAccess(remoteAgent, {}, h.signal),
+  ).rejects.toThrow();
+  await expect(
+    h.client.updateAccess(remoteAgent, { channels: ["general"] }, h.signal),
+  ).rejects.toThrow(/channel/i);
+  expect(h.host.request).not.toHaveBeenCalled();
 });

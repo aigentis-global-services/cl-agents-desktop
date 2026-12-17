@@ -1,4 +1,5 @@
-// Who besides its owner may instruct a remote agent, kept by Builderlab.
+// Who besides its owner, and which channels' members, may instruct a remote
+// agent, kept by Builderlab.
 import {
   type ComponentType,
   useEffect,
@@ -59,10 +60,24 @@ export function createAccessTab(
       <HostedAgentAccess
         agent={agent}
         allowed={remote.allowedPubkeys}
-        // Leaving the tab must not cut off a save the owner asked for.
-        save={(allowed) =>
-          client.updateAllowed(remote, allowed, new AbortController().signal)
-        }
+        channels={remote.allowedChannels}
+        // Leaving the tab must not cut off a save the owner asked for. What
+        // was saved becomes the base the next save is compared with.
+        save={async (change) => {
+          await client.updateAccess(
+            remote,
+            change,
+            new AbortController().signal,
+          );
+          setRemote(
+            (row) =>
+              row && {
+                ...row,
+                ...(change.allowed && { allowedPubkeys: change.allowed }),
+                ...(change.channels && { allowedChannels: change.channels }),
+              },
+          );
+        }}
         session={connection.status === "ready" ? connection.session : undefined}
       />
     );
