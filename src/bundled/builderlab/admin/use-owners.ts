@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { AdminClient } from "./client";
 import { personLabel } from "./format";
-import type { Person, Workspace } from "./schema";
+import type { OrgUser, Person, Workspace } from "./schema";
 import { useLoad } from "./use-load";
 
 /**
@@ -68,4 +68,35 @@ export function useAllWorkspaces(client: AdminClient, orgId: string) {
     } while (cursor);
     return all;
   }, orgId);
+}
+
+/**
+ * Names for the owners of local agents. Most of them are in no workspace, so
+ * the organization's people are read first; an owner not found there, or a
+ * people list that cannot be read, falls back to `fallback`.
+ */
+export function useUserNames(
+  client: AdminClient,
+  orgId: string,
+  fallback: (subject: string) => string,
+) {
+  const users = useLoad<ReadonlyMap<string, OrgUser>>(async (signal) => {
+    const found = new Map<string, OrgUser>();
+    let cursor: string | undefined;
+    do {
+      const page = await client.listUsers(
+        orgId,
+        { cursor, limit: 100 },
+        signal,
+      );
+      for (const user of page.items) found.set(user.subject, user);
+      cursor = page.nextCursor;
+    } while (cursor);
+    return found;
+  }, orgId);
+  const known = users.state.kind === "ready" ? users.state.value : undefined;
+  return (subject: string) => {
+    const user = known?.get(subject);
+    return user ? personLabel(user) : fallback(subject);
+  };
 }

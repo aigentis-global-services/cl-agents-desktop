@@ -16,7 +16,7 @@ import {
 import { ErrorLine, Facts, LoadFailure } from "./parts";
 import type { LocalAgent, LocalChannel } from "./schema";
 import { usePagedList } from "./use-load";
-import { useAllWorkspaces, useOwnerNames } from "./use-owners";
+import { useAllWorkspaces, useOwnerNames, useUserNames } from "./use-owners";
 import { useSubmit } from "./use-submit";
 
 const UNAVAILABLE = "Activity unavailable";
@@ -65,13 +65,14 @@ export function LocalAgentsView({
     orgId,
   );
   const workspaces = useAllWorkspaces(client, orgId);
-  const ownerName = useOwnerNames(
+  const memberName = useOwnerNames(
     client,
     orgId,
     workspaces.state.kind === "ready"
       ? workspaces.state.value.map((w) => w.workspaceId)
       : [],
   );
+  const ownerName = useUserNames(client, orgId, memberName);
   // Agents as the server returned them after an action, until the list is read again.
   const [replaced, setReplaced] = useState<ReadonlyMap<string, LocalAgent>>(
     new Map(),

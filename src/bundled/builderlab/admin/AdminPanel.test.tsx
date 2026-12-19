@@ -1348,3 +1348,23 @@ it("says in words that the local agents could not be loaded, and retries", async
   await h.user.click(await screen.findByRole("button", { name: "Try again" }));
   expect(await screen.findByText("Researcher")).toBeVisible();
 });
+
+it("names the owner of a local agent from the organization's people when they are in no workspace", async () => {
+  const h = mount({
+    localAgents: [{ owner_subject: "e5-subject-eva" }],
+    users: [
+      { subject: "e5-subject-eva", email: "eva@acme.example", name: "Eva" },
+    ],
+  });
+  await openLocal(h.user);
+  const row = await rowOf("Researcher");
+  expect(await row.findByText("Eva (eva@acme.example)")).toBeVisible();
+  expect(calls(h, "users/list").length).toBeGreaterThan(0);
+});
+
+it("names the owner of a local agent from a workspace when the people list is not available", async () => {
+  const h = mount({ usersServed: false });
+  await openLocal(h.user);
+  const row = await rowOf("Researcher");
+  expect(await row.findByText("Ana (ana@acme.example)")).toBeVisible();
+});
