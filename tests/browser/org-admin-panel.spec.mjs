@@ -215,6 +215,45 @@ test("an admin reviews the agents and acts on them, then reads this month's usag
   expect(errors).toEqual([]);
 });
 
+test("an admin reviews the agents on people's computers and revokes one", async ({
+  page,
+}) => {
+  const { errors } = watchPageErrors(page);
+  await page.setViewportSize({ width: 900, height: 1100 });
+  await page.goto(url);
+  await page.getByRole("tab", { name: "Agents" }).click();
+  await expect(page.getByText("Ops helper")).toBeVisible();
+  await shot(page, "20-agents-hosted");
+
+  await page.getByRole("tab", { name: "On computers" }).click();
+  const researcher = page
+    .getByRole("listitem")
+    .filter({ hasText: "Researcher" })
+    .first();
+  await expect(researcher.getByText("Ana (ana@acme.example)")).toBeVisible();
+  await expect(researcher.getByText("42 messages")).toBeVisible();
+  await shot(page, "21-agents-on-computers");
+
+  await page
+    .getByRole("button", { name: "Show channels of Researcher" })
+    .click();
+  await expect(page.getByText("acme.relay.colmenis.ai").first()).toBeVisible();
+  await shot(page, "22-agent-channels");
+
+  await page
+    .getByRole("button", { name: "Revoke access of Researcher" })
+    .click();
+  const confirm = page.getByRole("alertdialog");
+  await expect(confirm.getByText(/every channel/)).toBeVisible();
+  await shot(page, "23-revoke-confirm");
+  await confirm.getByRole("button", { name: "Revoke access" }).click();
+  await expect(
+    page.getByRole("button", { name: "Restore access of Researcher" }),
+  ).toBeVisible();
+  await shot(page, "24-agent-revoked");
+  expect(errors).toEqual([]);
+});
+
 test("a server without agents or usage says so in that section only, in the dark theme", async ({
   page,
 }) => {

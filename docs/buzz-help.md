@@ -111,8 +111,9 @@ if that desktop app is up and running.
     status and limits, **Workspaces** (create, edit, delete, restore, and who
     is in each), **Users** (everyone in the organization with their roles as
     of their last sign-in, their agents and this month's spend; read-only),
-    **Agents** (every agent of the organization; suspend, resume
-    or delete one), **Usage** (this month's spend, by workspace and agent), and
+    **Agents** (hosted agents: suspend, resume or delete one;
+    **On computers**: agents members run locally, with their channels, and
+    remove one from a channel or revoke or restore its access), **Usage** (this month's spend, by workspace and agent), and
     **Connections** (the models a workspace may use).
 
 ## Getting started

@@ -4,6 +4,8 @@ import type {
   ConnectionStatus,
   MemberRole,
   AgentStatus,
+  ChannelRole,
+  LocalAccess,
   ModelStatus,
   OrganizationStatus,
   Person,
@@ -209,3 +211,24 @@ export const keycloakRoleLabel = (role: string) => ROLE_LABELS[role] ?? role;
 
 export const agentCount = (n: number) =>
   n === 0 ? "No agents" : plural(n, "agent", "agents");
+
+export const localAccessLabel = (access: LocalAccess) =>
+  ({
+    active: "Active",
+    inactive: "Inactive",
+    revoked: "Revoked",
+    unknown: "Unknown",
+  })[access];
+
+export const channelRoleLabel = (role: ChannelRole) =>
+  ({
+    owner: "Owner",
+    admin: "Admin",
+    member: "Member",
+    guest: "Guest",
+    bot: "Bot",
+    unknown: "Role unknown",
+  })[role];
+
+export const channelCount = (n: number) => plural(n, "channel", "channels");
+export const messageCount = (n: number) => plural(n, "message", "messages");

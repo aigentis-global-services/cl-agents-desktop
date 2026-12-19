@@ -9,10 +9,12 @@ import {
   CONN_AIGENTIS,
   CONN_BEDROCK,
   ORG_ID,
+  PUBKEY_LOCAL_2,
   WS_OPS,
   WS_RESEARCH,
   SUBJECT_BEN,
   wireAgent,
+  wireLocalAgent,
   wireBedrockConnection,
   wireConnection,
   wireKnowledge,
@@ -62,6 +64,8 @@ export function createFakeAdmin(
     spendServed?: boolean;
     /** Agents of the organization, as patches of the wire fixture; the default is three. */
     agents?: Json[];
+    /** Local agents of the organization, as patches of the wire fixture; the default is two. */
+    localAgents?: Json[];
     /** The spend summary, as a patch of the wire fixture. */
     spend?: Json;
     /** `false` answers `users/list` as a server without it does. */
@@ -128,6 +132,24 @@ export function createFakeAdmin(
         },
       ]
     ).map((patch) => wireAgent(patch)) as Json[],
+    localAgents: (
+      options.localAgents ?? [
+        {},
+        {
+          agent_pubkey: PUBKEY_LOCAL_2,
+          agent_name: null,
+          owner_subject: SUBJECT_BEN,
+          access: "inactive",
+          grant_expires_at: null,
+          last_seen_at: "2026-12-12T08:00:00Z",
+          last_activity_at: "2026-12-12T08:00:00Z",
+          messages: 0,
+          channels: [],
+        },
+      ]
+    ).map((patch) => wireLocalAgent(patch)) as Json[],
+    /** Makes the relay unreachable: `agents/local-access` answers 503 `relay_unavailable`. */
+    relayDown: false,
     spend: options.spend ?? ({} as Json),
     usersServed: options.usersServed ?? true,
     users: (options.users
@@ -512,7 +534,57 @@ export function createFakeAdmin(
     return json({ removed: true });
   }
 
+  function localAgentRoute(route: string, body: Json): HostResponse {
+    if (route === "agents/list")
+      return page(
+        state.localAgents.filter(
+          (a) => !body.owner_subject || a.owner_subject === body.owner_subject,
+        ),
+        body,
+        "agents",
+      );
+    const agent = find(state.localAgents, "agent_pubkey", body.agent_pubkey);
+    if (!agent) return apiError(404, "not_found");
+    const channelFields =
+      body.community_host !== undefined || body.channel_id !== undefined;
+    if (body.action === "remove_from_channel") {
+      if (!body.community_host || !body.channel_id)
+        return apiError(400, "invalid_request");
+    } else if (channelFields || !["revoke", "restore"].includes(body.action))
+      return apiError(400, "invalid_request");
+    if (body.action === "revoke") {
+      agent.access = "revoked";
+      agent.revoked_at ??= at();
+      agent.grant_expires_at = null;
+      if (state.relayDown) return apiError(503, "relay_unavailable");
+      agent.channels = [];
+      agent.messages = 0;
+    } else if (body.action === "restore") {
+      agent.access = "inactive";
+      agent.revoked_at = null;
+    } else if (state.relayDown) return apiError(503, "relay_unavailable");
+    else {
+      const channels = (agent.channels ?? []) as Json[];
+      const channel = channels.find(
+        (c) =>
+          c.channel_id === body.channel_id &&
+          c.community_host === body.community_host,
+      );
+      if (channel?.role === "owner") return apiError(409, "invalid_state");
+      if (channel) {
+        channels.splice(channels.indexOf(channel), 1);
+        agent.messages -= channel.messages;
+      }
+    }
+    return json({ agent });
+  }
+
   function agentRoute(route: string, body: Json): HostResponse {
+    if (route === "agents/local-access" || body.kind === "local") {
+      if (route === "agents/list" && (body.workspace_id || body.status))
+        return apiError(400, "invalid_request");
+      return localAgentRoute(route, body);
+    }
     if (route === "agents/list")
       return page(
         state.agents.filter(

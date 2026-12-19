@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { AdminClient } from "./client";
 import { personLabel } from "./format";
-import type { Person } from "./schema";
+import type { Person, Workspace } from "./schema";
+import { useLoad } from "./use-load";
 
 /**
  * Names for the owners of agents. The contract's agent carries only the
@@ -49,4 +50,22 @@ export function useOwnerNames(
     const person = people.get(subject);
     return person ? personLabel(person) : `Unknown person (${subject})`;
   };
+}
+
+/** Every workspace of the organization, for names and for finding owners. */
+export function useAllWorkspaces(client: AdminClient, orgId: string) {
+  return useLoad<Workspace[]>(async (signal) => {
+    const all: Workspace[] = [];
+    let cursor: string | undefined;
+    do {
+      const page = await client.listWorkspaces(
+        orgId,
+        { cursor, limit: 100 },
+        signal,
+      );
+      all.push(...page.items);
+      cursor = page.nextCursor;
+    } while (cursor);
+    return all;
+  }, orgId);
 }
