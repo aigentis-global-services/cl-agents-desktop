@@ -194,3 +194,18 @@ export function accessText(access: {
     note: undefined,
   };
 }
+
+const ROLE_LABELS: Record<string, string> = {
+  "buzz-user": "Colmenis access",
+  "buzz-agents": "Agent enrollment",
+  "buzz-remote-agents": "Remote agents",
+  "buzz-decisions": "Decisions",
+  "buzz-transcription": "Transcription",
+  "buzz-community-admin": "Community administrator",
+  "colmenis-org-admin": "Organization admin role",
+};
+/** A Keycloak role this client has no name for is shown as the server sent it. */
+export const keycloakRoleLabel = (role: string) => ROLE_LABELS[role] ?? role;
+
+export const agentCount = (n: number) =>
+  n === 0 ? "No agents" : plural(n, "agent", "agents");

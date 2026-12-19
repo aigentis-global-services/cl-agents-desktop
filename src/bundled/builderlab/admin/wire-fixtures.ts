@@ -258,3 +258,46 @@ export const wireSpend = (patch: Record<string, unknown> = {}) => ({
   unattributed_usd: 0.25,
   ...patch,
 });
+
+export const wireUser = (patch: Record<string, unknown> = {}) => ({
+  subject: SUBJECT_ANA,
+  email: "ana@acme.example",
+  name: "Ana",
+  roles: ["buzz-agents", "buzz-remote-agents", "buzz-user"],
+  org_admin: false,
+  last_sign_in_at: "2026-12-14T16:20:00Z",
+  agents: 1,
+  spend_usd: 8.6,
+  ...patch,
+});
+
+export const wireUsers = (patch: Record<string, unknown> = {}) => ({
+  users: [
+    wireUser(),
+    wireUser({
+      subject: SUBJECT_BEN,
+      email: "ben@acme.example",
+      name: "Ben",
+      roles: ["buzz-community-admin", "buzz-user", "colmenis-org-admin"],
+      org_admin: true,
+      last_sign_in_at: "2026-12-02T09:00:00Z",
+      agents: 1,
+      spend_usd: 3.65,
+    }),
+    wireUser({
+      subject: "c3-subject-cora",
+      email: "cora@acme.example",
+      name: "Cora",
+      roles: ["buzz-user"],
+      last_sign_in_at: "2026-11-20T12:00:00Z",
+      access_revoked_at: "2026-12-10T08:00:00Z",
+      agents: 0,
+      spend_usd: 0,
+    }),
+  ],
+  spend: {
+    period_start: "2026-12-01T00:00:00Z",
+    as_of: "2026-12-15T10:04:00Z",
+  },
+  ...patch,
+});

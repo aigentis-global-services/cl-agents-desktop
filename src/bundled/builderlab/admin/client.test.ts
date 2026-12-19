@@ -15,6 +15,8 @@ import {
   wireOrganization,
   wireQuotas,
   wireSpend,
+  wireUser,
+  wireUsers,
   wireWorkspace,
 } from "./wire-fixtures";
 
@@ -712,4 +714,74 @@ it("reads a 404 for the agent list or the spend summary as the routes not being 
   await expect(
     gone.client.suspendAgent(ORG_ID, AGENT_OPS, gone.signal),
   ).rejects.toMatchObject({ code: "not_found" });
+});
+
+it("reads the organization's people with their roles, agents and spend, and sends the search and paging", async () => {
+  const h = await fixture(reply({ ...wireUsers(), next_cursor: "c2" }));
+  const page = await h.client.listUsers(
+    ORG_ID,
+    { query: "an", cursor: "c1", limit: 20 },
+    h.signal,
+  );
+  expect(sent(h)).toMatchObject({
+    url: route("users/list"),
+    method: "POST",
+    body: { org_id: ORG_ID, query: "an", cursor: "c1", limit: 20 },
+  });
+  expect(page.nextCursor).toBe("c2");
+  expect(page.spend).toEqual({
+    periodStart: "2026-12-01T00:00:00Z",
+    asOf: "2026-12-15T10:04:00Z",
+  });
+  expect(page.items[0]).toEqual({
+    subject: "8c1e0000-subject-ana",
+    email: "ana@acme.example",
+    name: "Ana",
+    roles: ["buzz-agents", "buzz-remote-agents", "buzz-user"],
+    orgAdmin: false,
+    lastSignInAt: "2026-12-14T16:20:00Z",
+    accessRevokedAt: null,
+    agents: 1,
+    spendUsd: 8.6,
+  });
+  expect(page.items[2]?.accessRevokedAt).toBe("2026-12-10T08:00:00Z");
+  // No search: no query sent.
+  await h.client.listUsers(ORG_ID, {}, h.signal);
+  expect(sent(h).body).toEqual({ org_id: ORG_ID });
+});
+
+it("reads people without spend while spend cannot be read, and refuses a person without roles", async () => {
+  const h = await fixture(
+    reply({ users: [wireUser({ spend_usd: null })], spend: null }),
+  );
+  const page = await h.client.listUsers(ORG_ID, {}, h.signal);
+  expect(page.spend).toBeNull();
+  expect(page.items[0]?.spendUsd).toBeNull();
+  for (const bad of [
+    { roles: "buzz-user" },
+    { org_admin: "no" },
+    { agents: 1.5 },
+    { last_sign_in_at: null },
+  ]) {
+    const h2 = await fixture(reply({ users: [wireUser(bad)], spend: null }));
+    await expect(
+      h2.client.listUsers(ORG_ID, {}, h2.signal),
+    ).rejects.toMatchObject({ code: "invalid_response" });
+  }
+});
+
+it("reads a 404 for the user list as the route not being served, and passes a missing directory on", async () => {
+  for (const answer of [
+    failure(404, "not_found"),
+    reply("404 page not found", 404),
+  ]) {
+    const h = await fixture(answer);
+    await expect(
+      h.client.listUsers(ORG_ID, {}, h.signal),
+    ).rejects.toMatchObject({ code: "api_unavailable" });
+  }
+  const h = await fixture(failure(503, "directory_unavailable"));
+  await expect(h.client.listUsers(ORG_ID, {}, h.signal)).rejects.toMatchObject({
+    code: "directory_unavailable",
+  });
 });

@@ -247,3 +247,60 @@ test("the usage tables fit a narrow window", async ({ page }) => {
   ).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test("an admin reads who is in the organization, their roles, agents and spend", async ({
+  page,
+}) => {
+  const { errors } = watchPageErrors(page);
+  await page.setViewportSize({ width: 900, height: 1200 });
+  await page.goto(url);
+  await page.getByRole("tab", { name: "Users" }).click();
+  const ana = page
+    .getByRole("listitem")
+    .filter({ hasText: "ana@acme.example" });
+  await expect(ana.getByText("Remote agents")).toBeVisible();
+  await expect(ana.getByText("$8.60")).toBeVisible();
+  const ben = page
+    .getByRole("listitem")
+    .filter({ hasText: "ben@acme.example" });
+  await expect(ben.getByText("Organization administrator")).toBeVisible();
+  const cora = page
+    .getByRole("listitem")
+    .filter({ hasText: "cora@acme.example" });
+  await expect(cora.getByText("Access revoked", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText(/last sign-in\. A change made in Keycloak/),
+  ).toBeVisible();
+  await shot(page, "18-users");
+
+  await page.getByRole("searchbox", { name: "Search people" }).fill("ben");
+  await expect(page.getByText("ana@acme.example")).toHaveCount(0);
+  await expect(page.getByText("ben@acme.example")).toBeVisible();
+  // Read-only: nothing here changes a role.
+  await expect(page.getByRole("button", { name: /edit|revoke/i })).toHaveCount(
+    0,
+  );
+  expect(errors).toEqual([]);
+});
+
+test("the user list fits a narrow window, and a server without it says so", async ({
+  page,
+}) => {
+  const { errors } = watchPageErrors(page);
+  await page.setViewportSize({ width: 420, height: 900 });
+  await page.goto(`${url}?theme=dark`);
+  await page.getByRole("tab", { name: "Users" }).click();
+  await expect(page.getByText("cora@acme.example")).toBeVisible();
+  await shot(page, "19-users-narrow-dark");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.goto(`${url}?users=0`);
+  await page.getByRole("tab", { name: "Users" }).click();
+  await expect(page.getByText("Not available yet")).toBeVisible();
+  await page.getByRole("tab", { name: "Agents" }).click();
+  await expect(page.getByText("Ops helper")).toBeVisible();
+  expect(errors).toEqual([]);
+});

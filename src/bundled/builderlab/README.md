@@ -347,6 +347,13 @@ workspace) authorizes every call. Nothing is read until the section is opened.
   never reach the gateway and are not counted. Each section reads its own
   routes: a runtime without them (404) says "Not available yet" there and
   leaves the other sections working.
+- `Users` (read-only) lists `users/list`, paginated and searched on the
+  server by the start of the name or email: each person's Keycloak roles that
+  matter to Colmenis (label and raw name), the organization administrators
+  flag, last sign-in, revoked access, the agents they own and this month's
+  spend. Roles and rights are a snapshot of the last sign-in and the section
+  says so; they are changed in Keycloak, never here. Without spend (`spend:
+  null`) the people are still listed; without a directory the error says so.
 - Secrets are write-only. A connection's key is sent once in
   `connections/create|update`, the form field is emptied at submit, and
   replies only carry `has_secret` and `secret_updated_at`. Nothing is cached.
