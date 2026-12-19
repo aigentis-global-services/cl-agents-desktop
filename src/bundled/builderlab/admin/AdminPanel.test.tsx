@@ -8,6 +8,7 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { npubEncode } from "nostr-tools/nip19";
 import { afterEach, expect, it, vi } from "vitest";
 import { ToastProvider } from "../../../shared/design-system/ui/Toast";
 import { AdminPanel } from "./AdminPanel";
@@ -21,6 +22,9 @@ import {
   CHANNEL_GENERAL,
   PUBKEY_LOCAL,
   PUBKEY_LOCAL_2,
+  LOCAL_AGENT_PUBKEY,
+  SUBJECT_ANA,
+  SUBJECT_BEN,
   WS_OPS,
   WS_RESEARCH,
 } from "./wire-fixtures";
@@ -944,9 +948,137 @@ it("shows this month's spend against the budget, tokens, and each workspace and 
     /\$0\.25/,
   );
   expect(screen.getByText(/as of/i)).toBeVisible();
-  expect(screen.getByText(/own computer/i)).toBeVisible();
-  expect(screen.getByText(/own account/i)).toBeVisible();
+  expect(screen.getByText(/gateway key/i)).toBeVisible();
   expect(screen.queryByText(/only the .* highest/i)).not.toBeInTheDocument();
+});
+
+const personRow = async (name: string | RegExp) => {
+  const section = await screen.findByRole("region", { name: "Local agents" });
+  const row = (await within(section).findByText(name)).closest("li");
+  if (!row) throw new Error(`No row for ${name}`);
+  return within(row as HTMLElement);
+};
+
+it("shows each person's local agents by key, with their spend, budget, access and key expiry", async () => {
+  const h = mount();
+  await openTab(h.user, "Usage");
+  const section = await screen.findByRole("region", { name: "Local agents" });
+  const ana = await personRow("Ana (ana@acme.example)");
+  expect(ana.getByText(/\$1\.20/)).toBeVisible();
+  expect(ana.getByText(/\$20\.00/)).toBeVisible();
+  expect(ana.getByText(/30,000/)).toBeVisible();
+  expect(ana.getByText("Gateway access on")).toBeVisible();
+  expect(ana.getByText(/key expires/i)).toBeVisible();
+  // The agent by the start and end of its key; its spend beside it.
+  const agent = ana.getByText(
+    new RegExp(`^${npubEncode(LOCAL_AGENT_PUBKEY).slice(0, 12)}…`),
+  );
+  expect(agent.closest("li")).toHaveTextContent(/\$1\.10/);
+  expect(ana.getByText(/without an agent tag: \$0\.10/i)).toBeVisible();
+  const ben = await personRow("Ben (ben@acme.example)");
+  expect(ben.getByText("Gateway access revoked")).toBeVisible();
+  expect(ben.getByText(/no active key/i)).toBeVisible();
+  expect(within(section).queryByText(/highest/i)).not.toBeInTheDocument();
+});
+
+it("names a person nobody can name by their subject", async () => {
+  const h = mount({
+    spend: {
+      people: [
+        {
+          subject: "x9-subject-stranger",
+          spend_usd: 0,
+          tokens: { input: 0, output: 0 },
+          budget_usd: 20,
+          gateway_access: "enabled",
+          key_expires_at: null,
+          local_agents: [],
+          untagged_usd: 0,
+        },
+      ],
+    },
+  });
+  await openTab(h.user, "Usage");
+  expect(await screen.findByText(/x9-subject-stranger/)).toBeVisible();
+});
+
+it("revokes a person's gateway access only after saying what it does, then shows it revoked", async () => {
+  const h = mount();
+  await openTab(h.user, "Usage");
+  const ana = await personRow("Ana (ana@acme.example)");
+  await h.user.click(
+    ana.getByRole("button", { name: "Revoke gateway access for Ana" }),
+  );
+  const confirm = await screen.findByRole("alertdialog");
+  expect(confirm).toHaveTextContent(/key to the AI gateway is deleted/i);
+  expect(calls(h, "users/gateway-access")).toHaveLength(0);
+  await h.user.click(
+    within(confirm).getByRole("button", { name: "Revoke access" }),
+  );
+  await waitFor(() =>
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
+  );
+  expect(calls(h, "users/gateway-access")[0]?.body).toMatchObject({
+    subject: SUBJECT_ANA,
+    enabled: false,
+  });
+  const after = await personRow("Ana (ana@acme.example)");
+  expect(await after.findByText("Gateway access revoked")).toBeVisible();
+  expect(
+    after.getByRole("button", { name: "Restore gateway access for Ana" }),
+  ).toBeEnabled();
+});
+
+it("restores a person's gateway access at once", async () => {
+  const h = mount();
+  await openTab(h.user, "Usage");
+  const ben = await personRow("Ben (ben@acme.example)");
+  await h.user.click(
+    ben.getByRole("button", { name: "Restore gateway access for Ben" }),
+  );
+  expect(calls(h, "users/gateway-access")[0]?.body).toMatchObject({
+    subject: SUBJECT_BEN,
+    enabled: true,
+  });
+  const after = await personRow("Ben (ben@acme.example)");
+  expect(await after.findByText("Gateway access on")).toBeVisible();
+});
+
+it("keeps a person's access and says so when the revocation is refused", async () => {
+  const h = mount();
+  await openTab(h.user, "Usage");
+  h.fake.state.failures.set(
+    "users/gateway-access",
+    apiError(503, "temporarily_unavailable"),
+  );
+  const ana = await personRow("Ana (ana@acme.example)");
+  await h.user.click(
+    ana.getByRole("button", { name: "Revoke gateway access for Ana" }),
+  );
+  const confirm = await screen.findByRole("alertdialog");
+  await h.user.click(
+    within(confirm).getByRole("button", { name: "Revoke access" }),
+  );
+  expect(await within(confirm).findByRole("alert")).toBeVisible();
+  await h.user.click(within(confirm).getByRole("button", { name: "Cancel" }));
+  expect(
+    (await personRow("Ana (ana@acme.example)")).getByText("Gateway access on"),
+  ).toBeVisible();
+});
+
+it("shows no local agents part on a runtime that does not report people", async () => {
+  const h = mount({ spend: { people: undefined } });
+  await openTab(h.user, "Usage");
+  await screen.findByRole("region", { name: "This month" });
+  expect(
+    screen.queryByRole("region", { name: "Local agents" }),
+  ).not.toBeInTheDocument();
+});
+
+it("says when only the highest-spending people are listed", async () => {
+  const h = mount({ spend: { people_truncated: true } });
+  await openTab(h.user, "Usage");
+  expect(await screen.findByText(/highest-spending people/i)).toBeVisible();
 });
 
 it("says when only the highest-spending agents are listed", async () => {

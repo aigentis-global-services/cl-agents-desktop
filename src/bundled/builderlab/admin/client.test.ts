@@ -7,6 +7,7 @@ import {
   CHANNEL_DESIGN,
   CONN_BEDROCK,
   PUBKEY_LOCAL,
+  LOCAL_AGENT_PUBKEY,
   SUBJECT_ANA,
   ORG_ID,
   WS_RESEARCH,
@@ -698,6 +699,70 @@ it("reads the spend summary and refuses one without its totals", async () => {
     bad.client.spendSummary(ORG_ID, bad.signal),
   ).rejects.toMatchObject({ code: "invalid_response" });
 });
+
+it("reads the people who spent through their gateway key, and none from a runtime without them", async () => {
+  const h = await fixture(reply(wireSpend()));
+  const spend = await h.client.spendSummary(ORG_ID, h.signal);
+  expect(spend.peopleTruncated).toBe(false);
+  expect(spend.people).toEqual([
+    {
+      subject: SUBJECT_ANA,
+      spendUsd: 1.2,
+      tokens: { input: 30000, output: 900 },
+      budgetUsd: 20,
+      gatewayAccess: "enabled",
+      keyExpiresAt: "2027-01-18T10:00:00Z",
+      localAgents: [
+        {
+          agentPubkey: LOCAL_AGENT_PUBKEY,
+          spendUsd: 1.1,
+          tokens: { input: 28000, output: 800 },
+        },
+      ],
+      untaggedUsd: 0.1,
+    },
+    expect.objectContaining({
+      gatewayAccess: "revoked",
+      keyExpiresAt: null,
+      localAgents: [],
+    }),
+  ]);
+  const older = await fixture(
+    reply(wireSpend({ people: undefined, people_truncated: undefined })),
+  );
+  const before = await older.client.spendSummary(ORG_ID, older.signal);
+  expect(before.people).toBeUndefined();
+  const bad = await fixture(
+    reply(wireSpend({ people: [{ subject: SUBJECT_ANA }] })),
+  );
+  await expect(
+    bad.client.spendSummary(ORG_ID, bad.signal),
+  ).rejects.toMatchObject({ code: "invalid_response" });
+});
+
+it.each([
+  [false, "revoked", "2026-12-19T10:00:00Z"],
+  [true, "enabled", null],
+] as const)(
+  "sets a person's gateway access to %s",
+  async (enabled, access, at) => {
+    const h = await fixture(
+      reply({ subject: SUBJECT_ANA, gateway_access: access, revoked_at: at }),
+    );
+    await expect(
+      h.client.setGatewayAccess(ORG_ID, SUBJECT_ANA, enabled, h.signal),
+    ).resolves.toEqual({
+      subject: SUBJECT_ANA,
+      gatewayAccess: access,
+      revokedAt: at,
+    });
+    expect(sent(h)).toMatchObject({
+      url: route("users/gateway-access"),
+      method: "POST",
+      body: { org_id: ORG_ID, subject: SUBJECT_ANA, enabled },
+    });
+  },
+);
 
 it("reads a 404 for the agent list or the spend summary as the routes not being served", async () => {
   for (const call of ["agents", "spend"] as const) {

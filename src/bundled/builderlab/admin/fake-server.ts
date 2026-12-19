@@ -159,6 +159,8 @@ export function createFakeAdmin(
       options.usersSpend === undefined
         ? (wireUsers().spend as Json)
         : options.usersSpend,
+    /** Each person's gateway access once an administrator changed it. */
+    gatewayAccess: new Map<string, "enabled" | "revoked">(),
     /** Subjects that can no longer own a running agent: resuming theirs is refused. */
     inactiveOwners: new Set<string>(),
     /** Makes resuming answer 422 `quota_exceeded`. */
@@ -340,8 +342,35 @@ export function createFakeAdmin(
     if (route.startsWith("connections/")) return connectionRoute(route, body);
     if (route.startsWith("knowledge/")) return knowledgeRoute(route, body);
     if (route.startsWith("agents/")) return agentRoute(route, body);
-    if (route === "spend/summary")
-      return json(wireSpend(state.spend as Record<string, unknown>));
+    if (route === "spend/summary") {
+      const spend = wireSpend(state.spend as Record<string, unknown>);
+      return json({
+        ...spend,
+        ...(spend.people && {
+          people: spend.people.map((person: Json) => ({
+            ...person,
+            gateway_access:
+              state.gatewayAccess.get(person.subject) ?? person.gateway_access,
+          })),
+        }),
+      });
+    }
+    if (route === "users/gateway-access") {
+      const spend = wireSpend(state.spend as Record<string, unknown>);
+      const known =
+        state.people.some((person) => person.subject === body.subject) ||
+        (spend.people ?? []).some(
+          (person: Json) => person.subject === body.subject,
+        );
+      if (!known) return apiError(404, "not_found");
+      const access = body.enabled ? "enabled" : "revoked";
+      state.gatewayAccess.set(body.subject, access);
+      return json({
+        subject: body.subject,
+        gateway_access: access,
+        revoked_at: body.enabled ? null : "2026-12-19T10:00:00Z",
+      });
+    }
     if (route === "users/list") {
       if (!state.directory) return apiError(503, "directory_unavailable");
       const query = String(body.query ?? "").toLowerCase();

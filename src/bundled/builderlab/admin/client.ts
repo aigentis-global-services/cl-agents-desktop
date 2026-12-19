@@ -20,6 +20,7 @@ import {
   parsePage,
   parsePerson,
   parseQuotaReport,
+  parseGatewayAccess,
   parseSpendSummary,
   parseUsersPage,
   parseWorkspace,
@@ -724,6 +725,20 @@ export function createAdminClient(session: BuilderlabSession) {
         },
         signal,
         parseUsersPage,
+      ),
+    /** Revokes (`enabled: false`) or restores a person's key to the AI
+     * gateway for their local agents; idempotent. Revoking deletes the key. */
+    setGatewayAccess: (
+      orgId: string,
+      subject: string,
+      enabled: boolean,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "users/gateway-access",
+        { org_id: orgId, subject, enabled },
+        signal,
+        parseGatewayAccess,
       ),
 
     listKnowledge: (orgId: string, signal: AbortSignal) =>

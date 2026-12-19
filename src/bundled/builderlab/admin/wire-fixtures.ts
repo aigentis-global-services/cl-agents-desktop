@@ -15,6 +15,8 @@ export const PUBKEY_LOCAL = "cd".repeat(32);
 export const PUBKEY_LOCAL_2 = "ef".repeat(32);
 export const CHANNEL_GENERAL = "01930000-0000-7000-8000-0000000000d1";
 export const CHANNEL_DESIGN = "01930000-0000-7000-8000-0000000000d2";
+/** A local agent's Nostr key, as the gateway tag carries it. */
+export const LOCAL_AGENT_PUBKEY = "ab12".repeat(16);
 
 const at = "2026-12-15T10:04:05Z";
 
@@ -298,6 +300,35 @@ export const wireSpend = (patch: Record<string, unknown> = {}) => ({
   ],
   agents_truncated: false,
   unattributed_usd: 0.25,
+  people: [
+    {
+      subject: SUBJECT_ANA,
+      spend_usd: 1.2,
+      tokens: { input: 30000, output: 900 },
+      budget_usd: 20,
+      gateway_access: "enabled",
+      key_expires_at: "2027-01-18T10:00:00Z",
+      local_agents: [
+        {
+          agent_pubkey: LOCAL_AGENT_PUBKEY,
+          spend_usd: 1.1,
+          tokens: { input: 28000, output: 800 },
+        },
+      ],
+      untagged_usd: 0.1,
+    },
+    {
+      subject: SUBJECT_BEN,
+      spend_usd: 0,
+      tokens: { input: 0, output: 0 },
+      budget_usd: 20,
+      gateway_access: "revoked",
+      key_expires_at: null,
+      local_agents: [],
+      untagged_usd: 0,
+    },
+  ],
+  people_truncated: false,
   ...patch,
 });
 
