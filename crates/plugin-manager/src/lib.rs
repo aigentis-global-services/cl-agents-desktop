@@ -488,6 +488,7 @@ const BUILDERLAB_FI_ROUTES: &[&str] = &[
     "v1/colmenis/admin/agents/suspend",
     "v1/colmenis/admin/agents/resume",
     "v1/colmenis/admin/agents/delete",
+    "v1/colmenis/admin/agents/local-access",
     "v1/colmenis/admin/spend/summary",
     "v1/colmenis/admin/users/list",
 ];
@@ -3232,7 +3233,7 @@ mod tests {
     /// to a fixed path, and the whole list still fits one grant.
     #[test]
     fn builderlab_routes_include_the_organization_admin_api_within_one_grant() {
-        const ADMIN_ROUTES: [&str; 35] = [
+        const ADMIN_ROUTES: [&str; 36] = [
             "orgs/list",
             "orgs/get",
             "orgs/update",
@@ -3266,6 +3267,7 @@ mod tests {
             "agents/suspend",
             "agents/resume",
             "agents/delete",
+            "agents/local-access",
             "spend/summary",
             "users/list",
         ];

@@ -6,6 +6,7 @@ import { EmptyState } from "../../../shared/design-system/ui/EmptyState";
 import { InlineHeader } from "../../../shared/design-system/ui/Header";
 import { LoadingRegion } from "../../../shared/design-system/ui/LoadingRegion";
 import { Select } from "../../../shared/design-system/ui/Select";
+import { Tabs } from "../../../shared/design-system/ui/Tabs";
 import { RobotIcon } from "../../../shared/design-system/icons";
 import { AdminApiError, type AdminClient } from "./client";
 import {
@@ -17,10 +18,11 @@ import {
   runtimeStateLabel,
   suspendedReasonText,
 } from "./format";
+import { LocalAgentsView } from "./LocalAgentsView";
 import { ErrorLine, Facts, LoadFailure } from "./parts";
-import type { Agent, Workspace } from "./schema";
-import { useLoad, usePagedList } from "./use-load";
-import { useOwnerNames } from "./use-owners";
+import type { Agent } from "./schema";
+import { usePagedList } from "./use-load";
+import { useAllWorkspaces, useOwnerNames } from "./use-owners";
 import { useSubmit } from "./use-submit";
 
 type Action = "suspend" | "resume" | "delete";
@@ -62,8 +64,45 @@ function refusal(action: Action, error: unknown): string | undefined {
   }
 }
 
-/** Every agent of the organization, with who can instruct it and what an administrator may do. */
+type Kind = "hosted" | "local";
+
+/** Every agent of the organization: those hosted on the server and those the
+ * members run on their own computers. */
 export function AgentsView({
+  client,
+  orgId,
+}: {
+  client: AdminClient;
+  orgId: string;
+}) {
+  const [kind, setKind] = useState<Kind>("hosted");
+  return (
+    <div className="grid gap-4">
+      <InlineHeader
+        title="Agents"
+        subtitle="Agents hosted by Colmenis for your organization, and agents your members run on their own computers."
+      />
+      <Tabs<Kind>
+        variant="segmented"
+        label="Kind of agent"
+        value={kind}
+        onValueChange={setKind}
+        items={[
+          { value: "hosted", label: "Hosted" },
+          { value: "local", label: "On computers" },
+        ]}
+      />
+      {kind === "hosted" ? (
+        <HostedAgents client={client} orgId={orgId} />
+      ) : (
+        <LocalAgentsView client={client} orgId={orgId} />
+      )}
+    </div>
+  );
+}
+
+/** The agents that run on the server, with who can instruct them and what an administrator may do. */
+function HostedAgents({
   client,
   orgId,
 }: {
@@ -86,20 +125,7 @@ export function AgentsView({
     `${orgId}|${workspaceId}|${status}`,
   );
   // Names for the rows and the workspace filter.
-  const workspaces = useLoad<Workspace[]>(async (signal) => {
-    const all: Workspace[] = [];
-    let cursor: string | undefined;
-    do {
-      const page = await client.listWorkspaces(
-        orgId,
-        { cursor, limit: 100 },
-        signal,
-      );
-      all.push(...page.items);
-      cursor = page.nextCursor;
-    } while (cursor);
-    return all;
-  }, orgId);
+  const workspaces = useAllWorkspaces(client, orgId);
   const ownerName = useOwnerNames(
     client,
     orgId,
@@ -113,10 +139,10 @@ export function AgentsView({
 
   return (
     <div className="grid gap-4">
-      <InlineHeader
-        title="Agents"
-        subtitle="Every agent that runs on the server for your organization. You can stop, resume or delete them; only an agent’s owner changes who may instruct it."
-      />
+      <p className="m-0 text-body-sm text-subtle">
+        These agents run on the server. You can stop, resume or delete them;
+        only an agent’s owner changes who may instruct it.
+      </p>
       {workspaces.state.kind === "ready" && list.state.kind !== "failed" && (
         <div className="flex flex-wrap gap-3">
           <Select

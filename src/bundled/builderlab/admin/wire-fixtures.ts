@@ -11,6 +11,10 @@ export const AGENT_RESEARCH = "01930000-0000-7000-8000-0000000000c2";
 export const AGENT_NIGHT = "01930000-0000-7000-8000-0000000000c3";
 export const SUBJECT_ANA = "8c1e0000-subject-ana";
 export const SUBJECT_BEN = "b2f0-subject-ben";
+export const PUBKEY_LOCAL = "cd".repeat(32);
+export const PUBKEY_LOCAL_2 = "ef".repeat(32);
+export const CHANNEL_GENERAL = "01930000-0000-7000-8000-0000000000d1";
+export const CHANNEL_DESIGN = "01930000-0000-7000-8000-0000000000d2";
 
 const at = "2026-12-15T10:04:05Z";
 
@@ -199,6 +203,44 @@ export const wireAgent = (patch: Record<string, unknown> = {}) => ({
   created_at: at,
   updated_at: at,
   revision: 3,
+  ...patch,
+});
+
+export const wireLocalChannel = (patch: Record<string, unknown> = {}) => ({
+  community_host: "acme.relay.colmenis.ai",
+  channel_id: CHANNEL_GENERAL,
+  channel_name: "general",
+  role: "member",
+  joined_at: "2026-12-10T09:05:00Z",
+  messages: 40,
+  last_message_at: "2026-12-15T11:30:00Z",
+  ...patch,
+});
+
+export const wireLocalAgent = (patch: Record<string, unknown> = {}) => ({
+  kind: "local",
+  agent_pubkey: PUBKEY_LOCAL,
+  agent_name: "Researcher",
+  owner_subject: SUBJECT_ANA,
+  owner_pubkey: "12".repeat(32),
+  access: "active",
+  first_seen_at: "2026-12-10T09:00:00Z",
+  last_seen_at: "2026-12-15T10:04:05Z",
+  grant_expires_at: "2026-12-16T10:04:05Z",
+  revoked_at: null,
+  last_activity_at: "2026-12-15T11:30:00Z",
+  messages: 42,
+  channels: [
+    wireLocalChannel(),
+    wireLocalChannel({
+      channel_id: CHANNEL_DESIGN,
+      channel_name: "design",
+      role: "owner",
+      messages: 2,
+      last_message_at: "2026-12-14T08:00:00Z",
+    }),
+  ],
+  channels_truncated: false,
   ...patch,
 });
 

@@ -122,3 +122,9 @@ configuration and branding so upstream merges stay cheap:
   operations): their Keycloak roles, administrators group, last sign-in and
   revoked access as of their last sign-in, the agents they own and this
   month's spend.
+  The **Agents** section also separates **Hosted** agents from agents members
+  run **On computers** (`agents/list` with `kind: "local"`, and the new
+  `agents/local-access` route, added to the allow-list, 63 of 64 operations):
+  owner, access state, last activity, channels and message counts, with
+  removal from a channel and revoking or restoring access. Spend is not shown
+  for them.

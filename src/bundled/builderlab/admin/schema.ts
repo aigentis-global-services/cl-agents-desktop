@@ -559,6 +559,80 @@ export function parseAgent(value: unknown): Agent {
   };
 }
 
+// ---- Local agents ------------------------------------------------------
+
+const LOCAL_ACCESS = ["active", "inactive", "revoked"] as const;
+const CHANNEL_ROLES = ["owner", "admin", "member", "guest", "bot"] as const;
+
+export type LocalAccess = (typeof LOCAL_ACCESS)[number] | "unknown";
+export type ChannelRole = (typeof CHANNEL_ROLES)[number] | "unknown";
+
+export type LocalChannel = Readonly<{
+  communityHost: string;
+  channelId: string;
+  channelName: string;
+  role: ChannelRole;
+  joinedAt: string | null;
+  messages: number;
+  lastMessageAt: string | null;
+}>;
+
+/** An agent that runs on a person's computer, as the relay and BuilderLab know it. */
+export type LocalAgent = Readonly<{
+  agentPubkey: string;
+  /** Null when its relay profile has no name. */
+  agentName: string | null;
+  ownerSubject: string;
+  access: LocalAccess;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  grantExpiresAt: string | null;
+  revokedAt: string | null;
+  lastActivityAt: string | null;
+  /** Null, like `channels`, while the relay could not be read. */
+  messages: number | null;
+  channels: readonly LocalChannel[] | null;
+  channelsTruncated: boolean;
+}>;
+
+function nullableInteger(raw: Raw, key: string): number | null {
+  return raw[key] === null || raw[key] === undefined ? null : integer(raw, key);
+}
+
+function parseLocalChannel(value: unknown): LocalChannel {
+  const raw = record(value, "channel");
+  return {
+    communityHost: text(raw, "community_host"),
+    channelId: text(raw, "channel_id"),
+    channelName: text(raw, "channel_name"),
+    role: oneOf(CHANNEL_ROLES, raw.role),
+    joinedAt: nullableText(raw, "joined_at"),
+    messages: integer(raw, "messages"),
+    lastMessageAt: nullableText(raw, "last_message_at"),
+  };
+}
+
+export function parseLocalAgent(value: unknown): LocalAgent {
+  const raw = record(value, "local agent");
+  return {
+    agentPubkey: text(raw, "agent_pubkey"),
+    agentName: nullableText(raw, "agent_name"),
+    ownerSubject: text(raw, "owner_subject"),
+    access: oneOf(LOCAL_ACCESS, raw.access),
+    firstSeenAt: text(raw, "first_seen_at"),
+    lastSeenAt: text(raw, "last_seen_at"),
+    grantExpiresAt: nullableText(raw, "grant_expires_at"),
+    revokedAt: nullableText(raw, "revoked_at"),
+    lastActivityAt: nullableText(raw, "last_activity_at"),
+    messages: nullableInteger(raw, "messages"),
+    channels:
+      raw.channels === null || raw.channels === undefined
+        ? null
+        : list(raw, "channels", parseLocalChannel),
+    channelsTruncated: raw.channels_truncated === true,
+  };
+}
+
 // ---- Spend -------------------------------------------------------------
 
 export type Tokens = Readonly<{ input: number; output: number }>;

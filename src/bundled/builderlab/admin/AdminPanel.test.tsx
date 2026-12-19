@@ -17,6 +17,10 @@ import {
   AGENT_NIGHT,
   AGENT_OPS,
   AGENT_RESEARCH,
+  CHANNEL_DESIGN,
+  CHANNEL_GENERAL,
+  PUBKEY_LOCAL,
+  PUBKEY_LOCAL_2,
   WS_OPS,
   WS_RESEARCH,
 } from "./wire-fixtures";
@@ -1113,4 +1117,254 @@ it("says users are not available yet on a server without the route, or without i
   const d = mount({ directory: false });
   await openTab(d.user, "Users");
   expect(await screen.findByText(/directory isn’t available/i)).toBeVisible();
+});
+
+async function openLocal(user: User) {
+  await openTab(user, "Agents");
+  await user.click(await screen.findByRole("tab", { name: "On computers" }));
+}
+
+it("keeps the hosted agents first and lists the agents on people's computers apart, without spend", async () => {
+  const h = mount();
+  await openTab(h.user, "Agents");
+  expect(await screen.findByText("Ops helper")).toBeVisible();
+  expect(screen.queryByText("Researcher")).not.toBeInTheDocument();
+  await h.user.click(await screen.findByRole("tab", { name: "On computers" }));
+  const researcher = await rowOf("Researcher");
+  expect(await researcher.findByText("Ana (ana@acme.example)")).toBeVisible();
+  expect(researcher.getByText("Active")).toBeVisible();
+  expect(researcher.getByText("2 channels")).toBeVisible();
+  expect(researcher.getByText("42 messages")).toBeVisible();
+  expect(researcher.getByText(/ago|on Dec|just now/)).toHaveAttribute(
+    "title",
+    expect.stringMatching(/2026|12/),
+  );
+  expect(screen.queryByText(/spend|\$/i)).not.toBeInTheDocument();
+  // An agent without a profile name is told apart by its key.
+  const unnamed = await rowOf(`${PUBKEY_LOCAL_2.slice(0, 8)}…`);
+  expect(unnamed.getByText("Inactive")).toBeVisible();
+  expect(unnamed.getByText("Ben (ben@acme.example)")).toBeVisible();
+  expect(calls(h, "agents/list").at(-1)?.body).toEqual({
+    org_id: expect.any(String),
+    kind: "local",
+  });
+});
+
+it("shows the channels of a local agent when its row is opened", async () => {
+  const h = mount();
+  await openLocal(h.user);
+  const row = await rowOf("Researcher");
+  expect(row.queryByText("general")).not.toBeInTheDocument();
+  await h.user.click(
+    row.getByRole("button", { name: "Show channels of Researcher" }),
+  );
+  const general = within(
+    (await row.findByText("general")).closest("li") as HTMLElement,
+  );
+  expect(general.getByText("acme.relay.colmenis.ai")).toBeVisible();
+  expect(general.getByText("Member")).toBeVisible();
+  expect(general.getByText("40 messages")).toBeVisible();
+  const design = within(
+    (await row.findByText("design")).closest("li") as HTMLElement,
+  );
+  expect(design.getByText("Owner")).toBeVisible();
+});
+
+it("removes a local agent from one channel and shows the agent the server returns", async () => {
+  const h = mount();
+  await openLocal(h.user);
+  const row = await rowOf("Researcher");
+  await h.user.click(
+    row.getByRole("button", { name: "Show channels of Researcher" }),
+  );
+  await h.user.click(
+    await row.findByRole("button", {
+      name: "Remove Researcher from general",
+    }),
+  );
+  const confirm = await screen.findByRole("alertdialog");
+  await h.user.click(
+    within(confirm).getByRole("button", { name: "Remove from channel" }),
+  );
+  await waitFor(() =>
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
+  );
+  expect(calls(h, "agents/local-access")[0]?.body).toEqual({
+    org_id: expect.any(String),
+    agent_pubkey: PUBKEY_LOCAL,
+    action: "remove_from_channel",
+    community_host: "acme.relay.colmenis.ai",
+    channel_id: CHANNEL_GENERAL,
+  });
+  const after = await rowOf("Researcher");
+  await waitFor(() => expect(after.getByText("1 channel")).toBeVisible());
+  expect(after.queryByText("42 messages")).not.toBeInTheDocument();
+  expect(after.queryByText("general")).not.toBeInTheDocument();
+});
+
+it("says a channel the agent owns cannot be left", async () => {
+  const h = mount();
+  await openLocal(h.user);
+  const row = await rowOf("Researcher");
+  await h.user.click(
+    row.getByRole("button", { name: "Show channels of Researcher" }),
+  );
+  await h.user.click(
+    await row.findByRole("button", { name: "Remove Researcher from design" }),
+  );
+  await h.user.click(
+    within(await screen.findByRole("alertdialog")).getByRole("button", {
+      name: "Remove from channel",
+    }),
+  );
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    /owns this channel|can’t be left|owner/i,
+  );
+  expect(calls(h, "agents/local-access")[0]?.body).toMatchObject({
+    channel_id: CHANNEL_DESIGN,
+  });
+});
+
+it("revokes a local agent after saying what it does, and restores it later", async () => {
+  const h = mount();
+  await openLocal(h.user);
+  const row = await rowOf("Researcher");
+  await h.user.click(
+    row.getByRole("button", { name: "Revoke access of Researcher" }),
+  );
+  const confirm = await screen.findByRole("alertdialog");
+  expect(confirm).toHaveTextContent(/new grants|new access/i);
+  expect(confirm).toHaveTextContent(/every channel/i);
+  expect(confirm).toHaveTextContent(/connection lifetime|open connections/i);
+  expect(calls(h, "agents/local-access")).toHaveLength(0);
+  await h.user.click(
+    within(confirm).getByRole("button", { name: "Revoke access" }),
+  );
+  await waitFor(() =>
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
+  );
+  expect(calls(h, "agents/local-access")[0]?.body).toEqual({
+    org_id: expect.any(String),
+    agent_pubkey: PUBKEY_LOCAL,
+    action: "revoke",
+  });
+  const revoked = await rowOf("Researcher");
+  expect(await revoked.findByText("Revoked")).toBeVisible();
+  expect(revoked.getByText("0 channels")).toBeVisible();
+  expect(
+    revoked.queryByRole("button", { name: "Revoke access of Researcher" }),
+  ).not.toBeInTheDocument();
+  await h.user.click(
+    revoked.getByRole("button", { name: "Restore access of Researcher" }),
+  );
+  expect(calls(h, "agents/local-access").at(-1)?.body).toMatchObject({
+    action: "restore",
+  });
+  const restored = await rowOf("Researcher");
+  await waitFor(() => expect(restored.getByText("Inactive")).toBeVisible());
+  expect(
+    restored.getByRole("button", { name: "Revoke access of Researcher" }),
+  ).toBeVisible();
+});
+
+it("says access is already revoked when the relay could not be reached, and finishes on retry", async () => {
+  const h = mount();
+  h.fake.state.relayDown = true;
+  await openLocal(h.user);
+  const row = await rowOf("Researcher");
+  await h.user.click(
+    row.getByRole("button", { name: "Revoke access of Researcher" }),
+  );
+  await h.user.click(
+    within(await screen.findByRole("alertdialog")).getByRole("button", {
+      name: "Revoke access",
+    }),
+  );
+  const alert = await screen.findByRole("alert");
+  expect(alert).toHaveTextContent(/already revoked/i);
+  expect(alert).toHaveTextContent(/try again/i);
+  h.fake.state.relayDown = false;
+  await h.user.click(
+    within(screen.getByRole("alertdialog")).getByRole("button", {
+      name: "Revoke access",
+    }),
+  );
+  await waitFor(() =>
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
+  );
+  const after = await rowOf("Researcher");
+  expect(await after.findByText("0 channels")).toBeVisible();
+});
+
+it("says activity is unavailable when the relay could not be read", async () => {
+  const h = mount({
+    localAgents: [{ messages: null, channels: null, channels_truncated: null }],
+  });
+  await openLocal(h.user);
+  const row = await rowOf("Researcher");
+  expect(row.getAllByText("Activity unavailable").length).toBeGreaterThan(0);
+  expect(row.queryByText(/messages/)).not.toBeInTheDocument();
+  expect(
+    row.queryByRole("button", { name: "Show channels of Researcher" }),
+  ).not.toBeInTheDocument();
+});
+
+it("shows an access value it does not know as unknown", async () => {
+  const h = mount({ localAgents: [{ access: "frozen" }] });
+  await openLocal(h.user);
+  expect(await (await rowOf("Researcher")).findByText("Unknown")).toBeVisible();
+});
+
+it("says there are no agents on computers, and pages through more", async () => {
+  const none = mount({ localAgents: [] });
+  await openLocal(none.user);
+  expect(await screen.findByText("No agents on computers")).toBeVisible();
+  cleanup();
+  const many = Array.from({ length: 51 }, (_, index) => ({
+    agent_pubkey: index.toString(16).padStart(64, "0"),
+    agent_name: `Local ${String(index).padStart(2, "0")}`,
+  }));
+  const h = mount({ localAgents: many });
+  await openLocal(h.user);
+  expect(await screen.findByText("Local 49")).toBeVisible();
+  expect(screen.queryByText("Local 50")).not.toBeInTheDocument();
+  await h.user.click(screen.getByRole("button", { name: "Show more" }));
+  expect(await screen.findByText("Local 50")).toBeVisible();
+  expect(calls(h, "agents/list").at(-1)?.body).toMatchObject({
+    kind: "local",
+    cursor: "50",
+  });
+});
+
+it("says in words that the local agents could not be loaded, and retries", async () => {
+  const h = mount();
+  await openTab(h.user, "Agents");
+  await screen.findByText("Ops helper");
+  h.fake.state.failures.set(
+    "agents/list",
+    apiError(503, "temporarily_unavailable"),
+  );
+  await h.user.click(await screen.findByRole("tab", { name: "On computers" }));
+  await h.user.click(await screen.findByRole("button", { name: "Try again" }));
+  expect(await screen.findByText("Researcher")).toBeVisible();
+});
+
+it("names the owner of a local agent from the organization's people when they are in no workspace", async () => {
+  const h = mount({
+    localAgents: [{ owner_subject: "e5-subject-eva" }],
+    users: [
+      { subject: "e5-subject-eva", email: "eva@acme.example", name: "Eva" },
+    ],
+  });
+  await openLocal(h.user);
+  const row = await rowOf("Researcher");
+  expect(await row.findByText("Eva (eva@acme.example)")).toBeVisible();
+  expect(calls(h, "users/list").length).toBeGreaterThan(0);
+});
+
+it("names the owner of a local agent from a workspace when the people list is not available", async () => {
+  const h = mount({ usersServed: false });
+  await openLocal(h.user);
+  const row = await rowOf("Researcher");
+  expect(await row.findByText("Ana (ana@acme.example)")).toBeVisible();
 });

@@ -4,13 +4,17 @@ import { createTestSession } from "../test-helpers";
 import { AdminApiError, createAdminClient } from "./client";
 import {
   AGENT_OPS,
+  CHANNEL_DESIGN,
   CONN_BEDROCK,
+  PUBKEY_LOCAL,
+  SUBJECT_ANA,
   ORG_ID,
   WS_RESEARCH,
   wireAgent,
   wireBedrockConnection,
   wireConnection,
   wireKnowledge,
+  wireLocalAgent,
   wireMember,
   wireOrganization,
   wireQuotas,
@@ -783,5 +787,137 @@ it("reads a 404 for the user list as the route not being served, and passes a mi
   const h = await fixture(failure(503, "directory_unavailable"));
   await expect(h.client.listUsers(ORG_ID, {}, h.signal)).rejects.toMatchObject({
     code: "directory_unavailable",
+  });
+});
+
+it("lists local agents with kind local, reads them in full and sends only the filters the contract allows", async () => {
+  const h = await fixture(
+    reply({ agents: [wireLocalAgent()], next_cursor: "c2" }),
+  );
+  const page = await h.client.listLocalAgents(
+    ORG_ID,
+    { ownerSubject: SUBJECT_ANA, limit: 20, cursor: "c1" },
+    h.signal,
+  );
+  expect(sent(h)).toMatchObject({
+    url: route("agents/list"),
+    body: {
+      org_id: ORG_ID,
+      kind: "local",
+      owner_subject: SUBJECT_ANA,
+      limit: 20,
+      cursor: "c1",
+    },
+  });
+  expect(page.nextCursor).toBe("c2");
+  expect(page.items[0]).toMatchObject({
+    agentPubkey: PUBKEY_LOCAL,
+    agentName: "Researcher",
+    ownerSubject: SUBJECT_ANA,
+    access: "active",
+    revokedAt: null,
+    lastActivityAt: "2026-12-15T11:30:00Z",
+    messages: 42,
+    channelsTruncated: false,
+  });
+  expect(page.items[0]?.channels?.[1]).toMatchObject({
+    communityHost: "acme.relay.colmenis.ai",
+    channelId: CHANNEL_DESIGN,
+    channelName: "design",
+    role: "owner",
+    messages: 2,
+  });
+  await h.client.listLocalAgents(ORG_ID, {}, h.signal);
+  expect(sent(h).body).toEqual({ org_id: ORG_ID, kind: "local" });
+});
+
+it("reads a local agent the relay could not describe, and an unknown access or role, tolerantly", async () => {
+  const h = await fixture(
+    reply({
+      agents: [
+        wireLocalAgent({
+          agent_name: null,
+          access: "frozen",
+          messages: null,
+          channels: null,
+          channels_truncated: null,
+          last_activity_at: null,
+        }),
+        wireLocalAgent({
+          channels: [{ ...wireLocalAgent().channels[0], role: "emperor" }],
+        }),
+      ],
+    }),
+  );
+  const [blind, odd] = (await h.client.listLocalAgents(ORG_ID, {}, h.signal))
+    .items;
+  expect(blind).toMatchObject({
+    agentName: null,
+    access: "unknown",
+    messages: null,
+    channels: null,
+    channelsTruncated: false,
+    lastActivityAt: null,
+  });
+  expect(odd?.channels?.[0]?.role).toBe("unknown");
+  const bad = await fixture(
+    reply({ agents: [wireLocalAgent({ agent_pubkey: 7 })] }),
+  );
+  await expect(
+    bad.client.listLocalAgents(ORG_ID, {}, bad.signal),
+  ).rejects.toMatchObject({ code: "invalid_response" });
+});
+
+it("revokes, restores and removes a local agent from a channel, each answering the agent as it now is", async () => {
+  const h = await fixture(
+    reply({ agent: wireLocalAgent({ access: "revoked" }) }),
+  );
+  const revoked = await h.client.localAgentAccess(
+    ORG_ID,
+    { agentPubkey: PUBKEY_LOCAL, action: "revoke" },
+    h.signal,
+  );
+  expect(revoked.access).toBe("revoked");
+  expect(sent(h)).toMatchObject({
+    url: route("agents/local-access"),
+    body: { org_id: ORG_ID, agent_pubkey: PUBKEY_LOCAL, action: "revoke" },
+  });
+  expect(sent(h).body).not.toHaveProperty("channel_id");
+  await h.client.localAgentAccess(
+    ORG_ID,
+    { agentPubkey: PUBKEY_LOCAL, action: "restore" },
+    h.signal,
+  );
+  expect(sent(h).body.action).toBe("restore");
+  await h.client.localAgentAccess(
+    ORG_ID,
+    {
+      agentPubkey: PUBKEY_LOCAL,
+      action: "remove_from_channel",
+      communityHost: "acme.relay.colmenis.ai",
+      channelId: CHANNEL_DESIGN,
+    },
+    h.signal,
+  );
+  expect(sent(h).body).toEqual({
+    org_id: ORG_ID,
+    agent_pubkey: PUBKEY_LOCAL,
+    action: "remove_from_channel",
+    community_host: "acme.relay.colmenis.ai",
+    channel_id: CHANNEL_DESIGN,
+  });
+});
+
+it("says in words that the relay could not be reached", async () => {
+  const h = await fixture(failure(503, "relay_unavailable"));
+  await expect(
+    h.client.localAgentAccess(
+      ORG_ID,
+      { agentPubkey: PUBKEY_LOCAL, action: "revoke" },
+      h.signal,
+    ),
+  ).rejects.toMatchObject({
+    code: "relay_unavailable",
+    message: expect.stringMatching(/relay/i),
   });
 });

@@ -7,6 +7,7 @@ import {
 import {
   InvalidReply,
   parseAgent,
+  parseLocalAgent,
   parseConnection,
   parseFlag,
   parseKnowledge,
@@ -53,6 +54,8 @@ const MESSAGES: Record<string, string> = {
   organization_offboarding:
     "This organization is being offboarded, so it can’t be changed.",
   organization_suspended: "This organization is suspended.",
+  relay_unavailable:
+    "Colmenis couldn’t reach the relay. Try again in a moment.",
   workspace_not_empty:
     "This workspace still has agents. Move or delete them first.",
   workspace_deleting:
@@ -232,6 +235,15 @@ const wireModels = (models: readonly ModelInput[]) =>
     reasoning_efforts: model.reasoningEfforts,
     fast: model.fast,
   }));
+
+export type LocalAccessChange =
+  | { agentPubkey: string; action: "revoke" | "restore" }
+  | {
+      agentPubkey: string;
+      action: "remove_from_channel";
+      communityHost: string;
+      channelId: string;
+    };
 
 type Paging = Readonly<{ cursor?: string | undefined; limit?: number }>;
 
@@ -648,6 +660,46 @@ export function createAdminClient(session: BuilderlabSession) {
         (value) => parsePage(value, "agents", parseAgent),
       ),
     /** Stops the agent and keeps its identity; idempotent. */
+    /** Agents that run on people's computers; only the owner filter applies. */
+    listLocalAgents: (
+      orgId: string,
+      page: Paging & { ownerSubject?: string | undefined },
+      signal: AbortSignal,
+    ) =>
+      read(
+        "agents/list",
+        {
+          org_id: orgId,
+          kind: "local",
+          ...drop({ owner_subject: page.ownerSubject }),
+          ...paging(page),
+        },
+        signal,
+        (value) => parsePage(value, "agents", parseLocalAgent),
+      ),
+    /** Answers the agent as it is after the change. A refusal of the relay
+     * (`relay_unavailable`) leaves a revoke in place: repeat it to finish. */
+    localAgentAccess: (
+      orgId: string,
+      change: LocalAccessChange,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "agents/local-access",
+        {
+          org_id: orgId,
+          agent_pubkey: change.agentPubkey,
+          action: change.action,
+          ...(change.action === "remove_from_channel"
+            ? {
+                community_host: change.communityHost,
+                channel_id: change.channelId,
+              }
+            : {}),
+        },
+        signal,
+        (value) => parseOne(value, "agent", parseLocalAgent),
+      ),
     suspendAgent: (orgId: string, agentId: string, signal: AbortSignal) =>
       read("agents/suspend", agentIn(orgId, agentId), signal, oneAgent),
     resumeAgent: (orgId: string, agentId: string, signal: AbortSignal) =>
