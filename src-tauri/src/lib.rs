@@ -953,7 +953,6 @@ fn commands<R: tauri::Runtime>() -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Sen
         claude_key::claude_api_key_set,
         claude_key::claude_api_key_clear,
         org_gateway::org_gateway_status,
-        org_gateway::org_gateway_rotate,
         jev::jev_classifier_status,
         jev::jev_classifier_set_key,
         jev::jev_classifier_clear_key,

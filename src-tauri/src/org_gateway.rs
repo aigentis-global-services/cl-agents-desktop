@@ -538,14 +538,6 @@ pub(crate) async fn org_gateway_status(
     Ok(gateway.status_at(unix_now()).await)
 }
 
-/// Replaces the person's key at once, for a lost computer or a leaked key.
-#[tauri::command]
-pub(crate) async fn org_gateway_rotate(
-    gateway: tauri::State<'_, Arc<OrgGateway>>,
-) -> Result<Status, String> {
-    Ok(Status::of(gateway.ready(unix_now(), true).await))
-}
-
 #[cfg(test)]
 #[path = "org_gateway_tests.rs"]
 mod tests;
