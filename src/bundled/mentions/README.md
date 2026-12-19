@@ -28,11 +28,11 @@ The relay message writer and message fold implement the tags. This directory
 owns the spec and the [portable fixtures](mention-rules.fixtures.json).
 
 This is an extraction of the behavior in
-[buzz-app #257](https://github.com/block/buzz-app/pull/257) and
-[buzz-app #258](https://github.com/block/buzz-app/pull/258), with the archive
-rule from [#256](https://github.com/block/buzz-app/pull/256) and the prose rule
-from [#303](https://github.com/block/buzz-app/pull/303). It adds no event
-kind. It uses `p` tags and the two-field `mention` tag that other Buzz clients
+[colmenis-app #257](https://github.com/aigentis-global-services/cl-agents-desktop/pull/257) and
+[colmenis-app #258](https://github.com/aigentis-global-services/cl-agents-desktop/pull/258), with the archive
+rule from [#256](https://github.com/aigentis-global-services/cl-agents-desktop/pull/256) and the prose rule
+from [#303](https://github.com/aigentis-global-services/cl-agents-desktop/pull/303). It adds no event
+kind. It uses `p` tags and the two-field `mention` tag that other Colmenis clients
 already write. Labels come from the
 [contextual identity names](../identity-naming/README.md) contract.
 
@@ -392,7 +392,7 @@ These rules keep a row from moving under the user's pointer or keyboard.
 
 When a draft addresses an outside key in a stream, untyped channel or forum,
 the client MUST ask before it sends. The prompt names the outside people. It
-offers these actions, like block/buzz desktop:
+offers these actions, like aigentis-global-services/cl-agents-core desktop:
 
 | Action | Shown | Result |
 | --- | --- | --- |
@@ -449,7 +449,7 @@ A reader:
 - MUST treat each valid two-field `mention` key as a reference (it names the key
   for display, and MUST NOT notify or wake it);
 - MUST NOT treat a three-field `mention` tag (for example
-  `["mention", key, "agent-address"]`) as a reference. Other Buzz clients write
+  `["mention", key, "agent-address"]`) as a reference. Other Colmenis clients write
   that form next to a `p` tag as display metadata for an addressed agent;
 - MUST ignore invalid keys and remove duplicates, keeping first-seen order; and
 - MUST resolve names for both lists. A key in both lists is addressed.
@@ -516,12 +516,12 @@ bin/pnpm exec vitest run src/bundled/mentions/mention-ranking.test.ts \
 
 - [Contextual identity names](../identity-naming/README.md): the structure and
   fixture style of this spec, and the source of labels.
-- block/buzz, inspected at `20131488528e35e6c50f4ccdb0490a9135c28edf`:
-  [message_tags.rs](https://github.com/block/buzz/blob/20131488528e35e6c50f4ccdb0490a9135c28edf/desktop/src-tauri/src/events/message_tags.rs)
+- aigentis-global-services/cl-agents-core, inspected at `20131488528e35e6c50f4ccdb0490a9135c28edf`:
+  [message_tags.rs](https://github.com/aigentis-global-services/cl-agents-core/blob/20131488528e35e6c50f4ccdb0490a9135c28edf/desktop/src-tauri/src/events/message_tags.rs)
   writes two-field `mention` reference tags and the three-field `agent-address`
   form. This contract uses the same shapes.
-- block/buzz, inspected at `930b8bb800d8149ce29a881ba4c5d9f424580434`:
-  [NonMemberMentionDialog.tsx](https://github.com/block/buzz/blob/930b8bb800d8149ce29a881ba4c5d9f424580434/desktop/src/features/messages/ui/NonMemberMentionDialog.tsx)
+- aigentis-global-services/cl-agents-core, inspected at `930b8bb800d8149ce29a881ba4c5d9f424580434`:
+  [NonMemberMentionDialog.tsx](https://github.com/aigentis-global-services/cl-agents-core/blob/930b8bb800d8149ce29a881ba4c5d9f424580434/desktop/src/features/messages/ui/NonMemberMentionDialog.tsx)
   is the source of the section 7 actions.
 
 Keep one canonical spec and fixture set. Other clients can link here or vendor a

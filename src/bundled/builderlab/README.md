@@ -1,14 +1,14 @@
 # Builderlab
 
-One Builderlab account for communities and agents that Builderlab hosts for you, so they keep working even when Buzz is closed.
+One Builderlab account for communities and agents that Builderlab hosts for you, so they keep working even when Colmenis is closed.
 
 ## Getting started
 
 1. Go to **Settings → Plugins → Builderlab** and choose **Sign in with Builderlab**.
-2. To host a community, open **Communities** and choose **Create**. Buzz opens the join for the new community at once; publish your profile there and it opens and appears in the community picker. **Copy address** in its **…** menu shares the address with others. The copy hint dismisses with Escape; **Refresh** sits beside search.
+2. To host a community, open **Communities** and choose **Create**. Colmenis opens the join for the new community at once; publish your profile there and it opens and appears in the community picker. **Copy address** in its **…** menu shares the address with others. The copy hint dismisses with Escape; **Refresh** sits beside search.
 3. To host an agent, in **Agents** choose **New agent** and pick **Builderlab** under **Remote** in the **Harness** menu. It can answer while your desktop is off, but cannot open files on your computer.
 4. If signed out, choose the small **Sign in** button beside Harness. Model, Thinking and Create agent stay disabled until sign-in completes. Choose a model and thinking level, optionally add instructions, then choose **Create agent**. Review the introduction and choose **Let’s go** to create it.
-5. Edit model settings and instructions later in **Identity**. Opening it attempts sign-in automatically if needed. The compact action beside Harness shows a spinner that cancels browser sign-in on click. The resting signed-out hint explains that sign-in enables editing while messaging still works. Cancellation, timeout and login failures wait for an explicit inline retry. Sheets are reserved for settings or account-access errors. Instructions appear after sign-in. Native account-access errors open **Identity → Organization sign-in** without ending the shared session. In live development, **Use another account** ends the broker session and opens `/logout` in your browser. A cancellable spinner then waits three seconds before showing **Retry** beside Harness. Sign in with the other account in the browser, return to Buzz, then click Retry to check broker access.
+5. Edit model settings and instructions later in **Identity**. Opening it attempts sign-in automatically if needed. The compact action beside Harness shows a spinner that cancels browser sign-in on click. The resting signed-out hint explains that sign-in enables editing while messaging still works. Cancellation, timeout and login failures wait for an explicit inline retry. Sheets are reserved for settings or account-access errors. Instructions appear after sign-in. Native account-access errors open **Identity → Organization sign-in** without ending the shared session. In live development, **Use another account** ends the broker session and opens `/logout` in your browser. A cancellable spinner then waits three seconds before showing **Retry** beside Harness. Sign in with the other account in the browser, return to Colmenis, then click Retry to check broker access.
 
 While signed in, Identity shows a cloud beside “Remote agent”, with “Runs on a
 Builderlab machine” underneath and a “See usage and billing” link to your Builderlab
@@ -40,7 +40,7 @@ bindings, even when its handler serves all content itself.
 
 Sharing follows the one-workspace model: `apps_visibility` switches an app
 between everyone in the owner's workspace and only the owner, and
-`apps_community` grants or revokes a Buzz community at the grant revision it just
+`apps_community` grants or revokes a Colmenis community at the grant revision it just
 read. `apps_visibility` keeps existing viewers and community grants.
 
 Every tenant uses the same authenticated control-plane boundary: the server must
@@ -81,7 +81,7 @@ With a configured Builderlab, it also registers
 agent, activation submits the owner proof and community supplied by Agents, and
 removal deletes the provider runtime. Agents owns unfinished setup recovery and
 the runtime-tagged community registration; the provider keeps the key and runs
-the agent even while Buzz is closed. On desktop, creation has a small Sign in
+the agent even while Colmenis is closed. On desktop, creation has a small Sign in
 action beside Harness. Create agent stays disabled until sign-in completes;
 Model and Thinking remain visible but disabled while signed out. The action
 starts the shared native sign-in and shows a clickable loading spinner that
@@ -90,9 +90,9 @@ the spinner without cancellation. Login errors stay in the form; failed or
 cancelled sign-in preserves the draft for retry. Confirmed deletion still
 starts sign-in when needed and continues after it succeeds. Both flows share
 an existing sign-in attempt. Deletion's wait has no cancellation control;
-disabling the plugin or closing Buzz also cancels it. Sign-out lives in
+disabling the plugin or closing Colmenis also cancels it. Sign-out lives in
 Identity → Organization sign-in, because community sign-in shares the session.
-Beekeeper accepts an owner proof only from the Buzz key bound to the signed-in
+Beekeeper accepts an owner proof only from the Colmenis key bound to the signed-in
 Builderlab account. After sign-in, and again before each activation, the plugin
 checks `/v1/buzz/nostr-identities/current` and binds an unbound account to this
 device's key through the native kind 24243 signer, which accepts only
@@ -109,7 +109,7 @@ Signed-out agent panes offer the same compact Sign in action as creation, beside
 Harness in Identity. Model and Thinking remain visible and disabled. Instructions
 are absent while signed out and animate in after sign-in, respecting reduced
 motion. The draft survives sign-out and returning to its original account.
-Message, Memory and Activity use the Buzz community connection independently of
+Message, Memory and Activity use the Colmenis community connection independently of
 Builderlab sign-in. Opening Identity attempts sign-in once if needed. Click the
 compact spinner beside Harness to cancel browser sign-in; its tooltip and
 accessible name are “Cancel sign-in”. Cancellation and failures leave an explicit
@@ -157,7 +157,7 @@ setup retains these values on this device so retry continues the same agent,
 including after a restart. Setup completes only once the settings save succeeds.
 Settings shows the fixed remote workspace and per-thread session behavior, with
 a link to the configured Builderlab site for remote runtime management.
-Activity shows the turns the agent published to its owner while Buzz has been
+Activity shows the turns the agent published to its owner while Colmenis has been
 open. Opened from a conversation, it shows that conversation's turns, and
 **Show all conversations** widens it to every conversation; each new request
 for the conversation's transcript narrows it again. Hosted frames name a thread
@@ -174,7 +174,7 @@ account subject, list, the model catalog and those two updates; it never
 exposes the session token or the Beekeeper client.
 
 The adapter retains the provider agent ID, server, verified account subject and
-provisioning replay reference in `buzz.builderlab.adapter-identity.v1:` records.
+provisioning replay reference in `colmenis.builderlab.adapter-identity.v1:` records.
 No credentials or owner proofs are saved. These records survive restart and
 deletion so retries can confirm an already-missing runtime without assuming
 absence from another account's list. Registration retains its replay UUID until
@@ -298,12 +298,12 @@ native asks the adapter once whether the session still stands.
 It offers Builderlab as a speech to text provider the same way, reading
 `capabilities.can_use_hosted_transcription`, but like remote agents it signs
 in at the server of the community in view, since the call bills that
-community: a Builderlab customer's community (`buzz.{name}.builderlab.xyz`)
+community: a Builderlab customer's community (`colmenis.{name}.builderlab.xyz`)
 transcribes at `{name}.builderlab.xyz`, not the build's server. Native
 `speech_connect` routes the call by its community to that server's NIP-FI
 session, posts the host's WebRTC offer to `v3/builderlab/transcription/calls`
 with the community in `x-buzz-community`, and returns Builderlab's SDP answer.
-In live development the broker forwards it to `BUZZ_BUILDERLAB_URL` with its
+In live development the broker forwards it to `COLMENIS_BUILDERLAB_URL` with its
 own sign-in, as it does decisions; it names no model, so Builderlab chooses one. Audio
 then goes peer to peer, and the host commits it at each pause and at the end so
 Builderlab can meter the transcribed seconds. Builderlab hangs a call up at its

@@ -14,6 +14,6 @@ Before and after each turn, the plugin snapshots every project folder that is a 
 
 Snapshots include untracked files that Git does not ignore, so a secret in an unignored file is copied into the object store. Keep secrets in `.gitignore`; a file added to `.gitignore` is left out of later snapshots, but copies already stored remain until `git gc`.
 
-The first snapshot is taken when Buzz sees the turn begin, which can be slightly after the agent starts. Edits made in that gap are missing, and the card says so when the snapshot was slow. Worktrees the agent creates during a turn are included, measured from the commit they were created at.
+The first snapshot is taken when Colmenis sees the turn begin, which can be slightly after the agent starts. Edits made in that gap are missing, and the card says so when the snapshot was slow. Worktrees the agent creates during a turn are included, measured from the commit they were created at.
 
 If another local agent works in the same folder during a turn, the card says some changes may not be that turn's. Agents on other computers and remote agents are not tracked. The most recent 300 turns are kept in this browser profile's local storage.

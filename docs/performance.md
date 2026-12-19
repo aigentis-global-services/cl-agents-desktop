@@ -121,12 +121,12 @@ Before you start:
 - It places the window at the `1504×916` reference size when the main display's
   usable area holds it, and otherwise fits it to the display (minimum
   `1280×700` usable) for within-run ABBA comparisons.
-- It opens a real Buzz window, takes over the pointer with synthetic trackpad
+- It opens a real Colmenis window, takes over the pointer with synthetic trackpad
   gestures, and records the screen. Don't use the computer while it runs.
 - It signs with an ephemeral fixture key, but shares the Keychain and plugin
   data with other development builds.
 - An interrupted run can leave a temporary checkout; `git worktree prune` and
-  deleting its `buzz-thread-native-*` temporary folder clean it up.
+  deleting its `colmenis-thread-native-*` temporary folder clean it up.
 
 `summary.md` in the results folder gives each metric's median and range per
 arm against the targets, with per-run JSON and videos beside it. Compare arms

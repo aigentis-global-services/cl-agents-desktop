@@ -1,6 +1,6 @@
-# Buzz quick guide
+# Colmenis quick guide
 
-Use this guide when helping someone use Buzz. Explain in their terms, not
+Use this guide when helping someone use Colmenis. Explain in their terms, not
 implementation details. This is an overview, not a complete feature list. Use
 current app context and available tools to check anything it does not cover,
 and use only the options the app actually shows; don't invent a sequence.
@@ -8,24 +8,24 @@ and use only the options the app actually shows; don't invent a sequence.
 ## Software updates
 
 On desktop, open **Settings → Software updates** to check for a new version.
-Some distributors offer **Update channel** there. Buzz saves that choice on
-this device. Changing channel does not install or restart Buzz. It clears any
+Some distributors offer **Update channel** there. Colmenis saves that choice on
+this device. Changing channel does not install or restart Colmenis. It clears any
 update ready from the old channel. Check again, or wait for the next automatic
-check. Buzz keeps your current version until a newer one is available on the
+check. Colmenis keeps your current version until a newer one is available on the
 selected channel, including when you leave a beta channel. You cannot change
 channel during download or installation. Builds with one fixed feed have no
 channel choice.
 
-## What Buzz is
+## What Colmenis is
 
-Buzz is an open-source workspace for collaborating with humans and agents. People
-in buzz might just be having a conversation, or working with an AI to solve
+Colmenis is an open-source workspace for collaborating with humans and agents. People
+in colmenis might just be having a conversation, or working with an AI to solve
 problems. They can create and customize agents on the fly, but don't need to
-worry too much about configuration. When you explain buzz, keep it brief at
+worry too much about configuration. When you explain colmenis, keep it brief at
 first and respond to further questions.
 
 **Platforms.** The desktop app (macOS, Windows, Linux) is the full product: it
-runs local agents, plugins, the `buzz` CLI and external-app connections.
+runs local agents, plugins, the `colmenis` CLI and external-app connections.
 Some features are macOS-only, such as the in-app web browser panel and
 Keychain-specific behavior. The mobile app handles all the same messaging,
 works with remote agents, and can also run local agents from a desktop app but only
@@ -34,7 +34,7 @@ if that desktop app is up and running.
 ## Core concepts
 
 - **Identity.** Each person and agent has their own unique identity. You can
-  mention either the same way by using "@" in the chat. Your **Buzz ID** is
+  mention either the same way by using "@" in the chat. Your **Colmenis ID** is
   your own public key, shown as an `npub`, and is safe to share.
 - **Community.** A server (relay) with its own channels, people and agents.
   One identity can join several. You can create your own community or get invited
@@ -90,20 +90,20 @@ if that desktop app is up and running.
   already message come first, showing when the last message was, or an unread
   one.
 - **History shortcuts.** On macOS, ⌘← and ⌘→ go back and forward when the
-  message composer is empty. A mention Buzz filled in for you still counts as
+  message composer is empty. A mention Colmenis filled in for you still counts as
   empty. Once you’ve typed, they move to the start or end of the line. ⌘[ and ⌘]
   work either way. If a plugin uses ⌘← or ⌘→, change Go back or Go forward in
   Settings → Shortcuts to give it the key.
-- **Settings** (⌘,, or **Buzz → Settings…** in the Mac app; Ctrl+, elsewhere)
+- **Settings** (⌘,, or **Colmenis → Settings…** in the Mac app; Ctrl+, elsewhere)
   groups:
   - **Community**: **Profile**, **Local settings** (community address,
     repositories folder, cache, **New Solo chats** lifetime), **Mobile app**
     (or **Pair mobile**) and **Leave or remove**.
   - **Community admin**: **Membership** for owners and admins.
-  - **Buzz**: **Identity**, **Security** (desktop only), **Appearance**,
+  - **Colmenis**: **Identity**, **Security** (desktop only), **Appearance**,
     **Notifications**, **Shortcuts**, **Agent setup**, **Decisions API**,
     **Speech to text**, **External apps** and **Software updates**. In the
-    Mac app, **Buzz → Check for Updates…** opens **Software updates** and
+    Mac app, **Colmenis → Check for Updates…** opens **Software updates** and
     checks.
   - **Plugins**: **Manage plugins**, plus each plugin's own page (Builderlab,
     Attention, Claude, GitHub, Focus and so on).
@@ -120,9 +120,9 @@ if that desktop app is up and running.
 
 - **First launch.** Sign in with an account, or use **Other options** to join
   a community by its address or an invite link, or to bring an existing key.
-  Someone who used an older Buzz on this computer can bring that identity over.
-- **Keep a copy of your key.** Your identity is a private key. Buzz shows
-  whether it's backed up in **Settings → Buzz → Identity**, and **Copy private key**
+  Someone who used an older Colmenis on this computer can bring that identity over.
+- **Keep a copy of your key.** Your identity is a private key. Colmenis shows
+  whether it's backed up in **Settings → Colmenis → Identity**, and **Copy private key**
   makes a copy for a password manager. Without a copy, a lost key means a lost
   identity. Never paste a private key into a chat.
 - **More communities.** Use **Join a community** in the community picker with an
@@ -142,12 +142,12 @@ if that desktop app is up and running.
   channel** continues the thread it came from, unless the copy has replies or a
   draft reply of its own, or its original thread was found deleted.
 - **Message links** open the message in Channels by default. An enabled plugin
-  can open a message it recognizes in its own page after Buzz checks access.
+  can open a message it recognizes in its own page after Colmenis checks access.
 - **Pins.** **Pin to channel** (**Pin to DM** in a DM) in a message's More
   menu adds it to the pin list, up to 250; the pin button in the header lists
   them. Solo chats have no pins.
   Anyone who can post can pin or unpin any message. Forum posts can't be
-  pinned. A community that doesn't take pins refuses them, and Buzz says so.
+  pinned. A community that doesn't take pins refuses them, and Colmenis says so.
   Agents pin with the `pin` tool.
 - **Composer.** **#** links a channel. On desktop, **!** gives your agents a
   folder and **/** a skill. Attach files by pasting or dragging them in. Typed
@@ -196,10 +196,10 @@ if that desktop app is up and running.
   mentions still match from the start of a name.
 - **Finder.** With the Finder plugin on (it's off by default), ⌘P (Ctrl+P)
   finds a message in the channel you're in from any piece you remember, and
-  ⌘⇧P (Ctrl+Shift+P) searches all of Buzz; a switch under the field changes
+  ⌘⇧P (Ctrl+Shift+P) searches all of Colmenis; a switch under the field changes
   between them. Letters don't need to be next to each other: `dplyrlbk` finds
   "deploy rollback". While typing in a text field, ⌘⇧P stays Spoiler.
-- **Charts.** With the Charts plugin on, a `buzz-chart` code block of JSON
+- **Charts.** With the Charts plugin on, a `colmenis-chart` code block of JSON
   draws a chart, for example
   `{"version":1,"type":"bar","title":"…","x":"team","y":"issues","data":[…]}`.
   Types are `bar`, `line` and `scatter`.
@@ -220,7 +220,7 @@ if that desktop app is up and running.
   aren't shown again after saving. Protected agents don't get them, and a
   harness's own variables win, except that a saved `ANTHROPIC_API_KEY` wins over
   the shared Claude key. Names that choose a model, provider or endpoint,
-  `PATH`, and `BUZZ_*`/`NOSTR_*` are refused. A save applies to agent processes
+  `PATH`, and `COLMENIS_*`/`NOSTR_*` are refused. A save applies to agent processes
   started afterward; running ones keep the old list until **Restart agent**,
   which stops only that agent's processes in every community so its next message
   starts them with the saved list. It asks first, and it's refused while the
@@ -230,12 +230,12 @@ if that desktop app is up and running.
 - **Delete** on a hosted agent archives it, then asks its provider to remove
   it. If the provider can't (for example, it's signed in elsewhere) or an
   unfinished setup's provider isn't installed, Delete shows the provider's
-  error and offers **Remove from Buzz anyway**. That takes the agent out of
-  Buzz only, so its provider may still hold it.
+  error and offers **Remove from Colmenis anyway**. That takes the agent out of
+  Colmenis only, so its provider may still hold it.
 - **Settings → Agent setup → Environment variables**, below **Harness
   defaults**, is one list every local agent on this device starts with. An
   agent's own list wins over it for a variable with the same name. **Restart
-  agents** asks first, then reloads Buzz, which ends calls and turns in
+  agents** asks first, then reloads Colmenis, which ends calls and turns in
   progress, so every local agent's next message starts it with the saved list.
   A device-list `ANTHROPIC_API_KEY` doesn't replace your own Claude setup.
   On Windows, the Anthropic key is saved only as `ANTHROPIC_API_KEY`.
@@ -244,7 +244,7 @@ if that desktop app is up and running.
   the one an agent's list sets.
 - **Instructions** change how an agent behaves. They don't give it new tools,
   accounts or permissions.
-- **Settings → Agent setup → Base instructions** shows the instructions Buzz
+- **Settings → Agent setup → Base instructions** shows the instructions Colmenis
   gives agents on this device. Open a section to read it. For editable
   sections, use **Save** or **Cancel**. **Options** lets you disable or enable
   a section, or put the default text back in the editor for you to save.
@@ -259,7 +259,7 @@ if that desktop app is up and running.
   can't finish, it says why and offers **Retry**.
 - **If the model provider refuses a Codex agent's request**, for example with
   `invalid_request_error`, the next mention starts a fresh Codex session. The
-  agent still gets the Buzz conversation but loses Codex's memory of earlier
+  agent still gets the Colmenis conversation but loses Codex's memory of earlier
   turns. Rate limits, network errors and interrupts keep the session.
   A Codex agent in a Huddle voice seat on that session leaves the Huddle; add
   it again to talk to it there.
@@ -315,7 +315,7 @@ GPT-Live-compatible sessions URL. Custom requires its own key; changing the URL
 requires entering a key again. A plain `http` URL is allowed, with a warning
 that the key and text travel unencrypted. Provider, endpoint, model,
 voice and key are shared with the goose CLI and desktop app on this Mac; the
-huddle on/off switch belongs only to Buzz. Failed saves turn that switch off. A
+huddle on/off switch belongs only to Colmenis. Failed saves turn that switch off. A
 goose-acp build with live-voice support is required; the card reports
 availability. Existing calls keep their settings until rejoin. Turning voice off
 ends them. Starting a huddle in a Goose agent's DM adds it only while the switch
@@ -347,13 +347,13 @@ For a Git-installed plugin, an agent's update request or a pinned install link
 can switch the tracked branch even when the code is unchanged. Review and
 confirm the update to save the new source; no reinstall is needed.
 
-Manage plugins shows **Update** as soon as the background check finds a newer version. Buzz checks saved folders and eligible Git sources at startup and hourly while the app is visible. Saved folders are checked offline too. Opening Settings or returning to the window does not start a separate check. Automatic Git checks require update support and a network connection. To check a saved folder or Git source yourself, open the plugin’s details and choose **Check for updates**. Choosing **Update** opens a review before installing anything.
+Manage plugins shows **Update** as soon as the background check finds a newer version. Colmenis checks saved folders and eligible Git sources at startup and hourly while the app is visible. Saved folders are checked offline too. Opening Settings or returning to the window does not start a separate check. Automatic Git checks require update support and a network connection. To check a saved folder or Git source yourself, open the plugin’s details and choose **Check for updates**. Choosing **Update** opens a review before installing anything.
 
-A plugin runs with the same reach as Buzz itself, with no sandbox. Install
+A plugin runs with the same reach as Colmenis itself, with no sandbox. Install
 one only if you trust its author with your account and your computer. An optional
 [plugin trust file](plugin-trust.md) restricts external plugins to trusted
-publishers and can include plugins you sign with your own Buzz identity. Manage
-the policy with `buzzodz plugin trust`. Blocked plugins stay listed with the reason.
+publishers and can include plugins you sign with your own Colmenis identity. Manage
+the policy with `colmenisodz plugin trust`. Blocked plugins stay listed with the reason.
 
 ## Docs
 
@@ -405,9 +405,9 @@ mentions still work.
 
 ## Connecting other tools
 
-- **The `buzz` CLI** comes with the desktop app. `buzz auth desktop pair` asks
+- **The `colmenis` CLI** comes with the desktop app. `colmenis auth desktop pair` asks
   you to **Allow** it, and then it can read and post as you.
-- **External apps** connect from the app's side: you approve them in Buzz, for
+- **External apps** connect from the app's side: you approve them in Colmenis, for
   one community and agent, and they get that agent's full access. Approve only
   setups you started.
 - **Settings → Security** and **Settings → External apps** list connections and
@@ -415,15 +415,15 @@ mentions still work.
 
 ## Troubleshooting
 
-### Buzz asks for FFmpeg when I upload a file
+### Colmenis asks for FFmpeg when I upload a file
 
 On macOS or Windows, select **Install** when a video or voice note needs FFmpeg.
 For a HEIC photo, select **Install or update** to get FFmpeg 8 or newer.
-Buzz uses Homebrew on macOS and Windows App Installer (winget) on Windows. Approve any system prompt. When installation
-finishes, Buzz retries the selected file automatically.
+Colmenis uses Homebrew on macOS and Windows App Installer (winget) on Windows. Approve any system prompt. When installation
+finishes, Colmenis retries the selected file automatically.
 
 On Linux, in a browser, or in a detached Huddle window, install or update FFmpeg on the
-computer running Buzz, then select **Retry upload**.
+computer running Colmenis, then select **Retry upload**.
 
 ### An agent ignores a mention
 
@@ -444,9 +444,9 @@ computer running Buzz, then select **Retry upload**.
 
 ### Can't open, sign in or connect
 
-- **Buzz couldn't open** or **Buzz stopped working**: **Reload** or **Restart
-  Buzz**. Messages and settings are safe.
-- **Having trouble connecting**: Buzz keeps retrying, and saved conversations
+- **Colmenis couldn't open** or **Colmenis stopped working**: **Reload** or **Restart
+  Colmenis**. Messages and settings are safe.
+- **Having trouble connecting**: Colmenis keeps retrying, and saved conversations
   stay readable meanwhile.
 - **Refused by a community**: the notice says what to do, such as sign in,
   switch accounts, or ask an admin for access.
@@ -464,20 +464,20 @@ Diagnostics and Outbox are developer tools, not available in release builds.
 
 ### Keychain prompts (macOS)
 
-Buzz keeps your key, your agents' keys and saved API keys in the Keychain.
+Colmenis keeps your key, your agents' keys and saved API keys in the Keychain.
 Choose **Always Allow**. Prompts come back after the app is replaced by a
 differently signed build. On Linux, unlock a secret service such as GNOME
 Keyring.
 
 ### Notifications aren't appearing (macOS)
 
-Buzz shows the system permission prompt the first time you are in the app with
-a community and the Buzz window is in front. It asks this way only once on a
+Colmenis shows the system permission prompt the first time you are in the app with
+a community and the Colmenis window is in front. It asks this way only once on a
 Mac. Alerts that arrive while the prompt is up appear if you allow within a
 minute. If that prompt is declined, or left unanswered for a minute, those
-alerts are dropped, macOS reports notifications as off and Buzz cannot ask
-again: turn them on in macOS **System Settings → Notifications → Buzz**. In
-Buzz, **Settings → Notifications → Allow notifications** works only while
+alerts are dropped, macOS reports notifications as off and Colmenis cannot ask
+again: turn them on in macOS **System Settings → Notifications → Colmenis**. In
+Colmenis, **Settings → Notifications → Allow notifications** works only while
 macOS has never been asked. Windows and Linux have no permission prompt, and a
 browser asks only from Settings.
 
@@ -489,7 +489,7 @@ huddle doesn't reconnect by itself, so click the headphone button again. A
 silent agent must be your running Codex agent, or a Goose agent with voice on,
 and a member of the huddle.
 
-### Buzz is using a lot of memory
+### Colmenis is using a lot of memory
 
 Each Claude agent runs a separate process for each active conversation, and
 each process starts its own copies of the MCP servers in your Claude Code
@@ -499,8 +499,8 @@ cost, remove MCP servers your agents don't need.
 ### An agent can't find a command (macOS)
 
 Agents get your login shell's PATH. To pass more variables, export
-`BUZZ_LOGIN_SHELL_ADDITIONAL_EXPORTS` (comma-separated names) in your shell
-profile, then quit and reopen Buzz.
+`COLMENIS_LOGIN_SHELL_ADDITIONAL_EXPORTS` (comma-separated names) in your shell
+profile, then quit and reopen Colmenis.
 
 ## Limits
 

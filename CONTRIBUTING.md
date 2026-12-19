@@ -1,8 +1,8 @@
-# Contributing to Buzz
+# Contributing to Colmenis
 
-This repository holds the Buzz desktop app and the web build that shares its
-code. Questions are welcome in the [Buzz community](README.md#3-join-a-community),
-and bugs go in [GitHub issues](https://github.com/block/buzz-app/issues).
+This repository holds the Colmenis desktop app and the web build that shares its
+code. Questions are welcome in the [Colmenis community](README.md#3-join-a-community),
+and bugs go in [GitHub issues](https://github.com/aigentis-global-services/cl-agents-desktop/issues).
 
 ## Set up
 
@@ -20,7 +20,7 @@ just hooks
 
 - `just web` runs the app in your browser.
 - `just desktop` runs the native app with its own development identity.
-- `just desktop me` runs it as the account in your installed Buzz.
+- `just desktop me` runs it as the account in your installed Colmenis.
 
 On macOS, `just desktop me` reads the Keychain through a small helper,
 `crates/dev-credential-helper`. Keychain treats every rebuild of a debug build as
@@ -31,18 +31,18 @@ item; choose **Always Allow** each time. Plain `just desktop` never uses the
 helper. Don't use `me` on a shared macOS account: any program running as you
 can get through the helper's check.
 
-To use your real account in `just web`, sign in to Buzz on this computer, then
+To use your real account in `just web`, sign in to Colmenis on this computer, then
 put that account's **public** key in `.env.local` at the repository root. Never
 put a private key there.
 
 ```dotenv
-BUZZ_DEV_VIEWER=npub1...
-BUZZ_RELAY_URL=wss://your-community-relay   # optional default community
+COLMENIS_DEV_VIEWER=npub1...
+COLMENIS_RELAY_URL=wss://your-community-relay   # optional default community
 ```
 
 The desktop app reads the same pin, so with it set, plain `just desktop` also
 runs as that account and some features, such as pairing, are unavailable. Run
-`BUZZ_DEV_VIEWER= just desktop` for a separate development identity.
+`COLMENIS_DEV_VIEWER= just desktop` for a separate development identity.
 
 Each worktree gets its own port, so you can run several copies at once. Ports
 don't separate identities: every debug build signs with the same development
@@ -67,13 +67,13 @@ key, in the same communities.
 - Sign off every commit with `git commit --signoff`. The DCO check fails
   without it.
 - If a new feature fits the [plugin API](docs/plugin-authoring-guide.md),
-  build it as a plugin in [buzz-plugins](https://github.com/block/buzz-plugins)
+  build it as a plugin in [colmenis-plugins](https://github.com/block/colmenis-plugins)
   first. Adding a plugin to this repository needs a core maintainer's agreement.
 - This repository is public, and every feature must work for any community.
   Don't commit anything specific to one company, such as internal hosts, links
   or org names. Put that in a private plugin.
 - If your change affects how people use the app, update the
-  [help guide](docs/buzz-help.md). Agents read it to answer questions.
+  [help guide](docs/colmenis-help.md). Agents read it to answer questions.
 
 ## Test it
 

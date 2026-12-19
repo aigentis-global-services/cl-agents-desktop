@@ -1,10 +1,10 @@
-# Writing a Buzz plugin
+# Writing a Colmenis plugin
 
-A plugin is a folder with `manifest.json` and one self-contained ES module, `plugin.js`, that exports `inject` (the service names it needs) and `apply(ctx)`. It runs as ordinary, unsandboxed code inside the Buzz desktop app. `apply` must finish within 10 seconds.
+A plugin is a folder with `manifest.json` and one self-contained ES module, `plugin.js`, that exports `inject` (the service names it needs) and `apply(ctx)`. It runs as ordinary, unsandboxed code inside the Colmenis desktop app. `apply` must finish within 10 seconds.
 
 API v1 loads one file from a blob URL: no CSS, no assets and no runtime imports. React comes from `ctx.react`, so use classic `React.createElement`; the automatic JSX runtime and bundler chunks don't work.
 
-**Every specific here is a preview and can change between versions.** The reference is the code: the author types in [`src/plugins/author.ts`](https://github.com/block/buzz-app/blob/main/src/plugins/author.ts) and the bundled plugins in [`src/bundled/`](https://github.com/block/buzz-app/tree/main/src/bundled). [Plugins](https://github.com/block/buzz-app/blob/main/docs/plugins.md) says which parts change least. It describes the latest Buzz, which can have services this app doesn't.
+**Every specific here is a preview and can change between versions.** The reference is the code: the author types in [`src/plugins/author.ts`](https://github.com/aigentis-global-services/cl-agents-desktop/blob/main/src/plugins/author.ts) and the bundled plugins in [`src/bundled/`](https://github.com/aigentis-global-services/cl-agents-desktop/tree/main/src/bundled). [Plugins](https://github.com/aigentis-global-services/cl-agents-desktop/blob/main/docs/plugins.md) says which parts change least. It describes the latest Colmenis, which can have services this app doesn't.
 
 ## Workflow
 
@@ -47,7 +47,7 @@ export function apply(ctx) {
 ## Contract rules
 
 - **Manifest:** `id`, `name`, `apiVersion` (`1`), and optional `description`, `discovery` and `host`. Unknown keys reject the whole folder.
-- **Plugin id:** lowercase letters, digits, `.` and `-`, starting with a letter, at most 80 bytes, no empty segments, no underscores. Bundled plugins’ IDs are reserved. Use `buzz.*` for new Buzz-owned bundled plugins and a publisher-specific namespace for external plugins. Before bundling an existing plugin under its published ID, verify an upgrade from an installed copy. Updates match on `id`.
+- **Plugin id:** lowercase letters, digits, `.` and `-`, starting with a letter, at most 80 bytes, no empty segments, no underscores. Bundled plugins’ IDs are reserved. Use `colmenis.*` for new Colmenis-owned bundled plugins and a publisher-specific namespace for external plugins. Before bundling an existing plugin under its published ID, verify an upgrade from an installed copy. Updates match on `id`.
 - **Contribution ids** (pages, panels, shortcuts and so on) match `/^[a-z0-9][a-z0-9._-]*$/` and are unique within the plugin.
 - **No work at module top level.** Do everything in `apply`. Enabled plugins activate even when their page is never opened.
 - **Declare every service in `inject`.** `apply` runs only once all are available, so a missing one means it never runs; check `plugin_status` after installing. Optional services (`sidebarSections`, `subjectLift`, `notices`, `pluginInstaller`, `seen`, `ui`, `communityJoin`) aren't listed in `inject`: read them with `ctx.reflect.get("name")`, which returns `undefined` on hosts without them.
@@ -154,7 +154,7 @@ For `ctx.agents.ui.Transcript`, give each turn a unique `turnId` that stays the 
 
 ### Installed plugin artifact hash
 
-The optional `pluginInstaller` service has an optional `getInstallationArtifactHash(id)` capability on newer hosts. It returns only the native SHA-256 recorded for that plugin's catalogued revision. The lookup and subscription read catalog state; neither rehashes the current package file, so an `available` result is not a fresh integrity check. The `PluginInstallationArtifactHash` result type is exported from `@buzz/author`:
+The optional `pluginInstaller` service has an optional `getInstallationArtifactHash(id)` capability on newer hosts. It returns only the native SHA-256 recorded for that plugin's catalogued revision. The lookup and subscription read catalog state; neither rehashes the current package file, so an `available` result is not a fresh integrity check. The `PluginInstallationArtifactHash` result type is exported from `@colmenis/author`:
 
 ```js
 const installer = ctx.reflect.get("pluginInstaller");
@@ -164,18 +164,18 @@ if (result?.status === "available") {
 }
 ```
 
-`available` includes a 64-character lowercase hexadecimal SHA-256 in `sha256`. `absent` means a ready catalog has no matching ID. `unavailable` means the catalog is not ready, the ID is ambiguous, or Buzz cannot confirm a supported stored artifact digest (for example, an errored entry, a bundled plugin, or invalid digest metadata). A disabled external plugin can still have an available digest. Subscribe with `subscribeInstallationStatus(id, listener)` before reading; its callback is an invalidation signal, so re-read the hash when it fires.
+`available` includes a 64-character lowercase hexadecimal SHA-256 in `sha256`. `absent` means a ready catalog has no matching ID. `unavailable` means the catalog is not ready, the ID is ambiguous, or Colmenis cannot confirm a supported stored artifact digest (for example, an errored entry, a bundled plugin, or invalid digest metadata). A disabled external plugin can still have an available digest. Subscribe with `subscribeInstallationStatus(id, listener)` before reading; its callback is an invalidation signal, so re-read the hash when it fires.
 
 Equal recorded digests mean the catalogued revisions have the same package digest. They do not verify current file bytes or prove a common source, publisher, trust level, or version order.
 
 ### Route a message link to your page
 
 A versioned page route can define `route.resolveMessageLink(link, signal)`.
-Buzz offers an activated message link after it confirms live channel access and
+Colmenis offers an activated message link after it confirms live channel access and
 verifies the message and its thread root. `link` contains `scope`, `channelId`,
 `messageId`, and `threadRootId`. Both message IDs match for a top-level message.
 
-Return JSON params for your own page, or `undefined` to decline. Buzz keeps the
+Return JSON params for your own page, or `undefined` to decline. Colmenis keeps the
 link's scope and checks the params with `route.validate`. Active pages get offers
 in contribution-key order, with a shared budget of up to one second. Honor the
 `AbortSignal` when the visit, reader, session, or page registration changes, or
@@ -184,7 +184,7 @@ when the budget ends. Your page still checks access to its own data.
 If no resolver supplies a valid route in time, Channels opens the message. The
 original link address and history visit stay the same. Back and Forward recheck
 access and resolve the link again. Settings resumes an ordinary Channels visit.
-If Settings covered a contributed page, Buzz rechecks the link and preserves the
+If Settings covered a contributed page, Colmenis rechecks the link and preserves the
 page's local state when the same page and route return.
 
 ## Speech providers
@@ -243,9 +243,9 @@ Declare in `manifest.json` the commands, processes, network origins and files yo
 }
 ```
 
-- `await ctx.host.runCommand("status", input?)` runs a declared command with no shell and a 5 s deadline. It returns stdout, or `null` on failure. The command's environment has `BUZZ_PLUGIN_ID`, the calling plugin's manifest id. It names a well-behaved plugin, not proof: an unsandboxed plugin can call the host command with another plugin's id.
+- `await ctx.host.runCommand("status", input?)` runs a declared command with no shell and a 5 s deadline. It returns stdout, or `null` on failure. The command's environment has `COLMENIS_PLUGIN_ID`, the calling plugin's manifest id. It names a well-behaved plugin, not proof: an unsandboxed plugin can call the host command with another plugin's id.
 - `await ctx.host.request({ url, method?, headers?, body? })` calls a declared HTTPS origin and returns `{ status, headers, body }`. Plain `fetch` to other origins is blocked, so use this.
-- `await ctx.host.writeClipboardText?.(text)` copies plain text the way Buzz does. It needs no grant; check it exists.
+- `await ctx.host.writeClipboardText?.(text)` copies plain text the way Colmenis does. It needs no grant; check it exists.
 - `ctx.host.spawn?.(id, { args?, onStdout? })` starts a declared process (desktop only).
 - `files: true` enables `ctx.host.readFile` and `ctx.host.resolveDirectory`.
 
@@ -256,12 +256,12 @@ Other grants (`mcp`, `managedFiles`, `publicImages`, `publicPages`, `agentHooks`
 - The host supplies the shell, navigation, error boundaries, and the outer surface of panels and Settings. Don't add your own page frame, overlays, global styles or theme. Panels sit in a host card, so render only the body. Pages own their padding and scrolling.
 - A link panel can appear in a tab or inline over a conversation. Use the
   plugin or tool name as the registered panel `title`, and keep the item's
-  title and actions in the body. When the panel opens as an inline sheet, Buzz
+  title and actions in the body. When the panel opens as an inline sheet, Colmenis
   supplies **Move to side panel** and **Close** in the header.
 - Use the `ui` controls for buttons, fields, switches, dialogs and action menus. Use `className="ui-card"` for a card, `var(--space-panel-inset)` and `var(--space-2)` for spacing, and inline styles for layout. Plain `h1`–`h3`, `p` and `button` get host styling.
 - Use host color tokens (`var(--...)`) so light and dark themes both work. Rely only on the `core` roles in `src/shared/design-system/tokens/registry.ts`; other custom properties, classes and `data-*` attributes are internal.
 - Avoid fixed widths; pages can be narrow.
-- The legacy `buzz.relay-notes/notes` page uses the host's Notes icon even when installed as an external plugin.
+- The legacy `colmenis.relay-notes/notes` page uses the host's Notes icon even when installed as an external plugin.
 - A canonical plugin page link can open beside a conversation if the named
   plugin registers a matching panel with `addressable: true`. Links fall back
   to the plugin page if the panel does not qualify.

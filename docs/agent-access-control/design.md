@@ -15,7 +15,7 @@ análisis previo está en [analysis.md](analysis.md).
 | Evento falsificado, copiado o rehidratado | Sin prueba de firma no se admite; una copia del objeto (`{...e}`, `structuredClone`) pierde la prueba y se rechaza también al revalidar la cola. |
 | Mención falsa (texto `@nombre`, cita, reenvío) | Solo cuentan los destinatarios reales del protocolo (`addressedTo`, DM uno a uno). |
 | Etiqueta `h` de otro canal | El modo canales exige que el `h` firmado esté en la lista **y** sea el canal donde se entregó y donde se responde. Sin `h`, o en un DM, el modo canales nunca admite. |
-| Colaborador que intenta elevar privilegios o cambiar ajustes | Su turno corre en un proceso Claude aparte, sin herramientas nativas (Bash, Write, Edit, Read, Glob, Grep), sin MCP de usuario, plugins, skills ni hooks, y con una allowlist de herramientas Buzz sin ajustes, memoria, agentes ni canvas. Cualquier otra llamada se rechaza antes de llegar al cliente. |
+| Colaborador que intenta elevar privilegios o cambiar ajustes | Su turno corre en un proceso Claude aparte, sin herramientas nativas (Bash, Write, Edit, Read, Glob, Grep), sin MCP de usuario, plugins, skills ni hooks, y con una allowlist de herramientas Colmenis sin ajustes, memoria, agentes ni canvas. Cualquier otra llamada se rechaza antes de llegar al cliente. |
 | Exfiltración de otros canales o de la memoria | La sesión restringida no recibe memoria (core ni fría), canvas, equipo, notas ni contexto de otras conversaciones; `read`, `search` y `send` quedan atados al canal admitido, sin `path` ni `files`. |
 | Confused deputy entre agentes del mismo dueño | Los posts de un turno invitado no notifican a nadie (sin `p`, sin resolver `@Nombre`, sin `mentions`) y llevan `["buzz:guest", <pubkey del solicitante>]`, que agrega el servidor MCP y no el modelo. Otro agente del dueño juzga ese evento según el solicitante, nunca como dueño, aunque traiga el `auth` del dueño. Si un tercero agrega la etiqueta, se juzga a su autor; con etiquetas ambiguas se deniega. |
 | Mezclar el turno con la sesión del propietario | Nunca se reutiliza la sesión ni el handle del propietario y nunca se hace *steering*; el proceso se detiene al terminar el turno. |
@@ -88,7 +88,7 @@ Un proceso `claude` propio por turno, que se detiene al terminar:
 - `--setting-sources ""`, `--strict-mcp-config`, `--disable-slash-commands`:
   sin ajustes, MCP de usuario, plugins, skills ni hooks.
 - `--permission-mode default` y `--allowedTools` con solo las herramientas
-  Buzz permitidas; sin `bypassPermissions`.
+  Colmenis permitidas; sin `bypassPermissions`.
 - `--no-session-persistence`, directorio de trabajo `/`, sin memoria
   automática ni `CLAUDE.md`.
 - Sin las variables de entorno guardadas del dispositivo ni del agente
@@ -99,7 +99,7 @@ Un proceso `claude` propio por turno, que se detiene al terminar:
   reglas de confianza para invitados (`trust.guest.md`) y cómo responder.
 - Modelo configurado del agente, nunca uno elegido en el mensaje.
 
-Herramientas Buzz permitidas (`src/buzz-mcp/guest.ts`, denegación por
+Herramientas Colmenis permitidas (`src/colmenis-mcp/guest.ts`, denegación por
 defecto):
 
 | Herramienta | Límite |
@@ -108,7 +108,7 @@ defecto):
 | `read` | Solo el canal del turno |
 | `search` | `in` obligatorio e igual al canal del turno |
 | `users` | Perfiles públicos |
-| `buzz_help` | Ayuda del producto |
+| `colmenis_help` | Ayuda del producto |
 
 Las instrucciones del agente **sí** entran en la sesión: quien esté
 autorizado puede llegar a leerlas. La pestaña Access lo advierte.

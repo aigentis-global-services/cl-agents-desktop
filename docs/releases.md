@@ -10,9 +10,9 @@ Public builds use one compiled updater feed. Distributors can also supply
 the installed build decides which feed Colmenis uses.
 
 Colmenis builds trust only the Colmenis updater key and the feeds below.
-Builds of upstream Buzz verify a different key, so they can never update to
+Builds of upstream Colmenis verify a different key, so they can never update to
 Colmenis and Colmenis can never update to them; see
-[moving from Buzz](migrating-from-buzz.md).
+[moving from Colmenis](migrating-from-colmenis.md).
 
 | What | URL |
 | --- | --- |
@@ -42,7 +42,7 @@ blocks the whole release; nothing publishes partially.
 ## Distributor channel selection
 
 A distributor can opt into channel selection with the native release-build
-process variable `BUZZ_UPDATER_CHANNELS`. For example:
+process variable `COLMENIS_UPDATER_CHANNELS`. For example:
 
 ```json
 [
@@ -51,7 +51,7 @@ process variable `BUZZ_UPDATER_CHANNELS`. For example:
 ]
 ```
 
-Supply the existing `BUZZ_UPDATER_PUBLIC_KEY` and `BUZZ_UPDATER_ENDPOINT` inputs
+Supply the existing `COLMENIS_UPDATER_PUBLIC_KEY` and `COLMENIS_UPDATER_ENDPOINT` inputs
 and matching `plugins.updater` configuration too. The endpoint must match one
 entry; that entry is the default when no choice has been saved. All channels
 must serve builds with the same app/data identity and updater signing key.
@@ -72,7 +72,7 @@ beta to stable therefore waits until the stable feed has a newer version;
 it does not downgrade the app or its local data. An unsupported saved channel
 or unreadable choice pauses checks until the user selects a supported channel.
 A failed save leaves the active choice unchanged and shows an error.
-Builds without `BUZZ_UPDATER_CHANNELS` continue to use their fixed endpoint and
+Builds without `COLMENIS_UPDATER_CHANNELS` continue to use their fixed endpoint and
 ignore any saved choice.
 
 ## Cut a stable or beta release
@@ -99,7 +99,7 @@ ignore any saved choice.
    versions go to the stable feed and betas to the preview feed:
 
    ```sh
-   gh workflow run desktop-stable-feed.yml --repo aigentis-global-services/buzz-app --ref main \
+   gh workflow run desktop-stable-feed.yml --repo aigentis-global-services/colmenis-app --ref main \
      -f version=1.2.0
    ```
 
@@ -116,7 +116,7 @@ Both feeds go through `scripts/promote-updater-feed.sh`. It refuses any
 version that isn't newer than the one the feed serves
 (`scripts/feed-version-guard.mjs`). `scripts/preview-feed.mjs` then checks
 every updater archive and signature against the key the release build embeds
-(`BUZZ_UPDATER_PUBLIC_KEY`), checks the macOS app embeds that key and the feed
+(`COLMENIS_UPDATER_PUBLIC_KEY`), checks the macOS app embeds that key and the feed
 URL for the version's channel, and points every entry at
 `updates.colmenis.ai`. `latest.json` is replaced last, so a failed check
 leaves the feed unchanged. Only the feed role, in the `colmenis-desktop-feed`
@@ -176,10 +176,10 @@ A repository admin does these before the first release
   `colmenis-desktop-feed` (promotion), each with required reviewers, prevent
   self-review and no admin bypass; the first deploys only from `colmenis-v*`
   tags, the second only from `main`; `desktop-release-tag`, also `main` only, holding the
-  `BUZZ_RELEASE_TAGGER_CLIENT_ID` variable and `BUZZ_RELEASE_TAGGER_PRIVATE_KEY`
+  `COLMENIS_RELEASE_TAGGER_CLIENT_ID` variable and `COLMENIS_RELEASE_TAGGER_PRIVATE_KEY`
   secret.
 - **Sign-in servers:** builds sign in to `https://builderlab.colmenis.ai`. A
-  nonempty `BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG` Actions variable adds more
+  nonempty `COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG` Actions variable adds more
   (see [configuration](configuration.md#federated-identity-build-input)).
 
 ## Bundled tools
@@ -196,7 +196,7 @@ A repository admin does these before the first release
    ```
 2. Update the version, source revision, asset URLs and SHA-256 values together,
    and review upstream license changes. Never resolve `latest` at build time.
-3. Move the Buzz Security plugin's protected Goose pin to the same revision
+3. Move the Colmenis Security plugin's protected Goose pin to the same revision
    before the release ships.
 4. Check provider sessions, HTTP MCP, steering and cancellation, and session
    history. One check is known to fail upstream in every version so far: Goose
@@ -207,11 +207,11 @@ that executable instead, with the same macOS system-library check. Only `--dev`
 runs accept it; a package build refuses it. The next run without it restores the
 pinned bytes.
 
-**buzz CLI.** Every package ships `buzz` at
-`Colmenis.app/Contents/Resources/bin/buzz` (`bin\buzz.exe` on Windows). It's built
-from the `buzz-audio-client` revision in `src-tauri/Cargo.toml`, so bumping that
+**colmenis CLI.** Every package ships `colmenis` at
+`Colmenis.app/Contents/Resources/bin/colmenis` (`bin\colmenis.exe` on Windows). It's built
+from the `colmenis-audio-client` revision in `src-tauri/Cargo.toml`, so bumping that
 pin updates both. On macOS and Linux (except the AppImage), the app links it to
-`~/.local/bin/buzz` each time it starts; the Windows installer adds it to
+`~/.local/bin/colmenis` each time it starts; the Windows installer adds it to
 `PATH`.
 
 It updates only with the app, so a newer relay can accept protocol changes the
@@ -222,7 +222,7 @@ bundled CLI doesn't know.
 To build installers from a branch without signing or publishing:
 
 ```sh
-gh workflow run release.yml --repo aigentis-global-services/buzz-app \
+gh workflow run release.yml --repo aigentis-global-services/colmenis-app \
   --ref <branch> -f candidates=true
 ```
 
@@ -239,6 +239,6 @@ or Ubuntu 24.04 GNOME account with a throwaway key:
    Service session.
 2. Create or import an identity, quit and relaunch with the same key, join a
    community, send and receive, and reconnect.
-3. Open `buzz://` links cold and warm, install a newer preview over the old one
+3. Open `colmenis://` links cold and warm, install a newer preview over the old one
    and check the identity and settings survive, and note what uninstall leaves.
 4. Have a person repeat install, messaging and restart.

@@ -1,7 +1,7 @@
 # Docs: agent guide
 
-Use this plugin for the working docs shown in Buzz's Docs workspace, including
-links starting with `buzz://plugin?id=buzz.docs`. Start with `doc_get` and save with `doc_set`.
+Use this plugin for the working docs shown in Colmenis's Docs workspace, including
+links starting with `colmenis://plugin?id=colmenis.docs`. Start with `doc_get` and save with `doc_set`.
 These docs are not a channel's Canvas or messages. The built-in plural
 `notes_get`, `notes_set` and `notes_rm` handle a separate published-note format;
 an empty result there says nothing about a connected doc.
@@ -18,8 +18,8 @@ Short conversational answers can stay in the message.
 2. Read the returned `link` using `doc_get` and verify the saved title and
    Markdown. A rejected write or failed verification is not a successful delivery.
 3. Reply in the originating conversation using the returned `message` field:
-   it contains a ready-to-post `[Doc title](<buzz://plugin?id=buzz.docs&...>)` reference. Add a
-   brief explanation as needed. Post it with the normal Buzz send tool; creating
+   it contains a ready-to-post `[Doc title](<colmenis://plugin?id=colmenis.docs&...>)` reference. Add a
+   brief explanation as needed. Post it with the normal Colmenis send tool; creating
    a Doc does not send a message. The inline reference opens the live Doc
    beside the conversation; it does not embed a frozen copy of the document body.
 4. On follow-up edits, reuse that Doc's link. Read it again, merge the requested
@@ -37,7 +37,7 @@ than claim a live document exists. Honor an explicit request for a file instead.
 
 ## Open a shared link
 
-Links identify this plugin and doc with `id=buzz.docs&page=docs`. Older document links using
+Links identify this plugin and doc with `id=colmenis.docs&page=docs`. Older document links using
 `id=com.squareup.docs` also work.
 The document address is in `route.community`, `route.channel` and `route.id`.
 Pass the complete link to the tool; these are not published-note names or message IDs.

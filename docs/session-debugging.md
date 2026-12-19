@@ -1,14 +1,14 @@
 # Inspect an agent session
 
-Use this to see what an agent running in Buzz was given, what it did and where
+Use this to see what an agent running in Colmenis was given, what it did and where
 its time went. Run every command on the machine that runs the agent, from a
-buzz-app checkout. None of them resume the agent, run tools or send anything to
+colmenis-app checkout. None of them resume the agent, run tools or send anything to
 a relay.
 
 ## Live viewer (Codex and Claude)
 
 ```sh
-bin/node scripts/session-debug.mjs '<Buzz thread ID or buzz://message link>'
+bin/node scripts/session-debug.mjs '<Colmenis thread ID or colmenis://message link>'
 ```
 
 This opens a private local page in your browser and follows the transcript as
@@ -32,7 +32,7 @@ and harness, newest first.
 - Each inference shows new input, cache read, cache write and output tokens.
 - On the right, **Prompt** opens what the model received first: the system
   prompt, other instructions and each tool's schema. Messages the agent posted
-  to Buzz are highlighted; other assistant text was never sent.
+  to Colmenis are highlighted; other assistant text was never sent.
 
 A rates file maps each exact model ID to USD per million tokens, with all four
 rates. Nothing is guessed when a model is missing.
@@ -44,18 +44,18 @@ rates. Nothing is guessed when a model is missing.
 ## Where transcripts live
 
 - **Codex:** `<codex-home>/sessions/YYYY/MM/DD/rollout-*.jsonl`, and
-  `archived_sessions/` beside it. Buzz's Codex home is
-  `~/Library/Application Support/Buzz/codex-home` on macOS and
-  `${XDG_DATA_HOME:-~/.local/share}/buzz/codex-home` on Linux. Threads from older
-  Buzz builds are in `${CODEX_HOME:-~/.codex}`. Decompress `.jsonl.zst` files
+  `archived_sessions/` beside it. Colmenis's Codex home is
+  `~/Library/Application Support/Colmenis/codex-home` on macOS and
+  `${XDG_DATA_HOME:-~/.local/share}/colmenis/codex-home` on Linux. Threads from older
+  Colmenis builds are in `${CODEX_HOME:-~/.codex}`. Decompress `.jsonl.zst` files
   before opening them with `--file`.
 - **Claude:** `${CLAUDE_CONFIG_DIR:-~/.claude}/projects/<project>/<session>.jsonl`,
   where `<project>` is the agent's working directory with every
-  non-alphanumeric character replaced by `-` (`/Users/alex/.buzz` becomes
-  `-Users-alex--buzz`).
+  non-alphanumeric character replaced by `-` (`/Users/alex/.colmenis` becomes
+  `-Users-alex--colmenis`).
 
 To find one by hand, search for the thread root ID (the `thread=` value of a
-Buzz link, or `id=` when there is none) with `rg -l -F '<id>' <dir>`.
+Colmenis link, or `id=` when there is none) with `rg -l -F '<id>' <dir>`.
 
 ## Static snapshot
 
@@ -72,9 +72,9 @@ fails; rerun after the turn ends.
 
 ## Goose
 
-The viewer doesn't read Goose sessions. Goose keeps Buzz's sessions in
+The viewer doesn't read Goose sessions. Goose keeps Colmenis's sessions in
 `~/.local/share/goose/sessions/sessions.db` with `session_type = 'acp'`, so
-`goose session list` doesn't show them. To find one by a Buzz event ID:
+`goose session list` doesn't show them. To find one by a Colmenis event ID:
 
 ```sh
 sqlite3 -readonly ~/.local/share/goose/sessions/sessions.db \
@@ -90,5 +90,5 @@ HTML export needs a Goose build newer than v1.53.0.
 
 - Don't open a session with `codex resume`, `codex fork` or `claude --resume`
   to look at it. They continue the conversation and can run tools.
-- Transcripts include file contents and Buzz messages the agent read. Keep them
+- Transcripts include file contents and Colmenis messages the agent read. Keep them
   and their exports local unless you mean to share that content.

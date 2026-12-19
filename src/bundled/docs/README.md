@@ -1,6 +1,6 @@
 # Docs
 
-Create live Markdown documents with people and agents. Docs is bundled with Buzz
+Create live Markdown documents with people and agents. Docs is bundled with Colmenis
 and off by default. Enable it in **Settings → Plugins → Manage plugins**.
 
 ## Getting started

@@ -30,11 +30,11 @@ Never use `git stash`; worktrees share one stash list.
 ## Product rules
 
 - **Plugins first.** A new public feature that fits the plugin API starts as a
-  plugin in [buzz-plugins](https://github.com/block/buzz-plugins). Bundling a
+  plugin in [colmenis-plugins](https://github.com/block/colmenis-plugins). Bundling a
   plugin here needs a core maintainer's agreement each time. When turning a
   shipped plugin off by default, follow [plugin defaults](docs/plugin-defaults.md).
 - **Help guide.** When a change makes a significant product change, update
-  [the help guide](docs/buzz-help.md). Agents answer product questions from it,
+  [the help guide](docs/colmenis-help.md). Agents answer product questions from it,
   so keep it short.
 - **UI.** Read the [design guide](src/shared/design-system/DESIGN.md) before
   any UI change. Use shared components, tokens and Tabler icons from
@@ -45,8 +45,8 @@ Never use `git stash`; worktrees share one stash list.
   browser hosts own only I/O and secrets.
 - **Relay load.** Every client reconnects at once after a relay restart, so
   design relay paths for the whole fleet.
-- **Agent tools.** The tools in `src/buzz-mcp/` are the reference interface for
-  every Buzz agent, local and remote, so change them deliberately. Prefer many
+- **Agent tools.** The tools in `src/colmenis-mcp/` are the reference interface for
+  every Colmenis agent, local and remote, so change them deliberately. Prefer many
   small tools with real schemas to one tool with an action argument, and put
   guidance that spans tools in the server instructions, not tool descriptions.
 
@@ -106,5 +106,5 @@ To debug an agent conversation, open its live viewer for the human and leave it
 running:
 
 ```sh
-bin/node scripts/session-debug.mjs '<Buzz thread ID or link>'
+bin/node scripts/session-debug.mjs '<Colmenis thread ID or link>'
 ```
