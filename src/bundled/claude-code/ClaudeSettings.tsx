@@ -129,7 +129,7 @@ export function ClaudeSettings({
   const disabled = checking || saving || clearing || !!readError || !active();
   const feedback = readError ? (
     <div className="flex flex-wrap items-center gap-3">
-      <p role="alert" className="buzz-field-error m-0">
+      <p role="alert" className="colmenis-field-error m-0">
         {readError}
       </p>
       <Button
@@ -314,7 +314,7 @@ export function ClaudeSettings({
           }
         >
           {clearError && (
-            <p role="alert" className="buzz-field-error m-0">
+            <p role="alert" className="colmenis-field-error m-0">
               {clearError}
             </p>
           )}

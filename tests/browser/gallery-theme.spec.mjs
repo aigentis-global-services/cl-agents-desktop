@@ -32,7 +32,7 @@ test("an open image gallery follows host appearance while retaining its dark sta
   context,
 }, testInfo) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-appearance.v1", "light"),
+    localStorage.setItem("colmenis-appearance.v1", "light"),
   );
   await context.route("**/api/relay/primary/media?**", (route) =>
     route.fulfill({

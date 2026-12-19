@@ -177,7 +177,7 @@ try {
         build: { devUrl: host, beforeDevCommand: "" },
       }),
     ],
-    { BUZZ_DEV_VIEWER: "" },
+    { COLMENIS_DEV_VIEWER: "" },
   );
   const first = await waitFor(
     () => command("status", {}, 5_000),

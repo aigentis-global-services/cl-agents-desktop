@@ -32,7 +32,7 @@ it("separates groups without adding a keyboard selection stop", async () => {
   const trigger = screen.getByRole("combobox", { name: "Access" });
   await user.click(trigger);
   const listbox = await screen.findByRole("listbox");
-  expect(listbox.querySelector(".buzz-select-separator")).toBeVisible();
+  expect(listbox.querySelector(".colmenis-select-separator")).toBeVisible();
   await waitFor(() =>
     expect(screen.getByRole("option", { name: "Public" })).toHaveFocus(),
   );
@@ -126,10 +126,10 @@ it("keeps the setting label available while disabling a preference control", () 
   );
   const trigger = screen.getByRole("combobox", { name: "Model" });
   expect(trigger).toBeDisabled();
-  const row = trigger.closest(".buzz-preference-row");
+  const row = trigger.closest(".colmenis-preference-row");
   expect(row).not.toBeNull();
   expect(row).not.toHaveAttribute("data-disabled");
-  expect(row?.querySelector(".buzz-preference-row-label")).toBeVisible();
+  expect(row?.querySelector(".colmenis-preference-row-label")).toBeVisible();
 });
 
 it("keeps a controlled replacement when its previous option is removed, and still supports typeahead", async () => {

@@ -1,4 +1,4 @@
-import { TOP_LEVEL_MENTION_PROMPT } from "../../buzz-mcp/prompt";
+import { TOP_LEVEL_MENTION_PROMPT } from "../../colmenis-mcp/prompt";
 import { workspaceCanvas } from "../../features/solo/workspace";
 import type { SectionChoices } from "../../features/agent-harness/sections/choices";
 import { afterEach, expect, it, vi } from "vitest";
@@ -6,7 +6,7 @@ import {
   promptMessage,
   promptSections,
 } from "../../features/agents/activity-transcript";
-import type { AddedTool } from "../../buzz-mcp/session-tools";
+import type { AddedTool } from "../../colmenis-mcp/session-tools";
 import { pubkeyOf } from "../../features/agents/membership";
 import {
   PROMPTS_PREFIX,
@@ -477,7 +477,7 @@ it("hands an owner's mention to its thread's Pi conversation", async () => {
     model: "",
     // The owner's pick, apart, so a steer changes only what it names.
     pick: { model: "claude-x", thinking: "high" },
-    cwd: "~/.buzz",
+    cwd: "~/.colmenis",
   });
   const text = String(delivered?.params.text);
   expect(text).toContain(`Thread root: ${root.id}`);
@@ -887,7 +887,7 @@ it("hands a conversation its own community repositories without changing its wor
   const [delivered] = host.requests("deliver");
   expect(repositories).toHaveBeenCalledWith(`https://agent.example:${alice}`);
   expect(String(delivered?.params.instructions)).toContain("/code/own");
-  expect(delivered?.params.cwd).toBe("~/.buzz");
+  expect(delivered?.params.cwd).toBe("~/.colmenis");
 });
 
 it("hands Pi the core memory apart from the instructions, and none it could not read", async () => {
@@ -1775,7 +1775,7 @@ it("takes a plugin's wake in its thread's conversation as the plugin's, and repo
   expect(text).toContain("CI failed: lint");
   expect(text).toContain(`Thread root: ${root.id}`);
   expect(text).toContain("Build is red");
-  expect(text).not.toContain("<buzz-event");
+  expect(text).not.toContain("<colmenis-event");
   expect(text).not.toContain(WAKE_ID);
   await expect(settled(turn)).resolves.toMatchObject({ ok: false });
   await vi.waitFor(() => expect(published).toHaveLength(1));
@@ -2093,7 +2093,7 @@ it("runs a conversation given its own folder there and names the agent's workspa
     "<workspace>\nCurrent working directory: /repos/worktree\n</workspace>",
   );
   expect(there?.instructions).toContain(
-    "Your persistent workspace is at `/home/test/.buzz`, not in your working directory",
+    "Your persistent workspace is at `/home/test/.colmenis`, not in your working directory",
   );
   expect(there?.instructions).toContain("This conversation has its own folder");
   expect(elsewhere?.cwd).toBe(DEFAULT_CONFIG.workspace);
@@ -2131,7 +2131,7 @@ it("refuses the turn of a conversation whose folder is gone, naming the folder",
   expect(published.at(-1)?.content).toContain("/repos/worktree");
 });
 
-/** Reads that wait for Buzz to be back, as `readyOwnerReads` does. */
+/** Reads that wait for Colmenis to be back, as `readyOwnerReads` does. */
 function waitingReads(runtime: PiRuntime) {
   const back = deferred<void>();
   const readyReads = vi.fn(
@@ -2156,14 +2156,14 @@ it("starts a turn while Colmenis reconnects in its folder, and routes one that c
   });
   Object.assign(desktop, { resolveDirectory: folders() });
   await assign(storage);
-  // Taken in while Buzz is connected; it starts while Buzz reconnects.
+  // Taken in while Colmenis is connected; it starts while Colmenis reconnects.
   const first = deliver({ type: "mention", event: reply("2", "@Pi look") });
   await vi.waitFor(() => expect(host.requests("place")).toHaveLength(1));
   const { readyReads, back } = waitingReads(runtime);
   link.status = "connecting";
   placed.resolve({ seen: 0 });
   await first.run;
-  // Where one that comes now answers is not known until Buzz is back.
+  // Where one that comes now answers is not known until Colmenis is back.
   const later = deliver({ type: "mention", event: message("3", "@Pi hi") });
   await vi.waitFor(() =>
     expect(readyReads).toHaveBeenCalledExactlyOnceWith(
@@ -3576,11 +3576,11 @@ it("keeps mention activity when a watch joins without presentation callbacks", a
       conversation: CONVERSATION,
       type: "step",
       tool: "search",
-      origin: "buzz",
+      origin: "colmenis",
     });
     expect(mention.superseded).not.toHaveBeenCalled();
-    // The host marks a `buzz_` tool; the origin reaches the step with it.
-    expect(mention.step).toHaveBeenCalledWith("search", undefined, "buzz");
+    // The host marks a `colmenis_` tool; the origin reaches the step with it.
+    expect(mention.step).toHaveBeenCalledWith("search", undefined, "colmenis");
   } finally {
     f.runtime.dispose();
   }
@@ -4690,7 +4690,7 @@ it("does not submit a community request stopped during source metadata storage",
   const gate = deferred<void>();
   const entered = deferred<void>();
   vi.spyOn(storage, "set").mockImplementation(async (key, value) => {
-    if (key.startsWith("buzz.agents.community-session-source")) {
+    if (key.startsWith("colmenis.agents.community-session-source")) {
       entered.resolve();
       await gate.promise;
     }

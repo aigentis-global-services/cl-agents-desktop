@@ -41,7 +41,7 @@ export type AgentOwnerAuthorization = Readonly<{
   ownerId: string;
 }>;
 
-/** NIP-56 types accepted by the Buzz relay for message reports. */
+/** NIP-56 types accepted by the Colmenis relay for message reports. */
 export const REPORT_TYPES = [
   "spam",
   "profanity",
@@ -623,7 +623,7 @@ export function createMessages(
                 .replace(/\|\|[\s\S]*?(?:\|\||$)/g, " ")
                 .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
                 .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-                .replace(/(?:https?:\/\/|buzz:\/\/)\S+/g, " ")
+                .replace(/(?:https?:\/\/|colmenis:\/\/)\S+/g, " ")
                 .replace(/[`*_~>#|]/g, " ")
                 .replace(/\s+/g, " ")
                 .trim(),

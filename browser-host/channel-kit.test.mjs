@@ -192,7 +192,7 @@ it("bounds the complete Canvas event separately from its content", () => {
 
 it("encrypts manifest and payload records with exact owner/revision admission", async () => {
   const snapshot = {
-    format: "buzz-team-snapshot",
+    format: "colmenis-team-snapshot",
     version: 1,
     team: { name: "Portable", instructions: "TEAM".repeat(10000) },
     members: [
@@ -205,7 +205,7 @@ it("encrypts manifest and payload records with exact owner/revision admission", 
       },
     ],
   };
-  // Chunked as old Buzz saved portable teams.
+  // Chunked as the classic app saved portable teams.
   const bytes = new TextEncoder().encode(JSON.stringify(snapshot));
   const revision = crypto.randomUUID();
   const manifest = {

@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 
 fn invoke(args: &[&str]) -> Output {
     let home = tempfile::tempdir().unwrap();
-    let mut child = Command::new(env!("CARGO_BIN_EXE_Buzz"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_Colmenis"))
         .args(args)
         .env("HOME", home.path())
         .env("XDG_CONFIG_HOME", home.path())
@@ -15,8 +15,8 @@ fn invoke(args: &[&str]) -> Output {
         .env("LOCALAPPDATA", home.path())
         // Directory overrides do not isolate Keychain. If recognition regresses,
         // this existing refusal stops run() before identity, erase work or IPC.
-        .env("BUZZ_NATIVE_MCP_PORT", "invalid")
-        .env("BUZZ_DEV_VIEWER", "")
+        .env("COLMENIS_NATIVE_MCP_PORT", "invalid")
+        .env("COLMENIS_DEV_VIEWER", "")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -51,9 +51,9 @@ fn legacy_cli_commands_fail_without_echoing_payloads() {
         assert_eq!(output.status.code(), Some(1));
         assert!(output.stdout.is_empty());
         let stderr = String::from_utf8(output.stderr).unwrap();
-        assert!(stderr.contains("Buzz desktop app"));
+        assert!(stderr.contains("Colmenis desktop app"));
         assert!(stderr.contains("no CLI command was executed"));
-        assert!(stderr.contains("Buzz.app/Contents/Resources/bin/buzz"));
+        assert!(stderr.contains("Buzz.app/Contents/Resources/bin/colmenis"));
         assert!(!stderr.contains("private-message-payload"));
         assert!(!stderr.contains("private-gif-query"));
         assert!(!stderr.contains("private-auth-payload"));
@@ -68,7 +68,7 @@ fn legacy_cli_commands_fail_without_echoing_payloads() {
 fn ordinary_launch_arguments_reach_the_pre_identity_startup_refusal() {
     for args in [
         vec![],
-        vec!["buzz://message?channel=messages&id=help"],
+        vec!["colmenis://message?channel=messages&id=help"],
         vec!["-psn_0_12345"],
         vec!["-NSDocumentRevisionsDebugMode", "messages"],
         vec!["unknown-launch-argument", "messages"],

@@ -373,7 +373,7 @@ function ComposerModelsFor({
       <Popover.Portal>
         {/* The controls are the whole popup: it has no surface of its own. */}
         <Popover.Positioner
-          className="buzz-popover-positioner"
+          className="colmenis-popover-positioner"
           side="top"
           align="end"
           sideOffset={8}

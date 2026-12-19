@@ -117,7 +117,7 @@ test("a Solo chat alone with an agent tags it while a background read-state snap
       page.getByRole("textbox", { name: "Message your agents", exact: true }),
     ).toBeVisible();
     const snapshot = await held.promise;
-    expect(snapshot.headers()["x-buzz-read-priority"]).toBe("background");
+    expect(snapshot.headers()["x-colmenis-read-priority"]).toBe("background");
     // Without complete inventory the chat offers Retry and tags nobody.
     await picker.click();
     await expect(retry).toBeVisible();

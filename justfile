@@ -17,7 +17,7 @@ install:
 web *args: install
     if [ "${1:-}" = "profile" ]; then shift; set -m; node scripts/profile-dev.mjs web "$@"; else exec pnpm dev "$@"; fi
 
-# Run Tauri; `me` first signs in with your installed Buzz's key, --port selects
+# Run Tauri; `me` first signs in with your installed Colmenis's key, --port selects
 # Vite's port, other arguments pass through to Tauri.
 [positional-arguments]
 desktop *args: install
@@ -37,14 +37,14 @@ profile-clean:
 design *args: install
     pnpm design:dev "$@"
 
-# Run buzzodz; forward arguments unchanged (Rust required).
+# Run colmenisodz; forward arguments unchanged (Rust required).
 [positional-arguments]
 cli *args:
-    @cargo run --quiet --locked --manifest-path crates/plugin-manager/Cargo.toml --bin buzzodz -- "$@"
+    @cargo run --quiet --locked --manifest-path crates/plugin-manager/Cargo.toml --bin colmenisodz -- "$@"
 
 # Reserved for the frontend and local Docker relay backend.
 fullstack:
-    @echo "Not implemented: fullstack will run Buzz with a local Docker relay backend." >&2
+    @echo "Not implemented: fullstack will run Colmenis with a local Docker relay backend." >&2
     @exit 1
 
 # Fast feedback: safe fixes, formatting, type checking, and frontend build; no tests.

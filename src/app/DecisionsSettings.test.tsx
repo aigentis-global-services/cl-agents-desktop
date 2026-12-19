@@ -332,7 +332,7 @@ async function withdrawable(typesafe = true) {
         if (plugin === "block.builderlab") remove = stop;
       })
       .await();
-  if (typesafe) await register("buzz.typesafe", provider("typesafe"));
+  if (typesafe) await register("colmenis.typesafe", provider("typesafe"));
   await register(
     "block.builderlab",
     provider("builderlab", () => (

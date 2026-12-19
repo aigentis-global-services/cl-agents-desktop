@@ -7,7 +7,7 @@ import type { ChannelList, ChannelSummary, Profile } from "../relay/contracts";
 import { messageReferences } from "./message-references";
 import { MessageLink } from "../conversation/MessageLink";
 import type { ConversationExtensions } from "../conversation/contracts";
-import { parseBuzzLink } from "../navigation/buzz-links";
+import { parseColmenisLink } from "../navigation/colmenis-links";
 import type { AgentLibrary } from "../agents/library";
 import { profileKey } from "../profiles/target";
 import styles from "../../shared/InlineReference.module.css";
@@ -100,7 +100,7 @@ const emptyChannels: readonly ReferenceChannel[] = [];
 const emptyAgents: AgentLibrary["identities"] = [];
 export const emptyReferenceDirectory = {
   profiles: emptyProfiles,
-  /** The joined list. Raw `buzz://channel/<id>` links resolve through it
+  /** The joined list. Raw `colmenis://channel/<id>` links resolve through it
    * alone, so an unjoined channel takes its exact reference's name. */
   channels: emptyChannels,
   /** Channels `#name` prose may link: the joined list, then the open channels
@@ -213,12 +213,12 @@ export function useReferenceDirectory(
   );
 }
 
-/** Buzz links carry no community, so they always name a channel in the receiving one. */
+/** Colmenis links carry no community, so they always name a channel in the receiving one. */
 export function channelForLink(
   url: string,
   channels: readonly ReferenceChannel[],
 ) {
-  const parsed = parseBuzzLink(url);
+  const parsed = parseColmenisLink(url);
   const target = parsed?.format === "legacy" ? parsed : undefined;
   return target && channels.find((item) => item.id === target.channelId);
 }
@@ -228,7 +228,7 @@ export function channelLinkLabel(
   channels: readonly ReferenceChannel[],
 ) {
   const channel = channelForLink(url, channels);
-  const parsed = parseBuzzLink(url);
+  const parsed = parseColmenisLink(url);
   const target = parsed?.format === "legacy" ? parsed : undefined;
   return channel
     ? `${channel.channelType === "dm" || target?.messageId ? "" : "#"}${channel.name}`
@@ -283,7 +283,7 @@ export function ReferenceText({
       reference.kind === "channel" ? (
         <MessageLink
           key={reference.start}
-          url={`buzz://channel/${encodeURIComponent(reference.id)}`}
+          url={`colmenis://channel/${encodeURIComponent(reference.id)}`}
           label={reference.label}
           registry={extensions?.links}
           onOpenLink={onOpenLink}

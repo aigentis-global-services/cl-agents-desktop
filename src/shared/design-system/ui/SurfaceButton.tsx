@@ -10,9 +10,9 @@ export function SurfaceButton({
   return (
     <BaseButton
       {...props}
-      data-buzz-ui=""
+      data-colmenis-ui=""
       className={(state) =>
-        `buzz-surface-button ${typeof className === "function" ? className(state) : (className ?? "")}`
+        `colmenis-surface-button ${typeof className === "function" ? className(state) : (className ?? "")}`
       }
     />
   );

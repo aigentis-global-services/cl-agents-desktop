@@ -54,11 +54,11 @@ it("adds, replaces, and confirms removal without revealing a saved key", async (
   expect(save).toHaveAttribute("aria-disabled", "true");
   await user.type(input, "tk-draft");
   expect(save).toHaveAttribute("aria-disabled", "false");
-  expect(input.closest(".buzz-input-group")).toContainElement(save);
+  expect(input.closest(".colmenis-input-group")).toContainElement(save);
   await user.clear(input);
   expect(save).toHaveAttribute("aria-disabled", "true");
   expect(input).toHaveFocus();
-  expect(input.closest(".buzz-settings-group")).toHaveAttribute(
+  expect(input.closest(".colmenis-settings-group")).toHaveAttribute(
     "data-layout",
     "form",
   );
@@ -80,12 +80,12 @@ it("adds, replaces, and confirms removal without revealing a saved key", async (
     "Saved securely on this computer.",
   );
   expect(
-    screen.getByRole("status").closest(".buzz-field-description"),
+    screen.getByRole("status").closest(".colmenis-field-description"),
   ).not.toBeNull();
   expect(screen.queryByRole("button", { name: "Remove key" })).toBeNull();
   await action(user, "Replace");
   const replacement = screen.getByLabelText("TypeSafe API key");
-  expect(replacement.closest(".buzz-input-group")).toContainElement(
+  expect(replacement.closest(".colmenis-input-group")).toContainElement(
     screen.getByRole("button", { name: "Cancel" }),
   );
   expect(replacement).toHaveValue("");
@@ -93,7 +93,7 @@ it("adds, replaces, and confirms removal without revealing a saved key", async (
   expect(screen.queryByRole("button", { name: "API key actions" })).toBeNull();
   expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
   await user.type(replacement, "discarded");
-  expect(replacement.closest(".buzz-input-group")).toContainElement(
+  expect(replacement.closest(".colmenis-input-group")).toContainElement(
     screen.getByRole("button", { name: "Save" }),
   );
   await user.click(screen.getByRole("button", { name: "Cancel" }));

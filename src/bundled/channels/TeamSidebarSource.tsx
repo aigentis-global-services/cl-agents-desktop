@@ -61,7 +61,7 @@ export function TeamSidebarSection({ render }: { render(): ReactNode }) {
 export const teamSidebarSource: SidebarSectionSource = {
   version: 2,
   id: "team",
-  context: "buzz.channels/messages",
+  context: "colmenis.channels/messages",
   scope: "team",
   component: function TeamSidebarSource({ render }) {
     const store = useContext(TeamSections);

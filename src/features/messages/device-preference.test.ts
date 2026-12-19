@@ -5,8 +5,8 @@ import { editKeyPreference } from "./edit-key-preference";
 import { sendKeyPreference } from "./send-key-preference";
 
 const preferences = [
-  ["buzz-edit-with-up-arrow.v1", editKeyPreference],
-  ["buzz-send-with-mod-enter.v1", sendKeyPreference],
+  ["colmenis-edit-with-up-arrow.v1", editKeyPreference],
+  ["colmenis-send-with-mod-enter.v1", sendKeyPreference],
 ] as const;
 
 afterEach(() => {
@@ -95,13 +95,13 @@ it("isolates unsaved choices and their save errors, and ignores unrelated storag
   expect(editError.result.current).toMatch(/could not be saved/);
   act(() => {
     window.dispatchEvent(
-      new StorageEvent("storage", { key: "buzz-send-with-mod-enter.v1" }),
+      new StorageEvent("storage", { key: "colmenis-send-with-mod-enter.v1" }),
     );
   });
   expect(edit.result.current).toBe(true);
   act(() => {
     window.dispatchEvent(
-      new StorageEvent("storage", { key: "buzz-edit-with-up-arrow.v1" }),
+      new StorageEvent("storage", { key: "colmenis-edit-with-up-arrow.v1" }),
     );
   });
   expect(edit.result.current).toBe(false);

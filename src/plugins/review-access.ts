@@ -7,7 +7,7 @@ import { Service, type Context } from "@deepseek-ai/cordis";
 import type { PluginManager } from "./manager";
 
 /** The built-in feature that draws the card, as `pluginOwner.id` names it. */
-export const PLUGIN_REQUEST_REVIEWER = "buzz.plugin-requests";
+export const PLUGIN_REQUEST_REVIEWER = "colmenis.plugin-requests";
 
 declare module "@deepseek-ai/cordis" {
   interface Context {

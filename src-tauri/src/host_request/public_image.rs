@@ -317,7 +317,7 @@ mod tests {
             .expect("the request reached the pinned address");
         assert!(sent.starts_with("get /img http/1.1"), "{sent}");
         assert!(sent.contains("host: image.invalid"), "{sent}");
-        assert!(sent.contains("user-agent: buzz"), "{sent}");
+        assert!(sent.contains("user-agent: colmenis"), "{sent}");
         assert!(sent.contains("accept: image/png,image/jpeg"), "{sent}");
         assert!(!sent.contains("cookie:"), "{sent}");
         result

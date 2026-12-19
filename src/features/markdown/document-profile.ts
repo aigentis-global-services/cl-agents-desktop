@@ -1,16 +1,16 @@
 import remarkGfm from "remark-gfm";
-import { parseBuzzLink } from "../navigation/buzz-links";
+import { parseColmenisLink } from "../navigation/colmenis-links";
 import { MAX_MARKDOWN_LENGTH, safeLinkUrl } from "../relay/message-content";
 import type { MarkdownProfile } from "./profiles";
 import { guardDocument } from "./guard";
 
-/** Canvas and Notes: GFM, raw HTML shown as text, and only Buzz or safe links. */
+/** Canvas and Notes: GFM, raw HTML shown as text, and only Colmenis or safe links. */
 export const DOCUMENT_PROFILE: MarkdownProfile = {
   syntax: [remarkGfm],
   transforms: [],
   html: "literal",
   urlTransform: (url) =>
-    parseBuzzLink(url) ? url : (safeLinkUrl(url) ?? null),
+    parseColmenisLink(url) ? url : (safeLinkUrl(url) ?? null),
 };
 
 /** GFM pads every table row to its header's width, so a small sparse table

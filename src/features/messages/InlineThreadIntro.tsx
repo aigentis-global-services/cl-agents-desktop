@@ -16,7 +16,7 @@ import {
 } from "./thread-preferences";
 
 /** The viewer's Seen mark for this intro. */
-export const INLINE_THREAD_INTRO = "buzz.channels/inline-thread-intro";
+export const INLINE_THREAD_INTRO = "colmenis.channels/inline-thread-intro";
 
 /** Whether to introduce inline threads: only when Seen knows the viewer
  * hasn't been shown them, so an unknown answer never repeats the intro. */

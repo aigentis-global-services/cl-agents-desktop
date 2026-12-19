@@ -30,7 +30,11 @@ import {
 
 // These layout/navigation journeys exercise opt-in page surfaces.
 test.use({
-  enabledPlugins: ["buzz.bestie", "buzz.workflows", "buzz.drafts-and-sent"],
+  enabledPlugins: [
+    "colmenis.bestie",
+    "colmenis.workflows",
+    "colmenis.drafts-and-sent",
+  ],
 });
 
 const scroll = test.extend({ historyCounts: { alpha: 20, beta: 1 } });
@@ -110,15 +114,17 @@ const opener = (page, target) => {
   });
 };
 async function link(page, app, target) {
-  await page.route("https://api.github.com/repos/block/buzz/pulls/*", (route) =>
-    route.fulfill({
-      json: {
-        title: "A useful change",
-        state: "open",
-        user: { login: "Fixture Reader" },
-        body: "Public fixture content.\n".repeat(100),
-      },
-    }),
+  await page.route(
+    "https://api.github.com/repos/aigentis-global-services/cl-agents-core/pulls/*",
+    (route) =>
+      route.fulfill({
+        json: {
+          title: "A useful change",
+          state: "open",
+          user: { login: "Fixture Reader" },
+          body: "Public fixture content.\n".repeat(100),
+        },
+      }),
   );
   // A return from a compose route can still be restoring the timeline.
   await settle(page);
@@ -355,7 +361,11 @@ test("joined sidebar and workspace surface, real link panel and compact communit
   });
   await composer.fill("Layout draft");
   await page.screenshot({ path: testInfo.outputPath("joined-no-panel.png") });
-  await link(page, app, "https://github.com/block/buzz/pull/1");
+  await link(
+    page,
+    app,
+    "https://github.com/aigentis-global-services/cl-agents-core/pull/1",
+  );
   const main = await box(conversation);
   const dock = await box(page.locator("[data-panel-workspace]"));
   near(dock.y, main.y);
@@ -401,14 +411,18 @@ test("joined sidebar and workspace surface, real link panel and compact communit
   near(await timeline.evaluate((el) => el.scrollTop), offset);
   await page
     .locator(
-      '.buzz-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
+      '.colmenis-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
     )
     .click();
   await expect(panel(page)).toHaveCount(0);
   // Inert content leaves the accessibility tree before its visual exit finishes.
   await expect(page.locator("[data-panel-dock]")).toHaveCount(0);
   near((await box(conversation)).width, before.width);
-  await link(page, app, "https://github.com/block/buzz/pull/2");
+  await link(
+    page,
+    app,
+    "https://github.com/aigentis-global-services/cl-agents-core/pull/2",
+  );
   await button(page, "Beta").click();
   await expect(panel(page)).toHaveCount(0);
   await button(page, "Alpha").click();
@@ -458,15 +472,19 @@ test("joined sidebar and workspace surface, real link panel and compact communit
   await expect(panel(page)).toBeVisible();
   await page
     .locator(
-      '.buzz-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
+      '.colmenis-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
     )
     .click();
   await expect(panel(page)).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath("bento-narrow.png") });
-  await link(page, app, "https://github.com/block/buzz/pull/3");
+  await link(
+    page,
+    app,
+    "https://github.com/aigentis-global-services/cl-agents-core/pull/3",
+  );
   await expect(
     page.locator(
-      '.buzz-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
+      '.colmenis-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
     ),
   ).toBeInViewport();
   const narrow = await box(page.locator("[data-panel-workspace]"));
@@ -475,7 +493,7 @@ test("joined sidebar and workspace surface, real link panel and compact communit
   near(narrow.width, narrowConversation.width);
   await page
     .locator(
-      '.buzz-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
+      '.colmenis-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
     )
     .click();
   await expect(composer).toBeInViewport();
@@ -541,7 +559,11 @@ test("narrow link panels begin after the rendered sidebar", async ({
   await open(page, app);
   await page.getByRole("separator", { name: "Resize sidebar" }).press("End");
   await page.setViewportSize({ width: 800, height: 600 });
-  await link(page, app, "https://github.com/block/buzz/pull/7");
+  await link(
+    page,
+    app,
+    "https://github.com/aigentis-global-services/cl-agents-core/pull/7",
+  );
 
   const sidebar = await box(
     page.getByRole("complementary", { name: "Sidebar", exact: true }),
@@ -560,7 +582,7 @@ test("narrow link panels begin after the rendered sidebar", async ({
   expect(dock.x).toBeGreaterThanOrEqual(sidebar.x + sidebar.width);
   // Separate stacking contexts: assert actual hit testing, not unrelated z-index numbers.
   const close = page.locator(
-    '.buzz-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
+    '.colmenis-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
   );
   expect(
     await close.evaluate((element) => {
@@ -680,7 +702,11 @@ readingTest(
     await open(page, app);
     await settle(page);
     const ahead = await readAhead(page, app);
-    await link(page, app, "https://github.com/block/buzz/pull/4");
+    await link(
+      page,
+      app,
+      "https://github.com/aigentis-global-services/cl-agents-core/pull/4",
+    );
     const history = page.getByRole("region", {
       name: "Channel message history",
     });
@@ -700,7 +726,7 @@ readingTest(
     ).toBeInViewport();
     await page
       .locator(
-        '.buzz-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
+        '.colmenis-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
       )
       .click();
     await expect(page.locator("[data-panel-dock][data-closing]")).toHaveCount(
@@ -726,7 +752,8 @@ readingTest(
     await settle(page);
     await expectBottom();
     // Reopen by keyboard without browser click-to-scroll changing the saved position.
-    const target = "https://github.com/block/buzz/pull/4";
+    const target =
+      "https://github.com/aigentis-global-services/cl-agents-core/pull/4";
     // Keep the offscreen opener within the virtualizer's mounted buffer after
     // focus moves to the panel; this tests restoration to a mounted trigger.
     await history.hover();
@@ -753,13 +780,13 @@ readingTest(
     });
     await page
       .locator(
-        '.buzz-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
+        '.colmenis-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
       )
       .focus();
     await expect(opener(page, target)).not.toBeInViewport();
     await page
       .locator(
-        '.buzz-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
+        '.colmenis-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
       )
       .click();
     const trigger = opener(page, target);
@@ -932,7 +959,11 @@ companionTest(
       exact: true,
     });
     near((await box(companion)).height, (await box(conversation)).height);
-    await link(page, app, "https://github.com/block/buzz/pull/5");
+    await link(
+      page,
+      app,
+      "https://github.com/aigentis-global-services/cl-agents-core/pull/5",
+    );
     const top = await box(page.locator("[data-panel-workspace]")),
       bottom = await box(companion),
       main = await box(conversation);
@@ -946,7 +977,7 @@ companionTest(
     });
     // Simulate a management update observed while Messages remains mounted.
     await page.evaluate(() => {
-      const key = "buzzodz.plugins.v1";
+      const key = "colmenisodz.plugins.v1";
       const settings = JSON.parse(localStorage.getItem(key));
       settings.enabled["fixture.companion"] = false;
       localStorage.setItem(key, JSON.stringify(settings));
@@ -959,7 +990,7 @@ companionTest(
       (await box(conversation)).height,
     );
     await page.evaluate(() => {
-      const key = "buzzodz.plugins.v1";
+      const key = "colmenisodz.plugins.v1";
       const settings = JSON.parse(localStorage.getItem(key));
       settings.enabled["fixture.companion"] = true;
       localStorage.setItem(key, JSON.stringify(settings));
@@ -976,7 +1007,7 @@ companionTest(
     await launch.click();
     await page
       .locator(
-        '.buzz-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
+        '.colmenis-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
       )
       .click();
     near((await box(companion)).height, (await box(conversation)).height);
@@ -1030,7 +1061,7 @@ companionTest(
     await openSettings(page);
     await selectSettingsSection(page, "Manage plugins");
     const settingsPage = settingsDialog(page).locator(
-      ".buzz-dialog-navigation-layout",
+      ".colmenis-dialog-navigation-layout",
     );
     await expect(enabled).not.toBeInViewport();
     const viewport = await box(settingsPage);
@@ -1161,7 +1192,7 @@ sidePanelOverlapTest(
     await stacked(thread);
     await page
       .locator(
-        '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button[aria-label^="Close "]',
+        '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button[aria-label^="Close "]',
       )
       .click();
     await button(page, "Hide side panel fixture").click();
@@ -1171,19 +1202,27 @@ sidePanelOverlapTest(
     await stacked(thread);
     await page
       .locator(
-        '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button[aria-label^="Close "]',
+        '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button[aria-label^="Close "]',
       )
       .click();
 
-    await link(page, app, "https://github.com/block/buzz/pull/6");
+    await link(
+      page,
+      app,
+      "https://github.com/aigentis-global-services/cl-agents-core/pull/6",
+    );
     await stacked(linked);
     await page
       .locator(
-        '.buzz-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
+        '.colmenis-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
       )
       .click();
     await button(page, "Hide side panel fixture").click();
-    await link(page, app, "https://github.com/block/buzz/pull/7");
+    await link(
+      page,
+      app,
+      "https://github.com/aigentis-global-services/cl-agents-core/pull/7",
+    );
     await toggle.click();
     await stacked(linked);
     await openChannelDetails(page);
@@ -1220,7 +1259,11 @@ companionReadingTest(
     await settle(page);
     await expectAnchor(page, saved);
     await expectNonPaging(page, app, read);
-    await link(page, app, "https://github.com/block/buzz/pull/6");
+    await link(
+      page,
+      app,
+      "https://github.com/aigentis-global-services/cl-agents-core/pull/6",
+    );
     await companionLauncher(page, "Companion fixture").click();
     for (const [width, height] of [
       [1440, 950],
@@ -1246,7 +1289,7 @@ companionReadingTest(
       }).toPass({ timeout: 10_000 });
       await expect(
         page.locator(
-          '.buzz-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
+          '.colmenis-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
         ),
       ).toBeInViewport();
       await expect(
@@ -1271,7 +1314,7 @@ companionReadingTest(
       await button(page, "Close Channel settings tab").click();
       await expect(
         page.locator(
-          '.buzz-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
+          '.colmenis-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
         ),
       ).toBeInViewport();
     }
@@ -1358,7 +1401,11 @@ sidebarActions(
     await expect(companion).toBeVisible();
     const alpha = page.locator('button[data-channel-id="alpha"]');
     for (const [index, action] of ["activity", "message"].entries()) {
-      await link(page, app, `https://github.com/block/buzz/pull/${20 + index}`);
+      await link(
+        page,
+        app,
+        `https://github.com/aigentis-global-services/cl-agents-core/pull/${20 + index}`,
+      );
       if (action === "activity") {
         await alpha.hover();
         await page
@@ -1401,7 +1448,7 @@ sidebarActions(
       await expect(panel(page)).toBeVisible();
       await page
         .locator(
-          '.buzz-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
+          '.colmenis-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
         )
         .click();
       await expect(companion).toBeVisible();

@@ -211,7 +211,7 @@ describe("a forwarded goose turn", () => {
       DATABRICKS_HOST: "http://127.0.0.1:4100/g9",
       DATABRICKS_TOKEN: GATEWAY_TOKEN,
     });
-    expect(GATEWAY_TOKEN).toBe("buzz-agent-gateway-placeholder");
+    expect(GATEWAY_TOKEN).toBe("colmenis-agent-gateway-placeholder");
   });
 
   it("pins a delegate's model to the turn's, else the agent's", async () => {

@@ -98,7 +98,7 @@ function AccessStatus({ access }: { access: Access | null }) {
         role="status"
       >
         <WarningCircleIcon /> Admin auth is disabled on this relay. The console
-        is read-only; taking action requires BUZZ_ADMIN_AUTH=nip98.
+        is read-only; taking action requires COLMENIS_ADMIN_AUTH=nip98.
       </p>
     );
   return (

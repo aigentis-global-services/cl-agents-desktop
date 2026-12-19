@@ -45,7 +45,7 @@ pub(super) fn saved(source: PortSource, record: &Value, records: &[Value]) -> Sa
     let command = if harness {
         record["harness"]["command"].as_str().unwrap_or("custom")
     } else {
-        // As old Buzz's effective_agent_command: explicit pin, live persona,
+        // As the classic app's effective_agent_command: explicit pin, live persona,
         // then its bundled runtime. agent_command was only a creation snapshot.
         record["agent_command_override"]
             .as_str()
@@ -63,15 +63,15 @@ pub(super) fn saved(source: PortSource, record: &Value, records: &[Value]) -> Sa
     let (model_env, provider_env, effort_env) = match runtime {
         "goose" => ("GOOSE_MODEL", "GOOSE_PROVIDER", "GOOSE_THINKING_EFFORT"),
         "buzz-agent" => (
-            "BUZZ_AGENT_MODEL",
-            "BUZZ_AGENT_PROVIDER",
-            "BUZZ_AGENT_THINKING_EFFORT",
+            "COLMENIS_AGENT_MODEL",
+            "COLMENIS_AGENT_PROVIDER",
+            "COLMENIS_AGENT_THINKING_EFFORT",
         ),
         _ => ("", "", ""),
     };
     SavedConnection {
         runtime: runtime.into(),
-        model: selector(&env["BUZZ_ACP_MODEL"])
+        model: selector(&env["COLMENIS_ACP_MODEL"])
             .or_else(|| selector(&env[model_env]))
             .or_else(|| selector(&selected["model"])),
         provider: selector(&env[provider_env]).or_else(|| selector(&selected["provider"])),
@@ -115,7 +115,7 @@ mod tests {
 
     #[test]
     fn reads_harness_command_and_environment_but_does_not_guess_unknown_choices() {
-        let record = json!({"harness":{"command":"goose", "model":"old", "provider":"openai"}, "environment":{"BUZZ_ACP_MODEL":"selected", "GOOSE_THINKING_EFFORT":"medium"}});
+        let record = json!({"harness":{"command":"goose", "model":"old", "provider":"openai"}, "environment":{"COLMENIS_ACP_MODEL":"selected", "GOOSE_THINKING_EFFORT":"medium"}});
         assert_eq!(
             saved(PortSource::Harness, &record, &[]),
             SavedConnection {

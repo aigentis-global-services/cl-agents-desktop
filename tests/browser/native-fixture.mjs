@@ -27,7 +27,7 @@ export function verifiedFixture(directory, revision, name = "fixture-bridge") {
   return binary;
 }
 export function nativeFixture(name = "fixture-bridge") {
-  const directory = process.env.BUZZ_BROWSER_FIXTURE_DIR;
+  const directory = process.env.COLMENIS_BROWSER_FIXTURE_DIR;
   if (directory)
     return verifiedFixture(
       resolve(root, directory),
@@ -42,7 +42,7 @@ export function nativeFixture(name = "fixture-bridge") {
     "build",
     "--locked",
     "-p",
-    "buzzodz-plugins",
+    "colmenisodz-plugins",
     ...(name === "fixture-bridge" ? ["--example", name] : ["--bin", name]),
   ]);
   const metadata = JSON.parse(

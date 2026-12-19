@@ -3,7 +3,7 @@
 import AppKit
 import Foundation
 
-// Ported from block/buzz scripts/generate-dev-icon.swift.
+// Ported from aigentis-global-services/cl-agents-core scripts/generate-dev-icon.swift.
 // Generate a dev icon with worktree name badge
 // Usage: generate-dev-icon.swift <input-icns> <output-icns> <label>
 

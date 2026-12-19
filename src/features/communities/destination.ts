@@ -62,13 +62,13 @@ export function parseCommunityAliases(
   } catch {
     // Do not echo malformed input: an environment value might contain credentials.
     throw new Error(
-      "BUZZ_COMMUNITY_ALIASES must be a JSON object of unique alias-to-secure-relay-origin mappings.",
+      "COLMENIS_COMMUNITY_ALIASES must be a JSON object of unique alias-to-secure-relay-origin mappings.",
     );
   }
 }
 
 const configuredAliases = parseCommunityAliases(
-  import.meta.env?.VITE_BUZZ_COMMUNITY_ALIASES,
+  import.meta.env?.VITE_COLMENIS_COMMUNITY_ALIASES,
 );
 
 export function communityDestination(

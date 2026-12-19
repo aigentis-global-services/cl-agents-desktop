@@ -17,7 +17,7 @@ for (const pane of ["side", "main"]) {
     app,
   }) => {
     await page.addInitScript(
-      (pane) => localStorage.setItem("buzz-thread-placement.v1", pane),
+      (pane) => localStorage.setItem("colmenis-thread-placement.v1", pane),
       pane,
     );
     await open(page, app);
@@ -183,7 +183,7 @@ test("a link to a specific reply reveals it without focusing the composer", asyn
   const message = app.append(
     "primary",
     "alpha",
-    `<buzz://message?channel=alpha&id=${target.id}>`,
+    `<colmenis://message?channel=alpha&id=${target.id}>`,
   );
   const link = page
     .locator(`[data-channel-timeline] [data-message-id="${message.id}"]`)

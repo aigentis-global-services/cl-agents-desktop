@@ -1,7 +1,7 @@
 import { createTestSession } from "../test-helpers";
 import { afterEach, expect, it, vi } from "vitest";
-import type { AddedTool } from "../../../buzz-mcp/session-tools";
-import type { BuzzClient } from "../../../buzz-mcp/client";
+import type { AddedTool } from "../../../colmenis-mcp/session-tools";
+import type { ColmenisClient } from "../../../colmenis-mcp/client";
 import type { HostResponse, HostRequest } from "../../../features/host/service";
 import { applyApps } from "./index";
 
@@ -21,10 +21,10 @@ async function setup(
   url = "https://builderlab.colmenis.ai",
   canUseRemoteAgents = true,
 ) {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", url);
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", url);
   // aiGentis: no default control plane; the Colmenis origin is configured.
   vi.stubEnv(
-    "VITE_BUZZ_BUILDERLAB_APPS_CONTROL_PLANE",
+    "VITE_COLMENIS_BUILDERLAB_APPS_CONTROL_PLANE",
     url === "https://builderlab.colmenis.ai" ? "https://control.example" : "",
   );
   const session = createTestSession(async () => ({
@@ -73,7 +73,7 @@ async function setup(
   const call = (name: string, args: Record<string, unknown>, context = {}) => {
     const tool = tools.get(name);
     if (!tool) throw new Error(`No tool ${name}`);
-    return tool.call({} as BuzzClient, context, args);
+    return tool.call({} as ColmenisClient, context, args);
   };
   return { ctx, tools, responses, respond, call, session };
 }
@@ -147,10 +147,10 @@ it("calls through the NIP-FI forwarder, which adds the session", async () => {
   );
   applyApps({ ...ctx, federatedIdentity: { request } } as never, session, true);
   await expect(
-    (tools.get("apps_list") as AddedTool).call({} as BuzzClient, {}, {}),
+    (tools.get("apps_list") as AddedTool).call({} as ColmenisClient, {}, {}),
   ).resolves.toBe(JSON.stringify({ apps: [] }, null, 2));
   await (tools.get("apps_deploy") as AddedTool).call(
-    {} as BuzzClient,
+    {} as ColmenisClient,
     {},
     { app_id: "demo", artifact: "/Users/me/a.tar.gz" },
   );
@@ -363,7 +363,7 @@ it("says who can open an app after a visibility switch", async () => {
       owner: "auth0|owner",
       visibility: "restricted",
       effective_viewers: ["auth0|owner", "auth0|earlier"],
-      shared_community_ids: ["buzz-alpha"],
+      shared_community_ids: ["colmenis-alpha"],
     }),
   );
   expect(
@@ -375,7 +375,7 @@ it("says who can open an app after a visibility switch", async () => {
   ).toEqual({
     app_id: "demo",
     audience: "only_you",
-    shared_community_ids: ["buzz-alpha"],
+    shared_community_ids: ["colmenis-alpha"],
     who_can_open:
       "Only your owner. 1 other person can also open it. So can members of the Colmenis community it is shared with.",
   });
@@ -395,14 +395,14 @@ it("reports whether the community now shares the app", async () => {
       String(
         await call("apps_community", {
           app_id: "demo",
-          community_id: "buzz-alpha",
+          community_id: "colmenis-alpha",
           action: "revoke",
         }),
       ),
     ),
   ).toEqual({
     app_id: "demo",
-    community_id: "buzz-alpha",
+    community_id: "colmenis-alpha",
     shared: false,
     shared_community_ids: [],
   });
@@ -414,7 +414,7 @@ it("reports a granted community and refuses an unknown action", async () => {
     json({ lifecycle_id: "life-1", community_grant_revision: 2 }),
     json({
       ok: true,
-      shared_community_ids: ["buzz-alpha", "buzz-beta"],
+      shared_community_ids: ["colmenis-alpha", "colmenis-beta"],
       community_grant_revision: 3,
     }),
   );
@@ -423,7 +423,7 @@ it("reports a granted community and refuses an unknown action", async () => {
       String(
         await call("apps_community", {
           app_id: "demo",
-          community_id: "buzz-alpha",
+          community_id: "colmenis-alpha",
           action: "grant",
         }),
       ),
@@ -432,7 +432,7 @@ it("reports a granted community and refuses an unknown action", async () => {
   await expect(
     call("apps_community", {
       app_id: "demo",
-      community_id: "buzz-alpha",
+      community_id: "colmenis-alpha",
       action: "add",
     }),
   ).rejects.toThrow(/grant or revoke/);
@@ -447,7 +447,7 @@ it("counts everyone else who can still open a private app", async () => {
       owner: "auth0|owner",
       visibility: "restricted",
       effective_viewers: ["auth0|owner", "auth0|a", "auth0|b"],
-      shared_community_ids: ["buzz-alpha", "buzz-beta"],
+      shared_community_ids: ["colmenis-alpha", "colmenis-beta"],
     }),
   );
   expect(

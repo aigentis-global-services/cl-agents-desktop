@@ -42,7 +42,7 @@ async function restoreSetup(
   await page.addInitScript(
     ({ scope, creation, opening, admins }) => {
       localStorage.setItem(
-        `buzz-outbox-v1:${scope}`,
+        `colmenis-outbox-v1:${scope}`,
         JSON.stringify([
           {
             event: creation,
@@ -72,7 +72,7 @@ async function openChat(page, app) {
   await openPage(page, "Messages");
   // Launch selects its first conversation; choose the chat only after that.
   const sidebar = page.locator('aside[aria-label="Sidebar"]');
-  await expect(sidebar).not.toHaveAttribute("data-buzz-launch-pending");
+  await expect(sidebar).not.toHaveAttribute("data-colmenis-launch-pending");
   await expect(sidebar).not.toHaveAttribute("aria-busy", "true");
   await page
     .getByRole("button", { name: "Recovery chat", exact: true })

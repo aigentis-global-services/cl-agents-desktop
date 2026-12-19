@@ -174,7 +174,8 @@ it.each(["command"])("uses only the run-bound launcher for %s", async (id) => {
   });
   registerAttention({ agents }, ["command"]);
   const signal = new AbortController().signal;
-  const pr = "https://github.com/block/buzz-app/pull/1630";
+  const pr =
+    "https://github.com/aigentis-global-services/cl-agents-desktop/pull/1630";
   await run({
     spawn,
     id: "watch/test",

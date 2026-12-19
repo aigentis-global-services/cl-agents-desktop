@@ -220,7 +220,7 @@ export function subscribeBrokerTraffic(
           }
           throw new Error(`Live broker unavailable (${response.status})`);
         }
-        const identity = response.headers.get("x-buzz-live-id");
+        const identity = response.headers.get("x-colmenis-live-id");
         if (identity !== null && !/^[0-9a-f]{32}$/.test(identity))
           throw new Error("Invalid live broker control identity");
         streamId = identity ?? undefined;

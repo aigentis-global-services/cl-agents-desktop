@@ -354,10 +354,10 @@ it.each([
   ],
   // A joined Solo chat's link reads as its title, with no channel "#"; a hit
   // inside it marks the title.
-  ["a Solo link", "buzz://channel/channel", "buzz", "Solo", "Solo"],
+  ["a Solo link", "colmenis://channel/channel", "colmenis", "Solo", "Solo"],
   [
     "prose with a Solo link",
-    "See buzz://channel/channel for release notes",
+    "See colmenis://channel/channel for release notes",
     "release",
     "See Solo for release notes",
     "release",

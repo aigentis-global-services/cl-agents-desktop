@@ -1,14 +1,14 @@
 use std::{io::ErrorKind, time::Duration};
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
-use buzz_nsec_backup::{Client, Error};
+use colmenis_nsec_backup::{Client, Error};
 use serde_json::{json, Value};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpListener;
 use tokio::sync::oneshot;
 use tokio::task::JoinHandle;
 
-// Encrypted envelope from block/buzz's HPKE interoperability fixture; all keys are synthetic.
+// Encrypted envelope from aigentis-global-services/cl-agents-core's HPKE interoperability fixture; all keys are synthetic.
 const ENVELOPE: &[u8] = include_bytes!("fixtures/envelope.json");
 const BACKUP_ID: &str = "018f6f4e-83d1-7a4e-8c8e-4f914f7d31a2";
 const SECOND_ID: &str = "018f6f4e-83d1-7a4e-8c8e-4f914f7d31a3";
@@ -505,7 +505,7 @@ async fn oversized_uploads_fail_before_io_and_transport_failures_are_distinct() 
 
 #[test]
 fn loopback_http_bypasses_environment_proxies() {
-    const CHILD: &str = "BUZZ_NSEC_BACKUP_PROXY_TEST_CHILD";
+    const CHILD: &str = "COLMENIS_NSEC_BACKUP_PROXY_TEST_CHILD";
     if std::env::var_os(CHILD).is_some() {
         tokio::runtime::Runtime::new().unwrap().block_on(async {
             let (client, requests) = server(vec![Reply::json(recovery(vec![], vec![]))], "").await;

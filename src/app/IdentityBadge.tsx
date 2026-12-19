@@ -46,7 +46,7 @@ export function IdentityBadge({
   backup?: "pending" | "confirmed" | "attention" | "running" | undefined;
   /** Where the backup is, e.g. "your Builderlab account". */
   backupAccount?: string | undefined;
-  /** Copies the Buzz ID. The Copy button shows a copy that works; a refusal
+  /** Copies the Colmenis ID. The Copy button shows a copy that works; a refusal
    * is its owner's to report. */
   onCopy(): Promise<void>;
   children(
@@ -221,7 +221,7 @@ export function IdentityBadge({
                   >
                     Colmenis ID
                   </span>
-                  {/* Code 128-B: fixed public word BUZZBUZZ, checksum 51; no key data. */}
+                  {/* Code 128-B: fixed public word COLMENISCOLMENIS, checksum 51; no key data. */}
                   <div className={`dark ${styles.barcodeSticker}`}>
                     <span className={styles.barcodeFilm}>
                       <svg

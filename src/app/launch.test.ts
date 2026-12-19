@@ -12,8 +12,8 @@ beforeEach(() => {
     return 0;
   });
   document.body.innerHTML =
-    '<div id="buzz-launch"><img src="/buzz-loading-mark.svg"></div><div id="root" inert aria-hidden="true"></div><div id="buzz-toast-root" inert aria-hidden="true"></div>';
-  const element = document.getElementById("buzz-launch");
+    '<div id="colmenis-launch"><img src="/colmenis-loading-mark.svg"></div><div id="root" inert aria-hidden="true"></div><div id="colmenis-toast-root" inert aria-hidden="true"></div>';
+  const element = document.getElementById("colmenis-launch");
   if (!element) throw new Error("Missing launch fixture");
   launch = element;
   launch.dataset.startedAt = "0";
@@ -39,17 +39,17 @@ it("finishes the first cycle before fading when content is ready early", async (
   setLaunchReady(true);
   await Promise.resolve();
   vi.advanceTimersByTime(1659);
-  expect(launch).not.toHaveClass("buzz-launch--leaving");
+  expect(launch).not.toHaveClass("colmenis-launch--leaving");
   vi.advanceTimersByTime(1);
-  expect(launch).toHaveClass("buzz-launch--leaving");
+  expect(launch).toHaveClass("colmenis-launch--leaving");
   vi.advanceTimersByTime(240);
   expect(launch.isConnected).toBe(false);
   expect(document.getElementById("root")).not.toHaveAttribute("inert");
   expect(document.getElementById("root")).not.toHaveAttribute("aria-hidden");
-  expect(document.getElementById("buzz-toast-root")).not.toHaveAttribute(
+  expect(document.getElementById("colmenis-toast-root")).not.toHaveAttribute(
     "inert",
   );
-  expect(document.getElementById("buzz-toast-root")).not.toHaveAttribute(
+  expect(document.getElementById("colmenis-toast-root")).not.toHaveAttribute(
     "aria-hidden",
   );
 });
@@ -57,13 +57,13 @@ it("finishes the first cycle before fading when content is ready early", async (
 it("keeps looping while content is pending, then finishes the current cycle", async () => {
   const { setLaunchReady } = await import("./launch");
   vi.advanceTimersByTime(2300);
-  expect(launch).not.toHaveClass("buzz-launch--leaving");
+  expect(launch).not.toHaveClass("colmenis-launch--leaving");
   setLaunchReady(true);
   await Promise.resolve();
   vi.advanceTimersByTime(1219);
-  expect(launch).not.toHaveClass("buzz-launch--leaving");
+  expect(launch).not.toHaveClass("colmenis-launch--leaving");
   vi.advanceTimersByTime(1);
-  expect(launch).toHaveClass("buzz-launch--leaving");
+  expect(launch).toHaveClass("colmenis-launch--leaving");
 });
 
 it("cancels a planned fade if content becomes pending again", async () => {
@@ -73,13 +73,13 @@ it("cancels a planned fade if content becomes pending again", async () => {
   vi.advanceTimersByTime(1000);
   setLaunchReady(false);
   vi.advanceTimersByTime(1000);
-  expect(launch).not.toHaveClass("buzz-launch--leaving");
+  expect(launch).not.toHaveClass("colmenis-launch--leaving");
   setLaunchReady(true);
   await Promise.resolve();
   vi.advanceTimersByTime(1519);
-  expect(launch).not.toHaveClass("buzz-launch--leaving");
+  expect(launch).not.toHaveClass("colmenis-launch--leaving");
   vi.advanceTimersByTime(1);
-  expect(launch).toHaveClass("buzz-launch--leaving");
+  expect(launch).toHaveClass("colmenis-launch--leaving");
 });
 
 it("does not hold the static mark for a cycle with reduced motion", async () => {
@@ -87,51 +87,51 @@ it("does not hold the static mark for a cycle with reduced motion", async () => 
   const { setLaunchReady } = await import("./launch");
   setLaunchReady(true);
   await Promise.resolve();
-  expect(launch).toHaveClass("buzz-launch--leaving");
+  expect(launch).toHaveClass("colmenis-launch--leaving");
 });
 
 it("keeps looping until the initial visible data settles", async () => {
   const root = document.getElementById("root");
   if (!root) throw new Error("Missing root fixture");
   const pending = document.createElement("div");
-  pending.dataset.buzzLaunchPending = "required";
+  pending.dataset.colmenisLaunchPending = "required";
   root.append(pending);
   const { setLaunchReady } = await import("./launch");
   setLaunchReady(true);
   await Promise.resolve();
   vi.advanceTimersByTime(4000);
-  expect(launch).not.toHaveClass("buzz-launch--leaving");
+  expect(launch).not.toHaveClass("colmenis-launch--leaving");
   pending.remove();
   await Promise.resolve();
   await Promise.resolve();
   vi.advanceTimersByTime(1279);
-  expect(launch).not.toHaveClass("buzz-launch--leaving");
+  expect(launch).not.toHaveClass("colmenis-launch--leaving");
   vi.advanceTimersByTime(1);
-  expect(launch).toHaveClass("buzz-launch--leaving");
+  expect(launch).toHaveClass("colmenis-launch--leaving");
 });
 
 it("reveals usable cached content after two cycles if refresh stalls", async () => {
   const root = document.getElementById("root");
   if (!root) throw new Error("Missing root fixture");
   const pending = document.createElement("div");
-  pending.dataset.buzzLaunchPending = "settling";
+  pending.dataset.colmenisLaunchPending = "settling";
   root.append(pending);
   const { setLaunchReady } = await import("./launch");
   setLaunchReady(true);
   await Promise.resolve();
   vi.advanceTimersByTime(3519);
-  expect(launch).not.toHaveClass("buzz-launch--leaving");
+  expect(launch).not.toHaveClass("colmenis-launch--leaving");
   vi.advanceTimersByTime(1);
   await Promise.resolve();
   vi.advanceTimersByTime(0);
-  expect(launch).toHaveClass("buzz-launch--leaving");
+  expect(launch).toHaveClass("colmenis-launch--leaving");
 });
 
 it("rearms the settling budget when the mark starts after observation", async () => {
   const root = document.getElementById("root");
   if (!root) throw new Error("Missing root fixture");
   const pending = document.createElement("div");
-  pending.dataset.buzzLaunchPending = "settling";
+  pending.dataset.colmenisLaunchPending = "settling";
   root.append(pending);
   const { setLaunchReady } = await import("./launch");
   setLaunchReady(true);
@@ -139,11 +139,11 @@ it("rearms the settling budget when the mark starts after observation", async ()
   vi.advanceTimersByTime(500);
   launch.dataset.startedAt = "500";
   vi.advanceTimersByTime(3020);
-  expect(launch).not.toHaveClass("buzz-launch--leaving");
+  expect(launch).not.toHaveClass("colmenis-launch--leaving");
   vi.advanceTimersByTime(500);
   await Promise.resolve();
   vi.advanceTimersByTime(0);
-  expect(launch).toHaveClass("buzz-launch--leaving");
+  expect(launch).toHaveClass("colmenis-launch--leaving");
 });
 
 it("rearms after a mark load later than the original settling budget", async () => {
@@ -152,35 +152,35 @@ it("rearms after a mark load later than the original settling budget", async () 
   if (!root || !mark) throw new Error("Missing launch fixture");
   Object.defineProperty(mark, "complete", { configurable: true, value: false });
   const pending = document.createElement("div");
-  pending.dataset.buzzLaunchPending = "settling";
+  pending.dataset.colmenisLaunchPending = "settling";
   root.append(pending);
   const { setLaunchReady } = await import("./launch");
   setLaunchReady(true);
   vi.advanceTimersByTime(4000);
   await Promise.resolve();
-  expect(launch).not.toHaveClass("buzz-launch--leaving");
+  expect(launch).not.toHaveClass("colmenis-launch--leaving");
   launch.dataset.startedAt = "4000";
   Object.defineProperty(mark, "complete", { configurable: true, value: true });
   mark.dispatchEvent(new Event("load"));
   vi.advanceTimersByTime(3519);
-  expect(launch).not.toHaveClass("buzz-launch--leaving");
+  expect(launch).not.toHaveClass("colmenis-launch--leaving");
   vi.advanceTimersByTime(1);
   await Promise.resolve();
   vi.advanceTimersByTime(0);
-  expect(launch).toHaveClass("buzz-launch--leaving");
+  expect(launch).toHaveClass("colmenis-launch--leaving");
 });
 
 it("reveals a terminal failure even while content is pending", async () => {
   const root = document.getElementById("root");
   if (!root) throw new Error("Missing root fixture");
   const pending = document.createElement("div");
-  pending.dataset.buzzLaunchPending = "required";
+  pending.dataset.colmenisLaunchPending = "required";
   root.append(pending);
   const { setLaunchReady } = await import("./launch");
   setLaunchReady(true, true);
   await Promise.resolve();
   vi.advanceTimersByTime(1760);
-  expect(launch).toHaveClass("buzz-launch--leaving");
+  expect(launch).toHaveClass("colmenis-launch--leaving");
   expect(root).toHaveAttribute("inert");
   vi.advanceTimersByTime(240);
   expect(root).not.toHaveAttribute("inert");
@@ -204,7 +204,7 @@ it("notifies window chrome only when launch releases the inert root", async () =
   vi.stubGlobal("matchMedia", () => ({ matches: true }));
   setLaunchReady(true);
   await Promise.resolve();
-  expect(launch).toHaveClass("buzz-launch--leaving");
+  expect(launch).toHaveClass("colmenis-launch--leaving");
   expect(launchVisible()).toBe(true);
   expect(observations).toEqual([]);
   vi.advanceTimersByTime(240);
@@ -221,7 +221,7 @@ it("fades when the cycle-boundary timer wakes late", async () => {
   const now = performance.now.bind(performance);
   vi.spyOn(performance, "now").mockImplementation(() => now() + 1000);
   vi.advanceTimersByTime(1760);
-  expect(launch).toHaveClass("buzz-launch--leaving");
+  expect(launch).toHaveClass("colmenis-launch--leaving");
 });
 
 it("fades even if animation frames never arrive", async () => {
@@ -230,7 +230,7 @@ it("fades even if animation frames never arrive", async () => {
   setLaunchReady(true);
   // The frame fallback lands on the first boundary, which fades next turn.
   vi.advanceTimersByTime(1761);
-  expect(launch).toHaveClass("buzz-launch--leaving");
+  expect(launch).toHaveClass("colmenis-launch--leaving");
   vi.advanceTimersByTime(240);
   expect(launch.isConnected).toBe(false);
 });
@@ -239,11 +239,11 @@ it("fades even if animation frames never arrive", async () => {
 async function launchInit() {
   const { default: source } = await import("../../public/launch-init.js?raw");
   new Function(source)();
-  const startup = window.__buzzStartup;
+  const startup = window.__colmenisStartup;
   if (!startup) throw new Error("launch-init.js installed no startup hook");
   return startup;
 }
-const failurePage = () => document.getElementById("buzz-startup-failure");
+const failurePage = () => document.getElementById("colmenis-startup-failure");
 
 it("shows Colmenis couldn’t open in place of the launch, with the error behind Details", async () => {
   const startup = await launchInit();
@@ -269,14 +269,16 @@ it("shows Colmenis couldn’t open in place of the launch, with the error behind
   expect(details).toHaveTextContent("at App");
   // A later failure adds to Details rather than opening a second page.
   startup.failed(new Error("render failed"));
-  expect(document.querySelectorAll("#buzz-startup-failure")).toHaveLength(1);
+  expect(document.querySelectorAll("#colmenis-startup-failure")).toHaveLength(
+    1,
+  );
   expect(details).toHaveTextContent("Error: render failed");
 });
 
 it("says Colmenis stopped working when React unmounts the app after its launch ended", async () => {
   const startup = await launchInit();
   startup.started();
-  // The launch faded out, so the user was using Buzz.
+  // The launch faded out, so the user was using Colmenis.
   launch.remove();
   startup.failed(new Error("render failed"), "\n    at Sidebar");
   const page = failurePage();

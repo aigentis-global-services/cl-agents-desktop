@@ -209,7 +209,7 @@ test("reaction plus opens a visible emoji-only picker, restores focus and publis
   // sit over the row; leave the row before measuring the hovered actions.
   await page.mouse.move(0, 0);
   await expect(
-    page.locator('.buzz-preview-card[role="tooltip"][data-open]'),
+    page.locator('.colmenis-preview-card[role="tooltip"][data-open]'),
   ).toHaveCount(0);
   for (const width of [360, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
@@ -285,7 +285,7 @@ test("keyboard removal keeps pointer retry reachable after a rejected deletion",
   await page.setViewportSize({ width: 520, height: 950 });
   await page.goto("/tests/fixtures/emoji.html?reactions&single-reaction");
   await page.evaluate(() =>
-    document.documentElement.style.setProperty("--buzz-text-scale", "2"),
+    document.documentElement.style.setProperty("--colmenis-text-scale", "2"),
   );
   const row = page.locator("[data-message-id]").first();
   const pill = row.locator('button[data-reaction="👍"]');
@@ -297,7 +297,9 @@ test("keyboard removal keeps pointer retry reachable after a rejected deletion",
   // Re-enter using native keyboard navigation, the behavior this journey covers.
   await page.keyboard.press("Shift+Tab");
   await expect(pill).toBeFocused();
-  const preview = page.locator('.buzz-preview-card[role="tooltip"][data-open]');
+  const preview = page.locator(
+    '.colmenis-preview-card[role="tooltip"][data-open]',
+  );
   await expect(preview).toBeVisible();
   await page.evaluate(() => window.emojiFixture.rejectReaction());
   await pill.press("Space");

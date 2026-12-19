@@ -61,7 +61,7 @@ test("native protection produces upload evidence and preserves a failed test sta
   const step = parse(workflow).jobs.agent_protection.steps.find(
     (step) => step.name === "Native approval-state and window-state tests",
   );
-  const root = mkdtempSync(join(tmpdir(), "buzz-native-evidence-"));
+  const root = mkdtempSync(join(tmpdir(), "colmenis-native-evidence-"));
   try {
     mkdirSync(join(root, "bin"));
     writeFileSync(
@@ -383,7 +383,7 @@ test("setup calls pinned entry points and fails before caching an empty pnpm pat
     read(".github/actions/setup/action.yml"),
     /GITHUB_PATH|HERMIT_PREPEND_PATH/,
   );
-  const cwd = mkdtempSync(join(tmpdir(), "buzz-pnpm-path-"));
+  const cwd = mkdtempSync(join(tmpdir(), "colmenis-pnpm-path-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   mkdirSync(join(cwd, "bin"));
   writeFileSync(
@@ -415,7 +415,7 @@ test("setup calls pinned entry points and fails before caching an empty pnpm pat
 });
 
 test("tool fetch retry ends stalled tries, retries failures and keeps the last status", (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "buzz-ci-retry-"));
+  const dir = mkdtempSync(join(tmpdir(), "colmenis-ci-retry-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   // Each call of the fake fetch acts out the next line of its plan. A stall
   // leaves a grandchild holding the output pipes, as Hermit's download would.

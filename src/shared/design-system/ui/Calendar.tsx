@@ -7,7 +7,7 @@ export function Calendar(props: DayPickerProps) {
     <DayPicker
       showOutsideDays
       {...props}
-      className="buzz-calendar"
+      className="colmenis-calendar"
       components={{
         Chevron: ({ orientation }) =>
           orientation === "left" ? (

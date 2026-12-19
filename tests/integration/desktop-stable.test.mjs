@@ -307,7 +307,7 @@ esac
   assert.equal(promotion.run, 'scripts/promote-updater-feed.sh "$VERSION"');
   assert.equal(promotion.env.VERSION, `\${{ inputs.version }}`);
   for (const [name, variable] of [
-    ["BUZZ_UPDATER_PUBLIC_KEY", "COLMENIS_UPDATER_PUBLIC_KEY"],
+    ["COLMENIS_UPDATER_PUBLIC_KEY", "COLMENIS_UPDATER_PUBLIC_KEY"],
     ["FEED_BUCKET", "COLMENIS_FEED_BUCKET"],
     ["FEED_DISTRIBUTION_ID", "COLMENIS_FEED_DISTRIBUTION_ID"],
   ])
@@ -390,7 +390,7 @@ esac
       dir,
       "node",
       `if [ "$1" = scripts/preview-feed.mjs ]; then
-  echo "$2 $3 $BUZZ_UPDATER_ENDPOINT $BUZZ_UPDATER_ASSET_BASE_URL \${7:-none}" >> "$DIR/node"
+  echo "$2 $3 $COLMENIS_UPDATER_ENDPOINT $COLMENIS_UPDATER_ASSET_BASE_URL \${7:-none}" >> "$DIR/node"
   [ "$2" = generate ] && printf '{"version":"%s"}\\n' "$3" > "$5"
   exit 0
 fi
@@ -401,7 +401,7 @@ exec "$REAL_NODE" "$@"
     const result = run(dir, `scripts/promote-updater-feed.sh ${quoted}`, {
       RUNNER_TEMP: join(dir, "runner"),
       REAL_NODE: process.execPath,
-      BUZZ_UPDATER_PUBLIC_KEY: "fixture-key",
+      COLMENIS_UPDATER_PUBLIC_KEY: "fixture-key",
       FEED_BUCKET: "colmenis-feed",
       FEED_DISTRIBUTION_ID: "E123",
       ...env,
@@ -568,7 +568,7 @@ test("macOS builds run from the version's own colmenis-v tag for releases; candi
         SOURCE_REF: ref,
         CANDIDATES: String(candidates),
         RELEASE_VERSION: version,
-        BUZZ_UPDATER_PUBLIC_KEY: key,
+        COLMENIS_UPDATER_PUBLIC_KEY: key,
       },
       encoding: "utf8",
       timeout: 10_000,

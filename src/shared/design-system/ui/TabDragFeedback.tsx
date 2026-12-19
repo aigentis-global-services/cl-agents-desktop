@@ -15,7 +15,7 @@ export function TabDragFeedback({
   return createPortal(
     <>
       <div
-        className="buzz-tab-drag-title text-body"
+        className="colmenis-tab-drag-title text-body"
         aria-hidden="true"
         style={{
           transform: `translate3d(${ghost.x}px, ${ghost.y}px, 0)`,
@@ -27,14 +27,14 @@ export function TabDragFeedback({
       </div>
       {edge && (
         <div
-          className="buzz-tab-drag-edge"
+          className="colmenis-tab-drag-edge"
           aria-hidden="true"
           style={{ left: edge.x, top: edge.y }}
         />
       )}
       {insertion && (
         <div
-          className="buzz-tab-drag-insertion"
+          className="colmenis-tab-drag-insertion"
           aria-hidden="true"
           style={{
             left: insertion.x,

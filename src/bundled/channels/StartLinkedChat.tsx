@@ -56,7 +56,7 @@ export function StartLinkedChat({
     try {
       const link = message
         ? messageCopyLink(message, session.scope)
-        : `buzz://channel/${encodeURIComponent(channelId)}`;
+        : `colmenis://channel/${encodeURIComponent(channelId)}`;
       if (!link || (message && message.channelId !== channelId))
         throw new Error("This source is unavailable. Reopen it and try again.");
       const source: LinkedChat = { channelId, link };

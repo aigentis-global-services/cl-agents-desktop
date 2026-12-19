@@ -212,7 +212,7 @@ it("keeps native autocorrection off until this device opts in, then follows the 
     expect(h.input).toHaveAttribute("autocorrect", "off");
   } finally {
     act(() => setMessageAutocorrectPreference(false));
-    localStorage.removeItem("buzz-message-autocorrect.v1");
+    localStorage.removeItem("colmenis-message-autocorrect.v1");
   }
 });
 
@@ -647,7 +647,7 @@ it("keeps typed Markdown as literal source while this device opts out of convers
     expect(h.markdown()).toBe("**Hello** **on**");
   } finally {
     act(() => setMarkdownAsTypedPreference(false));
-    localStorage.removeItem("buzz-message-markdown-as-typed.v1");
+    localStorage.removeItem("colmenis-message-markdown-as-typed.v1");
   }
 });
 
@@ -1421,7 +1421,7 @@ describe("Mod+Shift+V pastes plain text verbatim", () => {
     act(() => h.input.setSelectionRange(10, 23));
     act(() => {
       h.input.focus();
-      h.input.dispatchEvent(new Event("buzz:paste-plain"));
+      h.input.dispatchEvent(new Event("colmenis:paste-plain"));
     });
     paste(h.input, url);
     expect(h.markdown()).toBe(`Check the ${url}`);
@@ -2490,7 +2490,7 @@ it("quotes every pasted paragraph `> ` is typed before, keeping its link chips",
   paste(
     h.input,
     paragraphs.join("\n\n"),
-    `<div data-buzz-copy="timeline">${paragraphs.map((text) => `<p>${linked(text)}</p>`).join("")}</div>`,
+    `<div data-colmenis-copy="timeline">${paragraphs.map((text) => `<p>${linked(text)}</p>`).join("")}</div>`,
   );
   expect(h.input.querySelectorAll("[data-link]")).toHaveLength(2);
   act(() => h.input.setSelectionRange(0, 0));
@@ -3117,7 +3117,7 @@ const optionKey = (key: "ArrowUp" | "ArrowDown") => ({
   keyCode: key === "ArrowUp" ? 38 : 40,
   altKey: true,
 });
-const linked = `first\nbefore https://github.com/block/buzz/pull/117/changes after\nlast`;
+const linked = `first\nbefore https://github.com/aigentis-global-services/cl-agents-core/pull/117/changes after\nlast`;
 const linkedLine = linked.indexOf("before");
 const linkedEnd = linked.indexOf("\nlast");
 
@@ -3188,9 +3188,12 @@ it("deletes through a link chip for Control-K, leaving plain text to the browser
 
 it("leaves Control-A to select all off Apple platforms", () => {
   setPlatform("Linux x86_64");
-  const h = mount("before https://github.com/block/buzz/pull/117 after", {
-    links: true,
-  });
+  const h = mount(
+    "before https://github.com/aigentis-global-services/cl-agents-core/pull/117 after",
+    {
+      links: true,
+    },
+  );
   act(() => {
     fireEvent.keyDown(h.input, { key: "a", code: "KeyA", ctrlKey: true });
   });
@@ -3799,9 +3802,9 @@ const micLink = `[@Mic](${profileTarget(mic)})`;
 const honey = { pubkey: "a".repeat(64), name: "Honey" };
 const honeyLink = `[@Honey](${profileTarget(honey.pubkey)})`;
 const copyHtml = (inner: string) =>
-  `<div data-buzz-copy="composer">${inner}</div>`;
+  `<div data-colmenis-copy="composer">${inner}</div>`;
 const timelineHtml = (inner: string) =>
-  `<div data-buzz-copy="timeline"><p>${inner}</p></div>`;
+  `<div data-colmenis-copy="timeline"><p>${inner}</p></div>`;
 
 function clipboard(input: ComposerInputElement, type: "copy" | "cut") {
   const data = new Map<string, string>();
@@ -3955,7 +3958,7 @@ it.each([
     range.setEnd(last, last.length);
     const copied = {
       text: serializeNode(view.container, "text", range),
-      html: `<div data-buzz-copy="timeline">${serializeNode(view.container, "html", range)}</div>`,
+      html: `<div data-colmenis-copy="timeline">${serializeNode(view.container, "html", range)}</div>`,
     };
     expect(copied.text).toBe(plain);
     const target = mount();
@@ -4003,7 +4006,7 @@ it.each([
     range.selectNodeContents(view.container);
     const copied = {
       text: serializeNode(view.container, "text", range),
-      html: `<div data-buzz-copy="timeline">${serializeNode(view.container, "html", range)}</div>`,
+      html: `<div data-colmenis-copy="timeline">${serializeNode(view.container, "html", range)}</div>`,
     };
     expect(copied.text).toBe(plain);
     const target = mount();
@@ -4022,7 +4025,7 @@ it("pastes a copied rule after existing text without turning it into a heading",
   paste(
     h.input,
     "---\n\nafter",
-    '<div data-buzz-copy="timeline"><hr><p>after</p></div>',
+    '<div data-colmenis-copy="timeline"><hr><p>after</p></div>',
   );
   expect(h.markdown()).toBe("foo\n***\n\nafter");
   const sent = render(
@@ -4080,7 +4083,7 @@ it.each([
     paste(
       target.input,
       serializeNode(view.container, "text", range),
-      `<div data-buzz-copy="timeline">${serializeNode(view.container, "html", range)}</div>`,
+      `<div data-colmenis-copy="timeline">${serializeNode(view.container, "html", range)}</div>`,
     );
     expect(target.markdown()).toBe(pasted);
     expect(target.input.querySelector("p > br:only-child")).toBeNull();
@@ -4119,7 +4122,7 @@ it.each(["-", "3."])(
     selection.removeAllRanges();
     selection.addRange(range);
     const text = serializeSelection(selection, "text");
-    const html = `<div data-buzz-copy="timeline">${serializeSelection(selection, "html")}</div>`;
+    const html = `<div data-colmenis-copy="timeline">${serializeSelection(selection, "html")}</div>`;
     expect(text).toBe("sk Morgan ab");
     expect(serializeSelection(selection, "markdown")).toBe("sk **Morgan** ab");
     const target = mount();
@@ -4144,19 +4147,19 @@ it("copies a selection as humanised text and semantic HTML that reads back as th
     h.input.insertText("Ask ");
     h.input.insertText("", honey);
     h.input.insertText(
-      `in [#design](buzz://channel/design) or ${micLink} see https://example.com/docs and [docs](https://example.com/docs)`,
+      `in [#design](colmenis://channel/design) or ${micLink} see https://example.com/docs and [docs](https://example.com/docs)`,
     );
     h.input.setSelectionRange(0, 3);
     h.input.toggleFormat("bold");
   });
-  const source = `**Ask** @Honey in [#design](buzz://channel/design) or ${micLink} see https://example.com/docs and [docs](https://example.com/docs)`;
+  const source = `**Ask** @Honey in [#design](colmenis://channel/design) or ${micLink} see https://example.com/docs and [docs](https://example.com/docs)`;
   expect(h.markdown()).toBe(source);
   act(() => h.input.setSelectionRange(0, h.input.value.length));
   const copied = clipboard(h.input, "copy");
   expect(copied).toEqual({
     text: "**Ask** @Honey in #design or @Mic see https://example.com/docs and [docs](https://example.com/docs)",
     html: copyHtml(
-      `<p><strong>Ask</strong> <a href="${profileTarget(honey.pubkey)}">@Honey</a> in <a href="buzz://channel/design">#design</a> or <a href="${profileTarget(mic)}">@Mic</a> see <a href="https://example.com/docs">https://example.com/docs</a> and <a href="https://example.com/docs">docs</a></p>`,
+      `<p><strong>Ask</strong> <a href="${profileTarget(honey.pubkey)}">@Honey</a> in <a href="colmenis://channel/design">#design</a> or <a href="${profileTarget(mic)}">@Mic</a> see <a href="https://example.com/docs">https://example.com/docs</a> and <a href="https://example.com/docs">docs</a></p>`,
     ),
   });
   expect(readBack(copied.html)).toBe(source.replace("@Honey", honeyLink));
@@ -4171,7 +4174,7 @@ it("copies a selection as humanised text and semantic HTML that reads back as th
   expect(clipboard(h.input, "copy")).toEqual({
     text: "@Honey in #design",
     html: copyHtml(
-      `<p><a href="${profileTarget(honey.pubkey)}">@Honey</a> in <a href="buzz://channel/design">#design</a></p>`,
+      `<p><a href="${profileTarget(honey.pubkey)}">@Honey</a> in <a href="colmenis://channel/design">#design</a></p>`,
     ),
   });
 });
@@ -4304,7 +4307,7 @@ it("pastes this app's blocks as sibling nodes, one paragraph inline, and undoes 
   paste(
     split.input,
     "First\n\nSecond",
-    '<div data-buzz-copy="timeline"><p>First</p><p>Second</p></div>',
+    '<div data-colmenis-copy="timeline"><p>First</p><p>Second</p></div>',
   );
   expect(split.markdown()).toBe("xx\nFirst\n\nSecond\nyy");
 });
@@ -4586,17 +4589,17 @@ it("pastes this app's HTML as identity Markdown and other HTML as its text/plain
     h.input,
     "Ask @Mic in #design",
     timelineHtml(
-      `Ask <a href="${profileTarget(mic)}">@Mic</a> in <a href="buzz://channel/design">#design</a>`,
+      `Ask <a href="${profileTarget(mic)}">@Mic</a> in <a href="colmenis://channel/design">#design</a>`,
     ),
   );
   expect(h.markdown()).toBe(
-    `Ask ${micLink} in [#design](buzz://channel/design)`,
+    `Ask ${micLink} in [#design](colmenis://channel/design)`,
   );
   expect(h.input.querySelector("[data-identity]")).not.toBeNull();
   expect(h.draft().recipients).toEqual([]);
   paste(h.input, " plain", `<p><a href="${profileTarget(mic)}">@Mic</a></p>`);
   expect(h.markdown()).toBe(
-    `Ask ${micLink} in [#design](buzz://channel/design) plain`,
+    `Ask ${micLink} in [#design](colmenis://channel/design) plain`,
   );
 });
 
@@ -5211,7 +5214,7 @@ describe("oversized paste feedback", () => {
 describe("quoting timeline content", () => {
   it("adds attribution above the quote and leaves a blank reply line in the same undo step", async () => {
     const h = mount("Draft");
-    const link = `buzz://message?channel=general&id=${"a".repeat(64)}`;
+    const link = `colmenis://message?channel=general&id=${"a".repeat(64)}`;
     act(() =>
       expect(
         h.input.insertQuote(timelineHtml("Hello <strong>world</strong>"), [
@@ -5237,7 +5240,7 @@ describe("quoting timeline content", () => {
   it("counts source links toward the limit without changing the existing draft", () => {
     const onPasteTooLong = vi.fn();
     const h = mount("keep", { maxLength: 20, onPasteTooLong });
-    const link = `buzz://message?channel=general&id=${"a".repeat(64)}`;
+    const link = `colmenis://message?channel=general&id=${"a".repeat(64)}`;
     act(() =>
       expect(h.input.insertQuote(timelineHtml("short"), [link])).toBe(false),
     );

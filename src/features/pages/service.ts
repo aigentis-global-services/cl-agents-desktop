@@ -50,7 +50,7 @@ export type Page = Readonly<{
   route?: Readonly<{
     version: number;
     validate(params: JsonValue): boolean;
-    /** Offer this page's route params for a verified Buzz message link. */
+    /** Offer this page's route params for a verified Colmenis message link. */
     resolveMessageLink?(
       link: AdmittedMessageLink,
       signal: AbortSignal,

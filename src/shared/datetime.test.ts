@@ -1,4 +1,4 @@
-// Ported from Buzz desktop desktop/src/shared/lib/datetime.test.mjs.
+// Ported from Colmenis desktop desktop/src/shared/lib/datetime.test.mjs.
 import { expect, it as test, vi } from "vitest";
 import {
   calendarDay,

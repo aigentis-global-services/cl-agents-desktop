@@ -17,7 +17,7 @@ export function avatarPictureError(value: string): string | undefined {
   return "Use an HTTPS image URL without credentials (up to 2,048 characters), or remove the avatar.";
 }
 
-/** A personal profile also saves old Buzz's emoji SVG as-is: Buzz mobile still
+/** A personal profile also saves the classic app's emoji SVG as-is: Colmenis mobile still
  * writes and reads it. Agents save HTTPS pictures only. */
 export const profilePictureError = (value: string) =>
   legacyEmojiPicture(value.trim()) ? undefined : avatarPictureError(value);

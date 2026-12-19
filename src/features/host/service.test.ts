@@ -62,7 +62,7 @@ it.each([
     const agentPubkey = "cd".repeat(32);
     const authorization = ["auth", identity, "", "ef".repeat(64)];
     vi.mocked(isTauri).mockReturnValue(tauri);
-    vi.stubEnv("VITE_BUZZ_LIVE", live);
+    vi.stubEnv("VITE_COLMENIS_LIVE", live);
     const fetcher = vi.fn(async (_url: string, _input?: RequestInit) =>
       Response.json({ viewer: identity }),
     );
@@ -269,24 +269,24 @@ it("reads files and resolves directories as the calling plugin", async () => {
   const { plugin } = pluginContext();
   vi.mocked(invoke)
     .mockResolvedValueOnce(new Uint8Array([0, 255]).buffer)
-    .mockResolvedValueOnce("/home/me/.buzz")
+    .mockResolvedValueOnce("/home/me/.colmenis")
     .mockRejectedValueOnce("notes.md: No such file");
   await expect(
-    plugin.host.readFile?.("./a.png", { cwd: "~/.buzz" }),
+    plugin.host.readFile?.("./a.png", { cwd: "~/.colmenis" }),
   ).resolves.toEqual(new Uint8Array([0, 255]));
   expect(invoke).toHaveBeenCalledWith("plugin_host_read_file", {
     id: "example.plugin",
     revision: "abc",
     path: "./a.png",
-    cwd: "~/.buzz",
+    cwd: "~/.colmenis",
   });
-  await expect(plugin.host.resolveDirectory?.("~/.buzz")).resolves.toBe(
-    "/home/me/.buzz",
+  await expect(plugin.host.resolveDirectory?.("~/.colmenis")).resolves.toBe(
+    "/home/me/.colmenis",
   );
   expect(invoke).toHaveBeenLastCalledWith("plugin_host_resolve_directory", {
     id: "example.plugin",
     revision: "abc",
-    path: "~/.buzz",
+    path: "~/.colmenis",
   });
   // Callers tell a missing file by its message, so it arrives as an Error.
   await expect(plugin.host.readFile?.("/notes.md")).rejects.toThrow(
@@ -331,10 +331,10 @@ it("lists the binding's configured repositories folder as the calling plugin, ne
   expect(invoke).toHaveBeenLastCalledWith("plugin_host_repository_folders", {
     id: "example.plugin",
     revision: "abc",
-    path: "~/.buzz/REPOS",
+    path: "~/.colmenis/REPOS",
   });
   stored.set(
-    `buzz-community-repositories.v1:${JSON.stringify(["https://one.example", viewer])}`,
+    `colmenis-community-repositories.v1:${JSON.stringify(["https://one.example", viewer])}`,
     "~/code",
   );
   await plugin.host.repositoryFolders?.(binding, signal);
@@ -364,7 +364,7 @@ it("starts a declared process as the calling plugin and streams it", async () =>
   const stderr: string[] = [];
   const process = await plugin.host.spawn?.("agent", {
     args: ["--print"],
-    cwd: "~/.buzz",
+    cwd: "~/.colmenis",
     env: { CLAUDECODE: null },
     mcp: {
       url: "http://127.0.0.1:1234/mcp",
@@ -382,7 +382,7 @@ it("starts a declared process as the calling plugin and streams it", async () =>
     revision: "abc",
     processId: "agent",
     args: ["--print"],
-    cwd: "~/.buzz",
+    cwd: "~/.colmenis",
     env: { CLAUDECODE: null },
     protection: null,
     agentCredential: false,
@@ -1241,9 +1241,9 @@ it("validates byte limits before IPC and uses only raw top-level save bytes with
       bytes,
       {
         headers: {
-          "x-buzz-plugin-id": "example.plugin",
-          "x-buzz-plugin-revision": "abc",
-          "x-buzz-sha256": byteHash,
+          "x-colmenis-plugin-id": "example.plugin",
+          "x-colmenis-plugin-revision": "abc",
+          "x-colmenis-sha256": byteHash,
         },
       },
     );
@@ -1578,7 +1578,7 @@ it("uploads an immutable raw snapshot with shared protected authority and no fal
     const [, body, options] = vi.mocked(invoke).mock.calls[1] ?? [];
     expect(body).toEqual(new Uint8Array([0, 159, 255]));
     const metadata = JSON.parse(
-      new Headers(options?.headers).get("x-buzz-upload") ?? "",
+      new Headers(options?.headers).get("x-colmenis-upload") ?? "",
     );
     expect(metadata).toEqual({
       id: "example.plugin",
@@ -1613,7 +1613,7 @@ it("serializes upload metadata once and preserves escaped text when adding autho
     expect(toJSON).toHaveBeenCalledTimes(1);
     const header = new Headers(
       vi.mocked(invoke).mock.calls[1]?.[2]?.headers,
-    ).get("x-buzz-upload");
+    ).get("x-colmenis-upload");
     expect(header).toMatch(/^[\x20-\x7e]+$/);
     expect(JSON.parse(header ?? "")).toEqual({
       id: "example.plugin",
@@ -1711,7 +1711,7 @@ it("pins upload metadata before authority and suppresses late results after disp
   );
   vi.mocked(invoke).mockImplementationOnce(async (_command, _body, options) => {
     expect(
-      JSON.parse(new Headers(options?.headers).get("x-buzz-upload") ?? "")
+      JSON.parse(new Headers(options?.headers).get("x-colmenis-upload") ?? "")
         .upload.name,
     ).toBe("image.png");
     markStarted();
@@ -1839,7 +1839,7 @@ it("requires native acknowledgement for release-after-send saves without retry",
     );
     expect(invoke).toHaveBeenCalledTimes(1);
     expect(vi.mocked(invoke).mock.calls[0]?.[2]?.headers).toMatchObject({
-      "x-buzz-release-after-send": "1",
+      "x-colmenis-release-after-send": "1",
     });
     vi.mocked(invoke).mockResolvedValueOnce({
       ...byteSaved,
@@ -1869,7 +1869,7 @@ it("validates the release flag before IPC and omits false", async () => {
       releaseAfterSend: false,
     });
     expect(vi.mocked(invoke).mock.calls[0]?.[2]?.headers).not.toHaveProperty(
-      "x-buzz-release-after-send",
+      "x-colmenis-release-after-send",
     );
   } finally {
     await fiber.dispose();

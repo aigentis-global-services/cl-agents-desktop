@@ -104,8 +104,8 @@ it("hidden settings do not portal errors; returning retains both save recovery a
   await waitFor(() =>
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
   );
-  expect(localStorage.getItem("buzz-appearance.v1")).toBe("dark");
-  expect(localStorage.getItem("buzz-font-scale.v1")).toBe("1.2");
+  expect(localStorage.getItem("colmenis-appearance.v1")).toBe("dark");
+  expect(localStorage.getItem("colmenis-font-scale.v1")).toBe("1.2");
   appearance.dispose();
 });
 
@@ -128,8 +128,8 @@ it("retry saves the System choice even when its current palette is light", async
   fireEvent.click(
     await screen.findByRole("button", { name: "Retry saving appearance" }),
   );
-  expect(write).toHaveBeenLastCalledWith("buzz-appearance.v1", "system");
-  expect(localStorage.getItem("buzz-appearance.v1")).toBe("system");
+  expect(write).toHaveBeenLastCalledWith("colmenis-appearance.v1", "system");
+  expect(localStorage.getItem("colmenis-appearance.v1")).toBe("system");
   appearance.dispose();
 });
 
@@ -217,10 +217,10 @@ it.each([false, true])(
         : colorMode,
     ).toHaveFocus();
     act(() => {
-      localStorage.setItem("buzz-font-scale.v1", "1");
+      localStorage.setItem("colmenis-font-scale.v1", "1");
       window.dispatchEvent(
         new StorageEvent("storage", {
-          key: "buzz-font-scale.v1",
+          key: "colmenis-font-scale.v1",
           newValue: "1",
           storageArea: localStorage,
         }),
@@ -277,7 +277,7 @@ it("selects and saves color mode through the Mode dropdown", async () => {
     await user.click(await screen.findByRole("option", { name: label }));
     expect(choice).toHaveTextContent(label);
     expect(appearance.snapshot().preference).toBe(value);
-    expect(localStorage.getItem("buzz-appearance.v1")).toBe(value);
+    expect(localStorage.getItem("colmenis-appearance.v1")).toBe(value);
   }
   appearance.dispose();
 });
@@ -305,7 +305,7 @@ it("selects and restores an accent color", async () => {
   expect(
     screen.getByRole("button", { name: "Magenta accent color" }),
   ).toHaveAttribute("data-color-mode", appearance.snapshot().mode);
-  expect(localStorage.getItem("buzz-accent.v1")).toBe("mono");
+  expect(localStorage.getItem("colmenis-accent.v1")).toBe("mono");
   appearance.dispose();
   const restored = createAppearance();
   expect(restored.snapshot().accent).toBe("mono");
@@ -337,9 +337,9 @@ it("saves new-thread placement, restores it, and follows another window", async 
   });
   expect(choice()).toHaveTextContent("Main pane");
   act(() => {
-    localStorage.setItem("buzz-thread-placement.v1", "side");
+    localStorage.setItem("colmenis-thread-placement.v1", "side");
     window.dispatchEvent(
-      new StorageEvent("storage", { key: "buzz-thread-placement.v1" }),
+      new StorageEvent("storage", { key: "colmenis-thread-placement.v1" }),
     );
   });
   expect(choice()).toHaveTextContent("Side pane");
@@ -376,7 +376,7 @@ it("keeps unsaved thread placement and recovery through remount, then retries th
   await user.click(
     screen.getByRole("button", { name: "Retry saving thread placement" }),
   );
-  expect(localStorage.getItem("buzz-thread-placement.v1")).toBe("main");
+  expect(localStorage.getItem("colmenis-thread-placement.v1")).toBe("main");
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 
@@ -416,7 +416,7 @@ it("preserves follow-up choice and save recovery when Appearance is hidden", asy
       name: "Retry saving follow-up behavior",
     }),
   );
-  expect(localStorage.getItem("buzz-follow-up-behavior.v1")).toBe("queue");
+  expect(localStorage.getItem("colmenis-follow-up-behavior.v1")).toBe("queue");
   await waitFor(() =>
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
   );
@@ -445,7 +445,7 @@ it("saves the clock, seconds, message timestamp and profile local time choices",
     messageTimestamps: "hide-solo",
     localTimeDetails: false,
   });
-  expect(JSON.parse(localStorage.getItem("buzz-clock.v1") ?? "")).toEqual(
+  expect(JSON.parse(localStorage.getItem("colmenis-clock.v1") ?? "")).toEqual(
     clockPreference(),
   );
 });
@@ -467,14 +467,14 @@ it("switches contrast through the shared select and restores it", async () => {
   ).not.toBeInTheDocument();
   await user.click(await screen.findByRole("option", { name: "Swarmin’" }));
   expect(appearance.snapshot().contrast).toBe("high");
-  expect(localStorage.getItem("buzz-contrast.v1")).toBe("high");
+  expect(localStorage.getItem("colmenis-contrast.v1")).toBe("high");
   const restored = createAppearance();
   expect(restored.snapshot().contrast).toBe("high");
   restored.dispose();
   for (const [label, value] of [["Chillin’", "low"]] as const) {
     await user.click(screen.getByRole("combobox", { name: "Vibe level" }));
     await user.click(await screen.findByRole("option", { name: label }));
-    expect(localStorage.getItem("buzz-contrast.v1")).toBe(value);
+    expect(localStorage.getItem("colmenis-contrast.v1")).toBe(value);
   }
   appearance.dispose();
 });
@@ -507,7 +507,7 @@ it("switches message density and restores it", async () => {
   );
   expect(screen.queryByRole("combobox", { name: "Message width" })).toBeNull();
   expect(document.documentElement.dataset.messageDensity).toBe("compact");
-  expect(localStorage.getItem("buzz-message-density.v1")).toBe("compact");
+  expect(localStorage.getItem("colmenis-message-density.v1")).toBe("compact");
   const restored = createAppearance();
   expect(restored.snapshot().density).toBe("compact");
   restored.dispose();
@@ -535,14 +535,14 @@ it("offers message spelling correction only on Mac WebKit, off until this device
   expect(toggle()).not.toBeChecked();
   await user.click(toggle());
   expect(messageAutocorrectPreference()).toBe(true);
-  expect(localStorage.getItem("buzz-message-autocorrect.v1")).toBe("on");
+  expect(localStorage.getItem("colmenis-message-autocorrect.v1")).toBe("on");
   cleanup();
   render(page(true), { wrapper: ToastProvider });
   expect(toggle()).toBeChecked();
   act(() => {
-    localStorage.setItem("buzz-message-autocorrect.v1", "off");
+    localStorage.setItem("colmenis-message-autocorrect.v1", "off");
     window.dispatchEvent(
-      new StorageEvent("storage", { key: "buzz-message-autocorrect.v1" }),
+      new StorageEvent("storage", { key: "colmenis-message-autocorrect.v1" }),
     );
   });
   expect(toggle()).not.toBeChecked();
@@ -560,16 +560,16 @@ it("leads search with unread until this device turns it off", async () => {
   expect(toggle()).toBeChecked();
   await user.click(toggle());
   expect(unreadFirstPreference()).toBe(false);
-  expect(localStorage.getItem("buzz-search-unread-first.v1")).toBe("off");
+  expect(localStorage.getItem("colmenis-search-unread-first.v1")).toBe("off");
   cleanup();
   render(<AppearanceSettings appearance={appearance} />, {
     wrapper: ToastProvider,
   });
   expect(toggle()).not.toBeChecked();
   act(() => {
-    localStorage.setItem("buzz-search-unread-first.v1", "on");
+    localStorage.setItem("colmenis-search-unread-first.v1", "on");
     window.dispatchEvent(
-      new StorageEvent("storage", { key: "buzz-search-unread-first.v1" }),
+      new StorageEvent("storage", { key: "colmenis-search-unread-first.v1" }),
     );
   });
   expect(toggle()).toBeChecked();
@@ -590,7 +590,9 @@ it("saves the message sort default and restores it", async () => {
   });
   expect(select()).toHaveTextContent("Most relevant");
   await choose("Most recent");
-  expect(localStorage.getItem("buzz-search-message-sort.v1")).toBe("newest");
+  expect(localStorage.getItem("colmenis-search-message-sort.v1")).toBe(
+    "newest",
+  );
   cleanup();
   render(<AppearanceSettings appearance={appearance} />, {
     wrapper: ToastProvider,
@@ -643,16 +645,16 @@ it("changes message width through the shared select and restores the saved choic
     "wide",
   );
   expect(
-    document.documentElement.style.getPropertyValue("--buzz-message-width"),
+    document.documentElement.style.getPropertyValue("--colmenis-message-width"),
   ).toBe("78rem");
-  expect(localStorage.getItem("buzz-message-width.v1")).toBe("wide");
+  expect(localStorage.getItem("colmenis-message-width.v1")).toBe("wide");
   view.unmount();
   render(preferencesPage(), { wrapper: ToastProvider });
   expect(choice()).toHaveTextContent("Wide");
   await user.click(choice());
   await user.click(await screen.findByRole("option", { name: "Narrow" }));
   expect(
-    document.documentElement.style.getPropertyValue("--buzz-message-width"),
+    document.documentElement.style.getPropertyValue("--colmenis-message-width"),
   ).toBe("52rem");
 });
 

@@ -38,7 +38,7 @@ afterEach(() => {
 
 const owner = "f".repeat(64);
 const root = "e".repeat(64);
-const agent = (name: string, type = "buzz.claude-code/claude"): Agent =>
+const agent = (name: string, type = "colmenis.claude-code/claude"): Agent =>
   ({
     key: name.padEnd(64, "0"),
     pubkey: name.padEnd(64, "0"),
@@ -93,12 +93,12 @@ function host(
   } as unknown as AgentsSnapshot;
   const types = [
     {
-      key: "buzz.claude-code/claude",
+      key: "colmenis.claude-code/claude",
       title: "Claude",
       usage,
     },
     {
-      key: "buzz.codex/codex",
+      key: "colmenis.codex/codex",
       title: "Codex",
       ...(codex ? { usage: codex } : {}),
     },
@@ -121,7 +121,7 @@ const team = () =>
 /** Pixel's $3 Claude session and Sol's $1 Codex one, both today. */
 const mixed = () =>
   host(
-    [agent("Pixel"), agent("Sol", "buzz.codex/codex")],
+    [agent("Pixel"), agent("Sol", "colmenis.codex/codex")],
     async () => [session("a", 750_000)],
     async () => [session("b", 250_000)],
   );
@@ -191,7 +191,7 @@ it("summarises the agents' spend and opens a costly session's thread", async () 
   render(
     <UsagePage
       agents={host(
-        [pixel, relay, agent("Hosted", "buzz.codex/codex")],
+        [pixel, relay, agent("Hosted", "colmenis.codex/codex")],
         async (target, options) => {
           reads.push(options);
           await done;
@@ -309,7 +309,7 @@ it("opens an agent from By agent in Agents", async () => {
   expect(open).toHaveBeenCalledWith({
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
     route: { version: 1, params: { agent: relay.pubkey } },
     scope: { viewer: owner, communityOrigin: "https://relay.example.com" },
@@ -662,7 +662,7 @@ it("filters nothing by a saved agent or harness that is gone, and keeps it saved
   const saved = {
     days: 30,
     agent: agent("Gone").pubkey,
-    harness: "buzz.goose/goose",
+    harness: "colmenis.goose/goose",
   };
   writeView(one, "usage:filters", saved);
   const { Card } = usageCard(mixed());
@@ -777,7 +777,7 @@ it("estimates Codex's cost, and says the estimate is best effort", async () => {
   render(
     <UsagePage
       agents={host(
-        [agent("Sol", "buzz.codex/codex")],
+        [agent("Sol", "colmenis.codex/codex")],
         async () => [],
         // $0.50 at GPT-6.1 Sol's $2 per million input tokens.
         async () => [session("a", 250_000, "Fix the build", "gpt-6.1-sol")],
@@ -830,7 +830,7 @@ it("keeps a day unknown when the only harness active then is unpriced", async ()
   render(
     <UsagePage
       agents={host(
-        [agent("Pixel"), agent("Sol", "buzz.codex/codex")],
+        [agent("Pixel"), agent("Sol", "colmenis.codex/codex")],
         async () => [],
         async () => [session("a", 1000, "Fix the build", "acme-1")],
       )}
@@ -883,7 +883,7 @@ it("explains where usage comes from when no agent reports any, and opens Agents 
   const open = vi.fn(async () => ({ status: "opened" as const }));
   render(
     <UsagePage
-      agents={host([agent("Hosted", "buzz.codex/codex")], async () => [])}
+      agents={host([agent("Hosted", "colmenis.codex/codex")], async () => [])}
       open={open}
     />,
   );
@@ -893,7 +893,7 @@ it("explains where usage comes from when no agent reports any, and opens Agents 
   expect(open).toHaveBeenCalledWith({
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
   });
 });

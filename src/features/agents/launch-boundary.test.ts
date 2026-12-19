@@ -255,7 +255,7 @@ async function setup<Config>(
       name: typeId,
       owner: owner.pubkey,
       relay: "wss://relay.example.test",
-      type: `buzz/${typeId}`,
+      type: `colmenis/${typeId}`,
       deleted: false,
     },
   ]);
@@ -279,7 +279,7 @@ async function setup<Config>(
   );
   disposals.push(() => ctx.fiber.dispose());
   const plugin = ctx.extend({
-    pluginOwner: Object.freeze({ id: "buzz", revision: "one" }),
+    pluginOwner: Object.freeze({ id: "colmenis", revision: "one" }),
   });
   const deliveries: Delivery<Config>[] = [];
   const real = runs(
@@ -430,7 +430,7 @@ async function expectCounterSeesSync(f: Fixture) {
 it("starts Claude sessions from the synced copies, with no relay request but recent notes online or offline", async () => {
   const claude = fakeClaude();
   const host = { spawn: claude.spawn, request: vi.fn() } as unknown as Host;
-  const { revisions, seeded } = heads("buzz/claude-code", {
+  const { revisions, seeded } = heads("colmenis/claude-code", {
     model: "synced-model",
     scope: "thread",
   });
@@ -540,7 +540,7 @@ function fakeCodex() {
 
 it("starts a Codex thread and a turn from the synced copies; offline, only its conversation reads fail", async () => {
   const codex = fakeCodex();
-  const { revisions, seeded } = heads("buzz/codex", {
+  const { revisions, seeded } = heads("colmenis/codex", {
     model: "synced-model",
     effort: "high",
     scope: "thread",
@@ -574,7 +574,7 @@ it("starts a Codex thread and a turn from the synced copies; offline, only its c
   const first = f.mention();
   await vi.waitFor(() => expect(outcome(first.id)?.state).toBe("done"));
   expect(outcome(first.id)?.session).toMatchObject({
-    router: "buzz/tasks",
+    router: "colmenis/tasks",
     association: { task: first.id },
   });
   const [thread] = starts("thread/start");
@@ -640,7 +640,7 @@ function gooseHost() {
 
 it("starts Goose sessions from the synced copies, with no relay request online or offline", async () => {
   const { goose, host } = gooseHost();
-  const { revisions, seeded } = heads("buzz/goose", {
+  const { revisions, seeded } = heads("colmenis/goose", {
     model: "synced-model",
     provider: "synced-provider",
     scope: "thread",
@@ -680,7 +680,7 @@ it("refuses to start from deleted synced settings once: no launch, the reason on
   vi.useFakeTimers({ shouldAdvanceTime: true });
   const { goose, host } = gooseHost();
   const deleted = revision(null, "delete");
-  const { seeded } = heads("buzz/goose", { model: "synced-model" });
+  const { seeded } = heads("colmenis/goose", { model: "synced-model" });
   const f = await setup(
     "goose",
     (relay, _reads, core) => gooseRun(gooseRuntime(host, relay, core)),
@@ -714,7 +714,7 @@ it.each([
     start: async (effort: string) => {
       const claude = fakeClaude();
       const host = { spawn: claude.spawn, request: vi.fn() } as unknown as Host;
-      const { seeded } = heads("buzz/claude-code", {
+      const { seeded } = heads("colmenis/claude-code", {
         model: "haiku",
         effort,
         scope: "thread",
@@ -738,7 +738,7 @@ it.each([
     name: "Codex",
     start: async (effort: string) => {
       const codex = fakeCodex();
-      const { seeded } = heads("buzz/codex", {
+      const { seeded } = heads("colmenis/codex", {
         model: "synced-model",
         effort,
         scope: "thread",
@@ -762,7 +762,7 @@ it.each([
     name: "goose",
     start: async (effort: string) => {
       const { goose, host } = gooseHost();
-      const { seeded } = heads("buzz/goose", {
+      const { seeded } = heads("colmenis/goose", {
         model: "synced-model",
         provider: "synced-provider",
         effort,
@@ -800,7 +800,7 @@ it("keeps an addressed Attention wake when a session association declines", asyn
   vi.useFakeTimers({ now: 1_000_000 });
   const codex = fakeCodex();
   const root = message(owner, channel, "Task root", 999);
-  const { seeded } = heads("buzz/codex", {
+  const { seeded } = heads("colmenis/codex", {
     model: "synced-model",
     effort: "high",
     scope: "channel",
@@ -863,7 +863,7 @@ it.each(["thread", "channel"] as const)(
   "resets the association with the native %s session",
   async (scope) => {
     const codex = fakeCodex();
-    const { seeded } = heads("buzz/codex", {
+    const { seeded } = heads("colmenis/codex", {
       model: "synced-model",
       effort: "high",
       scope,
@@ -994,7 +994,7 @@ async function gooseSetup(
   initialMessages: RelayEvent[] = [],
 ) {
   const { goose, host } = gooseHost();
-  const { seeded } = heads("buzz/goose", {
+  const { seeded } = heads("colmenis/goose", {
     model: "synced-model",
     provider: "synced-provider",
     scope: "thread",

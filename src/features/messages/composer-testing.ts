@@ -61,7 +61,7 @@ export function typedDraft(draft: MentionDraft): MentionDraft {
   });
 }
 
-/** A long status update as Buzz copies it: nine bold section titles, each over
+/** A long status update as Colmenis copies it: nine bold section titles, each over
  * a list. Each of the 38 items opens with a pull request link; the last lists
  * eight, 45 in all. Placeholder prose only. */
 export function longRichDraft() {
@@ -95,10 +95,10 @@ export function longRichDraft() {
     }
     html += "</ul>";
   });
-  return `<div data-buzz-copy>${html}</div>`;
+  return `<div data-colmenis-copy>${html}</div>`;
 }
 
-/** Paste `html` as a copied Buzz message, keeping its structure and chips. */
+/** Paste `html` as a copied Colmenis message, keeping its structure and chips. */
 export function pasteRichDraft(input: HTMLElement, html: string) {
   act(() => {
     input.focus();

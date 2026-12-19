@@ -43,7 +43,7 @@ export function OnboardingScreen({
       {welcome && <OnboardingBees entering={introPhase !== "done"} />}
       <header
         className={styles.titlebar}
-        data-buzz-window-drag=""
+        data-colmenis-window-drag=""
         data-tauri-drag-region={integratedWindowControls || undefined}
         {...(macDesktop ? macTitleBarDragHandlers : {})}
       >

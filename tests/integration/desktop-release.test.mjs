@@ -156,8 +156,8 @@ test("every platform takes its version from one generator: candidates from the r
       RUNNER_TEMP: dir,
       GITHUB_ENV: join(dir, "env"),
       GITHUB_OUTPUT: join(dir, "outputs"),
-      BUZZ_UPDATER_PUBLIC_KEY: "fixture-key",
-      BUZZ_UPDATER_ENDPOINT: "https://example.com/feed",
+      COLMENIS_UPDATER_PUBLIC_KEY: "fixture-key",
+      COLMENIS_UPDATER_ENDPOINT: "https://example.com/feed",
       RELEASE_VERSION: release,
       PREVIEW_VERSION: preview,
     };

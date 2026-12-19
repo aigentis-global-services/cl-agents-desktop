@@ -6,7 +6,7 @@ test("bold toolbar and shortcut share selection, continued typing, history and d
   page,
 }) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-remember-mentioned-agents.v1", "off"),
+    localStorage.setItem("colmenis-remember-mentioned-agents.v1", "off"),
   );
   await page.goto("/tests/fixtures/link-messages.html");
   const input = page.getByRole("textbox", {
@@ -120,7 +120,7 @@ test("bold mention completion keeps its identity and same-text replacement revok
   page,
 }) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-remember-mentioned-agents.v1", "off"),
+    localStorage.setItem("colmenis-remember-mentioned-agents.v1", "off"),
   );
   await page.goto("/tests/fixtures/mentions.html");
   const first = await page.evaluate(() => window.mentionFixture.first);

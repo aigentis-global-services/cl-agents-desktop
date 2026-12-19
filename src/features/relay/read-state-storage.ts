@@ -446,7 +446,7 @@ export function readJournal(raw: unknown, viewer: string): ReadJournal {
 }
 function openDatabase() {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open("buzz-read-state-v1", 1);
+    const request = indexedDB.open("colmenis-read-state-v1", 1);
     request.onupgradeneeded = () =>
       request.result.createObjectStore("partitions");
     request.onsuccess = () => {

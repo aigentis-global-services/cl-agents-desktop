@@ -196,7 +196,7 @@ for (const own of [true, false]) {
     await page.mouse.move(0, 0);
     await page.setViewportSize({ width: 1000, height: 1200 });
     await page.locator("html").evaluate((node) => {
-      node.style.setProperty("--buzz-text-scale", "2");
+      node.style.setProperty("--colmenis-text-scale", "2");
     });
     await settle(page);
     await row.getByText("Hi", { exact: true }).hover();
@@ -211,7 +211,7 @@ for (const own of [true, false]) {
       path: test.info().outputPath("message-actions-raised-enlarged.png"),
     });
     await page.locator("html").evaluate((node) => {
-      node.style.removeProperty("--buzz-text-scale");
+      node.style.removeProperty("--colmenis-text-scale");
     });
     await page.setViewportSize({ width: 1440, height: 950 });
     await above(actions);
@@ -1201,7 +1201,7 @@ test("Compact reveals actions from row whitespace and pins them to the trailing 
   app,
 }) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-message-density.v1", "compact"),
+    localStorage.setItem("colmenis-message-density.v1", "compact"),
   );
   await open(page, app);
   await expect(page.locator("html")).toHaveAttribute(

@@ -98,7 +98,7 @@ function Fixture() {
           Binding mismatch
         </Button>
       </aside>
-      <main className={`${styles.detail} buzz-settings-page`}>
+      <main className={`${styles.detail} colmenis-settings-page`}>
         <div>
           <CommunitySignIn
             identity={identity}

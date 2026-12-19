@@ -151,7 +151,7 @@ it("does not render stray file attachments as images", () => {
   expect(container.querySelector("img")).toBeNull();
 });
 
-it.each(["buzz-media://localhost", "http://buzz-media.localhost"])(
+it.each(["colmenis-media://localhost", "http://colmenis-media.localhost"])(
   "offers native image download on %s",
   (origin) => {
     const url = `https://relay.test/media/${"a".repeat(64)}.png`;
@@ -183,7 +183,7 @@ it("does not offer an image download for a native lookalike", () => {
       attachments={[{ url, kind: "image" }]}
       selectedUrl={url}
       media={() =>
-        `buzz-media://evil.test/${encodeURIComponent(`https://relay.test/media/${"a".repeat(64)}.png`)}`
+        `colmenis-media://evil.test/${encodeURIComponent(`https://relay.test/media/${"a".repeat(64)}.png`)}`
       }
       select={() => {}}
       onOpenLink={() => false}
@@ -201,7 +201,7 @@ it("reports native image download failures without navigating", async () => {
     <ImageReviewStage
       attachments={[{ url, kind: "image" }]}
       selectedUrl={url}
-      media={() => `buzz-media://localhost/${encodeURIComponent(url)}`}
+      media={() => `colmenis-media://localhost/${encodeURIComponent(url)}`}
       select={() => {}}
       onOpenLink={() => false}
     />,
@@ -223,7 +223,8 @@ it("clears image download errors when switching to another image", async () => {
       { url: first, kind: "image" as const },
       { url: second, kind: "image" as const },
     ],
-    media: (url: string) => `buzz-media://localhost/${encodeURIComponent(url)}`,
+    media: (url: string) =>
+      `colmenis-media://localhost/${encodeURIComponent(url)}`,
     select: () => {},
     onOpenLink: () => false,
   };

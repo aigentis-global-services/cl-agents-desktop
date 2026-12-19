@@ -14,13 +14,13 @@ import {
 import { wheel } from "./timeline.mjs";
 import { markAllRead } from "./reading.mjs";
 
-const closeRequest = `{ const tabEvent = "buzz:close-active-tab";\n${readFileSync(
+const closeRequest = `{ const tabEvent = "colmenis:close-active-tab";\n${readFileSync(
   new URL("../../src-tauri/src/close-request.js", import.meta.url),
   "utf8",
 )}\n}`;
 
 test.use({
-  enabledPlugins: ["buzz.workflows"],
+  enabledPlugins: ["colmenis.workflows"],
   productionBroker: true,
   readState: true,
   threadUnread: true,
@@ -107,7 +107,7 @@ test("Back restores each thread visit before the previous channel", async ({
   const feedback = await selectedTab.evaluateHandle((tab) => {
     const state = { cue: null, paint: null };
     const start = (event) => {
-      if (!event.target.classList.contains("buzz-tabs-attention")) return;
+      if (!event.target.classList.contains("colmenis-tabs-attention")) return;
       tab.removeEventListener("animationstart", start);
       state.cue = event.target;
       for (const animation of state.cue.getAnimations()) {
@@ -139,7 +139,7 @@ test("Back restores each thread visit before the previous channel", async ({
     });
     await feedback.dispose();
   }
-  await expect(selectedTab.locator(".buzz-tabs-attention")).toHaveCount(0);
+  await expect(selectedTab.locator(".colmenis-tabs-attention")).toHaveCount(0);
   await expect(panel.getByText("Thread root 1", { exact: true })).toBeVisible();
   expect(await openThread.evaluate((node) => node.isConnected)).toBe(true);
   await beta.click();
@@ -468,7 +468,7 @@ test("dragging thread tabs reorders and crosses panes without losing the reply",
   const first = await threadTabs(side).first().boundingBox();
   await begin();
   await page.mouse.move(first.x + 2, first.y + first.height / 2, { steps: 8 });
-  await expect(page.locator(".buzz-tab-drag-insertion")).toBeVisible();
+  await expect(page.locator(".colmenis-tab-drag-insertion")).toBeVisible();
   await expect(threadTabs(side)).toHaveCount(2); // no changes before release
   await page.mouse.up();
   await expect
@@ -487,7 +487,7 @@ test("dragging thread tabs reorders and crosses panes without losing the reply",
     header.y + header.height / 2,
     { steps: 8 },
   );
-  await expect(page.locator(".buzz-tab-drag-insertion")).toBeVisible();
+  await expect(page.locator(".colmenis-tab-drag-insertion")).toBeVisible();
   await page.mouse.up();
   await expect(threadTabs(main)).toHaveCount(1);
   await expect(threadTabs(side)).toHaveCount(1);
@@ -503,9 +503,9 @@ test("dragging thread tabs reorders and crosses panes without losing the reply",
     destination.y + destination.height / 2,
     { steps: 8 },
   );
-  await expect(page.locator(".buzz-tab-drag-insertion")).toBeVisible();
+  await expect(page.locator(".colmenis-tab-drag-insertion")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.locator(".buzz-tab-drag-insertion")).toHaveCount(0);
+  await expect(page.locator(".colmenis-tab-drag-insertion")).toHaveCount(0);
   await page.mouse.up();
   await expect(threadTabs(main)).toHaveCount(1);
   await expect(
@@ -527,14 +527,14 @@ test("dragging thread tabs reorders and crosses panes without losing the reply",
     closedHeader.y + closedHeader.height / 2,
     { steps: 8 },
   );
-  await expect(page.locator(".buzz-tab-drag-insertion")).toBeVisible();
-  await expect(page.locator(".buzz-tab-drag-edge")).toHaveCount(0);
+  await expect(page.locator(".colmenis-tab-drag-insertion")).toBeVisible();
+  await expect(page.locator(".colmenis-tab-drag-edge")).toHaveCount(0);
   await page.mouse.move(
     bounds.x + bounds.width - 110,
     bounds.y + bounds.height / 2,
     { steps: 8 },
   );
-  await expect(page.locator(".buzz-tab-drag-edge")).toBeVisible();
+  await expect(page.locator(".colmenis-tab-drag-edge")).toBeVisible();
   await expect(side).toBeHidden();
   await page.mouse.up();
   await expect(side).toBeVisible();
@@ -569,7 +569,7 @@ test("dragging thread tabs reorders and crosses panes without losing the reply",
     emptyBounds.y + emptyBounds.height / 2,
     { steps: 8 },
   );
-  await expect(page.locator(".buzz-tab-drag-edge")).toBeVisible();
+  await expect(page.locator(".colmenis-tab-drag-edge")).toBeVisible();
   await page.mouse.up();
   await expect(side).toBeVisible();
   await expect(threadTabs(side)).toHaveCount(1);
@@ -628,7 +628,7 @@ for (const scenario of ["narrow overlay", "same-channel history"]) {
         destination.y + destination.height / 2,
         { steps: 8 },
       );
-      await expect(page.locator(".buzz-tab-drag-insertion")).toBeVisible();
+      await expect(page.locator(".colmenis-tab-drag-insertion")).toBeVisible();
       if (scenario === "same-channel history") {
         await page.goBack();
         await expect(
@@ -636,7 +636,9 @@ for (const scenario of ["narrow overlay", "same-channel history"]) {
             .getByRole("complementary", { name: "Thread", exact: true })
             .getByText("Thread root 0", { exact: true }),
         ).toBeVisible();
-        await expect(page.locator(".buzz-tab-drag-insertion")).toHaveCount(0);
+        await expect(page.locator(".colmenis-tab-drag-insertion")).toHaveCount(
+          0,
+        );
         await expect(page.locator("html")).not.toHaveAttribute(
           "data-tab-dragging",
           "",
@@ -711,7 +713,7 @@ test("closing an active thread highlights its visible channel origin without scr
   });
   await side
     .locator(
-      '.buzz-tabs-item:has([role="tab"][aria-selected="true"]) > button:not([role="tab"])',
+      '.colmenis-tabs-item:has([role="tab"][aria-selected="true"]) > button:not([role="tab"])',
     )
     .click();
   await expect
@@ -731,7 +733,7 @@ test("closing a main-pane thread with Escape returns keyboard focus to its opene
   app,
 }) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-thread-placement.v1", "main"),
+    localStorage.setItem("colmenis-thread-placement.v1", "main"),
   );
   await open(page, app);
   const root = app.histories
@@ -851,7 +853,7 @@ for (const how of ["native Close", "the close button"]) {
     const reply = app.append(
       "primary",
       "alpha",
-      `Side link <buzz://message?channel=beta&id=${target.id}>.`,
+      `Side link <colmenis://message?channel=beta&id=${target.id}>.`,
       true,
       true,
       root.id,
@@ -881,7 +883,7 @@ for (const how of ["native Close", "the close button"]) {
     else
       await side
         .locator(
-          '.buzz-tabs-item:has([data-tab-value^="thread:beta:"]) > button:not([role="tab"])',
+          '.colmenis-tabs-item:has([data-tab-value^="thread:beta:"]) > button:not([role="tab"])',
         )
         .click();
     await expect(threads).toHaveCount(1);
@@ -896,7 +898,7 @@ test("header openings keep focus while a main-pane thread is retained", async ({
   app,
 }) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-thread-placement.v1", "main"),
+    localStorage.setItem("colmenis-thread-placement.v1", "main"),
   );
   await open(page, app);
   const root = app.histories
@@ -965,7 +967,7 @@ test("a wrong link hint preserves both open thread editors and selects the verif
   const linked = app.append(
     "primary",
     "alpha",
-    `Open <buzz://message?channel=alpha&id=${target.id}&thread=${roots[1].id}>.`,
+    `Open <colmenis://message?channel=alpha&id=${target.id}&thread=${roots[1].id}>.`,
   );
   await main.getByRole("tab", { name: "Alpha", exact: true }).click();
   await page
@@ -998,7 +1000,7 @@ test.describe(() => {
     app,
   }) => {
     await page.addInitScript(() =>
-      localStorage.setItem("buzz-thread-placement.v1", "main"),
+      localStorage.setItem("colmenis-thread-placement.v1", "main"),
     );
     await open(page, app);
     const main = page.locator("[data-main-workspace]");
@@ -1104,7 +1106,7 @@ test("Back and Forward return to a root-linked thread's reading place; a fresh l
   const opener = app.append(
     "primary",
     "alpha",
-    `Start at <buzz://message?channel=alpha&id=${root.id}>, then <buzz://message?channel=beta&id=${betaReply.id}&thread=${betaRoot.id}>`,
+    `Start at <colmenis://message?channel=alpha&id=${root.id}>, then <colmenis://message?channel=beta&id=${betaReply.id}&thread=${betaRoot.id}>`,
     false,
   );
   await open(page, app);

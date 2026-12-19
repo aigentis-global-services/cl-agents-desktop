@@ -1,4 +1,4 @@
-use buzzodz_plugins::{
+use colmenisodz_plugins::{
     automatic::Action,
     managed::{Install, Managed, ManagedSource, ManagedState, Update},
     pack_release, release_manifest, sign_policy, sign_release_saved,
@@ -11,15 +11,15 @@ use std::{
     process::Command,
 };
 
-const HELP: &str = "buzzodz [--home ABSOLUTE_PATH] [--profile NAME] plugin COMMAND
+const HELP: &str = "colmenisodz [--home ABSOLUTE_PATH] [--profile NAME] plugin COMMAND
 
 Commands:
   init DIRECTORY ID NAME   Create a page-plugin source project
   build DIRECTORY          Run the project's pnpm build script
-  sign DIST_DIRECTORY       Sign with your saved Buzz human identity
+  sign DIST_DIRECTORY       Sign with your saved Colmenis human identity
   pack DIST_DIRECTORY FILE  Write the single-file artifact a URL source serves; prints its SHA-256
   sign-policy FILE         Sign a managed plugin policy with the key in
-                           BUZZ_MANAGED_PLUGINS_SIGNING_KEY; writes FILE.sig
+                           COLMENIS_MANAGED_PLUGINS_SIGNING_KEY; writes FILE.sig
   install DIRECTORY        Install a plugin (new plugins start disabled)
   reload ID                Reload a folder plugin, preserving its enabled state
   list                     List installed pages and their enabled state
@@ -30,7 +30,7 @@ Commands:
   trust add PUBLISHER [NAME]  Trust a publisher key (npub or hex); the first one turns on
                            the trusted-publisher restriction
   trust remove PUBLISHER   Stop trusting a publisher key
-  trust self-developed on|off  Allow plugins signed with your saved Buzz human identity
+  trust self-developed on|off  Allow plugins signed with your saved Colmenis human identity
   enable ID | disable ID | remove ID | rollback ID
   recover                  Back up settings and reset to bundled defaults
 
@@ -39,13 +39,13 @@ Options:
   --profile NAME           Local profile (default: default)
   --help, -h               Show this help
 
-The desktop and CLI also read BUZZODZ_HOME and BUZZODZ_PROFILE.
-BUZZ_MANAGED_PLUGINS overrides the managed plugin policy file location.
-BUZZ_REPOSITORY_ACCESS overrides the repository access rules file location.
-BUZZ_PLUGIN_TRUST overrides the plugin trust file location.
-Set BUZZ_REQUIRE_PLUGIN_SIGNATURES=1 when launching the desktop or CLI to require
+The desktop and CLI also read COLMENISODZ_HOME and COLMENISODZ_PROFILE.
+COLMENIS_MANAGED_PLUGINS overrides the managed plugin policy file location.
+COLMENIS_REPOSITORY_ACCESS overrides the repository access rules file location.
+COLMENIS_PLUGIN_TRUST overrides the plugin trust file location.
+Set COLMENIS_REQUIRE_PLUGIN_SIGNATURES=1 when launching the desktop or CLI to require
 signed plugins. Enforcement is off by default; supplied signatures are always verified.
-Launch the desktop with BUZZODZ_SAFE_MODE=1 to skip external pages.";
+Launch the desktop with COLMENISODZ_SAFE_MODE=1 to skip external pages.";
 
 fn main() {
     if let Err(message) = run() {
@@ -60,21 +60,21 @@ fn run() -> Result<()> {
         return Ok(());
     }
     let mut home = None;
-    let mut profile = std::env::var("BUZZODZ_PROFILE").unwrap_or_else(|_| "default".into());
+    let mut profile = std::env::var("COLMENISODZ_PROFILE").unwrap_or_else(|_| "default".into());
     while args.first().is_some_and(|s| s.starts_with("--")) {
         let flag = args.remove(0);
         if args.is_empty() {
-            return Err(format!("{flag} requires a value. See buzzodz --help."));
+            return Err(format!("{flag} requires a value. See colmenisodz --help."));
         }
         let value = args.remove(0);
         match flag.as_str() {
             "--home" => home = Some(PathBuf::from(value)),
             "--profile" => profile = value,
-            _ => return Err(format!("Unknown option {flag}. See buzzodz --help.")),
+            _ => return Err(format!("Unknown option {flag}. See colmenisodz --help.")),
         }
     }
     if args.first().map(String::as_str) != Some("plugin") || args.len() < 2 {
-        return Err("Expected plugin COMMAND. See buzzodz --help.".into());
+        return Err("Expected plugin COMMAND. See colmenisodz --help.".into());
     }
     let action = &args[1];
     let rest = &args[2..];
@@ -82,14 +82,14 @@ fn run() -> Result<()> {
     match (action.as_str(), rest) {
         ("init", [directory, id, name]) => {
             init(Path::new(directory), id, name)?;
-            println!("Created {id} in {directory}\nNext: add the host-matched @buzz/author preview archive with pnpm add -D /absolute/path/buzz-author-VERSION.tgz, then buzzodz plugin build DIRECTORY.");
+            println!("Created {id} in {directory}\nNext: add the host-matched @colmenis/author preview archive with pnpm add -D /absolute/path/colmenis-author-VERSION.tgz, then colmenisodz plugin build DIRECTORY.");
             return Ok(());
         }
         ("build", [directory]) => {
             build(Path::new(directory))?;
             let dist = Path::new(directory).join("dist");
             println!(
-                "Built {}\nNext: buzzodz plugin sign {}",
+                "Built {}\nNext: colmenisodz plugin sign {}",
                 dist.display(),
                 dist.display()
             );
@@ -100,7 +100,7 @@ fn run() -> Result<()> {
             println!("Signed release in {directory} by {publisher}");
             return Ok(());
         }
-        ("sign", _) => return Err("Usage: buzzodz plugin sign DIST_DIRECTORY".into()),
+        ("sign", _) => return Err("Usage: colmenisodz plugin sign DIST_DIRECTORY".into()),
         ("pack", [directory, file]) => {
             let (manifest, bytes, digest) = pack_release(Path::new(directory))?;
             std::fs::write(file, bytes).map_err(|e| e.to_string())?;
@@ -110,10 +110,10 @@ fn run() -> Result<()> {
             );
             return Ok(());
         }
-        ("pack", _) => return Err("Usage: buzzodz plugin pack DIST_DIRECTORY FILE".into()),
+        ("pack", _) => return Err("Usage: colmenisodz plugin pack DIST_DIRECTORY FILE".into()),
         ("sign-policy", [file]) => {
-            let key = std::env::var("BUZZ_MANAGED_PLUGINS_SIGNING_KEY")
-                .map_err(|_| "Set BUZZ_MANAGED_PLUGINS_SIGNING_KEY to the signing key")?;
+            let key = std::env::var("COLMENIS_MANAGED_PLUGINS_SIGNING_KEY")
+                .map_err(|_| "Set COLMENIS_MANAGED_PLUGINS_SIGNING_KEY to the signing key")?;
             let signer = sign_policy(Path::new(file), &key)?;
             println!(
                 "{}",
@@ -121,7 +121,7 @@ fn run() -> Result<()> {
             );
             return Ok(());
         }
-        ("sign-policy", _) => return Err("Usage: buzzodz plugin sign-policy FILE".into()),
+        ("sign-policy", _) => return Err("Usage: colmenisodz plugin sign-policy FILE".into()),
         _ => {}
     }
     let manager = Manager::open(home, &profile, false)?;
@@ -164,7 +164,7 @@ fn run() -> Result<()> {
             }
             println!("Reloaded {id} in profile {profile}. The running app picks up changed builds automatically.");
         }
-        ("reload", _) => return Err("Usage: buzzodz plugin reload ID".into()),
+        ("reload", _) => return Err("Usage: colmenisodz plugin reload ID".into()),
         ("list", []) => print_catalog(&manager.catalog()?)?,
         ("managed", []) => print_managed(&manager.managed(&manager.catalog()?)),
         ("managed", [flag]) if flag == "--apply" => {
@@ -180,7 +180,7 @@ fn run() -> Result<()> {
                     .describe(rest.first().map(String::as_str), &home)?
             );
         }
-        ("access", _) => return Err("Usage: buzzodz plugin access [URL]".into()),
+        ("access", _) => return Err("Usage: colmenisodz plugin access [URL]".into()),
         ("trust", []) => print_trust(&manager.trust()),
         ("trust", [command, rest @ ..]) => {
             match (command.as_str(), rest) {
@@ -216,7 +216,7 @@ fn run() -> Result<()> {
                         policy.allow_self_developed = value == "on";
                         Ok(())
                     })?,
-                _ => return Err("Usage: buzzodz plugin trust [add PUBLISHER [NAME] | remove PUBLISHER | self-developed on|off]".into()),
+                _ => return Err("Usage: colmenisodz plugin trust [add PUBLISHER [NAME] | remove PUBLISHER | self-developed on|off]".into()),
             };
             print_trust(&manager.trust());
             let blocked: Vec<_> = manager
@@ -252,7 +252,7 @@ fn run() -> Result<()> {
         }
         _ => {
             return Err(format!(
-                "Unknown command or incorrect arguments: plugin {}. See buzzodz --help.",
+                "Unknown command or incorrect arguments: plugin {}. See colmenisodz --help.",
                 args[1..].join(" ")
             ))
         }
@@ -328,7 +328,7 @@ fn print_trust(trust: &Trust) {
             println!(
                 "Self-developed: {}",
                 if policy.allow_self_developed {
-                    "allowed (plugins signed with your saved Buzz human identity)"
+                    "allowed (plugins signed with your saved Colmenis human identity)"
                 } else {
                     "not allowed"
                 }
@@ -435,7 +435,7 @@ fn init(directory: &Path, id: &str, name: &str) -> Result<()> {
         ("package.json", serde_json::to_string_pretty(&package).unwrap()),
         (".gitignore", "node_modules/\ndist/\n".into()),
         ("tsconfig.json", r#"{"compilerOptions":{"target":"ES2022","module":"ESNext","moduleResolution":"Bundler","jsx":"react","strict":true,"noEmit":true},"include":["src"]}"#.into()),
-        ("src/index.tsx", r#"import type { Context } from '@buzz/author';
+        ("src/index.tsx", r#"import type { Context } from '@colmenis/author';
 
 export const inject = ['react', 'pages'];
 
@@ -468,8 +468,8 @@ export default defineConfig({
     name: 'page-contract',
     enforce: 'pre',
     resolveId(id) {
-      if (/^react(?:-dom)?(?:\/|$)/.test(id) || id === '@buzz/author' || id === '@deepseek-ai/cordis' || id.startsWith('@deepseek-ai/cordis/')) {
-        throw new Error('Host capabilities are supplied by Buzz; use type-only imports');
+      if (/^react(?:-dom)?(?:\/|$)/.test(id) || id === '@colmenis/author' || id === '@deepseek-ai/cordis' || id.startsWith('@deepseek-ai/cordis/')) {
+        throw new Error('Host capabilities are supplied by Colmenis; use type-only imports');
       }
     },
     generateBundle(_options, bundle) {

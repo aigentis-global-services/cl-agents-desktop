@@ -89,7 +89,7 @@ async fn streams_stdin_to_stdout_until_input_closes() {
 
 #[cfg(unix)]
 #[tokio::test]
-async fn its_buzz_credential_is_revoked_once_it_exits() {
+async fn its_colmenis_credential_is_revoked_once_it_exits() {
     use crate::credential_service::tests::{ask, error, fixture, issued, RELAY};
     use hyper::StatusCode;
     let fixture = fixture();
@@ -132,7 +132,7 @@ async fn its_buzz_credential_is_revoked_once_it_exits() {
 /// the entry outlives the process; its token must not.
 #[cfg(unix)]
 #[tokio::test]
-async fn its_buzz_credential_is_revoked_while_a_detached_descendant_holds_its_output() {
+async fn its_colmenis_credential_is_revoked_while_a_detached_descendant_holds_its_output() {
     use crate::credential_service::tests::{ask, error, fixture, issued, RELAY};
     use hyper::StatusCode;
     let fixture = fixture();
@@ -432,7 +432,7 @@ fn text_waits_for_a_split_character() {
 fn directories_are_absolute_or_under_home() {
     let home = home().unwrap();
     assert_eq!(expand_home("~").unwrap(), home);
-    assert_eq!(expand_home("~/.buzz").unwrap(), home.join(".buzz"));
+    assert_eq!(expand_home("~/.colmenis").unwrap(), home.join(".colmenis"));
     assert!(expand_home("relative/dir").is_err());
     assert!(expand_home("~other/dir").is_err());
 }
@@ -625,11 +625,11 @@ fn only_the_protected_claude_cli_gets_the_hook_guard() {
         // the CLI under protection; the protected file reader prints raw base64.
         assert_eq!(process["artifact"].is_object(), cli.contains(&id), "{id}");
         assert_eq!(
-            runs_protected_claude("buzz.claude-code", id, true),
+            runs_protected_claude("colmenis.claude-code", id, true),
             cli.contains(&id),
             "{id}"
         );
-        assert!(!runs_protected_claude("buzz.claude-code", id, false));
+        assert!(!runs_protected_claude("colmenis.claude-code", id, false));
         assert!(!runs_protected_claude("other.plugin", id, true));
     }
 }
@@ -641,7 +641,7 @@ fn protected_launch_refuses_path_programs_and_preserves_bundled_resolution() {
         serde_json::from_value(serde_json::json!({"id":"shell", "program":"bash"})).unwrap();
     assert!(protected_program_path(&process, || unreachable!(), store.path()).is_err());
     process.bundled = true;
-    process.program = "buzz-agent-command".into();
+    process.program = "colmenis-agent-command".into();
     assert_eq!(
         protected_program_path(
             &process,
@@ -649,7 +649,7 @@ fn protected_launch_refuses_path_programs_and_preserves_bundled_resolution() {
             store.path()
         )
         .unwrap(),
-        PathBuf::from("/app/resources/bin/buzz-agent-command")
+        PathBuf::from("/app/resources/bin/colmenis-agent-command")
     );
 }
 
@@ -817,7 +817,7 @@ fn snapshot_mcp_and_containment_keep_the_verified_target_and_argument_order() {
     use std::os::unix::fs::PermissionsExt;
     std::fs::set_permissions(&source, std::fs::Permissions::from_mode(0o755)).unwrap();
     use sha2::{Digest, Sha256};
-    let artifact = buzzodz_plugins::ProcessArtifact {
+    let artifact = colmenisodz_plugins::ProcessArtifact {
         path: source.to_str().unwrap().into(),
         sha256: format!("{:x}", Sha256::digest(&bytes)),
         siblings: vec![],
@@ -831,7 +831,7 @@ fn snapshot_mcp_and_containment_keep_the_verified_target_and_argument_order() {
     }
     .profile(&[root])
     .unwrap();
-    let helper = std::path::Path::new("/app/resources/bin/buzz-agent-command");
+    let helper = std::path::Path::new("/app/resources/bin/colmenis-agent-command");
     let command = process_command(
         &target,
         Some(helper),
@@ -928,7 +928,7 @@ async fn shared_host(
     fixture: &crate::credential_service::tests::Fixture,
 ) -> (HostProcesses, u64, String) {
     use crate::credential_service::tests::RELAY;
-    let second = buzz_agent_controller::Secret::generate().unwrap();
+    let second = colmenis_agent_controller::Secret::generate().unwrap();
     let mut other = fixture.agent.clone();
     other.pubkey = second.pubkey().into();
     fixture.host.also_holding_for_test(
@@ -1196,7 +1196,7 @@ async fn a_protection_change_revokes_a_protected_hosts_tool_credential() {
 }
 
 #[test]
-fn every_process_is_told_the_buzz_version_a_plugin_cannot_change() {
+fn every_process_is_told_the_colmenis_version_a_plugin_cannot_change() {
     let get = |command: &Command, name: &str| {
         command
             .as_std()
@@ -1207,14 +1207,14 @@ fn every_process_is_told_the_buzz_version_a_plugin_cannot_change() {
     for plugin_value in [Some("spoofed".to_string()), None] {
         let mut command = Command::new("/usr/bin/true");
         let environment = HashMap::from([
-            ("BUZZ_VERSION".to_string(), plugin_value),
+            ("COLMENIS_VERSION".to_string(), plugin_value),
             ("PLUGIN_SETTING".to_string(), Some("kept".to_string())),
         ]);
         let login_shell = [
             ("PATH", "/profile/bin"),
             ("PROFILE_SETTING", "forwarded"),
             ("PLUGIN_SETTING", "from-profile"),
-            ("BUZZ_RESOLVING_ENVIRONMENT", "1"),
+            ("COLMENIS_RESOLVING_ENVIRONMENT", "1"),
             ("NOSTR_KEY", "from-profile"),
         ]
         .map(|(name, value)| (name.into(), value.into()));
@@ -1222,7 +1222,7 @@ fn every_process_is_told_the_buzz_version_a_plugin_cannot_change() {
             ("PROFILE_SETTING", "from-list"),
             ("PLUGIN_SETTING", "from-list"),
             ("LIST_SETTING", "listed"),
-            ("BUZZ_FROM_LIST", "1"),
+            ("COLMENIS_FROM_LIST", "1"),
             ("NOSTR_FROM_LIST", "1"),
         ]
         .map(|(name, value)| (name.into(), value.into()));
@@ -1238,7 +1238,7 @@ fn every_process_is_told_the_buzz_version_a_plugin_cannot_change() {
             "0.7.12",
         )
         .unwrap();
-        assert_eq!(get(&command, "BUZZ_VERSION").as_deref(), Some("0.7.12"));
+        assert_eq!(get(&command, "COLMENIS_VERSION").as_deref(), Some("0.7.12"));
         assert_eq!(get(&command, "PLUGIN_SETTING").as_deref(), Some("kept"));
         assert_eq!(get(&command, "PATH").as_deref(), Some("/bin"));
         assert_eq!(
@@ -1246,9 +1246,9 @@ fn every_process_is_told_the_buzz_version_a_plugin_cannot_change() {
             Some("from-list")
         );
         assert_eq!(get(&command, "LIST_SETTING").as_deref(), Some("listed"));
-        assert_eq!(get(&command, "BUZZ_FROM_LIST"), None);
+        assert_eq!(get(&command, "COLMENIS_FROM_LIST"), None);
         assert_eq!(get(&command, "NOSTR_FROM_LIST"), None);
-        assert_eq!(get(&command, "BUZZ_RESOLVING_ENVIRONMENT"), None);
+        assert_eq!(get(&command, "COLMENIS_RESOLVING_ENVIRONMENT"), None);
         assert_eq!(get(&command, "NOSTR_KEY"), None);
     }
 }
@@ -1297,7 +1297,7 @@ async fn claude_child_key(
     grant_secrets(
         &mut command,
         &secrets,
-        "buzz.claude-code",
+        "colmenis.claude-code",
         "claude-sh",
         &agent_env,
         &shared,
@@ -1363,21 +1363,21 @@ async fn a_device_anthropic_key_never_replaces_the_persons_own_claude_setup() {
 #[cfg(unix)]
 #[test]
 fn host_programs_never_load_an_appimage_bundle() {
-    let appdir = Path::new("/tmp/.mount_BuzzX1");
+    let appdir = Path::new("/tmp/.mount_ColmenisX1");
     for (value, expected) in [
         // linuxdeploy's launcher, started without a library path of its own.
-        ("/tmp/.mount_BuzzX1/usr/lib:", Some(None)),
+        ("/tmp/.mount_ColmenisX1/usr/lib:", Some(None)),
         (
-            "/tmp/.mount_BuzzX1/usr/lib:/opt/mine/lib",
+            "/tmp/.mount_ColmenisX1/usr/lib:/opt/mine/lib",
             Some(Some("/opt/mine/lib")),
         ),
-        ("/tmp/.mount_BuzzX1", Some(None)),
+        ("/tmp/.mount_ColmenisX1", Some(None)),
         (
-            "/usr/share:/tmp/.mount_BuzzX1/usr/share",
+            "/usr/share:/tmp/.mount_ColmenisX1/usr/share",
             Some(Some("/usr/share")),
         ),
         // Another AppImage's mount, or none, is the person's own.
-        ("/tmp/.mount_BuzzX10/usr/lib", None),
+        ("/tmp/.mount_ColmenisX10/usr/lib", None),
         ("/opt/mine/lib", None),
         ("", None),
     ] {

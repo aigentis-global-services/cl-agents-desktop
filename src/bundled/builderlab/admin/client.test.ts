@@ -26,7 +26,7 @@ import {
 } from "./wire-fixtures";
 
 beforeEach(() => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
 });
 afterEach(() => {
   vi.unstubAllEnvs();

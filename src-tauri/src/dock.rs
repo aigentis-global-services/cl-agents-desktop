@@ -442,16 +442,16 @@ mod macos {
         #[test]
         fn bundle_requires_the_real_executable_layout() {
             assert!(bundle_layout(
-                Path::new("/Applications/Buzz.app"),
-                Path::new("/Applications/Buzz.app/Contents/MacOS/Buzz")
+                Path::new("/Applications/Colmenis.app"),
+                Path::new("/Applications/Colmenis.app/Contents/MacOS/Colmenis")
             ));
             for path in [
                 "/Applications/Other.app/Contents/MacOS/Colmenis",
-                "/Applications/Buzz.app/Buzz",
+                "/Applications/Colmenis.app/Colmenis",
                 "/target/debug/Colmenis",
             ] {
                 assert!(!bundle_layout(
-                    Path::new("/Applications/Buzz.app"),
+                    Path::new("/Applications/Colmenis.app"),
                     Path::new(path)
                 ));
             }

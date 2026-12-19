@@ -11,14 +11,14 @@ import {
 const request: ExternalAuthorization = {
   version: 1,
   client: "Test client",
-  callback: "http://127.0.0.1:1234/buzz/authorize",
+  callback: "http://127.0.0.1:1234/colmenis/authorize",
   state: "A".repeat(43),
   scope: ["agent"],
   code_challenge: `${"B".repeat(42)}A`,
   code_challenge_method: "S256",
 };
 const uri = () =>
-  `buzz://mcp-authorize?${new URLSearchParams({ version: "1", client: request.client, callback: request.callback, state: request.state, scope: "agent", code_challenge: request.code_challenge, code_challenge_method: "S256" })}`;
+  `colmenis://mcp-authorize?${new URLSearchParams({ version: "1", client: request.client, callback: request.callback, state: request.state, scope: "agent", code_challenge: request.code_challenge, code_challenge_method: "S256" })}`;
 function deferred<T>() {
   let resolve!: (value: T) => void;
   const promise = new Promise<T>((accept) => {
@@ -51,11 +51,11 @@ it.each(["agent", "read", "post", "create", "read create", "read post create"])(
   },
 );
 it.each([
-  ["callback", "http://localhost:1234/buzz/authorize"],
-  ["callback", "https://127.0.0.1:1234/buzz/authorize"],
-  ["callback", "http://127.0.0.1:1234/buzz/authorize?x=1"],
-  ["callback", "http://127.0.0.1:80/buzz/authorize"],
-  ["callback", "http://user@127.0.0.1:1234/buzz/authorize"],
+  ["callback", "http://localhost:1234/colmenis/authorize"],
+  ["callback", "https://127.0.0.1:1234/colmenis/authorize"],
+  ["callback", "http://127.0.0.1:1234/colmenis/authorize?x=1"],
+  ["callback", "http://127.0.0.1:80/colmenis/authorize"],
+  ["callback", "http://user@127.0.0.1:1234/colmenis/authorize"],
   ["code_challenge_method", "plain"],
   ["scope", "read files"],
   ["scope", "read read"],

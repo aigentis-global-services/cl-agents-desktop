@@ -45,7 +45,7 @@ it("adds the card and its panel on desktop", () => {
   const panel = ctx.panels.register.mock.calls[0]?.[0];
   expect(
     panel.matches(
-      "https://changeset.buzz.changesets.invalid/?turn=a1&checkout=0",
+      "https://changeset.colmenis.changesets.invalid/?turn=a1&checkout=0",
     ),
   ).toBe(true);
   expect(panel.matches("https://example.com/")).toBe(false);

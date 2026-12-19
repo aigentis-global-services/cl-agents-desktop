@@ -138,7 +138,7 @@ async function fixture() {
     openMessage: vi.fn(),
   };
   function Finder({
-    initial = "buzz",
+    initial = "colmenis",
     open = true,
   }: {
     initial?: FinderScope;
@@ -324,7 +324,7 @@ test("closing clears the query, and switching scope keeps it", async () => {
 
 test("This channel is unavailable outside a conversation", async () => {
   const { props } = await fixture();
-  render(<FinderDialog {...props} scope="buzz" onScopeChange={vi.fn()} />);
+  render(<FinderDialog {...props} scope="colmenis" onScopeChange={vi.fn()} />);
   expect(screen.getByRole("tab", { name: "This channel" })).toHaveAttribute(
     "aria-disabled",
     "true",
@@ -364,12 +364,12 @@ test.each(["close", "scope", "session"])(
         );
       else if (action === "scope") {
         await click(screen.getByRole("tab", { name: "All of Colmenis" }));
-        expect(onScopeChange).toHaveBeenCalledWith("buzz");
+        expect(onScopeChange).toHaveBeenCalledWith("colmenis");
         view.rerender(
           <FinderDialog
             {...props}
             currentChannelId="crew"
-            scope="buzz"
+            scope="colmenis"
             onScopeChange={onScopeChange}
           />,
         );

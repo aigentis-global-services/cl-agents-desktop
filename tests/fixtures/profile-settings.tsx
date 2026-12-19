@@ -39,7 +39,7 @@ for (const id of ["https://relay.example.test", "https://other.example.test"]) {
   );
 }
 localStorage.setItem(
-  `buzz-client.v1:${profileViewer}`,
+  `colmenis-client.v1:${profileViewer}`,
   JSON.stringify({
     profile: { name: "Local default", picture: "" },
     memberships: [
@@ -137,7 +137,7 @@ function Fixture() {
   const [human, setHuman] = useState(false);
   return (
     <main
-      data-buzz-ui=""
+      data-colmenis-ui=""
       className="mx-auto max-w-4xl space-y-4 p-4 text-body text-primary"
     >
       <header className="space-y-3 rounded-xl bg-panel p-4">

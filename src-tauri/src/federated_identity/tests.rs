@@ -82,7 +82,7 @@ pub(super) fn record() -> Arc<Session> {
 #[test]
 fn each_community_routes_by_host_to_its_own_server() {
     let servers = config::compiled(
-        Some(r#"{"version":1,"id":"bb-acme","identityOrigin":"https://acme.builderlab.colmenis.ai","communityHosts":["buzz.acme.builderlab.colmenis.ai"],"adapterBase":"https://acme.builderlab.colmenis.ai/api/goose","apiBasePath":"/api/goose/"}"#),
+        Some(r#"{"version":1,"id":"bb-acme","identityOrigin":"https://acme.builderlab.colmenis.ai","communityHosts":["colmenis.acme.builderlab.colmenis.ai"],"adapterBase":"https://acme.builderlab.colmenis.ai/api/goose","apiBasePath":"/api/goose/"}"#),
         None,
         None,
     )
@@ -118,7 +118,7 @@ fn each_community_routes_by_host_to_its_own_server() {
             .id
             .clone()
     };
-    assert_eq!(id("wss://buzz.acme.builderlab.colmenis.ai"), "bb-acme");
+    assert_eq!(id("wss://colmenis.acme.builderlab.colmenis.ai"), "bb-acme");
     assert_eq!(id("wss://team.relay.colmenis.ai"), "bb-public");
     assert!(first
         .server_for("wss://team.relay.colmenis.ai")
@@ -191,7 +191,7 @@ pub(super) fn customers_listed_in(
 #[test]
 fn a_builderlab_customer_gets_its_own_server_unless_a_compiled_one_covers_it() {
     let mut servers = config::compiled(
-        Some(r#"[{"version":1,"id":"bb-acme","identityOrigin":"https://acme.builderlab.colmenis.ai","communityHosts":["buzz.acme.builderlab.colmenis.ai"],"adapterBase":"https://acme.builderlab.colmenis.ai/api/goose","apiBasePath":"/api/goose/"},{"version":1,"id":"bb-taken","identityOrigin":"https://identity.example","communityHosts":["taken.example"],"adapterBase":"https://identity.example","apiBasePath":"/api/"}]"#),
+        Some(r#"[{"version":1,"id":"bb-acme","identityOrigin":"https://acme.builderlab.colmenis.ai","communityHosts":["colmenis.acme.builderlab.colmenis.ai"],"adapterBase":"https://acme.builderlab.colmenis.ai/api/goose","apiBasePath":"/api/goose/"},{"version":1,"id":"bb-taken","identityOrigin":"https://identity.example","communityHosts":["taken.example"],"adapterBase":"https://identity.example","apiBasePath":"/api/"}]"#),
         None,
         None,
     )
@@ -229,13 +229,13 @@ fn a_builderlab_customer_gets_its_own_server_unless_a_compiled_one_covers_it() {
             .clone()
     };
     // A compiled server wins for its own host.
-    assert_eq!(id("wss://buzz.acme.builderlab.colmenis.ai"), "bb-acme");
-    assert_eq!(id("wss://buzz.other.builderlab.colmenis.ai"), "bb-other");
+    assert_eq!(id("wss://colmenis.acme.builderlab.colmenis.ai"), "bb-acme");
+    assert_eq!(id("wss://colmenis.other.builderlab.colmenis.ai"), "bb-other");
     let other = first
-        .server_for("wss://buzz.other.builderlab.colmenis.ai")
+        .server_for("wss://colmenis.other.builderlab.colmenis.ai")
         .unwrap();
     assert!(first
-        .server_for("https://BUZZ.other.builderlab.colmenis.ai:443")
+        .server_for("https://COLMENIS.other.builderlab.colmenis.ai:443")
         .unwrap()
         .is(&other));
     assert_eq!(
@@ -248,9 +248,9 @@ fn a_builderlab_customer_gets_its_own_server_unless_a_compiled_one_covers_it() {
         .is(&other));
     // A compiled server's id is never taken over, and other hosts stay unrouted.
     for relay in [
-        "wss://buzz.taken.builderlab.colmenis.ai",
-        "wss://buzz.a.b.builderlab.colmenis.ai",
-        "wss://buzz.other.builderlab.colmenis.ai:8443",
+        "wss://colmenis.taken.builderlab.colmenis.ai",
+        "wss://colmenis.a.b.builderlab.colmenis.ai",
+        "wss://colmenis.other.builderlab.colmenis.ai:8443",
         "wss://app.other.builderlab.colmenis.ai",
     ] {
         assert_eq!(id(relay), "bb-acme", "{relay}");
@@ -283,18 +283,18 @@ fn a_builderlab_customer_gets_its_own_server_unless_a_compiled_one_covers_it() {
         server.server_for(relay).unwrap().0.account.clone()
     };
     assert_eq!(
-        account(&restarted, "wss://buzz.other.builderlab.colmenis.ai"),
+        account(&restarted, "wss://colmenis.other.builderlab.colmenis.ai"),
         other.0.account
     );
     assert_ne!(
-        account(&restarted, "wss://buzz.third.builderlab.colmenis.ai"),
+        account(&restarted, "wss://colmenis.third.builderlab.colmenis.ai"),
         other.0.account
     );
     // Closing closes them, and adds no more.
     first.close();
     assert!(other.closed());
     assert!(first
-        .server_for("wss://buzz.fourth.builderlab.colmenis.ai")
+        .server_for("wss://colmenis.fourth.builderlab.colmenis.ai")
         .unwrap()
         .is(&first));
     // Without the built-in server there are no customers' servers.
@@ -304,7 +304,7 @@ fn a_builderlab_customer_gets_its_own_server_unless_a_compiled_one_covers_it() {
         false,
     );
     assert!(without
-        .server_for("wss://buzz.other.builderlab.colmenis.ai")
+        .server_for("wss://colmenis.other.builderlab.colmenis.ai")
         .unwrap()
         .is(&without));
 }
@@ -329,31 +329,31 @@ fn a_builderlab_customer_server_is_added_again_at_every_launch() {
     };
     let first = launch();
     let kept = first
-        .server_for("wss://buzz.kept.builderlab.colmenis.ai")
+        .server_for("wss://colmenis.kept.builderlab.colmenis.ai")
         .unwrap();
     first
-        .server_for("wss://buzz.kept.builderlab.colmenis.ai")
+        .server_for("wss://colmenis.kept.builderlab.colmenis.ai")
         .unwrap();
     assert_eq!(
         std::fs::read_to_string(&record).unwrap(),
-        "buzz.kept.builderlab.colmenis.ai\n"
+        "colmenis.kept.builderlab.colmenis.ai\n"
     );
     // A later launch adds it before any of its communities is routed, under
     // the same account, without listing it twice.
     let next = launch();
     assert_eq!(ids(&next), ["bb-public", "bb-kept"]);
     let again = next
-        .server_for("wss://buzz.kept.builderlab.colmenis.ai")
+        .server_for("wss://colmenis.kept.builderlab.colmenis.ai")
         .unwrap();
     assert_eq!(again.0.account, kept.0.account);
     assert_eq!(
         std::fs::read_to_string(&record).unwrap(),
-        "buzz.kept.builderlab.colmenis.ai\n"
+        "colmenis.kept.builderlab.colmenis.ai\n"
     );
     // The list names hosts, never servers: other lines add nothing.
     std::fs::write(
         &record,
-        "buzz.kept.builderlab.colmenis.ai\nidentity.example\nbuzz.a.b.builderlab.colmenis.ai\n\n",
+        "colmenis.kept.builderlab.colmenis.ai\nidentity.example\ncolmenis.a.b.builderlab.colmenis.ai\n\n",
     )
     .unwrap();
     assert_eq!(ids(&launch()), ["bb-public", "bb-kept"]);
@@ -364,10 +364,10 @@ fn a_builderlab_customer_server_is_added_again_at_every_launch() {
         Some(Some(root.path().join("missing").join("\0"))),
     );
     assert!(unlisted
-        .server_for("wss://buzz.other.builderlab.colmenis.ai")
+        .server_for("wss://colmenis.other.builderlab.colmenis.ai")
         .is_err());
     assert_eq!(ids(&unlisted), ["bb-public"]);
-    // A full Buzz sign-out deletes the list.
+    // A full Colmenis sign-out deletes the list.
     store::remove_all(root.path().into()).unwrap();
     assert!(!record.exists());
     assert_eq!(ids(&launch()), ["bb-public"]);
@@ -376,7 +376,7 @@ fn a_builderlab_customer_server_is_added_again_at_every_launch() {
 #[tokio::test]
 async fn signing_out_of_one_server_keeps_the_others_session() {
     let mut configs = config::compiled(
-        Some(r#"{"version":1,"id":"bb-acme","identityOrigin":"https://acme.builderlab.colmenis.ai","communityHosts":["buzz.acme.builderlab.colmenis.ai"],"adapterBase":"https://acme.builderlab.colmenis.ai/api/goose","apiBasePath":"/api/goose/"}"#),
+        Some(r#"{"version":1,"id":"bb-acme","identityOrigin":"https://acme.builderlab.colmenis.ai","communityHosts":["colmenis.acme.builderlab.colmenis.ai"],"adapterBase":"https://acme.builderlab.colmenis.ai/api/goose","apiBasePath":"/api/goose/"}"#),
         None,
         None,
     )
@@ -884,9 +884,9 @@ async fn local_expiry_retires_a_cached_session_without_sending_it_upstream() {
 }
 
 #[tokio::test]
-async fn sign_out_of_buzz_revokes_nothing() {
+async fn sign_out_of_colmenis_revokes_nothing() {
     let (host, _) = signed_in_at(Arc::default(), UNREACHABLE.into(), "a@example.com");
-    // Sign out of Buzz closes every server and removes their records itself.
+    // Sign out of Colmenis closes every server and removes their records itself.
     host.close();
     assert!(host.snapshot().status == Status::SignedOut);
     assert_eq!(revoked(&host).await, 0);
@@ -1501,7 +1501,7 @@ async fn signing_in_adopts_a_session_another_copy_saved() {
     let store = Arc::new(Memory::default());
     let host = at_adapter(store.clone(), base);
     assert!(host.restore().await.status == Status::SignedOut);
-    // Another Buzz copy sharing the item signs in after this one restored.
+    // Another Colmenis copy sharing the item signs in after this one restored.
     let other = record();
     *store.raw.lock().unwrap() = Some(other.raw.clone());
     // The fixture's plain-HTTP login URL fails a browser sign-in at once.
@@ -1531,7 +1531,7 @@ async fn a_sign_out_during_the_shared_item_read_ends_signed_out() {
     let store = Arc::new(Memory::default());
     let host = at_adapter(store.clone(), base);
     assert!(host.restore().await.status == Status::SignedOut);
-    // Another Buzz copy sharing the item signs in after this one restored.
+    // Another Colmenis copy sharing the item signs in after this one restored.
     *store.raw.lock().unwrap() = Some(record().raw.clone());
     let (held, reading) = std::sync::mpsc::channel();
     let (release, released) = std::sync::mpsc::channel();
@@ -1601,7 +1601,7 @@ async fn signing_out_after_another_copy_ended_or_replaced_the_session_is_signed_
             format!("http://{}", logout.local_addr().unwrap()),
             "a@example.com",
         );
-        // Another Buzz copy sharing the item signed out, or in again.
+        // Another Colmenis copy sharing the item signed out, or in again.
         *store.raw.lock().unwrap() = newer.as_ref().map(|session| session.raw.clone());
         let snapshot = host.sign_out(None).await;
         assert!(snapshot.status == Status::SignedOut);
@@ -1624,7 +1624,7 @@ async fn an_expired_session_ends_without_removing_a_newer_one_another_copy_saved
     session.record.expires_at = "2000-01-01T00:00:00Z".into();
     session.raw = Zeroizing::new(serde_json::to_vec(&session.record).unwrap());
     let newer = record();
-    // Another Buzz copy replaced the record; or the removal itself fails.
+    // Another Colmenis copy replaced the record; or the removal itself fails.
     for (stored, denied) in [(&newer, false), (&expired, true)] {
         let store = Arc::new(Memory::default());
         *store.raw.lock().unwrap() = Some(stored.raw.clone());
@@ -1901,7 +1901,7 @@ async fn a_renewal_whose_session_ends_while_saving_is_refused_even_if_rollback_f
 
 #[tokio::test]
 async fn a_stale_renewal_saves_over_the_session_another_copy_left() {
-    // Another Buzz copy sharing the item renewed, or signed out, since this
+    // Another Colmenis copy sharing the item renewed, or signed out, since this
     // copy restored.
     for other in [Some(record()), None] {
         let (base, server) = adapter(vec![
@@ -1935,7 +1935,7 @@ async fn a_stale_renewal_saves_over_the_session_another_copy_left() {
 
 #[tokio::test]
 async fn a_renewal_ended_after_saving_puts_back_the_session_it_replaced() {
-    // Another Buzz copy renewed since this one restored.
+    // Another Colmenis copy renewed since this one restored.
     let other = record();
     let (host, store, _, _, result) = renewal_held_after_saving(Some(other.clone()), |host, _| {
         host.retire(Status::SignedOut, None);
@@ -1959,7 +1959,7 @@ fn speech_signs_in_at_the_server_of_the_community_it_bills() {
     let build = with_customers(first, Vec::new(), true);
     let server = |community: &str| crate::speech::community_server(&build, community);
     // A Builderlab customer's community transcribes at its own server.
-    let block = server("wss://buzz.block.builderlab.colmenis.ai").unwrap();
+    let block = server("wss://colmenis.block.builderlab.colmenis.ai").unwrap();
     let config = block.config().unwrap();
     assert_eq!(config.id, "bb-block");
     assert_eq!(

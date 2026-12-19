@@ -8,7 +8,7 @@ export async function holdMenuExit(page) {
       for (const { target } of records)
         if (
           target instanceof HTMLElement &&
-          target.matches(".buzz-menu-popup[data-ending-style]")
+          target.matches(".colmenis-menu-popup[data-ending-style]")
         )
           for (const animation of target.getAnimations()) animation.pause();
     }).observe(document.body, {

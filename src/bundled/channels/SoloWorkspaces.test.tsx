@@ -415,7 +415,7 @@ it("copies the chat link", async () => {
     await screen.findByRole("button", { name: "Actions for Planning" }),
   );
   await user.click(await screen.findByRole("menuitem", { name: "Copy link" }));
-  expect(write).toHaveBeenCalledWith("buzz://channel/chat");
+  expect(write).toHaveBeenCalledWith("colmenis://channel/chat");
   expect(await screen.findByText("Link copied.")).toBeVisible();
 });
 

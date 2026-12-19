@@ -11,7 +11,7 @@ const approved = new Set(["@tabler/icons-react", "@tabler/icons"]);
 const nonIconDependencies = new Set([
   "@base-ui/react",
   "@biomejs/biome",
-  "@buzz/author",
+  "@colmenis/author",
   "@deepseek-ai/cordis",
   "@dnd-kit/core", // Pointer drag and drop for sidebar channel moves.
   "@earendil-works/chord", // The Pi host's packages, which pi.sh installs.
@@ -23,7 +23,7 @@ const nonIconDependencies = new Set([
   "@fontsource/jetbrains-mono",
   "@hypothesi/tauri-mcp-server", // Native MCP client.
   "@jsquash/webp", // Lossless media encoder, not an icon catalog.
-  "@modelcontextprotocol/server", // The standalone Buzz MCP server.
+  "@modelcontextprotocol/server", // The standalone Colmenis MCP server.
   "@noble/curves",
   "@noble/hashes",
   "@playwright/test",
@@ -49,7 +49,7 @@ const nonIconDependencies = new Set([
   "@xterm/xterm",
   "blurhash",
   "consola", // Runtime logging, not an icon catalog.
-  "d3-scale", // Chart scales and ticks; marks are Buzz-rendered SVG.
+  "d3-scale", // Chart scales and ticks; marks are Colmenis-rendered SVG.
   "diff", // Text line diffs for Canvas history, not an icon library.
   "dockview-react",
   "echarts", // Chart marks; not an icon library.
@@ -84,7 +84,7 @@ const nonIconDependencies = new Set([
   "remark-breaks",
   "remark-gfm",
   "rolldown",
-  "sonner", // Headless toast behavior; Buzz supplies controls and Tabler icons.
+  "sonner", // Headless toast behavior; Colmenis supplies controls and Tabler icons.
   "tailwindcss",
   "typescript",
   "undici",

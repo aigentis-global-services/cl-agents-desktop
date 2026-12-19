@@ -23,7 +23,7 @@ const agent: Agent<Config> = {
   pubkey: "c".repeat(64),
   owner: "a".repeat(64),
   name: "Claude",
-  type: "buzz.claude-code/claude-code",
+  type: "colmenis.claude-code/claude-code",
   relay: "wss://example.org",
   place: "here",
   config: DEFAULT_CONFIG,
@@ -73,7 +73,7 @@ const ownerReads = {
 it("loads full Claude history when work stops after a poll observes invalid overlap", async () => {
   vi.useFakeTimers();
   localStorage.setItem(
-    "buzz.claude-code.sessions.v1",
+    "colmenis.claude-code.sessions.v1",
     JSON.stringify({
       [agent.key]: { channel: { id: "kept", seen: 0, at: 1 } },
     }),

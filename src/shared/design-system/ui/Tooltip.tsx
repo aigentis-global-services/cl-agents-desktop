@@ -153,15 +153,15 @@ export function Tooltip({
           // Fixed hints never add page scroll width, even while WebKit keeps
           // one open across a resize.
           positionMethod="fixed"
-          className="buzz-tooltip-positioner"
+          className="colmenis-tooltip-positioner"
         >
           <BaseTooltip.Popup
             role="tooltip"
             id={id}
-            data-buzz-ui=""
+            data-colmenis-ui=""
             data-accent={children.props["data-accent"]}
             data-color-mode={children.props["data-color-mode"]}
-            className="buzz-tooltip"
+            className="colmenis-tooltip"
             data-follow={follow}
             data-hint={hint}
           >

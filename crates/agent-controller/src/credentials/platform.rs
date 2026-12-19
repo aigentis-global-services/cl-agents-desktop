@@ -24,7 +24,7 @@ mod macos {
         }
         fn saved(&self, service: &str, account: &str) -> Result<Zeroizing<Vec<u8>>, Failure> {
             #[cfg(debug_assertions)]
-            if let Some(result) = buzz_credential_store::dev_item("read", service, account, &[]) {
+            if let Some(result) = colmenis_credential_store::dev_item("read", service, account, &[]) {
                 return result.map_err(super::store_error);
             }
             // Read the same default Keychain that add writes, never a search-list match.
@@ -38,7 +38,7 @@ mod macos {
         }
         fn add(&self, service: &str, account: &str, value: &[u8]) -> Result<(), Failure> {
             #[cfg(debug_assertions)]
-            if let Some(result) = buzz_credential_store::dev_item("add", service, account, value) {
+            if let Some(result) = colmenis_credential_store::dev_item("add", service, account, value) {
                 return result.map(|_| ()).map_err(super::store_error);
             }
             observe("add", account, || {
@@ -51,7 +51,7 @@ mod macos {
         fn replace(&self, service: &str, account: &str, value: &[u8]) -> Result<(), Failure> {
             #[cfg(debug_assertions)]
             if let Some(result) =
-                buzz_credential_store::dev_item("replace", service, account, value)
+                colmenis_credential_store::dev_item("replace", service, account, value)
             {
                 return result.map(|_| ()).map_err(super::store_error);
             }
@@ -78,7 +78,7 @@ mod macos {
         }
         fn delete(&self, service: &str, account: &str) -> Result<(), Failure> {
             #[cfg(debug_assertions)]
-            if let Some(result) = buzz_credential_store::dev_item("delete", service, account, &[]) {
+            if let Some(result) = colmenis_credential_store::dev_item("delete", service, account, &[]) {
                 return result.map(|_| ()).map_err(super::store_error);
             }
             let keychain = SecKeychain::default().map_err(error)?;
@@ -176,7 +176,7 @@ fn macos_status_codes_are_sanitized() {
 mod keyring_platform {
     use super::store_error as error;
     use super::*;
-    use buzz_credential_store as credentials;
+    use colmenis_credential_store as credentials;
     impl Keychain for OsKeychain {
         fn legacy(&self, service: &str, account: &str) -> Result<Zeroizing<Vec<u8>>, Failure> {
             // Exact selected legacy blob, read-only; keyring decodes Windows UTF-16.
@@ -233,8 +233,8 @@ fn diagnostics_classify_without_exposing_accounts_and_preserve_results() {
         all(target_os = "macos", debug_assertions)
     )
 ))]
-fn store_error(error: buzz_credential_store::Error) -> Failure {
-    use buzz_credential_store::Error;
+fn store_error(error: colmenis_credential_store::Error) -> Failure {
+    use colmenis_credential_store::Error;
     match error {
         Error::Absent => Failure::Absent,
         Error::Occupied => Failure::Occupied,

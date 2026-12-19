@@ -387,7 +387,7 @@ export function CommunityDialog({
             membership: {
               id,
               name:
-                info?.name && info.name !== "Buzz Relay"
+                info?.name && info.name !== "Colmenis Relay"
                   ? info.name
                   : destination.name,
               ...(info?.icon?.startsWith("https://")
@@ -565,7 +565,7 @@ export function CommunityDialog({
               ? "Opening your local identity…"
               : client.status === "ready"
                 ? "Your identity is ready, but connecting to communities is not available in this build yet. You can manage your local profile and identity in Settings."
-                : "Live identity access is unavailable. For development, set BUZZ_DEV_VIEWER to your Colmenis public key in .env.local, then restart just web or just desktop. See CONTRIBUTING.md for requirements."}
+                : "Live identity access is unavailable. For development, set COLMENIS_DEV_VIEWER to your Colmenis public key in .env.local, then restart just web or just desktop. See CONTRIBUTING.md for requirements."}
           </p>
         ) : (
           <>

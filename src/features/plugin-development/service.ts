@@ -2,7 +2,7 @@ import { Service, type Context } from "@deepseek-ai/cordis";
 import type { PluginManager } from "../../plugins/manager";
 
 /** The bundled plugin whose agent tools manage plugins. */
-export const PLUGIN_DEVELOPMENT = "buzz.plugin-development";
+export const PLUGIN_DEVELOPMENT = "colmenis.plugin-development";
 
 declare module "@deepseek-ai/cordis" {
   interface Context {

@@ -11,11 +11,11 @@ const bundledPlugin = (id: string, enabled = true): PluginInfo => ({
   error: null,
 });
 const catalog = (): PluginInfo[] =>
-  ["buzz.channels", "buzz.github"].map((id) => bundledPlugin(id));
+  ["colmenis.channels", "colmenis.github"].map((id) => bundledPlugin(id));
 afterEach(() => vi.unstubAllGlobals());
 it("ignores the retired Welcome setting and changes each bundled plugin independently", async () => {
   const values = new Map([
-    ["buzzodz.plugins.v1", JSON.stringify({ version: 1, enabled: false })],
+    ["colmenisodz.plugins.v1", JSON.stringify({ version: 1, enabled: false })],
   ]);
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => values.get(key) ?? null,
@@ -29,7 +29,7 @@ it("ignores the retired Welcome setting and changes each bundled plugin independ
     },
   });
   expect(
-    await installation.changePlugin("disable", "buzz.github"),
+    await installation.changePlugin("disable", "colmenis.github"),
   ).toMatchObject({
     status: "ready",
     catalog: {
@@ -37,7 +37,9 @@ it("ignores the retired Welcome setting and changes each bundled plugin independ
     },
   });
   const reopened = createPluginStorage(catalog);
-  expect(await reopened.changePlugin("enable", "buzz.channels")).toMatchObject({
+  expect(
+    await reopened.changePlugin("enable", "colmenis.channels"),
+  ).toMatchObject({
     status: "ready",
     catalog: {
       plugins: [{ enabled: true }, { enabled: false }],
@@ -49,11 +51,11 @@ it("restores required Channels from saved disabled settings and rejects disablin
   const saved = JSON.stringify({
     version: 3,
     enabled: {
-      "buzz.channels": false,
-      "buzz.github": false,
+      "colmenis.channels": false,
+      "colmenis.github": false,
     },
   });
-  const values = new Map([["buzzodz.plugins.v1", saved]]);
+  const values = new Map([["colmenisodz.plugins.v1", saved]]);
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => values.get(key) ?? null,
     setItem: (key: string, value: string) => values.set(key, value),
@@ -65,12 +67,15 @@ it("restores required Channels from saved disabled settings and rejects disablin
       catalog: { plugins: [{ enabled: true }, { enabled: false }] },
     });
     await expect(
-      storage.changePlugin("disable", "buzz.channels"),
+      storage.changePlugin("disable", "colmenis.channels"),
     ).rejects.toThrow("Channels is required");
-    expect(values.get("buzzodz.plugins.v1")).toBe(saved);
+    expect(values.get("colmenisodz.plugins.v1")).toBe(saved);
   }
   expect(
-    await createPluginStorage(catalog).changePlugin("enable", "buzz.github"),
+    await createPluginStorage(catalog).changePlugin(
+      "enable",
+      "colmenis.github",
+    ),
   ).toMatchObject({
     status: "ready",
     catalog: { plugins: [{ enabled: true }, { enabled: true }] },
@@ -78,15 +83,15 @@ it("restores required Channels from saved disabled settings and rejects disablin
 });
 
 it.each(
-  ["buzz.bestie", "buzz.reminders", "buzz.workflows"].flatMap((id) =>
-    [true, false, undefined].map((saved) => ({ id, saved })),
+  ["colmenis.bestie", "colmenis.reminders", "colmenis.workflows"].flatMap(
+    (id) => [true, false, undefined].map((saved) => ({ id, saved })),
   ),
 )(
   "preserves saved $id=$saved and backfills legacy defaults",
   async ({ id, saved }) => {
     const flags = saved === undefined ? {} : { [id]: saved };
     const raw = JSON.stringify({ version: 3, enabled: flags });
-    const values = new Map([["buzzodz.plugins.v1", raw]]);
+    const values = new Map([["colmenisodz.plugins.v1", raw]]);
     vi.stubGlobal("localStorage", {
       getItem: (key: string) => values.get(key) ?? null,
       setItem: (key: string, value: string) => values.set(key, value),
@@ -100,10 +105,10 @@ it.each(
         reloadable: false,
         error: null,
         manifest: { id, name: id, apiVersion: 1 as const },
-        enabled: id === "buzz.bestie",
+        enabled: id === "colmenis.bestie",
       },
     ];
-    const expected = saved ?? id !== "buzz.bestie";
+    const expected = saved ?? id !== "colmenis.bestie";
     const storage = createPluginStorage(defaults);
     expect(await storage.getCatalog()).toMatchObject({
       status: "ready",
@@ -111,13 +116,13 @@ it.each(
         plugins: [{ enabled: true }, { enabled: true }, { enabled: expected }],
       },
     });
-    expect(JSON.parse(values.get("buzzodz.plugins.v1") ?? "").enabled[id]).toBe(
-      expected,
-    );
-    const initialized = values.get("buzzodz.plugins.v1");
+    expect(
+      JSON.parse(values.get("colmenisodz.plugins.v1") ?? "").enabled[id],
+    ).toBe(expected);
+    const initialized = values.get("colmenisodz.plugins.v1");
     await createPluginStorage(defaults).getCatalog();
-    expect(values.get("buzzodz.plugins.v1")).toBe(initialized);
-    await storage.changePlugin("disable", "buzz.github");
+    expect(values.get("colmenisodz.plugins.v1")).toBe(initialized);
+    await storage.changePlugin("disable", "colmenis.github");
     expect(await createPluginStorage(defaults).getCatalog()).toMatchObject({
       status: "ready",
       catalog: {
@@ -129,8 +134,10 @@ it.each(
 
 const optionalCatalog = (): PluginInfo[] => [
   ...catalog(),
-  ...["buzz.reminders", "buzz.workflows"].map((id) => bundledPlugin(id, false)),
-  bundledPlugin("buzz.bestie"),
+  ...["colmenis.reminders", "colmenis.workflows"].map((id) =>
+    bundledPlugin(id, false),
+  ),
+  bundledPlugin("colmenis.bestie"),
 ];
 function browserStorage() {
   const values = new Map<string, string>();
@@ -155,7 +162,7 @@ it.each([false, true])(
   "pins cold/existing browser profile (existing=%s) before later launches",
   async (existing) => {
     const storage = browserStorage();
-    if (existing) storage.setItem(`buzz-client.v1:${"a".repeat(64)}`, "{}");
+    if (existing) storage.setItem(`colmenis-client.v1:${"a".repeat(64)}`, "{}");
     for (let launch = 0; launch < 2; launch++) {
       expect(
         await createPluginStorage(optionalCatalog).getCatalog(),
@@ -172,11 +179,11 @@ it.each([false, true])(
         },
       });
       // The application writes client storage after its first plugin catalog.
-      storage.setItem(`buzz-client.v1:${"a".repeat(64)}`, "{}");
+      storage.setItem(`colmenis-client.v1:${"a".repeat(64)}`, "{}");
     }
     await createPluginStorage(optionalCatalog).changePlugin(
       "disable",
-      "buzz.workflows",
+      "colmenis.workflows",
     );
     expect(
       await createPluginStorage(optionalCatalog).getCatalog(),
@@ -205,19 +212,19 @@ it("pins all known defaults across future releases and initializes new plugins o
       plugins: [{ enabled: true }, { enabled: true }, { enabled: true }],
     },
   });
-  const saved = storage.getItem("buzzodz.plugins.v1");
+  const saved = storage.getItem("colmenisodz.plugins.v1");
   await createPluginStorage(() =>
     changed().map((p) => ({ ...p, enabled: false })),
   ).getCatalog();
-  expect(storage.getItem("buzzodz.plugins.v1")).toBe(saved);
+  expect(storage.getItem("colmenisodz.plugins.v1")).toBe(saved);
 });
 it("requires recovery for unreadable settings and resets to current defaults durably", async () => {
   const storage = browserStorage();
-  storage.setItem(`buzz-client.v1:${"a".repeat(64)}`, "{}");
-  storage.setItem("buzzodz.plugins.v1", "broken");
+  storage.setItem(`colmenis-client.v1:${"a".repeat(64)}`, "{}");
+  storage.setItem("colmenisodz.plugins.v1", "broken");
   const installation = createPluginStorage(optionalCatalog);
   expect(await installation.getCatalog()).toMatchObject({ status: "recovery" });
-  expect(storage.getItem("buzzodz.plugins.v1")).toBe("broken");
+  expect(storage.getItem("colmenisodz.plugins.v1")).toBe("broken");
   expect(await installation.recoverSettings()).toMatchObject({
     status: "ready",
     catalog: {
@@ -246,7 +253,7 @@ it("requires recovery for unreadable settings and resets to current defaults dur
   expect(
     Object.keys(storage).some(
       (key) =>
-        key.startsWith("buzzodz.plugins.v1.backup.") &&
+        key.startsWith("colmenisodz.plugins.v1.backup.") &&
         storage.getItem(key) === "broken",
     ),
   ).toBe(true);
@@ -262,28 +269,28 @@ it("does not activate a catalog whose initial defaults could not be saved", asyn
       reason: expect.stringContaining("Quota exceeded"),
     },
   );
-  expect(storage.getItem("buzzodz.plugins.v1")).toBe(null);
+  expect(storage.getItem("colmenisodz.plugins.v1")).toBe(null);
 });
 
 it.each(["corrupt", "saved"])(
   "preserves %s settings when writing reset defaults fails",
   async (kind) => {
     const storage = browserStorage();
-    const key = "buzzodz.plugins.v1";
+    const key = "colmenisodz.plugins.v1";
     const original =
       kind === "corrupt"
         ? "broken"
         : JSON.stringify({
             version: 3,
             enabled: {
-              "buzz.channels": true,
-              "buzz.github": false,
-              "buzz.reminders": false,
-              "buzz.workflows": false,
-              "buzz.bestie": false,
+              "colmenis.channels": true,
+              "colmenis.github": false,
+              "colmenis.reminders": false,
+              "colmenis.workflows": false,
+              "colmenis.bestie": false,
             },
           });
-    storage.setItem(`buzz-client.v1:${"a".repeat(64)}`, "{}");
+    storage.setItem(`colmenis-client.v1:${"a".repeat(64)}`, "{}");
     storage.setItem(key, original);
     const write = storage.setItem.getMockImplementation();
     if (!write) throw new Error("Missing storage writer");
@@ -349,12 +356,12 @@ it("migrates the Agents switch once and ignores v1's", async () => {
       .slice(0, 1)
       .map((plugin) => ({
         ...plugin,
-        manifest: { id: "buzz.agents", name: "Agents", apiVersion: 1 },
+        manifest: { id: "colmenis.agents", name: "Agents", apiVersion: 1 },
       }));
   const values = new Map([
     [
-      "buzzodz.plugins.v1",
-      JSON.stringify({ version: 2, enabled: { "buzz.agents": false } }),
+      "colmenisodz.plugins.v1",
+      JSON.stringify({ version: 2, enabled: { "colmenis.agents": false } }),
     ],
   ]);
   vi.stubGlobal("localStorage", {
@@ -366,14 +373,18 @@ it("migrates the Agents switch once and ignores v1's", async () => {
     catalog: { plugins: [{ enabled: true }] },
   });
   expect(
-    await installation.changePlugin("disable", "buzz.agents"),
+    await installation.changePlugin("disable", "colmenis.agents"),
   ).toMatchObject({ catalog: { plugins: [{ enabled: false }] } });
   expect(await createPluginStorage(agents).getCatalog()).toMatchObject({
     catalog: { plugins: [{ enabled: false }] },
   });
-  expect(JSON.parse(values.get("buzzodz.plugins.v1") ?? "").version).toBe(3);
-  expect(JSON.parse(values.get("buzzodz.plugins.v1") ?? "").enabled).toEqual({
-    "buzz.agents": false,
+  expect(JSON.parse(values.get("colmenisodz.plugins.v1") ?? "").version).toBe(
+    3,
+  );
+  expect(
+    JSON.parse(values.get("colmenisodz.plugins.v1") ?? "").enabled,
+  ).toEqual({
+    "colmenis.agents": false,
   });
 });
 
@@ -382,10 +393,10 @@ it.each([true, false])(
   async (enabled) => {
     const values = new Map([
       [
-        "buzzodz.plugins.v1",
+        "colmenisodz.plugins.v1",
         JSON.stringify({
           version: 2,
-          enabled: { "buzz.agents": !enabled, "buzz.agents2": enabled },
+          enabled: { "colmenis.agents": !enabled, "colmenis.agents2": enabled },
         }),
       ],
     ]);
@@ -398,16 +409,16 @@ it.each([true, false])(
         .slice(0, 1)
         .map((plugin) => ({
           ...plugin,
-          manifest: { id: "buzz.agents", name: "Agents", apiVersion: 1 },
+          manifest: { id: "colmenis.agents", name: "Agents", apiVersion: 1 },
         }));
     for (let n = 0; n < 2; n++) {
       expect(await createPluginStorage(agents).getCatalog()).toMatchObject({
         catalog: { plugins: [{ enabled }] },
       });
     }
-    expect(JSON.parse(values.get("buzzodz.plugins.v1") ?? "")).toEqual({
+    expect(JSON.parse(values.get("colmenisodz.plugins.v1") ?? "")).toEqual({
       version: 3,
-      enabled: { "buzz.agents": enabled },
+      enabled: { "colmenis.agents": enabled },
     });
   },
 );
@@ -420,26 +431,26 @@ it.each([
   "carries the bundled Docs preference across the ID change ($legacy to $expected)",
   async ({ legacy, current, expected }) => {
     const storage = browserStorage();
-    const key = "buzzodz.plugins.v1";
+    const key = "colmenisodz.plugins.v1";
     storage.setItem(
       key,
       JSON.stringify({
         version: 3,
-        enabled: { "com.squareup.docs": legacy, "buzz.docs": current },
+        enabled: { "com.squareup.docs": legacy, "colmenis.docs": current },
       }),
     );
     const open = () =>
-      createPluginStorage(() => [bundledPlugin("buzz.docs", false)]);
+      createPluginStorage(() => [bundledPlugin("colmenis.docs", false)]);
     expect(await open().getCatalog()).toMatchObject({
       status: "ready",
       catalog: {
-        plugins: [{ manifest: { id: "buzz.docs" }, enabled: expected }],
+        plugins: [{ manifest: { id: "colmenis.docs" }, enabled: expected }],
       },
     });
     expect(JSON.parse(storage.getItem(key) ?? "").enabled).toEqual({
-      "buzz.docs": expected,
+      "colmenis.docs": expected,
     });
-    await open().changePlugin(expected ? "disable" : "enable", "buzz.docs");
+    await open().changePlugin(expected ? "disable" : "enable", "colmenis.docs");
     expect(await open().getCatalog()).toMatchObject({
       status: "ready",
       catalog: { plugins: [{ enabled: !expected }] },

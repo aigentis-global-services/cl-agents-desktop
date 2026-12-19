@@ -146,7 +146,7 @@ export function WorkflowScheduleFields({
 
       {schedule.frequency === "weekly" && (
         <fieldset className="workflow-pills">
-          <legend className="buzz-field-label">Repeat on</legend>
+          <legend className="colmenis-field-label">Repeat on</legend>
           <div className="workflow-pill-grid" data-columns="7">
             {WEEKDAYS.map(([value, label, shortLabel]) => {
               const inputId = `${id}-weekday-${value}`;

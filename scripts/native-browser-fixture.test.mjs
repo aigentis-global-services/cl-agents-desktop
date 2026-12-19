@@ -11,10 +11,10 @@ afterEach(() => {
     rmSync(directory, { recursive: true, force: true });
 });
 function fixture() {
-  const directory = mkdtempSync(join(tmpdir(), "buzz-native-fixture-"));
+  const directory = mkdtempSync(join(tmpdir(), "colmenis-native-fixture-"));
   directories.push(directory);
   writeFileSync(join(directory, "revision"), "checked-revision\n");
-  const names = ["fixture-bridge", "buzzodz"];
+  const names = ["fixture-bridge", "colmenisodz"];
   for (const name of names)
     writeFileSync(join(directory, name), name, { mode: 0o755 });
   writeFileSync(
@@ -34,28 +34,28 @@ it("verifies both native executables from one revision and checksum manifest", (
   expect(verifiedFixture(directory, "checked-revision")).toBe(
     join(directory, "fixture-bridge"),
   );
-  expect(verifiedFixture(directory, "checked-revision", "buzzodz")).toBe(
-    join(directory, "buzzodz"),
+  expect(verifiedFixture(directory, "checked-revision", "colmenisodz")).toBe(
+    join(directory, "colmenisodz"),
   );
 });
 
 it("rejects a different revision, missing checksum, altered CLI and nonexecutable CLI", () => {
   const directory = fixture();
   expect(() =>
-    verifiedFixture(directory, "wrong-revision", "buzzodz"),
+    verifiedFixture(directory, "wrong-revision", "colmenisodz"),
   ).toThrow();
   expect(() =>
     verifiedFixture(directory, "checked-revision", "missing"),
   ).toThrow();
-  writeFileSync(join(directory, "buzzodz"), "altered");
+  writeFileSync(join(directory, "colmenisodz"), "altered");
   expect(() =>
-    verifiedFixture(directory, "checked-revision", "buzzodz"),
+    verifiedFixture(directory, "checked-revision", "colmenisodz"),
   ).toThrow();
-  writeFileSync(join(directory, "buzzodz"), "buzzodz");
+  writeFileSync(join(directory, "colmenisodz"), "colmenisodz");
   if (process.platform !== "win32") {
-    chmodSync(join(directory, "buzzodz"), 0o644);
+    chmodSync(join(directory, "colmenisodz"), 0o644);
     expect(() =>
-      verifiedFixture(directory, "checked-revision", "buzzodz"),
+      verifiedFixture(directory, "checked-revision", "colmenisodz"),
     ).toThrow();
   }
 });

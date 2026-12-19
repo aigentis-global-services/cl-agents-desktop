@@ -93,8 +93,8 @@ export type FirstRunAccount = Readonly<{
    */
   bind(pubkey: string): Promise<void>;
   /**
-   * Binds installed old Buzz's key, which native signs with straight from old
-   * Buzz's storage and never saves, and resolves to it; then it may be saved
+   * Binds installed the classic app's key, which native signs with straight from old
+   * Colmenis's storage and never saves, and resolves to it; then it may be saved
    * here. Resolves null when there is no usable old key: none can be read, or
    * kgoose refuses it as another account's (`pubkey_already_bound`).
    */
@@ -184,7 +184,7 @@ const OTHER_KEY =
 
 const KEY_CHANGED =
   "The key on this device changed before it could be linked, so your Builderlab account wasn’t changed.";
-/** Native could not read old Buzz's key: there is none, access was denied, or it is malformed. */
+/** Native could not read the classic app's key: there is none, access was denied, or it is malformed. */
 class LegacyUnusable extends Error {}
 
 /**
@@ -209,7 +209,7 @@ const transient = (error: unknown, status?: number) =>
         : error;
 
 /**
- * kgoose identity codes (`BuzzNostrIdentityErrorCode`) the hosted card's table
+ * kgoose identity codes (`ColmenisNostrIdentityErrorCode`) the hosted card's table
  * lacks, in first run's voice. The card reads `unknown` as its deletion
  * service's, so it takes the step's fallback (no `message`). A code about one
  * challenge is `retryable` whatever its status: Try again re-runs `bind()`,
@@ -545,7 +545,7 @@ function kgooseAccount(
     );
   /**
    * kgoose's challenge, the native kind-24243 signer, then verify: binds
-   * `pubkey`, the key on this device, or without it old Buzz's key, and
+   * `pubkey`, the key on this device, or without it the classic app's key, and
    * resolves to the key bound. Sends nothing more once the account already
    * holds that key, so running it again after a failure never meets 409
    * `pubkey_already_bound`.
@@ -574,11 +574,11 @@ function kgooseAccount(
     // Native code signs a well-formed challenge for production Builderlab
     // or the build URL's origin, so the read above passes on only the
     // latter. It signs with whatever key secure storage holds now, or old
-    // Buzz's while none is saved. Verify binds the signer, which linking
+    // Colmenis's while none is saved. Verify binds the signer, which linking
     // again cannot undo, so only `pubkey`'s signature may reach kgoose.
-    // Old Buzz's key that can't be read answers null, so setup makes a new
+    // The classic app's key that can't be read answers null, so setup makes a new
     // key. Any rejection, such as a challenge that expired, is a failure to
-    // retry: a retry still links old Buzz's key.
+    // retry: a retry still links the classic app's key.
     const event = await invoke<{ pubkey?: unknown } | null>(
       "identity_sign_builderlab_binding",
       pubkey ? { challenge } : { challenge, legacy: true },
@@ -817,7 +817,7 @@ function seededRecovery(
 }
 
 /**
- * The reads answered from the `BUZZ_DEV_FIRST_RUN_ACCOUNT` development seed.
+ * The reads answered from the `COLMENIS_DEV_FIRST_RUN_ACCOUNT` development seed.
  * Binding, unlinking and backup succeed without a request, a native signature
  * or a native backup command, in every build; a seeded `backup` kind fails
  * every backup with that kind's page instead (`fail-once`: only this sign-in's
@@ -842,7 +842,7 @@ export function seededAccount(
       Promise.reject(new Error("The development seed creates no communities.")),
     saveCommunity: () => Promise.resolve(),
     bind: () => Promise.resolve(),
-    // The seed models no old Buzz key: setup makes a new one.
+    // The seed models no the classic app key: setup makes a new one.
     bindLegacy: () => Promise.resolve(null),
     unbind: () =>
       seed.unlink

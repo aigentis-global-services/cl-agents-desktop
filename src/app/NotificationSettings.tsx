@@ -132,7 +132,7 @@ export function NotificationSettings({
   }, [active, preferences, stopPreview]);
   const desktopAlertsEnabled = !state.developmentPaused && preferences.enabled;
   const permissionStatus = state.developmentPaused
-    ? "Notifications are paused by your local development setting. Remove BUZZ_DEV_NOTIFICATIONS=0 from .env.local and restart the dev server to resume normal behavior. Your saved alert choices are unchanged."
+    ? "Notifications are paused by your local development setting. Remove COLMENIS_DEV_NOTIFICATIONS=0 from .env.local and restart the dev server to resume normal behavior. Your saved alert choices are unchanged."
     : state.requesting
       ? "Waiting for system permission…"
       : permission === "denied"

@@ -23,7 +23,7 @@ test("loaded avatar artwork stays mounted through status changes", async ({
   const group = page.locator(".component-specimen-group").filter({
     has: page.getByRole("heading", { name: "Status transitions" }),
   });
-  const artwork = group.locator(".buzz-avatar img");
+  const artwork = group.locator(".colmenis-avatar img");
   await expect(artwork).toHaveAttribute("data-loaded", "true");
   await expect(artwork).toHaveCSS("opacity", "1");
   await artwork.evaluate((image) =>
@@ -85,7 +85,7 @@ test("built viewer loads every specimen and foundation without app connections",
   page.on("websocket", (ws) => sockets.push(ws.url()));
   await page.goto(viewer);
   await expect(
-    page.getByRole("heading", { name: "Buzz Design System", exact: true }),
+    page.getByRole("heading", { name: "Colmenis Design System", exact: true }),
   ).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Design system" });
   for (const component of COMPONENTS) {
@@ -362,13 +362,13 @@ test("tab variants keep the whole keyboard focus ring inside their scrolling lis
     if (await toggle.count()) await toggle.press("Enter");
     const checked: string[] = [];
     for (const [variant, selector, offset] of [
-      ["panel", ".buzz-tabs-tab", "2px"],
+      ["panel", ".colmenis-tabs-tab", "2px"],
       ["navigation", ".navigation-item", "-2px"],
-      ["chrome", ".buzz-tabs-tab", "2px"],
-      ["workspace", ".buzz-tabs-tab", "2px"],
+      ["chrome", ".colmenis-tabs-tab", "2px"],
+      ["workspace", ".colmenis-tabs-tab", "2px"],
     ] as const) {
       const strip = page
-        .locator(`.buzz-tabs[data-variant="${variant}"]`)
+        .locator(`.colmenis-tabs[data-variant="${variant}"]`)
         .first();
       if (!(await strip.count())) continue;
       const focused = strip.locator(selector).first();
@@ -458,7 +458,7 @@ test("viewer does not replace host styles or appearance ownership", async ({
   page,
   context,
 }) => {
-  const settings = `/#buzz=${encodeURIComponent(JSON.stringify({ version: 1, kind: "settings" }))}`;
+  const settings = `/#colmenis=${encodeURIComponent(JSON.stringify({ version: 1, kind: "settings" }))}`;
   await page.goto(`http://localhost:1444${settings}`);
   await expect(
     page.getByRole("heading", { name: "Settings", exact: true }),
@@ -467,7 +467,7 @@ test("viewer does not replace host styles or appearance ownership", async ({
     page.evaluate(() => ({
       storage: JSON.stringify(
         Object.entries(localStorage)
-          .filter(([key]) => key !== "buzz-design-viewer-color-scheme")
+          .filter(([key]) => key !== "colmenis-design-viewer-color-scheme")
           .sort(),
       ),
       mode: document.documentElement.getAttribute("data-color-mode"),
@@ -596,7 +596,10 @@ test("a stale or renamed link explains itself instead of rendering blank", async
     ).toBeVisible();
     await page.getByRole("link", { name: "Go to the overview" }).click();
     await expect(
-      page.getByRole("heading", { name: "Buzz Design System", exact: true }),
+      page.getByRole("heading", {
+        name: "Colmenis Design System",
+        exact: true,
+      }),
     ).toBeVisible();
   }
   expect([...pageErrors.unexplained(), ...failures]).toEqual([]);
@@ -798,7 +801,7 @@ test("button loading keeps focus and labels stay single-line in constrained layo
   // A pointer press drops the modality fact, so the ring goes away.
   await expect(save).toHaveCSS("outline-style", "none");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(save.locator(".buzz-button-spinner")).toHaveCSS(
+  await expect(save.locator(".colmenis-button-spinner")).toHaveCSS(
     "animation-name",
     "none",
   );
@@ -825,7 +828,7 @@ test("button loading keeps focus and labels stay single-line in constrained layo
         "Allow notifications for this workspace",
       ]) {
         const button = page.getByRole("button", { name, exact: true });
-        const label = button.locator(".buzz-button-label");
+        const label = button.locator(".colmenis-button-label");
         await expect
           .poll(() =>
             label.evaluate((el) => {
@@ -865,7 +868,7 @@ test("dialog motion retains exit presence and respects immediate interaction pat
   const trigger = page
     .getByRole("region", { name: "Single field", exact: true })
     .getByRole("button", { name: "Open dialog", exact: true });
-  const popup = page.locator(".buzz-dialog");
+  const popup = page.locator(".colmenis-dialog");
   // Hold real CSS transitions, so intermediate presence does not depend on speed.
   await page.evaluate(() => {
     document.addEventListener(
@@ -873,7 +876,7 @@ test("dialog motion retains exit presence and respects immediate interaction pat
       (event) => {
         if (
           !(event.target instanceof HTMLElement) ||
-          !event.target.matches('.buzz-dialog[data-motion="default"]')
+          !event.target.matches('.colmenis-dialog[data-motion="default"]')
         )
           return;
         for (const animation of event.target.getAnimations()) animation.pause();
@@ -1275,7 +1278,7 @@ test("form choice popups settle, retain exit presence, and respect immediate mot
   // Select retains a hidden portal to measure labels; Combobox unmounts it.
   // Both must remove the active surface after its exit completes.
   const popup = page.locator(
-    ".buzz-select-positioner:not([hidden]) .buzz-select-popup",
+    ".colmenis-select-positioner:not([hidden]) .colmenis-select-popup",
   );
   await page.evaluate(() => {
     document.addEventListener(
@@ -1283,7 +1286,7 @@ test("form choice popups settle, retain exit presence, and respect immediate mot
       (event) => {
         if (
           !(event.target instanceof HTMLElement) ||
-          !event.target.matches(".buzz-select-popup")
+          !event.target.matches(".colmenis-select-popup")
         )
           return;
         for (const animation of event.target.getAnimations()) animation.pause();
@@ -1667,7 +1670,7 @@ test("empty states preserve grouping and contain translated copy at 200 percent"
   page,
 }, info) => {
   await page.goto(`${viewer}#/design/components/empty-state`);
-  const cards = page.locator(".buzz-empty-state");
+  const cards = page.locator(".colmenis-empty-state");
   await expect(cards).toHaveCount(2);
   await page.evaluate(() => document.fonts.ready);
   for (const width of [1440, 800, 390]) {
@@ -1702,11 +1705,11 @@ test("empty states preserve grouping and contain translated copy at 200 percent"
               document.documentElement.style.fontSize = scale;
               document.documentElement.dir = direction;
               root.setAttribute("lang", copy.lang);
-              const title = root.querySelector(".buzz-empty-state-title");
+              const title = root.querySelector(".colmenis-empty-state-title");
               const description = root.querySelector(
-                ".buzz-empty-state-description",
+                ".colmenis-empty-state-description",
               );
-              const action = root.querySelector(".buzz-button-label");
+              const action = root.querySelector(".colmenis-button-label");
               if (!title || !description || !action)
                 throw new Error("Empty-state specimen is incomplete");
               title.textContent = copy.title;
@@ -1746,7 +1749,7 @@ test("empty states preserve grouping and contain translated copy at 200 percent"
               .first()
               .getByRole("button")
               .evaluate((button) => {
-                const label = button.querySelector(".buzz-button-label");
+                const label = button.querySelector(".colmenis-button-label");
                 if (!label) throw new Error("Missing action label");
                 const style = getComputedStyle(label);
                 const canvas = document.createElement("canvas");
@@ -1810,7 +1813,7 @@ test("dialog footer focus rings remain visible in both themes and widths", async
         await expect
           .poll(async () =>
             button.evaluate((element) => {
-              const footer = element.closest(".buzz-dialog-actions");
+              const footer = element.closest(".colmenis-dialog-actions");
               if (!footer) throw new Error("Missing dialog footer");
               const control = element.getBoundingClientRect();
               const bounds = footer.getBoundingClientRect();

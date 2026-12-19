@@ -112,11 +112,11 @@ export function useSearchSettings({
   );
   const moderationAccess = useSyncExternalStore(
     adminAccess?.subscribe ?? noSubscribe,
-    () => adminAccess?.status("buzz.moderation") ?? "unavailable",
+    () => adminAccess?.status("colmenis.moderation") ?? "unavailable",
   );
   const staffAccess = useSyncExternalStore(
     adminAccess?.subscribe ?? noSubscribe,
-    () => adminAccess?.status("buzz.relay-staff") ?? "unavailable",
+    () => adminAccess?.status("colmenis.relay-staff") ?? "unavailable",
   );
   const needle = query.trim().toLowerCase();
   if (!needle) return [];
@@ -128,7 +128,7 @@ export function useSearchSettings({
       ).groups.flatMap((group) =>
         group.sections.flatMap((section) => {
           const match = matchSection(section.label, needle);
-          // A group label such as "Buzz" or "Community" names many sections,
+          // A group label such as "Colmenis" or "Community" names many sections,
           // so it ranks a step behind a section's own label, as a plugin's
           // category does.
           const rank = Math.min(
@@ -184,7 +184,7 @@ export function useSearchSettings({
               if (result.status !== "opened") return;
               const target = document.getElementById(`setting-${entry.id}`);
               const row =
-                target?.closest<HTMLElement>(".buzz-preference-row") ??
+                target?.closest<HTMLElement>(".colmenis-preference-row") ??
                 document.getElementById("setting-delivery");
               if (
                 !row ||
@@ -230,10 +230,10 @@ export function useSearchSettings({
             if (!Number.isFinite(rank)) return [];
             const restricted =
               plugin.source === "bundled" &&
-              (plugin.manifest.id === "buzz.moderation" ||
-                plugin.manifest.id === "buzz.relay-staff");
+              (plugin.manifest.id === "colmenis.moderation" ||
+                plugin.manifest.id === "colmenis.relay-staff");
             const access =
-              plugin.manifest.id === "buzz.moderation"
+              plugin.manifest.id === "colmenis.moderation"
                 ? moderationAccess
                 : staffAccess;
             const blocked =
@@ -252,7 +252,7 @@ export function useSearchSettings({
                 plugin.manifest.name,
                 category,
                 <>
-                  {plugin.manifest.id === "buzz.channels" ? (
+                  {plugin.manifest.id === "colmenis.channels" ? (
                     <PreferenceRow
                       variant="search"
                       icon={<SquaresFourIcon size={21} />}

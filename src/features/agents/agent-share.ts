@@ -1,5 +1,5 @@
 // What an agent shares to its community's catalog (NIP-AP kind 30175) and
-// exports as a buzz-agent-snapshot v1 file, the format block/buzz writes. Both
+// exports as a buzz-agent-snapshot v1 file, the format aigentis-global-services/cl-agents-core writes. Both
 // are built from an explicit allowlist: no key, workspace, environment or
 // memory crosses this boundary.
 import { avatarSource } from "../../shared/avatar-source";
@@ -27,7 +27,7 @@ const credentialLike = (value: string) =>
     value,
   );
 
-// What block/buzz `validate_agent_definition_text` admits: what a person
+// What aigentis-global-services/cl-agents-core `validate_agent_definition_text` admits: what a person
 // reviews is what the agent receives, so text without a visible glyph is
 // refused, apart from the joiners and selectors that compose an emoji. These
 // are the Unicode Default_Ignorable_Code_Point ranges.
@@ -81,7 +81,7 @@ function visible(value: string, label: string, layout: boolean) {
   });
 }
 
-/** Refuses a name or instructions block/buzz would refuse. */
+/** Refuses a name or instructions aigentis-global-services/cl-agents-core would refuse. */
 export function checkText(name: string, instructions: string) {
   const chars = Array.from(name).length;
   if (chars > 128)
@@ -121,7 +121,7 @@ export function shareable(
   const instructions = type.carry?.(agent.config).instructions ?? "";
   checkText(agent.name, instructions);
   // A query or fragment can carry a token, so such a picture stays behind
-  // whole, as in earlier Buzz, rather than cut into a broken URL.
+  // whole, as in earlier Colmenis, rather than cut into a broken URL.
   const source = https(agent.picture);
   const picture = source && !/[?#]/.test(source) ? source : undefined;
   const definition = {
@@ -330,7 +330,7 @@ function pngManifest(bytes: Uint8Array): Uint8Array {
 }
 
 /** Reads an `.agent.json` or `.agent.png` snapshot, refusing an oversized one
- * before reading it in. What a Buzz agent has no place for, such as memory or
+ * before reading it in. What a Colmenis agent has no place for, such as memory or
  * an inline avatar, stays behind. */
 export async function readSnapshot(file: Blob): Promise<SharedDefinition> {
   const head = new Uint8Array(await file.slice(0, PNG.length).arrayBuffer());

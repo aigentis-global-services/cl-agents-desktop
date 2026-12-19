@@ -283,7 +283,7 @@
      slot; it takes the same tile, so the icon column reads as one set. */
   .search-palette[data-search-peek]
     .search-palette-group[data-tone]
-    .buzz-preference-row-icon {
+    .colmenis-preference-row-icon {
     justify-content: center;
     border-radius: calc(var(--radius-chip) - var(--space-1));
     background: var(--peek-fill);
@@ -291,15 +291,15 @@
   }
   .search-palette[data-search-peek]
     .search-palette-group[data-tone]
-    .buzz-preference-row-icon
+    .colmenis-preference-row-icon
     > svg {
     width: 0.9375rem;
     height: 0.9375rem;
   }
   .search-palette[data-search-peek]
     .search-palette-group[data-tone]
-    .buzz-preference-row[data-disabled]
-    .buzz-preference-row-icon {
+    .colmenis-preference-row[data-disabled]
+    .colmenis-preference-row-icon {
     color: var(--text-unavailable);
   }
   .search-palette[data-search-peek]

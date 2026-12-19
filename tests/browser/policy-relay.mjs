@@ -29,7 +29,7 @@ export function policyRelay({
   let closedAcceptance;
   let presenceHeld = false;
   // A NIP-FI front-door refusal: every signed request gets the relay's exact
-  // plain-text denial (buzz-auth `nip_fi/denial.rs`) until cleared.
+  // plain-text denial (colmenis-auth `nip_fi/denial.rs`) until cleared.
   let refusal;
   const presenceWaiters = [];
   report.presenceSnapshots = [];

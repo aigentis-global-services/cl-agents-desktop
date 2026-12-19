@@ -45,7 +45,7 @@ import { useRecoveryOwns } from "../../features/relay/RecoveryNotice";
 import { rosterRecovering } from "../../features/relay/live-recovery";
 import type { Navigation } from "../../features/navigation/controller";
 import type { OpenTarget } from "../../features/navigation/targets";
-import { buzzLinkTarget } from "../../features/navigation/buzz-links";
+import { colmenisLinkTarget } from "../../features/navigation/colmenis-links";
 import {
   resetNewChatProject,
   soloDraftInput,
@@ -135,7 +135,7 @@ export function SoloInventory({
     target.kind === "conversation" ? target.channelId : undefined;
   const draft =
     target.kind === "page" &&
-    target.pluginId === "buzz.channels" &&
+    target.pluginId === "colmenis.channels" &&
     target.pageId === "channels"
       ? soloDraft(target.route?.params)
       : undefined;
@@ -186,8 +186,8 @@ export function SoloInventory({
       if (handoff && handoff.session !== session) return;
       const destination =
         messageId && session.viewer
-          ? buzzLinkTarget(
-              `buzz://message?channel=${channelId}&id=${messageId}`,
+          ? colmenisLinkTarget(
+              `colmenis://message?channel=${channelId}&id=${messageId}`,
               {
                 viewer: session.viewer,
                 communityOrigin: scope.slice(0, -(session.viewer.length + 1)),

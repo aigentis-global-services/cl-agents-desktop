@@ -1,14 +1,16 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import type { BuzzClient } from "../../buzz-mcp/client";
-import type { AddedTool } from "../../buzz-mcp/session-tools";
+import type { ColmenisClient } from "../../colmenis-mcp/client";
+import type { AddedTool } from "../../colmenis-mcp/session-tools";
 import type { GitHubCli } from "./gh";
 import { addPullStateTool } from "./pull-state-tool";
 import { createPullStates } from "./pull-states";
 import { gitHubPulls } from "./service";
 
-const pull = "https://github.com/block/buzz-app/pull/7";
-const second = "https://github.com/block/buzz/pull/9";
+const pull =
+  "https://github.com/aigentis-global-services/cl-agents-desktop/pull/7";
+const second =
+  "https://github.com/aigentis-global-services/cl-agents-core/pull/9";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -37,7 +39,9 @@ it("gives other plugins the states links read, and never reads GitHub itself", a
   // Asking about a pull request nobody shows reads nothing.
   expect(github.prState(pull)).toBeUndefined();
   expect(
-    github.prState("https://github.com/block/buzz-app/issues/7"),
+    github.prState(
+      "https://github.com/aigentis-global-services/cl-agents-desktop/issues/7",
+    ),
   ).toBeUndefined();
   await new Promise((resolve) => setTimeout(resolve, 20));
   expect(gh).not.toHaveBeenCalled();
@@ -53,7 +57,7 @@ it("gives other plugins the states links read, and never reads GitHub itself", a
   expect(github.prState(pull)?.state).toBe("merged");
   // The same pull request, however its link is written.
   expect(
-    github.prState("https://github.com/Block/Buzz-App/pull/7/files")?.state,
+    github.prState("https://github.com/Block/Colmenis-App/pull/7/files")?.state,
   ).toBe("merged");
   expect(github.prState(second)?.state).toBe("draft");
 
@@ -63,7 +67,8 @@ it("gives other plugins the states links read, and never reads GitHub itself", a
 });
 
 it("gives nothing for an issue the links hold, though its read is announced", async () => {
-  const issue = "https://github.com/block/buzz-app/issues/8";
+  const issue =
+    "https://github.com/aigentis-global-services/cl-agents-desktop/issues/8";
   const gh = vi.fn(async () => ({
     r0: { issue: { state: "CLOSED", stateReason: "COMPLETED", title: "Done" } },
   })) as unknown as GitHubCli & ReturnType<typeof vi.fn>;
@@ -179,7 +184,7 @@ it("answers as the agent tool github_pr_state does, without reading again", asyn
   const tool = tools[0] as AddedTool;
   const ask = async (args: Record<string, unknown>) =>
     JSON.parse(
-      String(await tool.call({} as BuzzClient, { channel: "c" }, args)),
+      String(await tool.call({} as ColmenisClient, { channel: "c" }, args)),
     );
 
   const unwatch = states.watch(pull, () => {});
@@ -233,7 +238,7 @@ it("tells observers when reading again starts failing and when it works again", 
   const read = async () => {
     at += 120_000;
     vi.setSystemTime(at);
-    await tool.call({} as BuzzClient, { channel: "c" }, { url: pull });
+    await tool.call({} as ColmenisClient, { channel: "c" }, { url: pull });
   };
   const observed = vi.fn();
   github.subscribe(observed);
@@ -280,9 +285,13 @@ it("gives each plugin its own copy of the details' lists and objects", async () 
         baseRefName: "main",
         headRefName: "fix",
         headRefOid: "abc123",
-        headRepository: { nameWithOwner: "block/buzz-app" },
+        headRepository: {
+          nameWithOwner: "aigentis-global-services/cl-agents-desktop",
+        },
         headRepositoryOwner: { login: "block" },
-        baseRepository: { nameWithOwner: "block/buzz-app" },
+        baseRepository: {
+          nameWithOwner: "aigentis-global-services/cl-agents-desktop",
+        },
         additions: 3,
         deletions: 1,
         changedFiles: 2,

@@ -23,7 +23,7 @@ afterEach(() => {
 });
 
 const relayUrl = `https://relay.test/media/${"a".repeat(64)}.jpg`;
-const source = `buzz-media://localhost/${encodeURIComponent(relayUrl)}`;
+const source = `colmenis-media://localhost/${encodeURIComponent(relayUrl)}`;
 // A valid 1×1 transparent PNG.
 const PNG = Uint8Array.from(
   atob(

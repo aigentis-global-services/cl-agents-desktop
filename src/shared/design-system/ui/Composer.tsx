@@ -45,7 +45,7 @@ export function Composer({
 
   return (
     <form
-      className="buzz-composer"
+      className="colmenis-composer"
       data-composer-surface=""
       aria-label={label}
       aria-busy={sending || undefined}
@@ -64,16 +64,18 @@ export function Composer({
       </label>
       <textarea
         id={inputId}
-        className="buzz-composer-input"
+        className="colmenis-composer-input"
         rows={rows}
         value={value}
         placeholder={placeholder}
         disabled={unavailable}
         onChange={(event) => onValueChange(event.target.value)}
       />
-      {context ? <div className="buzz-composer-context">{context}</div> : null}
-      <div className="buzz-composer-actions">
-        <div className="buzz-composer-tools">{tools}</div>
+      {context ? (
+        <div className="colmenis-composer-context">{context}</div>
+      ) : null}
+      <div className="colmenis-composer-actions">
+        <div className="colmenis-composer-tools">{tools}</div>
         {trailingTool}
         <IconButton
           hint="familiar"
@@ -87,12 +89,12 @@ export function Composer({
         />
       </div>
       {status ? (
-        <div className="buzz-composer-status" role="status">
+        <div className="colmenis-composer-status" role="status">
           {status}
         </div>
       ) : null}
       {error ? (
-        <div className="buzz-composer-error" role="alert">
+        <div className="colmenis-composer-error" role="alert">
           {error}
         </div>
       ) : null}

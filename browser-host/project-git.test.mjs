@@ -19,7 +19,7 @@ let root,
   rejected = false;
 const requests = [];
 beforeAll(async () => {
-  root = await mkdtemp(join(tmpdir(), "buzz-git-fixture-"));
+  root = await mkdtemp(join(tmpdir(), "colmenis-git-fixture-"));
   const source = join(root, "source");
   await mkdir(source);
   const git = (...args) =>

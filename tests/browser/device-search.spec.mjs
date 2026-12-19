@@ -8,7 +8,7 @@ test("searching this device shows its rows on the key and the relay's below them
   app,
 }) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-search-device.v1", "on"),
+    localStorage.setItem("colmenis-search-device.v1", "on"),
   );
   await page.goto(app.origin);
   await expect(page.locator("[data-message-id]").first()).toBeVisible();

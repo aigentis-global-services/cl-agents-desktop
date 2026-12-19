@@ -358,14 +358,16 @@ test("custom color and footer resize together without reversing direction", asyn
   });
   await custom.waitFor({ state: "visible" });
   // Finish the initial tab transition before measuring the two custom-color states.
-  await animationsSettled(page.locator("[data-buzz-ui].popover-surface"), {
+  await animationsSettled(page.locator("[data-colmenis-ui].popover-surface"), {
     subtree: true,
   });
   for (const name of ["Custom background color", "Use color"]) {
     const frames = await page
       .getByRole("button", { name, exact: true })
       .evaluate(async (button) => {
-        const popup = document.querySelector("[data-buzz-ui].popover-surface");
+        const popup = document.querySelector(
+          "[data-colmenis-ui].popover-surface",
+        );
         const picker = popup.querySelector(
           'fieldset[aria-label="Avatar picker"]',
         );

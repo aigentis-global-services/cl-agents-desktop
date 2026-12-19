@@ -88,8 +88,8 @@ export function Select({
   }, [choices]);
   const control = (
     <div
-      data-buzz-ui=""
-      className="buzz-select text-body"
+      data-colmenis-ui=""
+      className="colmenis-select text-body"
       data-variant={variant}
       data-appearance={appearance}
     >
@@ -124,17 +124,17 @@ export function Select({
         )}
         {variant === "field" ? (
           <BaseSelect.Trigger
-            data-buzz-ui=""
-            className="buzz-input buzz-select-trigger"
+            data-colmenis-ui=""
+            className="colmenis-input colmenis-select-trigger"
           >
-            <span className="buzz-select-value-content">
+            <span className="colmenis-select-value-content">
               {leading && (
-                <span className="buzz-select-leading" aria-hidden="true">
+                <span className="colmenis-select-leading" aria-hidden="true">
                   {leading}
                 </span>
               )}
               <BaseSelect.Value
-                className="buzz-select-value"
+                className="colmenis-select-value"
                 placeholder={selectedValue === null ? placeholder : undefined}
                 data-placeholder={selectedValue === null ? "" : undefined}
               >
@@ -144,7 +144,7 @@ export function Select({
             <BaseSelect.Icon>
               <CaretDownIcon
                 size={16}
-                className="buzz-dropdown-chevron"
+                className="colmenis-dropdown-chevron"
                 aria-hidden="true"
               />
             </BaseSelect.Icon>
@@ -170,16 +170,21 @@ export function Select({
                 }
                 size={size ?? (variant === "compact" ? "sm" : "md")}
               >
-                <span className="buzz-select-value-content">
+                <span className="colmenis-select-value-content">
                   {leading && (
-                    <span className="buzz-select-leading" aria-hidden="true">
+                    <span
+                      className="colmenis-select-leading"
+                      aria-hidden="true"
+                    >
                       {leading}
                     </span>
                   )}
-                  <span className="buzz-select-value-text">
+                  <span className="colmenis-select-value-text">
                     <BaseSelect.Value
                       className={
-                        variant === "compact" ? "buzz-select-value" : undefined
+                        variant === "compact"
+                          ? "colmenis-select-value"
+                          : undefined
                       }
                       title={
                         variant === "compact"
@@ -195,7 +200,7 @@ export function Select({
                       {valueLabel}
                     </BaseSelect.Value>
                     {variant === "compact" && valueSuffix && (
-                      <span className="buzz-select-value-suffix">
+                      <span className="colmenis-select-value-suffix">
                         {valueSuffix}
                       </span>
                     )}
@@ -204,7 +209,7 @@ export function Select({
                 <BaseSelect.Icon>
                   <CaretDownIcon
                     size={14}
-                    className="buzz-dropdown-chevron"
+                    className="colmenis-dropdown-chevron"
                     aria-hidden="true"
                   />
                 </BaseSelect.Icon>
@@ -214,25 +219,25 @@ export function Select({
         )}
         <BaseSelect.Portal>
           <BaseSelect.Positioner
-            className="buzz-select-positioner"
+            className="colmenis-select-positioner"
             sideOffset={4}
             align={align}
             alignItemWithTrigger={false}
           >
             <BaseSelect.Popup
-              data-buzz-ui=""
-              className="buzz-select-popup text-body"
+              data-colmenis-ui=""
+              className="colmenis-select-popup text-body"
               data-variant={variant}
             >
               <BaseSelect.List>
                 {groups.map((group, groupIndex) => (
                   <Fragment key={group.options[0]?.value ?? group.label}>
                     {groupIndex > 0 && group.separator && (
-                      <BaseSelect.Separator className="buzz-select-separator" />
+                      <BaseSelect.Separator className="colmenis-select-separator" />
                     )}
                     <BaseSelect.Group>
                       {group.label && (
-                        <BaseSelect.GroupLabel className="buzz-select-group-label text-secondary">
+                        <BaseSelect.GroupLabel className="colmenis-select-group-label text-secondary">
                           {group.label}
                         </BaseSelect.GroupLabel>
                       )}
@@ -247,25 +252,25 @@ export function Select({
                             aria-describedby={
                               option.description ? descriptionId : undefined
                             }
-                            className="buzz-select-option"
+                            className="colmenis-select-option"
                           >
-                            <span className="buzz-select-option-main">
+                            <span className="colmenis-select-option-main">
                               {option.leading && (
                                 <span
-                                  className="buzz-select-leading"
+                                  className="colmenis-select-leading"
                                   aria-hidden="true"
                                 >
                                   {option.leading}
                                 </span>
                               )}
-                              <span className="buzz-select-option-content">
+                              <span className="colmenis-select-option-content">
                                 <BaseSelect.ItemText>
                                   {option.label}
                                 </BaseSelect.ItemText>
                                 {option.description && (
                                   <span
                                     id={descriptionId}
-                                    className="buzz-select-option-description text-body-sm text-subtle"
+                                    className="colmenis-select-option-description text-body-sm text-subtle"
                                   >
                                     {option.description}
                                   </span>
@@ -273,7 +278,7 @@ export function Select({
                               </span>
                             </span>
                             <BaseSelect.ItemIndicator
-                              className="buzz-select-indicator"
+                              className="colmenis-select-indicator"
                               keepMounted={variant === "compact"}
                             >
                               <CheckIcon size={14} aria-hidden="true" />
@@ -301,7 +306,7 @@ export function Select({
           trailing={control}
         />
         {error && (
-          <p role="alert" className="buzz-field-error">
+          <p role="alert" className="colmenis-field-error">
             {error}
           </p>
         )}

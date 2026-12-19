@@ -40,7 +40,7 @@ export class SeenService extends Service implements Seen {
     ctx.effect(() => {
       const identityChanged = () => {
         const { viewer: pubkey } = viewer.snapshot();
-        const prefix = pubkey ? `buzz.seen.v1:${pubkey}:` : undefined;
+        const prefix = pubkey ? `colmenis.seen.v1:${pubkey}:` : undefined;
         if (this.prefix === prefix) return;
         this.prefix = prefix;
         this.unsaved.clear();

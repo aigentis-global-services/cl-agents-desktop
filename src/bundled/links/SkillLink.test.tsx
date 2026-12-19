@@ -15,8 +15,8 @@ apply({
     registerLink: (value: LinkRenderer) =>
       renderers.push({
         ...value,
-        key: `buzz.links/${value.id}`,
-        pluginId: "buzz.links",
+        key: `colmenis.links/${value.id}`,
+        pluginId: "colmenis.links",
         revision: "test",
       }),
   },

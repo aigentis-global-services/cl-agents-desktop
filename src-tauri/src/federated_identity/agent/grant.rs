@@ -117,7 +117,7 @@ impl GrantStore for SecureGrantStore {
     fn pending(&self, key: &str) -> Result<bool, &'static str> {
         self.raw(key).map(|raw| raw.is_some())
     }
-    // Kept beside the grants, so a full Buzz sign-out erases it with them.
+    // Kept beside the grants, so a full Colmenis sign-out erases it with them.
     fn set_pending(&self, key: &str, pending: bool) -> Result<(), &'static str> {
         self.set(key, pending.then_some(b"retiring".as_slice()))
     }

@@ -1,7 +1,7 @@
 // @vitest-environment node
 // The real host.mjs on Pi durable, with Pi's faux provider for a model: run
 // with PI_DEPS set to a folder pi.sh installed Pi's packages in, such as
-// "~/Library/Application Support/Buzz/pi/deps/<sum>".
+// "~/Library/Application Support/Colmenis/pi/deps/<sum>".
 import { execFile } from "node:child_process";
 import {
   chmod,
@@ -22,7 +22,7 @@ import { piHookOutput } from "../hook-output";
 const DEPS = process.env.PI_DEPS;
 const run = promisify(execFile);
 
-/** Serves the plugin's side over in-process streams, as Buzz would. */
+/** Serves the plugin's side over in-process streams, as Colmenis would. */
 const DRIVER = `
 import { spawn } from "node:child_process";
 import { rm, utimes, writeFile } from "node:fs/promises";
@@ -137,10 +137,10 @@ const started = (events, request) => new Promise((resolve) => { const check = ()
 
 let pi = start();
 await pi.rpc("open", { agent, tools });
-// A provider only a Pi package adds is not one Buzz's Pi has.
+// A provider only a Pi package adds is not one Colmenis's Pi has.
 out.unknown = await pi.rpc("test", { provider: "databricks", model: "m" }).catch((error) => error.message);
 // A final send ends the run without another model call.
-faux.setResponses([fauxAssistantMessage(fauxToolCall("buzz_send", { text: "hi", final: true }), { stopReason: "toolUse" })]);
+faux.setResponses([fauxAssistantMessage(fauxToolCall("colmenis_send", { text: "hi", final: true }), { stopReason: "toolUse" })]);
 const a = await pi.rpc("deliver", turn("A", "first"));
 out.a = { ...(await pi.rpc("wait", { agent, submission: a.submission })), calls: faux.state.callCount, tools: pi.tools.splice(0), conversation: a.conversation };
 // A plain answer, in the same conversation.
@@ -168,7 +168,7 @@ out.entries = (await pi.rpc("entries", { agent, conversation: a.conversation }))
 // A policy enabled after the process started blocks the same live tool path.
 blockTools = true;
 faux.setResponses([
-  fauxAssistantMessage(fauxToolCall("buzz_send", { text: "blocked", final: true }), { stopReason: "toolUse" }),
+  fauxAssistantMessage(fauxToolCall("colmenis_send", { text: "blocked", final: true }), { stopReason: "toolUse" }),
   (context) => { blockedMessages = context.messages; return fauxAssistantMessage("Blocked by policy"); },
 ]);
 const blockedFrom = pi.events.length;
@@ -176,7 +176,7 @@ const blockedHooks = hookEvents.length;
 const blocked = await pi.rpc("deliver", turn("HOOK", "blocked tool"));
 out.blocked = { ...(await pi.rpc("wait", { agent, submission: blocked.submission })), messages: blockedMessages, tools: pi.tools.splice(0), conversation: blocked.conversation };
 out.blocked.steps = pi.events.slice(blockedFrom).filter((event) => event.type === "step");
-// Buzz's hooks see only calls that ran: a blocked one gets no afterTool.
+// Colmenis's hooks see only calls that ran: a blocked one gets no afterTool.
 out.blocked.hooks = hookEvents.slice(blockedHooks);
 blockTools = false;
 // A request while the run works steers it.
@@ -184,7 +184,7 @@ rewriteTools = true;
 const c = held();
 let saw = [], results = [];
 faux.setResponses([
-  async () => { await c.gate; return fauxAssistantMessage(fauxToolCall("buzz_send", { text: "working" }), { stopReason: "toolUse" }); },
+  async () => { await c.gate; return fauxAssistantMessage(fauxToolCall("colmenis_send", { text: "working" }), { stopReason: "toolUse" }); },
   (context) => { saw = context.messages.filter((m) => m.role === "user").map((m) => m.content); results = context.messages.filter((m) => m.role === "toolResult").map((m) => m.content); return fauxAssistantMessage("Answer to both"); },
 ]);
 const c1 = await pi.rpc("deliver", turn("C1", "third"));
@@ -416,7 +416,7 @@ let communityMessages, communitySteering;
 faux.setResponses([
   async () => {
     await communityGate.gate;
-    return fauxAssistantMessage(fauxToolCall("buzz_send", { text: "working" }), { stopReason: "toolUse" });
+    return fauxAssistantMessage(fauxToolCall("colmenis_send", { text: "working" }), { stopReason: "toolUse" });
   },
   (context) => {
     communitySteering = context.messages.filter((message) => message.role === "user").map((message) => message.content);
@@ -455,7 +455,7 @@ const toolsOf = (context) => {
 };
 faux.setResponses([
   (context) => { offered.push(toolsOf(context)); return fauxAssistantMessage(fauxToolCall("tool_search", { query: "watch events" }), { stopReason: "toolUse" }); },
-  (context) => { offered.push(toolsOf(context)); return fauxAssistantMessage(fauxToolCall("buzz_watch_add", {}), { stopReason: "toolUse" }); },
+  (context) => { offered.push(toolsOf(context)); return fauxAssistantMessage(fauxToolCall("colmenis_watch_add", {}), { stopReason: "toolUse" }); },
   () => fauxAssistantMessage("Watching"),
 ]);
 const h = await pi.rpc("deliver", turn("H", "watch it"));
@@ -615,8 +615,8 @@ out.auth = { result: await auth.modify("p", async () => undefined), stored: awai
 // A key \`pi\` gets by running a command, or from its environment, is not used here.
 await auth.modify("c", async () => ({ type: "api_key", key: "!echo secret" }));
 out.command = await auth.read("c").catch((error) => error.message);
-process.env.BUZZ_PI_TEST_KEY = "secret";
-await auth.modify("e", async () => ({ type: "api_key", key: "$BUZZ_PI_TEST_KEY" }));
+process.env.COLMENIS_PI_TEST_KEY = "secret";
+await auth.modify("e", async () => ({ type: "api_key", key: "$COLMENIS_PI_TEST_KEY" }));
 out.environment = await auth.read("e").catch((error) => error.message);
 // A read waits out a write \`pi\` makes in place under the same lock, rather
 // than seeing it half done; the pause gives a read that didn't wait its chance.
@@ -650,7 +650,7 @@ const dropAgent = "e".repeat(64);
 pi = start(async ({ request }) => request === "DROPPED" ? undefined : { text: request, steer: request });
 await pi.rpc("open", { agent: dropAgent, tools });
 const keepGate = held(), keepRunning = held();
-faux.setResponses([async (_context, options) => { keepRunning.release(); await abortable(keepGate.gate, options?.signal); return fauxAssistantMessage(fauxToolCall("buzz_send", { text: "kept", final: true }), { stopReason: "toolUse" }); }]);
+faux.setResponses([async (_context, options) => { keepRunning.release(); await abortable(keepGate.gate, options?.signal); return fauxAssistantMessage(fauxToolCall("colmenis_send", { text: "kept", final: true }), { stopReason: "toolUse" }); }]);
 const keep = await pi.rpc("deliver", { ...turn("KEEP", "keep"), agent: dropAgent, key: "@community", context: { channel: "keep" } });
 await keepRunning.gate;
 out.dropped = await pi.rpc("deliver", { ...turn("DROPPED", "dropped"), agent: dropAgent, key: "@community", context: { channel: "dropped" }, refresh: true });
@@ -662,7 +662,7 @@ console.log(JSON.stringify(out));
 `;
 
 /** Loads the Pi packages in a Pi folder's settings, then runs a turn on the
- * provider one adds, as the host does when Buzz starts it. A package that
+ * provider one adds, as the host does when Colmenis starts it. A package that
  * hangs is in a Pi folder of its own, loaded with a short limit. */
 const PACKAGES_DRIVER = `
 import { PassThrough } from "node:stream";
@@ -836,7 +836,7 @@ describe.skipIf(!DEPS)("the Pi host on Pi durable", () => {
   });
 
   it("runs, steers, ends and resumes turns", async () => {
-    const folder = await mkdtemp(join(tmpdir(), "buzz-pi-live-"));
+    const folder = await mkdtemp(join(tmpdir(), "colmenis-pi-live-"));
     folders.push(folder);
     await symlink(
       join(DEPS ?? "", "node_modules"),
@@ -949,7 +949,7 @@ describe.skipIf(!DEPS)("the Pi host on Pi durable", () => {
     expect(c1).toBeLessThan(c2);
     expect(c2).toBeLessThan(first.answer);
     expect(out.c.steps).toContain("send");
-    // What a Buzz tool answered is what the model reads.
+    // What a Colmenis tool answered is what the model reads.
     expect(out.c.rewritten).toMatchObject({ text: "Rewritten arguments" });
     expect(out.c.results.at(-1)).toEqual([
       { type: "text", text: "[Colmenis plugin: fixture-policy]" },
@@ -1059,10 +1059,10 @@ describe.skipIf(!DEPS)("the Pi host on Pi durable", () => {
     expect(out.unplaced).toEqual({});
     const [before, after] = out.search.offered;
     expect(before).toEqual(
-      expect.arrayContaining(["buzz_send", "tool_search"]),
+      expect.arrayContaining(["colmenis_send", "tool_search"]),
     );
-    expect(before).not.toContain("buzz_watch_add");
-    expect(after).toContain("buzz_watch_add");
+    expect(before).not.toContain("colmenis_watch_add");
+    expect(after).toContain("colmenis_watch_add");
     expect(out.search.called).toContain("watch_add");
     expect(out.search.wait).toMatchObject({ status: "done", text: "Watching" });
     expect(out.place).toEqual({ seen: 100 });
@@ -1138,9 +1138,9 @@ describe.skipIf(!DEPS)("the Pi host on Pi durable", () => {
   }, 90_000);
 
   it("loads the Pi packages in Pi's settings, leaving out each that fails", async () => {
-    const folder = await mkdtemp(join(tmpdir(), "buzz-pi-live-"));
+    const folder = await mkdtemp(join(tmpdir(), "colmenis-pi-live-"));
     // Outside the host's folder, so Pi's own packages come from the host.
-    const packages = await mkdtemp(join(tmpdir(), "buzz-pi-packages-"));
+    const packages = await mkdtemp(join(tmpdir(), "colmenis-pi-packages-"));
     folders.push(folder, packages);
     await symlink(
       join(DEPS ?? "", "node_modules"),

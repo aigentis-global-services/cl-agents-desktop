@@ -3,7 +3,7 @@ import {
   Fragment,
   type Node as EditorNode,
 } from "prosemirror-model";
-import { parseBuzzLink } from "../navigation/buzz-links";
+import { parseColmenisLink } from "../navigation/colmenis-links";
 import { profileKey, profileTarget } from "../profiles/target";
 import { safeLinkUrl, scanMarkdown } from "../relay/message-content";
 import {
@@ -129,10 +129,11 @@ function humanised(node: EditorNode): EditorNode {
     if (node.attrs.semantic)
       return composerSchema.text(node.attrs.source, node.marks);
     const link = node.attrs.recipient ? undefined : tokenLink(node);
-    const buzz = link && parseBuzzLink(link.href);
+    const colmenis = link && parseColmenisLink(link.href);
     return link &&
       link.label !== link.href &&
-      (profileKey(link.href) || (buzz?.format === "legacy" && !buzz.messageId))
+      (profileKey(link.href) ||
+        (colmenis?.format === "legacy" && !colmenis.messageId))
       ? composerSchema.text(link.label, node.marks)
       : node;
   }
@@ -150,7 +151,7 @@ export function composerClipboard(
   mode: ComposerMarkdownMode = "chat",
 ) {
   const spread = (node: EditorNode) => ({
-    "data-buzz-spread": String(node.attrs.spread === true),
+    "data-colmenis-spread": String(node.attrs.spread === true),
   });
   const writer =
     mode === "document"
@@ -207,7 +208,7 @@ export function composerClipboard(
       authored: true,
       mode,
     }),
-    html: `<div data-buzz-copy="${mode === "document" ? "document" : "composer"}">${container.innerHTML}</div>`,
+    html: `<div data-colmenis-copy="${mode === "document" ? "document" : "composer"}">${container.innerHTML}</div>`,
   };
 }
 
@@ -216,14 +217,14 @@ export function composerClipboard(
  * become source text: the host's decorations decide which links are chips, as
  * for typed source. Chat keeps line breaks as source text; document mode retains
  * hard-break nodes and list spacing. */
-export function buzzCopyDocument(
+export function colmenisCopyDocument(
   html: string,
   mode: ComposerMarkdownMode = "chat",
 ): EditorNode | undefined {
-  if (!html.includes("data-buzz-copy")) return;
+  if (!html.includes("data-colmenis-copy")) return;
   const copy = new DOMParser()
     .parseFromString(html, "text/html")
-    .querySelector("[data-buzz-copy]");
+    .querySelector("[data-colmenis-copy]");
   return (
     (copy && sourced(copyDocument(copy, undefined, mode), mode)) ?? undefined
   );
@@ -661,7 +662,7 @@ function boundaryIsBlock(
   return false;
 }
 
-/** External HTML contributes web links, never Buzz identity metadata or styling. */
+/** External HTML contributes web links, never Colmenis identity metadata or styling. */
 export function externalLinkMarkdown(
   html: string,
   plain?: string,

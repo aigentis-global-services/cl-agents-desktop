@@ -36,10 +36,10 @@ const result = spawnSync(
     // Saved organization sign-ins are keyed by profile, so the instance does not
     // restore another debug build's session.
     env: {
-      BUZZODZ_PROFILE: `native-mcp-${identifier.slice(-12)}`,
+      COLMENISODZ_PROFILE: `native-mcp-${identifier.slice(-12)}`,
       ...process.env,
-      BUZZ_NATIVE_MCP_PORT: String(port),
-      BUZZ_DEV_VIEWER: "",
+      COLMENIS_NATIVE_MCP_PORT: String(port),
+      COLMENIS_DEV_VIEWER: "",
     },
   },
 );

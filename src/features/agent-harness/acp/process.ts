@@ -1,10 +1,13 @@
 import { writeJSON } from "../../agent-protection/json-stream";
 // One ACP harness process, driven over line-delimited JSON-RPC. Each
 // conversation is one ACP session in it. Each session gets its own loopback
-// HTTP MCP server for its agent's Buzz tools, which the app serves and
+// HTTP MCP server for its agent's Colmenis tools, which the app serves and
 // answers: the harness is given its address and token in `session/new`, never
-// a Buzz key. What a harness adds to plain ACP comes from its `AcpHooks`.
-import { isFinalMessage, MESSAGE_TOOLS } from "../../../buzz-mcp/session-tools";
+// a Colmenis key. What a harness adds to plain ACP comes from its `AcpHooks`.
+import {
+  isFinalMessage,
+  MESSAGE_TOOLS,
+} from "../../../colmenis-mcp/session-tools";
 import type {
   HostMcpServer,
   HostProcess,
@@ -22,11 +25,11 @@ import type {
   ToolServer,
 } from "./types";
 
-/** The Buzz tools that answer where people see it. A read, or a send that
+/** The Colmenis tools that answer where people see it. A read, or a send that
  * failed, still leaves the harness's text to post. */
 const ANSWERS = new Set<string>([...MESSAGE_TOOLS, "edit", "react"]);
 const STOPPED =
-  "Buzz stopped this session's tools: another program used their token";
+  "Colmenis stopped this session's tools: another program used their token";
 
 /** How long a harness has to answer a request that starts it or opens or
  * closes a session. One that does not is stopped. A turn's prompt is never
@@ -34,25 +37,25 @@ const STOPPED =
 export const REQUEST_TIMEOUT_MS = 60_000;
 
 /** The HTTP MCP server every session declares; its tools are named
- * `buzz__<name>`. */
-export const TOOL_SERVER = "buzz";
+ * `colmenis__<name>`. */
+export const TOOL_SERVER = "colmenis";
 
 /** How long a harness that failed to start has to exit once stopped. */
 export const STOP_TIMEOUT_MS = 5_000;
 
 const STDERR_LIMIT = 4_000;
 
-/** What a resumed session runs on, as far as Buzz knows: no provider a
+/** What a resumed session runs on, as far as Colmenis knows: no provider a
  * choice names, so a harness's `select` reapplies the choice's. Its model is
  * unknown too: whatever the session was saved on. */
 export const SAVED: Choice = { provider: "\u0000saved", model: "" };
 
-/** Never reaches a harness, whatever its hooks or launch say: its Buzz tools
- * come over HTTP MCP, never a Buzz key. */
+/** Never reaches a harness, whatever its hooks or launch say: its Colmenis tools
+ * come over HTTP MCP, never a Colmenis key. */
 export const PROTECTED_ENV: Readonly<Record<string, null>> = {
-  BUZZ_PRIVATE_KEY: null,
-  BUZZ_AUTH_TAG: null,
-  BUZZ_RELAY_URL: null,
+  COLMENIS_PRIVATE_KEY: null,
+  COLMENIS_AUTH_TAG: null,
+  COLMENIS_RELAY_URL: null,
 };
 
 /** Exit codes for a program that cannot be found or run, as `env` reports
@@ -79,7 +82,7 @@ type AcpLaunch = Readonly<{
   named?: (title: string) => void;
   tools?: ToolServer;
   choice?: () => Choice;
-  /** Built-ins beside the Buzz tools, for harnesses that take them. */
+  /** Built-ins beside the Colmenis tools, for harnesses that take them. */
   platform?: PlatformTools;
   /** Replaces the harness's own base prompt with `systemPrompt` instead
    * of appending it, for small models that a long prompt throws off. */
@@ -149,7 +152,7 @@ export class AcpProcess {
     });
   }
 
-  /** Starts the harness with `args` and checks it can reach the Buzz tools.
+  /** Starts the harness with `args` and checks it can reach the Colmenis tools.
    * Sessions with tools need `serve`, which starts their MCP server. Once
    * `signal` aborts, it stops the harness and rejects. */
   static async start(
@@ -161,7 +164,7 @@ export class AcpProcess {
       env?: Readonly<Record<string, string | null>>;
       serve?: ServeMcp;
       signal?: AbortSignal;
-      /** The one agent the harness runs: its tools get its Buzz credential. */
+      /** The one agent the harness runs: its tools get its Colmenis credential. */
       agent?: Readonly<{ pubkey: string; relay: string }>;
       /** Given the harness as soon as it has started, before `initialize`, so
        * a caller can keep one whose start fails until it has exited. */
@@ -228,7 +231,7 @@ export class AcpProcess {
         {
           protocolVersion: 1,
           clientCapabilities: hooks.clientCapabilities ?? {},
-          clientInfo: { name: "buzz", version: "1" },
+          clientInfo: { name: "colmenis", version: "1" },
         },
         REQUEST_TIMEOUT_MS,
       )) as {
@@ -240,7 +243,7 @@ export class AcpProcess {
       acp.capabilities = init.agentCapabilities ?? {};
       if (init.agentCapabilities?.mcpCapabilities?.http !== true)
         throw new Error(
-          `This ${hooks.label} cannot reach Buzz tools (no HTTP MCP support)`,
+          `This ${hooks.label} cannot reach Colmenis tools (no HTTP MCP support)`,
         );
     } catch (error) {
       if (signal?.aborted) {
@@ -282,7 +285,7 @@ export class AcpProcess {
 
   /** Opens a new session in `cwd`, named `title`, whose system prompt has
    * `systemPrompt` appended. With `named`, the harness names it instead when
-   * it names sessions, and `named` takes that name. `tools` answers its Buzz
+   * it names sessions, and `named` takes that name. `tools` answers its Colmenis
    * tools; without them it has no tools at all. Each turn runs on the
    * provider and model `choice` gives as it starts. With `load`, it resumes
    * that saved session instead, or fails: never a new one in its place. */
@@ -331,10 +334,10 @@ export class AcpProcess {
     const { tools } = launch;
     if (tools) {
       if (!this.serve)
-        throw new Error(`This ${hooks.label} serves no Buzz tools`);
+        throw new Error(`This ${hooks.label} serves no Colmenis tools`);
       server = await this.serve((message) => this.mcp(tools, session, message));
     }
-    const buzz: McpServer | undefined = server && {
+    const colmenis: McpServer | undefined = server && {
       type: "http",
       name: TOOL_SERVER,
       url: server.url,
@@ -362,7 +365,11 @@ export class AcpProcess {
         // ACP's load answer may be `null`: it offers no settings.
         opened = ((await this.request(
           "session/load",
-          { sessionId, cwd: launch.cwd, mcpServers: buzz ? [buzz] : [] },
+          {
+            sessionId,
+            cwd: launch.cwd,
+            mcpServers: colmenis ? [colmenis] : [],
+          },
           timeout,
         )) ?? {}) as ConfigOptions;
       } else
@@ -370,7 +377,7 @@ export class AcpProcess {
           "session/new",
           {
             cwd: launch.cwd,
-            mcpServers: buzz ? [buzz] : [],
+            mcpServers: colmenis ? [colmenis] : [],
             ...(standard && {
               systemPrompt: {
                 mode: "append",
@@ -378,7 +385,7 @@ export class AcpProcess {
               },
             }),
             ...(hooks.newSessionMeta && {
-              _meta: hooks.newSessionMeta(buzz, {
+              _meta: hooks.newSessionMeta(colmenis, {
                 ...(title ? { title } : {}),
                 provider,
                 ...(launch.platform ? { platform: launch.platform } : {}),
@@ -613,11 +620,11 @@ export class AcpProcess {
       reply = {
         jsonrpc: "2.0",
         id,
-        error: { code: -32601, message: `Buzz does not handle ${method}` },
+        error: { code: -32601, message: `Colmenis does not handle ${method}` },
       };
     return this.write(reply).catch(() => undefined);
   }
-  /** One MCP message for a session's Buzz tools, answered with its JSON-RPC
+  /** One MCP message for a session's Colmenis tools, answered with its JSON-RPC
    * response; a notification gets none. A final message that succeeded ends
    * its turn. The host answers a throw with an internal error. */
   private async mcp(

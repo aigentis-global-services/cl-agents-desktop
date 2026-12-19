@@ -104,11 +104,11 @@ function vacant(identity: Identity) {
 }
 
 /**
- * Set while a first run links old Buzz's key and has not saved it yet, so only
- * a run that stopped in between (a failed save, or Buzz quit) brings up the OS
- * prompt for old Buzz's storage after a later sign-in.
+ * Set while a first run links the classic app's key and has not saved it yet, so only
+ * a run that stopped in between (a failed save, or Colmenis quit) brings up the OS
+ * prompt for the classic app's storage after a later sign-in.
  */
-const LEGACY_LINK = "buzz.legacy-link-pending.v1";
+const LEGACY_LINK = "colmenis.legacy-link-pending.v1";
 
 function noteLegacyLink(pending: boolean) {
   try {
@@ -128,12 +128,12 @@ function legacyLinkPending(): boolean {
 }
 
 /**
- * The key for an account that has none: old Buzz's, when it was used on this
- * device, so someone who used Buzz before stays the same person; otherwise a
- * new one. Old Buzz's key is linked first and saved only once the account
+ * The key for an account that has none: the classic app's, when it was used on this
+ * device, so someone who used Colmenis before stays the same person; otherwise a
+ * new one. The classic app's key is linked first and saved only once the account
  * holds it, so a key kgoose refuses as another account's never lands here:
  * then, as when it can't be read, a new key is made rather than stopping
- * setup. Reading old Buzz's secure storage may bring up an OS prompt.
+ * setup. Reading the classic app's secure storage may bring up an OS prompt.
  */
 export function keyForAccount(
   identity: Identity,
@@ -144,7 +144,7 @@ export function keyForAccount(
     run: async () => {
       vacant(identity);
       if (await identity.legacyAvailable().catch(() => false)) {
-        // A failure from here may leave old Buzz's key linked, so the note
+        // A failure from here may leave the classic app's key linked, so the note
         // stays until the key is saved or was never linked.
         noteLegacyLink(true);
         const linked = await account.bindLegacy();
@@ -167,11 +167,11 @@ export function keyForAccount(
 }
 
 /**
- * Saves old Buzz's key when it is `linked`, the key the account holds but this
+ * Saves the classic app's key when it is `linked`, the key the account holds but this
  * device lacks: a first run that linked it and stopped before saving it (a
- * failed save, or Buzz quit in between) leaves exactly that. Only after such a
- * run, so no other sign-in brings up the OS prompt for old Buzz's storage.
- * Another key, no old Buzz, or a refused read saves nothing, and the account's
+ * failed save, or Colmenis quit in between) leaves exactly that. Only after such a
+ * run, so no other sign-in brings up the OS prompt for the classic app's storage.
+ * Another key, no the classic app, or a refused read saves nothing, and the account's
  * pages follow.
  */
 export async function adoptLinkedLegacy(
@@ -184,7 +184,7 @@ export async function adoptLinkedLegacy(
   await identity.importLegacy(linked);
   const here = identity.snapshot();
   const adopted = here.status === "ready" && here.viewer === linked;
-  // Old Buzz's key is not this account's: that run linked nothing it holds.
+  // The classic app's key is not this account's: that run linked nothing it holds.
   if (adopted || here.status === "missing") noteLegacyLink(false);
   return adopted;
 }

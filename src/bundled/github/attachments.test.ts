@@ -20,7 +20,8 @@ it("keeps a private asset's own link and finds its signed link in the rendered H
 });
 
 it("keeps public and raw media on their own links", () => {
-  const raw = "https://raw.githubusercontent.com/block/buzz-app/main/icon.png";
+  const raw =
+    "https://raw.githubusercontent.com/aigentis-global-services/cl-agents-desktop/main/icon.png";
   const metadata = attachmentMetadata(
     `<img src="${asset}"><img src="https://camo.githubusercontent.com/1/2" data-canonical-src="${raw}">`,
   );

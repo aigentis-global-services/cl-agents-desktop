@@ -1136,7 +1136,7 @@ it.each([
     "Git could not read this repository: fatal: could not read Username for 'https://github.com': terminal prompts disabled",
     undefined,
   ],
-  // A repository Buzz authorizes over HTTPS fails this way when its token
+  // A repository Colmenis authorizes over HTTPS fails this way when its token
   // expired or was revoked; the generic sentence fits.
   [
     "https://github.com/acme/notes",

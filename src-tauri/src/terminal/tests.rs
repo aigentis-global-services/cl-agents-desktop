@@ -8,7 +8,7 @@ fn context() -> TerminalContext {
         channel_name: "terminal-plugin".into(),
         thread_id: Some("a".repeat(64)),
         npub: "npub1u9l940mmrk7nv0cw6maa5fz4vztj0vj42s5dagj38zx9gtxj7qls94fpux".into(),
-        relay_url: "wss://buzz.example.com".into(),
+        relay_url: "wss://colmenis.example.com".into(),
     }
 }
 fn shell() -> CommandBuilder {
@@ -54,7 +54,7 @@ fn read_all(state: &Terminals, owner: &str, id: &str) -> Vec<u8> {
 
 #[test]
 fn parallel_fixture_environment_probe() {
-    if std::env::var("BUZZ_TERMINAL_FIXTURE_PROBE").as_deref() != Ok("1") {
+    if std::env::var("COLMENIS_TERMINAL_FIXTURE_PROBE").as_deref() != Ok("1") {
         return;
     }
     let barrier = std::sync::Barrier::new(8);
@@ -87,7 +87,7 @@ fn parallel_fixtures_work_without_parent_home_or_shell() {
             "terminal::tests::parallel_fixture_environment_probe",
             "--nocapture",
         ])
-        .env("BUZZ_TERMINAL_FIXTURE_PROBE", "1")
+        .env("COLMENIS_TERMINAL_FIXTURE_PROBE", "1")
         .env_remove("HOME")
         .env_remove("SHELL")
         .output()
@@ -102,7 +102,7 @@ fn parallel_fixtures_work_without_parent_home_or_shell() {
 
 #[test]
 fn production_environment_probe() {
-    if std::env::var("BUZZ_TERMINAL_PROBE").as_deref() != Ok("1") {
+    if std::env::var("COLMENIS_TERMINAL_PROBE").as_deref() != Ok("1") {
         return;
     }
     let state = Terminals::default();
@@ -130,25 +130,25 @@ fn production_environment_probe() {
     }
     for value in [
         "TERM=xterm-256color",
-        "TERM_PROGRAM=Buzz",
+        "TERM_PROGRAM=Colmenis",
         "COLORTERM=truecolor",
         "SHELL=/bin/sh",
-        "BUZZ_NPUB=npub1",
-        "BUZZ_RELAY_URL=wss://buzz.example.com",
-        "BUZZ_TERM_VERSION=",
+        "COLMENIS_NPUB=npub1",
+        "COLMENIS_RELAY_URL=wss://colmenis.example.com",
+        "COLMENIS_TERM_VERSION=",
     ] {
         assert!(output.contains(value), "missing {value}: {output}");
     }
-    assert!(output.contains(&format!("BUZZ_CHANNEL_ID={}", context.channel_id)));
-    assert!(output.contains(&format!("BUZZ_CHANNEL={}", context.channel_id)));
-    assert!(output.contains(&format!("BUZZ_TERM_SESSION={id}")));
-    assert!(!output.contains("BUZZ_THREAD_ID="));
+    assert!(output.contains(&format!("COLMENIS_CHANNEL_ID={}", context.channel_id)));
+    assert!(output.contains(&format!("COLMENIS_CHANNEL={}", context.channel_id)));
+    assert!(output.contains(&format!("COLMENIS_TERM_SESSION={id}")));
+    assert!(!output.contains("COLMENIS_THREAD_ID="));
     state.close_owner(&owner).unwrap();
 }
 
 #[test]
 fn real_spawn_fences_secrets_and_preserves_login_context() {
-    let dir = std::env::temp_dir().join(format!("buzz-terminal-env-{}", Uuid::new_v4()));
+    let dir = std::env::temp_dir().join(format!("colmenis-terminal-env-{}", Uuid::new_v4()));
     std::fs::create_dir(&dir).unwrap();
     let output = std::process::Command::new(std::env::current_exe().unwrap())
         .args([
@@ -156,9 +156,9 @@ fn real_spawn_fences_secrets_and_preserves_login_context() {
             "terminal::tests::production_environment_probe",
             "--nocapture",
         ])
-        .env("BUZZ_TERMINAL_PROBE", "1")
-        .env("BUZZ_PRIVATE_KEY", "TOP_SECRET_PRIVATE")
-        .env("BUZZ_AUTH_TAG", "TOP_SECRET_AUTH")
+        .env("COLMENIS_TERMINAL_PROBE", "1")
+        .env("COLMENIS_PRIVATE_KEY", "TOP_SECRET_PRIVATE")
+        .env("COLMENIS_AUTH_TAG", "TOP_SECRET_AUTH")
         .env("UNKNOWN_NEW_SECRET", "FUTURE_SECRET")
         .env("PATH", "BAD_HERMIT_PATH")
         .env("SHELL", "/bin/sh")

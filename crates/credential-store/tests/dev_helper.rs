@@ -1,6 +1,6 @@
 #![cfg(all(target_os = "macos", debug_assertions))]
 
-use buzz_credential_store::{
+use colmenis_credential_store::{
     add, compare_session, delete, delete_session, dev_item, read_human, read_session, replace,
     Error,
 };
@@ -12,8 +12,8 @@ use std::process::Command;
 fn human_restore_uses_the_selected_helper_and_fails_closed() {
     let directory = tempfile::tempdir().unwrap();
     let helper = directory.path().join("helper");
-    std::env::set_var("BUZZ_DEV_CREDENTIAL_HELPER", &helper);
-    std::env::remove_var("BUZZ_DEV_CREDENTIAL_HELPER_AUTHORIZE");
+    std::env::set_var("COLMENIS_DEV_CREDENTIAL_HELPER", &helper);
+    std::env::remove_var("COLMENIS_DEV_CREDENTIAL_HELPER_AUTHORIZE");
     assert_eq!(read_human(), Err(Error::Unavailable));
 
     let payload = "x".repeat(63);
@@ -39,31 +39,31 @@ fn human_restore_uses_the_selected_helper_and_fails_closed() {
     fs::write(
         &helper,
         format!(
-            "#!/bin/sh\n[ \"$*\" = '--item read com.colmenis.buzz.desktop.identity.debug human' ] || exit 11\nprintf '{payload}'\n"
+            "#!/bin/sh\n[ \"$*\" = '--item read com.colmenis.desktop.identity.debug human' ] || exit 11\nprintf '{payload}'\n"
         ),
     )
     .unwrap();
     assert!(read_human().is_ok());
-    std::env::set_var("BUZZ_DEV_CREDENTIAL_HELPER_AUTHORIZE", "0");
+    std::env::set_var("COLMENIS_DEV_CREDENTIAL_HELPER_AUTHORIZE", "0");
     assert!(read_human().is_ok());
-    std::env::set_var("BUZZ_DEV_CREDENTIAL_HELPER_AUTHORIZE", "1");
+    std::env::set_var("COLMENIS_DEV_CREDENTIAL_HELPER_AUTHORIZE", "1");
     fs::write(
         &helper,
         format!(
-            "#!/bin/sh\n[ \"$*\" = '--authorize --item read com.colmenis.buzz.desktop.identity.debug human' ] || exit 11\nprintf '{payload}'\n"
+            "#!/bin/sh\n[ \"$*\" = '--authorize --item read com.colmenis.desktop.identity.debug human' ] || exit 11\nprintf '{payload}'\n"
         ),
     )
     .unwrap();
     assert!(read_human().is_ok());
-    std::env::remove_var("BUZZ_DEV_CREDENTIAL_HELPER_AUTHORIZE");
+    std::env::remove_var("COLMENIS_DEV_CREDENTIAL_HELPER_AUTHORIZE");
 
     // `just desktop me` reads the release key through the helper too, and a
     // refused release read never falls back to the debug key.
-    std::env::set_var("BUZZ_DEV_RELEASE_KEY", "1");
+    std::env::set_var("COLMENIS_DEV_RELEASE_KEY", "1");
     fs::write(
         &helper,
         format!(
-            "#!/bin/sh\n[ \"$*\" = '--item read com.colmenis.buzz.desktop.identity human' ] || exit 12\nprintf '{payload}'\n"
+            "#!/bin/sh\n[ \"$*\" = '--item read com.colmenis.desktop.identity human' ] || exit 12\nprintf '{payload}'\n"
         ),
     )
     .unwrap();
@@ -74,7 +74,7 @@ fn human_restore_uses_the_selected_helper_and_fails_closed() {
     )
     .unwrap();
     assert_eq!(read_human(), Err(Error::Denied));
-    std::env::remove_var("BUZZ_DEV_RELEASE_KEY");
+    std::env::remove_var("COLMENIS_DEV_RELEASE_KEY");
 
     fs::write(
         &helper,
@@ -107,7 +107,7 @@ fn human_restore_uses_the_selected_helper_and_fails_closed() {
     let agent = |operation, value: &[u8]| {
         dev_item(
             operation,
-            "com.colmenis.buzz.desktop.agents",
+            "com.colmenis.desktop.agents",
             "agent-bundle-v1",
             value,
         )
@@ -139,7 +139,7 @@ fn human_restore_uses_the_selected_helper_and_fails_closed() {
     fs::write(&helper, "#!/bin/sh\n/usr/bin/head -c 2097153 /dev/zero\n").unwrap();
     assert_eq!(agent("read", &[]), Err(Error::Corrupt));
 
-    let service = "com.colmenis.buzz.desktop.federated-session.debug";
+    let service = "com.colmenis.desktop.federated-session.debug";
     let account = "1".repeat(64);
     for (body, expected) in [
         ("exit 10", Error::Absent),
@@ -222,7 +222,7 @@ esac
     fs::write(
         &helper,
         r##"#!/bin/sh
-[ "$#" = 4 ] && [ "$1" = --item ] && [ "$3" = com.colmenis.buzz.desktop.claude-api-key.debug ] && [ "$4" = anthropic ] || exit 12
+[ "$#" = 4 ] && [ "$1" = --item ] && [ "$3" = com.colmenis.desktop.claude-api-key.debug ] && [ "$4" = anthropic ] || exit 12
 case "$2" in
   add) [ -f "$0.item" ] && exit 13; /bin/cat <&1 > "$0.item" ;;
   replace) /bin/cat <&1 > "$0.item" ;;
@@ -234,27 +234,27 @@ esac
     )
     .unwrap();
     let (claude, key) = (
-        "com.colmenis.buzz.desktop.claude-api-key.debug",
+        "com.colmenis.desktop.claude-api-key.debug",
         "anthropic",
     );
     add(claude, key, b"first").unwrap();
     assert_eq!(add(claude, key, b"second"), Err(Error::Occupied));
     assert_eq!(
-        &*buzz_credential_store::read(claude, key).unwrap(),
+        &*colmenis_credential_store::read(claude, key).unwrap(),
         b"first"
     );
     replace(claude, key, b"second").unwrap();
     assert_eq!(
-        &*buzz_credential_store::read(claude, key).unwrap(),
+        &*colmenis_credential_store::read(claude, key).unwrap(),
         b"second"
     );
     delete(claude, key).unwrap();
-    assert_eq!(buzz_credential_store::read(claude, key), Err(Error::Absent));
+    assert_eq!(colmenis_credential_store::read(claude, key), Err(Error::Absent));
     assert_eq!(delete(claude, key), Err(Error::Absent));
 
-    std::env::set_var("BUZZ_DEV_CREDENTIAL_HELPER", "helper");
+    std::env::set_var("COLMENIS_DEV_CREDENTIAL_HELPER", "helper");
     assert_eq!(read_human(), Err(Error::Unavailable));
-    std::env::set_var("BUZZ_DEV_CREDENTIAL_HELPER", "");
+    std::env::set_var("COLMENIS_DEV_CREDENTIAL_HELPER", "");
     assert_eq!(read_human(), Err(Error::Unavailable));
-    std::env::remove_var("BUZZ_DEV_CREDENTIAL_HELPER");
+    std::env::remove_var("COLMENIS_DEV_CREDENTIAL_HELPER");
 }

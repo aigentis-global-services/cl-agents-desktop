@@ -8,8 +8,8 @@ export type KeepAwake = Readonly<{
 }>;
 export const keepAwakeDelays = [30, 60, 120, 240, 480, 720] as const;
 
-const preferenceKey = "buzz-keep-awake.v1";
-const changedEvent = "buzz-keep-awake-changed";
+const preferenceKey = "colmenis-keep-awake.v1";
+const changedEvent = "colmenis-keep-awake-changed";
 const fallback: KeepAwake = Object.freeze({ mode: "off", after: 60 });
 let saved: { raw: string | null; value: KeepAwake } | undefined;
 let unsaved: KeepAwake | undefined;

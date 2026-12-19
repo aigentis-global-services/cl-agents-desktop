@@ -256,7 +256,9 @@ it.each(["Close", "Retry"])(
       "Name, folders and instructions are kept for the retry.",
     );
     // A stray outside click keeps the retry state and its workspace identity.
-    const backdrop = document.querySelector(".buzz-dialog-backdrop") as Element;
+    const backdrop = document.querySelector(
+      ".colmenis-dialog-backdrop",
+    ) as Element;
     fireEvent.pointerDown(backdrop);
     fireEvent.mouseDown(backdrop);
     fireEvent.click(backdrop);

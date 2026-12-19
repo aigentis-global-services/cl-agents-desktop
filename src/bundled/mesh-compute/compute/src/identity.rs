@@ -52,7 +52,7 @@ fn load_owner_with(
 use sha2::{Digest, Sha256};
 pub fn member_binding_bytes(member_pubkey: &str) -> Vec<u8> {
     format!(
-        "buzz-mesh-owner-binding-v1:{}",
+        "colmenis-mesh-owner-binding-v1:{}",
         member_pubkey.trim().to_ascii_lowercase()
     )
     .into_bytes()
@@ -75,7 +75,7 @@ pub fn member_endpoint_binding_bytes(member_pubkey: &str, endpoint_tokens: &[Str
         digest.update(endpoint.as_bytes());
     }
     format!(
-        "buzz-mesh-owner-endpoint-binding-v1:{}:{}",
+        "colmenis-mesh-owner-endpoint-binding-v1:{}:{}",
         member_pubkey.trim().to_ascii_lowercase(),
         hex::encode(digest.finalize())
     )
@@ -120,7 +120,7 @@ mod tests {
     impl Fixture {
         fn new() -> Self {
             Self(std::env::temp_dir().join(format!(
-                "buzz-mesh-owner-{}-{}",
+                "colmenis-mesh-owner-{}-{}",
                 std::process::id(),
                 OwnerKeypair::generate().owner_id()
             )))

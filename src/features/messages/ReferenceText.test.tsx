@@ -100,7 +100,7 @@ it("links #name prose to an unjoined open channel once the public directory has 
   render(<Body text="See #design and #release-notes." session={h.session} />);
   expect(screen.getByRole("link", { name: "#design" })).toHaveAttribute(
     "href",
-    "buzz://channel/joined",
+    "colmenis://channel/joined",
   );
   // Cold directory: the name is prose until the directory names the channel.
   expect(screen.queryByRole("link", { name: "#release-notes" })).toBeNull();
@@ -112,11 +112,11 @@ it("links #name prose to an unjoined open channel once the public directory has 
   );
   expect(screen.getByRole("link", { name: "#release-notes" })).toHaveAttribute(
     "href",
-    "buzz://channel/open-1",
+    "colmenis://channel/open-1",
   );
   expect(screen.getByRole("link", { name: "#design" })).toHaveAttribute(
     "href",
-    "buzz://channel/joined",
+    "colmenis://channel/joined",
   );
 });
 
@@ -131,20 +131,20 @@ it("lets the joined list own a name the directory also carries", () => {
   );
   expect(screen.getByRole("link", { name: "#general" })).toHaveAttribute(
     "href",
-    "buzz://channel/joined",
+    "colmenis://channel/joined",
   );
   expect(screen.queryByRole("link", { name: "#retired" })).toBeNull();
   // Archiving the joined channel frees the name for the directory's open one.
   act(() => h.rename([{ id: "joined", name: "general", archived: true }]));
   expect(screen.getByRole("link", { name: "#general" })).toHaveAttribute(
     "href",
-    "buzz://channel/open-general",
+    "colmenis://channel/open-general",
   );
   // Leaving it does too.
   act(() => h.rename([]));
   expect(screen.getByRole("link", { name: "#general" })).toHaveAttribute(
     "href",
-    "buzz://channel/open-general",
+    "colmenis://channel/open-general",
   );
 });
 
@@ -153,7 +153,7 @@ it("names a raw channel link from its exact reference, not the directory's older
   h.directoryRead([{ id: "open-1", name: "open", channelType: "stream" }]);
   render(
     <Markdown
-      text="Join <buzz://channel/open-1> (#open)."
+      text="Join <colmenis://channel/open-1> (#open)."
       session={h.session}
     />,
   );
@@ -171,19 +171,21 @@ it("names a raw channel link from its exact reference, not the directory's older
     }),
   );
   const raw = screen.getByRole("link", { name: "#renamed-open" });
-  expect(raw).toHaveAttribute("href", "buzz://channel/open-1");
+  expect(raw).toHaveAttribute("href", "colmenis://channel/open-1");
   expect(raw.textContent).toBe("#renamed-open");
   // Prose keeps linking the directory's name: the author wrote it.
   expect(screen.getByRole("link", { name: "#open" })).toHaveAttribute(
     "href",
-    "buzz://channel/open-1",
+    "colmenis://channel/open-1",
   );
 });
 
 it("does not name a withheld raw link after the directory's public name", async () => {
   const h = session([]);
   h.directoryRead([{ id: "gone", name: "open", channelType: "stream" }]);
-  render(<Markdown text="See <buzz://channel/gone>." session={h.session} />);
+  render(
+    <Markdown text="See <colmenis://channel/gone>." session={h.session} />,
+  );
   await act(async () => {});
   act(() => h.answer("gone", { state: "withheld" }));
   const raw = screen.getByRole("link", { name: "Private channel" });

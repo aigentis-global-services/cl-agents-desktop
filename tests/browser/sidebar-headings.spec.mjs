@@ -26,8 +26,8 @@ test.describe("touch headings", () => {
 async function appearance(page, scale, mode = "light") {
   await page.evaluate(
     ({ scale, mode }) => {
-      localStorage.setItem("buzz-appearance.v1", mode);
-      localStorage.setItem("buzz-font-scale.v1", String(scale));
+      localStorage.setItem("colmenis-appearance.v1", mode);
+      localStorage.setItem("colmenis-font-scale.v1", String(scale));
       window.dispatchEvent(
         new StorageEvent("storage", { key: null, storageArea: localStorage }),
       );

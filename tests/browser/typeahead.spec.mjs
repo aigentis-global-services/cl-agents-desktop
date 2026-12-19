@@ -273,7 +273,7 @@ test("typeahead replaces only the query and publishes selected namesake identity
   await expect(completion(page, keys.first)).toBeVisible();
   await completion(page, keys.first).click();
   await page.evaluate(() =>
-    window.mentionFixture.change("disable", "buzz.mentions"),
+    window.mentionFixture.change("disable", "colmenis.mentions"),
   );
   await reply.press("Enter");
   await expect
@@ -340,7 +340,7 @@ test("emoji keyboard, Escape, selected text, blur, IME and plugin disable preser
   );
   await expect(page.getByRole("option").first()).toBeVisible();
   await page.evaluate(() =>
-    window.mentionFixture.change("disable", "buzz.emoji"),
+    window.mentionFixture.change("disable", "colmenis.emoji"),
   );
   await expect(page.getByRole("listbox")).toHaveCount(0);
   await expect(input).toHaveJSProperty("value", ":smile");
@@ -441,7 +441,7 @@ test("editable composer exposes its listbox popup relationship only while sugges
     else if (close === "blur") await input.evaluate((el) => el.blur());
     else
       await page.evaluate(() =>
-        window.mentionFixture.change("disable", "buzz.emoji"),
+        window.mentionFixture.change("disable", "colmenis.emoji"),
       );
     await expect(list).toHaveCount(0);
     for (const attribute of attributes)

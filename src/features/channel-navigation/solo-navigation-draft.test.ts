@@ -25,7 +25,7 @@ it("opens New chat for its region, and only that region reads and forgets how it
   source.handle.openDraft(binding);
   expect(opened()).toMatchObject({
     kind: "page",
-    pluginId: "buzz.channels",
+    pluginId: "colmenis.channels",
     route: { params: { kind: "solo-draft", region: label } },
   });
   // As New chat in a workspace: switched-away instructions don't carry over.

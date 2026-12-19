@@ -1,8 +1,8 @@
-//! The local credential provider (block/buzz `docs/local-credential-provider.md`):
-//! a process the app launches for an agent, such as `buzz` run by a harness,
+//! The local credential provider (aigentis-global-services/cl-agents-core `docs/local-credential-provider.md`):
+//! a process the app launches for an agent, such as `colmenis` run by a harness,
 //! acts as that agent without its key. The key and sign-in session stay here.
 //!
-//! - A harness spawn gets a fresh 256-bit token in `BUZZ_CREDENTIAL_PROVIDER`,
+//! - A harness spawn gets a fresh 256-bit token in `COLMENIS_CREDENTIAL_PROVIDER`,
 //!   never written to disk. It acts for nobody until the runtime binds it to
 //!   the agent the process serves, once; a spare process is bound when taken.
 //! - The token dies with its process, and stops acting once its agent is
@@ -50,14 +50,14 @@ use tokio_util::sync::CancellationToken;
 use zeroize::Zeroizing;
 
 /// Set in a harness's environment: `{"url": …, "token": …}`.
-pub(crate) const ENV: &str = "BUZZ_CREDENTIAL_PROVIDER";
+pub(crate) const ENV: &str = "COLMENIS_CREDENTIAL_PROVIDER";
 
 /// A token this app was itself launched with belongs to another app's agent;
 /// dropped before any thread starts, so no process it spawns inherits it.
 pub(crate) fn drop_inherited() {
     std::env::remove_var(ENV);
 }
-const VERSION_HEADER: HeaderName = HeaderName::from_static("buzz-credential-provider");
+const VERSION_HEADER: HeaderName = HeaderName::from_static("colmenis-credential-provider");
 const VERSIONS: [u32; 1] = [1];
 const ENDPOINT: &str = "/v1";
 /// An agent event is at most 64 KiB of content and 256 tags of 4 KiB.
@@ -140,7 +140,7 @@ struct Protection {
     revision: u64,
 }
 impl Protection {
-    fn of(agent: &buzz_agent_controller::AppAgent) -> Option<Self> {
+    fn of(agent: &colmenis_agent_controller::AppAgent) -> Option<Self> {
         agent.protection.as_ref().map(|binding| Self {
             provider: binding.provider.clone(),
             revision: agent.protection_revision,
@@ -483,7 +483,7 @@ impl CredentialService {
             }
         });
     }
-    /// Revokes every pairing, before Buzz signs out: from the call, and
+    /// Revokes every pairing, before Colmenis signs out: from the call, and
     /// durably once the returned future succeeds.
     pub(crate) fn clear_pairings(
         &self,

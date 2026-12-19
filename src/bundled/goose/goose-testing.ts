@@ -76,7 +76,7 @@ export type FakeGoose = {
   killed: boolean;
   /** Asks the client a request and resolves with its response. */
   ask(method: string, params: Record<string, unknown>): Promise<Message>;
-  /** An MCP message for the Buzz tools from `sessionId`, sent to the server
+  /** An MCP message for the Colmenis tools from `sessionId`, sent to the server
    * its `session/new` declared. */
   mcp(
     sessionId: string,
@@ -198,7 +198,7 @@ export function fakeSpawn(
     let sessions = 0;
     let requests = 0;
     let mcpRequests = 0;
-    /** The Buzz MCP server each session was given. */
+    /** The Colmenis MCP server each session was given. */
     const declared = new Map<string, string>();
     /** The model each session was put on; `""` is the one it opened on. */
     const models = new Map<string, string>();
@@ -292,10 +292,10 @@ export function fakeSpawn(
       if (fake.silent.has(method)) return;
       const sessionId = String(params.sessionId ?? "");
       switch (method) {
-        case "_buzz/security/capabilities":
+        case "_colmenis/security/capabilities":
           return reply(id, {
             version: 2,
-            enabled: fake.env.BUZZ_SECURITY_URL != null,
+            enabled: fake.env.COLMENIS_SECURITY_URL != null,
           });
         case "initialize":
           return reply(id, {
@@ -351,7 +351,8 @@ export function fakeSpawn(
             reply(id, {});
           };
           const gate =
-            (params.key === "buzz-voice" && fake.voiceGate) || fake.promptGate;
+            (params.key === "colmenis-voice" && fake.voiceGate) ||
+            fake.promptGate;
           if (gate) return void gate.then(set);
           return set();
         }

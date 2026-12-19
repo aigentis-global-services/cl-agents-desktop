@@ -25,7 +25,7 @@ vi.mock("@tauri-apps/api/core", async (importOriginal) => ({
 vi.mock("../bundled", async () => ({
   bundledPlugins: [
     {
-      manifest: { id: "buzz.channels", name: "Channels", apiVersion: 1 },
+      manifest: { id: "colmenis.channels", name: "Channels", apiVersion: 1 },
       module: await import("../bundled/channels"),
     },
   ],
@@ -38,8 +38,8 @@ const profile = { name: "Ada", picture: "", about: "" };
 let services: AppServices | undefined;
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
-  vi.stubEnv("VITE_BUZZ_LIVE", "0");
-  vi.stubEnv("VITE_BUZZ_OPEN_RELAY", "");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "0");
+  vi.stubEnv("VITE_COLMENIS_OPEN_RELAY", "");
   vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
   vi.stubGlobal("matchMedia", (media: string) => ({
     media,
@@ -82,7 +82,7 @@ beforeEach(() => {
           plugins: [
             {
               manifest: {
-                id: "buzz.channels",
+                id: "colmenis.channels",
                 name: "Channels",
                 apiVersion: 1,
               },
@@ -104,7 +104,7 @@ afterEach(async () => {
   cleanup();
   await services?.dispose();
   services = undefined;
-  document.getElementById("buzz-launch")?.remove();
+  document.getElementById("colmenis-launch")?.remove();
   document.getElementById("root")?.remove();
   vi.useRealTimers();
   vi.restoreAllMocks();
@@ -124,7 +124,7 @@ function relayAnswer(args: unknown) {
   });
   if (request.community !== relay) return answer(404);
   if (request.path === "/")
-    return answer(200, { name: "Buzz Relay", self: relaySelf });
+    return answer(200, { name: "Colmenis Relay", self: relaySelf });
   if (request.path === "/query") return answer(200, []);
   return answer(404);
 }
@@ -161,17 +161,17 @@ it("does not report entry on the community landing, reports it once a community 
 
 it("on a launch with a community, reports entry only once the launch screen has gone", async () => {
   localStorage.setItem(
-    `buzz-client.v1:${member.pubkey}`,
+    `colmenis-client.v1:${member.pubkey}`,
     JSON.stringify({ profile, memberships: [membership], selected: relay }),
   );
   // The launch screen as index.html provides it, held by content the test
   // owns: the screen stays while required content is still pending.
   const launch = document.createElement("div");
-  launch.id = "buzz-launch";
+  launch.id = "colmenis-launch";
   const root = document.createElement("div");
   root.id = "root";
   const pending = document.createElement("div");
-  pending.dataset.buzzLaunchPending = "required";
+  pending.dataset.colmenisLaunchPending = "required";
   const container = document.createElement("div");
   root.append(pending, container);
   document.body.append(launch, root);

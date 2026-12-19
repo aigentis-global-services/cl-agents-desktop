@@ -18,7 +18,7 @@ vi.mock("@tauri-apps/api/core", () => ({
   },
 }));
 
-const owner = { id: "buzz.agents", revision: "abc" };
+const owner = { id: "colmenis.agents", revision: "abc" };
 
 beforeEach(() => {
   vi.mocked(invoke).mockReset();
@@ -31,7 +31,7 @@ it("pushes admission under the owner's grant", async () => {
     pushForwardAdmission(owner, "route-a", 2, true),
   ).resolves.toEqual({ type: "applied", revoked: 1 });
   expect(invoke).toHaveBeenCalledWith("plugin_host_forward_admission", {
-    id: "buzz.agents",
+    id: "colmenis.agents",
     revision: "abc",
     route: "route-a",
     routeRevision: 2,
@@ -66,7 +66,7 @@ it("opens a generation and delivers its events", async () => {
   expect(command).toBe("plugin_host_forward_open");
   const { onEvent, ...rest } = args;
   expect(rest).toEqual({
-    id: "buzz.agents",
+    id: "colmenis.agents",
     revision: "abc",
     route: "route-a",
     routeRevision: 2,
@@ -85,11 +85,11 @@ it("seals and closes by generation", async () => {
   await sealForward(owner, 7);
   await closeForward(owner, 7);
   expect(invoke).toHaveBeenNthCalledWith(1, "plugin_host_forward_seal", {
-    id: "buzz.agents",
+    id: "colmenis.agents",
     generation: 7,
   });
   expect(invoke).toHaveBeenNthCalledWith(2, "plugin_host_forward_close", {
-    id: "buzz.agents",
+    id: "colmenis.agents",
     generation: 7,
   });
 });
@@ -112,7 +112,7 @@ it("opens a goose generation without a session, then associates it", async () =>
   expect("session" in args).toBe(false);
   await associateForward(owner, 7, "20261104_1");
   expect(invoke).toHaveBeenLastCalledWith("plugin_host_forward_associate", {
-    id: "buzz.agents",
+    id: "colmenis.agents",
     generation: 7,
     session: "20261104_1",
   });
@@ -138,7 +138,7 @@ it("registers a goose child and passes each outcome through", async () => {
   expect(invoke).toHaveBeenLastCalledWith(
     "plugin_host_forward_register_child",
     {
-      id: "buzz.agents",
+      id: "colmenis.agents",
       generation: 7,
       call: "call-1",
       child: "20261104_2",

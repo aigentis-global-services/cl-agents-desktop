@@ -22,7 +22,7 @@ import {
 } from "./Create";
 
 beforeEach(() =>
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example"),
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example"),
 );
 afterEach(() => {
   cleanup();
@@ -188,7 +188,7 @@ it.each([
 ])(
   "says the agent runs on the Builderlab account and links %s's site",
   async (server, name, href) => {
-    vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", server);
+    vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", server);
     await fixture(false);
     expect(
       screen.getByText(

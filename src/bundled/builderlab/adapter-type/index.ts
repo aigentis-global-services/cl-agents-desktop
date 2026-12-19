@@ -19,7 +19,7 @@ import {
 } from "../agents/registration";
 import { sessionTarget, type BuilderlabSession } from "../session";
 
-const PREFIX = "buzz.builderlab.adapter-identity.v1:";
+const PREFIX = "colmenis.builderlab.adapter-identity.v1:";
 type Identity = {
   target: string;
   subject: string;

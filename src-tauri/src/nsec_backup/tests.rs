@@ -642,7 +642,7 @@ fn the_restore_login_asks_for_a_recovery_step_up_sign_in() {
     let pairs: std::collections::HashMap<_, _> = login.query_pairs().into_owned().collect();
     assert_eq!(pairs["purpose"], "nsec_recovery");
     assert_eq!(pairs["type"], "cli");
-    assert_eq!(pairs["product"], "buzz");
+    assert_eq!(pairs["product"], "colmenis");
     assert_eq!(pairs["code_challenge"], "synthetic-challenge");
     assert_eq!(pairs["code_challenge_method"], "S256");
 }
@@ -696,7 +696,7 @@ async fn native_recovery_preserves_empty_partial_all_failed_unavailable_and_refu
 #[tokio::test]
 async fn mapping_failure_never_becomes_a_missing_binding() {
     // A rejected session reads as any other failure here, unlike in a backup
-    // pass; an account without Buzz access is refused, as by recovery itself.
+    // pass; an account without Colmenis access is refused, as by recovery itself.
     for (status, expected) in [(404, RETRY), (401, RETRY), (403, REFUSED)] {
         let service = Service::new().await;
         let directory = tempfile::tempdir().unwrap();
@@ -1201,7 +1201,7 @@ async fn a_restored_key_keeps_its_saved_opt_out() {
     let service = Service::new().await;
     let directory = tempfile::tempdir().unwrap();
     let host = service.host(directory.path());
-    // Kept by a plain sign-out of Buzz.
+    // Kept by a plain sign-out of Colmenis.
     host.set_choice(IdentityHost::fixture(), &pubkey([1; 32]), false, false)
         .await
         .unwrap();
@@ -1999,13 +1999,13 @@ async fn a_native_sign_out_mid_pass_stops_the_next_federated_request() {
 
 #[test]
 fn a_handoff_stores_only_the_revision_and_requires_the_current_one() {
-    if buzzodz_plugins::BUILDERLAB_ORIGIN.is_empty() {
+    if colmenisodz_plugins::BUILDERLAB_ORIGIN.is_empty() {
         return;
     }
     let granted = format!(
         "{}{}",
-        buzzodz_plugins::BUILDERLAB_ORIGIN,
-        buzzodz_plugins::BUILDERLAB_API_BASE_PATH.trim_end_matches('/')
+        colmenisodz_plugins::BUILDERLAB_ORIGIN,
+        colmenisodz_plugins::BUILDERLAB_API_BASE_PATH.trim_end_matches('/')
     );
     let (fi, revision) = signed_in();
     let serving = |service_url: &str, federated| NsecBackupHost {
@@ -2107,8 +2107,8 @@ fn statuses_serialize_flat_and_report_whether_builderlab_backup_can_run() {
     let directory = tempfile::tempdir().unwrap();
     let granted = format!(
         "{}{}",
-        buzzodz_plugins::BUILDERLAB_ORIGIN,
-        buzzodz_plugins::BUILDERLAB_API_BASE_PATH.trim_end_matches('/')
+        colmenisodz_plugins::BUILDERLAB_ORIGIN,
+        colmenisodz_plugins::BUILDERLAB_API_BASE_PATH.trim_end_matches('/')
     );
     for (root, service_url, builderlab) in [
         (None, granted.as_str(), false),
@@ -2120,7 +2120,7 @@ fn statuses_serialize_flat_and_report_whether_builderlab_backup_can_run() {
         (
             Some(directory.path()),
             granted.as_str(),
-            !buzzodz_plugins::BUILDERLAB_ORIGIN.is_empty(),
+            !colmenisodz_plugins::BUILDERLAB_ORIGIN.is_empty(),
         ),
     ] {
         let host = NsecBackupHost {

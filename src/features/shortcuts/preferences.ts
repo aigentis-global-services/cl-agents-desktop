@@ -1,7 +1,7 @@
 /** Host-owned, device-local shortcut rebinds. Never depends on plugin/relay readiness. */
 import { isKeyBinding, type KeyBinding } from "./bindings";
 
-export const SHORTCUT_BINDINGS_KEY = "buzz-shortcut-bindings.v1";
+export const SHORTCUT_BINDINGS_KEY = "colmenis-shortcut-bindings.v1";
 export type ShortcutOverrides = Readonly<Record<string, KeyBinding>>;
 export interface ShortcutBindingsSnapshot {
   readonly overrides: ShortcutOverrides;

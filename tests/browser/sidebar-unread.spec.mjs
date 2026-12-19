@@ -387,7 +387,7 @@ test("edge controls follow scroll and reveal the nearest unread without selectio
     await page.evaluate(
       () =>
         new Promise((resolve) => {
-          const request = indexedDB.open("buzz-read-state-v1", 1);
+          const request = indexedDB.open("colmenis-read-state-v1", 1);
           request.onsuccess = () => {
             const db = request.result;
             const tx = db.transaction("partitions", "readonly");
@@ -835,12 +835,12 @@ test.describe("DM preview wiring", () => {
     ).toHaveCount(0);
     await page.setViewportSize({ width: 568, height: 240 });
     await page.evaluate(() => {
-      localStorage.setItem("buzz-font-scale.v1", "2");
+      localStorage.setItem("colmenis-font-scale.v1", "2");
       window.dispatchEvent(
         new StorageEvent("storage", { key: null, storageArea: localStorage }),
       );
     });
-    await expect(page.locator("html")).toHaveCSS("--buzz-text-scale", "2");
+    await expect(page.locator("html")).toHaveCSS("--colmenis-text-scale", "2");
     await page
       .getByRole("button", { name: "Show navigation", exact: true })
       .click();

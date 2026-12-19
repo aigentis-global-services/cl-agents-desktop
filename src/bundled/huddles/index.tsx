@@ -4,7 +4,7 @@ import {
 } from "../../features/huddle/remote-dm-voice";
 import { dmVoiceAgent } from "../../features/huddle/dm-agent";
 import { createHuddleVoices } from "../../features/huddle/voice";
-import { buzzLinkTarget } from "../../features/navigation/buzz-links";
+import { colmenisLinkTarget } from "../../features/navigation/colmenis-links";
 import { openFromPanel } from "../../features/panels/opening-pane";
 import { createHuddleRing } from "../../features/huddle/ring";
 import type { PluginModule } from "../../plugins/api";
@@ -53,7 +53,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   const openLink = (url: string, pane?: "main" | "side") => {
     const connection = ctx.relay.snapshot();
     if (!connection.viewer || !connection.origin) return false;
-    const target = buzzLinkTarget(url, {
+    const target = colmenisLinkTarget(url, {
       viewer: connection.viewer,
       communityOrigin: connection.origin,
     });

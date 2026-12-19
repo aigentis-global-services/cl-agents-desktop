@@ -1,8 +1,8 @@
-// A published Builderlab agent card. `buzz://agent/new?card=<id>` carries only
+// A published Builderlab agent card. `colmenis://agent/new?card=<id>` carries only
 // the card's id; its draft is `<id>/agent.json` on this build's avatars CDN,
 // never on a host the link names, so a printed QR stays small however long
-// the instructions are. Buzz mobile reads the same file.
-import { AGENT_CARD_ID } from "../navigation/buzz-links";
+// the instructions are. Colmenis mobile reads the same file.
+import { AGENT_CARD_ID } from "../navigation/colmenis-links";
 import { checkText } from "./agent-share";
 
 type Environment = Readonly<{
@@ -15,7 +15,7 @@ const PRODUCTION: Environment = {
   cdn: "https://d2z0pbxrxbsiz5.cloudfront.net",
   shares: { "app.builderlab.xyz": "a", "builderlab.xyz": "agents" },
 };
-// Keyed by the build's Builderlab, as Buzz mobile's account environment; every
+// Keyed by the build's Builderlab, as Colmenis mobile's account environment; every
 // other build reads the production cards, which are public.
 const ENVIRONMENTS: Readonly<Record<string, Environment>> = {
   "https://app.builderlabstaging.xyz": {
@@ -34,7 +34,7 @@ function environment(build: string) {
   );
 }
 
-const BUILD = import.meta.env.VITE_BUZZ_BUILDERLAB_URL ?? "";
+const BUILD = import.meta.env.VITE_COLMENIS_BUILDERLAB_URL ?? "";
 
 /** The avatars CDN that serves this build's cards. */
 export const agentCardCdn = (build = BUILD) => environment(build).cdn;

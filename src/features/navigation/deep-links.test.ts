@@ -41,18 +41,18 @@ const message =
   "9a77911a6e94147b1ce2cdb3c4e87046c67a29f29f3dd25626134621a5f6924b";
 const root = "b".repeat(64);
 const client = { viewer, selected: origin };
-const messageLink = `buzz://message?channel=general&id=${message}&thread=${root}`;
-// The retired `buzz://open?target=…` locator is an unknown host like any other.
+const messageLink = `colmenis://message?channel=general&id=${message}&thread=${root}`;
+// The retired `colmenis://open?target=…` locator is an unknown host like any other.
 const locator =
-  "buzz://open?target=%7B%22version%22%3A1%2C%22kind%22%3A%22home%22%7D";
+  "colmenis://open?target=%7B%22version%22%3A1%2C%22kind%22%3A%22home%22%7D";
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 it("binds a New message link to the selected community and viewer", () => {
-  expect(deepLinkStep(`buzz://dm/new?to=${root}`, client)).toEqual({
+  expect(deepLinkStep(`colmenis://dm/new?to=${root}`, client)).toEqual({
     open: {
       version: 1,
       kind: "page",
-      pluginId: "buzz.channels",
+      pluginId: "colmenis.channels",
       pageId: "channels",
       scope: { viewer, communityOrigin: origin },
       route: {
@@ -62,7 +62,7 @@ it("binds a New message link to the selected community and viewer", () => {
     },
   });
   expect(
-    deepLinkStep(`buzz://dm/new?to=${root}`, { viewer, selected: null }),
+    deepLinkStep(`colmenis://dm/new?to=${root}`, { viewer, selected: null }),
   ).toEqual({ fail: "unavailable" });
 });
 
@@ -78,7 +78,7 @@ it("binds message and channel links to the selected community and viewer", () =>
       messageLink: true,
     },
   });
-  expect(deepLinkStep("buzz://channel/general", client)).toEqual({
+  expect(deepLinkStep("colmenis://channel/general", client)).toEqual({
     open: {
       version: 1,
       kind: "conversation",
@@ -88,7 +88,7 @@ it("binds message and channel links to the selected community and viewer", () =>
   });
   expect(
     deepLinkStep(
-      `buzz://message?channel=general&id=${message.toUpperCase()}`,
+      `colmenis://message?channel=general&id=${message.toUpperCase()}`,
       client,
     ),
   ).toEqual({
@@ -104,40 +104,40 @@ it("binds message and channel links to the selected community and viewer", () =>
 });
 it("fails as unavailable without a selected community or identity, never inventing one", () => {
   expect(
-    deepLinkStep("buzz://channel/general", { viewer, selected: null }),
+    deepLinkStep("colmenis://channel/general", { viewer, selected: null }),
   ).toEqual({ fail: "unavailable" });
   expect(deepLinkStep(messageLink, { selected: origin })).toEqual({
     fail: "unavailable",
   });
 });
 it.each([
-  // The retired locator is not a Buzz link however well-formed its JSON target,
+  // The retired locator is not a Colmenis link however well-formed its JSON target,
   // whether unscoped or scoped to a community as early Copy link output was.
   locator,
-  "buzz://",
-  "buzz:",
-  "buzz://channel/",
-  "buzz://message?channel=general",
-  `buzz://message?id=${message}`,
-  "buzz://message?channel=general&id=not-an-event",
-  "buzz://channel/%E0%A4%A",
-  `buzz://open?target=%7B%22version%22%3A1%2C%22kind%22%3A%22conversation%22%2C%22scope%22%3A%7B%22communityOrigin%22%3A%22https%3A%2F%2Felsewhere.example%22%7D%2C%22channelId%22%3A%22general%22%2C%22messageId%22%3A%22${message}%22%7D`,
-  "buzz://join?relay=example&code=abc123",
-  "buzz://unknown/general",
-  `buzz:agent-activity?agent=${"a".repeat(64)}`,
-  // Only the exact buzz scheme: no other case, prefix, suffix or padding.
-  "BUZZ://channel/general",
+  "colmenis://",
+  "colmenis:",
+  "colmenis://channel/",
+  "colmenis://message?channel=general",
+  `colmenis://message?id=${message}`,
+  "colmenis://message?channel=general&id=not-an-event",
+  "colmenis://channel/%E0%A4%A",
+  `colmenis://open?target=%7B%22version%22%3A1%2C%22kind%22%3A%22conversation%22%2C%22scope%22%3A%7B%22communityOrigin%22%3A%22https%3A%2F%2Felsewhere.example%22%7D%2C%22channelId%22%3A%22general%22%2C%22messageId%22%3A%22${message}%22%7D`,
+  "colmenis://join?relay=example&code=abc123",
+  "colmenis://unknown/general",
+  `colmenis:agent-activity?agent=${"a".repeat(64)}`,
+  // Only the exact colmenis scheme: no other case, prefix, suffix or padding.
+  "COLMENIS://channel/general",
   `Colmenis://message?channel=general&id=${message}`,
-  "buzz-app://channel/general",
-  "buzz-dev-3fa9c1://channel/general",
-  "xbuzz://channel/general",
-  " buzz://channel/general",
-  "buzz",
-  "https://example.com/?next=buzz://channel/general",
+  "colmenis-app://channel/general",
+  "colmenis-dev-3fa9c1://channel/general",
+  "xcolmenis://channel/general",
+  " colmenis://channel/general",
+  "colmenis",
+  "https://example.com/?next=colmenis://channel/general",
   "javascript:alert(1)",
   "",
   "not a url",
-  `buzz://channel/${"g".repeat(40_000)}`,
+  `colmenis://channel/${"g".repeat(40_000)}`,
 ])(
   "fails an unsupported or unparseable OS link as invalid-target instead of dropping it: %s",
   (url) => {
@@ -245,7 +245,7 @@ const ready: Client = { status: "ready", viewer, selected: origin };
 const loading: Client = { status: "loading", selected: null };
 
 it("holds external authorization through startup without adding handshake data to navigation", async () => {
-  const link = `buzz://mcp-authorize?${new URLSearchParams({ version: "1", client: "Test app", callback: "http://127.0.0.1:1234/buzz/authorize", state: "A".repeat(43), scope: "read post", code_challenge: "A".repeat(43), code_challenge_method: "S256" })}`;
+  const link = `colmenis://mcp-authorize?${new URLSearchParams({ version: "1", client: "Test app", callback: "http://127.0.0.1:1234/colmenis/authorize", state: "A".repeat(43), scope: "read post", code_challenge: "A".repeat(43), code_challenge_method: "S256" })}`;
   const t = harness(loading, [link]);
   try {
     await vi.waitFor(() => expect(t.take).toHaveBeenCalled());
@@ -273,7 +273,7 @@ const channelOpen = `open:${JSON.stringify({
 const inbox = {
   version: 1,
   kind: "page",
-  pluginId: "buzz.inbox",
+  pluginId: "colmenis.inbox",
   pageId: "inbox",
   scope: { viewer, communityOrigin: origin },
 } as const;
@@ -283,7 +283,7 @@ it.each([""])(
   "holds a cold invite through identity setup without claiming (path %j)",
   async (path) => {
     const queue = [
-      `buzz://join${path}?relay=wss%3A%2F%2Frelay.example&code=v2.invite`,
+      `colmenis://join${path}?relay=wss%3A%2F%2Frelay.example&code=v2.invite`,
     ];
     let listener: () => void = () => {};
     let client: Client = { status: "loading", selected: null };
@@ -374,14 +374,16 @@ it.each([""])(
     );
     try {
       await settle();
-      queue.push(`buzz://join${path}?relay=wss%3A%2F%2Frelay.example&code=x`);
+      queue.push(
+        `colmenis://join${path}?relay=wss%3A%2F%2Frelay.example&code=x`,
+      );
       ping();
       await vi.waitFor(() => expect(invite).toHaveBeenCalledTimes(1));
       expect(invite).toHaveBeenCalledWith(
         { community: "https://relay.example", code: "x" },
         viewer,
       );
-      queue.push(`buzz://join${path}?relay=example&code=x`);
+      queue.push(`colmenis://join${path}?relay=example&code=x`);
       ping();
       await vi.waitFor(() => expect(rejected).toHaveBeenCalledTimes(1));
       expect(host.navigation.snapshot().entry.target).toEqual({
@@ -397,7 +399,7 @@ it.each([""])(
 );
 
 it("drains the shell at startup and opens a held link only once the client is ready", async () => {
-  const t = harness(loading, ["buzz://channel/general"]);
+  const t = harness(loading, ["colmenis://channel/general"]);
   await settle();
   expect(t.take).toHaveBeenCalledTimes(1);
   expect(t.log).toEqual([]);
@@ -406,7 +408,7 @@ it("drains the shell at startup and opens a held link only once the client is re
   t.stop();
 });
 it("hands the sign-in link to first-run without holding, binding or rejecting it", async () => {
-  const t = harness(loading, ["buzz://sign-in"]);
+  const t = harness(loading, ["colmenis://sign-in"]);
   await settle();
   expect(takeSignInRequest()).toBe(true);
   t.become(ready);
@@ -417,7 +419,7 @@ it("hands the sign-in link to first-run without holding, binding or rejecting it
   t.stop();
 });
 it("holds a malformed cold-start link until Inbox can open, then explains it once", async () => {
-  const t = harness(loading, ["buzz://join?relay=example"]);
+  const t = harness(loading, ["colmenis://join?relay=example"]);
   await settle();
   t.become({ status: "unavailable" });
   t.become({ status: "ready", viewer });
@@ -431,11 +433,11 @@ it("holds a malformed cold-start link until Inbox can open, then explains it onc
   t.stop();
 });
 it.each([
-  "buzz://unknown",
-  "buzz://message?channel=general",
-  "buzz://message?channel=general&id=not-an-event",
-  "buzz://channel/%E0%A4%A",
-  "buzz://unknown/general",
+  "colmenis://unknown",
+  "colmenis://message?channel=general",
+  "colmenis://message?channel=general&id=not-an-event",
+  "colmenis://channel/%E0%A4%A",
+  "colmenis://unknown/general",
 ])(
   "explains a malformed or unsupported warm link over the current page: %s",
   async (url) => {
@@ -460,13 +462,13 @@ it.each([
 it("explains each repeated malformed warm link without adding visits, then opens a valid one", async () => {
   const t = harness(ready);
   await settle();
-  t.arrive("buzz://unknown");
+  t.arrive("colmenis://unknown");
   await settle();
-  t.arrive("buzz://unknown");
+  t.arrive("colmenis://unknown");
   await settle();
   expect(t.log).toEqual(["rejected", "rejected"]);
   expect(t.host.accepted).not.toHaveBeenCalled();
-  t.arrive("buzz://channel/general");
+  t.arrive("colmenis://channel/general");
   await settle();
   expect(t.host.accepted).toHaveBeenCalledTimes(1);
   expect(t.log).toEqual(["rejected", "rejected", channelOpen]);
@@ -478,11 +480,11 @@ it("explains each repeated malformed warm link without adding visits, then opens
   t.stop();
 });
 it.each([
-  "buzz://",
-  "buzz:///",
-  "buzz://?from=console",
-  "buzz:///?x=1",
-  "buzz://#top",
+  "colmenis://",
+  "colmenis:///",
+  "colmenis://?from=console",
+  "colmenis:///?x=1",
+  "colmenis://#top",
 ])(
   "a bare warm link (%s) only brings Colmenis forward: no notice, visit or failure",
   async (url) => {
@@ -505,7 +507,7 @@ it.each([
   },
 );
 it("a bare launch link opens the ordinary start page, not Inbox with a notice", async () => {
-  const t = harness(loading, ["buzz://"]);
+  const t = harness(loading, ["colmenis://"]);
   await vi.waitFor(() => expect(t.take).toHaveBeenCalledTimes(1));
   await settle();
   t.become(ready);
@@ -518,7 +520,7 @@ it("a bare launch link opens the ordinary start page, not Inbox with a notice", 
   t.stop();
 });
 it("a bare link queued after a real one does not displace it", async () => {
-  const t = harness(loading, ["buzz://channel/general", "buzz://"]);
+  const t = harness(loading, ["colmenis://channel/general", "colmenis://"]);
   await vi.waitFor(() => expect(t.take).toHaveBeenCalledTimes(1));
   await settle();
   t.become(ready);
@@ -527,10 +529,10 @@ it("a bare link queued after a real one does not displace it", async () => {
   t.stop();
 });
 it("a bare link arriving in a later batch does not displace a held launch link", async () => {
-  const t = harness(loading, ["buzz://channel/general"]);
+  const t = harness(loading, ["colmenis://channel/general"]);
   try {
     await vi.waitFor(() => expect(t.take).toHaveBeenCalledTimes(1));
-    t.arrive("buzz://");
+    t.arrive("colmenis://");
     await vi.waitFor(() => expect(t.take).toHaveBeenCalledTimes(2));
     await settle();
     expect(t.log).toEqual([]);
@@ -543,17 +545,17 @@ it("a bare link arriving in a later batch does not displace a held launch link",
     t.stop();
   }
 });
-// Unlike bare `buzz://`, `buzz://sign-in` wins selection like any other latest
+// Unlike bare `colmenis://`, `colmenis://sign-in` wins selection like any other latest
 // link. These pin that difference for batches that mix them.
 it.each([
-  { batch: ["buzz://sign-in", "buzz://"], signIn: true, log: [] },
+  { batch: ["colmenis://sign-in", "colmenis://"], signIn: true, log: [] },
   {
-    batch: ["buzz://channel/general", "buzz://sign-in"],
+    batch: ["colmenis://channel/general", "colmenis://sign-in"],
     signIn: true,
     log: [],
   },
   {
-    batch: ["buzz://sign-in", "buzz://channel/general"],
+    batch: ["colmenis://sign-in", "colmenis://channel/general"],
     signIn: false,
     log: [channelOpen],
   },
@@ -577,7 +579,7 @@ it.each([
   },
 );
 it("explains a malformed launch link over the start page, adding no visit, when Inbox is turned off", async () => {
-  const t = harness(loading, ["buzz://unknown"]);
+  const t = harness(loading, ["colmenis://unknown"]);
   t.inbox("off");
   await settle();
   const before = t.host.navigation.snapshot();
@@ -593,7 +595,7 @@ it("explains a malformed launch link over the start page, adding no visit, when 
 it.each(["on", "off"] as const)(
   "holds a malformed launch link until Inbox availability settles (%s)",
   async (settled) => {
-    const t = harness(loading, ["buzz://unknown"]);
+    const t = harness(loading, ["colmenis://unknown"]);
     t.inbox("loading");
     await settle();
     const before = t.host.navigation.snapshot();
@@ -613,7 +615,7 @@ it.each(["on", "off"] as const)(
   },
 );
 it("a newer user visit cancels a malformed launch link waiting for Inbox", async () => {
-  const t = harness(loading, ["buzz://unknown"]);
+  const t = harness(loading, ["colmenis://unknown"]);
   t.inbox("loading");
   await settle();
   t.become(ready);
@@ -625,7 +627,7 @@ it("a newer user visit cancels a malformed launch link waiting for Inbox", async
 });
 it("never reports a held malformed link as denied when the account changes", async () => {
   const other = "f".repeat(64);
-  const t = harness({ ...ready, status: "loading" }, ["buzz://unknown"]);
+  const t = harness({ ...ready, status: "loading" }, ["colmenis://unknown"]);
   try {
     await vi.waitFor(() => expect(t.take).toHaveBeenCalledTimes(1));
     await settle();
@@ -644,7 +646,7 @@ it("never reports a held malformed link as denied when the account changes", asy
 });
 it("a newer user visit cancels a malformed link waiting for a community", async () => {
   const t = harness({ status: "ready", viewer, selected: null }, [
-    "buzz://unknown",
+    "colmenis://unknown",
   ]);
   try {
     await vi.waitFor(() => expect(t.take).toHaveBeenCalledTimes(1));
@@ -688,7 +690,7 @@ it("opens an OS message link carrying unknown query parameters as the bound conv
 it("opens the latest intent from a burst without presenting superseded destinations", async () => {
   const t = harness(ready);
   await settle();
-  t.arrive("buzz://channel/general", locator, messageLink);
+  t.arrive("colmenis://channel/general", locator, messageLink);
   await settle();
   expect(t.log).toEqual([
     `open:${JSON.stringify({
@@ -744,7 +746,7 @@ it("retains only the latest URL across repeated drains while loading", async () 
   try {
     await vi.waitFor(() => expect(t.take).toHaveBeenCalledTimes(1));
     for (let i = 0; i < 40; i++) {
-      t.arrive(`buzz://channel/channel-${i}`);
+      t.arrive(`colmenis://channel/channel-${i}`);
       await vi.waitFor(() => expect(t.take).toHaveBeenCalledTimes(i + 2));
     }
     t.become(ready);
@@ -800,7 +802,7 @@ it("a malformed newer arrival replaces retained recovery without reviving the ol
     await vi.waitFor(() =>
       expect(t.host.navigation.snapshot().retryable).toBe(true),
     );
-    t.arrive("buzz://unsupported");
+    t.arrive("colmenis://unsupported");
     await vi.waitFor(() => expect(t.take).toHaveBeenCalledTimes(2));
     await settle();
     t.become(ready);
@@ -821,7 +823,7 @@ it("a malformed warm link retires an earlier link's recovery and restores the pa
     await vi.waitFor(() =>
       expect(t.host.navigation.snapshot().retryable).toBe(true),
     );
-    t.arrive("buzz://unknown");
+    t.arrive("colmenis://unknown");
     await vi.waitFor(() => expect(t.host.rejected).toHaveBeenCalledTimes(1));
     expect(t.host.navigation.snapshot()).toMatchObject({
       entry: { id: before.entry.id },
@@ -852,7 +854,7 @@ it("a bare warm link leaves an earlier link's Try again in place, and it still o
     await vi.waitFor(() =>
       expect(t.host.navigation.snapshot().retryable).toBe(true),
     );
-    t.arrive("buzz://");
+    t.arrive("colmenis://");
     await vi.waitFor(() => expect(t.take).toHaveBeenCalledTimes(3));
     await settle();
     expect(t.host.rejected).not.toHaveBeenCalled();
@@ -893,13 +895,13 @@ it("a newer in-flight arrival wins when readiness changes during the drain", asy
           release = resolve;
         }),
     );
-    t.arrive("buzz://channel/newer");
+    t.arrive("colmenis://channel/newer");
     await vi.waitFor(() => expect(release).toBeTypeOf("function"));
     try {
       t.become(ready);
       expect(t.host.navigation.open).not.toHaveBeenCalled();
     } finally {
-      release(["buzz://channel/newer"]);
+      release(["colmenis://channel/newer"]);
     }
     await vi.waitFor(() =>
       expect(t.host.navigation.snapshot().entry.target).toMatchObject({
@@ -946,7 +948,7 @@ it("same-visit normalization does not discard a shell read", async () => {
 it("ignores non-string shell entries and keeps going", async () => {
   const t = harness(ready);
   await settle();
-  t.arrive(42, null, "buzz://channel/general");
+  t.arrive(42, null, "colmenis://channel/general");
   await settle();
   expect(t.log).toEqual([channelOpen]);
   t.stop();
@@ -956,7 +958,7 @@ it("reports a failing shell read without throwing and can drain on the next ping
   const t = harness(ready);
   await vi.waitFor(() => expect(t.take).toHaveBeenCalledTimes(1));
   t.take.mockRejectedValueOnce(new Error("no shell"));
-  t.arrive("buzz://channel/general");
+  t.arrive("colmenis://channel/general");
   await settle();
   expect(error).toHaveBeenCalledWith(
     "Could not read pending deep links",
@@ -1039,7 +1041,7 @@ it("still drains once when the shell cannot deliver updates, without aborting st
     host,
     { snapshot: () => ready, subscribe: () => () => {} },
     {
-      take: async () => ["buzz://join?relay=example"],
+      take: async () => ["colmenis://join?relay=example"],
       watch() {
         throw new Error("no channel");
       },
@@ -1055,12 +1057,12 @@ it("still drains once when the shell cannot deliver updates, without aborting st
   controller.dispose();
 });
 it("stops draining and reacting after disposal", async () => {
-  const t = harness(loading, ["buzz://channel/general"]);
+  const t = harness(loading, ["colmenis://channel/general"]);
   await settle();
   t.stop();
   expect(t.watchers.size).toBe(0);
   t.become({ status: "ready", viewer, selected: origin });
-  t.arrive("buzz://channel/general");
+  t.arrive("colmenis://channel/general");
   await settle();
   expect(t.take).toHaveBeenCalledTimes(1);
   expect(t.log).toEqual([]);
@@ -1085,7 +1087,7 @@ it("bridges the Tauri shell with raw strings only and detaches its ping channel 
   invoked.fn.mockImplementation(async (command, args) => {
     // The bridge does not interpret what it carries; the scheme is irrelevant here.
     if (command === "deep_link_take")
-      return ["buzz://channel/general", 7, null];
+      return ["colmenis://channel/general", 7, null];
     if (command === "deep_link_watch") {
       channel = (args as { onEvent: typeof channel }).onEvent;
       return undefined;
@@ -1094,7 +1096,7 @@ it("bridges the Tauri shell with raw strings only and detaches its ping channel 
   });
   const shell = createDeepLinkShell();
   expect(shell).toBeDefined();
-  await expect(shell?.take()).resolves.toEqual(["buzz://channel/general"]);
+  await expect(shell?.take()).resolves.toEqual(["colmenis://channel/general"]);
   const listener = vi.fn();
   const stop = shell?.watch(listener) ?? (() => {});
   await settle();
@@ -1141,7 +1143,7 @@ it("drains URLs arriving between startup take and deferred native watch registra
       (_, index) => invoked.fn.mock.calls[index]?.[0] === "deep_link_take",
     )?.value;
     // No native watcher exists yet, so this arrival cannot ping the webview.
-    queue.push("buzz://join?relay=example");
+    queue.push("colmenis://join?relay=example");
     expect(host.rejected).not.toHaveBeenCalled();
     registered();
     await vi.waitFor(() => expect(take).toHaveBeenCalledTimes(2));
@@ -1173,7 +1175,7 @@ it("does not revive a disposed bridge when native registration finishes", async 
   expect(listener).not.toHaveBeenCalled();
 });
 
-const localPluginLink = "buzz://plugin-install?repository=org%2Frepo";
+const localPluginLink = "colmenis://plugin-install?repository=org%2Frepo";
 it.each(["viewer", "selected"] as const)(
   "keeps a plugin link across a %s change while loading",
   async (key) => {
@@ -1229,7 +1231,7 @@ it("binds a plugin page link to the selected community and viewer", () => {
   const scope = { viewer, communityOrigin: origin };
   expect(
     deepLinkStep(
-      "buzz://plugin?id=com.example.catalog&page=detail&route.slug=a&foo=b",
+      "colmenis://plugin?id=com.example.catalog&page=detail&route.slug=a&foo=b",
       client,
     ),
   ).toEqual({
@@ -1242,7 +1244,9 @@ it("binds a plugin page link to the selected community and viewer", () => {
       scope,
     },
   });
-  expect(deepLinkStep("buzz://plugin?id=com.example.catalog", client)).toEqual({
+  expect(
+    deepLinkStep("colmenis://plugin?id=com.example.catalog", client),
+  ).toEqual({
     open: {
       version: 1,
       kind: "plugin",
@@ -1251,19 +1255,19 @@ it("binds a plugin page link to the selected community and viewer", () => {
     },
   });
   expect(
-    deepLinkStep("buzz://plugin?id=com.example.catalog", {
+    deepLinkStep("colmenis://plugin?id=com.example.catalog", {
       viewer,
       selected: null,
     }),
   ).toEqual({ fail: "unavailable" });
 });
 it.each([
-  "buzz://plugin",
-  "buzz://plugin?id=Not.Valid",
-  "buzz://plugin?id=a&id=b",
-  "buzz://plugin?id=a&page=b&page=c",
-  "buzz://plugin?id=a&route.k=1&route.k=2",
-  "buzz://plugin?id=a&page=",
+  "colmenis://plugin",
+  "colmenis://plugin?id=Not.Valid",
+  "colmenis://plugin?id=a&id=b",
+  "colmenis://plugin?id=a&page=b&page=c",
+  "colmenis://plugin?id=a&route.k=1&route.k=2",
+  "colmenis://plugin?id=a&page=",
 ])("fails a malformed plugin link as invalid-target: %s", (url) => {
   expect(deepLinkStep(url, client)).toEqual({ fail: "invalid-target" });
 });
@@ -1271,7 +1275,7 @@ it("opens a warm plugin link through the navigation host", async () => {
   const t = harness(ready);
   try {
     await settle();
-    t.arrive("buzz://plugin?id=com.example.catalog&route.slug=a");
+    t.arrive("colmenis://plugin?id=com.example.catalog&route.slug=a");
     await vi.waitFor(() =>
       expect(t.log).toEqual([
         `open:${JSON.stringify({

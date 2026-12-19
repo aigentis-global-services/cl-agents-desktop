@@ -7,4 +7,4 @@ src/features/agent-harness/*.md text eol=lf
 src/features/agent-harness/sections/**/*.md text eol=lf
 src/features/agent-harness/sections/**/*.txt text eol=lf
 src/bundled/claude-code/session_*.md text eol=lf
-src/buzz-mcp/prompt.md text eol=lf
+src/colmenis-mcp/prompt.md text eol=lf

@@ -147,7 +147,7 @@ mod macos {
     }
 
     /// Finder and login launches discard stderr, so also use the unified log.
-    /// Filter Buzz's messages for "WebKit".
+    /// Filter Colmenis's messages for "WebKit".
     fn log(message: &str) {
         eprintln!("{message}");
         if let Ok(message) = std::ffi::CString::new(message) {

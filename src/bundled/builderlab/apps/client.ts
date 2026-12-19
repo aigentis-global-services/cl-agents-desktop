@@ -281,7 +281,7 @@ export function createAppsClient(
         );
       return updated;
     },
-    /** Shares the app with a Buzz community or stops sharing it, as `bl apps
+    /** Shares the app with a Colmenis community or stops sharing it, as `bl apps
      * community` does, at the grant revision it just read. */
     async community(id: string, community: string, action: "grant" | "revoke") {
       const path = app(

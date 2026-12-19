@@ -7,7 +7,7 @@
   };
   try {
     if (
-      !localStorage.getItem("buzz-mac-welcome-intro.v1") &&
+      !localStorage.getItem("colmenis-mac-welcome-intro.v1") &&
       !matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
       document.documentElement.dataset.welcomeIntro = "pending";

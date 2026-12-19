@@ -1,7 +1,7 @@
-/* Neutral values (canonical text and ratified surface ladder) on the Buzz
-   ramp. Chromatic ramps and glass remain Buzz-specific. */
+/* Neutral values (canonical text and ratified surface ladder) on the Colmenis
+   ramp. Chromatic ramps and glass remain Colmenis-specific. */
 /*
- * Buzz colour tokens.
+ * Colmenis colour tokens.
  *
  * Four layers, and only the role layer is ever used when building a screen:
  *
@@ -42,7 +42,7 @@
  *
  * The utility hues are Radix Colors (MIT), transcribed rather than depended on.
  * Radix is not on Block's Tech Radar; this is a values-only copy, no package.
- * The six accent families are Buzz's own values on the same twelve steps.
+ * The six accent families are Colmenis's own values on the same twelve steps.
  * Its twelve-step contract is the one this system already described in comments,
  * step for step — the ramp was modelled on it before the values were.
  *
@@ -769,7 +769,7 @@
      palette's off-white, because the app background is a
      deliberate choice, not a grey.
 
-     **The comments record what Buzz uses each step for, not what
+     **The comments record what Colmenis uses each step for, not what
      Radix intended it for.** They said "component hover",
      "subtle border", "border" — a generic scale's intentions,
      transcribed with the values and then left alone while the
@@ -1646,7 +1646,7 @@
   --border-control: var(--border-prominent);
   --bg-chrome-selected: var(--neutral-5);
 
-  /* Darker secondary/tertiary grays fall below Buzz's APCA targets on raised
+  /* Darker secondary/tertiary grays fall below Colmenis's APCA targets on raised
      panels. Keep the neutral ramp, selecting its lighter steps for
      readable text: secondary >= 60, metadata >= 45 on every opaque surface. */
   --text-secondary: var(--text-subtle);
@@ -2068,7 +2068,7 @@
   --text-message-own: var(--accent-12);
   --text-message-link-own: var(--accent-link);
   /* The tinted bubble is too faint for a reaction you made, so it takes the
-     solid accent as at Buzzin’, and the panel fill inside your bubble. */
+     solid accent as at Colmenisin’, and the panel fill inside your bubble. */
   --affordance-reaction-self: var(--accent-9);
   --text-reaction-self: var(--accent-ink);
   --affordance-reaction-self-own: var(--neutral-1);

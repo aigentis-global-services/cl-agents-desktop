@@ -26,7 +26,7 @@ export function createScreen(
   font?: Pick<TerminalFontPreference, "snapshot" | "subscribe">,
 ): TerminalScreen {
   const element = document.createElement("div");
-  element.dataset.buzzUi = "";
+  element.dataset.colmenisUi = "";
   element.className = `${styles.emulator} text-mono font-mono`;
   const terminal = new Terminal({
     cursorBlink: true,

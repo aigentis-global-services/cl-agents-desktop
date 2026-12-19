@@ -117,7 +117,7 @@ it("opens an isolated Solo draft with the exact source link", async () => {
   expect(parsed).toEqual({ linked: id });
   expect(readLinkedChat(scope, linkedDraftKey(id ?? ""))).toEqual({
     channelId: "design",
-    link: `buzz://message?channel=design&id=${reply}&thread=${root}`,
+    link: `colmenis://message?channel=design&id=${reply}&thread=${root}`,
   });
   // Starting again from the same source returns to its unsent prompt.
   writeView(scope, `${linkedDraftKey(id ?? "")}:new-draft`, "Half typed");
@@ -230,7 +230,7 @@ it.each([
       : undefined;
   expect(readLinkedChat(scope, linkedDraftKey(id ?? ""))).toEqual({
     channelId: "source",
-    link: `buzz://message?channel=source&id=${reply}&thread=${root}`,
+    link: `colmenis://message?channel=source&id=${reply}&thread=${root}`,
   });
 });
 

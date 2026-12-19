@@ -12,7 +12,7 @@ import type { OwnedCommunity } from "./builderlab-account.ts";
 
 /**
  * Development stand-in for the first-run Builderlab account, from
- * `BUZZ_DEV_FIRST_RUN_ACCOUNT`: `unlinked`, or
+ * `COLMENIS_DEV_FIRST_RUN_ACCOUNT`: `unlinked`, or
  * `{"npub"?: "npub1…", "communities"?: ["host", …], "known"?: ["host", …],
  * "backups"?: ["npub1…", …], "recovery"?: "nsec1…",
  * "backup"?: "<kind>" | "fail-once", "unlink"?: <HTTP status>}`,
@@ -115,7 +115,7 @@ export function parseFirstRunAccountSeed(
   } catch {
     // Do not echo malformed input: an environment value might contain credentials.
     throw new Error(
-      "BUZZ_DEV_FIRST_RUN_ACCOUNT must be `unlinked` or a JSON object {npub?, communities?: [hostname, …], known?: [hostname, …], backups?: [npub, …], recovery?: nsec, backup?: failure kind or fail-once, unlink?: HTTP status}.",
+      "COLMENIS_DEV_FIRST_RUN_ACCOUNT must be `unlinked` or a JSON object {npub?, communities?: [hostname, …], known?: [hostname, …], backups?: [npub, …], recovery?: nsec, backup?: failure kind or fail-once, unlink?: HTTP status}.",
     );
   }
 }

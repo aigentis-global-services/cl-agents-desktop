@@ -11,14 +11,14 @@ import styles from "./HuddleCard.module.css";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export const huddleTarget = (parent: string, room: string) =>
-  `buzz://huddle/${room}?parent=${parent}`;
+  `colmenis://huddle/${room}?parent=${parent}`;
 export function parseHuddleTarget(target: string) {
   try {
     const url = new URL(target),
       room = url.pathname.slice(1),
       parent = url.searchParams.get("parent") ?? "";
     if (
-      url.protocol === "buzz:" &&
+      url.protocol === "colmenis:" &&
       url.hostname === "huddle" &&
       uuid.test(room) &&
       uuid.test(parent) &&

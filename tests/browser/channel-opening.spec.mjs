@@ -298,7 +298,7 @@ test.describe("large thread opening", () => {
       ).toBeInViewport();
       await page
         .locator(
-          '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
+          '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
         )
         .click();
       await expect(history).toHaveCount(0);

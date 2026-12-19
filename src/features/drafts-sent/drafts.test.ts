@@ -140,7 +140,7 @@ it("remembers when drafts change, without storing their text", () => {
     createdAt: NOW + 120,
   });
   const activity = Object.keys(localStorage).filter((key) =>
-    key.startsWith("buzz-drafts-sent-activity.v1:"),
+    key.startsWith("colmenis-drafts-sent-activity.v1:"),
   );
   expect(activity).toHaveLength(1);
   expect(localStorage.getItem(activity[0] ?? "")).not.toContain("Older draft");
@@ -180,12 +180,12 @@ it("re-reads one edited draft exactly as a full read would", () => {
   saved("draft:dm", { text: "Second" });
   saved("draft:team", "Older draft");
   const fresh = readDrafts(session, NOW);
-  localStorage.removeItem(`buzz-drafts-sent-activity.v1:${scope}`);
+  localStorage.removeItem(`colmenis-drafts-sent-activity.v1:${scope}`);
   saved("draft:team", "Older draft, again");
   expect(rereadDraft(session, fresh, "draft:team", NOW + 60)).toBeUndefined();
   // ...and prunes records of drafts it no longer lists.
   const stamped = readDrafts(session, NOW);
-  const record = `buzz-drafts-sent-activity.v1:${scope}`;
+  const record = `colmenis-drafts-sent-activity.v1:${scope}`;
   localStorage.setItem(
     record,
     JSON.stringify({

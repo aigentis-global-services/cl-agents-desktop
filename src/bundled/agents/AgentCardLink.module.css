@@ -9,8 +9,9 @@
 /* A card's picture is transparent artwork: show it on the message or hover
    card itself, without the avatar's backdrop or squircle mask. A fallback
    initial keeps both. */
+:is(.icon, .preview)
 /* biome-ignore lint/correctness/noUnknownPseudoClass: CSS Modules global selector targets the shared Avatar element. */
-:is(.icon, .preview) :global(.buzz-avatar):not(:has([data-avatar-fallback])) {
+:global(.colmenis-avatar):not(:has([data-avatar-fallback])) {
   background: none;
   mask: none;
 }

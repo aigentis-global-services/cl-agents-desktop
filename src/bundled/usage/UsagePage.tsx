@@ -443,7 +443,7 @@ export function UsagePage({
               void open({
                 version: 1,
                 kind: "page",
-                pluginId: "buzz.agents",
+                pluginId: "colmenis.agents",
                 pageId: "agents",
               })
             }

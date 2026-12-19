@@ -1,6 +1,6 @@
 #![cfg(all(target_os = "macos", debug_assertions))]
 
-use buzz_credential_store::dev_item;
+use colmenis_credential_store::dev_item;
 use std::{fs, process::Command};
 
 #[test]
@@ -45,15 +45,15 @@ int main(void) {
         .status()
         .unwrap()
         .success());
-    std::env::set_var("BUZZ_DEV_CREDENTIAL_HELPER", &closing_helper);
+    std::env::set_var("COLMENIS_DEV_CREDENTIAL_HELPER", &closing_helper);
     let reply = dev_item(
         "read",
-        "com.colmenis.buzz.desktop.agents",
+        "com.colmenis.desktop.agents",
         "agent-bundle-v1",
         &[],
     )
     .unwrap()
     .map(|value| value.to_vec());
     assert_eq!(reply, Ok(b"{}".to_vec()));
-    std::env::remove_var("BUZZ_DEV_CREDENTIAL_HELPER");
+    std::env::remove_var("COLMENIS_DEV_CREDENTIAL_HELPER");
 }

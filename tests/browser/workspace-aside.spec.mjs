@@ -147,8 +147,8 @@ test("the history's scrollbar stays at the reader's end, right of a docked aside
   tag: "@classic-scrollbars",
 }, async ({ page, app }) => {
   test.skip(
-    process.platform !== "linux" && !process.env.BUZZ_CLASSIC_SCROLLBARS,
-    "Set BUZZ_CLASSIC_SCROLLBARS=1 on a Mac whose scrollbars take space",
+    process.platform !== "linux" && !process.env.COLMENIS_CLASSIC_SCROLLBARS,
+    "Set COLMENIS_CLASSIC_SCROLLBARS=1 on a Mac whose scrollbars take space",
   );
   await open(page, app);
   await openAside(page);

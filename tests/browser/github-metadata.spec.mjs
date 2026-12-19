@@ -13,7 +13,7 @@ test("PR metadata wraps into readable rows at enlarged text size", async ({
   const target = "https://github.com/sample/project/pull/1";
   const author = "averylonggithubusernamewithoutwordbreaks";
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-font-scale.v1", "2"),
+    localStorage.setItem("colmenis-font-scale.v1", "2"),
   );
   await page.setViewportSize({ width: 480, height: 950 });
   await page.route(

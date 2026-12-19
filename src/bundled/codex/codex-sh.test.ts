@@ -1,4 +1,4 @@
-// The real codex.sh switching releases in a throwaway home, as Buzz builds
+// The real codex.sh switching releases in a throwaway home, as Colmenis builds
 // sharing one folder do.
 import {
   type ExecFileOptions,
@@ -68,14 +68,14 @@ function run(
   return running;
 }
 
-/** Buzz's codex folder in a new home, holding fake `releases` with `current`. */
+/** Colmenis's codex folder in a new home, holding fake `releases` with `current`. */
 async function disk(releases: readonly string[], current?: string) {
-  const home = await realpath(await mkdtemp(join(tmpdir(), "buzz-codex-")));
+  const home = await realpath(await mkdtemp(join(tmpdir(), "colmenis-codex-")));
   homes.push(home);
   const dir =
     process.platform === "darwin"
-      ? join(home, "Library/Application Support/Buzz/codex")
-      : join(home, ".local/share/buzz/codex");
+      ? join(home, "Library/Application Support/Colmenis/codex")
+      : join(home, ".local/share/colmenis/codex");
   for (const version of releases) {
     const binary = join(dir, version, "bin/codex");
     await mkdir(dirname(binary), { recursive: true });
@@ -258,7 +258,7 @@ it("starts the release in use when switches prune the one it read", async () => 
   }
 });
 
-// Buzz's own Codex home keeps its conversations out of the user's Codex
+// Colmenis's own Codex home keeps its conversations out of the user's Codex
 // history, linking in only the settings, sign-in and instructions.
 const shared = ["config.toml", "auth.json", "AGENTS.md", "rules", "skills"];
 
@@ -272,7 +272,7 @@ async function echoing() {
   return { ...f, own: `${f.dir}-home`, codex: join(f.home, ".codex") };
 }
 
-it("runs Codex in Buzz's own home, linked to the shared settings and sign-in", async () => {
+it("runs Codex in Colmenis's own home, linked to the shared settings and sign-in", async () => {
   const f = await echoing();
   const { stdout } = await f.step("run", "app-server");
   expect(stdout.trim().split("\n")).toEqual([
@@ -289,7 +289,7 @@ it("runs Codex in Buzz's own home, linked to the shared settings and sign-in", a
   await f.step("run", "app-server");
 });
 
-it("reuses the original shared home when launched from a Buzz Codex agent", async () => {
+it("reuses the original shared home when launched from a Colmenis Codex agent", async () => {
   const f = await echoing();
   await f.step("run");
   const { stdout } = await run(
@@ -321,7 +321,7 @@ it("refuses an inherited isolated home without its original config link", async 
   expect(await readFile(join(f.own, "config.toml"), "utf8")).toBe("keep me");
 });
 
-it("sets up Buzz's home once when runs start at once", async () => {
+it("sets up Colmenis's home once when runs start at once", async () => {
   const f = await echoing();
   // A link made meanwhile to a folder must not lead a run to link inside it.
   await mkdir(join(f.codex, "skills"), { recursive: true });
@@ -363,7 +363,7 @@ it("stops rather than replace a file in the way of a link", async () => {
   expect(await readFile(join(f.own, "config.toml"), "utf8")).toBe("keep me");
 });
 
-it("prints Buzz's home with its links and sign-in hand-over, as `run` does", async () => {
+it("prints Colmenis's home with its links and sign-in hand-over, as `run` does", async () => {
   const f = await echoing();
   await mkdir(f.codex, { recursive: true });
   await writeFile(join(f.codex, "auth.json"), "revoked");
@@ -486,7 +486,7 @@ it("records no workspace for an API key sign-in, so reviews refuse it", async ()
   expect((await f.step("review")).stdout.trim().split("\n")).toHaveLength(2);
 });
 
-it("prints no workspace once the shared sign-in names another, so reviews ask for a Buzz sign-in", async () => {
+it("prints no workspace once the shared sign-in names another, so reviews ask for a Colmenis sign-in", async () => {
   const f = await signingIn(chatgpt);
   await f.step("login");
   // Hands the sign-in over.
@@ -533,7 +533,7 @@ it("keeps the shared sign-in when a sign-in is cancelled", async () => {
   );
 });
 
-it("signs in to Buzz's home, as before, when Codex keeps sign-ins in the keyring", async () => {
+it("signs in to Colmenis's home, as before, when Codex keeps sign-ins in the keyring", async () => {
   const f = await echoing();
   await mkdir(f.codex);
   await writeFile(
@@ -596,14 +596,14 @@ it("makes a review wait for a sign-in in progress", async () => {
   }
 });
 
-/** Signs in as `codex login` does in Buzz's home: it signs out, removing the
+/** Signs in as `codex login` does in Colmenis's home: it signs out, removing the
  * link, and writes the new sign-in in its place. */
 async function signIn(own: string, auth: string) {
   await rm(join(own, "auth.json"));
   await writeFile(join(own, "auth.json"), auth, { mode: 0o600 });
 }
 
-it("hands a sign-in made in Buzz's home to the shared one, and links it again", async () => {
+it("hands a sign-in made in Colmenis's home to the shared one, and links it again", async () => {
   const f = await echoing();
   await mkdir(f.codex, { recursive: true });
   await writeFile(join(f.codex, "auth.json"), "revoked");
@@ -616,7 +616,7 @@ it("hands a sign-in made in Buzz's home to the shared one, and links it again", 
   expect(await readFile(join(f.codex, "auth.json"), "utf8")).toBe("signed in");
 });
 
-it("keeps a newer shared sign-in over the one in Buzz's home", async () => {
+it("keeps a newer shared sign-in over the one in Colmenis's home", async () => {
   const f = await echoing();
   await f.step("run");
   await signIn(f.own, "older");
@@ -633,7 +633,7 @@ it("replaces the user's own linked sign-in with a private file, as `codex login`
   const f = await echoing();
   await f.step("run");
   // The user keeps their sign-in elsewhere and links it into their Codex home.
-  // Buzz can't tell that link from one a contained worker made.
+  // Colmenis can't tell that link from one a contained worker made.
   const kept = join(f.home, "dotfiles-auth.json");
   await writeFile(kept, "first", { mode: 0o600 });
   await symlink("../dotfiles-auth.json", join(f.codex, "auth.json"));
@@ -701,7 +701,7 @@ it("leaves the shared sign-in alone when another run hands it over while it wait
   expect((await stat(join(f.codex, "auth.json"))).ino).toBe(handed);
 });
 
-it("leaves a sign-in Codex is still writing in Buzz's home", async () => {
+it("leaves a sign-in Codex is still writing in Colmenis's home", async () => {
   const f = await echoing();
   await mkdir(f.codex, { recursive: true });
   await writeFile(join(f.codex, "auth.json"), "signed in");
@@ -736,7 +736,7 @@ it("keeps a sign-in it fails to hand over, and hands it over on the next run", a
   ).rejects.toMatchObject({
     stderr: expect.stringContaining("couldn't save the Codex sign-in"),
   });
-  // Left as it was, so not newer than the sign-in still waiting in Buzz's home.
+  // Left as it was, so not newer than the sign-in still waiting in Colmenis's home.
   expect(await readFile(join(f.codex, "auth.json"), "utf8")).toBe("revoked");
   await f.step("run");
   expect(await readFile(join(f.codex, "auth.json"), "utf8")).toBe("signed in");
@@ -763,7 +763,7 @@ it("lets go of the hand-over lock before Codex starts", async () => {
     if (name === "started") observed();
   });
   watcher.once("error", failed);
-  // An app server that stays up, as Buzz's does, must not hold up the next run.
+  // An app server that stays up, as Colmenis's does, must not hold up the next run.
   const first = f.step("run");
   try {
     await Promise.race([
@@ -782,7 +782,7 @@ it("lets go of the hand-over lock before Codex starts", async () => {
   }
 });
 
-it("keeps Buzz's conversations when switching releases", async () => {
+it("keeps Colmenis's conversations when switching releases", async () => {
   const f = await echoing();
   await f.step("run");
   await mkdir(join(f.own, "sessions"));
@@ -794,7 +794,7 @@ it("keeps Buzz's conversations when switching releases", async () => {
   expect(await readlink(join(f.own, "skills"))).toBe(join(f.codex, "skills"));
 });
 
-it("copies a saved thread from the user's home once, never over Buzz's copy", async () => {
+it("copies a saved thread from the user's home once, never over Colmenis's copy", async () => {
   const { home, dir, step } = await disk([]);
   const day = "sessions/2026/10/14";
   const name = "rollout-2026-10-14T14-32-19-thread-1.jsonl";
@@ -804,9 +804,9 @@ it("copies a saved thread from the user's home once, never over Buzz's copy", as
   await step("adopt", "thread-1");
   const copy = join(`${dir}-home`, day, name);
   expect(await readFile(copy, "utf8")).toBe('{"a":1}\n{"b"\n');
-  await writeFile(copy, "continued in Buzz\n");
+  await writeFile(copy, "continued in Colmenis\n");
   await step("adopt", "thread-1");
-  expect(await readFile(copy, "utf8")).toBe("continued in Buzz\n");
+  expect(await readFile(copy, "utf8")).toBe("continued in Colmenis\n");
   // Nothing to copy is not an error.
   await step("adopt", "thread-2");
   await expect(step("adopt", "../thread-1")).rejects.toThrow("Invalid thread");

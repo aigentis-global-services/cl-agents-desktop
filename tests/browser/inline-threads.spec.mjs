@@ -364,7 +364,7 @@ test.describe("Inline", () => {
           .querySelector("[data-message-scroller] [data-message-author]")
           .getBoundingClientRect().top -
           surface
-            .querySelector("header .buzz-dialog-bar-material")
+            .querySelector("header .colmenis-dialog-bar-material")
             .getBoundingClientRect().bottom,
       );
     await expect.poll(() => sheet(page).evaluate(lead)).toBeLessThan(4);

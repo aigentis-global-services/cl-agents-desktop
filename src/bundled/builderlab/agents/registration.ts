@@ -1,4 +1,4 @@
-const PREFIX = "buzz.builderlab.registration.v1:";
+const PREFIX = "colmenis.builderlab.registration.v1:";
 // Beekeeper guarantees registration replay for seven days. Leave a margin.
 const RETRY_WINDOW = 7 * 24 * 60 * 60 * 1000 - 5 * 60 * 1000;
 const UUID =

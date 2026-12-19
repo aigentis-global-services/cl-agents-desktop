@@ -77,7 +77,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ inputs.version }}
           # Must match what desktop-build.yml embedded in the release.
-          BUZZ_UPDATER_PUBLIC_KEY: ${{ vars.COLMENIS_UPDATER_PUBLIC_KEY }}
+          COLMENIS_UPDATER_PUBLIC_KEY: ${{ vars.COLMENIS_UPDATER_PUBLIC_KEY }}
           FEED_BUCKET: ${{ vars.COLMENIS_FEED_BUCKET }}
           FEED_DISTRIBUTION_ID: ${{ vars.COLMENIS_FEED_DISTRIBUTION_ID }}
         run: scripts/promote-updater-feed.sh "$VERSION"

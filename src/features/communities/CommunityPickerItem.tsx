@@ -40,7 +40,7 @@ import styles from "./Communities.module.css";
 import { writeClipboardText } from "../../shared/clipboard";
 
 /** The bundled moderation plugin's Membership card, addressed by contribution key. */
-export const MEMBERSHIP_SECTION = "buzz.moderation/membership";
+export const MEMBERSHIP_SECTION = "colmenis.moderation/membership";
 
 /** A community the menu can act on through its own ready session: the
  * selected one's, or the one behind an inactive community's known unread. No

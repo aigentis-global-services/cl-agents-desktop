@@ -53,7 +53,7 @@ export type FakeClaude = {
   interruptError?: string;
   /** When false, a kill is only a request; the test calls `exit()`. */
   exitOnKill: boolean;
-  /** The agents its Buzz credential was asked to act as, in order. */
+  /** The agents its Colmenis credential was asked to act as, in order. */
   actedAs: Readonly<{ pubkey: string; relay: string }>[];
   emit(message: Record<string, unknown>): void;
   finish(result?: Readonly<{ error?: string }>): void;
@@ -80,7 +80,7 @@ export const MODELS = [
 const resolved = (model: string) =>
   MODELS.find((item) => item.value === model)?.resolvedModel ?? model;
 
-/** The processes that run Claude: Buzz's copy, and the pinned protected
+/** The processes that run Claude: Colmenis's copy, and the pinned protected
  * release on the Mac `platform` reports. */
 export const CLAUDES: ReadonlySet<string> = new Set([
   "claude",
@@ -127,7 +127,7 @@ export function fakeSpawn(
         exited: Promise.resolve(fails ? 1 : 0),
       };
     }
-    // No setup of the person's own: Claude runs with Buzz's key.
+    // No setup of the person's own: Claude runs with Colmenis's key.
     if (CLAUDES.has(id) && options.args?.[0] === "auth")
       return signedOut(options);
     let resolveExit!: (code: number | null) => void;
@@ -387,14 +387,14 @@ export const flush = async (times = 5) => {
 };
 
 /** Runs the manifest's processes for real, `~` being `home`; the workspace
- * resolves to /Users/me/.buzz. */
+ * resolves to /Users/me/.colmenis. */
 export function manifestProcesses(home: string) {
   return async (id: string, options: HostProcessOptions = {}) => {
     const declared = manifest.host.processes.find(
       (process) => process.id === id,
     );
     if (!declared) throw new Error(`undeclared process ${id}`);
-    if (id === "workspace") options.onStdout?.("/Users/me/.buzz\n");
+    if (id === "workspace") options.onStdout?.("/Users/me/.colmenis\n");
     // As the app's host does, a missing directory is created.
     const cwd = options.cwd?.replace(/^~/, home);
     if (cwd && id !== "workspace") mkdirSync(cwd, { recursive: true });

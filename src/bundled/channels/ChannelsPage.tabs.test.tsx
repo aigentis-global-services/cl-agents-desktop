@@ -416,7 +416,7 @@ it.each([
   async ({ owner, addressable, panel }) => {
     const host = createNavigationController(createMemoryHistory());
     const url =
-      "buzz://plugin?id=example.documents&page=documents&route.id=plan";
+      "colmenis://plugin?id=example.documents&page=documents&route.id=plan";
     const open = vi.fn(host.navigation.open);
     const h = await page(
       "stream",
@@ -519,8 +519,8 @@ it.each([
           channelId: "alpha",
           target:
             link === "channel"
-              ? "buzz://channel/beta"
-              : `buzz://message?channel=beta&id=${destination.id}&thread=${destination.id}`,
+              ? "colmenis://channel/beta"
+              : `colmenis://message?channel=beta&id=${destination.id}&thread=${destination.id}`,
         }),
       ).toBe(true);
     });
@@ -987,7 +987,7 @@ it("moving the last side app adopts its guest before the dock exit finishes", as
   }
 });
 
-const closeTabs = (tabEvent = "buzz:close-all-tabs") => {
+const closeTabs = (tabEvent = "colmenis:close-all-tabs") => {
   let handled = false;
   act(() => {
     handled =
@@ -1020,8 +1020,8 @@ it("solo composer retains side-tab cycling and close focus", async () => {
   const thread = screen.getByRole("tab", { name: "Thread · Alpha" });
   const notes = screen.getByRole("tab", { name: "Notes" });
   for (const [eventName, selected] of [
-    ["buzz:next-tab", thread],
-    ["buzz:previous-tab", notes],
+    ["colmenis:next-tab", thread],
+    ["colmenis:previous-tab", notes],
   ] as const) {
     h.composer.focus();
     const event = new Event(eventName, { cancelable: true });
@@ -1032,7 +1032,7 @@ it("solo composer retains side-tab cycling and close focus", async () => {
     expect(selected).toHaveAttribute("aria-selected", "true");
   }
   h.composer.focus();
-  expect(closeTabs("buzz:close-active-tab")).toBe(true);
+  expect(closeTabs("colmenis:close-active-tab")).toBe(true);
   expect(notes).not.toBeInTheDocument();
   expect(thread).toHaveFocus();
 });
@@ -1240,7 +1240,7 @@ it.each([false, true])(
     await h.open();
     expect(screen.getByRole("tab", { name: "Notes" })).toBeInTheDocument();
     h.composer.focus();
-    expect(closeTabs("buzz:close-active-tab")).toBe(true);
+    expect(closeTabs("colmenis:close-active-tab")).toBe(true);
     expect(
       screen.queryByRole("tab", { name: "Notes" }),
     ).not.toBeInTheDocument();

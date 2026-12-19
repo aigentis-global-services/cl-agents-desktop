@@ -114,7 +114,7 @@ it("gives a locally selected agent a reconstructible underlying visit without ad
   const inventory: OpenTarget = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
     scope,
   };

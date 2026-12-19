@@ -67,7 +67,9 @@ async function mount(
 ) {
   const ctx = new Context();
   contexts.push(ctx);
-  const modules: Record<string, PluginModule> = { "buzz.finder": finderPlugin };
+  const modules: Record<string, PluginModule> = {
+    "colmenis.finder": finderPlugin,
+  };
   const runtime = new PluginRuntime(ctx, async (plugin) => {
     const module = modules[plugin.manifest.id];
     if (!module) throw new Error(`No module for ${plugin.manifest.id}`);
@@ -119,11 +121,13 @@ async function mount(
     );
     await vi.waitFor(() =>
       expect(
-        shortcuts.snapshot().some((entry) => entry.key === "buzz.finder/open"),
+        shortcuts
+          .snapshot()
+          .some((entry) => entry.key === "colmenis.finder/open"),
       ).toBe(true),
     );
   };
-  await enable("buzz.finder");
+  await enable("colmenis.finder");
   // Load the lazy dialog first, so its import time can't race the waits.
   await import("./FinderDialog");
   return {

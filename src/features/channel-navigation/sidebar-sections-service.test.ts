@@ -100,7 +100,7 @@ it("limits preview sources to bundled owners and removes them on disposal", asyn
     version: 2 as const,
     id: "inventory",
     scope: "team" as const,
-    context: "buzz.channels/messages",
+    context: "colmenis.channels/messages",
     component: () => null,
   };
   const unbundled = root.extend({
@@ -112,18 +112,21 @@ it("limits preview sources to bundled owners and removes them on disposal", asyn
   // Claiming the bundled plugin's public name is not provenance.
   expect(() =>
     root
-      .extend({ pluginOwner: { id: "buzz.channels", revision: "bundled" } })
+      .extend({ pluginOwner: { id: "colmenis.channels", revision: "bundled" } })
       .sidebarSections?.registerSource?.(source),
   ).toThrow(/bundled/);
   expect(registry.sourceSnapshot()).toEqual([]);
   const fiber = root
     .extend({
-      pluginOwner: bundledOwner({ id: "buzz.channels", revision: "bundled" }),
+      pluginOwner: bundledOwner({
+        id: "colmenis.channels",
+        revision: "bundled",
+      }),
     })
     .plugin((ctx) => ctx.sidebarSections?.registerSource?.(source));
   await fiber.await();
   expect(registry.sourceSnapshot()).toMatchObject([
-    { key: "buzz.channels/inventory", pluginId: "buzz.channels" },
+    { key: "colmenis.channels/inventory", pluginId: "colmenis.channels" },
   ]);
   expect(registry.snapshot()).toEqual([]);
   await fiber.dispose();

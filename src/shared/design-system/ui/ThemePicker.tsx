@@ -10,14 +10,14 @@ function Preview({ tone }: { tone: "light" | "dark" }) {
     <svg
       aria-hidden="true"
       viewBox="0 0 80 56"
-      className={`buzz-theme-preview ${tone}`}
+      className={`colmenis-theme-preview ${tone}`}
       data-tone={tone}
     >
       <rect
         width="80"
         height="56"
         rx="8"
-        className="buzz-theme-preview-backdrop"
+        className="colmenis-theme-preview-backdrop"
       />
       <rect
         x="5"
@@ -25,14 +25,14 @@ function Preview({ tone }: { tone: "light" | "dark" }) {
         width="70"
         height="46"
         rx="5"
-        className="buzz-theme-preview-panel"
+        className="colmenis-theme-preview-panel"
       />
-      <path d="M23 5v46" className="buzz-theme-preview-divider" />
+      <path d="M23 5v46" className="colmenis-theme-preview-divider" />
       {/* The selected sidebar destination takes its mode's accent color. */}
-      <path d="M10 13h7" className="buzz-theme-preview-selected" />
+      <path d="M10 13h7" className="colmenis-theme-preview-selected" />
       <path
         d="M10 18h5M29 17h30M29 22h24M29 27h32"
-        className="buzz-theme-preview-lines"
+        className="colmenis-theme-preview-lines"
       />
       <rect
         x="45"
@@ -40,7 +40,7 @@ function Preview({ tone }: { tone: "light" | "dark" }) {
         width="23"
         height="5"
         rx="2.5"
-        className="buzz-theme-preview-message"
+        className="colmenis-theme-preview-message"
       />
       <rect
         x="49"
@@ -48,7 +48,7 @@ function Preview({ tone }: { tone: "light" | "dark" }) {
         width="19"
         height="5"
         rx="2.5"
-        className="buzz-theme-preview-message"
+        className="colmenis-theme-preview-message"
       />
       <rect
         x="29"
@@ -56,7 +56,7 @@ function Preview({ tone }: { tone: "light" | "dark" }) {
         width="39"
         height="6"
         rx="3"
-        className="buzz-theme-preview-composer"
+        className="colmenis-theme-preview-composer"
       />
     </svg>
   );
@@ -71,7 +71,7 @@ export function ThemePicker({
   onValueChange: (value: ThemeMode) => void;
 }) {
   return (
-    <div data-buzz-ui="" className="buzz-theme-picker">
+    <div data-colmenis-ui="" className="colmenis-theme-picker">
       <Field label="Color mode" labelVisibility="hidden" nativeLabel={false}>
         <RadioGroup
           aria-label="Color mode"
@@ -83,9 +83,9 @@ export function ThemePicker({
               key={mode}
               value={mode}
               label={
-                <span className="buzz-theme-choice">
+                <span className="colmenis-theme-choice">
                   <span
-                    className="buzz-theme-thumbnail"
+                    className="colmenis-theme-thumbnail"
                     data-mode={mode}
                     aria-hidden="true"
                   >

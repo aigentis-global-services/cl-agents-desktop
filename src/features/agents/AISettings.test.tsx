@@ -37,7 +37,7 @@ it.each([
   "describes Automatic as $expected and preserves manual control",
   async ({ recommendedBy, description, expected }) => {
     vi.stubEnv(
-      "VITE_BUZZ_RECOMMENDED_AGENT",
+      "VITE_COLMENIS_RECOMMENDED_AGENT",
       JSON.stringify({
         ...(recommendedBy ? { recommendedBy } : {}),
         ...(description ? { description } : {}),
@@ -115,7 +115,7 @@ it("holds back Checking a second, so a quick check doesn't flash it", () => {
 
 it("shows model attribution before fallback details without nested controls", async () => {
   vi.stubEnv(
-    "VITE_BUZZ_RECOMMENDED_AGENT",
+    "VITE_COLMENIS_RECOMMENDED_AGENT",
     JSON.stringify({
       recommendedBy: "Example Co",
       description: "Prioritizes compatibility.",

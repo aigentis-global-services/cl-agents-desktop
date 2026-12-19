@@ -16,7 +16,7 @@ import "../../src/shared/styles/globals.css";
 const KEY = "c".repeat(64);
 const LONG = "confidential-architecture-and-production-release-planning";
 localStorage.setItem(
-  "buzz.claude-code.sessions.v1",
+  "colmenis.claude-code.sessions.v1",
   JSON.stringify({
     [KEY]: {
       planning: { id: "s1", seen: 0, at: 2 },
@@ -49,7 +49,7 @@ createRoot(root).render(
           key: KEY,
           pubkey: KEY,
           name: "Claude",
-          type: "buzz.claude-code/claude-code",
+          type: "colmenis.claude-code/claude-code",
           owner: "a".repeat(64),
           config: DEFAULT_CONFIG,
         } as Agent<Config>

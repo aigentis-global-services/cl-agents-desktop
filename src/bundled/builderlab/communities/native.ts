@@ -129,7 +129,7 @@ export function createNativeBackend(
       email?: unknown;
       name?: unknown;
       expires_at?: unknown;
-      capabilities?: { can_delete_buzz_communities?: unknown };
+      capabilities?: { can_delete_colmenis_communities?: unknown };
     };
     if (typeof expires_at !== "string")
       throw new Error("Builderlab returned an invalid response");
@@ -138,8 +138,8 @@ export function createNativeBackend(
       ...(typeof name === "string" ? { name } : {}),
       expiresAt: expires_at,
       capabilities: {
-        can_delete_buzz_communities:
-          capabilities?.can_delete_buzz_communities === true,
+        can_delete_colmenis_communities:
+          capabilities?.can_delete_colmenis_communities === true,
       },
     };
   };

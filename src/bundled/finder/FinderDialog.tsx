@@ -32,7 +32,7 @@ import type {
 import { useFinderAll, useFinderChannel, useFinderHeld } from "./search.ts";
 import { type FinderSync, lost } from "./sync";
 
-export type FinderScope = "channel" | "buzz";
+export type FinderScope = "channel" | "colmenis";
 
 /** About `width` characters of `text` around its first match, with the
  * matched code points shifted into the window. */
@@ -110,7 +110,7 @@ export function FinderDialog(props: Props) {
       finalFocus={returnTo}
     >
       {props.open &&
-        (props.scope === "buzz" && props.session ? (
+        (props.scope === "colmenis" && props.session ? (
           <AllResults {...contents} session={props.session} />
         ) : (
           <LocalResults {...contents} />
@@ -400,7 +400,7 @@ function Choices({
                 label: "This channel",
                 disabled: !currentChannelId,
               },
-              { value: "buzz", label: "All of Colmenis" },
+              { value: "colmenis", label: "All of Colmenis" },
             ]}
             onValueChange={(next) => {
               onScopeChange(next);

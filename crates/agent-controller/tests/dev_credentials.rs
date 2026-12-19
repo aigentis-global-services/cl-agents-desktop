@@ -1,6 +1,6 @@
 #![cfg(all(target_os = "macos", debug_assertions))]
 
-use buzz_agent_controller::{Credentials, PlatformCredentials, Secret};
+use colmenis_agent_controller::{Credentials, PlatformCredentials, Secret};
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 
@@ -12,8 +12,8 @@ fn debug_agents_use_the_helper_for_create_restore_and_delete() {
     let helper = directory.path().join("helper");
     let id = format!("{PUB}-{}", "a".repeat(64));
     let key = Secret::parse(KEY, PUB).unwrap();
-    std::env::set_var("BUZZ_DEV_CREDENTIAL_HELPER", &helper);
-    std::env::remove_var("BUZZ_DEV_CREDENTIAL_HELPER_AUTHORIZE");
+    std::env::set_var("COLMENIS_DEV_CREDENTIAL_HELPER", &helper);
+    std::env::remove_var("COLMENIS_DEV_CREDENTIAL_HELPER_AUTHORIZE");
     let write_helper = |body: &str| {
         fs::write(&helper, format!("#!/bin/sh\n{body}\n")).unwrap();
         fs::set_permissions(&helper, fs::Permissions::from_mode(0o700)).unwrap();
@@ -21,7 +21,7 @@ fn debug_agents_use_the_helper_for_create_restore_and_delete() {
     write_helper(
         r#"
 [ "$1" = --item ] || exit 11
-[ "$3" = com.colmenis.buzz.desktop.agents ] || exit 10
+[ "$3" = com.colmenis.desktop.agents ] || exit 10
 [ "$4" = agent-bundle-v1 ] || exit 10
 case "$2" in
   read) [ -f "$0.bundle" ] || exit 10; /bin/cat "$0.bundle" ;;
@@ -64,7 +64,7 @@ esac
         assert!(credentials.delete(&id, PUB).unwrap_err().contains(expected));
     }
     // An invalid helper must not allow a cached bundle to bypass setup validation.
-    std::env::set_var("BUZZ_DEV_CREDENTIAL_HELPER", "relative-helper");
+    std::env::set_var("COLMENIS_DEV_CREDENTIAL_HELPER", "relative-helper");
     let credentials = PlatformCredentials::default();
     assert!(credentials
         .add(&id, &key)
@@ -72,5 +72,5 @@ esac
         .contains("unavailable"));
     assert!(credentials.read(&id, PUB).is_err());
     assert!(credentials.delete(&id, PUB).is_err());
-    std::env::remove_var("BUZZ_DEV_CREDENTIAL_HELPER");
+    std::env::remove_var("COLMENIS_DEV_CREDENTIAL_HELPER");
 }

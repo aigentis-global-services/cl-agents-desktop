@@ -32,7 +32,7 @@ export const scopeOfSession = (key: string, channelId: string): SessionScope =>
       : "thread";
 
 const sourceKey = (agent: AgentKey) =>
-  `buzz.agents.community-session-source.v1:${agent}`;
+  `colmenis.agents.community-session-source.v1:${agent}`;
 
 /** Navigation metadata only. It never selects a session or grants access. */
 export async function rememberCommunitySource(

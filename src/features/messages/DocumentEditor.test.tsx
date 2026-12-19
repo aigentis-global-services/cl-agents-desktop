@@ -406,20 +406,20 @@ it("uses the existing link validator and retains the selected document text", as
   );
   await user.click(screen.getByRole("button", { name: /^Save$/ }));
   expect(
-    await screen.findByText("Use an HTTP(S) URL or a valid buzz:// link."),
+    await screen.findByText("Use an HTTP(S) URL or a valid colmenis:// link."),
   ).toBeVisible();
   expect(h.change).not.toHaveBeenCalled();
   await user.clear(screen.getByRole("textbox", { name: "URL" }));
   await user.type(
     screen.getByRole("textbox", { name: "URL" }),
-    "buzz://plugin?id=example.records&record=reference",
+    "colmenis://plugin?id=example.records&record=reference",
   );
   await user.click(screen.getByRole("button", { name: /^Save$/ }));
   await waitFor(() =>
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
   );
   expect(h.change).toHaveBeenLastCalledWith(
-    String.raw`[Hello](buzz://plugin?id=example.records\&record=reference) world`,
+    String.raw`[Hello](colmenis://plugin?id=example.records\&record=reference) world`,
   );
 });
 
@@ -516,7 +516,7 @@ function copySelection(
     },
   });
   const html = values.get("text/html") ?? "";
-  expect(html).toContain('data-buzz-copy="document"');
+  expect(html).toContain('data-colmenis-copy="document"');
   return { text: values.get("text/plain") ?? "", html };
 }
 

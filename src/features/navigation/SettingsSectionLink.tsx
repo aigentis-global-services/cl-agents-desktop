@@ -15,7 +15,7 @@ export function SettingsSectionLink({
 }) {
   return open ? (
     <BaseButton
-      data-buzz-ui=""
+      data-colmenis-ui=""
       className={inlineStyles.link}
       onClick={() => open(section)}
     >

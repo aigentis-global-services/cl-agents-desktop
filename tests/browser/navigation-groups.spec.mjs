@@ -5,7 +5,7 @@ import { open } from "./timeline.mjs";
 import { holdReadingFocus } from "./reading.mjs";
 
 test.use({
-  enabledPlugins: ["buzz.workflows"],
+  enabledPlugins: ["colmenis.workflows"],
   productionBroker: true,
   savedSidebar: true,
   developmentReact: true,
@@ -596,7 +596,7 @@ test("optimistic Star moves close the menu before the write, roll back with visi
   app,
 }, testInfo) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-appearance.v1", "dark"),
+    localStorage.setItem("colmenis-appearance.v1", "dark"),
   );
   await open(page, app);
   const beta = rowIn(page, "group:work");
@@ -805,7 +805,7 @@ test("Create new supports cancel, moves before publication, and retries the same
   app,
 }, testInfo) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-appearance.v1", "dark"),
+    localStorage.setItem("colmenis-appearance.v1", "dark"),
   );
   await open(page, app);
   const beta = rowIn(page, "group:work");
@@ -1027,7 +1027,7 @@ test("Create new retains its draft when preferences fail before submission and r
     );
     // Relay recovery owns the transient failure: it stays quiet through its
     // delay, and there is no separate preferences toast.
-    await expect(page.locator(".buzz-toast")).toHaveCount(0);
+    await expect(page.locator(".colmenis-toast")).toHaveCount(0);
     expect(app.report.sidebarPublications ?? []).toHaveLength(0);
     // Another failed recovery must keep both the draft and recovery action.
     // Recovery would retry a transient failure on its own seconds later, and

@@ -82,12 +82,12 @@
     },
     {
       "hosts": ["*.relay.colmenis.ai", "relay.colmenis.ai"],
-      "relay": "wss://buzz.acme.builderlab.xyz",
+      "relay": "wss://colmenis.acme.builderlab.xyz",
       "covered": false
     },
     {
-      "hosts": ["buzz.acme.builderlab.xyz"],
-      "relay": "wss://buzz.acme.builderlab.xyz",
+      "hosts": ["colmenis.acme.builderlab.xyz"],
+      "relay": "wss://colmenis.acme.builderlab.xyz",
       "covered": true
     },
     {

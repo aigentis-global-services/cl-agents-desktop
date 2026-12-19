@@ -10,17 +10,17 @@ import { QrCode, renderQrCode, useQrVariant } from "../../shared/QrCode";
 import { LoadingRegion } from "../../shared/design-system/ui/LoadingRegion";
 import { PairingSettings } from "./PairingSettings";
 
-/** The build's mobile app listings (`BUZZ_MOBILE_APP_IOS_URL`,
- * `BUZZ_MOBILE_APP_ANDROID_URL`); a store the build doesn't set is left out. */
+/** The build's mobile app listings (`COLMENIS_MOBILE_APP_IOS_URL`,
+ * `COLMENIS_MOBILE_APP_ANDROID_URL`); a store the build doesn't set is left out. */
 export const mobileAppStores = () =>
   [
     {
       name: "the App Store",
-      url: import.meta.env.VITE_BUZZ_MOBILE_APP_IOS_URL,
+      url: import.meta.env.VITE_COLMENIS_MOBILE_APP_IOS_URL,
     },
     {
       name: "Google Play",
-      url: import.meta.env.VITE_BUZZ_MOBILE_APP_ANDROID_URL,
+      url: import.meta.env.VITE_COLMENIS_MOBILE_APP_ANDROID_URL,
     },
   ].filter((store): store is Store => !!store.url);
 

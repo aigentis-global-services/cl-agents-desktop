@@ -1,5 +1,5 @@
 //! `pair`: a command-line tool asks to act as the human; the human approves
-//! it in Buzz. Only each token's SHA-256 is kept, in the OS keychain, bound
+//! it in Colmenis. Only each token's SHA-256 is kept, in the OS keychain, bound
 //! to the human, store account and NIP-FI account that approved it.
 use super::keychain::{Keychain, Lease, LEASED};
 use super::{digest, unix_now, Failure};
@@ -77,7 +77,7 @@ pub(crate) type Notify = Arc<dyn Fn(Notice) + Send + Sync>;
 
 /// The human a pairing acts as, as far as it is known yet.
 pub(crate) enum Human {
-    /// Settled and signed in to Buzz.
+    /// Settled and signed in to Colmenis.
     Ready(Approver),
     /// No human identity here: no pairing acts.
     Absent,
@@ -94,10 +94,10 @@ pub(crate) struct Pairings {
     /// This app's sole use of the keychain item, taken before the records are
     /// first read and held for good; without it nothing is read or written.
     lease: Mutex<Option<Lease>>,
-    /// The communities saved in Buzz, as the page last reported them; `None`
+    /// The communities saved in Colmenis, as the page last reported them; `None`
     /// until it has. A tool pairs only for one of these.
     pub(super) communities: Mutex<Option<Vec<String>>>,
-    /// The community open in Buzz, as a relay URL, for a tool that names none.
+    /// The community open in Colmenis, as a relay URL, for a tool that names none.
     active: Mutex<Option<String>>,
 }
 #[derive(Default)]
@@ -158,7 +158,7 @@ impl Pairings {
         }
     }
 
-    /// Records the communities saved in Buzz, as WebSocket or HTTP URLs.
+    /// Records the communities saved in Colmenis, as WebSocket or HTTP URLs.
     /// A request waiting for the human whose community is gone is declined.
     /// Returns once no approval saved under the old list remains: an approval
     /// mid-save holds the write lock and, on seeing its community gone,
@@ -181,13 +181,13 @@ impl Pairings {
         drop(self.write.lock().await);
     }
 
-    /// Records the community open in Buzz, as a WebSocket or HTTP URL.
+    /// Records the community open in Colmenis, as a WebSocket or HTTP URL.
     pub(crate) fn set_active(&self, active: Option<String>) {
         *self.active.lock().unwrap_or_else(PoisonError::into_inner) =
             active.as_deref().map(as_relay);
     }
 
-    /// The relay of the community open in Buzz, for a tool that names none.
+    /// The relay of the community open in Colmenis, for a tool that names none.
     pub(crate) fn active(&self) -> Result<String, Failure> {
         self.active
             .lock()
@@ -334,7 +334,7 @@ impl Pairings {
                 Human::Pending(message) => return Err(Failure::new("unavailable", message)),
                 Human::Absent => false,
                 // Signed out with no sign-out recorded: the sign-in lapsed, as
-                // when it expired and Buzz restarted. A sign-out or a change of
+                // when it expired and Colmenis restarted. A sign-out or a change of
                 // account revokes every pairing on its own, so this one waits.
                 Human::Ready(approver)
                     if record.approved_by.fi_account.is_some()
@@ -797,7 +797,7 @@ mod tests {
                         fi_account: None,
                     })
                 };
-                made.pair("buzz-cli", relay, || async { None }, human)
+                made.pair("colmenis-cli", relay, || async { None }, human)
                     .await
                     .map(|_| ())
             }

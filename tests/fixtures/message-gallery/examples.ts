@@ -50,7 +50,7 @@ export const media = (url: string) => {
   if (url.endsWith("/landscape") || url.endsWith("/poster")) return artwork;
   if (url.endsWith("/notes")) return "https://example.com/design-notes.txt";
   if (url.endsWith("/download"))
-    return `buzz-media://localhost/${encodeURIComponent(`https://fixture.test/media/${"f".repeat(64)}.txt`)}`;
+    return `colmenis-media://localhost/${encodeURIComponent(`https://fixture.test/media/${"f".repeat(64)}.txt`)}`;
   return undefined;
 };
 export function message(
@@ -94,7 +94,7 @@ const single = (
   patch: Partial<ChannelMessage> = {},
 ): Example => ({ id, title, description, rows: [message(id, content, patch)] });
 const references =
-  "@Sam Rivera and @Studio assistant — check [the design notes](https://example.com/notes), [PR #42](https://github.com/block/buzz/pull/42), and [#design](buzz://channel/gallery).\n\nRaw service link: https://github.com/block/buzz/issues/42\n\n||The surprise is in the [release notes](https://example.com/release).||";
+  "@Sam Rivera and @Studio assistant — check [the design notes](https://example.com/notes), [PR #42](https://github.com/aigentis-global-services/cl-agents-core/pull/42), and [#design](colmenis://channel/gallery).\n\nRaw service link: https://github.com/aigentis-global-services/cl-agents-core/issues/42\n\n||The surprise is in the [release notes](https://example.com/release).||";
 const patch =
   "diff --git a/greeting.ts b/greeting.ts\n--- a/greeting.ts\n+++ b/greeting.ts\n@@ -1 +1 @@\n-const greeting = 'Hello';\n+const greeting = 'Welcome';\n";
 const reactionAuthorId = (index: number) =>
@@ -241,7 +241,10 @@ export const groups: Group[] = [
         description:
           "The document icon and Session label stay fixed; unnamed sessions show their short ID.",
         rows: [
-          message("session-id", "[Session: 06366cc0](buzz://channel/06366cc0)"),
+          message(
+            "session-id",
+            "[Session: 06366cc0](colmenis://channel/06366cc0)",
+          ),
         ],
       },
       {
@@ -251,7 +254,7 @@ export const groups: Group[] = [
         rows: [
           message(
             "session-name",
-            "[Session: PR 45 fixes](buzz://channel/06366cc0)",
+            "[Session: PR 45 fixes](colmenis://channel/06366cc0)",
           ),
         ],
       },
@@ -263,7 +266,7 @@ export const groups: Group[] = [
         rows: [
           message(
             "session-long-name",
-            "[Session: PR 45 fixes and a very long chosen title for checking the layout at narrow widths](buzz://channel/06366cc0)",
+            "[Session: PR 45 fixes and a very long chosen title for checking the layout at narrow widths](colmenis://channel/06366cc0)",
           ),
         ],
       },
@@ -275,7 +278,7 @@ export const groups: Group[] = [
         rows: [
           message(
             "session-caption",
-            "Please review these changes.\n\n[Session: PR 45 fixes](buzz://channel/06366cc0)",
+            "Please review these changes.\n\n[Session: PR 45 fixes](colmenis://channel/06366cc0)",
           ),
         ],
       },
@@ -315,7 +318,7 @@ export const groups: Group[] = [
         "long-links",
         "Long links",
         "Long destinations wrap inside the bubble. Try Narrow preview.",
-        "Join https://feedback.communities.buzz.xyz/invite/workshop-testing to help test, and review https://github.com/block/buzz-app/pull/1423 too.",
+        "Join https://feedback.relay.colmenis.ai/invite/workshop-testing to help test, and review https://github.com/aigentis-global-services/cl-agents-desktop/pull/1423 too.",
         { authorId: teammate },
       ),
       single(
@@ -329,7 +332,7 @@ export const groups: Group[] = [
         "table-links",
         "Linked table content",
         "A neutral inset surface owns the text and link colors in a colored bubble.",
-        "| Resource | Status |\n| --- | --- |\n| [Design notes](https://example.com/notes) | Ready |\n| [PR #42](https://github.com/block/buzz/pull/42) | Reviewing |",
+        "| Resource | Status |\n| --- | --- |\n| [Design notes](https://example.com/notes) | Ready |\n| [PR #42](https://github.com/aigentis-global-services/cl-agents-core/pull/42) | Reviewing |",
       ),
       single(
         "code-diff",
@@ -339,7 +342,8 @@ export const groups: Group[] = [
         {
           diff: {
             filePath: "greeting.ts",
-            repoUrl: "https://github.com/block/buzz",
+            repoUrl:
+              "https://github.com/aigentis-global-services/cl-agents-core",
             commitSha: "abcdef0",
             description: "Update the greeting",
             truncated: false,
@@ -700,27 +704,27 @@ export const groups: Group[] = [
     id: "charts",
     title: "Charts",
     description:
-      "Fenced buzz-chart JSON drawn by the bundled plugin inside the host code frame.",
+      "Fenced colmenis-chart JSON drawn by the bundled plugin inside the host code frame.",
     examples: [
       single(
         "chart-line",
         "Series chart",
         "Two series follow the first chart colors; a data table sits below.",
-        '```buzz-chart\n{"version":1,"type":"line","title":"Weekly reviews","x":"week","y":"reviews","series":"team","data":[{"week":1,"reviews":8,"team":"Web"},{"week":2,"reviews":11,"team":"Web"},{"week":3,"reviews":9,"team":"Web"},{"week":1,"reviews":5,"team":"Relay"},{"week":2,"reviews":6,"team":"Relay"},{"week":3,"reviews":10,"team":"Relay"}],"source":{"name":"Example data"}}\n```',
+        '```colmenis-chart\n{"version":1,"type":"line","title":"Weekly reviews","x":"week","y":"reviews","series":"team","data":[{"week":1,"reviews":8,"team":"Web"},{"week":2,"reviews":11,"team":"Web"},{"week":3,"reviews":9,"team":"Web"},{"week":1,"reviews":5,"team":"Relay"},{"week":2,"reviews":6,"team":"Relay"},{"week":3,"reviews":10,"team":"Relay"}],"source":{"name":"Example data"}}\n```',
         { authorId: agent },
       ),
       single(
         "chart-pie",
         "ECharts option",
         "Slices cycle through the four series colors.",
-        '```buzz-chart\n{"version":2,"title":"Review time","height":280,"option":{"series":[{"type":"pie","radius":["40%","70%"],"data":[{"name":"Waiting","value":45},{"name":"Reviewing","value":30},{"name":"Fixing","value":15},{"name":"Merging","value":10}]}]}}\n```',
+        '```colmenis-chart\n{"version":2,"title":"Review time","height":280,"option":{"series":[{"type":"pie","radius":["40%","70%"],"data":[{"name":"Waiting","value":45},{"name":"Reviewing","value":30},{"name":"Fixing","value":15},{"name":"Merging","value":10}]}]}}\n```',
         { authorId: agent },
       ),
       single(
         "chart-invalid",
         "Invalid chart",
         "The validation error and the source replace the chart.",
-        '```buzz-chart\n{"version":1,"type":"bar"}\n```',
+        '```colmenis-chart\n{"version":1,"type":"bar"}\n```',
         { authorId: agent },
       ),
     ],

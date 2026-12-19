@@ -36,7 +36,7 @@ async function bundledPages() {
 
 it("gives every bundled page to the app whose navigation lists it", async () => {
   const pages = await bundledPages();
-  const messages = "buzz.channels/channels";
+  const messages = "colmenis.channels/channels";
   const owners = Object.fromEntries(
     pages.map(({ key }) => [key, navigationOwner(pages, key)]),
   );
@@ -46,14 +46,14 @@ it("gives every bundled page to the app whose navigation lists it", async () => 
     // Channels, DMs, threads and Solo chats all open the Messages page.
     [messages]: messages,
     // Pages listed in the Messages sidebar keep Messages selected.
-    "buzz.drafts-and-sent/drafts-sent": messages,
-    "buzz.inbox/inbox": messages,
+    "colmenis.drafts-and-sent/drafts-sent": messages,
+    "colmenis.inbox/inbox": messages,
     // Dock apps own themselves.
-    "buzz.bestie/bestie": "buzz.bestie/bestie",
-    "buzz.reminders/reminders": "buzz.reminders/reminders",
-    "buzz.agents/agents": "buzz.agents/agents",
-    "buzz.workflows/workflows": "buzz.workflows/workflows",
+    "colmenis.bestie/bestie": "colmenis.bestie/bestie",
+    "colmenis.reminders/reminders": "colmenis.reminders/reminders",
+    "colmenis.agents/agents": "colmenis.agents/agents",
+    "colmenis.workflows/workflows": "colmenis.workflows/workflows",
     // An unlisted destination selects nothing in the dock.
-    "buzz.repos/repos": "buzz.repos/repos",
+    "colmenis.repos/repos": "colmenis.repos/repos",
   });
 });

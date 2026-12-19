@@ -369,7 +369,7 @@ export function ResourcePicker({
                   <p role="alert">{checking?.failed ?? rejected}</p>
                 )}
                 <div
-                  className={`${styles.choices} buzz-thin-scrollbar`}
+                  className={`${styles.choices} colmenis-thin-scrollbar`}
                   id={highlight.listId}
                   {...highlight.listProps}
                 >

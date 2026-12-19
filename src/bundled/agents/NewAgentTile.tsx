@@ -55,7 +55,7 @@ export function NewAgentTile({
         {label}
         <CaretDownIcon
           size={14}
-          className="buzz-dropdown-chevron"
+          className="colmenis-dropdown-chevron"
           aria-hidden="true"
         />
       </Button>

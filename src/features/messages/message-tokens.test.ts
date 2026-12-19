@@ -18,8 +18,8 @@ import { composerMarkdown } from "./composer-markdown";
 
 const folder: ComposerToken = {
   kind: "folder",
-  id: "/example/repos/buzz-app",
-  label: "buzz-app",
+  id: "/example/repos/colmenis-app",
+  label: "colmenis-app",
 };
 const skill: ComposerToken = {
   kind: "skill",
@@ -46,7 +46,7 @@ it("sends a skill as `$name` and a folder as its path, literally and in authored
     ),
   ).draft;
   expect(composerMarkdown(draft)).toBe(
-    "Use $review in /example/repos/buzz-app",
+    "Use $review in /example/repos/colmenis-app",
   );
   expect(
     composerChips(readComposerSnapshot(draft.document)).map(
@@ -87,7 +87,9 @@ it("round-trips exact chips with extra metadata in one tag", () => {
   const tags = messageTokenTags([extra, skill]);
   expect(tags.map(([name]) => name)).toEqual([MESSAGE_TOKENS_TAG]);
   expect(readMessageTokens(tags)).toEqual([extra, skill]);
-  expect(readMessageTokens([["buzz-tokens-v2", "future bytes"]])).toEqual([]);
+  expect(readMessageTokens([["colmenis-tokens-v2", "future bytes"]])).toEqual(
+    [],
+  );
 });
 
 it("rejects duplicate tags or chips, malformed shapes and oversized payloads", () => {

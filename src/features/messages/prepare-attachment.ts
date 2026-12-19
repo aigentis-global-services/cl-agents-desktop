@@ -82,7 +82,7 @@ export async function prepareAttachment(
         if (!context)
           throw new Error("Image preparation is unavailable in this browser.");
         context.drawImage(image, 0, 0);
-        // Old Buzz writes lossless WebP; WebKit has no canvas WebP encoder.
+        // The classic app writes lossless WebP; WebKit has no canvas WebP encoder.
         const target = type;
         const blob =
           type === "image/webp"

@@ -59,7 +59,7 @@ export function createAdminAccess(
       if (client.status === "unavailable") return "unavailable";
       if (!client.selected) return "no-community";
       if (!client.viewer) return "unavailable";
-      if (id === "buzz.relay-staff") return staff.availability();
+      if (id === "colmenis.relay-staff") return staff.availability();
       const connection = relay.snapshot();
       const state = membership.snapshot();
       if (
@@ -90,7 +90,7 @@ export function createAdminAccess(
       return canManageMembership(state) ? "allowed" : "denied";
     },
     retry(id: string) {
-      if (id === "buzz.relay-staff") staff.retry();
+      if (id === "colmenis.relay-staff") staff.retry();
       else if (relay.snapshot().status !== "ready" || relay.snapshot().cached)
         relay.tryAgain();
       else void membership.refresh();

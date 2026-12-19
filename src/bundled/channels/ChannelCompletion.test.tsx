@@ -26,7 +26,7 @@ import {
 } from "../../features/conversation/workspace-completion";
 import {
   composerClipboard,
-  buzzCopyDocument,
+  colmenisCopyDocument,
 } from "../../features/messages/composer-clipboard";
 import { composerSchema } from "../../features/messages/composer-document";
 
@@ -196,7 +196,7 @@ it("inserts an escaped ID-backed Markdown link, not notification intent", () => 
   const tree = scanMarkdown(edit?.text ?? "").tree;
   expect(tree.children?.[0]?.children?.[0]).toMatchObject({
     type: "link",
-    url: "buzz://channel/id-with-%28parens%29",
+    url: "colmenis://channel/id-with-%28parens%29",
     children: [{ type: "text", value: `#${name}` }],
   });
 });
@@ -218,9 +218,10 @@ it.each(["Beta", "a [b] *c* _d_ ~e~ &amp; <f> \\ !"])(
     const html = new DOMParser().parseFromString(copied.html, "text/html");
     expect(html.querySelector("a")?.textContent).toBe(`#${name}`);
     expect(
-      scanMarkdown(buzzCopyDocument(copied.html)?.textContent ?? "").links[0],
+      scanMarkdown(colmenisCopyDocument(copied.html)?.textContent ?? "")
+        .links[0],
     ).toMatchObject({
-      url: "buzz://channel/beta",
+      url: "colmenis://channel/beta",
       children: [{ type: "text", value: `#${name}` }],
     });
   },
@@ -334,7 +335,7 @@ it("lists open channels the viewer hasn't joined below joined ones, after a paus
     const items = t.result().items;
     expect(items.map((item) => item.id)).toEqual(["mine", "open"]);
     expect(items[1]?.detail).toBe("Not joined");
-    expect(items[1]?.edit.text).toBe("[\\#crew-open](buzz://channel/open)");
+    expect(items[1]?.edit.text).toBe("[\\#crew-open](colmenis://channel/open)");
     expect(t.result().status).toBeUndefined();
     expect(items[1]?.canSelect?.("click")).toBe(true);
     previews.delete("open");
@@ -427,7 +428,7 @@ it("completes open channels by word runs, without scattered letters", async () =
   vi.useFakeTimers();
   try {
     const runs = channel("runs", {
-      name: "buzz-community",
+      name: "colmenis-community",
       members: [],
       readOnly: true,
     });
@@ -640,8 +641,8 @@ it.each([true, false])(
     const links = [
       {
         id: "links",
-        key: "buzz.links/links",
-        pluginId: "buzz.links",
+        key: "colmenis.links/links",
+        pluginId: "colmenis.links",
         revision: "1",
         title: "Links",
         matches: () => true,
@@ -680,10 +681,10 @@ it.each([true, false])(
     const link = screen.getByRole("link", { name: "#crew-ops [a] & <b>" });
     expect(link.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
     expect(link.textContent).toBe("crew-ops [a] & <b>");
-    expect(link.getAttribute("href")).toBe("buzz://channel/stable");
+    expect(link.getAttribute("href")).toBe("colmenis://channel/stable");
     expect(screen.getAllByRole("link")).toHaveLength(1);
     fireEvent.click(link);
-    expect(onOpenLink).toHaveBeenCalledWith("buzz://channel/stable");
+    expect(onOpenLink).toHaveBeenCalledWith("colmenis://channel/stable");
     if (!member)
       expect(screen.getByRole("status").textContent).toContain(
         "couldn’t be opened here",

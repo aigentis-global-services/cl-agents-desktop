@@ -261,7 +261,7 @@ export function createPresence(
       !closed && connected && publisher === owned && !owned.signal.aborted;
     void navigator.locks
       .request(
-        `buzz-presence:${transportPartition(transport)}`,
+        `colmenis-presence:${transportPartition(transport)}`,
         { signal: owned.signal },
         async () => {
           if (!valid()) return;

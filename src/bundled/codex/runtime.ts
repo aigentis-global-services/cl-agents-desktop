@@ -21,7 +21,7 @@ import { CodexExecution } from "./execution";
 import { callbackHookArgs, openHookBridge } from "./hook-bridge";
 import type { Host } from "../../features/host/service";
 import { nativeHookState } from "./hooks";
-import { isFinalMessage } from "../../buzz-mcp/session-tools";
+import { isFinalMessage } from "../../colmenis-mcp/session-tools";
 import type { WorkOutcome } from "../../features/agents/local-activity";
 import type { AgentProtection } from "../../features/agent-protection/service";
 import { nativeProtectionBridge } from "../../features/agent-protection/native-bridge";
@@ -81,7 +81,7 @@ import { CREDENTIAL_ENV } from "../../features/host/service";
 import { isRetryableRead } from "../../features/relay/read-retry";
 import { threadReference } from "../../features/relay/thread-reference";
 import type { ChannelLabel } from "../../features/channels/channel-icon";
-import { appClient, readFile, relayKeyOf } from "../../buzz-mcp/app-client";
+import { appClient, readFile, relayKeyOf } from "../../colmenis-mcp/app-client";
 import { readAuthorNames } from "../../features/agent-harness/author-names";
 import {
   project,
@@ -92,7 +92,7 @@ import {
   referencedFolders,
   referencedSkills,
 } from "../../features/agent-harness/referenced-folders";
-import { RESUMED_PROMPT } from "../../buzz-mcp/prompt";
+import { RESUMED_PROMPT } from "../../colmenis-mcp/prompt";
 import {
   abortable as readUntilAborted,
   MemoryReads,
@@ -103,7 +103,7 @@ import type {
   SessionControlAction,
   SessionState,
 } from "../../features/agents/service";
-import type { Context } from "../../buzz-mcp/client";
+import type { Context } from "../../colmenis-mcp/client";
 import {
   type AddedTool,
   addedKey,
@@ -111,7 +111,7 @@ import {
   sessionHint,
   sessionTools,
   turnNote,
-} from "../../buzz-mcp/session-tools";
+} from "../../colmenis-mcp/session-tools";
 import {
   config,
   resolveModel,
@@ -127,7 +127,7 @@ import {
   unverifiedSynced,
 } from "../../features/agents/agent-config";
 import { conversationHistory } from "./history";
-import { buzzHome } from "./setup";
+import { colmenisHome } from "./setup";
 import {
   contextText,
   developerInstructions,
@@ -224,7 +224,7 @@ type Request = {
   answered: (stopped?: boolean) => void;
   /** A failed final delivery stays pending until this request gets a reply. */
   finalDelivery?: Error | true;
-  step?: (tool: string, target?: string, origin?: "buzz") => void;
+  step?: (tool: string, target?: string, origin?: "colmenis") => void;
   action?: Delivery["action"];
   acknowledged?: (input?: Readonly<{ steering?: true }>) => void;
   accepted?: () => void;
@@ -261,9 +261,9 @@ type Saved = {
    * sent the ones that differ now. `shown` is the `key` of the sections its
    * saved prompt last showed. A thread from before they were kept has none. */
   sections?: StartedSections & { shown?: string };
-  /** The Buzz session of a thread that has run through the agent gateway;
+  /** The Colmenis session of a thread that has run through the agent gateway;
    * a later gateway turn of the thread continues it. A thread resumes in
-   * either mode: each resume sets, or drops, the Buzz headers. */
+   * either mode: each resume sets, or drops, the Colmenis headers. */
   gateway?: GatewayBinding;
 };
 type Active = {
@@ -293,7 +293,7 @@ type Active = {
   tools: AbortController;
   /** Every request this turn has taken in, the first and each steered one. */
   requests: Request[];
-  /** Latest acknowledged mention per Buzz thread; independent of session scope. */
+  /** Latest acknowledged mention per Colmenis thread; independent of session scope. */
   activity: Map<string, Request>;
   /** Steered input may not have been consumed by the running inference yet. */
   actionAmbiguous?: boolean;
@@ -732,7 +732,7 @@ export class CodexRuntime {
     };
   }
   private executionKey(agent: AgentKey, scope: string, conversation: string) {
-    return `buzz.codex.sessions.execution.v1:${scope}:${agent}:${conversation}`;
+    return `colmenis.codex.sessions.execution.v1:${scope}:${agent}:${conversation}`;
   }
   private sessionRecord(text: string): {
     key: string;
@@ -1079,7 +1079,7 @@ export class CodexRuntime {
       const { bridge } = prepared;
       let { params } = prepared;
       // Through the gateway where the agent's turns go, under the control's
-      // own context and the thread's Buzz session.
+      // own context and the thread's Colmenis session.
       const gateway =
         control?.kind === "eligible" ? control.gateway : undefined;
       const headed = this.gatewayParams(prepared, gateway);
@@ -1097,7 +1097,7 @@ export class CodexRuntime {
                 JSON.stringify(entry.saved),
               );
             } catch {
-              notice = "Codex's Buzz session could not be saved.";
+              notice = "Codex's Colmenis session could not be saved.";
             }
           }
           const routed = headed(
@@ -1221,7 +1221,7 @@ export class CodexRuntime {
     const saved = this.resolveConfig(agent.config).workspace;
     if (!validWorkspace(saved))
       throw new Error(
-        "Choose an absolute workspace path or ~/.buzz in Codex settings first.",
+        "Choose an absolute workspace path or ~/.colmenis in Codex settings first.",
       );
     const workspace = await this.workspace(saved);
     signal.throwIfAborted();
@@ -1545,9 +1545,9 @@ export class CodexRuntime {
             void this.shutdown(agent.key, server).catch(() => undefined);
         });
         try {
-          // Buzz's home, as `codex.sh run` sets it, so the engine's state and
+          // Colmenis's home, as `codex.sh run` sets it, so the engine's state and
           // sign-in are not the user's `~/.codex`; no home, no engine.
-          const home = await buzzHome(this.spawn);
+          const home = await colmenisHome(this.spawn);
           return await rpc.open(
             (_id, options) =>
               protection.spawn({
@@ -1558,9 +1558,9 @@ export class CodexRuntime {
                   `sqlite_home=${home}`,
                   // Tool shells do not inherit the protection bridge's address and token.
                   "-c",
-                  'shell_environment_policy.set.BUZZ_SECURITY_URL=""',
+                  'shell_environment_policy.set.COLMENIS_SECURITY_URL=""',
                   "-c",
-                  'shell_environment_policy.set.BUZZ_SECURITY_TOKEN=""',
+                  'shell_environment_policy.set.COLMENIS_SECURITY_TOKEN=""',
                 ],
                 env: {
                   ...bridge.env,
@@ -1791,7 +1791,7 @@ export class CodexRuntime {
       const reads = this.reads(agent);
       if (!reads) throw new Error("The agent's community is unavailable.");
       rows = [];
-      const prefix = `buzz.codex.sessions.execution.v1:${reads.scope}:${agent}:`;
+      const prefix = `colmenis.codex.sessions.execution.v1:${reads.scope}:${agent}:`;
       const pointers = await this.storage.scan(prefix);
       for (const text of Object.values(pointers)) {
         const key = this.storageKey(
@@ -1827,7 +1827,7 @@ export class CodexRuntime {
     if (this.execution) {
       const scope = this.reads(agent)?.scope;
       if (scope) {
-        const prefix = `buzz.codex.sessions.execution.v1:${scope}:${agent}:`;
+        const prefix = `colmenis.codex.sessions.execution.v1:${scope}:${agent}:`;
         const remote = this.storage
           .keys()
           .filter((key) => key.startsWith(prefix))
@@ -2008,7 +2008,7 @@ export class CodexRuntime {
     // member_* tools; v18 adds search and removes read's q; v19 replaces
     // solo_workspace_list with workspace_list and adds channel_move; v20
     // adds canvas versions.
-    return `buzz.codex.sessions.v20:${scope}:${agent}${sessionKey ? `:session:${sessionKey}` : ""}`;
+    return `colmenis.codex.sessions.v20:${scope}:${agent}${sessionKey ? `:session:${sessionKey}` : ""}`;
   }
   private save(request: Request, entry: Entry, key: string, saved: Saved) {
     // Reinserted so the bounded set keeps the most recently used bindings.
@@ -2275,7 +2275,7 @@ export class CodexRuntime {
                 .join("\n\n")
             : "";
         const voiceInstructions = (updates?: string | null) =>
-          `${contextText(agent, settings, request.team, memory, this.repositories(reads.scope), updates)}\nFor every spoken request, apply the room's current source policy below, replacing policies retained from other conversations.\n${policy()}\nVoice work acts for owner ${agent.owner}. Buzz tools default to room ${channelId} at top level. This is the room's existing conversation. A turn that starts with <realtime_delegation> is a spoken request: the voice model speaks only your final answer, so put the result there in a few plain spoken sentences, not in a send. When you delegate, say only a short acknowledgement, then wait: never state a fact the delegated work has not returned yet.`;
+          `${contextText(agent, settings, request.team, memory, this.repositories(reads.scope), updates)}\nFor every spoken request, apply the room's current source policy below, replacing policies retained from other conversations.\n${policy()}\nVoice work acts for owner ${agent.owner}. Colmenis tools default to room ${channelId} at top level. This is the room's existing conversation. A turn that starts with <realtime_delegation> is a spoken request: the voice model speaks only your final answer, so put the result there in a few plain spoken sentences, not in a send. When you delegate, say only a short acknowledgement, then wait: never state a fact the delegated work has not returned yet.`;
         loaded = await this.loadThread(
           request,
           entry,
@@ -2739,7 +2739,7 @@ export class CodexRuntime {
     };
     if (!validWorkspace(settings.workspace)) {
       failActivity(
-        "Choose an absolute workspace path or ~/.buzz in Codex settings first.",
+        "Choose an absolute workspace path or ~/.colmenis in Codex settings first.",
       );
       await this.publish(
         request,
@@ -2836,7 +2836,7 @@ export class CodexRuntime {
                 // A steered request runs under the turn's frozen headers,
                 // which name the turn's first message. One routed otherwise,
                 // a gateway delivery into an ordinary turn or the reverse, or
-                // another Buzz thread of a channel-scoped session, runs as its
+                // another Colmenis thread of a channel-scoped session, runs as its
                 // own turn.
                 gatewayMark(request.gateway) !== active.gateway
               ) {
@@ -3140,7 +3140,7 @@ export class CodexRuntime {
       return {
         ok: false,
         error:
-          "Choose an absolute workspace path or ~/.buzz in Codex settings first.",
+          "Choose an absolute workspace path or ~/.colmenis in Codex settings first.",
       };
     await entry.after;
     if (entry.abort.signal.aborted)
@@ -3153,7 +3153,7 @@ export class CodexRuntime {
     if (turnSignal.aborted)
       return { ok: false, error: message(turnSignal.reason) };
     const server = this.open(agent);
-    /** Why this turn ran without the Buzz context, for its Activity status. */
+    /** Why this turn ran without the Colmenis context, for its Activity status. */
     let notice = delivery.gatewayFallback?.notice;
     let release!: () => void;
     const once: Once = {
@@ -3187,7 +3187,7 @@ export class CodexRuntime {
       let { params } = prepared;
       hookBridge = bridge;
       // Through the gateway when Codex's configuration goes there, in a
-      // Buzz session of its own: the thread is never resumed or saved.
+      // Colmenis session of its own: the thread is never resumed or saved.
       const headed = this.gatewayParams(prepared, delivery.gateway);
       if (!headed && delivery.gateway) notice = this.unheaded();
       if (headed && delivery.gateway) {
@@ -3642,10 +3642,10 @@ export class CodexRuntime {
     const turn = active ?? once;
     if (
       !turn ||
-      call.namespace !== "buzz" ||
+      call.namespace !== "colmenis" ||
       !sessionTools(this.added()).some((tool) => tool.name === call.tool)
     )
-      throw new Error("No active Buzz tool for this thread and turn");
+      throw new Error("No active Colmenis tool for this thread and turn");
     const signal = active
       ? AbortSignal.any([turn.signal, active.tools.signal])
       : turn.signal;
@@ -3659,7 +3659,7 @@ export class CodexRuntime {
       typeof call.arguments !== "object" ||
       Array.isArray(call.arguments)
     )
-      throw new Error("Buzz tool arguments must be an object");
+      throw new Error("Colmenis tool arguments must be an object");
     const args = call.arguments as Record<string, unknown>;
     const answering = active ? [...active.requests] : [];
     // Undefined uses the default destination; null is an explicit one that
@@ -3688,7 +3688,7 @@ export class CodexRuntime {
       appClient(agent, {
         // Each message it posts carries its thread's context size.
         contextTokens: () => contextTokens,
-        // Its tool registry reviews every call, Buzz's dynamic tools included.
+        // Its tool registry reviews every call, Colmenis's dynamic tools included.
         ...(!this.target ? { nativeCall: check } : {}),
         nativeToolGate: true,
         // Execution-target reads come from somewhere other than this desktop;
@@ -3815,13 +3815,13 @@ export class CodexRuntime {
     const { key, pubkey } = request.agent;
     const reads = this.reads(key);
     if (reads?.scope !== request.scope)
-      throw new Error("Buzz is not connected to this community");
+      throw new Error("Colmenis is not connected to this community");
     const { connection } = reads;
     const listing = await this.memoryReads.read(reads, pubkey, signal, slug);
     signal.throwIfAborted();
     const current = this.reads(key);
     if (current?.scope !== request.scope || current.connection !== connection)
-      throw new Error("Buzz is not connected to this community");
+      throw new Error("Colmenis is not connected to this community");
     return listing;
   }
   /** Stops the thread's shells. `linger` keeps looking that long: a command
@@ -4118,7 +4118,7 @@ export class CodexRuntime {
       };
     };
   }
-  /** Why a gateway delivery ran without the Buzz context. */
+  /** Why a gateway delivery ran without the Colmenis context. */
   private unheaded() {
     return this.target ? REMOTE_UNATTRIBUTED : ELSEWHERE;
   }
@@ -4229,13 +4229,13 @@ export class CodexRuntime {
       const same =
         existing?.workspace === workspace && (existing.tools ?? "") === tools;
       const resuming = same && this.keepsSections(existing?.sections, base);
-      /** The Buzz session a gateway thread runs under. */
+      /** The Colmenis session a gateway thread runs under. */
       let binding = resuming ? existing.gateway : undefined;
       // The whole table replaces the provider's headers on every start and
       // resume; an ordinary resume after a released gateway turn drops them.
       const plainParams = params;
       const bind = (event: "resume" | "new_generation") => {
-        // A new thread is a new Buzz session.
+        // A new thread is a new Colmenis session.
         if (event === "new_generation") binding = undefined;
         if (!gateway || !headed) return;
         // An unaddressed wake uses its own attribution even on a shared thread.
@@ -4290,7 +4290,7 @@ export class CodexRuntime {
               { code: "EXECUTION_SESSION_RESET_REQUIRED" },
             );
         };
-        // A thread saved before Buzz had its own Codex home is in the user's;
+        // A thread saved before Colmenis had its own Codex home is in the user's;
         // continue a copy, or start fresh if there is none.
         started = await resume(threadId)
           .catch(async (error) => {
@@ -4301,7 +4301,7 @@ export class CodexRuntime {
           .catch(async (error) => {
             missing(error);
             fresh = true;
-            // A lost thread is a new Buzz session.
+            // A lost thread is a new Colmenis session.
             bind("new_generation");
             return start();
           });
@@ -4972,14 +4972,14 @@ function follow(
     },
   };
 }
-/** The Buzz tools, with those plugins add, that a new thread gets. Codex
+/** The Colmenis tools, with those plugins add, that a new thread gets. Codex
  * keeps a deferred tool from the model until its tool search finds it. Every
  * model in Codex's catalog has tool search (supports_search_tool); one
  * without it would not see deferred tools. */
 const dynamicTools = (added: readonly AddedTool[]) => [
   {
     type: "namespace",
-    name: "buzz",
+    name: "colmenis",
     description: sessionHint(added),
     tools: sessionTools(added).map(({ load, ...tool }) => ({
       type: "function",
@@ -4999,7 +4999,7 @@ const gatewayMark = (gateway: CodexGateway | undefined) =>
     gateway.turn.channel_id,
     gateway.turn.thread_id,
   ]);
-/** The Buzz session that continues `saved` for `route`: a new one where there
+/** The Colmenis session that continues `saved` for `route`: a new one where there
  * is none, or it can't continue (unreadable, or minted for another owner,
  * agent or community), so attribution never stops a conversation. */
 function continueSession(
@@ -5015,11 +5015,11 @@ function continueSession(
 
 /** A started Codex item as a step, named in the shared step vocabulary.
  * Shapes follow codex app-server v2 `ThreadItem` / `CommandAction` (camelCase).
- * `origin` marks a call in the `buzz` tool namespace or to a `buzz` MCP
+ * `origin` marks a call in the `colmenis` tool namespace or to a `colmenis` MCP
  * server. */
 export function codexStep(
   item: Record<string, unknown> | undefined,
-): { tool: string; target?: string; origin?: "buzz" } | undefined {
+): { tool: string; target?: string; origin?: "colmenis" } | undefined {
   const text = (value: unknown) =>
     typeof value === "string" && value ? value : undefined;
   const step = (tool: string, target?: unknown) => {
@@ -5054,7 +5054,7 @@ export function codexStep(
       const from = item.type === "mcpToolCall" ? item.server : item.namespace;
       return {
         tool: String(item.tool),
-        ...(from === "buzz" ? { origin: "buzz" as const } : {}),
+        ...(from === "colmenis" ? { origin: "colmenis" as const } : {}),
       };
     }
     case "collabAgentToolCall":

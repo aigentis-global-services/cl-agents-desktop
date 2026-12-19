@@ -1,7 +1,7 @@
 import { threadReference } from "../../relay/thread-reference";
 import type { MentionPlacement } from "../mention-placement";
 import type { ConversationWake, Delivery, Trigger } from "../service";
-import { isBuzzUuid, turnErrors, type TurnContext } from "./contract";
+import { isColmenisUuid, turnErrors, type TurnContext } from "./contract";
 
 /** Where a turn is delivered, as the runner knows it at dispatch. */
 export type TurnPlace = Readonly<{
@@ -18,7 +18,7 @@ export type TurnPlace = Readonly<{
 }>;
 
 /** Where this turn happened and the signed event that caused it, frozen at
- * dispatch under the Buzz context contract. A mention, or a signed event a watch
+ * dispatch under the Colmenis context contract. A mention, or a signed event a watch
  * delivered, is the turn's message; a wake, timer, catch-up or source has no
  * single signed event, so its message is null, never a fabricated or
  * selected one. Throws when the delivery cannot be described exactly. */
@@ -42,7 +42,7 @@ function describe(
   { channelId, wake, flat, placement }: TurnPlace,
 ): TurnContext {
   const uuid = (value: string | undefined) =>
-    value !== undefined && isBuzzUuid(value) ? value : null;
+    value !== undefined && isColmenisUuid(value) ? value : null;
   // Event IDs are hex, compared case-insensitively where they're read (a
   // thread's `e` tag may be uppercase), so the context carries the
   // contract's lowercase form.

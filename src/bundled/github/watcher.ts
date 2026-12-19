@@ -2,7 +2,7 @@
 // decides from what it holds, and Attention owns subscriptions, cancellation
 // and delivery.
 import type { Context } from "@deepseek-ai/cordis";
-import { callAttentionTool } from "../../buzz-mcp/attention";
+import { callAttentionTool } from "../../colmenis-mcp/attention";
 import type { AttentionSource } from "../../features/agents/attention-sources";
 import type { GitHubCli } from "./gh";
 import type { Feedback, PullStates } from "./pull-states";
@@ -27,7 +27,7 @@ import {
 
 export const POLL_MS = 60_000;
 /** Watches saved before Attention. They had no Interest to move to. */
-const RETIRED_STORAGE_KEY = "buzz.github.pull-watches.v1";
+const RETIRED_STORAGE_KEY = "colmenis.github.pull-watches.v1";
 /** Minutes in a row without a usable read, or a wake that could be sent,
  * after which the agent is told, once, that the watch keeps trying... */
 const FAILURE_WARNING = 60;
@@ -41,7 +41,7 @@ const LOOKUP_FAILURES = 10;
 
 type Cursor = Watch & { subscription?: string; revision?: unknown };
 
-const CURSORS = "buzz.github.attention-cursors.v1";
+const CURSORS = "colmenis.github.attention-cursors.v1";
 
 function load(): Map<string, Cursor> {
   try {

@@ -16,7 +16,7 @@ import {
 } from "./compose";
 import { type Facts, LAYOUT, locked, pluginSection, SECTIONS } from "./index";
 
-const workspace = "/home/owner/.buzz/agents/example";
+const workspace = "/home/owner/.colmenis/agents/example";
 const folder = "/home/owner/code/project";
 const agent = { name: "Example Agent", pubkey: "ab".repeat(32) };
 const SCOPES = ["thread", "channel"] as const;
@@ -208,7 +208,7 @@ describe("composeBase", () => {
       "intro",
       "turn-contract | Incoming Turn Contract",
       "trust | Trust",
-      "tools | Buzz Tools",
+      "tools | Colmenis Tools",
       "mentions | Mentions",
       "callbacks | Callback Mentions | plugin",
       "threading | Threading",
@@ -440,8 +440,8 @@ describe("the owner's choices", () => {
       "</base>",
       "<owner-instructions>",
       "<workspace-canvas>",
-      "</buzz-event>",
-      "<buzz-events>",
+      "</colmenis-event>",
+      "<colmenis-events>",
       "<interest>",
       "</thread-context>",
       "<self-handoff>",
@@ -464,8 +464,8 @@ describe("the owner's choices", () => {
         "<\\/base>",
         "<\\owner-instructions>",
         "<\\workspace-canvas>",
-        "<\\/buzz-event>",
-        "<\\buzz-events>",
+        "<\\/colmenis-event>",
+        "<\\colmenis-events>",
         "<\\interest>",
         "<\\/thread-context>",
         "<\\self-handoff>",

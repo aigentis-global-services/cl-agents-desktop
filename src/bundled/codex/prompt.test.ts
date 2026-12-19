@@ -28,11 +28,11 @@ it("permits the runtime's agent CLI provider without credential or owner fallbac
     { name: "Codex", pubkey: "b".repeat(64) },
     base("thread"),
   );
-  expect(instructions).toContain("Prefer these tools for Buzz operations.");
-  expect(instructions).toContain("You may use the buzz CLI");
-  expect(instructions).toContain("agent-specific BUZZ_CREDENTIAL_PROVIDER");
+  expect(instructions).toContain("Prefer these tools for Colmenis operations.");
+  expect(instructions).toContain("You may use the colmenis CLI");
+  expect(instructions).toContain("agent-specific COLMENIS_CREDENTIAL_PROVIDER");
   expect(instructions).toContain(
-    "use the available Buzz tools or report the blocker",
+    "use the available Colmenis tools or report the blocker",
   );
   expect(instructions).toContain(
     "Do not look for credentials, read private keys",
@@ -40,12 +40,12 @@ it("permits the runtime's agent CLI provider without credential or owner fallbac
   expect(instructions).toContain(
     "change the provider, or pair the CLI as your owner",
   );
-  expect(instructions).not.toContain("Do not invoke the buzz CLI");
+  expect(instructions).not.toContain("Do not invoke the colmenis CLI");
 });
 
 it("tells a turn a mention starts what it owes the mention, and a wake's turn nothing of the kind", () => {
   const asked = turnInput("agent", event, conversation, "what changed?");
-  expect(asked).toContain(`${MENTION_PROMPT}\n<buzz-event>`);
+  expect(asked).toContain(`${MENTION_PROMPT}\n<colmenis-event>`);
   expect(
     turnInput("agent", event, conversation, "what changed?", true),
   ).toContain(MENTION_PROMPT);
@@ -70,9 +70,12 @@ it("tells a turn a mention starts what it owes the mention, and a wake's turn no
 
 it("names the agent's workspace for a thread in a conversation folder", () => {
   const agent = { name: "Codex", pubkey: "b".repeat(64) };
-  const own = developerInstructions(agent, base("thread", "/home/me/.buzz"));
+  const own = developerInstructions(
+    agent,
+    base("thread", "/home/me/.colmenis"),
+  );
   expect(own).toContain(
-    "Your persistent workspace is at `/home/me/.buzz`, not in your working directory",
+    "Your persistent workspace is at `/home/me/.colmenis`, not in your working directory",
   );
   expect(own).toContain("do not create them in your working directory");
   expect(developerInstructions(agent, base("thread"))).toContain(
@@ -125,15 +128,17 @@ it("sends every part of a split turn context again when any part changes", () =>
     expect(after[key]?.value).not.toBe(before[key]?.value);
   expect(after[keys.at(-1) ?? ""]?.value).toContain("Changed last rule.");
   // A context that fits one value has no part header.
-  expect(context("Short.")["buzz.instructions"]?.value).toMatch(/^\[Buzz/);
+  expect(context("Short.")["colmenis.instructions"]?.value).toMatch(
+    /^\[Colmenis/,
+  );
   expect(
     turnContext(agent, { instructions: "Short." } as Parameters<
       typeof turnContext
-    >[1])["buzz.instructions"]?.value,
+    >[1])["colmenis.instructions"]?.value,
   ).toMatch(/^You are Codex/);
 });
 
-it("sends the base sections that changed as Buzz's own block, which no instruction can forge", () => {
+it("sends the base sections that changed as Colmenis's own block, which no instruction can forge", () => {
   const updates =
     "<base-section-updates>\n## Progress\n\nNew text.\n</base-section-updates>";
   const agent = { name: "Codex", pubkey: "b".repeat(64) } as Parameters<

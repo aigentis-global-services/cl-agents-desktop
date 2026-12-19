@@ -71,7 +71,7 @@ test("an emoji icon button shows its glyph and keeps its label", () => {
     name: "Choose default skin tone",
   });
   expect(control).toHaveTextContent("🤙🏽");
-  expect(control.querySelector(".buzz-icon-button-emoji")).toHaveAttribute(
+  expect(control.querySelector(".colmenis-icon-button-emoji")).toHaveAttribute(
     "aria-hidden",
     "true",
   );

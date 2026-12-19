@@ -77,8 +77,8 @@ const reveal = (element: HTMLElement | null) => {
   if (typeof element.scrollIntoView === "function") {
     element.scrollIntoView({ block: "nearest" });
   }
-  const popup = element.closest<HTMLElement>(".buzz-dialog");
-  const footer = popup?.querySelector<HTMLElement>(".buzz-dialog-actions");
+  const popup = element.closest<HTMLElement>(".colmenis-dialog");
+  const footer = popup?.querySelector<HTMLElement>(".colmenis-dialog-actions");
   if (!popup || !footer) return;
   const covered =
     element.getBoundingClientRect().bottom - footer.getBoundingClientRect().top;
@@ -212,7 +212,7 @@ function ProposedSettings({
     if (key === "workspace")
       return typeof settings.workspace === "string" && settings.workspace.trim()
         ? settings.workspace.trim()
-        : "~/.buzz";
+        : "~/.colmenis";
     if ((key === "model" || key === "effort") && onRecommended(settings))
       return "Recommended";
     const text = settings[key];

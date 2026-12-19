@@ -208,11 +208,11 @@ it("listens with the sign-in of the community in view, a Builderlab customer's o
   const identity = {
     ...build.service,
     forCommunity: (origin: string) =>
-      origin === "wss://buzz.block.example" ? peer.service : build.service,
+      origin === "wss://colmenis.block.example" ? peer.service : build.service,
   };
   const relay = {
     snapshot: () => ({}),
-    selected: () => "wss://buzz.block.example",
+    selected: () => "wss://colmenis.block.example",
     subscribe: () => () => {},
   };
   const account = (subject: string, transcription: boolean) => ({
@@ -237,7 +237,7 @@ it("listens with the sign-in of the community in view, a Builderlab customer's o
   }));
   const provider = builderlabSpeechProvider(community, true, native);
   await expect.poll(() => provider.status()).toBe("ready");
-  const call = { ...request, community: "wss://buzz.block.example" };
+  const call = { ...request, community: "wss://colmenis.block.example" };
   await expect(provider.connect(call, { signal })).resolves.toEqual({
     outcome: "answered",
     sdp: "v=0 answer",

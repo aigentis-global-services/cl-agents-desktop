@@ -42,8 +42,8 @@ const text = (content: unknown) =>
     .map((part) => str(object(part)?.text))
     .join("\n");
 
-/** Where Buzz started the thread, and what was asked, from its first prompt. */
-function buzzStart(prompt: string) {
+/** Where Colmenis started the thread, and what was asked, from its first prompt. */
+function colmenisStart(prompt: string) {
   const sections = promptSections(prompt);
   let context: Json | undefined;
   try {
@@ -82,7 +82,7 @@ function buzzStart(prompt: string) {
 }
 
 /** Adds a rollout's model responses to `observations`, and says whose it is:
- * Buzz's agent's when its developer instructions open with the agent's
+ * Colmenis's agent's when its developer instructions open with the agent's
  * pubkey. Codex records each response's tokens once, its input including the
  * cached part. */
 function read(file: string, agent: string, observations: UsageObservation[]) {
@@ -90,7 +90,7 @@ function read(file: string, agent: string, observations: UsageObservation[]) {
   // opens a line of its instructions.
   const identity = new RegExp(`^You are .* \\(pubkey ${agent}\\)`, "m");
   let mine = false;
-  let start: ReturnType<typeof buzzStart>;
+  let start: ReturnType<typeof colmenisStart>;
   let model = "";
   let first = Number.POSITIVE_INFINITY;
   let last = 0;
@@ -115,7 +115,7 @@ function read(file: string, agent: string, observations: UsageObservation[]) {
     if (entry.type === "response_item" && payload.type === "message") {
       const prompt = text(payload.content);
       if (payload.role === "developer" && identity.test(prompt)) mine = true;
-      if (payload.role === "user" && !start) start = buzzStart(prompt);
+      if (payload.role === "user" && !start) start = colmenisStart(prompt);
     }
     const usage = object(payload.usage);
     if (entry.type !== "token_usage_record" || !usage) continue;
@@ -145,7 +145,7 @@ function read(file: string, agent: string, observations: UsageObservation[]) {
 }
 
 /** A thread's usage, with the subagent threads it spawned (undefined when
- * one's rollout is gone), when Buzz started it for `agent` in this
+ * one's rollout is gone), when Colmenis started it for `agent` in this
  * community: its threads in the agent's other communities are theirs. */
 export function rolloutUsage(
   id: string,

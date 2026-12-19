@@ -34,7 +34,7 @@ const team: Subject = {
   ...base,
   subject: "team-1",
   channel: "0c1d7a39-5b0f-4b49-8a59-7d0b0a7ee0aa",
-  type: "buzz.team",
+  type: "colmenis.team",
 };
 const local = {
   model: "local-model",

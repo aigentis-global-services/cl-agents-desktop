@@ -16,7 +16,7 @@ import {
   useProfileGeneration,
   useRowProfiles,
 } from "../../features/relay/react";
-import { buzzLinkTarget } from "../../features/navigation/buzz-links";
+import { colmenisLinkTarget } from "../../features/navigation/colmenis-links";
 import { openFromPanel, PanelPane } from "../../features/panels/opening-pane";
 import { plainText } from "../../features/notifications/content";
 import { rowProfileIds } from "../../features/relay/membership";
@@ -160,7 +160,7 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
             const target =
               scope &&
               at > 0 &&
-              buzzLinkTarget(url, {
+              colmenisLinkTarget(url, {
                 communityOrigin: scope.slice(0, at),
                 viewer: scope.slice(at + 1),
               });

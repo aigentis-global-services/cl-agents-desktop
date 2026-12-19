@@ -163,7 +163,7 @@ test("Canvas history previews and restores without losing the editor draft", asy
     "unsaved draft is kept",
   );
   await page.evaluate(() => {
-    localStorage.setItem("buzz-appearance.v1", "dark");
+    localStorage.setItem("colmenis-appearance.v1", "dark");
     document.documentElement.dataset.colorMode = "dark";
   });
   await page.setViewportSize({ width: 390, height: 844 });

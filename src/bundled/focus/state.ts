@@ -1,7 +1,7 @@
 import type { StatusInput } from "../../features/relay/user-status";
 
 /** Device-local and app-wide: Focus survives restarts and community switches. */
-export const FOCUS_KEY = "buzz-focus.v1";
+export const FOCUS_KEY = "colmenis-focus.v1";
 // setTimeout clamps longer delays to zero; re-arm in steps instead.
 const MAX_TIMER_MS = 2 ** 31 - 1;
 

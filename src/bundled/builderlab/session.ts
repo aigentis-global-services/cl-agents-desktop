@@ -97,7 +97,7 @@ export async function accountStorage(subject: string) {
 
 /** Whether this build signs in to Builderlab with the native NIP-FI session. */
 export const nativeBuilderlab = () =>
-  import.meta.env.VITE_BUZZ_FEDERATED_IDENTITY === "1";
+  import.meta.env.VITE_COLMENIS_FEDERATED_IDENTITY === "1";
 
 /**
  * The current NIP-FI session's account from Builderlab's `GET v1/auth/me`,
@@ -423,7 +423,7 @@ export const sessionTarget = (session: BuilderlabSession) =>
 export const sessionSite = (session: BuilderlabSession) =>
   session.target
     ? `${new URL(session.target).origin}/`
-    : (import.meta.env.VITE_BUZZ_BUILDERLAB_URL ?? "");
+    : (import.meta.env.VITE_COLMENIS_BUILDERLAB_URL ?? "");
 
 const unresolved = (): never => {
   throw new Error(

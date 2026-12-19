@@ -229,7 +229,7 @@ export function CommunityLocalSettings({
             }
           />
           {clearError && (
-            <p role="alert" className="buzz-field-error">
+            <p role="alert" className="colmenis-field-error">
               {clearError}
             </p>
           )}

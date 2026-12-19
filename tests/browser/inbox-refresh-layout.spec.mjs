@@ -139,7 +139,7 @@ test("narrow enlarged-text rows overlay Mark as read without erasing their label
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {
-    localStorage.setItem("buzz-font-scale.v1", "2");
+    localStorage.setItem("colmenis-font-scale.v1", "2");
   });
   await page.goto(app.origin);
   await openPage(page, "Activity");

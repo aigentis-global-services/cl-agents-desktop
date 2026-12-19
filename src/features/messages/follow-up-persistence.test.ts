@@ -1556,7 +1556,7 @@ it("removes a manual send while another row holds the chat lock", async () => {
     await vi.waitFor(() =>
       expect(
         locks.mock.calls.filter(([name]) =>
-          name.startsWith("buzz-follow-up-chat:"),
+          name.startsWith("colmenis-follow-up-chat:"),
         ),
       ).toHaveLength(2),
     );
@@ -1719,7 +1719,7 @@ it.each(["liveness", "owner"])(
     } else {
       const request = navigator.locks.request.bind(navigator.locks);
       vi.spyOn(navigator.locks, "request").mockImplementation((...args) => {
-        if (args[0].startsWith("buzz-follow-up-window:")) {
+        if (args[0].startsWith("colmenis-follow-up-window:")) {
           reached();
           return gate.then(() => request(...args));
         }

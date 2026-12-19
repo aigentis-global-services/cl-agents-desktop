@@ -11,7 +11,7 @@ export const ARTIFACT_KIND = 45010;
 export type ArtifactType =
   | "buzz.agent.settings"
   | "buzz.agent.instructions"
-  | "buzz.team";
+  | "colmenis.team";
 export const ARTIFACT_MAX_CONTENT_BYTES = 131_072;
 export const SETTINGS_MAX_CONTENT_BYTES = 65_535;
 const MAX_TAGS = 256;
@@ -49,7 +49,7 @@ export type Expected = Readonly<{
   channel: string;
   type: ArtifactType;
   d: string;
-  /** For `buzz.team`: the selected team's id, from `expectedTeam`. */
+  /** For `colmenis.team`: the selected team's id, from `expectedTeam`. */
   team?: string;
 }>;
 

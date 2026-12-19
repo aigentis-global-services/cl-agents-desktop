@@ -173,8 +173,8 @@ fn main() {
     fs::write(
         native.join("src/main.rs"),
         r#"fn main() {
-    println!("{} {} {} {}|{}|{}", env!("BUZZ_NATIVE_SOURCE_REVISION"),
-        env!("BUZZ_NATIVE_SOURCE_STATE"), identity_dependency::version(),
+    println!("{} {} {} {}|{}|{}", env!("COLMENIS_NATIVE_SOURCE_REVISION"),
+        env!("COLMENIS_NATIVE_SOURCE_STATE"), identity_dependency::version(),
         include_str!("../../src/features/archive/schema.sql"),
         include_str!("../../src/bundled/example/manifest.json"),
         include_str!("../../public/example.svg"));

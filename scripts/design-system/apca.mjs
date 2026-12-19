@@ -1,7 +1,7 @@
 /**
  * APCA 0.1.9 — the perceptual contrast algorithm in the WCAG 3 draft.
  *
- * Buzz checks this alongside the WCAG 2 ratio; see DESIGN.md § Contrast
+ * Colmenis checks this alongside the WCAG 2 ratio; see DESIGN.md § Contrast
  * for the perceptual targets and the normal-text AA floor.
  *
  * Validated against the published reference values:

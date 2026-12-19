@@ -1,5 +1,5 @@
 {
-  "id": "buzz.performance-diagnostics",
+  "id": "colmenis.performance-diagnostics",
   "name": "Performance diagnostics",
   "apiVersion": 1,
   "description": "Let agents request short performance snapshots of this app, including aggregate activity across connected communities.",

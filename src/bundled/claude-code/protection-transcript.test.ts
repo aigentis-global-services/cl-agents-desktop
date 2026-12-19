@@ -41,7 +41,7 @@ const native: Spawn = async (id, options = {}) => {
   };
 };
 it("replays an immutable transcript snapshot in bounded pieces", async () => {
-  const root = await mkdtemp(join(tmpdir(), "buzz-transcript-test-"));
+  const root = await mkdtemp(join(tmpdir(), "colmenis-transcript-test-"));
   const path = join(root, "history.jsonl");
   const lifetime = new AbortController();
   const piece =
@@ -93,7 +93,7 @@ it("replays an immutable transcript snapshot in bounded pieces", async () => {
   }
 });
 it("streams each record under the phase a small history gives it", async () => {
-  const root = await mkdtemp(join(tmpdir(), "buzz-transcript-test-"));
+  const root = await mkdtemp(join(tmpdir(), "colmenis-transcript-test-"));
   const path = join(root, "history.jsonl");
   const lifetime = new AbortController();
   const records = [
@@ -145,7 +145,7 @@ it("streams each record under the phase a small history gives it", async () => {
   }
 });
 it("retains ordinary small transcript projection and reports missing files", async () => {
-  const root = await mkdtemp(join(tmpdir(), "buzz-transcript-test-"));
+  const root = await mkdtemp(join(tmpdir(), "colmenis-transcript-test-"));
   const lifetime = new AbortController();
   try {
     const path = join(root, "history");

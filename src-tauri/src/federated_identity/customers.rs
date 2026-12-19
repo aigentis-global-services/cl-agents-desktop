@@ -4,7 +4,7 @@ use super::config::{canonical_relay, Config};
 use url::Url;
 
 /// The sign-in server of a Builderlab customer's community, derived from its
-/// host: `buzz.{name}.builderlab.colmenis.ai` signs in at `https://{name}.builderlab.colmenis.ai`.
+/// host: `colmenis.{name}.builderlab.colmenis.ai` signs in at `https://{name}.builderlab.colmenis.ai`.
 /// Only builds that trust the built-in server (`is_built_in`) use it, and a
 /// compiled server that covers the host wins over it. Like a compiled host
 /// pattern, it trusts Builderlab's DNS; the relay never names the server.
@@ -12,7 +12,7 @@ pub(super) fn builderlab_customer(relay: &str) -> Option<Config> {
     let relay = Url::parse(&canonical_relay(relay).ok()?).ok()?;
     let name = relay
         .host_str()?
-        .strip_prefix("buzz.")?
+        .strip_prefix("colmenis.")?
         .strip_suffix(".builderlab.colmenis.ai")?;
     if relay.port().is_some()
         || name.is_empty()
@@ -28,7 +28,7 @@ pub(super) fn builderlab_customer(relay: &str) -> Option<Config> {
     let origin = format!("https://{name}.builderlab.colmenis.ai");
     Config::parse(
         &serde_json::json!({"version": 1, "id": builderlab_customer_id(name),
-            "identityOrigin": origin, "communityHosts": [format!("buzz.{name}.builderlab.colmenis.ai")],
+            "identityOrigin": origin, "communityHosts": [format!("colmenis.{name}.builderlab.colmenis.ai")],
             "adapterBase": format!("{origin}/api/goose"), "apiBasePath": "/api/goose/"})
         .to_string(),
     )
@@ -60,7 +60,7 @@ pub(super) struct Customers {
     /// the next launch adds each again even once none of its communities
     /// remain: its saved session stays in Settings, and deleting an agent
     /// still retires its grant there (`AgentTokens::forget`). Hosts only,
-    /// nothing secret; a full Buzz sign-out deletes it (`store::remove_all`).
+    /// nothing secret; a full Colmenis sign-out deletes it (`store::remove_all`).
     /// `None` keeps no list, for tests: no launch adds a server again.
     pub(super) record: Option<std::path::PathBuf>,
 }
@@ -109,7 +109,7 @@ mod tests {
 
     #[test]
     fn a_builderlab_customer_server_is_derived_from_its_host() {
-        let config = builderlab_customer("wss://buzz.acme-2.builderlab.colmenis.ai").unwrap();
+        let config = builderlab_customer("wss://colmenis.acme-2.builderlab.colmenis.ai").unwrap();
         assert_eq!(config.id, "bb-acme-2");
         assert_eq!(
             config.identity_origin,
@@ -121,24 +121,24 @@ mod tests {
         );
         assert!(config.sign_in == SignIn::OnDemand && config.organization.is_none());
         assert!(config
-            .matches_relay("wss://buzz.acme-2.builderlab.colmenis.ai")
+            .matches_relay("wss://colmenis.acme-2.builderlab.colmenis.ai")
             .unwrap());
         assert!(!config
-            .matches_relay("wss://buzz.other.builderlab.colmenis.ai")
+            .matches_relay("wss://colmenis.other.builderlab.colmenis.ai")
             .unwrap());
         for relay in [
-            "wss://buzz.builderlab.colmenis.ai",
-            "wss://buzz..builderlab.colmenis.ai",
-            "wss://buzz.a.b.builderlab.colmenis.ai",
-            "wss://buzz.-acme.builderlab.colmenis.ai",
-            "wss://buzz.acme-.builderlab.colmenis.ai",
-            "wss://buzz.acme.builderlab.colmenis.ai:8443",
-            "wss://buzz.acme.builderlab.colmenis.ai/path",
-            "wss://buzz.acme.builderlab.colmenis.ai.example",
-            "wss://xbuzz.acme.builderlab.colmenis.ai",
+            "wss://colmenis.builderlab.colmenis.ai",
+            "wss://colmenis..builderlab.colmenis.ai",
+            "wss://colmenis.a.b.builderlab.colmenis.ai",
+            "wss://colmenis.-acme.builderlab.colmenis.ai",
+            "wss://colmenis.acme-.builderlab.colmenis.ai",
+            "wss://colmenis.acme.builderlab.colmenis.ai:8443",
+            "wss://colmenis.acme.builderlab.colmenis.ai/path",
+            "wss://colmenis.acme.builderlab.colmenis.ai.example",
+            "wss://xcolmenis.acme.builderlab.colmenis.ai",
             "wss://acme.builderlab.colmenis.ai",
-            "ws://buzz.acme.builderlab.colmenis.ai",
-            &format!("wss://buzz.{}.builderlab.colmenis.ai", "a".repeat(64)),
+            "ws://colmenis.acme.builderlab.colmenis.ai",
+            &format!("wss://colmenis.{}.builderlab.colmenis.ai", "a".repeat(64)),
         ] {
             assert!(builderlab_customer(relay).is_none(), "{relay}");
         }
@@ -154,7 +154,7 @@ mod tests {
     #[test]
     fn every_valid_tenant_label_gets_a_bounded_distinct_id() {
         let id = |name: &str| {
-            builderlab_customer(&format!("wss://buzz.{name}.builderlab.colmenis.ai"))
+            builderlab_customer(&format!("wss://colmenis.{name}.builderlab.colmenis.ai"))
                 .unwrap()
                 .id
         };
@@ -174,7 +174,7 @@ mod tests {
             // Stable across launches, so its saved session is found again.
             assert_eq!(
                 id,
-                builderlab_customer(&format!("wss://buzz.{name}.builderlab.colmenis.ai"))
+                builderlab_customer(&format!("wss://colmenis.{name}.builderlab.colmenis.ai"))
                     .unwrap()
                     .id
             );
@@ -192,10 +192,10 @@ mod tests {
         // A build listing the same deployment (presentation aside) saves its
         // session under the same fingerprint, so a build deriving it reuses it.
         let listed = Config::parse(
-            r#"{"version":1,"id":"bb-acme","identityOrigin":"https://acme.builderlab.colmenis.ai","communityHosts":["buzz.acme.builderlab.colmenis.ai"],"adapterBase":"https://acme.builderlab.colmenis.ai/api/goose","apiBasePath":"/api/goose/","signIn":"at-launch","organization":"Acme"}"#,
+            r#"{"version":1,"id":"bb-acme","identityOrigin":"https://acme.builderlab.colmenis.ai","communityHosts":["colmenis.acme.builderlab.colmenis.ai"],"adapterBase":"https://acme.builderlab.colmenis.ai/api/goose","apiBasePath":"/api/goose/","signIn":"at-launch","organization":"Acme"}"#,
         )
         .unwrap();
-        let derived = builderlab_customer("wss://buzz.acme.builderlab.colmenis.ai").unwrap();
+        let derived = builderlab_customer("wss://colmenis.acme.builderlab.colmenis.ai").unwrap();
         assert_eq!(
             serde_json::to_value(derived.identity()).unwrap(),
             serde_json::to_value(listed.identity()).unwrap()

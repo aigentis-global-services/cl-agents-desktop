@@ -30,9 +30,9 @@ persistAgentAccessLog();
 
 // Agent storage is read before any service, since its reads are synchronous.
 // It settles, with localStorage at worst, so the window always starts.
-// What stops startup shows "Buzz couldn’t open" from public/launch-init.js
+// What stops startup shows "Colmenis couldn’t open" from public/launch-init.js
 // instead of a stuck launch or empty window; what unmounts the whole app once
-// its launch has ended shows "Buzz stopped working" there.
+// its launch has ended shows "Colmenis stopped working" there.
 void loadAgentStorage().finally(() => {
   try {
     const services = createServices();

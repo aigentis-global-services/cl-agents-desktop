@@ -29,9 +29,9 @@ env:
   # from .env.local. The URL must share the dev descriptor's identityOrigin and
   # apiBasePath, and the namespace must equal the dev BuilderLab's
   # NSEC_BACKUP_NAMESPACE: it is part of every sealed backup.
-  BUZZ_NSEC_BACKUP_SERVICE_URL: https://builderlab.dev.colmenis.ai/api/goose
-  BUZZ_NSEC_BACKUP_NAMESPACE: buzz
-  BUZZ_NSEC_BACKUP_CONSENT: managed
+  COLMENIS_NSEC_BACKUP_SERVICE_URL: https://builderlab.dev.colmenis.ai/api/goose
+  COLMENIS_NSEC_BACKUP_NAMESPACE: colmenis
+  COLMENIS_NSEC_BACKUP_CONSENT: managed
   CARGO_TERM_COLOR: always
   CI: "true"
   VERSION: ${{ inputs.version }}
@@ -39,7 +39,7 @@ env:
   # identifier and name come from config/colmenis/pilot.tauri.json, and every
   # Keychain item is named under this prefix (crates/credential-store/build.rs),
   # so it never reads or writes the installed app's data, agents or keys.
-  BUZZ_KEYCHAIN_PREFIX: com.colmenis.buzz.desktop.pilot
+  COLMENIS_KEYCHAIN_PREFIX: com.colmenis.desktop.pilot
 
 jobs:
   # One runner builds Apple Silicon, then Intel: a run needs a single macOS
@@ -73,7 +73,7 @@ jobs:
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo '::error::version must be X.Y.Z'; exit 1; }
           # build.rs compiles the updater only when both values are set.
-          test -z "${BUZZ_UPDATER_PUBLIC_KEY:-}${BUZZ_UPDATER_ENDPOINT:-}" ||
+          test -z "${COLMENIS_UPDATER_PUBLIC_KEY:-}${COLMENIS_UPDATER_ENDPOINT:-}" ||
             { echo '::error::Pilot builds must not configure the updater'; exit 1; }
           cp config/colmenis/dev.conf .env.local
           # The native build reads the sign-in descriptor from the process
@@ -104,11 +104,11 @@ jobs:
             test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = "$VERSION" ||
               { echo "::error::The $arch app is not version $VERSION"; return 1; }
             { echo "#### Keychain names in the $arch app"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-            scripts/pilot-keychain-guard.sh "$BUZZ_KEYCHAIN_PREFIX" "$app"/Contents/MacOS/* | tee -a "$GITHUB_STEP_SUMMARY" || return 1
+            scripts/pilot-keychain-guard.sh "$COLMENIS_KEYCHAIN_PREFIX" "$app"/Contents/MacOS/* | tee -a "$GITHUB_STEP_SUMMARY" || return 1
             echo '```' >> "$GITHUB_STEP_SUMMARY"
             test "$(lipo -archs "$app/Contents/MacOS/$binary")" = "$lipo" ||
               { echo "::error::The $arch app is not $lipo"; return 1; }
-            grep -aqF "$BUZZ_NSEC_BACKUP_SERVICE_URL" "$app/Contents/MacOS/$binary" ||
+            grep -aqF "$COLMENIS_NSEC_BACKUP_SERVICE_URL" "$app/Contents/MacOS/$binary" ||
               { echo "::error::The $arch app does not embed the dev backup service"; return 1; }
             if ! grep -aqF '"id":"colmenis-dev"' "$app/Contents/MacOS/$binary" ||
               ! grep -aqF 'relay.dev.colmenis.ai' "$app/Contents/MacOS/$binary"; then
@@ -204,7 +204,7 @@ jobs:
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo '::error::version must be X.Y.Z'; exit 1; }
           # build.rs compiles the updater only when both values are set.
-          test -z "${BUZZ_UPDATER_PUBLIC_KEY:-}${BUZZ_UPDATER_ENDPOINT:-}" ||
+          test -z "${COLMENIS_UPDATER_PUBLIC_KEY:-}${COLMENIS_UPDATER_ENDPOINT:-}" ||
             { echo '::error::Pilot builds must not configure the updater'; exit 1; }
           cp config/colmenis/dev.conf .env.local
           # The native build reads the sign-in descriptor from the process
@@ -230,11 +230,11 @@ jobs:
           # The executable name follows the product configuration, so find it.
           $apps = @(Get-ChildItem "$destination\*.exe" | Where-Object { $_.Name -notlike 'uninstall*' })
           if ($apps.Count -ne 1) { throw "Expected one app executable, found $($apps.Count)" }
-          foreach ($tool in @('goose-acp', 'buzz-agent-command', 'buzz')) {
+          foreach ($tool in @('goose-acp', 'colmenis-agent-command', 'colmenis')) {
             if (!(Test-Path "$destination\bin\$tool.exe")) { throw "$tool missing" }
           }
           $binary = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($apps[0].FullName))
-          if (!$binary.Contains($env:BUZZ_NSEC_BACKUP_SERVICE_URL)) { throw 'The app does not embed the dev backup service' }
+          if (!$binary.Contains($env:COLMENIS_NSEC_BACKUP_SERVICE_URL)) { throw 'The app does not embed the dev backup service' }
           if (!$binary.Contains('"id":"colmenis-dev"') -or !$binary.Contains('relay.dev.colmenis.ai')) { throw 'The app does not embed the dev sign-in descriptor' }
 
       - name: Check the Keychain names in every installed executable
@@ -242,7 +242,7 @@ jobs:
           set -euo pipefail
           install=$(cygpath -u "$RUNNER_TEMP")/dev-install
           { echo '#### Keychain names in the Windows app'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          scripts/pilot-keychain-guard.sh "$BUZZ_KEYCHAIN_PREFIX" "$install"/*.exe "$install"/bin/*.exe | tee -a "$GITHUB_STEP_SUMMARY"
+          scripts/pilot-keychain-guard.sh "$COLMENIS_KEYCHAIN_PREFIX" "$install"/*.exe "$install"/bin/*.exe | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Stage the installer and checksum

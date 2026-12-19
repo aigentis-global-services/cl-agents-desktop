@@ -14,7 +14,7 @@ let url;
 // Immutable build/server per worker; each test owns its page and fixture state.
 test.beforeAll(async () => {
   const root = fileURLToPath(new URL("../../", import.meta.url));
-  directory = await mkdtemp(join(tmpdir(), "buzz-find-on-screen-"));
+  directory = await mkdtemp(join(tmpdir(), "colmenis-find-on-screen-"));
   const config = {
     root,
     configFile: false,
@@ -56,7 +56,7 @@ const box = (locator) =>
 // The active match's box, and whether it lies inside every clipping ancestor.
 const activeMatch = (page) =>
   page.evaluate(() => {
-    const [range] = CSS.highlights.get("buzz-find-active");
+    const [range] = CSS.highlights.get("colmenis-find-active");
     const match = range.getBoundingClientRect();
     let shown = match.width > 0;
     for (let element = range.startContainer.parentElement; element; ) {

@@ -240,7 +240,7 @@ export function useSearchMessages(
    * an agent by its own name too, so a completed author name resolves the
    * same way. */
   agentNames: ReadonlyMap<string, string> = noAgentNames,
-  /** Newest is honored only by relays advertising `buzz-search-sort`. */
+  /** Newest is honored only by relays advertising `colmenis-search-sort`. */
   sort: SearchSort = "relevance",
   /** Pages the first relevance-ranked read asks for at once, so a reranker
    * sees more than one. Later pages are read one at a time. */

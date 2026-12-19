@@ -33,32 +33,34 @@ test("exports every value of the dev profile, unquoted", () => {
     ]),
   );
   assert.deepEqual(Object.keys(values).sort(), [
-    "BUZZ_BUILDERLAB_APPS_DOMAIN",
-    "BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG",
-    "BUZZ_COMMUNITY_HOST_SUFFIX",
+    "COLMENIS_BUILDERLAB_APPS_DOMAIN",
+    "COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG",
+    "COLMENIS_COMMUNITY_HOST_SUFFIX",
   ]);
-  const descriptor = JSON.parse(values.BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG);
+  const descriptor = JSON.parse(
+    values.COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG,
+  );
   assert.equal(descriptor.id, "colmenis-dev");
   assert.ok(descriptor.communityHosts.includes("relay.dev.colmenis.ai"));
-  assert.equal(values.BUZZ_COMMUNITY_HOST_SUFFIX, "relay.dev.colmenis.ai");
+  assert.equal(values.COLMENIS_COMMUNITY_HOST_SUFFIX, "relay.dev.colmenis.ai");
 });
 
 test("reads CRLF profiles and double quotes", () => {
   const { status, stdout, stderr } = run(
-    '# comment\r\n\r\nBUZZ_A="x y"\r\nexport BUZZ_B=\'{"a":1}\'\r\n',
+    '# comment\r\n\r\nCOLMENIS_A="x y"\r\nexport COLMENIS_B=\'{"a":1}\'\r\n',
   );
   assert.equal(status, 0, stderr);
-  assert.equal(stdout, 'BUZZ_A=x y\nBUZZ_B={"a":1}\n');
+  assert.equal(stdout, 'COLMENIS_A=x y\nCOLMENIS_B={"a":1}\n');
 });
 
 test("refuses keys a profile must not set", () => {
   for (const line of [
     "PATH=/tmp",
     "GITHUB_TOKEN=x",
-    "BUZZ_UPDATER_ENDPOINT=https://x",
-    "BUZZ_UPDATER_PUBLIC_KEY=x",
-    "BUZZ_KEYCHAIN_PREFIX=com.colmenis.buzz.desktop.x",
-    "BUZZ_NSEC_BACKUP_CONSENT=managed",
+    "COLMENIS_UPDATER_ENDPOINT=https://x",
+    "COLMENIS_UPDATER_PUBLIC_KEY=x",
+    "COLMENIS_KEYCHAIN_PREFIX=com.colmenis.desktop.x",
+    "COLMENIS_NSEC_BACKUP_CONSENT=managed",
     "not a line",
   ]) {
     const { status } = run(`${line}\n`);

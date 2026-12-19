@@ -10,9 +10,9 @@ import {
 export function protectionEnvironment(protection: AgentProtection) {
   const phases = protection.phases ?? ALL_PHASES;
   return {
-    BUZZ_SECURITY_CONTEXT: phases.context ? "1" : "0",
-    BUZZ_SECURITY_TOOL: phases.tool ? "1" : "0",
-    BUZZ_SECURITY_TOOL_RESULT: phases["tool-result"] ? "1" : "0",
+    COLMENIS_SECURITY_CONTEXT: phases.context ? "1" : "0",
+    COLMENIS_SECURITY_TOOL: phases.tool ? "1" : "0",
+    COLMENIS_SECURITY_TOOL_RESULT: phases["tool-result"] ? "1" : "0",
   };
 }
 
@@ -66,13 +66,13 @@ export function protectionChannel(protection: AgentProtection) {
         result: {
           protocolVersion: "2025-11-25",
           capabilities: {},
-          serverInfo: { name: "buzz-security", version: "2" },
+          serverInfo: { name: "colmenis-security", version: "2" },
         },
       };
     if (call?.method === "notifications/initialized") return undefined;
     if (call?.method === "ping")
       return { jsonrpc: "2.0", id: call.id, result: {} };
-    if (call?.method?.startsWith("buzz/security/evidence/")) {
+    if (call?.method?.startsWith("colmenis/security/evidence/")) {
       if (
         typeof call.id !== "string" ||
         !call.params ||
@@ -85,7 +85,7 @@ export function protectionChannel(protection: AgentProtection) {
         id: call.id,
         result,
       });
-      if (call.method === "buzz/security/evidence/begin") {
+      if (call.method === "colmenis/security/evidence/begin") {
         if (
           pending >= 16 ||
           transfers.size >= 16 ||
@@ -157,7 +157,7 @@ export function protectionChannel(protection: AgentProtection) {
       if (!transfer) throw new Error("Unknown or expired evidence transfer");
       try {
         protection.assertAvailable();
-        if (call.method === "buzz/security/evidence/chunk") {
+        if (call.method === "colmenis/security/evidence/chunk") {
           if (
             Object.keys(params).sort().join() !== "data,id,sequence" ||
             typeof params.data !== "string" ||
@@ -173,7 +173,7 @@ export function protectionChannel(protection: AgentProtection) {
           await transfer.stream.push(Number(params.sequence), bytes);
           return reply({ accepted: true });
         }
-        if (call.method === "buzz/security/evidence/finish") {
+        if (call.method === "colmenis/security/evidence/finish") {
           if (
             Object.keys(params).sort().join() !== "bytes,id,sequence" ||
             !Number.isSafeInteger(params.sequence) ||
@@ -188,7 +188,7 @@ export function protectionChannel(protection: AgentProtection) {
           return reply({ allowed });
         }
         if (
-          call.method === "buzz/security/evidence/cancel" &&
+          call.method === "colmenis/security/evidence/cancel" &&
           Object.keys(params).join() === "id"
         ) {
           drop(id, new Error("Evidence transfer cancelled"));
@@ -238,8 +238,8 @@ export async function nativeProtectionBridge(
   return {
     env: {
       ...protectionEnvironment(protection),
-      BUZZ_SECURITY_URL: server.url,
-      BUZZ_SECURITY_TOKEN: authorization.slice(7),
+      COLMENIS_SECURITY_URL: server.url,
+      COLMENIS_SECURITY_TOKEN: authorization.slice(7),
     },
     explainer: channel.explainer,
     async close() {

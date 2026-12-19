@@ -45,7 +45,7 @@ export function CanvasEditor({
   scope: string;
   channelId: string;
   readOnly?: boolean;
-  /** Opens a Buzz link in the app; false lets the link open externally. */
+  /** Opens a Colmenis link in the app; false lets the link open externally. */
   openLink?: (url: string) => boolean;
   /** Plugin code-block renderers for the View tab. */
   codeBlocks?: ContributionReader<CodeBlockRenderer> | undefined;

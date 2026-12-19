@@ -70,7 +70,7 @@ function fixture() {
     key: peer,
     owner,
     relay: "https://example.org",
-    type: "buzz.codex/codex",
+    type: "colmenis.codex/codex",
     place: "here",
     name: "Codex",
   } as Agent;
@@ -223,7 +223,7 @@ it.each([
   if (reason === "wrong-parent") f.backing.parentChannelId = "other";
   if (reason === "protected") Object.assign(f.agent, { protection: {} });
   if (reason === "unsupported")
-    Object.assign(f.agent, { type: "buzz.claude/claude" });
+    Object.assign(f.agent, { type: "colmenis.claude/claude" });
   f.emit(
     48101,
     reason === "forged" ? owner : authority,

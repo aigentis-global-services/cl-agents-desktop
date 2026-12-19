@@ -1,7 +1,7 @@
 import { test, expect } from "./fixture.mjs";
 import { open } from "./timeline.mjs";
 
-const channelName = "buzz-tiptap-view-dom-crash";
+const channelName = "colmenis-tiptap-view-dom-crash";
 test.use({
   productionBroker: true,
   savedSidebar: true,
@@ -16,7 +16,7 @@ test("group icons resolve custom media without overlapping labels, and the move 
   app,
 }, testInfo) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-appearance.v1", "dark"),
+    localStorage.setItem("colmenis-appearance.v1", "dark"),
   );
   let release, started;
   const held = new Promise((resolve) => {
@@ -115,12 +115,12 @@ test("group icons resolve custom media without overlapping labels, and the move 
     name: "Move to…",
     exact: true,
   });
-  const icon = move.locator(".buzz-menu-icon svg");
+  const icon = move.locator(".colmenis-menu-icon svg");
   await expect(icon).toBeVisible();
   await expect(icon).toHaveAttribute("aria-hidden", "true");
   await expect(icon).toHaveCSS("width", "14px");
   await expect(icon).toHaveCSS("height", "14px");
-  await expect(move.locator(".buzz-menu-submenu-arrow")).toBeVisible();
+  await expect(move.locator(".colmenis-menu-submenu-arrow")).toBeVisible();
   await move.focus();
   await page.keyboard.press("ArrowRight");
   const menu = page.getByRole("menu", {
@@ -150,7 +150,9 @@ test("group icons resolve custom media without overlapping labels, and the move 
   ]) {
     const bounds = await item.evaluate((element) => {
       const icon = element.querySelector("[data-sidebar-group-icon]");
-      const label = element.querySelector(".buzz-menu-choice-label").lastChild;
+      const label = element.querySelector(
+        ".colmenis-menu-choice-label",
+      ).lastChild;
       const range = document.createRange();
       range.selectNodeContents(label);
       return {
@@ -317,10 +319,10 @@ test("section labels fade on overflow and recover when widened", async ({
   // changing this same single-line fading contract.
   await page.mouse.move(0, 0);
   await page.evaluate(() => {
-    localStorage.setItem("buzz-font-scale.v1", "2");
+    localStorage.setItem("colmenis-font-scale.v1", "2");
     window.dispatchEvent(
       new StorageEvent("storage", {
-        key: "buzz-font-scale.v1",
+        key: "colmenis-font-scale.v1",
         storageArea: localStorage,
       }),
     );

@@ -10,7 +10,7 @@ import { onAutomatic } from "./recommended";
 // host run each agent. It knows nothing of where it runs: everything it needs
 // of the device, community and storage comes through its RunnerHost, so the
 // desktop app and a standalone host run agents with the same code.
-import type { PublishOptions } from "../../buzz-mcp/client";
+import type { PublishOptions } from "../../colmenis-mcp/client";
 import { bytesToHex } from "nostr-tools/utils";
 import type { ProtectionAction } from "../agent-protection/service";
 import type {
@@ -820,7 +820,7 @@ export type RunnerHost = {
   workspaces?(agent: Agent): Workspaces | undefined;
   /** The owner's thread tabs as the agent's handle offers them. */
   tabs(agent: Agent): ReturnType<AgentHandle["tabs"]>;
-  /** Buzz settings on this device, where there are any. */
+  /** Colmenis settings on this device, where there are any. */
   settings?(): DeviceSettings | undefined;
   /** The owner's Bestie as the agent's run handle offers it. */
   bestie(agent: Agent): ReturnType<NonNullable<AgentHandle["bestie"]>>;
@@ -3606,7 +3606,7 @@ export class AgentRunners {
    * blocked `auth` route (a 401 or 403) then fails the turn, and so does one
    * still pending after the wait, whose answer could yet be a denial. Any
    * other blocked route runs it with its own configuration and none of the
-   * Buzz context, as `gatewayFallback`, and notes that on a mention's
+   * Colmenis context, as `gatewayFallback`, and notes that on a mention's
    * request. The choice is made here, before dispatch, so nothing is ever
    * replayed. A turn whose access is revoked after dispatch is the harness's
    * to fail visibly. An `attribution` type's turn never waits or fails here:

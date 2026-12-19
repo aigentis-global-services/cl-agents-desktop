@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 use tauri::{ipc::Channel, Manager};
 
 /// All desktop builds use the same scheme as in-app links and Copy link.
-const SCHEME: &str = "buzz";
+const SCHEME: &str = "colmenis";
 
 /// A cold start can receive links before the webview exists. The newest are kept so
 /// a late reader still sees the user's latest intent. The OS bounds each URL's size.
@@ -37,7 +37,7 @@ impl DeepLinks {
     /// Hold one OS-delivered URL for the webview.
     fn push(&self, raw: &str) -> Result<(), String> {
         if scheme(raw) != Some(SCHEME) {
-            return Err("Not a buzz deep-link scheme".to_owned());
+            return Err("Not a colmenis deep-link scheme".to_owned());
         }
         let mut queue = self.0.lock().map_err(|_| "Deep link state unavailable")?;
         if queue.urls.len() >= MAX_PENDING {
@@ -66,7 +66,7 @@ impl DeepLinks {
     }
 }
 
-/// Foreground Buzz on the main thread, as notification clicks already do.
+/// Foreground Colmenis on the main thread, as notification clicks already do.
 pub(crate) fn focus_main<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     let handle = app.clone();
     if let Err(error) = app.run_on_main_thread(move || {
@@ -74,10 +74,10 @@ pub(crate) fn focus_main<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
             return;
         };
         if let Err(error) = crate::notifications::focus(&window) {
-            eprintln!("Could not focus Buzz for a deep link: {error}");
+            eprintln!("Could not focus Colmenis for a deep link: {error}");
         }
     }) {
-        eprintln!("Could not focus Buzz for a deep link: {error}");
+        eprintln!("Could not focus Colmenis for a deep link: {error}");
     }
 }
 
@@ -175,11 +175,11 @@ mod tests {
     use tauri::ipc::InvokeResponseBody;
 
     fn channel_url(id: impl std::fmt::Display) -> String {
-        format!("buzz://channel/{id}")
+        format!("colmenis://channel/{id}")
     }
 
     #[test]
-    fn the_committed_config_declares_buzz_and_nothing_else() {
+    fn the_committed_config_declares_colmenis_and_nothing_else() {
         let config: serde_json::Value =
             serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
         assert_eq!(
@@ -189,22 +189,22 @@ mod tests {
     }
 
     #[test]
-    fn buzz_links_reach_the_webview_unchanged() {
+    fn colmenis_links_reach_the_webview_unchanged() {
         let links = DeepLinks::default();
         for raw in [
             channel_url("general"),
-            format!("buzz://channel/general/{}", "a".repeat(64)),
+            format!("colmenis://channel/general/{}", "a".repeat(64)),
             format!(
-                "buzz://message?channel=general&id={}&thread={}",
+                "colmenis://message?channel=general&id={}&thread={}",
                 "a".repeat(64),
                 "b".repeat(64)
             ),
             // The webview owns validation and failure notices beyond the scheme.
-            "buzz://join?relay=wss%3A%2F%2Frelay.example&code=v2.invite&policy_receipt=proof"
+            "colmenis://join?relay=wss%3A%2F%2Frelay.example&code=v2.invite&policy_receipt=proof"
                 .to_owned(),
-            "buzz://join?relay=example".to_owned(),
-            "buzz:agent-activity?agent=x".to_owned(),
-            "buzz:".to_owned(),
+            "colmenis://join?relay=example".to_owned(),
+            "colmenis:agent-activity?agent=x".to_owned(),
+            "colmenis:".to_owned(),
         ] {
             links.push(&raw).unwrap();
             assert_eq!(links.drain().unwrap(), vec![raw]);
@@ -212,21 +212,21 @@ mod tests {
     }
 
     #[test]
-    fn only_the_exact_buzz_scheme_is_accepted() {
+    fn only_the_exact_colmenis_scheme_is_accepted() {
         let links = DeepLinks::default();
         for raw in [
-            "BUZZ://channel/general",
+            "COLMENIS://channel/general",
             "Colmenis://channel/general",
             "http://example.com",
-            "https://example.com/?next=buzz://channel/general",
-            "buzz",
+            "https://example.com/?next=colmenis://channel/general",
+            "colmenis",
             "",
-            " buzz://channel/general",
+            " colmenis://channel/general",
             "javascript:alert(1)",
-            "xbuzz://channel/general",
-            "buzzx://channel/general",
-            "buzz-app://channel/general",
-            "buzz-dev-3fa9c1://channel/general",
+            "xcolmenis://channel/general",
+            "colmenisx://channel/general",
+            "colmenis-app://channel/general",
+            "colmenis-dev-3fa9c1://channel/general",
         ] {
             assert!(links.push(raw).is_err(), "{raw}");
         }

@@ -11,7 +11,7 @@ export type ClockPreference = {
   localTimeDetails: boolean;
 };
 
-const preferenceKey = "buzz-clock.v1";
+const preferenceKey = "colmenis-clock.v1";
 const listeners = new Set<() => void>();
 /** Read once, since every formatted time consults it. */
 let current: ClockPreference | undefined;

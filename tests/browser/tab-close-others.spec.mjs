@@ -14,7 +14,7 @@ test("a tab's Close other tabs keeps only that tab", async ({
   app,
 }, testInfo) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-thread-placement.v1", "main"),
+    localStorage.setItem("colmenis-thread-placement.v1", "main"),
   );
   await open(page, app);
   const roots = app.histories

@@ -345,7 +345,7 @@ async function fixture({
     createMemoryHistory({
       version: 1,
       kind: "page",
-      pluginId: "buzz.bestie",
+      pluginId: "colmenis.bestie",
       pageId: "bestie",
     }),
   );
@@ -568,8 +568,8 @@ it("keeps the promoted verified DM usable through discovery failure until absenc
   writeView(f.scope, `draft:${pollenDM}`, "Keep the existing draft");
   const page: RegisteredPage = {
     id: "bestie",
-    key: "buzz.bestie/bestie",
-    pluginId: "buzz.bestie",
+    key: "colmenis.bestie/bestie",
+    pluginId: "colmenis.bestie",
     revision: "bundled",
     title: "Bestie",
     component: () => null,
@@ -716,13 +716,13 @@ async function threadHistoryFixture() {
   const previous = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.channels",
+    pluginId: "colmenis.channels",
     pageId: "channels",
   } as const;
   const bestie = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.bestie",
+    pluginId: "colmenis.bestie",
     pageId: "bestie",
   } as const;
   const controller = createNavigationController(createMemoryHistory(previous));
@@ -789,7 +789,7 @@ it("restores Bestie threads with Back and Forward and retires every explicitly c
   const other = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
   } as const;
   void navigator.open(other);
@@ -861,7 +861,7 @@ it("retires an old Bestie's thread visits instead of reading them in the replace
   const agents = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
   } as const;
   act(() => void navigator.open(agents));
@@ -1211,7 +1211,7 @@ it("opens the DM an addition lands in, when Bestie's Members starts or finds ano
   let opened: boolean | undefined;
   act(() => {
     opened = membersDialog.onOpenMessage?.(
-      `buzz://channel/${encodeURIComponent(fizzDM)}`,
+      `colmenis://channel/${encodeURIComponent(fizzDM)}`,
     );
   });
   expect(opened).toBe(true);

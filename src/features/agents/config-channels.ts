@@ -70,21 +70,21 @@ export const agentSubject = (pubkey: string) => {
 export const teamSubject = (team: string) => teamLabel(team);
 
 /** UUIDv5(RFC 4122 URL namespace, "https://buzz.block.xyz/ns/team-import/v1"). */
-export const BUZZ_TEAM_IMPORT_NS = "e73a27cc-feca-5161-82dd-620356b374a9";
+export const COLMENIS_TEAM_IMPORT_NS = "e73a27cc-feca-5161-82dd-620356b374a9";
 
-/** The deterministic team id for an imported old Buzz team or a migrated
+/** The deterministic team id for an imported the classic app team or a migrated
  * local team (plan §6.3): every device and every rerun computes the same id,
  * so concurrent imports converge on one config channel. */
 export function importedTeamId(
   input: Readonly<{
     owner: string;
     community: string;
-    source: "old-buzz-team" | "local-team";
+    source: "classic-team" | "local-team";
     sourceId: string;
   }>,
 ) {
   return uuidv5(
-    BUZZ_TEAM_IMPORT_NS,
+    COLMENIS_TEAM_IMPORT_NS,
     `v1\n${input.owner.toLowerCase()}\n${input.community.toLowerCase()}\n${input.source}\n${input.sourceId}`,
   );
 }

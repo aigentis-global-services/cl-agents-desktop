@@ -1,5 +1,5 @@
 use super::*;
-use buzz_pairing::{crypto, PairingMessage};
+use colmenis_pairing::{crypto, PairingMessage};
 use nostr::event::{EventBuilder, FinalizeEvent, Kind, Tag};
 use nostr::key::Keys;
 
@@ -14,14 +14,14 @@ fn raw(keys: &Keys, source: &PairingSession, value: serde_json::Value) -> Event 
         nostr::nips::nip44::Version::V2,
     )
     .unwrap();
-    EventBuilder::new(Kind::Custom(buzz_pairing::session::KIND_PAIRING), content)
+    EventBuilder::new(Kind::Custom(colmenis_pairing::session::KIND_PAIRING), content)
         .tags([Tag::public_key(source.pubkey())])
         .finalize(keys)
         .unwrap()
 }
 // Current phones still request the removed desktop-code-v1 confirmation and
 // fall back to checking entered digits against their SAS when desktop ignores it.
-fn entry() -> (Exchange, Keys, buzz_pairing::QrPayload, String) {
+fn entry() -> (Exchange, Keys, colmenis_pairing::QrPayload, String) {
     let (session, qr) = PairingSession::new_source("wss://relay.test".into());
     let target = Keys::generate();
     let mut exchange = Exchange {
@@ -48,7 +48,7 @@ fn entry() -> (Exchange, Keys, buzz_pairing::QrPayload, String) {
     };
     (exchange, target, qr, code)
 }
-fn proof(exchange: &Exchange, target: &Keys, qr: &buzz_pairing::QrPayload) -> Event {
+fn proof(exchange: &Exchange, target: &Keys, qr: &colmenis_pairing::QrPayload) -> Event {
     let shared = crypto::ecdh_shared_x(target.secret_key(), &qr.source_pubkey).unwrap();
     let (_, sas) = crypto::derive_sas(&shared, &qr.session_secret);
     let hash = crypto::derive_transcript_hash(

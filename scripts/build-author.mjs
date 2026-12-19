@@ -32,7 +32,7 @@ await writeFile(
   new URL("package.json", out),
   `${JSON.stringify(
     {
-      name: "@buzz/author",
+      name: "@colmenis/author",
       version: "0.0.0-preview.2",
       license: "Apache-2.0",
       private: true,
@@ -50,5 +50,5 @@ await writeFile(
   )}\n`,
 );
 console.log(
-  `Generated type-only @buzz/author preview in ${fileURLToPath(out)}; no runtime imports supported.`,
+  `Generated type-only @colmenis/author preview in ${fileURLToPath(out)}; no runtime imports supported.`,
 );

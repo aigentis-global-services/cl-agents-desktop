@@ -1,5 +1,5 @@
 {
-  "id": "buzz.links",
+  "id": "colmenis.links",
   "name": "Links",
   "apiVersion": 1,
   "description": "Render Colmenis entities and web links with resolved labels.",

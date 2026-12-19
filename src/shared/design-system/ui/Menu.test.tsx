@@ -324,7 +324,7 @@ test("context menus reuse the shared popup and action boundary", async () => {
   const item = await screen.findByRole("menuitem", {
     name: "Copy context link",
   });
-  expect(screen.getByRole("menu")).toHaveAttribute("data-buzz-ui");
+  expect(screen.getByRole("menu")).toHaveAttribute("data-colmenis-ui");
   expect(screen.getByText("Context target")).toHaveAttribute(
     "data-context-menu-present",
   );

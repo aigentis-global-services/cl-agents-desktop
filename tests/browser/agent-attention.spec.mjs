@@ -7,7 +7,7 @@ test("The Attention tab fits both themes and sizes and manages existing watches 
   await page.goto("/tests/fixtures/agent-attention.html");
   const pane = page.getByRole("region", { name: "Attention", exact: true });
   await expect(pane).toBeVisible();
-  await expect(pane.locator(".attention-setting .buzz-avatar")).toHaveCSS(
+  await expect(pane.locator(".attention-setting .colmenis-avatar")).toHaveCSS(
     "width",
     "32px",
   );
@@ -187,7 +187,7 @@ test("The Attention tab fits both themes and sizes and manages existing watches 
   expect(await page.evaluate(() => window.attentionFixture.opened)).toEqual({
     version: 1,
     kind: "settings",
-    section: "buzz.github/authors",
+    section: "colmenis.github/authors",
   });
 });
 
@@ -366,14 +366,14 @@ test("empty Attention retains its card and sonar at both widths in the profile h
     exact: true,
   });
   await expect(empty).toBeVisible();
-  await expect(empty.locator(".buzz-avatar")).toHaveCSS("width", "48px");
+  await expect(empty.locator(".colmenis-avatar")).toHaveCSS("width", "48px");
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    await expect(empty.locator(".buzz-empty-state")).toHaveCSS(
+    await expect(empty.locator(".colmenis-empty-state")).toHaveCSS(
       "border-top-width",
       "1px",
     );
-    await expect(empty.locator(".buzz-empty-state")).not.toHaveCSS(
+    await expect(empty.locator(".colmenis-empty-state")).not.toHaveCSS(
       "border-radius",
       "0px",
     );

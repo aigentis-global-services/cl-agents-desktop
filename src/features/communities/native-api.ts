@@ -273,7 +273,7 @@ async function nativeSignedQuery(
   return events;
 }
 
-/** Exact invite admission refusal codes (buzz-relay api/invites.rs). */
+/** Exact invite admission refusal codes (colmenis-relay api/invites.rs). */
 function admissionRefusal(result: unknown) {
   const body = result as { error?: unknown; reason?: unknown } | null;
   return [

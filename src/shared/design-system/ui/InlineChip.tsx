@@ -108,7 +108,7 @@ export function InlineChip({
   if (!interactive || !face.resolved || face.loading) {
     return (
       <span
-        data-buzz-ui=""
+        data-colmenis-ui=""
         className="inline-chip"
         data-kind={address.kind}
         data-state={state}
@@ -126,7 +126,7 @@ export function InlineChip({
       trigger={
         <button
           type="button"
-          data-buzz-ui=""
+          data-colmenis-ui=""
           className="inline-chip"
           data-kind={address.kind}
           data-state={state}
@@ -137,10 +137,10 @@ export function InlineChip({
         </button>
       }
     >
-      <span className="buzz-preview-card-kind text-body-sm text-tertiary">
+      <span className="colmenis-preview-card-kind text-body-sm text-tertiary">
         {kind}
       </span>
-      <span className="buzz-preview-card-name text-body text-primary">
+      <span className="colmenis-preview-card-name text-body text-primary">
         {face.label}
       </span>
       {face.status ? (

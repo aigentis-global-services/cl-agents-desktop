@@ -19,11 +19,11 @@ import { portForPath } from "../../scripts/worktree-port.mjs";
 
 function recipe(name, ...args) {
   const settings = typeof args[0] === "object" ? args.shift() : {};
-  const directory = mkdtempSync(path.join(tmpdir(), "buzz-dev-command-"));
+  const directory = mkdtempSync(path.join(tmpdir(), "colmenis-dev-command-"));
   const callsFile = path.join(directory, "calls.jsonl");
   const gooseFile = path.join(directory, "goose.jsonl");
   const commandFile = path.join(directory, "agent-command.jsonl");
-  const cliFile = path.join(directory, "buzz-cli.jsonl");
+  const cliFile = path.join(directory, "colmenis-cli.jsonl");
   const openFile = path.join(directory, "open.jsonl");
   try {
     copyFileSync(
@@ -45,22 +45,22 @@ function recipe(name, ...args) {
     // Stand in for the Keychain helper setup: never build it or touch the Keychain.
     writeFileSync(
       path.join(directory, "scripts/dev-credential-helper.mjs"),
-      `export function prepareCredentialHelper() {\n  if (process.env.BUZZ_TEST_HELPER_FAILS) throw new Error("no helper");\n  return { helper: "/helper", identity: "IDENTITY" };\n}\n`,
+      `export function prepareCredentialHelper() {\n  if (process.env.COLMENIS_TEST_HELPER_FAILS) throw new Error("no helper");\n  return { helper: "/helper", identity: "IDENTITY" };\n}\n`,
     );
     // Record the bundled goose-acp build instead of compiling it.
     writeFileSync(
       path.join(directory, "scripts/build-goose-acp.mjs"),
-      `import { appendFileSync } from "node:fs";\nappendFileSync(process.env.BUZZ_TEST_GOOSE, JSON.stringify(process.argv.slice(2)) + "\\n");\n`,
+      `import { appendFileSync } from "node:fs";\nappendFileSync(process.env.COLMENIS_TEST_GOOSE, JSON.stringify(process.argv.slice(2)) + "\\n");\n`,
     );
     // Record the bundled command helper build instead of compiling it.
     writeFileSync(
       path.join(directory, "scripts/build-agent-command.mjs"),
-      `import { appendFileSync } from "node:fs";\nappendFileSync(process.env.BUZZ_TEST_AGENT_COMMAND, JSON.stringify(process.argv.slice(2)) + "\\n");\n`,
+      `import { appendFileSync } from "node:fs";\nappendFileSync(process.env.COLMENIS_TEST_AGENT_COMMAND, JSON.stringify(process.argv.slice(2)) + "\\n");\n`,
     );
-    // Record the bundled buzz CLI build instead of compiling it.
+    // Record the bundled colmenis CLI build instead of compiling it.
     writeFileSync(
-      path.join(directory, "scripts/build-buzz-cli.mjs"),
-      `import { appendFileSync } from "node:fs";\nappendFileSync(process.env.BUZZ_TEST_BUZZ_CLI, JSON.stringify(process.argv.slice(2)) + "\\n");\n`,
+      path.join(directory, "scripts/build-colmenis-cli.mjs"),
+      `import { appendFileSync } from "node:fs";\nappendFileSync(process.env.COLMENIS_TEST_COLMENIS_CLI, JSON.stringify(process.argv.slice(2)) + "\\n");\n`,
     );
     if (settings.local !== undefined)
       writeFileSync(path.join(directory, ".env.local"), settings.local);
@@ -80,17 +80,17 @@ function recipe(name, ...args) {
     symlinkSync(process.execPath, path.join(directory, "node"));
     writeFileSync(
       path.join(directory, "pnpm"),
-      `#!${process.execPath}\nrequire("node:fs").appendFileSync(process.env.BUZZ_TEST_CALLS, JSON.stringify(process.argv.slice(2)) + "\\n");
-if (process.argv[2] === "tauri" && process.argv[3] === "dev") console.log("VIEWER:" + JSON.stringify(process.env.BUZZ_DEV_VIEWER));
-if (process.argv[2] === "tauri" && process.argv[3] === "dev") console.log("RELEASE_KEY:" + JSON.stringify(process.env.BUZZ_DEV_RELEASE_KEY ?? null));
-if (process.argv[2] === "tauri" && process.argv[3] === "dev") console.log("HELPER:" + JSON.stringify([process.env.BUZZ_DEV_CREDENTIAL_HELPER ?? null, process.env.BUZZ_DEV_CREDENTIAL_HELPER_AUTHORIZE ?? null, process.env.BUZZ_DEV_HELPER_SIGNING ?? null, process.env.CARGO_TARGET_AARCH64_APPLE_DARWIN_RUNNER?.endsWith("/scripts/dev-sign-run.sh") ?? null]));
-if (process.argv[2] === "tauri") console.log("ENV:" + JSON.stringify({ fi: process.env.BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG, other: process.env.LOCAL_ONLY_SECRET, updater: process.env.BUZZ_UPDATER_ENDPOINT }));
+      `#!${process.execPath}\nrequire("node:fs").appendFileSync(process.env.COLMENIS_TEST_CALLS, JSON.stringify(process.argv.slice(2)) + "\\n");
+if (process.argv[2] === "tauri" && process.argv[3] === "dev") console.log("VIEWER:" + JSON.stringify(process.env.COLMENIS_DEV_VIEWER));
+if (process.argv[2] === "tauri" && process.argv[3] === "dev") console.log("RELEASE_KEY:" + JSON.stringify(process.env.COLMENIS_DEV_RELEASE_KEY ?? null));
+if (process.argv[2] === "tauri" && process.argv[3] === "dev") console.log("HELPER:" + JSON.stringify([process.env.COLMENIS_DEV_CREDENTIAL_HELPER ?? null, process.env.COLMENIS_DEV_CREDENTIAL_HELPER_AUTHORIZE ?? null, process.env.COLMENIS_DEV_HELPER_SIGNING ?? null, process.env.CARGO_TARGET_AARCH64_APPLE_DARWIN_RUNNER?.endsWith("/scripts/dev-sign-run.sh") ?? null]));
+if (process.argv[2] === "tauri") console.log("ENV:" + JSON.stringify({ fi: process.env.COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG, other: process.env.LOCAL_ONLY_SECRET, updater: process.env.COLMENIS_UPDATER_ENDPOINT }));
 \n`,
       { mode: 0o755 },
     );
     writeFileSync(
       path.join(directory, "open"),
-      `#!${process.execPath}\nrequire("node:fs").appendFileSync(process.env.BUZZ_TEST_OPEN, JSON.stringify(process.argv.slice(2)) + "\\n");\n`,
+      `#!${process.execPath}\nrequire("node:fs").appendFileSync(process.env.COLMENIS_TEST_OPEN, JSON.stringify(process.argv.slice(2)) + "\\n");\n`,
       { mode: 0o755 },
     );
     // Set PATH inside the recipe shell: Hermit proxies restore their own PATH.
@@ -114,21 +114,21 @@ if (process.argv[2] === "tauri") console.log("ENV:" + JSON.stringify({ fi: proce
         cwd: directory,
         env: {
           ...process.env,
-          BUZZ_TEST_CALLS: callsFile,
-          BUZZ_TEST_GOOSE: gooseFile,
-          BUZZ_TEST_AGENT_COMMAND: commandFile,
-          BUZZ_TEST_BUZZ_CLI: cliFile,
-          BUZZ_TEST_OPEN: openFile,
+          COLMENIS_TEST_CALLS: callsFile,
+          COLMENIS_TEST_GOOSE: gooseFile,
+          COLMENIS_TEST_AGENT_COMMAND: commandFile,
+          COLMENIS_TEST_COLMENIS_CLI: cliFile,
+          COLMENIS_TEST_OPEN: openFile,
           // Do not inherit the operator's public pin in isolated launcher tests.
-          BUZZ_DEV_VIEWER: undefined,
-          BUZZ_DEV_SIGNING_IDENTITY: undefined,
-          BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG: undefined,
+          COLMENIS_DEV_VIEWER: undefined,
+          COLMENIS_DEV_SIGNING_IDENTITY: undefined,
+          COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG: undefined,
           LOCAL_ONLY_SECRET: undefined,
-          BUZZ_UPDATER_ENDPOINT: undefined,
-          BUZZ_DEV_RELEASE_KEY: undefined,
-          BUZZ_DEV_CREDENTIAL_HELPER: undefined,
-          BUZZ_DEV_CREDENTIAL_HELPER_AUTHORIZE: undefined,
-          BUZZ_DEV_HELPER_SIGNING: undefined,
+          COLMENIS_UPDATER_ENDPOINT: undefined,
+          COLMENIS_DEV_RELEASE_KEY: undefined,
+          COLMENIS_DEV_CREDENTIAL_HELPER: undefined,
+          COLMENIS_DEV_CREDENTIAL_HELPER_AUTHORIZE: undefined,
+          COLMENIS_DEV_HELPER_SIGNING: undefined,
           CARGO_TARGET_AARCH64_APPLE_DARWIN_RUNNER: undefined,
           ...settings.env,
         },
@@ -183,7 +183,7 @@ const build = (port) => ({
   beforeDevCommand: `pnpm dev:desktop --port ${port}`,
 });
 
-const identifier = "com.colmenis.buzz.desktop.dev";
+const identifier = "com.colmenis.desktop.dev";
 
 const overlay = (port) => ({
   identifier,
@@ -270,7 +270,7 @@ for (const value of ["1431", "1", "65535", "01431"]) {
   }
 }
 
-for (const args of [["--scheme", "buzz-dev"], ["--scheme=buzz-dev"]]) {
+for (const args of [["--scheme", "colmenis-dev"], ["--scheme=colmenis-dev"]]) {
   test(`launchers forward unsupported ${args.join(" ")} without overlaying a scheme`, () => {
     const desktop = launched("desktop", ...args);
     assert.deepEqual(JSON.parse(desktop.call[3]), overlay(desktop.port));
@@ -424,7 +424,7 @@ test("desktop-bundle --launch does not warn for configured certificate signing",
 }, () => {
   const result = launched(
     "desktop-bundle",
-    { env: { BUZZ_DEV_SIGNING_IDENTITY: "development-cert" } },
+    { env: { COLMENIS_DEV_SIGNING_IDENTITY: "development-cert" } },
     "--launch",
   );
   assert.equal(
@@ -465,22 +465,22 @@ test("desktop-bundle --launch rejects bundle and artifact overrides", () => {
 for (const [name, settings, expected] of [
   [
     "local certificate",
-    { local: "BUZZ_DEV_SIGNING_IDENTITY=local-cert\n" },
+    { local: "COLMENIS_DEV_SIGNING_IDENTITY=local-cert\n" },
     "local-cert",
   ],
   [
     "environment precedence",
     {
-      local: "BUZZ_DEV_SIGNING_IDENTITY=local-cert\n",
-      env: { BUZZ_DEV_SIGNING_IDENTITY: "environment-cert" },
+      local: "COLMENIS_DEV_SIGNING_IDENTITY=local-cert\n",
+      env: { COLMENIS_DEV_SIGNING_IDENTITY: "environment-cert" },
     },
     "environment-cert",
   ],
   [
     "empty environment override",
     {
-      local: "BUZZ_DEV_SIGNING_IDENTITY=local-cert\n",
-      env: { BUZZ_DEV_SIGNING_IDENTITY: "" },
+      local: "COLMENIS_DEV_SIGNING_IDENTITY=local-cert\n",
+      env: { COLMENIS_DEV_SIGNING_IDENTITY: "" },
     },
     undefined,
   ],
@@ -551,22 +551,28 @@ test("desktop-bundle preserves no-bundle and ignores bundle flags after --", () 
 for (const [name, settings, expected] of [
   [
     "local pin",
-    { local: "BUZZ_DEV_VIEWER=local-public-pin\n" },
+    { local: "COLMENIS_DEV_VIEWER=local-public-pin\n" },
     "local-public-pin",
   ],
   [
     "mode precedence",
-    { local: "BUZZ_DEV_VIEWER=local\n", mode: "BUZZ_DEV_VIEWER=mode\n" },
+    {
+      local: "COLMENIS_DEV_VIEWER=local\n",
+      mode: "COLMENIS_DEV_VIEWER=mode\n",
+    },
     "mode",
   ],
   [
     "process override",
-    { local: "BUZZ_DEV_VIEWER=local\n", env: { BUZZ_DEV_VIEWER: "process" } },
+    {
+      local: "COLMENIS_DEV_VIEWER=local\n",
+      env: { COLMENIS_DEV_VIEWER: "process" },
+    },
     "process",
   ],
   [
     "explicit native override",
-    { local: "BUZZ_DEV_VIEWER=local\n", env: { BUZZ_DEV_VIEWER: "" } },
+    { local: "COLMENIS_DEV_VIEWER=local\n", env: { COLMENIS_DEV_VIEWER: "" } },
     "",
   ],
   ["no broker", {}, ""],
@@ -587,8 +593,8 @@ for (const [name, args, settings, expected] of [
   ["me", ["me"], {}, "1"],
   ["me with options", ["me", "--port", "1430"], {}, "1"],
   ["plain", [], {}, null],
-  ["from .env.local", [], { local: "BUZZ_DEV_RELEASE_KEY=1\n" }, null],
-  ["from the shell", [], { env: { BUZZ_DEV_RELEASE_KEY: "1" } }, null],
+  ["from .env.local", [], { local: "COLMENIS_DEV_RELEASE_KEY=1\n" }, null],
+  ["from the shell", [], { env: { COLMENIS_DEV_RELEASE_KEY: "1" } }, null],
 ]) {
   test(`desktop reads the release key only for me: ${name}`, () => {
     const result = recipe("desktop", settings, ...args);
@@ -612,7 +618,7 @@ for (const [name, args, settings, expected] of [
     [],
     {
       local:
-        "BUZZ_DEV_CREDENTIAL_HELPER=/other\nBUZZ_DEV_CREDENTIAL_HELPER_AUTHORIZE=1\n",
+        "COLMENIS_DEV_CREDENTIAL_HELPER=/other\nCOLMENIS_DEV_CREDENTIAL_HELPER_AUTHORIZE=1\n",
     },
     direct,
   ],
@@ -621,8 +627,8 @@ for (const [name, args, settings, expected] of [
     [],
     {
       env: {
-        BUZZ_DEV_CREDENTIAL_HELPER: "/other",
-        BUZZ_DEV_HELPER_SIGNING: "X",
+        COLMENIS_DEV_CREDENTIAL_HELPER: "/other",
+        COLMENIS_DEV_HELPER_SIGNING: "X",
       },
     },
     direct,
@@ -630,7 +636,7 @@ for (const [name, args, settings, expected] of [
   [
     "me when setup fails",
     ["me"],
-    { env: { BUZZ_TEST_HELPER_FAILS: "1" } },
+    { env: { COLMENIS_TEST_HELPER_FAILS: "1" } },
     direct,
   ],
 ]) {
@@ -648,7 +654,7 @@ for (const [name, args, settings, expected] of [
 test("dev-sign-run.sh signs the app and drops its runner settings", {
   skip: process.platform !== "darwin",
 }, () => {
-  const directory = mkdtempSync(path.join(tmpdir(), "buzz-dev-sign-run-"));
+  const directory = mkdtempSync(path.join(tmpdir(), "colmenis-dev-sign-run-"));
   try {
     const binary = path.join(directory, "env");
     copyFileSync("/usr/bin/env", binary);
@@ -659,9 +665,9 @@ test("dev-sign-run.sh signs the app and drops its runner settings", {
       env: {
         PATH: process.env.PATH,
         // Ad hoc, so the test needs no certificate.
-        BUZZ_DEV_HELPER_SIGNING: "-",
-        BUZZ_DEV_CREDENTIAL_HELPER: "/helper",
-        BUZZ_DEV_CREDENTIAL_HELPER_AUTHORIZE: "1",
+        COLMENIS_DEV_HELPER_SIGNING: "-",
+        COLMENIS_DEV_CREDENTIAL_HELPER: "/helper",
+        COLMENIS_DEV_CREDENTIAL_HELPER_AUTHORIZE: "1",
         CARGO_TARGET_AARCH64_APPLE_DARWIN_RUNNER: runner,
         CARGO_TARGET_X86_64_APPLE_DARWIN_RUNNER: runner,
       },
@@ -677,10 +683,10 @@ test("dev-sign-run.sh signs the app and drops its runner settings", {
           line.slice(line.indexOf("=") + 1),
         ]),
     );
-    assert.equal(launched.BUZZ_DEV_CREDENTIAL_HELPER, "/helper");
-    assert.equal(launched.BUZZ_DEV_CREDENTIAL_HELPER_AUTHORIZE, "1");
+    assert.equal(launched.COLMENIS_DEV_CREDENTIAL_HELPER, "/helper");
+    assert.equal(launched.COLMENIS_DEV_CREDENTIAL_HELPER_AUTHORIZE, "1");
     for (const name of [
-      "BUZZ_DEV_HELPER_SIGNING",
+      "COLMENIS_DEV_HELPER_SIGNING",
       "CARGO_TARGET_AARCH64_APPLE_DARWIN_RUNNER",
       "CARGO_TARGET_X86_64_APPLE_DARWIN_RUNNER",
     ])
@@ -688,7 +694,10 @@ test("dev-sign-run.sh signs the app and drops its runner settings", {
     const signed = spawnSync("/usr/bin/codesign", ["-dv", binary], {
       encoding: "utf8",
     });
-    assert.match(signed.stderr, /Identifier=com\.colmenis\.buzz\.desktop\.dev/);
+    assert.match(
+      signed.stderr,
+      /Identifier=com\.colmenis\.colmenis\.desktop\.dev/,
+    );
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -701,7 +710,7 @@ test("desktop refuses me after other arguments", () => {
   assert.ok(!result.stdout.includes("RELEASE_KEY:"), result.stdout);
 });
 
-// `.env.local` is a launch environment source for `BUZZ_` names, so native
+// `.env.local` is a launch environment source for `COLMENIS_` names, so native
 // build inputs such as the FI descriptor can live there.
 const descriptor = '{"version":1,"id":"example"}';
 for (const target of ["desktop", "desktop-bundle"])
@@ -709,41 +718,41 @@ for (const target of ["desktop", "desktop-bundle"])
     [
       "local value",
       {
-        local: `BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG='${descriptor}'\nLOCAL_ONLY_SECRET=local\nBUZZ_UPDATER_ENDPOINT=https://updates.example\n`,
+        local: `COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG='${descriptor}'\nLOCAL_ONLY_SECRET=local\nCOLMENIS_UPDATER_ENDPOINT=https://updates.example\n`,
       },
       { fi: descriptor },
     ],
     [
       "process override",
       {
-        local: `BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG='${descriptor}'\n`,
-        env: { BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG: "process" },
+        local: `COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG='${descriptor}'\n`,
+        env: { COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG: "process" },
       },
       { fi: "process" },
     ],
     [
       "explicit empty override",
       {
-        local: `BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG='${descriptor}'\n`,
-        env: { BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG: "" },
+        local: `COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG='${descriptor}'\n`,
+        env: { COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG: "" },
       },
       { fi: "" },
     ],
     [
       "literal dollar",
       {
-        local: `BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG='{"organization":"$LOCAL_ONLY_SECRET"}'\nLOCAL_ONLY_SECRET=local\n`,
+        local: `COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG='{"organization":"$LOCAL_ONLY_SECRET"}'\nLOCAL_ONLY_SECRET=local\n`,
       },
       { fi: '{"organization":"$LOCAL_ONLY_SECRET"}' },
     ],
     [
       "mode file ignored",
-      { mode: `BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG='${descriptor}'\n` },
+      { mode: `COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG='${descriptor}'\n` },
       {},
     ],
     ["unset", {}, {}],
   ])
-    test(`${target} passes .env.local BUZZ_ values to Tauri: ${name}`, () => {
+    test(`${target} passes .env.local COLMENIS_ values to Tauri: ${name}`, () => {
       const result = recipe(target, settings);
       assert.equal(result.status, 0, result.stderr);
       assert.ok(

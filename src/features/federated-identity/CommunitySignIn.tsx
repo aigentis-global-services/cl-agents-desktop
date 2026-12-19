@@ -15,7 +15,7 @@ export function recoveryMessage(code: string) {
   if (code === "storage-busy")
     return "Secure storage is busy. Close another Colmenis instance and try again.";
   // A record native can't decode, or (on Linux) duplicate keyring items: no
-  // sign-in can compare and replace it. Sign out of Buzz deletes a damaged
+  // sign-in can compare and replace it. Sign out of Colmenis deletes a damaged
   // record without reading it, but not duplicates, so it isn't offered here.
   if (code === "storage-corrupt")
     return "Colmenis can’t read its saved sign-in for this server, and signing in again may not replace it. If this keeps happening, contact support.";
@@ -550,7 +550,7 @@ export function CommunityRefusalNotice({
         {checkAgain}
       </ToastNotice>
     );
-  // Signing in again where Buzz still holds the refused session, or as
+  // Signing in again where Colmenis still holds the refused session, or as
   // another account, both sign out of this server first.
   const action = switching ? (
     <SwitchProgress

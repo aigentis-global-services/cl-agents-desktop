@@ -3,12 +3,12 @@ import { startingChatTitle } from "./chat-title";
 import { mentionDraft } from "../messages/mention-draft";
 import { typedDraft } from "../messages/composer-testing";
 
-const link = `buzz://message?channel=design&id=${"c".repeat(64)}`;
+const link = `colmenis://message?channel=design&id=${"c".repeat(64)}`;
 
 it("uses readable channel labels before truncating the title", () => {
   expect(
     startingChatTitle(
-      "what is this about [\\#design-and-research-work](buzz://channel/b17e217e-1234-4567-8901-123456789abc)",
+      "what is this about [\\#design-and-research-work](colmenis://channel/b17e217e-1234-4567-8901-123456789abc)",
     ),
   ).toBe("what is this about #design-and-research-work");
   expect(
@@ -54,15 +54,15 @@ it("titles a linked chat from the prompt after its leading source link", () => {
 });
 
 it("never titles a link-only prompt with the link, but keeps later links", () => {
-  expect(startingChatTitle("buzz://channel/design")).toBe("Chat");
+  expect(startingChatTitle("colmenis://channel/design")).toBe("Chat");
   expect(
     startingChatTitle({
       text: `@Scout ${link}`,
       recipients: [{ pubkey: "a".repeat(64), name: "Scout", start: 0, end: 6 }],
     }),
   ).toBe("Chat");
-  expect(startingChatTitle("Look at buzz://channel/design")).toBe(
-    "Look at buzz://channel/design",
+  expect(startingChatTitle("Look at colmenis://channel/design")).toBe(
+    "Look at colmenis://channel/design",
   );
 });
 

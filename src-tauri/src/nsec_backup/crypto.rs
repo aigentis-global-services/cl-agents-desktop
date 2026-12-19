@@ -1,8 +1,8 @@
-//! Native sealing ported from block/buzz#7849 (90c01a13).
+//! Native sealing ported from aigentis-global-services/cl-agents-core#7849 (90c01a13).
 //! Enrollment and expected context must come from the authenticated native service.
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
-use buzz_nsec_backup::Enrollment;
+use colmenis_nsec_backup::Enrollment;
 use rustls::crypto::{
     aws_lc_rs::hpke::DH_KEM_P256_HKDF_SHA256_AES_256,
     hpke::{Hpke, HpkePublicKey},

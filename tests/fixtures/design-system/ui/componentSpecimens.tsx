@@ -783,25 +783,25 @@ function PanelSpecimen() {
 const TABS_CHROME_PARTS = [
   {
     name: "Container",
-    selector: ".buzz-tabs",
+    selector: ".colmenis-tabs",
     show: ["background", "shadow", "blur", "radius"],
     note: "The glass material: fill, blur, and rim arrive together as glass-primary.",
   },
   {
     name: "Selection",
-    selector: ".buzz-tabs-indicator",
+    selector: ".colmenis-tabs-indicator",
     show: ["background", "shadow", "radius"],
     note: "An opaque pill behind the selected tab. Opaque because on glass, elevation reads as less translucency.",
   },
   {
     name: "Selected tab",
-    selector: ".buzz-tabs-tab[data-selected]",
+    selector: ".colmenis-tabs-tab[data-selected]",
     show: ["color", "background"],
     note: "Draws no fill of its own — the pill behind it is the selection.",
   },
   {
     name: "Unselected tab",
-    selector: ".buzz-tabs-tab:not([data-selected])",
+    selector: ".colmenis-tabs-tab:not([data-selected])",
     show: ["color", "background"],
   },
 ] as const;
@@ -809,25 +809,25 @@ const TABS_CHROME_PARTS = [
 const TABS_PANEL_PARTS = [
   {
     name: "Container",
-    selector: ".buzz-tabs",
+    selector: ".colmenis-tabs",
     show: ["background", "shadow", "blur", "radius"],
     note: "Nothing drawn. On a panel the tabs are text and the bar is the only mark.",
   },
   {
     name: "Selection",
-    selector: ".buzz-tabs-indicator",
+    selector: ".colmenis-tabs-indicator",
     show: ["background", "radius"],
     note: "A 2px bar on the bottom edge, spanning the selected tab.",
   },
   {
     name: "Selected tab",
-    selector: ".buzz-tabs-tab[data-selected]",
+    selector: ".colmenis-tabs-tab[data-selected]",
     show: ["color", "background"],
     note: "Same size as unselected — selection is colour and the bar, never weight, which would reflow the row.",
   },
   {
     name: "Unselected tab",
-    selector: ".buzz-tabs-tab:not([data-selected])",
+    selector: ".colmenis-tabs-tab:not([data-selected])",
     show: ["color", "background"],
   },
 ] as const;
@@ -1273,7 +1273,7 @@ function NavigationSectionSpecimen() {
         code={`<div className="w-full max-w-sm">
   <NavigationSection label="Pinned">
     <NavigationItem
-      label="buzz-design"
+      label="colmenis-design"
       icon={<HashIcon size={16} aria-hidden="true" />}
     />
     <NavigationItem
@@ -1286,7 +1286,7 @@ function NavigationSectionSpecimen() {
         <div className="component-navigation-section-demo">
           <NavigationSection label="Pinned">
             <NavigationItem
-              label="buzz-design"
+              label="colmenis-design"
               icon={<HashIcon size={16} aria-hidden="true" />}
             />
             <NavigationItem
@@ -1393,7 +1393,7 @@ function SidebarNavigationSpecimen() {
 }
 
 function NavigationItemSpecimen() {
-  const [selected, setSelected] = useState("buzz-design");
+  const [selected, setSelected] = useState("colmenis-design");
   const [selectedPill, setSelectedPill] = useState("Notes");
   const [dropTarget, setDropTarget] = useState(false);
   return (
@@ -1404,10 +1404,10 @@ function NavigationItemSpecimen() {
         label="Selected, and trailing for metadata — click to move the selection"
         code={`<div className="w-full max-w-sm">
   <NavigationItem
-    label="buzz-design"
+    label="colmenis-design"
     icon={<HashIcon size={16} aria-hidden="true" />}
-    selected={selected === "buzz-design"}
-    onClick={() => setSelected("buzz-design")}
+    selected={selected === "colmenis-design"}
+    onClick={() => setSelected("colmenis-design")}
   />
   <NavigationItem
     label="desktop-new"
@@ -1420,10 +1420,10 @@ function NavigationItemSpecimen() {
       >
         <div className="component-navigation-section-demo">
           <NavigationItem
-            label="buzz-design"
+            label="colmenis-design"
             icon={<HashIcon size={16} aria-hidden="true" />}
-            selected={selected === "buzz-design"}
-            onClick={() => setSelected("buzz-design")}
+            selected={selected === "colmenis-design"}
+            onClick={() => setSelected("colmenis-design")}
           />
           <NavigationItem
             label="desktop-new"
@@ -1641,11 +1641,11 @@ function NavigationItemSpecimen() {
 
 const CHIP_PERSON: ChipAddress = { kind: "person", id: "pk-morgan" };
 const CHIP_AGENT: ChipAddress = { kind: "agent", id: "pk-morgarita" };
-const CHIP_CHANNEL: ChipAddress = { kind: "channel", id: "ch-buzz-team" };
+const CHIP_CHANNEL: ChipAddress = { kind: "channel", id: "ch-colmenis-team" };
 const CHIP_MESSAGE: ChipAddress = { kind: "message", id: "ev-thread-root" };
 const CHIP_LINK: ChipAddress = {
   kind: "link",
-  id: "https://github.com/block/buzz",
+  id: "https://github.com/aigentis-global-services/cl-agents-core",
 };
 const CHIP_UNRESOLVED: ChipAddress = {
   kind: "person",
@@ -1677,17 +1677,17 @@ function seedChipFaces() {
     resolved: true,
   });
   chipFaces.put(CHIP_CHANNEL, {
-    label: "buzz-team",
+    label: "colmenis-team",
     loading: false,
     resolved: true,
   });
   chipFaces.put(CHIP_MESSAGE, {
-    label: "buzz-team",
+    label: "colmenis-team",
     loading: false,
     resolved: true,
   });
   chipFaces.put(CHIP_LINK, {
-    label: "github.com/block/buzz",
+    label: "github.com/aigentis-global-services/cl-agents-core",
     loading: false,
     resolved: true,
   });
@@ -1706,15 +1706,15 @@ function PreviewCardSpecimen() {
         code={`<p className="text-body text-primary">
   <PreviewCard
     trigger={
-      <button type="button" className="buzz-preview-card-example">
+      <button type="button" className="colmenis-preview-card-example">
         Morgan Martin
       </button>
     }
   >
-    <span className="buzz-preview-card-kind text-body-sm text-tertiary">
+    <span className="colmenis-preview-card-kind text-body-sm text-tertiary">
       Person
     </span>
-    <span className="buzz-preview-card-name text-body text-primary">
+    <span className="colmenis-preview-card-name text-body text-primary">
       Morgan Martin
     </span>
     <span className="text-body-sm text-secondary">
@@ -1727,15 +1727,15 @@ function PreviewCardSpecimen() {
         <p className="text-body text-primary">
           <PreviewCard
             trigger={
-              <button type="button" className="buzz-preview-card-example">
+              <button type="button" className="colmenis-preview-card-example">
                 Morgan Martin
               </button>
             }
           >
-            <span className="buzz-preview-card-kind text-body-sm text-tertiary">
+            <span className="colmenis-preview-card-kind text-body-sm text-tertiary">
               Person
             </span>
-            <span className="buzz-preview-card-name text-body text-primary">
+            <span className="colmenis-preview-card-name text-body text-primary">
               Morgan Martin
             </span>
             <span className="text-body-sm text-secondary">
@@ -2913,7 +2913,7 @@ export const COMPONENT_SPECIMENS: Record<string, () => ReactNode> = {
   ),
   header: () => (
     <SpecimenFrame
-      code={`<div className="buzz-settings-page" style={{ containerType: "inline-size" }}>
+      code={`<div className="colmenis-settings-page" style={{ containerType: "inline-size" }}>
   <Header
     title="Profile"
     eyebrow="Account"
@@ -2924,7 +2924,7 @@ export const COMPONENT_SPECIMENS: Record<string, () => ReactNode> = {
 </div>`}
     >
       <div
-        className="buzz-settings-page"
+        className="colmenis-settings-page"
         style={{ containerType: "inline-size" }}
       >
         <Header

@@ -29,7 +29,7 @@ import {
 } from "./live-media";
 
 const ENDED_DURATION_CORRECTION_MIN_SECONDS = 0.05;
-// Old Buzz voice notes include a 1 fps 16x16 video track, so container
+// The classic app voice notes include a 1 fps 16x16 video track, so container
 // duration can overshoot the real audio by about one frame; allow headroom.
 const ENDED_DURATION_CORRECTION_MAX_SECONDS = 1.5;
 

@@ -322,7 +322,7 @@ test("group landing edge follows list order when text size changes during a drag
 }) => {
   await page.setViewportSize({ width: 960, height: 1200 });
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-appearance.v1", "dark"),
+    localStorage.setItem("colmenis-appearance.v1", "dark"),
   );
   await page.goto(app.origin);
   await openPage(page, "Messages");

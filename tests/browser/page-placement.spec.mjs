@@ -10,7 +10,10 @@ import {
 // Browser-only boundaries: painted focus, native insets, resize geometry, and
 // real App wiring between Messages, Solo chats and the pages listed in its
 // sidebar. Contract matrices stay in RTL.
-test.use({ pluginFixtures: true, enabledPlugins: ["buzz.drafts-and-sent"] });
+test.use({
+  pluginFixtures: true,
+  enabledPlugins: ["colmenis.drafts-and-sent"],
+});
 
 test("shared navigation preserves drafts and history across Solo and header pages", async ({
   page,
@@ -18,10 +21,10 @@ test("shared navigation preserves drafts and history across Solo and header page
 }) => {
   await page.addInitScript(() => {
     localStorage.setItem(
-      "buzzodz.plugins.v1",
+      "colmenisodz.plugins.v1",
       JSON.stringify({
         version: 3,
-        enabled: { "buzz.reminders": true, "buzz.workflows": true },
+        enabled: { "colmenis.reminders": true, "colmenis.workflows": true },
       }),
     );
   });
@@ -211,7 +214,7 @@ test("a page listed in the Messages sidebar keeps Messages and the conversation 
 }) => {
   await page.addInitScript(() => {
     localStorage.setItem(
-      "buzzodz.plugins.v1",
+      "colmenisodz.plugins.v1",
       JSON.stringify({
         version: 2,
         enabled: { "fixture.page-placement": true },
@@ -254,16 +257,16 @@ test("a page sidebar uses the shell slot, generic toggle, theme, and narrow draw
   app,
 }) => {
   await page.addInitScript(() => {
-    localStorage.setItem("buzz-appearance.v1", "system");
+    localStorage.setItem("colmenis-appearance.v1", "system");
     localStorage.setItem(
-      "buzzodz.plugins.v1",
+      "colmenisodz.plugins.v1",
       JSON.stringify({
         version: 2,
         enabled: {
           "fixture.page-placement": true,
-          "buzz.reminders": true,
-          "buzz.workflows": true,
-          "buzz.drafts-and-sent": true,
+          "colmenis.reminders": true,
+          "colmenis.workflows": true,
+          "colmenis.drafts-and-sent": true,
         },
       }),
     );
@@ -518,15 +521,15 @@ test.describe("failed page sidebar recovery", () => {
   }) => {
     await page.addInitScript(() => {
       window.fixtureSidebarRecovery = true;
-      localStorage.setItem("buzz-appearance.v1", "system");
+      localStorage.setItem("colmenis-appearance.v1", "system");
       localStorage.setItem(
-        "buzzodz.plugins.v1",
+        "colmenisodz.plugins.v1",
         JSON.stringify({
           version: 2,
           enabled: {
             "fixture.page-placement": true,
-            "buzz.reminders": true,
-            "buzz.workflows": true,
+            "colmenis.reminders": true,
+            "colmenis.workflows": true,
           },
         }),
       );
@@ -608,15 +611,15 @@ test("dock destinations and titlebar controls remain reachable through scale and
   app,
 }) => {
   await page.addInitScript(() => {
-    localStorage.setItem("buzz-appearance.v1", "system");
+    localStorage.setItem("colmenis-appearance.v1", "system");
     localStorage.setItem(
-      "buzzodz.plugins.v1",
+      "colmenisodz.plugins.v1",
       JSON.stringify({
         version: 2,
         enabled: {
           "fixture.page-placement": true,
-          "buzz.reminders": true,
-          "buzz.workflows": true,
+          "colmenis.reminders": true,
+          "colmenis.workflows": true,
         },
       }),
     );

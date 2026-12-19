@@ -494,7 +494,7 @@ it("keeps the owner's own text when they keep theirs", async () => {
 
 it("keeps the owner's text when a later default is the same text, until they reset it", async () => {
   const user = userEvent.setup();
-  // A later Buzz version made the owner's text its default.
+  // A later Colmenis version made the owner's text its default.
   const etiquette = {
     mode: "custom",
     text: defaultOf("etiquette"),

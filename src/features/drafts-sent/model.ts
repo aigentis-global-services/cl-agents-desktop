@@ -11,7 +11,7 @@ export type Entry = {
   text: string;
   /** Sent: relay time. Draft: when this device last saw it change. */
   createdAt?: number;
-  /** Sent: Buzz's millisecond send order (`ms` tag), so same-second messages sort as Buzz shows them. */
+  /** Sent: Colmenis's millisecond send order (`ms` tag), so same-second messages sort as Colmenis shows them. */
   createdAtMs?: number;
 };
 
@@ -25,18 +25,18 @@ export const UPDATE_KINDS = [5, 9005, 40003];
 export const accepted = (event: Pick<ReadEvent, "delivery">) =>
   !event.delivery || event.delivery === "accepted" || event.delivery === "seen";
 
-/** The thread a message belongs to, by Buzz's rule; a lone root makes it top-level. */
+/** The thread a message belongs to, by Colmenis's rule; a lone root makes it top-level. */
 export const threadRoot = (event: Parameters<typeof threadReference>[0]) =>
   threadReference(event)?.rootId;
 
-/** Buzz's sub-second send order: `ms` is a 0–999 offset within the signed second. */
+/** Colmenis's sub-second send order: `ms` is a 0–999 offset within the signed second. */
 export function eventMs(event: Pick<ReadEvent, "created_at" | "tags">) {
   const value = event.tags.find(([name]) => name === "ms")?.[1];
   const offset = value && /^(0|[1-9]\d{0,2})$/.test(value) ? Number(value) : 0;
   return event.created_at * 1000 + offset;
 }
 
-/** Buzz's one message order: effective milliseconds, then event id. */
+/** Colmenis's one message order: effective milliseconds, then event id. */
 export const compareEvents = (a: ReadEvent, b: ReadEvent) =>
   eventMs(a) - eventMs(b) || a.id.localeCompare(b.id);
 
@@ -101,7 +101,7 @@ export function sentEntries(
       createdAtMs: eventMs(event),
     });
   }
-  // Newest first: the reverse of Buzz's message order.
+  // Newest first: the reverse of Colmenis's message order.
   return [...entries.values()]
     .sort(
       (a, b) =>

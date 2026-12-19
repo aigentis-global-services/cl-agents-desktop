@@ -32,7 +32,7 @@ const primary = "https://primary.example";
 
 beforeEach(() => {
   vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
-  vi.stubEnv("VITE_BUZZ_LIVE", "");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "");
 });
 afterEach(() => {
   cleanup();
@@ -135,7 +135,7 @@ it("offers native owners invites while keeping unsupported read sync disabled", 
   expect(onOpenTarget).toHaveBeenCalledWith({
     version: 1,
     kind: "settings",
-    section: "buzz.moderation/membership",
+    section: "colmenis.moderation/membership",
     scope: { viewer, communityOrigin: primary },
   });
 });

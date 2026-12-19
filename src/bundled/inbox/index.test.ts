@@ -48,7 +48,7 @@ it("opens the Activity page with filters from four chords, including from the co
     expect(open).toHaveBeenCalledExactlyOnceWith({
       version: 1,
       kind: "page",
-      pluginId: "buzz.inbox",
+      pluginId: "colmenis.inbox",
       pageId: "inbox",
       route: { version: 1, params },
     });
@@ -63,6 +63,6 @@ it("opens the Activity page with filters from four chords, including from the co
   expect(page.handlesNavigation).toBeUndefined();
 });
 
-it("names the plugin Activity while keeping its buzz.inbox id", () => {
-  expect(manifest).toMatchObject({ id: "buzz.inbox", name: "Activity" });
+it("names the plugin Activity while keeping its colmenis.inbox id", () => {
+  expect(manifest).toMatchObject({ id: "colmenis.inbox", name: "Activity" });
 });

@@ -184,7 +184,7 @@ fn unavailable_git_fails_before_spawning_or_fetching() {
 
 #[test]
 fn read_input_matches_the_shared_contract() {
-    let parsed = read(json!({ "owner": OWNER, "dtag": "buzz.app", "commit": "A".repeat(40), "path": "src/main.rs" })).unwrap();
+    let parsed = read(json!({ "owner": OWNER, "dtag": "colmenis.app", "commit": "A".repeat(40), "path": "src/main.rs" })).unwrap();
     assert_eq!(parsed.owner, OWNER.to_ascii_lowercase());
     assert_eq!(parsed.commit, Some("a".repeat(40)));
     for bad in [

@@ -67,7 +67,7 @@ function Control({
                       ) : (
                         <CaretDownIcon
                           size={16}
-                          className="buzz-dropdown-chevron"
+                          className="colmenis-dropdown-chevron"
                           aria-hidden="true"
                         />
                       )
@@ -85,8 +85,8 @@ function Control({
           spellCheck={false}
           {...props}
           id={inputId}
-          data-buzz-ui=""
-          className="buzz-input"
+          data-colmenis-ui=""
+          className="colmenis-input"
           aria-busy={loading || undefined}
         />
       </BaseCombobox.InputGroup>
@@ -111,13 +111,13 @@ function Trigger({
       <BaseCombobox.Trigger
         aria-label={label}
         disabled={disabled}
-        data-buzz-ui=""
-        className="buzz-input buzz-select-trigger"
+        data-colmenis-ui=""
+        className="colmenis-input colmenis-select-trigger"
       >
-        <span className="buzz-select-value">{children}</span>
+        <span className="colmenis-select-value">{children}</span>
         <CaretDownIcon
           size={16}
-          className="buzz-dropdown-chevron"
+          className="colmenis-dropdown-chevron"
           aria-hidden="true"
         />
       </BaseCombobox.Trigger>
@@ -131,8 +131,8 @@ function Search() {
       <BaseCombobox.Input
         aria-label="Search"
         placeholder="Search"
-        data-buzz-ui=""
-        className="buzz-input"
+        data-colmenis-ui=""
+        className="colmenis-input"
         autoCorrect="off"
         autoCapitalize="none"
         spellCheck={false}
@@ -173,17 +173,17 @@ function Popup({
         sideOffset={4}
         collisionBoundary={collisionBoundary}
         collisionAvoidance={collisionAvoidance}
-        className="buzz-select-positioner"
+        className="colmenis-select-positioner"
       >
         <BaseCombobox.Popup
-          data-buzz-ui=""
-          className={`buzz-select-popup text-body ${className}`}
+          data-colmenis-ui=""
+          className={`colmenis-select-popup text-body ${className}`}
           data-variant="field"
           data-combobox-size={size}
           initialFocus={search ? true : undefined}
         >
           {search && <Search />}
-          <BaseCombobox.Empty className="buzz-combobox-empty">
+          <BaseCombobox.Empty className="colmenis-combobox-empty">
             {empty}
           </BaseCombobox.Empty>
           {children}
@@ -203,16 +203,16 @@ function Item({
   return (
     <BaseCombobox.Item
       {...props}
-      className="buzz-select-option buzz-combobox-option"
+      className="colmenis-select-option colmenis-combobox-option"
     >
-      <span className="buzz-combobox-item-content">
+      <span className="colmenis-combobox-item-content">
         <span>{children}</span>
         {description && (
           <span className="text-body-sm text-subtle">{description}</span>
         )}
       </span>
       <BaseCombobox.ItemIndicator
-        className="buzz-combobox-indicator"
+        className="colmenis-combobox-indicator"
         keepMounted
       >
         <CheckIcon size={16} aria-hidden="true" />

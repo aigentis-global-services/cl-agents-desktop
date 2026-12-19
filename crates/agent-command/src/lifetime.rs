@@ -7,7 +7,7 @@ use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::time::Duration;
 
 pub(super) fn watch() -> Result<Option<File>> {
-    let Some(key) = std::env::var_os("BUZZ_ATTENTION_COMMAND") else {
+    let Some(key) = std::env::var_os("COLMENIS_ATTENTION_COMMAND") else {
         return Ok(None);
     };
     // The native host puts each helper and its descendants in their own group.
@@ -47,7 +47,7 @@ pub(super) fn watch() -> Result<Option<File>> {
     match lease.try_lock() {
         Ok(()) => {}
         Err(std::fs::TryLockError::WouldBlock) => {
-            eprintln!("Waiting for another Buzz copy to release this Attention command");
+            eprintln!("Waiting for another Colmenis copy to release this Attention command");
             lease.lock()?;
         }
         Err(error) => return Err(error.into()),

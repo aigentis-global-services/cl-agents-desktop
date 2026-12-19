@@ -15,7 +15,7 @@ test.use({
 
 const readerChannelId = "11111111-1111-4111-8111-111111111111";
 const permalink = (app, messageId) =>
-  `${app.origin}/#buzz=${encodeURIComponent(
+  `${app.origin}/#colmenis=${encodeURIComponent(
     JSON.stringify({
       version: 1,
       kind: "conversation",

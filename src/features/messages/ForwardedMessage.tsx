@@ -146,7 +146,7 @@ export function ForwardedMessage({
             className={referenceStyles.link}
             onClick={() =>
               onOpenLink(
-                `buzz://message?${new URLSearchParams({ channel: snapshot.channelId, id: snapshot.id })}`,
+                `colmenis://message?${new URLSearchParams({ channel: snapshot.channelId, id: snapshot.id })}`,
               )
             }
           >

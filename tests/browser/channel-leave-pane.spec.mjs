@@ -42,7 +42,7 @@ test("management Leave restores focus on cancel, holds pending, and completes th
   app,
 }, testInfo) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-appearance.v1", "dark"),
+    localStorage.setItem("colmenis-appearance.v1", "dark"),
   );
   const sidebar = await openSettings(page, app);
   const panel = panelFor(page);

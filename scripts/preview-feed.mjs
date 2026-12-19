@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 // Colmenis serves its feeds and release assets from its own host; the updater
-// public key is the one the release build embeds (BUZZ_UPDATER_PUBLIC_KEY),
+// public key is the one the release build embeds (COLMENIS_UPDATER_PUBLIC_KEY),
 // never a copy here.
 const host = "https://updates.colmenis.ai/desktop";
 // A version's format selects its feed, so betas and stable releases never
@@ -26,7 +26,7 @@ const channels = {
     notes: "desktop",
   },
 };
-const publicKeyBase64 = process.env.BUZZ_UPDATER_PUBLIC_KEY?.trim();
+const publicKeyBase64 = process.env.COLMENIS_UPDATER_PUBLIC_KEY?.trim();
 const [command, version, assetDir, manifestPath, binaryPath, currentPath] =
   process.argv.slice(2);
 const [channelName, channel] =
@@ -38,8 +38,8 @@ const endpoint = `${host}/${channel.feed}/latest.json`;
 const assetBase = `${host}/releases/${version}`;
 // The release job states where it publishes; it must be where this version belongs.
 for (const [name, expected] of [
-  ["BUZZ_UPDATER_ENDPOINT", endpoint],
-  ["BUZZ_UPDATER_ASSET_BASE_URL", assetBase],
+  ["COLMENIS_UPDATER_ENDPOINT", endpoint],
+  ["COLMENIS_UPDATER_ASSET_BASE_URL", assetBase],
 ]) {
   const value = process.env[name];
   assert.ok(
@@ -97,7 +97,7 @@ function decodeBase64(value) {
 function publicKey() {
   assert.ok(
     publicKeyBase64,
-    "Set BUZZ_UPDATER_PUBLIC_KEY to the release build's updater public key",
+    "Set COLMENIS_UPDATER_PUBLIC_KEY to the release build's updater public key",
   );
   const keyLines = decodeBase64(publicKeyBase64)
     .toString("utf8")

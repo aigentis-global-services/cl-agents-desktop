@@ -154,7 +154,7 @@ function setup(
 async function flush() {
   for (let i = 0; i < 40; i++) await Promise.resolve();
 }
-const askedKey = "buzz-notification-permission-asked.v1";
+const askedKey = "colmenis-notification-permission-asked.v1";
 /** A fresh install on a platform that may ask on its own: the OS reports not yet asked. */
 function firstRun(values?: Map<string, string>) {
   return setup({
@@ -305,7 +305,7 @@ it("a superseded not-yet-asked reading never asks once the OS itself reports a d
   expect(t.values.has(askedKey)).toBe(false);
 });
 it("the development pause never asks on entry", async () => {
-  vi.stubEnv("VITE_BUZZ_NOTIFICATIONS_PAUSED", "1");
+  vi.stubEnv("VITE_COLMENIS_NOTIFICATIONS_PAUSED", "1");
   const t = firstRun();
   expect(t.service.snapshot().developmentPaused).toBe(true);
   t.service.setEntered(true);

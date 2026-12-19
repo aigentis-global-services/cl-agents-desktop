@@ -4,32 +4,32 @@
 //!   or Image) only to the private `_webView:contextMenuDidCreateDownload:`
 //!   (`WKNavigationDelegatePrivate.h`, macOS 12). Wry implements only the
 //!   public download hooks, so the download has no delegate and WebKit
-//!   cancels it. For relay media, Buzz attaches a `WKDownloadDelegate` that
+//!   cancels it. For relay media, Colmenis attaches a `WKDownloadDelegate` that
 //!   saves to Downloads under the media's `<hash>.<ext>` name, not the
 //!   attachment name the player's Download uses; WebKit streams the file
 //!   and quarantines it. A response of unknown length, or longer than the
-//!   largest video Buzz uploads, is refused. The partial file of a download
-//!   that fails, or is still running when Buzz quits, is removed. Each
+//!   largest video Colmenis uploads, is refused. The partial file of a download
+//!   that fails, or is still running when Colmenis quits, is removed. Each
 //!   result is sent to the main window as `media-menu-download`: the saved
 //!   file's name, or null if it failed. A `just desktop` build with a pinned
 //!   viewer plays media from its dev server's relay broker instead, whose
 //!   media URLs on that origin are named the same way.
-//! - An image shows its `buzz-media` URL, which only the app serves. WebKit
+//! - An image shows its `colmenis-media` URL, which only the app serves. WebKit
 //!   downloads in its network process, which fails that URL as unsupported.
-//!   Buzz leaves a menu download of one (Download Image, or Download Linked
+//!   Colmenis leaves a menu download of one (Download Image, or Download Linked
 //!   File on a message image) to fail without a delegate, and downloads the
 //!   same blob from the loopback listener instead.
 //! - `<video>` and `<audio>` play from the tokened loopback listener
 //!   (`relay::media_stream`). Copy … Address, Open … in New Window and
 //!   Share… would hand that URL, token included, to the clipboard, a window
 //!   or another app, so they are removed before the menu opens. So is
-//!   Download … when Buzz cannot save it, which WebKit would cancel.
+//!   Download … when Colmenis cannot save it, which WebKit would cancel.
 //!
 //! Both methods are added to Wry's classes, which every Wry webview shares,
-//! Buzz Browser guests included. They act only for the main webview, so the
+//! Colmenis Browser guests included. They act only for the main webview, so the
 //! others behave as before. A class that already has either method, as a Wry
 //! upgrade might, keeps its own: media menus then keep their URL items, or
-//! lose Download … because Buzz cannot save it.
+//! lose Download … because Colmenis cannot save it.
 
 use std::{
     cell::{OnceCell, RefCell},
@@ -70,7 +70,7 @@ const MEDIA_ITEMS: [&str; 4] = [
     DOWNLOAD_MEDIA,
     "WKMenuItemIdentifierShowHideMediaControls",
 ];
-/// The largest menu download: the largest video Buzz uploads or spools
+/// The largest menu download: the largest video Colmenis uploads or spools
 /// whole. A relay serving a blob by `Range` declares its total length, which
 /// the loopback listener sends as `Content-Length` and streams to, so only
 /// this bounds what lands on disk.
@@ -83,7 +83,7 @@ type WillOpenMenu = unsafe extern "C-unwind" fn(&WKWebView, Sel, Option<&NSMenu>
 thread_local! {
     static MAIN: OnceCell<Main> = const { OnceCell::new() };
 }
-/// The `willOpenMenu:withEvent:` Wry's webview class inherits, which Buzz's
+/// The `willOpenMenu:withEvent:` Wry's webview class inherits, which Colmenis's
 /// calls first.
 static INHERITED_WILL_OPEN_MENU: OnceLock<Imp> = OnceLock::new();
 
@@ -100,7 +100,7 @@ struct Downloads {
     /// The loopback listener's base URL, from which `<video>` and `<audio>`
     /// load and an image is downloaded.
     stream: Option<String>,
-    /// The dev server Buzz loads its pages from, whose relay broker serves
+    /// The dev server Colmenis loads its pages from, whose relay broker serves
     /// media when a viewer is pinned.
     dev: Option<Url>,
     /// Destinations WebKit has accepted for downloads still running. The
@@ -111,7 +111,7 @@ struct Downloads {
 
 define_class!(
     #[unsafe(super(NSObject))]
-    #[name = "BuzzMediaDownloadDelegate"]
+    #[name = "ColmenisMediaDownloadDelegate"]
     #[thread_kind = MainThreadOnly]
     #[ivars = Downloads]
     struct DownloadDelegate;
@@ -215,7 +215,7 @@ fn notify(app: &tauri::AppHandle, name: Option<String>) {
 
 /// Whether a download whose response declared `expected` bytes, or -1
 /// (`NSURLResponseUnknownLength`) for none, may be saved. WebKit reads no
-/// more than a declared `Content-Length`, and no source Buzz names sends a
+/// more than a declared `Content-Length`, and no source Colmenis names sends a
 /// `Content-Encoding`, so the file cannot outgrow it; nothing is checked as
 /// bytes arrive.
 pub(crate) fn fits(expected: i64) -> bool {
@@ -228,7 +228,7 @@ fn destination_of(download: &WKDownload) -> Option<PathBuf> {
 }
 
 /// Removes the partial files of menu downloads still running. WebKit does
-/// not fail them when Buzz quits. Call on the main thread as Buzz exits.
+/// not fail them when Colmenis quits. Call on the main thread as Colmenis exits.
 pub(crate) fn discard_pending() {
     MAIN.with(|main| {
         if let Some(downloads) = main.get().and_then(|main| main.downloads.as_ref()) {
@@ -244,7 +244,7 @@ fn discard(pending: &RefCell<HashSet<PathBuf>>) {
     }
 }
 
-/// Removes what WebKit kept of a download for resuming, which Buzz never
+/// Removes what WebKit kept of a download for resuming, which Colmenis never
 /// offers. A symlink is removed, never followed.
 fn remove_partial(path: &Path) {
     if let Err(error) = std::fs::remove_file(path) {
@@ -257,7 +257,7 @@ fn remove_partial(path: &Path) {
 /// Installs both hooks for the main window's webview. Downloads go to
 /// `directory`, if there is one, and their results to `app`'s main window;
 /// `stream` is the loopback listener's base URL and `dev` the dev server's,
-/// if Buzz loads its pages from one. Call once, on the main thread.
+/// if Colmenis loads its pages from one. Call once, on the main thread.
 pub(crate) fn install(
     webview: &tauri::webview::PlatformWebview,
     app: tauri::AppHandle,
@@ -300,7 +300,7 @@ pub(crate) fn install(
     }
 }
 
-/// Whether the main webview's menu downloads now reach Buzz.
+/// Whether the main webview's menu downloads now reach Colmenis.
 fn install_download_hook(webview: &WKWebView) -> bool {
     let Some(delegate) = (unsafe { webview.navigationDelegate() }) else {
         return false;
@@ -392,7 +392,7 @@ unsafe extern "C-unwind" fn context_menu_did_create_download(
             .and_then(|source| loopback_source(&source, delegate.ivars().stream.as_deref()?));
         if let Some(loopback) = loopback {
             // The network process fails this download, which keeps no
-            // delegate: it cannot load `buzz-media`. Cancelling it races that
+            // delegate: it cannot load `colmenis-media`. Cancelling it races that
             // failure, and WebKit kills a network process that reports a
             // download the app has dropped. The listener serves the same image.
             let Some(url) = NSURL::URLWithString(&NSString::from_str(&loopback)) else {
@@ -462,7 +462,7 @@ enum Item {
 }
 
 /// The indexes, ascending, to remove from a native context menu: on media,
-/// the items that hand out its URL, and Download … unless Buzz `saves` it,
+/// the items that hand out its URL, and Download … unless Colmenis `saves` it,
 /// then the separators that leaves first, last or doubled.
 fn hidden_items(items: &[Item], saves: bool) -> Vec<usize> {
     let is = |names: &[&str], item: &Item| match item {
@@ -497,13 +497,13 @@ fn hidden_items(items: &[Item], saves: bool) -> Vec<usize> {
 }
 
 /// The loopback URL that serves the relay media `source` names, if it is the
-/// `buzz-media` URL an image shows: the listener's base URL, `stream`, then
+/// `colmenis-media` URL an image shows: the listener's base URL, `stream`, then
 /// the source's path, as the page builds a `<video>`'s. Any other source has
 /// none. Neither has one whose loopback URL a URL parser would rewrite (dot
 /// segments, `\`, dropped or escaped characters): WebKit would then request
 /// a different path from the one checked here.
 fn loopback_source(source: &str, stream: &str) -> Option<String> {
-    let path = source.strip_prefix("buzz-media://localhost/")?;
+    let path = source.strip_prefix("colmenis-media://localhost/")?;
     crate::relay::download_target(source)?;
     let loopback = format!("{stream}{path}");
     (Url::parse(&loopback).ok()?.as_str() == loopback).then_some(loopback)
@@ -511,7 +511,7 @@ fn loopback_source(source: &str, stream: &str) -> Option<String> {
 
 /// The Downloads name for a menu download of relay media: the loopback URL
 /// a `<video>` or `<audio>` plays or an image is downloaded from, which ends
-/// in its `buzz-media` path, the `buzz-media` URL an image shows, or the
+/// in its `colmenis-media` path, the `colmenis-media` URL an image shows, or the
 /// `dev` server's broker media URL. Any other source has none.
 fn media_name(source: &str, stream: Option<&str>, dev: Option<&Url>) -> Option<String> {
     let path = stream
@@ -519,7 +519,7 @@ fn media_name(source: &str, stream: Option<&str>, dev: Option<&Url>) -> Option<S
         .map(str::to_owned)
         .or_else(|| dev.and_then(|dev| broker_target(source, dev)));
     let source = match path {
-        Some(path) => format!("buzz-media://localhost/{path}"),
+        Some(path) => format!("colmenis-media://localhost/{path}"),
         None => source.to_owned(),
     };
     let url = crate::relay::download_target(&source)?;
@@ -597,7 +597,7 @@ mod tests {
             "ShareMenu",
         ]);
         assert_eq!(hidden_items(&video, true), [8, 9, 11, 12]);
-        // Download Video goes when Buzz cannot save it, which WebKit would
+        // Download Video goes when Colmenis cannot save it, which WebKit would
         // cancel, and with it the separator it leaves last.
         assert_eq!(hidden_items(&video, false), [7, 8, 9, 10, 11, 12]);
         // Separators left first or doubled go too.
@@ -634,7 +634,7 @@ mod tests {
         percent_encoding::utf8_percent_encode(url, percent_encoding::NON_ALPHANUMERIC).to_string()
     }
 
-    /// As the page's `encodeURIComponent` encodes a `buzz-media` path.
+    /// As the page's `encodeURIComponent` encodes a `colmenis-media` path.
     fn page_encode(url: &str) -> String {
         const COMPONENT: &percent_encoding::AsciiSet = &percent_encoding::NON_ALPHANUMERIC
             .remove(b'-')
@@ -663,7 +663,7 @@ mod tests {
                 Some(format!("{hash}.mp4"))
             );
             assert_eq!(
-                media_name(&format!("buzz-media://localhost/{image}"), Some(base), dev),
+                media_name(&format!("colmenis-media://localhost/{image}"), Some(base), dev),
                 Some(format!("{hash}.png"))
             );
             for source in [
@@ -680,11 +680,11 @@ mod tests {
     }
 
     #[test]
-    fn only_a_buzz_media_image_source_maps_to_the_loopback_listener() {
+    fn only_a_colmenis_media_image_source_maps_to_the_loopback_listener() {
         let base = "http://127.0.0.1:4321/token/";
         let hash = "a".repeat(64);
         let image = encode(&format!("https://relay.test/media/{hash}.png"));
-        let loopback = loopback_source(&format!("buzz-media://localhost/{image}"), base).unwrap();
+        let loopback = loopback_source(&format!("colmenis-media://localhost/{image}"), base).unwrap();
         assert_eq!(loopback, format!("{base}{image}"));
         // The restarted download is named as the image's own URL was.
         assert_eq!(
@@ -694,7 +694,7 @@ mod tests {
         // The page's own encoding, which leaves `.` as it is.
         let page = format!("https%3A%2F%2Frelay.test%2Fmedia%2F{hash}.png");
         assert_eq!(
-            loopback_source(&format!("buzz-media://localhost/{page}"), base),
+            loopback_source(&format!("colmenis-media://localhost/{page}"), base),
             Some(format!("{base}{page}"))
         );
         // Every shape of relay media, in either encoding, behind a listener
@@ -709,7 +709,7 @@ mod tests {
         ] {
             for path in [encode(&target), page_encode(&target)] {
                 assert_eq!(
-                    loopback_source(&format!("buzz-media://localhost/{path}"), base),
+                    loopback_source(&format!("colmenis-media://localhost/{path}"), base),
                     Some(format!("{base}{path}")),
                     "{path}"
                 );
@@ -718,40 +718,40 @@ mod tests {
         for source in [
             // A path WebKit would resolve to another one: `download_target`
             // checks the relay URL with dot segments already removed.
-            format!("buzz-media://localhost/../{image}"),
-            format!("buzz-media://localhost/%2e%2e/{image}"),
-            format!("buzz-media://localhost/.%2E/{image}"),
-            format!("buzz-media://localhost/./{image}"),
-            format!("buzz-media://localhost/%2E/{image}"),
-            format!("buzz-media://localhost/other/../{image}"),
-            format!("buzz-media://localhost/../../{page}"),
+            format!("colmenis-media://localhost/../{image}"),
+            format!("colmenis-media://localhost/%2e%2e/{image}"),
+            format!("colmenis-media://localhost/.%2E/{image}"),
+            format!("colmenis-media://localhost/./{image}"),
+            format!("colmenis-media://localhost/%2E/{image}"),
+            format!("colmenis-media://localhost/other/../{image}"),
+            format!("colmenis-media://localhost/../../{page}"),
             // `\` separates segments only in the loopback URL.
-            format!("buzz-media://localhost/https:\\\\relay.test\\..\\..\\..\\media\\{hash}.png"),
+            format!("colmenis-media://localhost/https:\\\\relay.test\\..\\..\\..\\media\\{hash}.png"),
             // Characters a URL drops or escapes.
-            format!("buzz-media://localhost/{image} "),
-            format!("buzz-media://localhost/\t{image}"),
+            format!("colmenis-media://localhost/{image} "),
+            format!("colmenis-media://localhost/\t{image}"),
             // Another host, a port or credentials.
-            format!("buzz-media://example.test/{image}"),
-            format!("buzz-media://localhost.example.test/{image}"),
-            format!("buzz-media://localhost:4321/{image}"),
-            format!("buzz-media://user@localhost/{image}"),
+            format!("colmenis-media://example.test/{image}"),
+            format!("colmenis-media://localhost.example.test/{image}"),
+            format!("colmenis-media://localhost:4321/{image}"),
+            format!("colmenis-media://user@localhost/{image}"),
             // A query or fragment.
-            format!("buzz-media://localhost/{image}?download"),
-            format!("buzz-media://localhost/{image}#t=1"),
+            format!("colmenis-media://localhost/{image}?download"),
+            format!("colmenis-media://localhost/{image}#t=1"),
             // A target that is not relay media.
             format!(
-                "buzz-media://localhost/{}",
+                "colmenis-media://localhost/{}",
                 encode("https://relay.test/other.png")
             ),
             format!(
-                "buzz-media://localhost/{}",
+                "colmenis-media://localhost/{}",
                 encode(&format!("https://relay.test/media/{hash}.png?x=1"))
             ),
-            format!("buzz-media://localhost/{}", encode("file:///etc/passwd")),
-            "buzz-media://localhost/".to_owned(),
+            format!("colmenis-media://localhost/{}", encode("file:///etc/passwd")),
+            "colmenis-media://localhost/".to_owned(),
             // Another scheme: a loopback download is never restarted.
             format!("{base}{image}"),
-            format!("http://buzz-media.localhost/{image}"),
+            format!("http://colmenis-media.localhost/{image}"),
             format!("https://relay.test/media/{hash}.png"),
         ] {
             assert_eq!(loopback_source(&source, base), None, "{source}");

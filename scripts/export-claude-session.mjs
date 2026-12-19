@@ -12,7 +12,7 @@ const resultText = (content) =>
 // `Request:` line. Older events carry `Content: <message>` followed by a
 // `Tags:` line. Any other `Request:` line is the message's own text.
 const EVENT_SECTION =
-  /^<(buzz-event|new-message-arrived-while-you-were-working)(?:\s[^<>]*)?>\n(\{[^\n]*\})\nRequest: ("[^\n]*")\n<\/\1>$/gm;
+  /^<(colmenis-event|new-message-arrived-while-you-were-working)(?:\s[^<>]*)?>\n(\{[^\n]*\})\nRequest: ("[^\n]*")\n<\/\1>$/gm;
 const eventRequest = (event, request) => {
   try {
     const pubkey = JSON.parse(event)?.pubkey;
@@ -24,7 +24,7 @@ const eventRequest = (event, request) => {
     return undefined;
   }
 };
-const buzzRequest = (value) => {
+const colmenisRequest = (value) => {
   const requests = [...value.matchAll(EVENT_SECTION)]
     .map((match) => eventRequest(match[2], match[3]))
     .filter((request) => request !== undefined);
@@ -140,7 +140,7 @@ export function buildClaude(records) {
         entries.push(
           isMeta
             ? entry.instructions(timestamp, "meta", body, { scope: "user" })
-            : entry.user(timestamp, body, buzzRequest(body)),
+            : entry.user(timestamp, body, colmenisRequest(body)),
         );
       for (const block of blocks)
         if (block?.type !== "text" && block?.type !== "tool_result")
@@ -155,7 +155,7 @@ export function buildClaude(records) {
           entries.push(entry.thinking(timestamp, block.thinking.trim()));
       } else if (
         block?.type === "tool_use" &&
-        /(^|__)buzz__send$/.test(block.name) &&
+        /(^|__)colmenis__send$/.test(block.name) &&
         typeof block.input?.text === "string" &&
         // A failed or unanswered send stays a tool row with its result: it is
         // what someone looking for a missing reply needs to see.

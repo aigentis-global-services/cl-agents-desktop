@@ -15,8 +15,8 @@ it("defaults to immediate, persists Queue, and falls back for unknown saved valu
   expect(followUpBehaviorPreference()).toBe("immediate");
   setFollowUpBehaviorPreference("queue");
   expect(followUpBehaviorPreference()).toBe("queue");
-  expect(localStorage.getItem("buzz-follow-up-behavior.v1")).toBe("queue");
-  localStorage.setItem("buzz-follow-up-behavior.v1", "unknown");
+  expect(localStorage.getItem("colmenis-follow-up-behavior.v1")).toBe("queue");
+  localStorage.setItem("colmenis-follow-up-behavior.v1", "unknown");
   expect(followUpBehaviorPreference()).toBe("immediate");
 });
 it("retains the active choice when storage fails and can retry saving it", () => {
@@ -29,5 +29,5 @@ it("retains the active choice when storage fails and can retry saving it", () =>
   expect(followUpBehaviorPreference()).toBe("queue");
   storage.mockRestore();
   setFollowUpBehaviorPreference("queue");
-  expect(localStorage.getItem("buzz-follow-up-behavior.v1")).toBe("queue");
+  expect(localStorage.getItem("colmenis-follow-up-behavior.v1")).toBe("queue");
 });

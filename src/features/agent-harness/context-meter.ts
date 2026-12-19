@@ -1,7 +1,7 @@
 // A harness session's context size: the tokens of its last model call, as the
 // harness last reported them. Each harness only feeds in its own number, from
-// whatever its protocol reports per model call; the Buzz tools stamp every
-// message the session posts with it (`BuzzClient.contextTokens`).
+// whatever its protocol reports per model call; the Colmenis tools stamp every
+// message the session posts with it (`ColmenisClient.contextTokens`).
 
 /** A count a harness reported, or undefined for a missing, malformed or zero
  * one: a session that has made no call yet has no size. */

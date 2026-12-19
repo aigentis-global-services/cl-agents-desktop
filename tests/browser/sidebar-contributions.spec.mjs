@@ -1322,7 +1322,7 @@ appTest.describe("Solo header accessories", () => {
 
 appTest.describe("Focus", () => {
   appTest.use({
-    enabledPlugins: ["buzz.focus"],
+    enabledPlugins: ["colmenis.focus"],
     channelWriteKinds: [9],
   });
 

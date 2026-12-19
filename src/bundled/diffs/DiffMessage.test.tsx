@@ -28,7 +28,7 @@ const cleanups: (() => Promise<unknown>)[] = [];
 afterEach(async () => {
   cleanup();
   for (const dispose of cleanups.splice(0)) await dispose();
-  localStorage.removeItem("buzzodz.plugins.v1");
+  localStorage.removeItem("colmenisodz.plugins.v1");
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -85,10 +85,10 @@ it("renders a signed patch, removes its renderer on disable and restores it on r
   expect(
     screen.getByRole("link", { name: "abcdef0" }).getAttribute("href"),
   ).toBe("https://example.com/repo/commit/abcdef0");
-  await act(() => h.plugins.change("disable", "buzz.diffs"));
+  await act(() => h.plugins.change("disable", "colmenis.diffs"));
   expect(h.container.querySelector("pre")?.textContent).toBe(content);
   expect(screen.queryByRole("button", { name: "Expand diff" })).toBeNull();
-  await act(() => h.plugins.change("enable", "buzz.diffs"));
+  await act(() => h.plugins.change("enable", "colmenis.diffs"));
   await screen.findByRole("button", { name: "Expand diff" });
   await vi.waitFor(() =>
     expect(h.container.querySelector("diffs-container")).not.toBeNull(),
@@ -170,7 +170,7 @@ it("keeps the host raw patch fallback after renderer failure, and removal", asyn
   await vi.waitFor(() => expect(h.service.messages.snapshot()).toHaveLength(1));
   expect(h.container.querySelector("pre")?.textContent).toBe(content);
   expect(h.container.querySelector("img, script")).toBeNull();
-  await act(() => h.plugins.change("disable", "buzz.diffs"));
+  await act(() => h.plugins.change("disable", "colmenis.diffs"));
   expect(h.container.querySelector("pre")?.textContent).toBe(content);
 });
 

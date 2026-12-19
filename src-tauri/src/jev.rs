@@ -1,23 +1,23 @@
 //! The saved TypeSafe key, which the `typesafe` decision backend sends (see
 //! `decisions.rs`). Native code owns the key: it is kept in the OS credential
-//! store under Buzz's own item, apart from Janet's, and it is never sent back
+//! store under Colmenis's own item, apart from Janet's, and it is never sent back
 //! to the webview or given to an agent process. On macOS the item is created
-//! by the Buzz binary, so only that binary reads it without a prompt; an
+//! by the Colmenis binary, so only that binary reads it without a prompt; an
 //! agent's shell cannot.
 use std::sync::Arc;
 use tokio::sync::Mutex;
 use zeroize::Zeroizing;
 
 #[cfg_attr(test, allow(dead_code))]
-pub(crate) const KEY_SERVICE: &str = buzz_credential_store::keychain::this_build(
-    buzz_credential_store::keychain::JEV_KEY,
-    buzz_credential_store::keychain::JEV_KEY_DEBUG,
+pub(crate) const KEY_SERVICE: &str = colmenis_credential_store::keychain::this_build(
+    colmenis_credential_store::keychain::JEV_KEY,
+    colmenis_credential_store::keychain::JEV_KEY_DEBUG,
 );
 /// The service before 1.0. Reads copy a key found only there; clearing removes it too.
 #[cfg_attr(test, allow(dead_code))]
-const PREVIOUS_KEY_SERVICE: &str = buzz_credential_store::keychain::this_build(
-    buzz_credential_store::keychain::LEGACY_JEV_KEY,
-    buzz_credential_store::keychain::LEGACY_JEV_KEY_DEBUG,
+const PREVIOUS_KEY_SERVICE: &str = colmenis_credential_store::keychain::this_build(
+    colmenis_credential_store::keychain::LEGACY_JEV_KEY,
+    colmenis_credential_store::keychain::LEGACY_JEV_KEY_DEBUG,
 );
 #[cfg_attr(test, allow(dead_code))]
 pub(crate) const KEY_ACCOUNT: &str = "typesafe";
@@ -129,7 +129,7 @@ fn clear_with<E>(delete: impl FnMut(&str) -> Result<(), E>) -> Result<(), E> {
 ))]
 mod platform {
     use super::*;
-    use buzz_credential_store::{self as credentials, Error};
+    use colmenis_credential_store::{self as credentials, Error};
     fn error(error: Error) -> String {
         match error {
             Error::Denied if cfg!(target_os = "macos") => {

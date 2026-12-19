@@ -17,7 +17,7 @@ let url;
 
 test.beforeAll(async () => {
   const root = fileURLToPath(new URL("../../", import.meta.url));
-  directory = await mkdtemp(join(tmpdir(), "buzz-markdown-documents-"));
+  directory = await mkdtemp(join(tmpdir(), "colmenis-markdown-documents-"));
   const config = {
     root,
     configFile: false,
@@ -205,7 +205,7 @@ test("document screens keep their roles, elements and code actions in their host
             expect(read.nested, where).toBe("circle");
         }
         // Screenshots come before any copy, so no notification covers them.
-        await expect(page.locator(".buzz-toast")).toHaveCount(0);
+        await expect(page.locator(".colmenis-toast")).toHaveCount(0);
         if (browserName === "chromium")
           for (const screen of Object.keys(ROLES))
             await page.locator(`[data-screen="${screen}"]`).screenshot({

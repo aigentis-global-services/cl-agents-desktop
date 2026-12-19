@@ -13,7 +13,7 @@ const invalid = () =>
 const hex = /^[0-9a-f]{64}$/;
 export const canonicalChannel = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 
-/** Same authority normalization as buzz-core::tenant::normalize_host. Never use the local broker host. */
+/** Same authority normalization as colmenis-core::tenant::normalize_host. Never use the local broker host. */
 export function threadAuthority(origin: string) {
   const url = new URL(origin);
   if (
@@ -28,7 +28,7 @@ export function threadAuthority(origin: string) {
     .replace(/\.$/, "");
 }
 
-/** NIP-CW thread-mode v1, identical to buzz-core::thread_window::Request::binding. */
+/** NIP-CW thread-mode v1, identical to colmenis-core::thread_window::Request::binding. */
 export async function threadBinding(
   filter: ReadFilter,
   origin: string,

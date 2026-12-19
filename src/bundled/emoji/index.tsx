@@ -49,7 +49,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   // The pickers link to that card only where it exists and can be opened.
   ctx.inject(["relay", "settingsCards", "navigation"], (scope) => {
-    const section = `${ctx.pluginOwner?.id ?? "buzz.emoji"}/custom-emoji`;
+    const section = `${ctx.pluginOwner?.id ?? "colmenis.emoji"}/custom-emoji`;
     scope.effect(() =>
       addEmoji.provide(
         () =>

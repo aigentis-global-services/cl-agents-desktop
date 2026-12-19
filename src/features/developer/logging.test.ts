@@ -48,7 +48,7 @@ it("updates existing/future tags and never coalesces the firehose", () => {
   expect(isLogLevel(4)).toBe(false);
 });
 it("applies only valid saved responses and leaves the previous level on failure", async () => {
-  vi.stubEnv("BUZZ_DEV_SETTINGS", "1");
+  vi.stubEnv("COLMENIS_DEV_SETTINGS", "1");
   const fetcher = vi
     .fn()
     .mockImplementation(async () =>

@@ -15,7 +15,7 @@ test("a new author's status follows their name, and their row reads nothing more
   const key = generateSecretKey();
   const author = getPublicKey(key);
   app.serveProfile(key, { name: "Newcomer" });
-  app.serveStatus(key, "🐝", "Buzzing");
+  app.serveStatus(key, "🐝", "Humming");
   const event = finalizeEvent(
     {
       kind: 9,
@@ -30,7 +30,7 @@ test("a new author's status follows their name, and their row reads nothing more
     `[data-channel-timeline] [data-message-id="${event.id}"]`,
   );
   await expect(row.getByText("Newcomer", { exact: true })).toBeVisible();
-  await expect(row.getByRole("img", { name: /Buzzing/ })).toBeVisible();
+  await expect(row.getByRole("img", { name: /Humming/ })).toBeVisible();
   const reads = (kind) =>
     app.report.queries.filter(
       ({ filter }) =>

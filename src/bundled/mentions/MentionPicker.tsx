@@ -399,7 +399,7 @@ export function MentionPicker({
               <p role="status">Channel membership unavailable.</p>
             )}
             <div
-              className={`${styles.mentionChoices} buzz-thin-scrollbar`}
+              className={`${styles.mentionChoices} colmenis-thin-scrollbar`}
               id={highlight.listId}
               {...highlight.listProps}
             >

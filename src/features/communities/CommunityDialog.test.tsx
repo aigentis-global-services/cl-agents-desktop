@@ -98,7 +98,9 @@ it("publishes a description-only edit to an existing community profile", async (
   await user.clear(description);
   await user.type(description, "After");
   // A stray outside click keeps the dialog and the typed profile.
-  const backdrop = document.querySelector(".buzz-dialog-backdrop") as Element;
+  const backdrop = document.querySelector(
+    ".colmenis-dialog-backdrop",
+  ) as Element;
   fireEvent.pointerDown(backdrop);
   fireEvent.mouseDown(backdrop);
   fireEvent.click(backdrop);

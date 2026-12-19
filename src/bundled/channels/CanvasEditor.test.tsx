@@ -161,7 +161,7 @@ it("keeps a restored conflict draft until explicit confirmed reload", async () =
     if (dismissal === "backdrop")
       await user.click(
         confirmation.parentElement?.querySelector(
-          ".buzz-dialog-backdrop",
+          ".colmenis-dialog-backdrop",
         ) as Element,
       );
     else if (dismissal === "escape") await user.keyboard("{Escape}");
@@ -1003,7 +1003,7 @@ it("loads history only on demand and preserves draft/base through preview and ca
     else
       await user.click(
         confirm.parentElement?.querySelector(
-          ".buzz-dialog-backdrop",
+          ".colmenis-dialog-backdrop",
         ) as Element,
       );
     await waitFor(() => expect(confirm).not.toBeInTheDocument());

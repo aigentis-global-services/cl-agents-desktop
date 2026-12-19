@@ -45,7 +45,7 @@ export type Turn = {
   published?: string[];
 };
 
-export const TURNS_KEY = "buzz-changesets-turns.v1";
+export const TURNS_KEY = "colmenis-changesets-turns.v1";
 export const KEEP = 300;
 /** Messages this long after a turn ends still count as its reply. */
 const GRACE_MS = 15_000;
@@ -65,7 +65,7 @@ const workKey = (work: Work) =>
 const sessionOf = (work: Work) =>
   `${work.agent}:${work.channelId}:${work.thread ? work.threadRootId : ""}`;
 
-/** An agent Buzz runs here, not on another machine or a remote target. Only
+/** An agent Colmenis runs here, not on another machine or a remote target. Only
  * such a turn works in the folders on this computer. */
 const runsHere = (session: RelaySession, agent: string) =>
   session.agentChoices
@@ -118,7 +118,7 @@ export function createTurns(git: Git, storage: Storage = localStorage) {
         JSON.stringify(turns.filter((t) => t.end && changed(t)).slice(-KEEP)),
       );
     } catch {
-      // Storage full or off: the cards last until Buzz restarts.
+      // Storage full or off: the cards last until Colmenis restarts.
     }
   };
   const save = () => {
@@ -447,7 +447,7 @@ export function createTurns(git: Git, storage: Storage = localStorage) {
       const { checkout, after } = recorded(id, index);
       return filePatch(git, checkout, checkout.before, after, file);
     },
-    /** The turn and checkout a panel link names, if this Buzz recorded it. */
+    /** The turn and checkout a panel link names, if this Colmenis recorded it. */
     find,
   };
 }

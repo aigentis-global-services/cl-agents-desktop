@@ -146,11 +146,11 @@ test("a scenario that never finishes is aborted and fails at the timeout", {
 });
 
 test("the recorded relay is the validated origin of Vite's environment for its mode", async (t) => {
-  const directory = await mkdtemp(path.join(tmpdir(), "buzz-profile-env-"));
-  const original = process.env.BUZZ_RELAY_URL;
+  const directory = await mkdtemp(path.join(tmpdir(), "colmenis-profile-env-"));
+  const original = process.env.COLMENIS_RELAY_URL;
   const setProcess = (value) => {
-    if (value === undefined) delete process.env.BUZZ_RELAY_URL;
-    else process.env.BUZZ_RELAY_URL = value;
+    if (value === undefined) delete process.env.COLMENIS_RELAY_URL;
+    else process.env.COLMENIS_RELAY_URL = value;
   };
   t.after(async () => {
     setProcess(original);
@@ -158,12 +158,12 @@ test("the recorded relay is the validated origin of Vite's environment for its m
   });
   await writeFile(
     path.join(directory, ".env.staging"),
-    "BUZZ_RELAY_URL=wss://staging.example\n",
+    "COLMENIS_RELAY_URL=wss://staging.example\n",
   );
   const relay = async (file, environment, mode = "development") => {
     await writeFile(
       path.join(directory, ".env.local"),
-      file === undefined ? "" : `BUZZ_RELAY_URL='${file}'\n`,
+      file === undefined ? "" : `COLMENIS_RELAY_URL='${file}'\n`,
     );
     setProcess(environment);
     return await configuredRelay(mode, directory);
@@ -238,7 +238,7 @@ test("web profiling waits for its authenticated Vite listening marker", async ()
 
   child.stdout.emit(
     "data",
-    'BUZZ_PROFILE_VITE_READY:other-token:{"address":"::1","port":1430}\n',
+    'COLMENIS_PROFILE_VITE_READY:other-token:{"address":"::1","port":1430}\n',
   );
   let settled = false;
   void ready.then(() => (settled = true));
@@ -247,7 +247,7 @@ test("web profiling waits for its authenticated Vite listening marker", async ()
 
   child.stderr.emit(
     "data",
-    'BUZZ_PROFILE_VITE_READY:owned-token:{"address":"127.0.0.1","port":1430}\n',
+    'COLMENIS_PROFILE_VITE_READY:owned-token:{"address":"127.0.0.1","port":1430}\n',
   );
   assert.equal(await ready, "http://127.0.0.1:1430");
 });
@@ -298,7 +298,7 @@ test("inspector requests reject after the transport closes", async () => {
 });
 
 async function webFixture(t, scenario) {
-  const directory = await mkdtemp(path.join(tmpdir(), "buzz-profile-web-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "colmenis-profile-web-"));
   const fixtures = new URL("./fixtures/profile-web/", import.meta.url);
   for (const name of [
     "scripts",
@@ -343,17 +343,17 @@ async function webFixture(t, scenario) {
   );
   await writeFile(
     path.join(directory, ".env.local"),
-    "BUZZ_RELAY_URL=wss://relay.example\n",
+    "COLMENIS_RELAY_URL=wss://relay.example\n",
   );
   await writeFile(
     path.join(directory, ".env.staging"),
-    "BUZZ_RELAY_URL=wss://staging.example\n",
+    "COLMENIS_RELAY_URL=wss://staging.example\n",
   );
   const child = fork(path.join(directory, "driver.mjs"), [], {
     cwd: directory,
     env: {
       PATH: process.env.PATH,
-      BUZZ_TEST_SCENARIO: JSON.stringify(scenario),
+      COLMENIS_TEST_SCENARIO: JSON.stringify(scenario),
     },
     stdio: ["ignore", "pipe", "pipe", "ipc"],
   });

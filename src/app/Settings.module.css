@@ -7,7 +7,7 @@
   container-type: inline-size;
   overflow: hidden;
 }
-.root > [data-buzz-surface] {
+.root > [data-colmenis-surface] {
   height: 100%;
   overflow: hidden;
 }
@@ -135,7 +135,7 @@
   padding: var(--dialog-padding);
 }
 
-.pluginHeading > [class~="buzz-content-header"] {
+.pluginHeading > [class~="colmenis-content-header"] {
   margin-block-end: var(--space-6);
 }
 
@@ -407,7 +407,7 @@
 
 @container (max-width: 12rem) {
   .pluginCategories [data-layout="rows"],
-  .pluginCategories [class~="buzz-content-header"] {
+  .pluginCategories [class~="colmenis-content-header"] {
     --settings-group-inset: var(--space-1);
   }
 
@@ -430,16 +430,16 @@
     padding-top: 0;
   }
 
-  .pluginRow [class~="buzz-choice-row"] {
+  .pluginRow [class~="colmenis-choice-row"] {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .pluginRow [class~="buzz-choice-row-content"] {
+  .pluginRow [class~="colmenis-choice-row-content"] {
     display: contents;
   }
 
-  .pluginRow [class~="buzz-choice-row-description"] {
+  .pluginRow [class~="colmenis-choice-row-description"] {
     grid-column: 1 / -1;
   }
 
@@ -750,6 +750,6 @@
   white-space: nowrap;
 }
 
-.pluginRow [class~="buzz-choice-row-content"] {
+.pluginRow [class~="colmenis-choice-row-content"] {
   grid-template-columns: minmax(0, 1fr);
 }

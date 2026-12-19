@@ -418,7 +418,7 @@ it("renders an unavailable card on load errors", () => {
 });
 
 it("renders an unavailable card for native audio without the media listener", async () => {
-  const native = `buzz-media://localhost/${encodeURIComponent("https://relay.test/media/" + "b".repeat(64) + ".mp3")}`;
+  const native = `colmenis-media://localhost/${encodeURIComponent("https://relay.test/media/" + "b".repeat(64) + ".mp3")}`;
   const { container } = render(
     <AudioAttachment
       attachment={{ url: "https://fixture.test/audio.mp3", kind: "audio" }}

@@ -1,4 +1,4 @@
-// The real claude.sh switching releases in a throwaway home, as Buzz builds
+// The real claude.sh switching releases in a throwaway home, as Colmenis builds
 // sharing one folder do.
 import {
   type ExecFileOptions,
@@ -66,14 +66,14 @@ function run(
   return running;
 }
 
-/** Buzz's claude-code folder in a new home, holding fake `releases` with `current`. */
+/** Colmenis's claude-code folder in a new home, holding fake `releases` with `current`. */
 async function disk(releases: readonly string[], current?: string) {
-  const home = await mkdtemp(join(tmpdir(), "buzz-claude-"));
+  const home = await mkdtemp(join(tmpdir(), "colmenis-claude-"));
   homes.push(home);
   const dir =
     process.platform === "darwin"
-      ? join(home, "Library/Application Support/Buzz/claude-code")
-      : join(home, ".local/share/buzz/claude-code");
+      ? join(home, "Library/Application Support/Colmenis/claude-code")
+      : join(home, ".local/share/colmenis/claude-code");
   for (const version of releases) {
     const binary = join(dir, version, "claude");
     await mkdir(dirname(binary), { recursive: true });
@@ -414,7 +414,7 @@ async function reviewHome() {
   const { home } = await disk([]);
   const review = join(
     home,
-    "Library/Application Support/Buzz/claude-code-review-home",
+    "Library/Application Support/Colmenis/claude-code-review-home",
   );
   return {
     home,

@@ -144,7 +144,9 @@ function selectedSettingsScope(services: AppServices) {
 function ConnectedApp({ services }: { services: AppServices }) {
   return (
     <ToastProvider
-      portalContainer={document.getElementById("buzz-toast-root") ?? undefined}
+      portalContainer={
+        document.getElementById("colmenis-toast-root") ?? undefined
+      }
     >
       <AgentCompletionNotifications services={services} />
       <AgentsContext.Provider value={services.agents}>
@@ -426,7 +428,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
       ),
     [services],
   );
-  // macOS Buzz → Check for Updates… checks and shows the result in Settings.
+  // macOS Colmenis → Check for Updates… checks and shows the result in Settings.
   // Behind a modal it does nothing, unless that modal is a navigation visit
   // such as Settings itself.
   useEffect(() => {
@@ -451,8 +453,9 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
             void services.updates.checkForUpdate();
         });
     };
-    window.addEventListener("buzz:check-for-updates", check);
-    return () => window.removeEventListener("buzz:check-for-updates", check);
+    window.addEventListener("colmenis:check-for-updates", check);
+    return () =>
+      window.removeEventListener("colmenis:check-for-updates", check);
   }, [services]);
   useEffect(
     () => registerNavigationShortcuts(services.shortcuts, services.navigation),
@@ -622,16 +625,20 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
   );
   // Keep the parser launch surface through local bootstrap, not network refresh.
   if (!settings && restoring)
-    return document.getElementById("buzz-launch") ? null : (
-      <div className="buzz-launch" role="status" aria-label="Opening Colmenis">
+    return document.getElementById("colmenis-launch") ? null : (
+      <div
+        className="colmenis-launch"
+        role="status"
+        aria-label="Opening Colmenis"
+      >
         <LoadingWindowHeader />
         <picture>
           <source
             media="(prefers-reduced-motion: reduce)"
-            srcSet="/buzz-mark.svg"
+            srcSet="/colmenis-mark.svg"
           />
           <img
-            src="/buzz-loading-mark.svg"
+            src="/colmenis-loading-mark.svg"
             alt="Colmenis"
             width="72"
             height="72"
@@ -650,7 +657,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
     // a native Back would land after the page opened.
     if (!recovering)
       select(
-        "buzz.channels/channels",
+        "colmenis.channels/channels",
         entry.target.join ? { replace: true } : undefined,
       );
     // Then no other visit may present that community's join again.
@@ -742,15 +749,15 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
     (failureKind === "link" ||
       failureKind === "denied" ||
       route.target.kind === "conversation" ||
-      (route.selected !== "buzz.channels/channels" &&
+      (route.selected !== "colmenis.channels/channels" &&
         route.selected !== "home")) &&
-    route.pages.some((page) => page.key === "buzz.channels/channels");
+    route.pages.some((page) => page.key === "colmenis.channels/channels");
   const messagesButton = (variant: "primary" | "quiet") =>
     leaveForMessages ? (
       <Button
         type="button"
         variant={variant}
-        onClick={() => select("buzz.channels/channels")}
+        onClick={() => select("colmenis.channels/channels")}
       >
         Go to Messages
       </Button>

@@ -35,7 +35,7 @@ export function writeClipboardRichText(
   ]);
 }
 
-/** How long a copied secret stays on the clipboard before Buzz clears it. */
+/** How long a copied secret stays on the clipboard before Colmenis clears it. */
 export const SECRET_CLIPBOARD_SECONDS = 60;
 
 /** Copies a secret such as a private key. In the app, the host writes it and

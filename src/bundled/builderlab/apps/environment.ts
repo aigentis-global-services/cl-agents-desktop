@@ -1,16 +1,17 @@
 // Which Apps Platform a Builderlab sign-in deploys to: the control plane of
 // the same tenant, since its session is only valid there. A build's
-// `BUZZ_BUILDERLAB_APPS_CONTROL_PLANE` serves its own login origin. Kept in step
+// `COLMENIS_BUILDERLAB_APPS_CONTROL_PLANE` serves its own login origin. Kept in step
 // with `apps_control_plane` in crates/plugin-manager, which grants the plugin
 // that origin.
-// aiGentis: no default control plane; set `BUZZ_BUILDERLAB_APPS_CONTROL_PLANE`.
+// aiGentis: no default control plane; set `COLMENIS_BUILDERLAB_APPS_CONTROL_PLANE`.
 const CONTROL_PLANES: Readonly<Record<string, string>> = {};
 
 /** The control plane for the configured Builderlab URL, if it has one. */
 export function controlPlane(
-  value = import.meta.env.VITE_BUZZ_BUILDERLAB_URL ?? "",
-  login = import.meta.env.VITE_BUZZ_BUILDERLAB_URL ?? "",
-  configured = import.meta.env.VITE_BUZZ_BUILDERLAB_APPS_CONTROL_PLANE ?? "",
+  value = import.meta.env.VITE_COLMENIS_BUILDERLAB_URL ?? "",
+  login = import.meta.env.VITE_COLMENIS_BUILDERLAB_URL ?? "",
+  configured = import.meta.env.VITE_COLMENIS_BUILDERLAB_APPS_CONTROL_PLANE ??
+    "",
 ) {
   try {
     const origin = new URL(value).origin;
@@ -58,9 +59,9 @@ export function isAppUrl(target: string) {
 
 /** Trusted build configuration, paired with the configured login origin. Empty disables native SSO. */
 export function viewerAppDomain(
-  origin = import.meta.env.VITE_BUZZ_BUILDERLAB_URL ?? "",
+  origin = import.meta.env.VITE_COLMENIS_BUILDERLAB_URL ?? "",
   configured: string | undefined = import.meta.env
-    .VITE_BUZZ_BUILDERLAB_APPS_DOMAIN,
+    .VITE_COLMENIS_BUILDERLAB_APPS_DOMAIN,
 ): string {
   if (configured !== undefined) return configured;
   try {
@@ -75,7 +76,7 @@ export function viewerAppDomain(
 /** A credential is only exchanged for app hosts in the same configured tenant. */
 export function isViewerTarget(
   target: string,
-  origin = import.meta.env.VITE_BUZZ_BUILDERLAB_URL ?? "",
+  origin = import.meta.env.VITE_COLMENIS_BUILDERLAB_URL ?? "",
   domain = viewerAppDomain(origin),
 ) {
   try {

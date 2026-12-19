@@ -1,108 +1,117 @@
 @layer components {
-  .buzz-settings-group,
-  .buzz-settings-page .buzz-content-header,
-  .buzz-settings-page .buzz-tab-panels[data-variant="panel"],
-  .buzz-settings-page .buzz-tabs[data-variant="panel"] {
+  .colmenis-settings-group,
+  .colmenis-settings-page .colmenis-content-header,
+  .colmenis-settings-page .colmenis-tab-panels[data-variant="panel"],
+  .colmenis-settings-page .colmenis-tabs[data-variant="panel"] {
     --settings-group-inset: var(--space-4);
     --settings-content-inset: calc(var(--settings-group-inset) + 1px);
   }
-  .buzz-settings-page .buzz-content-header:not(.buzz-settings-group *) {
+  .colmenis-settings-page
+    .colmenis-content-header:not(.colmenis-settings-group *) {
     padding-inline: var(--settings-content-inset);
   }
-  .buzz-settings-page .buzz-content-header {
+  .colmenis-settings-page .colmenis-content-header {
     flex-wrap: wrap;
   }
-  .buzz-settings-page .buzz-content-header-actions {
+  .colmenis-settings-page .colmenis-content-header-actions {
     flex-wrap: wrap;
     gap: var(--space-2);
     max-inline-size: 100%;
   }
-  .buzz-settings-page .buzz-tabs[data-variant="panel"] .buzz-tabs-list {
+  .colmenis-settings-page
+    .colmenis-tabs[data-variant="panel"]
+    .colmenis-tabs-list {
     padding-inline: var(--settings-content-inset);
     scroll-padding-inline: var(--settings-content-inset);
   }
-  .buzz-settings-page .buzz-content-header:not([data-inline]) {
+  .colmenis-settings-page .colmenis-content-header:not([data-inline]) {
     margin-block-end: var(--space-8);
   }
-  .buzz-settings-page
-    .buzz-content-header:not([data-inline])
-    > .buzz-content-header-copy
-    > .buzz-content-header-title {
+  .colmenis-settings-page
+    .colmenis-content-header:not([data-inline])
+    > .colmenis-content-header-copy
+    > .colmenis-content-header-title {
     @apply text-heading;
   }
-  .buzz-settings-page .buzz-content-header-subtitle,
-  .buzz-settings-group .buzz-field-description,
-  .buzz-settings-group .buzz-preference-row-description {
+  .colmenis-settings-page .colmenis-content-header-subtitle,
+  .colmenis-settings-group .colmenis-field-description,
+  .colmenis-settings-group .colmenis-preference-row-description {
     @apply text-caption;
   }
-  .buzz-settings-group .buzz-preference-row-content {
+  .colmenis-settings-group .colmenis-preference-row-content {
     gap: var(--space-half);
   }
-  .buzz-settings-group {
+  .colmenis-settings-group {
     min-width: 0;
     overflow-wrap: anywhere;
     padding: 0 var(--settings-group-inset);
     border: 1px solid var(--border-standard);
     border-radius: var(--radius-container);
   }
-  .buzz-settings-group[data-layout="rows"] > * + * {
+  .colmenis-settings-group[data-layout="rows"] > * + * {
     border-block-start: 1px solid var(--border-standard);
   }
   /* The form's padding and gap already space its children; a row's own
      padding would double that, so it only applies between `rows` dividers. */
-  .buzz-settings-group[data-layout="form"] > .buzz-preference-row {
+  .colmenis-settings-group[data-layout="form"] > .colmenis-preference-row {
     padding-block: 0;
   }
   /* Embedded disclosures share the group's frame and row content inset. */
-  .buzz-settings-group[data-layout="rows"]
-  > .buzz-accordion[data-variant="settings"] {
+  .colmenis-settings-group[data-layout="rows"]
+  > .colmenis-accordion[data-variant="settings"] {
     margin-inline: calc(0px - var(--settings-group-inset));
   }
-  .buzz-settings-group[data-layout="rows"]
-    > .buzz-accordion:is([data-variant="settings"], [data-variant="popout"])
-    + .buzz-preference-row {
+  .colmenis-settings-group[data-layout="rows"]
+    > .colmenis-accordion:is([data-variant="settings"], [data-variant="popout"])
+    + .colmenis-preference-row {
     margin-inline: calc(0px - var(--settings-group-inset));
     padding-inline: var(--settings-group-inset);
   }
-  .buzz-settings-group[data-layout="rows"]
-    > .buzz-accordion[data-variant="settings"]
+  .colmenis-settings-group[data-layout="rows"]
+    > .colmenis-accordion[data-variant="settings"]
     :is(
-      .buzz-accordion-item,
-      .buzz-accordion-trigger,
-      .buzz-accordion-content
+      .colmenis-accordion-item,
+      .colmenis-accordion-trigger,
+      .colmenis-accordion-content
     ) {
     border: 0;
     border-radius: 0;
   }
-  .buzz-settings-group[data-layout="rows"]
-    > .buzz-accordion[data-variant="settings"]
-    :is(.buzz-accordion-trigger, .buzz-accordion-content) {
+  .colmenis-settings-group[data-layout="rows"]
+    > .colmenis-accordion[data-variant="settings"]
+    :is(.colmenis-accordion-trigger, .colmenis-accordion-content) {
     padding-inline: var(--settings-group-inset);
   }
-  .buzz-settings-group[data-layout="rows"]
-    > .buzz-accordion[data-variant="settings"]
-    .buzz-accordion-content {
+  .colmenis-settings-group[data-layout="rows"]
+    > .colmenis-accordion[data-variant="settings"]
+    .colmenis-accordion-content {
     padding-block-start: 0;
   }
-  .buzz-settings-group[data-layout="rows"]
-    > .buzz-accordion[data-variant="popout"] {
+  .colmenis-settings-group[data-layout="rows"]
+    > .colmenis-accordion[data-variant="popout"] {
     --accordion-row-inset: var(--settings-group-inset);
     margin-inline: calc(0px - var(--settings-group-inset));
     padding-inline: 0;
 
-    &:has(> .buzz-accordion-item:first-child[data-open])::after,
-    &:has(> .buzz-accordion-item:last-child[data-open])
+    &:has(> .colmenis-accordion-item:first-child[data-open])::after,
+    &:has(> .colmenis-accordion-item:last-child[data-open])
       + :is(
-        .buzz-accordion:is([data-variant="settings"], [data-variant="popout"]),
-        .buzz-preference-row
+        .colmenis-accordion:is(
+          [data-variant="settings"],
+          [data-variant="popout"]
+        ),
+        .colmenis-preference-row
       )::after {
       content: none;
     }
   }
-  .buzz-settings-group[data-layout="rows"] {
-    > * + .buzz-accordion[data-variant="popout"],
-    > .buzz-accordion[data-variant="popout"]
-      + :is(.buzz-accordion[data-variant="settings"], .buzz-preference-row) {
+  .colmenis-settings-group[data-layout="rows"] {
+    > * + .colmenis-accordion[data-variant="popout"],
+    > .colmenis-accordion[data-variant="popout"]
+      + :is(
+        .colmenis-accordion[data-variant="settings"],
+        .colmenis-preference-row
+      ) {
       position: relative;
       border-block-start-color: transparent;
 
@@ -116,63 +125,65 @@
       }
     }
   }
-  .buzz-settings-group[data-layout="form"] {
+  .colmenis-settings-group[data-layout="form"] {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
     padding-block: var(--space-4);
   }
-  .buzz-settings-group[data-layout="cards"] {
+  .colmenis-settings-group[data-layout="cards"] {
     display: grid;
     gap: var(--space-2);
     padding: 0;
     border: 0;
   }
-  .buzz-settings-group[data-layout="cards"] > * {
+  .colmenis-settings-group[data-layout="cards"] > * {
     padding-inline: var(--settings-group-inset);
     border: 1px solid var(--border-standard);
     border-radius: var(--radius-container);
   }
-  .buzz-settings-group[data-layout="form"] > .buzz-button {
+  .colmenis-settings-group[data-layout="form"] > .colmenis-button {
     justify-self: start;
   }
   @container (max-width: 24rem) {
-    .buzz-settings-page
-      .buzz-content-header[data-align="end"]
-      > .buzz-content-header-copy {
+    .colmenis-settings-page
+      .colmenis-content-header[data-align="end"]
+      > .colmenis-content-header-copy {
       flex-basis: 100%;
     }
-    .buzz-settings-group,
-    .buzz-settings-page .buzz-content-header,
-    .buzz-settings-page .buzz-tab-panels[data-variant="panel"],
-    .buzz-settings-page .buzz-tabs[data-variant="panel"] {
+    .colmenis-settings-group,
+    .colmenis-settings-page .colmenis-content-header,
+    .colmenis-settings-page .colmenis-tab-panels[data-variant="panel"],
+    .colmenis-settings-page .colmenis-tabs[data-variant="panel"] {
       --settings-group-inset: var(--space-3);
     }
     [data-preference-description-layout="wide"]
-      .buzz-preference-row[data-has-icon] {
+      .colmenis-preference-row[data-has-icon] {
       grid-template-columns: auto minmax(0, 1fr) var(--preference-row-trailing);
       row-gap: var(--space-1);
     }
-    [data-preference-description-layout="wide"] .buzz-preference-row-content {
+    [data-preference-description-layout="wide"]
+      .colmenis-preference-row-content {
       display: contents;
     }
-    [data-preference-description-layout="wide"] .buzz-preference-row-label {
+    [data-preference-description-layout="wide"] .colmenis-preference-row-label {
       grid-column: 2;
     }
     [data-preference-description-layout="wide"]
-      .buzz-preference-row-description {
+      .colmenis-preference-row-description {
       grid-column: 2 / -1;
     }
-    [data-preference-description-layout="wide"] .buzz-preference-row-trailing {
+    [data-preference-description-layout="wide"]
+      .colmenis-preference-row-trailing {
       grid-column: 3;
       grid-row: 1;
     }
   }
   @container (max-width: 8rem) {
-    .buzz-settings-group,
-    .buzz-settings-page .buzz-content-header,
-    .buzz-settings-page .buzz-tab-panels[data-variant="panel"],
-    .buzz-settings-page .buzz-tabs[data-variant="panel"] {
+    .colmenis-settings-group,
+    .colmenis-settings-page .colmenis-content-header,
+    .colmenis-settings-page .colmenis-tab-panels[data-variant="panel"],
+    .colmenis-settings-page .colmenis-tabs[data-variant="panel"] {
       --settings-group-inset: var(--space-1);
     }
   }
@@ -180,51 +191,54 @@
   /* Rows a choice above reveals in place. The wrapper is one group child, so
    * the group's divider above it is dropped; its rows draw their own, starting
    * at the revealing row's title so they read as part of that choice. */
-  .buzz-settings-group[data-layout="rows"] > .buzz-settings-group-expand {
+  .colmenis-settings-group[data-layout="rows"]
+  > .colmenis-settings-group-expand {
     display: grid;
     grid-template-rows: 0fr;
     border-block-start-color: transparent;
     transition: grid-template-rows var(--duration-panel-enter)
       var(--easing-enter);
   }
-  .buzz-settings-group[data-layout="rows"]
-    > .buzz-settings-group-expand[data-open] {
+  .colmenis-settings-group[data-layout="rows"]
+    > .colmenis-settings-group-expand[data-open] {
     grid-template-rows: 1fr;
   }
-  .buzz-settings-group-expand-rows {
+  .colmenis-settings-group-expand-rows {
     min-height: 0;
     overflow: hidden;
     opacity: 0;
     transition: opacity var(--duration-panel-enter) var(--easing-enter);
   }
-  .buzz-settings-group-expand[data-open] > .buzz-settings-group-expand-rows {
+  .colmenis-settings-group-expand[data-open]
+    > .colmenis-settings-group-expand-rows {
     opacity: 1;
   }
-  .buzz-settings-group[data-layout="rows"]
-    .buzz-settings-group-expand-rows
+  .colmenis-settings-group[data-layout="rows"]
+    .colmenis-settings-group-expand-rows
     > * {
     margin-inline-start: calc(var(--space-5) + var(--space-4));
     border-block-start: 1px solid var(--border-standard);
   }
-  .buzz-settings-group-expand[data-open]
-    > .buzz-settings-group-expand-rows
+  .colmenis-settings-group-expand[data-open]
+    > .colmenis-settings-group-expand-rows
     > * {
-    animation: buzz-settings-row-enter var(--duration-panel-enter)
+    animation: colmenis-settings-row-enter var(--duration-panel-enter)
       var(--easing-enter) both;
   }
-  @keyframes buzz-settings-row-enter {
+  @keyframes colmenis-settings-row-enter {
     from {
       opacity: 0;
       transform: translateY(-4px);
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .buzz-settings-group[data-layout="rows"] > .buzz-settings-group-expand,
-    .buzz-settings-group-expand-rows {
+    .colmenis-settings-group[data-layout="rows"]
+      > .colmenis-settings-group-expand,
+    .colmenis-settings-group-expand-rows {
       transition: none;
     }
-    .buzz-settings-group-expand[data-open]
-      > .buzz-settings-group-expand-rows
+    .colmenis-settings-group-expand[data-open]
+      > .colmenis-settings-group-expand-rows
       > * {
       animation: none;
     }
@@ -232,7 +246,7 @@
 
   /* A short read-only value in running text, such as what a setting chose. */
   /* A quiet fill, no border. */
-  .buzz-value-chip {
+  .colmenis-value-chip {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
@@ -249,24 +263,24 @@
     line-height: var(--space-5);
     vertical-align: middle;
   }
-  .buzz-value-chip-icon {
+  .colmenis-value-chip-icon {
     display: inline-flex;
     flex: none;
     width: 12px;
     height: 12px;
   }
-  .buzz-value-chip-icon > svg {
+  .colmenis-value-chip-icon > svg {
     width: 100%;
     height: 100%;
   }
   /* "Uses [chip] (i)": the chip's -1px margin keeps the line at 18px, so a
    * result doesn't shift the row. */
-  .buzz-uses-line {
+  .colmenis-uses-line {
     gap: calc(var(--space-1) + var(--space-half));
     min-block-size: calc(var(--space-4) + var(--space-half));
   }
   /* The (i) after the chip when Automatic had to skip a harness. */
-  .buzz-uses-info {
+  .colmenis-uses-info {
     display: inline-grid;
     place-items: center;
     inline-size: var(--space-5);
@@ -279,16 +293,16 @@
     color: var(--text-secondary);
     cursor: help;
   }
-  .buzz-uses-info:hover,
-  .buzz-uses-info:focus-visible {
+  .colmenis-uses-info:hover,
+  .colmenis-uses-info:focus-visible {
     background: var(--affordance-subtle-hover);
     color: var(--text-standard);
   }
-  .buzz-uses-info:focus-visible {
+  .colmenis-uses-info:focus-visible {
     outline: 2px solid var(--border-focus);
     outline-offset: 1px;
   }
-  .buzz-value-chip-text {
+  .colmenis-value-chip-text {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;

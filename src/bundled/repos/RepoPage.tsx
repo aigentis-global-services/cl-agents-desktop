@@ -16,9 +16,9 @@ import type {
 } from "../../features/navigation/controller";
 import type { NavigationScope } from "../../features/navigation/targets";
 import {
-  buzzLinkTarget,
-  isBuzzLink,
-} from "../../features/navigation/buzz-links";
+  colmenisLinkTarget,
+  isColmenisLink,
+} from "../../features/navigation/colmenis-links";
 import { useRelayConnection, useChannelList } from "../../features/relay/react";
 import { useReauthorizedRetry } from "../../features/relay/RecoveryNotice";
 import {
@@ -669,9 +669,9 @@ const COMPONENTS: Components = {
         target="_blank"
         rel="noopener noreferrer"
         onClick={(event) => {
-          if (links && href && isBuzzLink(href)) {
+          if (links && href && isColmenisLink(href)) {
             event.preventDefault();
-            const target = buzzLinkTarget(href, links.scope);
+            const target = colmenisLinkTarget(href, links.scope);
             if (target) void links.open(target);
           }
         }}
@@ -704,9 +704,10 @@ export function Body({
       <MarkdownDocument
         content={text}
         profile={PROFILE}
-        // Buzz links are admitted only in the current scope.
+        // Colmenis links are admitted only in the current scope.
         urlTransform={(url) => {
-          if (isBuzzLink(url)) return buzzLinkTarget(url, scope) ? url : "";
+          if (isColmenisLink(url))
+            return colmenisLinkTarget(url, scope) ? url : "";
           return /^(https?:|mailto:)/i.test(url) ? url : "";
         }}
         components={COMPONENTS}

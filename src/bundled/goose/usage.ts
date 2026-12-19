@@ -35,10 +35,10 @@ const count = (value: unknown) =>
     ? value
     : undefined;
 
-/** Where Buzz started the session, and what was asked, from its first
+/** Where Colmenis started the session, and what was asked, from its first
  * prompt's context and event. A watch's or timer's one-off session has no
  * channel. */
-function buzzStart(messages: readonly Message[]) {
+function colmenisStart(messages: readonly Message[]) {
   const first = messages.find(
     (message) =>
       message.role === "user" && message.metadata?.userVisible !== false,
@@ -73,7 +73,7 @@ export function sessionUsage(
   id: string,
   messages: readonly Message[],
 ): Omit<SessionUsage, "revision"> | undefined {
-  const start = buzzStart(messages);
+  const start = colmenisStart(messages);
   const times = messages.map((message) => message.created * 1000);
   if (!start || !times.length) return undefined;
   const observations: UsageObservation[] = [];

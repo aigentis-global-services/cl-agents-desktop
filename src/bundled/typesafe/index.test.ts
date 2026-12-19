@@ -12,7 +12,7 @@ async function setup(native: Parameters<typeof createApply>[0]) {
   });
   const decisions = new DecisionsService(root, undefined);
   await root
-    .extend({ pluginOwner: { id: "buzz.typesafe", revision: "one" } })
+    .extend({ pluginOwner: { id: "colmenis.typesafe", revision: "one" } })
     .plugin({ inject, apply: createApply(native) })
     .await();
   await flush();
@@ -24,7 +24,7 @@ it("offers TypeSafe as a decision provider, which needs a key in the browser", a
   expect(decisions.providers().map((provider) => provider.label)).toEqual([
     "TypeSafe",
   ]);
-  expect(decisions.backend()).toBe("buzz.typesafe/typesafe");
+  expect(decisions.backend()).toBe("colmenis.typesafe/typesafe");
   expect(decisions.status()).toBe("needs-setup");
   await expect(
     decisions.decide({
@@ -33,7 +33,7 @@ it("offers TypeSafe as a decision provider, which needs a key in the browser", a
     }),
   ).resolves.toEqual({
     outcome: "failed",
-    backend: "buzz.typesafe/typesafe",
+    backend: "colmenis.typesafe/typesafe",
     reason: "unavailable",
   });
 });
@@ -58,7 +58,7 @@ it("is ready once native finds a saved key, and asks native to decide", async ()
   };
   await expect(decisions.decide(request)).resolves.toEqual({
     outcome: "answered",
-    backend: "buzz.typesafe/typesafe",
+    backend: "colmenis.typesafe/typesafe",
     model: "jev-1.13.0",
     answers: { a: { type: "yes_no", probability: 0.4 } },
   });
@@ -84,7 +84,7 @@ it.each([
     }),
   ).resolves.toEqual({
     outcome: "failed",
-    backend: "buzz.typesafe/typesafe",
+    backend: "colmenis.typesafe/typesafe",
     reason,
   });
 });

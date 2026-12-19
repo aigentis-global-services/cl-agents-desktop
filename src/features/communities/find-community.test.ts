@@ -11,9 +11,9 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
 const url = "https://relay.example.com:8443";
 const self = "76aa9daa7edc9c2e1dc6a2a90dbce10c1bd52f060fa6506ba7bad4f50240fc01";
-const buzz = {
-  name: "Buzz Relay",
-  software: "https://github.com/block/buzz",
+const colmenis = {
+  name: "Colmenis Relay",
+  software: "https://github.com/aigentis-global-services/cl-agents-core",
   version: "1.4.2",
   icon: "https://cdn.example.com/icon.png",
   self,
@@ -48,7 +48,7 @@ const failure = (answers: Record<string, Answer>) =>
 
 it("reports only what the relay publishes, with the icon sanitized, from two unauthenticated reads", async () => {
   const request = fetcher({
-    "/": Response.json(buzz),
+    "/": Response.json(colmenis),
     "/api/join-policy": Response.json({ policy }),
   });
   await expect(
@@ -56,7 +56,7 @@ it("reports only what the relay publishes, with the icon sanitized, from two una
   ).resolves.toEqual({
     url,
     host: "relay.example.com:8443",
-    name: "Buzz Relay",
+    name: "Colmenis Relay",
     icon: "https://cdn.example.com/icon.png",
     self,
     policy: {
@@ -74,8 +74,8 @@ it("reports only what the relay publishes, with the icon sanitized, from two una
   await expect(
     find({
       "/": Response.json({
-        software: "https://github.com/block/buzz",
-        buzz_v1: {},
+        software: "https://github.com/aigentis-global-services/cl-agents-core",
+        colmenis_v1: {},
         icon: "javascript:alert(1)",
         version: 3,
       }),
@@ -95,7 +95,7 @@ it.each([self.toUpperCase(), self.slice(1), 42, null])(
   async (value) => {
     await expect(
       find({
-        "/": Response.json({ ...buzz, self: value }),
+        "/": Response.json({ ...colmenis, self: value }),
         "/api/join-policy": html(404),
       }),
     ).resolves.toMatchObject({ self: undefined });
@@ -105,13 +105,13 @@ it.each([self.toUpperCase(), self.slice(1), 42, null])(
 it.each([
   ["a network failure", { "/": new TypeError("fetch failed") }, "unreachable"],
   ["a relay 5xx", { "/": html(503) }, "unreachable"],
-  ["an HTML page", { "/": html() }, "not-buzz"],
-  ["a 404", { "/": html(404) }, "not-buzz"],
-  ["a JSON array", { "/": Response.json([]) }, "not-buzz"],
+  ["an HTML page", { "/": html() }, "not-colmenis"],
+  ["a 404", { "/": html(404) }, "not-colmenis"],
+  ["a JSON array", { "/": Response.json([]) }, "not-colmenis"],
   [
     "another relay implementation",
     { "/": Response.json({ name: "strfry", software: "git+https://x" }) },
-    "not-buzz",
+    "not-colmenis",
   ],
   [
     "a Colmenis relay with no community bound to this host",
@@ -133,12 +133,12 @@ it.each([
 
 it("finds a released relay that does not advertise host-bound fields", async () => {
   // relay-v0.2.1 (the Helm chart's image) serves NIP-11 without
-  // read_state_snapshot or buzz_v1, and without icon until one is set.
+  // read_state_snapshot or colmenis_v1, and without icon until one is set.
   await expect(
     find({
       "/": Response.json({
-        name: "Buzz Relay",
-        software: "https://github.com/block/buzz",
+        name: "Colmenis Relay",
+        software: "https://github.com/aigentis-global-services/cl-agents-core",
         version: "0.2.1",
         self,
       }),
@@ -165,7 +165,7 @@ it.each([
   "treats a join policy answered by %s as %j once NIP-11 is a Colmenis relay",
   async (_label, answer, expected) => {
     const result = await failure({
-      "/": Response.json(buzz),
+      "/": Response.json(colmenis),
       "/api/join-policy": answer,
     }).then((value) => (value === "found" ? null : value));
     expect(result).toBe(expected);
@@ -186,7 +186,7 @@ it("reads both documents at once and lets the NIP-11 verdict win", async () => {
   const found = findCommunity(url, request, new AbortController().signal);
   await vi.waitFor(() => expect(paths).toEqual(["/", "/api/join-policy"]));
   for (const resolve of release) resolve();
-  await expect(found).rejects.toMatchObject({ failure: "not-buzz" });
+  await expect(found).rejects.toMatchObject({ failure: "not-colmenis" });
 });
 
 it("passes the caller's abort through instead of calling it unreachable", async () => {
@@ -211,7 +211,7 @@ it("finds a relay that answers after 12 s, within the native limit", async () =>
       return controller.signal;
     });
   const answers: Record<string, unknown> = {
-    "/": buzz,
+    "/": colmenis,
     "/api/join-policy": { policy },
   };
   let release!: () => void;

@@ -148,7 +148,7 @@ impl BrowserSession {
         Ok(())
     }
 
-    /// Buzz is in front again after handing a page to the system browser:
+    /// Colmenis is in front again after handing a page to the system browser:
     /// return to the page that opened it, as Reload would. This is not a user
     /// action, so a page that asks again at once waits for one.
     fn returned(&self) -> Result<(), String> {
@@ -327,7 +327,7 @@ fn storage_identifier(name: &str) -> Result<[u8; 16], String> {
             "Browser storage names use 1-64 lowercase letters, digits, '-', '_' or '.'".into(),
         );
     }
-    let digest = Sha256::digest(format!("buzz-browser-storage:{name}"));
+    let digest = Sha256::digest(format!("colmenis-browser-storage:{name}"));
     let mut identifier = [0; 16];
     identifier.copy_from_slice(&digest[..16]);
     Ok(identifier)
@@ -346,14 +346,14 @@ const HELD_IN_BROWSER: &str = "This app wants to open a Builderlab page in your 
 struct Approvals {
     /// Where Reload goes once approved, until the guest loads another page.
     pending: Option<Approval>,
-    /// Buzz opened a page in the system browser for `pending`, so coming back
-    /// to Buzz goes there once.
+    /// Colmenis opened a page in the system browser for `pending`, so coming back
+    /// to Colmenis goes there once.
     returning: bool,
     /// A connections page the guest asked for after a tab already opened,
     /// which waits for Open in browser.
     held: Option<Approval>,
     /// Set by a handoff, including Open in browser, and cleared only by a user
-    /// action in Buzz's own controls (Reload, Back, Forward or a typed
+    /// action in Colmenis's own controls (Reload, Back, Forward or a typed
     /// address), so a page cannot open a stream of tabs, even by reloading
     /// itself.
     opened: bool,
@@ -364,7 +364,7 @@ impl Approvals {
         *self = Self::default();
     }
 
-    /// Where coming back to Buzz goes, once, after a page opened elsewhere.
+    /// Where coming back to Colmenis goes, once, after a page opened elsewhere.
     fn take_return(&mut self) -> Option<Approval> {
         if std::mem::take(&mut self.returning) {
             self.pending.take()
@@ -478,7 +478,7 @@ impl Handoff {
     }
 
     /// Opens `next.page` in the system browser. Reload, or coming back to
-    /// Buzz once it opened, returns to `next.app`.
+    /// Colmenis once it opened, returns to `next.app`.
     fn hand_off(&self, next: Approval, notice: &str) -> bool {
         let opened = (self.open)(&next.page);
         if opened {
@@ -521,7 +521,7 @@ fn build_contents(
         .try_state::<crate::federated_identity::FederatedIdentity>()
         .and_then(|identity| identity.config().map(|config| config.adapter_base.clone()))
         .and_then(|adapter_base| {
-            ApprovalGate::new(&adapter_base, buzzodz_plugins::BUILDERLAB_APPS_DOMAIN)
+            ApprovalGate::new(&adapter_base, colmenisodz_plugins::BUILDERLAB_APPS_DOMAIN)
         });
     let opener = app.clone();
     let handoff = Rc::new(Handoff {

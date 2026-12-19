@@ -29,11 +29,11 @@ it("names a pasted commit link by repository and short SHA, reading nothing", ()
   const held = states();
   const { container } = render(
     <GitHubLink
-      url="https://github.com/block/buzz-app/commit/48bea39c89249917574dad33663a1039dc7f5c"
+      url="https://github.com/aigentis-global-services/cl-agents-desktop/commit/48bea39c89249917574dad33663a1039dc7f5c"
       states={held}
     />,
   );
-  expect(container).toHaveTextContent(/^buzz-app@48bea39$/);
+  expect(container).toHaveTextContent(/^colmenis-app@48bea39$/);
   expect(container.querySelector("svg")).toBeInTheDocument();
   expect(held.watch).not.toHaveBeenCalled();
 });
@@ -41,7 +41,7 @@ it("names a pasted commit link by repository and short SHA, reading nothing", ()
 it("keeps an authored label on repository and commit links", () => {
   for (const url of [
     "https://github.com/bytedance/deer-flow",
-    "https://github.com/block/buzz-app/commit/48bea39",
+    "https://github.com/aigentis-global-services/cl-agents-desktop/commit/48bea39",
   ]) {
     const { container, unmount } = render(
       <LinkLabelContext value="the fix">

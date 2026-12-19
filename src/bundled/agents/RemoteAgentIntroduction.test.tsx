@@ -192,5 +192,5 @@ it("falls back to the retrying portrait when the framed image fails", () => {
   );
   fireEvent.error(screen.getByAltText("Avatar preview"));
   expect(screen.queryByAltText("Avatar preview")).toBeNull();
-  expect(container.querySelector(".buzz-avatar")).toBeInTheDocument();
+  expect(container.querySelector(".colmenis-avatar")).toBeInTheDocument();
 });

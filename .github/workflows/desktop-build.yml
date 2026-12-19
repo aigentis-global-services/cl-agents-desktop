@@ -36,17 +36,17 @@ env:
   # Automatic key backup to bb-public production, only for builds that sign in to
   # builderlab.colmenis.ai: every build without an FI descriptor does, through the
   # built-in server. The namespace must match that service's configuration.
-  BUZZ_NSEC_BACKUP_SERVICE_URL: ${{ !vars.BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG && 'https://builderlab.colmenis.ai/api/goose' || '' }}
-  BUZZ_NSEC_BACKUP_NAMESPACE: ${{ !vars.BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG && 'backup/bb-public/production' || '' }}
+  COLMENIS_NSEC_BACKUP_SERVICE_URL: ${{ !vars.COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG && 'https://builderlab.colmenis.ai/api/goose' || '' }}
+  COLMENIS_NSEC_BACKUP_NAMESPACE: ${{ !vars.COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG && 'backup/bb-public/production' || '' }}
   # Public verification inputs; the native build and plugins.updater must match.
   # Candidate runs build without the updater (build.rs disables it unless both
   # are set). Stable builds check the stable feed, betas the preview feed; both
   # trust the Colmenis updater key, whose public half is the repository
   # variable COLMENIS_UPDATER_PUBLIC_KEY (minisign, base64 as tauri signer prints it).
-  BUZZ_UPDATER_PUBLIC_KEY: ${{ !inputs.candidates && vars.COLMENIS_UPDATER_PUBLIC_KEY || '' }}
+  COLMENIS_UPDATER_PUBLIC_KEY: ${{ !inputs.candidates && vars.COLMENIS_UPDATER_PUBLIC_KEY || '' }}
   # The endpoint is baked into every install and cannot be re-pointed, so it is
   # a host aiGentis owns (S3 + CloudFront), never a repository URL.
-  BUZZ_UPDATER_ENDPOINT: ${{ !inputs.candidates && (contains(inputs.release_version, '-') && 'https://updates.colmenis.ai/desktop/preview/latest.json' || 'https://updates.colmenis.ai/desktop/stable/latest.json') || '' }}
+  COLMENIS_UPDATER_ENDPOINT: ${{ !inputs.candidates && (contains(inputs.release_version, '-') && 'https://updates.colmenis.ai/desktop/preview/latest.json' || 'https://updates.colmenis.ai/desktop/stable/latest.json') || '' }}
   # Read by scripts/candidate-version.mjs; an empty RELEASE_VERSION selects PREVIEW_VERSION.
   RELEASE_VERSION: ${{ inputs.release_version }}
   PREVIEW_VERSION: ${{ inputs.preview_version }}
@@ -71,15 +71,15 @@ jobs:
       # Unset builds trust only the built-in sign-in server and an empty value
       # opts out, so add the repository's servers only when it names some.
       - name: Add sign-in servers
-        if: vars.BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG != ''
+        if: vars.COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG != ''
         shell: bash
         env:
-          SERVERS: ${{ vars.BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG }}
+          SERVERS: ${{ vars.COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG }}
         # The delimiter form keeps a pretty-printed, multiline value intact.
         run: |
           delimiter="FI_${RANDOM}${RANDOM}${RANDOM}"
           [[ "$SERVERS" != *"$delimiter"* ]]
-          printf 'BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG<<%s\n%s\n%s\n' "$delimiter" "$SERVERS" "$delimiter" >> "$GITHUB_ENV"
+          printf 'COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG<<%s\n%s\n%s\n' "$delimiter" "$SERVERS" "$delimiter" >> "$GITHUB_ENV"
       - name: Require the release source and updater configuration
         env:
           SOURCE_REF: ${{ github.ref }}
@@ -89,7 +89,7 @@ jobs:
           if [[ "$CANDIDATES" != true ]]; then
             expected="refs/tags/colmenis-v$RELEASE_VERSION"
             test "$SOURCE_REF" = "$expected" || { echo "::error::This release must run from $expected"; exit 1; }
-            test -n "$BUZZ_UPDATER_PUBLIC_KEY" || { echo '::error::Set the COLMENIS_UPDATER_PUBLIC_KEY repository variable'; exit 1; }
+            test -n "$COLMENIS_UPDATER_PUBLIC_KEY" || { echo '::error::Set the COLMENIS_UPDATER_PUBLIC_KEY repository variable'; exit 1; }
           fi
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -168,19 +168,19 @@ jobs:
             test "$entitlements" = "$expected_entitlements" || { echo "::error::The $arch app entitlements are not the reviewed set: $entitlements"; exit 1; }
             if [[ "$CANDIDATES" != true ]]; then
               # Promotion inspects only the Apple Silicon executable, so check each leg here.
-              for value in "$BUZZ_UPDATER_PUBLIC_KEY" "$BUZZ_UPDATER_ENDPOINT"; do
+              for value in "$COLMENIS_UPDATER_PUBLIC_KEY" "$COLMENIS_UPDATER_ENDPOINT"; do
                 grep -aqF "$value" "$exe" || { echo "::error::The $arch app does not embed the updater configuration"; exit 1; }
               done
             fi
             test -n "$(/usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$app/Contents/Info.plist")"
             local tool bin
-            for tool in goose-acp buzz-agent-command buzz; do
+            for tool in goose-acp colmenis-agent-command colmenis; do
               bin="$app/Contents/Resources/bin/$tool"
               test -x "$bin" || { echo "::error::The $arch app is missing $tool"; exit 1; }
               test "$(lipo -archs "$bin")" = "$lipo" || { echo "::error::$tool is not $lipo"; exit 1; }
             done
             # The runner is Apple Silicon; Rosetta runs the Intel CLI.
-            "$app/Contents/Resources/bin/buzz" --help > /dev/null || { echo "::error::The $arch buzz does not run"; exit 1; }
+            "$app/Contents/Resources/bin/colmenis" --help > /dev/null || { echo "::error::The $arch colmenis does not run"; exit 1; }
             # Evidence for the Developer ID decision: Gatekeeper rejects ad-hoc apps.
             {
               echo "### Gatekeeper assessment (${lipo})"
@@ -299,15 +299,15 @@ jobs:
       # Unset builds trust only the built-in sign-in server and an empty value
       # opts out, so add the repository's servers only when it names some.
       - name: Add sign-in servers
-        if: vars.BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG != ''
+        if: vars.COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG != ''
         shell: bash
         env:
-          SERVERS: ${{ vars.BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG }}
+          SERVERS: ${{ vars.COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG }}
         # The delimiter form keeps a pretty-printed, multiline value intact.
         run: |
           delimiter="FI_${RANDOM}${RANDOM}${RANDOM}"
           [[ "$SERVERS" != *"$delimiter"* ]]
-          printf 'BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG<<%s\n%s\n%s\n' "$delimiter" "$SERVERS" "$delimiter" >> "$GITHUB_ENV"
+          printf 'COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG<<%s\n%s\n%s\n' "$delimiter" "$SERVERS" "$delimiter" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -362,13 +362,13 @@ jobs:
           if ($process.ExitCode -ne 0) { throw "Installer failed: $($process.ExitCode)" }
           if (!(Test-Path "$destination\Colmenis.exe")) { throw 'App executable missing' }
           if (!(Test-Path "$destination\bin\goose-acp.exe")) { throw 'goose-acp missing' }
-          if (!(Test-Path "$destination\bin\buzz-agent-command.exe")) { throw 'buzz-agent-command missing' }
-          if (!(Test-Path "$destination\bin\buzz.exe")) { throw 'buzz missing' }
-          & "$destination\bin\buzz.exe" --help | Out-Null
-          if ($LASTEXITCODE -ne 0) { throw 'buzz does not run' }
+          if (!(Test-Path "$destination\bin\colmenis-agent-command.exe")) { throw 'colmenis-agent-command missing' }
+          if (!(Test-Path "$destination\bin\colmenis.exe")) { throw 'colmenis missing' }
+          & "$destination\bin\colmenis.exe" --help | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'colmenis does not run' }
           if ($env:CANDIDATES -ne 'true') {
             $binary = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes("$destination\Colmenis.exe"))
-            foreach ($value in @($env:BUZZ_UPDATER_PUBLIC_KEY, $env:BUZZ_UPDATER_ENDPOINT)) {
+            foreach ($value in @($env:COLMENIS_UPDATER_PUBLIC_KEY, $env:COLMENIS_UPDATER_ENDPOINT)) {
               if (!$value -or !$binary.Contains($value)) { throw 'App executable does not embed the updater configuration' }
             }
           }
@@ -392,7 +392,7 @@ jobs:
     if: github.repository == 'aigentis-global-services/cl-agents-desktop'
     name: Linux x64 installers
     runs-on: ubuntu-latest
-    # Shipped old-Buzz recipe, without its mesh/Kubernetes/updater dependencies.
+    # Shipped old-Colmenis recipe, without its mesh/Kubernetes/updater dependencies.
     container: ubuntu:24.04@sha256:33ceb71981b602c1a7443a53469e4dba065f7503eab3078a2d7a57a2ab987517
     timeout-minutes: 120
     defaults:
@@ -404,15 +404,15 @@ jobs:
       # Unset builds trust only the built-in sign-in server and an empty value
       # opts out, so add the repository's servers only when it names some.
       - name: Add sign-in servers
-        if: vars.BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG != ''
+        if: vars.COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG != ''
         shell: bash
         env:
-          SERVERS: ${{ vars.BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG }}
+          SERVERS: ${{ vars.COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG }}
         # The delimiter form keeps a pretty-printed, multiline value intact.
         run: |
           delimiter="FI_${RANDOM}${RANDOM}${RANDOM}"
           [[ "$SERVERS" != *"$delimiter"* ]]
-          printf 'BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG<<%s\n%s\n%s\n' "$delimiter" "$SERVERS" "$delimiter" >> "$GITHUB_ENV"
+          printf 'COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG<<%s\n%s\n%s\n' "$delimiter" "$SERVERS" "$delimiter" >> "$GITHUB_ENV"
       - name: Install build and packaging dependencies
         run: |
           apt-get update
@@ -457,24 +457,24 @@ jobs:
           dpkg-deb -x "${debs[0]}" "$RUNNER_TEMP/deb"
           test -x "$RUNNER_TEMP/deb/usr/bin/colmenis"
           test -x "$RUNNER_TEMP/deb/usr/lib/Colmenis/bin/goose-acp"
-          test -x "$RUNNER_TEMP/deb/usr/lib/Colmenis/bin/buzz-agent-command"
-          test -x "$RUNNER_TEMP/deb/usr/lib/Colmenis/bin/buzz"
-          "$RUNNER_TEMP/deb/usr/lib/Colmenis/bin/buzz" --help > /dev/null
+          test -x "$RUNNER_TEMP/deb/usr/lib/Colmenis/bin/colmenis-agent-command"
+          test -x "$RUNNER_TEMP/deb/usr/lib/Colmenis/bin/colmenis"
+          "$RUNNER_TEMP/deb/usr/lib/Colmenis/bin/colmenis" --help > /dev/null
           image=$(realpath "${images[0]}")
           mkdir "$RUNNER_TEMP/appimage"
           (cd "$RUNNER_TEMP/appimage" && "$image" --appimage-extract >/dev/null)
           test -x "$RUNNER_TEMP/appimage/squashfs-root/usr/bin/colmenis"
           test -x "$RUNNER_TEMP/appimage/squashfs-root/usr/bin/colmenis.bin"
           test -x "$RUNNER_TEMP/appimage/squashfs-root/usr/lib/Colmenis/bin/goose-acp"
-          test -x "$RUNNER_TEMP/appimage/squashfs-root/usr/lib/Colmenis/bin/buzz-agent-command"
-          test -x "$RUNNER_TEMP/appimage/squashfs-root/usr/lib/Colmenis/bin/buzz"
+          test -x "$RUNNER_TEMP/appimage/squashfs-root/usr/lib/Colmenis/bin/colmenis-agent-command"
+          test -x "$RUNNER_TEMP/appimage/squashfs-root/usr/lib/Colmenis/bin/colmenis"
           # The updater selects each install's feed entry by its embedded bundle type.
           binaries=("$RUNNER_TEMP/deb/usr/bin/colmenis" "$RUNNER_TEMP/appimage/squashfs-root/usr/bin/colmenis.bin")
           grep -aqF __TAURI_BUNDLE_TYPE_VAR_DEB "${binaries[0]}" || { echo '::error::deb app lacks its bundle type'; exit 1; }
           grep -aqF __TAURI_BUNDLE_TYPE_VAR_APP "${binaries[1]}" || { echo '::error::AppImage app lacks its bundle type'; exit 1; }
           if [[ "$CANDIDATES" != true ]]; then
             for binary in "${binaries[@]}"; do
-              for value in "$BUZZ_UPDATER_PUBLIC_KEY" "$BUZZ_UPDATER_ENDPOINT"; do
+              for value in "$COLMENIS_UPDATER_PUBLIC_KEY" "$COLMENIS_UPDATER_ENDPOINT"; do
                 [[ -n "$value" ]] && grep -aqF "$value" "$binary" || { echo "::error::$binary does not embed the updater configuration"; exit 1; }
               done
             done

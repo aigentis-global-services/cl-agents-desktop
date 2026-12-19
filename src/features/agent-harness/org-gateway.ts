@@ -53,7 +53,7 @@ export function organizationAgents(
 /** The identity this build's agents are judged by, only in a build that signs
  * in with the organization's identity. */
 export const organizationBuild = () =>
-  import.meta.env.VITE_BUZZ_FEDERATED_IDENTITY === "1";
+  import.meta.env.VITE_COLMENIS_FEDERATED_IDENTITY === "1";
 
 /** The gateway as native reports it: never the key. */
 export async function orgGatewayStatus(): Promise<OrgGatewayStatus> {

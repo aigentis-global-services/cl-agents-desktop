@@ -61,8 +61,8 @@ test("thread stays beside the channel whenever both panes fit", async ({
     const layout = `${width}px, scale ${scale}, ${mode} mode`;
     await page.evaluate(
       ({ scale, mode }) => {
-        localStorage.setItem("buzz-font-scale.v1", String(scale));
-        localStorage.setItem("buzz-appearance.v1", mode);
+        localStorage.setItem("colmenis-font-scale.v1", String(scale));
+        localStorage.setItem("colmenis-appearance.v1", mode);
         window.dispatchEvent(
           new StorageEvent("storage", { key: null, storageArea: localStorage }),
         );
@@ -101,10 +101,10 @@ test("thread stays beside the channel whenever both panes fit", async ({
   // At the physical navigation breakpoint the thread still fills the page,
   // even when the smaller interface would otherwise fit two columns.
   await page.evaluate(() => {
-    localStorage.setItem("buzz-font-scale.v1", "0.8");
+    localStorage.setItem("colmenis-font-scale.v1", "0.8");
     window.dispatchEvent(
       new StorageEvent("storage", {
-        key: "buzz-font-scale.v1",
+        key: "colmenis-font-scale.v1",
         storageArea: localStorage,
       }),
     );
@@ -177,7 +177,7 @@ test("thread splitter tracks the conversation reserve as interface size changes"
   expect(normal.now).toBeLessThan(normal.max);
 
   await page.evaluate(() => {
-    document.documentElement.style.setProperty("--buzz-text-scale", "1.5");
+    document.documentElement.style.setProperty("--colmenis-text-scale", "1.5");
   });
   await expect(page.locator("html")).toHaveCSS("font-size", "24px");
   const scaled = await measure("150% submax (root change only)");
@@ -212,7 +212,10 @@ test("thread splitter tracks the conversation reserve as interface size changes"
     [808, 12.825 / 16],
   ]) {
     await page.evaluate((scale) => {
-      document.documentElement.style.setProperty("--buzz-text-scale", scale);
+      document.documentElement.style.setProperty(
+        "--colmenis-text-scale",
+        scale,
+      );
     }, String(scale));
     await page.setViewportSize({ width: viewport, height: 900 });
     await expect(page.locator("html")).toHaveCSS(

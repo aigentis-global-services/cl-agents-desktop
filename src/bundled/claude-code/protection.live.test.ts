@@ -16,7 +16,7 @@ it.skipIf(!binary)(
   async () => {
     if (!binary)
       throw new Error("Set the pinned Claude runtime for this native fixture");
-    const dir = await mkdtemp(join(tmpdir(), "buzz-claude-enforcement-"));
+    const dir = await mkdtemp(join(tmpdir(), "colmenis-claude-enforcement-"));
     const file = join(dir, "allowed.txt"),
       denied = join(dir, "denied.txt");
     let phase = "allow",

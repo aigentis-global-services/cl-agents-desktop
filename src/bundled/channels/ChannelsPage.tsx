@@ -110,10 +110,10 @@ import {
   type DismissedVisits,
 } from "../../features/navigation/history";
 import {
-  buzzLinkTarget,
-  isBuzzLink,
-  parseBuzzLink,
-} from "../../features/navigation/buzz-links";
+  colmenisLinkTarget,
+  isColmenisLink,
+  parseColmenisLink,
+} from "../../features/navigation/colmenis-links";
 import { useChatConversions } from "../../features/solo/conversion";
 import { ConvertToChannel } from "../../features/solo/ConvertToChannel";
 import { UnreadOptions } from "./UnreadBadge";
@@ -1730,8 +1730,8 @@ function ChannelWorkspace({
         if (closeAllTabs()) event.preventDefault();
       });
     };
-    window.addEventListener("buzz:close-all-tabs", close);
-    return () => window.removeEventListener("buzz:close-all-tabs", close);
+    window.addEventListener("colmenis:close-all-tabs", close);
+    return () => window.removeEventListener("colmenis:close-all-tabs", close);
   });
   // The page's thread opener wins after the tab owner restores its fallback.
   useLayoutEffect(() => {
@@ -2474,7 +2474,7 @@ function ChannelWorkspace({
         navigation?.signal.aborted
       )
         return false;
-      const parsed = parseBuzzLink(url);
+      const parsed = parseColmenisLink(url);
       const linkedChat =
         parsed?.format === "legacy" &&
         !parsed.messageId &&
@@ -2529,12 +2529,12 @@ function ChannelWorkspace({
         parsed?.format === "plugin" &&
         linkedPanel?.pluginId === parsed.pluginId &&
         linkedPanel.addressable;
-      if (isBuzzLink(url) && navigator && viewer && !pluginPanel) {
-        const target = buzzLinkTarget(url, {
+      if (isColmenisLink(url) && navigator && viewer && !pluginPanel) {
+        const target = colmenisLinkTarget(url, {
           viewer,
           communityOrigin: scope.slice(0, -(viewer.length + 1)),
         });
-        // Internal panel targets also use buzz:. Only routable links belong
+        // Internal panel targets also use colmenis:. Only routable links belong
         // to the navigator; registered panels handle the remaining targets.
         if (target) {
           const opensAnotherChannel =
@@ -2964,7 +2964,7 @@ function ChannelWorkspace({
         ) : removed ? null : (
           <div
             className={styles.empty}
-            data-buzz-launch-pending={
+            data-colmenis-launch-pending={
               resolving && !navigation?.signal.aborted ? "required" : undefined
             }
           >

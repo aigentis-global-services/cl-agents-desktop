@@ -14,25 +14,25 @@ import {
   sessionSource,
 } from "../../features/agent-harness/session-scope";
 // Turns Agents deliveries into Pi turns. Every Pi agent here runs in the one
-// Pi host (pi.ts), each with its own Pi durable storage, where each Buzz
+// Pi host (pi.ts), each with its own Pi durable storage, where each Colmenis
 // conversation is one Pi conversation. A delivery becomes a prompt in the
 // harness format, submitted to its conversation; one that arrives while Pi
 // works steers the run. A watch or timer runs as a standalone turn
-// (`runOnce`), in a one-off conversation. Pi acts in Buzz with the in-process
-// Buzz tools, signed by the agent's native-held key. The runtime reports a
+// (`runOnce`), in a one-off conversation. Pi acts in Colmenis with the in-process
+// Colmenis tools, signed by the agent's native-held key. The runtime reports a
 // turn that fails; what Pi writes without `send` stays in local activity.
-import { isFinalMessage } from "../../buzz-mcp/session-tools";
-import { appClient, readFile, relayKeyOf } from "../../buzz-mcp/app-client";
+import { isFinalMessage } from "../../colmenis-mcp/session-tools";
+import { appClient, readFile, relayKeyOf } from "../../colmenis-mcp/app-client";
 import { contextSize } from "../../features/agent-harness/context-meter";
-import type { BuzzClient, Context } from "../../buzz-mcp/client";
-import { content, errorText } from "../../buzz-mcp/rpc";
+import type { ColmenisClient, Context } from "../../colmenis-mcp/client";
+import { content, errorText } from "../../colmenis-mcp/rpc";
 import {
   type AddedTool,
   callSessionTool,
   sessionHint,
   sessionTools,
   turnNote,
-} from "../../buzz-mcp/session-tools";
+} from "../../colmenis-mcp/session-tools";
 import { turnChannel, turnOf } from "../../features/agent-harness/plugin-wake";
 import { SessionControls } from "../../features/agent-harness/session-control";
 import {
@@ -132,7 +132,7 @@ export const DEFAULT_CONFIG: Config = Object.freeze({
   model: "",
   effort: "",
   instructions: "",
-  workspace: "~/.buzz",
+  workspace: "~/.colmenis",
   scope: "thread",
 });
 export const config = (value: unknown): Config => ({
@@ -155,7 +155,7 @@ const replyTags = ({ channel, root, topLevel }: Where) => [
   ["h", channel],
   ...(topLevel ? [] : [["e", root, "", "reply"]]),
 ];
-/** A Buzz thread or channel the agent has a Pi conversation for, with the
+/** A Colmenis thread or channel the agent has a Pi conversation for, with the
  * channel's name and kind once `channelLabel` has added them. */
 export type Place = Readonly<
   Partial<ChannelLabel> & {
@@ -437,7 +437,7 @@ export class PiRuntime {
   }
 
   /** The folder a plugin gave the conversation, if any; a one-off turn has
-   * none. A turn that starts while Buzz reconnects still finds it. */
+   * none. A turn that starts while Colmenis reconnects still finds it. */
   private folder(agent: AgentKey, key: string | undefined) {
     if (!key) return undefined;
     const scope = this.scope(agent);
@@ -453,7 +453,7 @@ export class PiRuntime {
     return startingFolder(this.storage, scope, agent, key);
   }
 
-  /** The agent's Buzz conversations, most recently active first. */
+  /** The agent's Colmenis conversations, most recently active first. */
   async places(agent: AgentKey): Promise<Place[]> {
     const { places } = await this.pi.request<{
       places: { key: string; conversation: number; seen: number }[];
@@ -562,7 +562,7 @@ export class PiRuntime {
     await this.agents.get(agent)?.policies.get(conversation)?.starting();
     await this.places(agent);
   }
-  /** The usage of the agent's Buzz conversations and standalone turns'
+  /** The usage of the agent's Colmenis conversations and standalone turns'
    * conversations since `since`. */
   async usage(agent: AgentKey, since: number, signal: AbortSignal) {
     // Reading opens its storage, which only an agent running here may hold.
@@ -582,7 +582,7 @@ export class PiRuntime {
       starts,
     );
   }
-  /** The conversations a Buzz request of the agent's is working in. */
+  /** The conversations a Colmenis request of the agent's is working in. */
   working(agent: AgentKey) {
     let view = this.views.get(agent);
     if (!view) {
@@ -1312,7 +1312,7 @@ export class PiRuntime {
     }
   }
 
-  /** Runs a Buzz tool for Pi, for the conversation that called it. */
+  /** Runs a Colmenis tool for Pi, for the conversation that called it. */
   async tool(call: ToolCall, signal?: AbortSignal): Promise<ToolResult> {
     const entry = this.agents.get(call.agent);
     const receipts = [
@@ -1448,7 +1448,7 @@ export class PiRuntime {
     this.notify();
   }
 
-  /** Opens the agent's storage in the host, with its Buzz tools as they are
+  /** Opens the agent's storage in the host, with its Colmenis tools as they are
    * now: those loaded on search are deferred until Pi's tool search loads
    * them, and the hint says what to search for. The host does nothing for one
    * already open with these tools. */
@@ -1796,7 +1796,7 @@ export class PiRuntime {
     };
   }
 
-  /** `text` with plugins' notes and the Buzz tools' end-of-turn note for its
+  /** `text` with plugins' notes and the Colmenis tools' end-of-turn note for its
    * conversation, when they have one. */
   private review(
     entry: Entry,
@@ -2044,7 +2044,7 @@ function unanswered({
 /** The activity scope a send posts to: its thread's root, or a channel. A
  * reply to any message in a thread is in the thread, as the tools post it. */
 async function destination(
-  client: Pick<BuzzClient, "query"> | undefined,
+  client: Pick<ColmenisClient, "query"> | undefined,
   context: Context,
   args: Record<string, unknown>,
 ) {

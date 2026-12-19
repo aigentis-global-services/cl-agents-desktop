@@ -13,7 +13,7 @@ let url;
 
 test.beforeAll(async () => {
   const root = fileURLToPath(new URL("../../", import.meta.url));
-  directory = await mkdtemp(join(tmpdir(), "buzz-agent-share-card-"));
+  directory = await mkdtemp(join(tmpdir(), "colmenis-agent-share-card-"));
   const config = {
     root,
     configFile: false,
@@ -58,7 +58,7 @@ for (const { width, height, large, failed } of [
     await page.goto(large ? `${url}?large` : url);
     const share = page.getByRole("dialog", { name: "Share Ada" });
     const shareBox = await share
-      .locator(".buzz-dialog-step:not([inert])")
+      .locator(".colmenis-dialog-step:not([inert])")
       .boundingBox();
     await share
       .getByRole("button", { name: "Export Ada as an agent card" })
@@ -84,11 +84,11 @@ for (const { width, height, large, failed } of [
       // Enlarged text wraps it past the one row reserved for feedback.
       expect((await alert.boundingBox()).height).toBeGreaterThan(60);
     }
-    const step = dialog.locator(".buzz-dialog-step:not([inert])");
+    const step = dialog.locator(".colmenis-dialog-step:not([inert])");
     // Wait out the step crossfade before measuring.
     await expect(step).not.toHaveAttribute("data-starting-style");
     await expect(step).not.toHaveAttribute("data-ending-style");
-    await expect(dialog.locator(".buzz-dialog-step")).toHaveCount(1);
+    await expect(dialog.locator(".colmenis-dialog-step")).toHaveCount(1);
     await card.evaluate((image) =>
       Promise.all(
         image
@@ -107,7 +107,7 @@ for (const { width, height, large, failed } of [
           right: rect.right,
         };
       };
-      const body = element.querySelector(".buzz-dialog-body");
+      const body = element.querySelector(".colmenis-dialog-body");
       const image = element.querySelector("img");
       return {
         step: box(element),
@@ -115,7 +115,7 @@ for (const { width, height, large, failed } of [
         body: box(body),
         bodyScrolls: body.scrollHeight - body.clientHeight,
         card: box(image),
-        save: box(element.querySelector(".buzz-dialog-actions")),
+        save: box(element.querySelector(".colmenis-dialog-actions")),
       };
     });
     expect(geometry.stepScrolls, "the step doesn't scroll").toBeLessThanOrEqual(
@@ -275,7 +275,7 @@ test("the portrait colors the exported foil and the directional hover light", as
       ),
     ).not.toBe("none");
     const tilted = await image.boundingBox();
-    const body = await page.locator(".buzz-dialog-body").boundingBox();
+    const body = await page.locator(".colmenis-dialog-body").boundingBox();
     expect(tilted.y).toBeGreaterThanOrEqual(body.y);
     expect(tilted.y + tilted.height).toBeLessThanOrEqual(body.y + body.height);
   }

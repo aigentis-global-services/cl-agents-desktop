@@ -12,8 +12,8 @@ export function Badge({
 }) {
   return (
     <span
-      data-buzz-ui=""
-      className="buzz-badge"
+      data-colmenis-ui=""
+      className="colmenis-badge"
       data-size={size}
       data-tone={tone}
     >

@@ -87,7 +87,7 @@ export function DeveloperSettings() {
       setSaving(false);
     }
   }
-  const brokerAvailable = import.meta.env.VITE_BUZZ_LIVE === "1";
+  const brokerAvailable = import.meta.env.VITE_COLMENIS_LIVE === "1";
   const [stats, setStats] = useState<BrokerStats>();
 
   useEffect(() => {

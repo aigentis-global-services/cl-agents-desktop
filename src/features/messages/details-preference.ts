@@ -2,8 +2,8 @@ import { useSyncExternalStore } from "react";
 import type { DeviceSetting } from "../../shared/device-settings";
 
 export type DetailsDisplay = "collapsed" | "open";
-const preferenceKey = "buzz-latest-details-display.v1";
-const changedEvent = "buzz-latest-details-display-changed";
+const preferenceKey = "colmenis-latest-details-display.v1";
+const changedEvent = "colmenis-latest-details-display-changed";
 let unsavedPreference: DetailsDisplay | undefined;
 
 /** Device-local display of the latest details message from one of the

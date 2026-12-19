@@ -62,7 +62,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { ChannelHeaderMenu } from "../../bundled/channels/ChannelHeaderMenu";
 import { PrimarySidebar } from "../../app/shell/sidebar-section-testing";
-import { buzzLinkTarget } from "../navigation/buzz-links";
+import { colmenisLinkTarget } from "../navigation/colmenis-links";
 import {
   ChannelNavigationProvider,
   useChannelNavigation,
@@ -1510,9 +1510,9 @@ it("copies a channel link that opens the same channel", async () => {
   await copy();
   expect(await screen.findByText("Link copied.")).toBeInTheDocument();
   const [link] = writeText.mock.calls[0] ?? [];
-  expect(link).toBe("buzz://channel/beta");
+  expect(link).toBe("colmenis://channel/beta");
   expect(
-    buzzLinkTarget(link, {
+    colmenisLinkTarget(link, {
       viewer: "a".repeat(64),
       communityOrigin: "https://relay.test",
     }),
@@ -1863,7 +1863,7 @@ it.each(["Laptop", "Team", "Starred"])(
         expect(
           screen
             .getByRole("dialog")
-            .querySelector(".buzz-dialog-step [data-sidebar-group-icon]"),
+            .querySelector(".colmenis-dialog-step [data-sidebar-group-icon]"),
         ).toHaveTextContent("💻");
       fireEvent.change(screen.getByRole("textbox", { name: "Name" }), {
         target: { value: "New laptop channel" },
@@ -3207,8 +3207,8 @@ it("promotes exactly the Bestie DM, restores prior local removal, and releases i
   h.session.agentChoices = choices;
   const page: RegisteredPage = {
     id: "bestie",
-    key: "buzz.bestie/bestie",
-    pluginId: "buzz.bestie",
+    key: "colmenis.bestie/bestie",
+    pluginId: "colmenis.bestie",
     revision: "bundled",
     title: "Bestie",
     primary: true,
@@ -3467,7 +3467,7 @@ it.each([
         ).not.toHaveAttribute("aria-busy", "true");
         expect(
           screen.getByRole("complementary", { name: "Sidebar" }),
-        ).not.toHaveAttribute("data-buzz-launch-pending");
+        ).not.toHaveAttribute("data-colmenis-launch-pending");
       }
       const finished = new Promise<void>((resolve) => {
         const unsubscribe = runtime.subscribe(() => {
@@ -3551,7 +3551,7 @@ it("reveals an unavailable saved sort when configuration settles and stays settl
     expect(screen.getByRole("button", { name: "alpha" })).toBeVisible();
     expect(screen.queryByText("Loading your sidebar…")).toBeNull();
     expect(sidebar).not.toHaveAttribute("aria-busy", "true");
-    expect(sidebar).not.toHaveAttribute("data-buzz-launch-pending");
+    expect(sidebar).not.toHaveAttribute("data-colmenis-launch-pending");
 
     await act(async () => {
       runtime.reconcile([
@@ -3573,7 +3573,7 @@ it("reveals an unavailable saved sort when configuration settles and stays settl
     });
     expect(runtime.snapshot()["unrelated.plugin"]?.status).toBe("starting");
     expect(sidebar).not.toHaveAttribute("aria-busy", "true");
-    expect(sidebar).not.toHaveAttribute("data-buzz-launch-pending");
+    expect(sidebar).not.toHaveAttribute("data-colmenis-launch-pending");
     expect(screen.getByRole("button", { name: "alpha" })).toBeVisible();
     expect(prefs.queries.snapshot().data?.sort?.channels).toBe(
       "plugin:disabled.rows/order/reverse",
@@ -3593,7 +3593,7 @@ it("reveals an unavailable saved sort when configuration settles and stays settl
     });
     expect(runtime.snapshot()["unrelated.plugin"]?.status).toBe("active");
     expect(sidebar).not.toHaveAttribute("aria-busy", "true");
-    expect(sidebar).not.toHaveAttribute("data-buzz-launch-pending");
+    expect(sidebar).not.toHaveAttribute("data-colmenis-launch-pending");
   } finally {
     cleanup();
     release();
@@ -4563,7 +4563,7 @@ it("keeps launch pending across a generation change until its source slots commi
       const sidebar = document.querySelector('aside[aria-label="Sidebar"]');
       assert(sidebar);
       commits.push({
-        pending: sidebar.getAttribute("data-buzz-launch-pending"),
+        pending: sidebar.getAttribute("data-colmenis-launch-pending"),
         rows: sidebar.querySelectorAll("[data-channel-id]").length,
       });
     });
@@ -4577,7 +4577,7 @@ it("keeps launch pending across a generation change until its source slots commi
     render(f.view("alpha"));
     const sidebar = screen.getByRole("complementary", { name: "Sidebar" });
     await waitFor(() =>
-      expect(sidebar).not.toHaveAttribute("data-buzz-launch-pending"),
+      expect(sidebar).not.toHaveAttribute("data-colmenis-launch-pending"),
     );
     commits.length = 0;
     f.connection({ ...f.snapshot, generation: f.snapshot.generation + 1 });
@@ -4589,7 +4589,7 @@ it("keeps launch pending across a generation change until its source slots commi
     expect(screen.getByRole("button", { name: "alpha" })).toBeInTheDocument();
     expect(
       screen.getByRole("complementary", { name: "Sidebar" }),
-    ).not.toHaveAttribute("data-buzz-launch-pending");
+    ).not.toHaveAttribute("data-colmenis-launch-pending");
   } finally {
     cleanup();
     source.mockRestore();
@@ -4609,7 +4609,7 @@ it("keeps active Team drags out of the Solo row context", async () => {
   const team: RegisteredSidebarSectionSource = {
     version: 2,
     id: "drag-team",
-    context: "buzz.channels/messages",
+    context: "colmenis.channels/messages",
     key: "example.plugin/drag-team",
     pluginId: "example.plugin",
     revision: "bundled",
@@ -4994,25 +4994,25 @@ it("starts old Solo workspaces capped with their saved steps and Team ones expan
       lastActivityAt: 12 - index,
     }));
   const channels = [
-    ...rows("buzz", "solo"),
+    ...rows("colmenis", "solo"),
     ...rows("reviews", "solo"),
     ...rows("uptop", "stream"),
     ...rows("fresh", "stream"),
   ];
   const sections = [
-    { id: "buzz", name: "Colmenis", order: 0 },
+    { id: "colmenis", name: "Colmenis", order: 0 },
     { id: "reviews", name: "Reviews", order: 1 },
     { id: "uptop", name: "Uptop", order: 2 },
     { id: "fresh", name: "Fresh", order: 3 },
   ];
-  // A saved unified record; the legacy Solo record lists Buzz and Reviews.
+  // A saved unified record; the legacy Solo record lists Colmenis and Reviews.
   const data: SidebarPreferences = {
     sections,
     assignments: Object.fromEntries(
       channels.map(({ id }) => [id, id.split("-")[0] ?? ""]),
     ),
     sectionOrder: [
-      "group:buzz",
+      "group:colmenis",
       "group:reviews",
       "solo",
       "starred",
@@ -5021,7 +5021,7 @@ it("starts old Solo workspaces capped with their saved steps and Team ones expan
     ],
     starred: [],
     muted: [],
-    soloWorkspaces: ["buzz", "reviews"],
+    soloWorkspaces: ["colmenis", "reviews"],
   };
   const store = (read: SidebarPreferences) =>
     createSidebarPreferencesStore({
@@ -5038,7 +5038,7 @@ it("starts old Solo workspaces capped with their saved steps and Team ones expan
   writeView(scope, "solo:expanded-projects", { reviews: SECTION_ROW_STEP });
   const expectLayout = async () => {
     await waitFor(() =>
-      expect(sectionRows("group:buzz")).toHaveLength(SECTION_ROW_CAP),
+      expect(sectionRows("group:colmenis")).toHaveLength(SECTION_ROW_CAP),
     );
     expect(
       screen.getByRole("button", { name: "Show more in Colmenis" }),

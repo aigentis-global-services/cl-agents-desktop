@@ -98,7 +98,7 @@ function ReadyNewMenu({
         void navigator.open({
           version: 1,
           kind: "page",
-          pluginId: "buzz.channels",
+          pluginId: "colmenis.channels",
           pageId: "channels",
           scope,
           route: { version: 1, params: "new-message" },

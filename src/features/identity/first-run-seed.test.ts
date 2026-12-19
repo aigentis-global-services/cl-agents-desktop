@@ -106,25 +106,28 @@ describe("parseFirstRunAccountSeed", () => {
     const seed = parseFirstRunAccountSeed(
       JSON.stringify({
         npub: npubEncode(pubkey),
-        communities: ["Design.Example.com", "wss://buzz.example.org:8443"],
+        communities: ["Design.Example.com", "wss://colmenis.example.org:8443"],
         // Saved destinations take the field's spellings and come back as kgoose lists them.
-        known: ["Chat.Example.com.", "https://buzz.example.org:8443/"],
+        known: ["Chat.Example.com.", "https://colmenis.example.org:8443/"],
       }),
     );
     expect(seed).toEqual({
       linked: pubkey,
       communities: [
         { host: "design.example.com", url: "https://design.example.com" },
-        { host: "buzz.example.org:8443", url: "https://buzz.example.org:8443" },
+        {
+          host: "colmenis.example.org:8443",
+          url: "https://colmenis.example.org:8443",
+        },
       ],
-      known: ["wss://chat.example.com", "wss://buzz.example.org:8443"],
+      known: ["wss://chat.example.com", "wss://colmenis.example.org:8443"],
     });
     if (!seed) throw new Error("unreachable");
     const account = seededAccount(seed, noImport);
     expect(await account.linkedKey()).toBe(pubkey);
     expect(await account.knownCommunities()).toEqual([
       "wss://chat.example.com",
-      "wss://buzz.example.org:8443",
+      "wss://colmenis.example.org:8443",
     ]);
     expect(
       parseFirstRunAccountSeed(JSON.stringify({ npub: npubEncode(pubkey) })),
@@ -264,7 +267,7 @@ describe("parseFirstRunAccountSeed", () => {
     ],
   ])("rejects %s without echoing it", (_label, raw) => {
     expect(() => parseFirstRunAccountSeed(raw)).toThrow(
-      /^BUZZ_DEV_FIRST_RUN_ACCOUNT must be/,
+      /^COLMENIS_DEV_FIRST_RUN_ACCOUNT must be/,
     );
     expect(() => parseFirstRunAccountSeed(raw)).not.toThrow(/s3cret/);
   });

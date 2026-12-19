@@ -48,7 +48,7 @@ export function provideArtifactStoreSync(
       if (typeof navigator !== "undefined" && navigator.locks) {
         void navigator.locks
           .request(
-            `buzz-artifact-sync:${key}`,
+            `colmenis-artifact-sync:${key}`,
             { mode: "exclusive", signal: lifetime.signal },
             () => own(owned, viewer, relay),
           )

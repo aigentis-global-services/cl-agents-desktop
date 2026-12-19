@@ -1,4 +1,4 @@
-// "Open Buzz" from the account pages (`buzz://sign-in`, sent after email
+// "Open Colmenis" from the account pages (`colmenis://sign-in`, sent after email
 // verification) asks first-run to sign in again. The browser keeps the account
 // session, so that sign-in finishes without a password. A request that arrives
 // before Welcome listens, such as the link that launched the app, waits briefly;
@@ -7,11 +7,11 @@
 
 const FRESH_MS = 2 * 60_000;
 
-// A restart Buzz starts itself (first-run sign-in replacing this device's key)
+// A restart Colmenis starts itself (first-run sign-in replacing this device's key)
 // asks the next launch to sign in the same way, through this note, and names
 // the key the account it replaced the key for is linked to. Both live in one
 // item, written in one step, so the note can't be saved without its key.
-const AFTER_RESTART = "buzz.sign-in-after-restart.v1";
+const AFTER_RESTART = "colmenis.sign-in-after-restart.v1";
 // Signing out may wait on paired tools and agents before the restart.
 const RESTART_MS = 5 * 60_000;
 
@@ -22,7 +22,7 @@ const listeners = new Set<() => void>();
 
 /** Whether `url` is the sign-in link, and only that: no path, query or fragment. */
 export function isSignInLink(url: string): boolean {
-  return /^buzz:\/\/sign-in\/?$/i.test(url);
+  return /^colmenis:\/\/sign-in\/?$/i.test(url);
 }
 
 export function requestSignIn(now = Date.now()): void {

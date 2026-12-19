@@ -25,7 +25,7 @@ export type IconDefinition =
       intendedSizes: readonly IntendedSize[];
     }>;
 
-const ICON_DEFINITION = Symbol("buzz.iconDefinition");
+const ICON_DEFINITION = Symbol("colmenis.iconDefinition");
 export type DefinedIcon = Icon & { readonly [ICON_DEFINITION]: IconDefinition };
 
 /** Defines every public icon's source and decorative-by-default behavior together. */

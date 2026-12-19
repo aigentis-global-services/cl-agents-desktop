@@ -11,13 +11,13 @@ fn main() -> std::process::ExitCode {
         .is_some_and(legacy_cli_invocation::is_legacy_cli_arg)
     {
         eprintln!(
-            "This executable is the Buzz desktop app; no CLI command was executed. \
-             Use the bundled buzz CLI instead (on macOS: \
-             Buzz.app/Contents/Resources/bin/buzz). Update your script or PATH \
+            "This executable is the Colmenis desktop app; no CLI command was executed. \
+             Use the bundled colmenis CLI instead (on macOS: \
+             Buzz.app/Contents/Resources/bin/colmenis). Update your script or PATH \
              to point to that executable."
         );
         return std::process::ExitCode::from(1);
     }
-    buzz_foundation_lib::run();
+    colmenis_foundation_lib::run();
     std::process::ExitCode::SUCCESS
 }

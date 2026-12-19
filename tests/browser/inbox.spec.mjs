@@ -571,7 +571,7 @@ test("narrow Inbox keeps a rejected read save and its captured Retry behind an o
     IDBObjectStore.prototype.put = function (value, ...args) {
       if (
         this.name === "partitions" &&
-        this.transaction.db.name === "buzz-read-state-v1"
+        this.transaction.db.name === "colmenis-read-state-v1"
       ) {
         if (
           window.inboxReadFailure.armed &&

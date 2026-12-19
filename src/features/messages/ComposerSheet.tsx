@@ -64,8 +64,8 @@ function dockGeometry(dock: HTMLElement): CSSProperties {
 function scrimGeometry(dock: HTMLElement): CSSProperties {
   const pane = dock.parentElement ?? dock;
   const surface =
-    pane.closest<HTMLElement>("[data-buzz-surface][data-joined]") ??
-    pane.closest<HTMLElement>("[data-buzz-surface]") ??
+    pane.closest<HTMLElement>("[data-colmenis-surface][data-joined]") ??
+    pane.closest<HTMLElement>("[data-colmenis-surface]") ??
     pane;
   const box = surface.getBoundingClientRect();
   const style = getComputedStyle(surface);
@@ -445,7 +445,10 @@ function SheetHeader({
   covered?: boolean | undefined;
 }) {
   return (
-    <header className={`buzz-dialog-header ${styles.header}`} inert={covered}>
+    <header
+      className={`colmenis-dialog-header ${styles.header}`}
+      inert={covered}
+    >
       {material && <DialogBarMaterial className={styles.headerMaterial} />}
       <div className={styles.byline}>
         {leading}
@@ -467,13 +470,13 @@ function SheetHeader({
         </BaseDialog.Title>
         {description && (
           <BaseDialog.Description
-            className={`buzz-dialog-description ${styles.time}`}
+            className={`colmenis-dialog-description ${styles.time}`}
           >
             {description}
           </BaseDialog.Description>
         )}
       </div>
-      <div className="buzz-dialog-header-actions">
+      <div className="colmenis-dialog-header-actions">
         {headerActions}
         {onMoveToTab && (
           <IntroSpotlight
@@ -794,7 +797,7 @@ export function ComposerSheet({
               covered={tall}
             />
             <div
-              className={`buzz-dialog-body ${styles.body}`}
+              className={`colmenis-dialog-body ${styles.body}`}
               data-sheet-body=""
             >
               <div className={styles.reader} key={readerKey}>

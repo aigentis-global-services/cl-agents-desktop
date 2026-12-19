@@ -13,7 +13,7 @@ import { open, anchor, expectAnchor, upper, settle } from "./timeline.mjs";
 import { wcagRatio } from "../../scripts/design-system/apca.mjs";
 
 test.use({ historyCounts: { alpha: 20, beta: 1 }, launchAnimation: true });
-const key = "buzz-appearance.v1";
+const key = "colmenis-appearance.v1";
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 async function settings(page) {
   await openSettings(page);
@@ -298,7 +298,7 @@ test("saved vibe levels cannot tint the shell after choosing an accent or reload
   app,
 }) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-color-level.v1", "full"),
+    localStorage.setItem("colmenis-color-level.v1", "full"),
   );
   await page.goto(app.origin);
   await settings(page);
@@ -485,8 +485,8 @@ test("saved dark document paints before the application module is allowed to exe
       "background-color",
       "rgb(16, 16, 16)",
     );
-    await expect(page.locator("#buzz-launch")).toBeVisible();
-    await expect(page.locator("#buzz-launch img")).toBeVisible();
+    await expect(page.locator("#colmenis-launch")).toBeVisible();
+    await expect(page.locator("#colmenis-launch img")).toBeVisible();
     // Observe the painted document for two frames with the entire React bundle still withheld.
     await page.evaluate(
       () =>
@@ -543,7 +543,7 @@ test("compiled host preserves compatibility utility meanings", async ({
   await page.evaluate(() => {
     const probe = document.createElement("div");
     probe.id = "style-contract";
-    probe.innerHTML = `<code id="old-code">Old code</code><span id="old-mono" class="font-mono">Old mono</span><div data-buzz-ui><code id="new-mono" class="font-mono">New mono</code><div class="text-secondary"><span id="primary-text" class="text-primary">Text</span></div><div id="primary-border" class="border border-primary">Border</div></div><button id="old-primary" class="bg-primary text-on-primary rounded-xl hover:bg-primary-hover">Old primary</button>`;
+    probe.innerHTML = `<code id="old-code">Old code</code><span id="old-mono" class="font-mono">Old mono</span><div data-colmenis-ui><code id="new-mono" class="font-mono">New mono</code><div class="text-secondary"><span id="primary-text" class="text-primary">Text</span></div><div id="primary-border" class="border border-primary">Border</div></div><button id="old-primary" class="bg-primary text-on-primary rounded-xl hover:bg-primary-hover">Old primary</button>`;
     document.body.append(probe);
   });
   for (const mode of ["Light", "Dark"]) {
@@ -702,14 +702,14 @@ test.describe("message width reading position", () => {
       await settings(other);
       await chooseWidth(other, "Narrow");
       await expect(page.locator("html")).toHaveCSS(
-        "--buzz-message-width",
+        "--colmenis-message-width",
         "52rem",
       );
       await settle(page);
       await expectAnchor(page, saved);
       await chooseWidth(other, "Wide");
       await expect(page.locator("html")).toHaveCSS(
-        "--buzz-message-width",
+        "--colmenis-message-width",
         "78rem",
       );
       await settle(page);

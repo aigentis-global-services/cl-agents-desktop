@@ -59,7 +59,7 @@ export function ActivityDisclosure({
             <button
               ref={trigger}
               type="button"
-              data-buzz-ui=""
+              data-colmenis-ui=""
               data-activity-summary=""
               className={styles.audienceLine}
               data-collapse={expanded || undefined}

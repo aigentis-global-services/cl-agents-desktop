@@ -55,7 +55,7 @@ test("an inline Solo chat link opens the same authorized conversation in the cha
   const link = app.append(
     "primary",
     "alpha",
-    `Please review [${title}](buzz://channel/beta) with me.`,
+    `Please review [${title}](colmenis://channel/beta) with me.`,
   );
   const row = destination.locator(`[data-message-id="${link.id}"]`);
   const chip = row.getByRole("link", {
@@ -223,12 +223,12 @@ test.describe("View only channel share", () => {
       await page.evaluate(
         (scale) =>
           document.documentElement.style.setProperty(
-            "--buzz-text-scale",
+            "--colmenis-text-scale",
             String(scale),
           ),
         scale,
       );
-      const footer = dialog.locator(".buzz-dialog-actions");
+      const footer = dialog.locator(".colmenis-dialog-actions");
       const copy = dialog.getByRole("button", {
         name: /^(Copy link|Link copied)$/,
       });
@@ -345,8 +345,8 @@ test.describe("View only channel share", () => {
       await page.setViewportSize({ width, height: width === 390 ? 720 : 850 });
       await page.evaluate(
         ({ mode, scale }) => {
-          localStorage.setItem("buzz-appearance.v1", mode);
-          localStorage.setItem("buzz-font-scale.v1", String(scale));
+          localStorage.setItem("colmenis-appearance.v1", mode);
+          localStorage.setItem("colmenis-font-scale.v1", String(scale));
         },
         { mode, scale },
       );
@@ -356,7 +356,7 @@ test.describe("View only channel share", () => {
         mode,
       );
       await expect(page.locator("html")).toHaveCSS(
-        "--buzz-text-scale",
+        "--colmenis-text-scale",
         String(scale),
       );
       // The cached header has only Share. Live Chat actions shifts Share left;
@@ -438,7 +438,7 @@ test.describe("View only channel share", () => {
     ).toHaveLength(0);
     await page.setViewportSize({ width: 1280, height: 850 });
     await page.evaluate(() =>
-      document.documentElement.style.setProperty("--buzz-text-scale", "1"),
+      document.documentElement.style.setProperty("--colmenis-text-scale", "1"),
     );
     await expect
       .poll(
@@ -451,7 +451,7 @@ test.describe("View only channel share", () => {
       ({ event }) => event.kind === 9,
     );
     expect(links[0].event.content).toBe(
-      `[Beta](buzz://channel/${sharedChatId})`,
+      `[Beta](colmenis://channel/${sharedChatId})`,
     );
     expect(links[0].event.tags).toContainEqual(["h", "alpha"]);
     expect(links[0].event.tags.filter(([key]) => key === "p")).toHaveLength(0);
@@ -537,7 +537,7 @@ test.describe("View only channel share", () => {
             clipboardData,
           }),
         );
-      }, `buzz://channel/${sharedChatId}`);
+      }, `colmenis://channel/${sharedChatId}`);
       await expect(input).toContainText("Please look at this");
     };
     await pasteLink();
@@ -559,8 +559,8 @@ test.describe("View only channel share", () => {
       await page.setViewportSize({ width, height: width === 390 ? 720 : 850 });
       await page.evaluate(
         ({ mode, scale }) => {
-          localStorage.setItem("buzz-appearance.v1", mode);
-          localStorage.setItem("buzz-font-scale.v1", String(scale));
+          localStorage.setItem("colmenis-appearance.v1", mode);
+          localStorage.setItem("colmenis-font-scale.v1", String(scale));
         },
         { mode, scale },
       );
@@ -609,7 +609,7 @@ test.describe("View only channel share", () => {
     const message = app.report.publications.find(
       ({ event }) => event.kind === 9,
     ).event;
-    expect(message.content).toContain(`buzz://channel/${sharedChatId}`);
+    expect(message.content).toContain(`colmenis://channel/${sharedChatId}`);
     expect(message.content).toContain("Please look at this");
     expect(
       app.report.publications.filter(({ event }) => event.kind === 9000),
@@ -784,7 +784,7 @@ test("People search holds loading, lists inline results and restores keyboard fo
       await page.evaluate(
         (scale) =>
           document.documentElement.style.setProperty(
-            "--buzz-text-scale",
+            "--colmenis-text-scale",
             String(scale),
           ),
         scale,
@@ -804,7 +804,7 @@ test("People search holds loading, lists inline results and restores keyboard fo
       );
     }
     await page.evaluate(() =>
-      document.documentElement.style.setProperty("--buzz-text-scale", "1"),
+      document.documentElement.style.setProperty("--colmenis-text-scale", "1"),
     );
     // Typing highlights the first result; arrows move it without leaving the field.
     const first = results.locator("[data-highlighted]");
@@ -842,8 +842,8 @@ test.describe("owned Solo invitation headings", () => {
     }, info) => {
       await page.setViewportSize({ width: 390, height: 620 });
       await page.addInitScript((mode) => {
-        localStorage.setItem("buzz-font-scale.v1", "2");
-        localStorage.setItem("buzz-appearance.v1", mode);
+        localStorage.setItem("colmenis-font-scale.v1", "2");
+        localStorage.setItem("colmenis-appearance.v1", mode);
       }, mode);
       const saved = Array.from({ length: 5 }, (_, index) => {
         const name = `Saved helper ${index + 1}`;
@@ -868,7 +868,10 @@ test.describe("owned Solo invitation headings", () => {
       );
       await page.goto(app.origin);
       await openChat(page, app, soloId);
-      await expect(page.locator("html")).toHaveCSS("--buzz-text-scale", "2");
+      await expect(page.locator("html")).toHaveCSS(
+        "--colmenis-text-scale",
+        "2",
+      );
       await page
         .getByRole("button", { name: /^Share access to /, exact: true })
         .click();

@@ -479,7 +479,7 @@ it("a workspace owns its main reader, intro, menu, and no initial detail", async
       target={{ channelId: "alpha", threadId: "root" }}
       label="Task"
       host={f.host}
-      intro={<a href="buzz://channel/alpha">Source channel: #alpha</a>}
+      intro={<a href="colmenis://channel/alpha">Source channel: #alpha</a>}
       actions={[{ label: "View in source channel", run: source }]}
     />,
   );

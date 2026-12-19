@@ -16,7 +16,7 @@ import {
 test.describe.configure({ mode: "parallel" });
 
 test.use({
-  enabledPlugins: ["buzz.workflows"],
+  enabledPlugins: ["colmenis.workflows"],
   productionBroker: true,
   historyCounts: { alpha: 640, beta: 20 },
 });

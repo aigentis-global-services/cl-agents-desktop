@@ -243,7 +243,11 @@ it("bundled Links registers, withdraws, and restores a fresh renderer", async ()
   h.runtime.reconcile([h.plugin]);
   await vi.waitFor(() => expect(h.service.links.snapshot()).toHaveLength(1));
   const first = h.service.links.snapshot()[0];
-  expect(first?.matches("https://github.com/block/buzz")).toBe(true);
+  expect(
+    first?.matches(
+      "https://github.com/aigentis-global-services/cl-agents-core",
+    ),
+  ).toBe(true);
   expect(first?.matches("javascript:alert(1)")).toBe(false);
   h.runtime.reconcile([]);
   await vi.waitFor(() => expect(h.service.links.snapshot()).toHaveLength(0));

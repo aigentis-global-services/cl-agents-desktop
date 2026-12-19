@@ -84,7 +84,7 @@ export function settingsProposalMatches(
 ) {
   const saved = (config ?? {}) as AgentSettingsProposal;
   const workspacePath = (value: unknown) =>
-    (typeof value === "string" && value.trim()) || "~/.buzz";
+    (typeof value === "string" && value.trim()) || "~/.colmenis";
   return (
     ((model === undefined && effort === undefined) || !onRecommended(saved)) &&
     (model === undefined || model === (saved.model ?? "")) &&

@@ -176,7 +176,7 @@ it("shows unavailable treatment when received video playback errors", () => {
 });
 
 it("shows unavailable treatment for a native video without the media listener", async () => {
-  const native = `buzz-media://localhost/${encodeURIComponent("https://relay.test/media/" + "a".repeat(64) + ".mp4")}`;
+  const native = `colmenis-media://localhost/${encodeURIComponent("https://relay.test/media/" + "a".repeat(64) + ".mp4")}`;
   const { container } = render(
     <MediaAttachment attachment={videoAttachment} media={() => native} />,
   );
@@ -222,7 +222,7 @@ it("offers inline seek, speed and volume controls and hands off the scrubbed pos
 });
 
 it("shares the saved playback speed with mounted previews and later videos", () => {
-  localStorage.setItem("buzz.video.playback-speed", "1.25");
+  localStorage.setItem("colmenis.video.playback-speed", "1.25");
   const { container, rerender } = render(
     <>
       <MediaAttachment attachment={videoAttachment} media={media} />
@@ -250,7 +250,7 @@ it("shares the saved playback speed with mounted previews and later videos", () 
   expect(
     screen.getAllByRole("button", { name: "Playback speed: 1.75x" }),
   ).toHaveLength(2);
-  expect(localStorage.getItem("buzz.video.playback-speed")).toBe("1.75");
+  expect(localStorage.getItem("colmenis.video.playback-speed")).toBe("1.75");
   rerender(
     <MediaAttachment key="new" attachment={videoAttachment} media={media} />,
   );
@@ -261,7 +261,7 @@ it("shares the saved playback speed with mounted previews and later videos", () 
 });
 
 it("uses normal speed when a saved preference is invalid", () => {
-  localStorage.setItem("buzz.video.playback-speed", "NaN");
+  localStorage.setItem("colmenis.video.playback-speed", "NaN");
   const { container } = render(
     <MediaAttachment attachment={videoAttachment} media={media} />,
   );

@@ -351,11 +351,11 @@ function MessageWork(
   return (
     <section
       ref={section}
-      className={`${styles.root} buzz-arrive`}
+      className={`${styles.root} colmenis-arrive`}
       data-message-activity=""
       data-arrive="grow"
       data-leaving={shown.length ? undefined : ""}
-      data-buzz-ui=""
+      data-colmenis-ui=""
       aria-label="Agent activity on this message"
       aria-hidden={shown.length ? undefined : true}
     >

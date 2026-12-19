@@ -43,7 +43,7 @@ it.each([true, false])(
     render(
       <Row
         copyText={() => "Message"}
-        link={available ? "buzz://message?channel=alpha&id=abc" : undefined}
+        link={available ? "colmenis://message?channel=alpha&id=abc" : undefined}
         onForward={forward}
       />,
     );
@@ -239,7 +239,7 @@ it.each([
               url={
                 kind === "external"
                   ? "https://example.com/context"
-                  : `buzz://message?channel=alpha&id=${"a".repeat(64)}`
+                  : `colmenis://message?channel=alpha&id=${"a".repeat(64)}`
               }
               label="Nested destination"
               registry={undefined}
@@ -737,7 +737,7 @@ it("copies the message, shows failure, and allows retry", async () => {
     await screen.findByRole("menuitem", { name: "Copy message" }),
   );
   const copied = await screen.findByText("Message copied");
-  expect(copied.closest(".buzz-toast")).not.toBeNull();
+  expect(copied.closest(".colmenis-toast")).not.toBeNull();
   expect(write).toHaveBeenLastCalledWith("Hello");
 });
 it("prevents duplicate clipboard writes until the first settles", async () => {
@@ -751,7 +751,7 @@ it("prevents duplicate clipboard writes until the first settles", async () => {
   );
   render(
     <MessageActionBar
-      link="buzz://link"
+      link="colmenis://link"
       copyText={() => "Hello"}
       replyDisabled
       onReply={() => {}}
@@ -768,7 +768,7 @@ it("prevents duplicate clipboard writes until the first settles", async () => {
     expect(document.activeElement).toBe(link);
     fireEvent.click(link);
     expect(write).toHaveBeenCalledTimes(1);
-    expect(write).toHaveBeenCalledWith("buzz://link");
+    expect(write).toHaveBeenCalledWith("colmenis://link");
     expect(
       screen.getByRole("button", { name: "Reply" }).hasAttribute("disabled"),
     ).toBe(true);
@@ -783,11 +783,11 @@ it("prevents duplicate clipboard writes until the first settles", async () => {
 
 it("shows the toolbar's copied link as a check in its button for 1.5 seconds, with no toast", async () => {
   const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
-  render(<MessageActionBar link="buzz://link" copyText={() => "Hello"} />);
+  render(<MessageActionBar link="colmenis://link" copyText={() => "Hello"} />);
   const link = screen.getByRole("button", { name: "Copy link" });
   vi.useFakeTimers();
   await act(async () => fireEvent.click(link));
-  expect(write).toHaveBeenCalledExactlyOnceWith("buzz://link");
+  expect(write).toHaveBeenCalledExactlyOnceWith("colmenis://link");
   expect(link.querySelector(".tabler-icon-check")).not.toBeNull();
   expect(screen.getByRole("button", { name: "Copy link" })).toBe(link);
   expect(screen.getByRole("status").textContent).toBe("Copied");
@@ -806,13 +806,13 @@ it("reports the toolbar's refused link copy in a toast, and shows no check", asy
   vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(
     new Error("denied"),
   );
-  render(<MessageActionBar link="buzz://link" copyText={() => "Hello"} />);
+  render(<MessageActionBar link="colmenis://link" copyText={() => "Hello"} />);
   const link = screen.getByRole("button", { name: "Copy link" });
   fireEvent.click(link);
   const refusal = await screen.findByText(
     "Couldn’t copy. Try again from the message menu.",
   );
-  expect(refusal.closest(".buzz-toast")).not.toBeNull();
+  expect(refusal.closest(".colmenis-toast")).not.toBeNull();
   expect(link.querySelector(".tabler-icon-link")).not.toBeNull();
   expect(screen.getByRole("status").textContent).toBe("");
   expect(link.getAttribute("aria-disabled")).toBe("false");
@@ -958,7 +958,7 @@ it("drops a row's queued Forward when the row goes before its list's menu closes
               key={id}
               withToolbar
               messageId={id}
-              link={`buzz://${id}`}
+              link={`colmenis://${id}`}
               copyText={() => id}
               onForward={forward}
             >

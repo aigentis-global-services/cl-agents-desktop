@@ -205,8 +205,8 @@ fn another_process_observes_the_same_lock_and_can_retry_after_release() {
     let run = |expected: &str| {
         let output = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "tests::lock_child", "--nocapture"])
-            .env("BUZZ_CREDENTIAL_LOCK_TEST_ROOT", root.path())
-            .env("BUZZ_CREDENTIAL_LOCK_TEST_EXPECTED", expected)
+            .env("COLMENIS_CREDENTIAL_LOCK_TEST_ROOT", root.path())
+            .env("COLMENIS_CREDENTIAL_LOCK_TEST_EXPECTED", expected)
             .output()
             .unwrap();
         assert!(
@@ -223,11 +223,11 @@ fn another_process_observes_the_same_lock_and_can_retry_after_release() {
 
 #[test]
 fn lock_child() {
-    let Some(root) = std::env::var_os("BUZZ_CREDENTIAL_LOCK_TEST_ROOT") else {
+    let Some(root) = std::env::var_os("COLMENIS_CREDENTIAL_LOCK_TEST_ROOT") else {
         return;
     };
     let result = acquire(Path::new(&root), SERVICE, ACCOUNT);
-    match std::env::var("BUZZ_CREDENTIAL_LOCK_TEST_EXPECTED")
+    match std::env::var("COLMENIS_CREDENTIAL_LOCK_TEST_EXPECTED")
         .unwrap()
         .as_str()
     {
@@ -267,7 +267,7 @@ fn home_override_does_not_split_the_lock_namespace() {
         .env("HOME", root.path())
         .env("USERPROFILE", root.path())
         .env("XDG_DATA_HOME", root.path())
-        .env("BUZZ_CREDENTIAL_HOME_EXPECTED", lock_root().unwrap())
+        .env("COLMENIS_CREDENTIAL_HOME_EXPECTED", lock_root().unwrap())
         .output()
         .unwrap();
     assert!(
@@ -280,7 +280,7 @@ fn home_override_does_not_split_the_lock_namespace() {
 
 #[test]
 fn home_child() {
-    let Some(expected) = std::env::var_os("BUZZ_CREDENTIAL_HOME_EXPECTED") else {
+    let Some(expected) = std::env::var_os("COLMENIS_CREDENTIAL_HOME_EXPECTED") else {
         return;
     };
     assert_eq!(lock_root().unwrap(), std::path::PathBuf::from(expected));
@@ -484,13 +484,13 @@ fn every_service_is_named_under_the_compiled_prefix() {
 
 #[test]
 fn the_compiled_prefix_follows_the_build_override() {
-    match option_env!("BUZZ_KEYCHAIN_PREFIX") {
+    match option_env!("COLMENIS_KEYCHAIN_PREFIX") {
         // Without an override every name stays the release name.
         None => {
-            assert_eq!(keychain::PREFIX, "com.colmenis.buzz.desktop");
+            assert_eq!(keychain::PREFIX, "com.colmenis.desktop");
             assert_eq!(keychain::LEGACY_PREFIX, "dev.local.buzz.foundation");
-            assert_eq!(keychain::IDENTITY, "com.colmenis.buzz.desktop.identity");
-            assert_eq!(keychain::AGENTS, "com.colmenis.buzz.desktop.agents");
+            assert_eq!(keychain::IDENTITY, "com.colmenis.desktop.identity");
+            assert_eq!(keychain::AGENTS, "com.colmenis.desktop.agents");
             assert_eq!(
                 keychain::LEGACY_IDENTITY,
                 "dev.local.buzz.foundation.identity"
@@ -523,7 +523,7 @@ fn keychain_prefix_defaults_to_the_release_names() {
     assert_eq!(
         keychain_prefix::resolve(None),
         Ok((
-            "com.colmenis.buzz.desktop".to_string(),
+            "com.colmenis.desktop".to_string(),
             "dev.local.buzz.foundation".to_string()
         ))
     );
@@ -532,13 +532,13 @@ fn keychain_prefix_defaults_to_the_release_names() {
 #[test]
 fn keychain_prefix_override_derives_its_own_legacy_prefix() {
     assert_eq!(
-        keychain_prefix::resolve(Some("com.colmenis.buzz.desktop.pilot")),
+        keychain_prefix::resolve(Some("com.colmenis.desktop.pilot")),
         Ok((
-            "com.colmenis.buzz.desktop.pilot".to_string(),
-            "com.colmenis.buzz.desktop.pilot.legacy".to_string()
+            "com.colmenis.desktop.pilot".to_string(),
+            "com.colmenis.desktop.pilot.legacy".to_string()
         ))
     );
-    assert!(keychain_prefix::resolve(Some("com.colmenis.buzz.desktop.qa-2.eu")).is_ok());
+    assert!(keychain_prefix::resolve(Some("com.colmenis.desktop.qa-2.eu")).is_ok());
 }
 
 #[test]
@@ -546,15 +546,15 @@ fn keychain_prefix_refuses_an_empty_or_foreign_override() {
     for raw in [
         "",
         " ",
-        "com.colmenis.buzz.desktop",
-        "com.colmenis.buzz.desktop.",
-        "com.colmenis.buzz.desktopx.pilot",
-        "com.colmenis.buzz.desktop..pilot",
-        "com.colmenis.buzz.desktop.pilot.",
-        "com.colmenis.buzz.desktop.Pilot",
-        "com.colmenis.buzz.desktop.pilot/../x",
+        "com.colmenis.desktop",
+        "com.colmenis.desktop.",
+        "com.colmenis.desktopx.pilot",
+        "com.colmenis.desktop..pilot",
+        "com.colmenis.desktop.pilot.",
+        "com.colmenis.desktop.Pilot",
+        "com.colmenis.desktop.pilot/../x",
         "dev.local.buzz.foundation.pilot",
-        "com.colmenis.buzz.pilot",
+        "com.colmenis.colmenis.pilot",
     ] {
         assert!(keychain_prefix::resolve(Some(raw)).is_err(), "{raw:?}");
     }

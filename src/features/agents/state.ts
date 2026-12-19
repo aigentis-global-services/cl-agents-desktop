@@ -1,7 +1,7 @@
 // Agent storage: each agent's settings, the owner's teams, unfinished setups,
 // and the sessions agent types save. In the desktop app it lives in the
 // `agents/state` folder beside the agent identities, one file per key, so the
-// standalone agent host (`buzz-agent-host`) reads and writes the same state.
+// standalone agent host (`colmenis-agent-host`) reads and writes the same state.
 // Elsewhere, as in a browser, it is this page's localStorage.
 //
 // Storage reads are synchronous, so the app reads every file once before it
@@ -41,17 +41,17 @@ export function isAgentKey(key: string) {
     key.startsWith(CATCH_UP_PREFIX) ||
     key.startsWith(INTERRUPTED_PREFIX) ||
     key.startsWith(RECORD_PREFIX) ||
-    key.startsWith("buzz.agent.execution.v1:") ||
-    key.startsWith("buzz.agents.session-admission.v1:") ||
+    key.startsWith("colmenis.agent.execution.v1:") ||
+    key.startsWith("colmenis.agents.session-admission.v1:") ||
     // The standing instructions plugins gave agents' conversations.
-    key.startsWith("buzz.agents.conversation-instructions.v1:") ||
+    key.startsWith("colmenis.agents.conversation-instructions.v1:") ||
     // The owner's choices for the base prompt's sections.
     key === PROMPT_SECTIONS_KEY ||
     // The sections plugins replaced in the conversations they manage.
     key.startsWith(CONVERSATION_SECTIONS_PREFIX) ||
     // The sessions the bundled agent types save.
-    key.startsWith("buzz.claude-code.sessions.") ||
-    key.startsWith("buzz.codex.sessions.") ||
+    key.startsWith("colmenis.claude-code.sessions.") ||
+    key.startsWith("colmenis.codex.sessions.") ||
     // What each session started with, for its activity.
     key.startsWith(PROMPTS_PREFIX) ||
     // The relay-synced copies of agent settings that starts use.
@@ -61,10 +61,10 @@ export function isAgentKey(key: string) {
     // Local teams' moves to their community, under way.
     key === TEAM_MOVES_KEY ||
     // The device-wide defaults that blank agent settings inherit.
-    key === "buzz.claude-code.provider-defaults.v1" ||
-    key === "buzz.codex.provider-defaults.v1" ||
+    key === "colmenis.claude-code.provider-defaults.v1" ||
+    key === "colmenis.codex.provider-defaults.v1" ||
     // TEMPORARY agents rename: see migrate-storage.ts.
-    key.startsWith("buzz.agents2.")
+    key.startsWith("colmenis.agents2.")
   );
 }
 
@@ -114,7 +114,7 @@ const native: Native = {
 
 /** Agent storage holds this key once every agent key in localStorage was
  * moved into it. */
-export const MOVED_KEY = "buzz.agents.state-moved.v1";
+export const MOVED_KEY = "colmenis.agents.state-moved.v1";
 
 /** Reads agent storage before the app starts. It moves agent state the app
  * kept in localStorage into it. Before the first move finishes, agent keys in

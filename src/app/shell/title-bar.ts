@@ -75,7 +75,7 @@ export function createModalWindowDragHandlers(
           element !== event.currentTarget &&
           !element.closest("[data-base-ui-portal]"),
       );
-      return target?.hasAttribute("data-buzz-window-drag") === true;
+      return target?.hasAttribute("data-colmenis-window-drag") === true;
     },
     startDragging: actions.startDragging,
   };

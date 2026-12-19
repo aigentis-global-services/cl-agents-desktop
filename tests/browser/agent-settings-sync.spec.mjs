@@ -39,7 +39,7 @@ test("Claude grid changes reconcile with the open settings draft", async ({
     })
     .click();
   await expect(sidebarModel).toHaveText("Default");
-  await expect(sidebarModel.locator(".buzz-select-value")).toHaveAttribute(
+  await expect(sidebarModel.locator(".colmenis-select-value")).toHaveAttribute(
     "title",
     "Default · Follows Claude Code settings",
   );
@@ -56,7 +56,7 @@ test("Claude grid changes reconcile with the open settings draft", async ({
     "Keep these instructions.",
   );
   await expect(sidebarModel).toHaveText("Default");
-  await expect(sidebarModel.locator(".buzz-select-value")).toHaveAttribute(
+  await expect(sidebarModel.locator(".colmenis-select-value")).toHaveAttribute(
     "title",
     "Default · Follows Claude Code settings",
   );

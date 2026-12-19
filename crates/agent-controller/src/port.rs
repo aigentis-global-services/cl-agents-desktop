@@ -1,8 +1,8 @@
 //! Agent identities an earlier agent system saved on this machine, which Agents
-//! can take over: the harness controller's library and old Buzz's. The identity
+//! can take over: the harness controller's library and the classic app's. The identity
 //! and its public name, picture and description move, with its instructions
 //! and workspace as a `Carry` for the new type to adopt. Public connection
-//! selectors can seed a reviewed import; credentials and memberships stay behind. Old Buzz's teams are listed apart, each with its
+//! selectors can seed a reviewed import; credentials and memberships stay behind. The classic app's teams are listed apart, each with its
 //! members, for the app to rebuild. Neither store is ever written.
 use crate::config::{agent_id, canonical_key, canonical_relay, MAX_AGENTS};
 use crate::import::read_json;
@@ -56,7 +56,7 @@ pub struct Portable {
     pub carry: Carry,
 }
 
-/// An old Buzz team as old Buzz last saved it, keyed by its old ID.
+/// An the classic app team as the classic app last saved it, keyed by its old ID.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct OldTeam {
     pub id: String,
@@ -89,14 +89,14 @@ pub struct Carry {
 #[derive(Debug, Default, Serialize)]
 pub struct Portables {
     pub agents: Vec<Portable>,
-    /// Old Buzz's teams with at least one member, built-in ones left out. The
+    /// The classic app's teams with at least one member, built-in ones left out. The
     /// Installed and Development copies of one merge, Installed's text first.
     pub teams: Vec<OldTeam>,
     /// A store that could not be read; the others are still listed.
     pub warnings: Vec<String>,
 }
 
-/// The harness library file and the OS data directory old Buzz kept its own in.
+/// The harness library file and the OS data directory the classic app kept its own in.
 #[derive(Clone)]
 pub struct OldStores {
     pub harness: PathBuf,
@@ -142,7 +142,7 @@ impl OldStores {
     }
     /// One listed identity and its key, both re-read from the store it is in, so
     /// the caller names only its choice. A harness copy whose key is gone falls
-    /// back to old Buzz's copy of the same identity, which keeps its own key.
+    /// back to the classic app's copy of the same identity, which keeps its own key.
     pub fn take(
         &self,
         source: PortSource,
@@ -181,7 +181,7 @@ impl OldStores {
         Ok((agent, key))
     }
     /// Its identities, each with where its key is: the harness credential ID, or
-    /// the key old Buzz kept in the record itself, if it did, and its teams with
+    /// the key the classic app kept in the record itself, if it did, and its teams with
     /// their members. Teams that cannot be read are reported apart.
     fn read(&self, source: PortSource) -> Result<Read> {
         let (path, records) = match source.legacy() {
@@ -219,7 +219,7 @@ impl OldStores {
             let Some((agent, key)) = portable(source, record, records) else {
                 continue;
             };
-            // As old Buzz links them: by team ID, or by its team folder's name.
+            // As the classic app links them: by team ID, or by its team folder's name.
             let id = record["team_id"].as_str();
             let folder = record["persona_team_dir"]
                 .as_str()
@@ -263,7 +263,7 @@ impl Portables {
 /// could be read.
 type Read = (Vec<(Portable, String)>, Result<Vec<OldTeam>>);
 
-/// Old Buzz's teams beside its agents, built-in ones left out, each with the
+/// The classic app's teams beside its agents, built-in ones left out, each with the
 /// folder name its agents may link it by: its source folder's, else its ID. A
 /// missing file has none; any invalid team makes the file unreadable.
 fn old_teams(path: &std::path::Path) -> Result<Vec<(String, OldTeam)>> {
@@ -377,13 +377,13 @@ fn portable(source: PortSource, record: &Value, records: &[Value]) -> Option<(Po
             relay,
             connection: connection::saved(source, record, records),
             carry: Carry {
-                // Old Buzz ran an instance's own prompt, never its definition's.
+                // The classic app ran an instance's own prompt, never its definition's.
                 instructions: present(text(if harness {
                     "systemPrompt"
                 } else {
                     "system_prompt"
                 })),
-                // Old Buzz saved no workspace.
+                // The classic app saved no workspace.
                 workspace: harness.then(|| present(text("workspace"))).flatten(),
             },
         },
@@ -391,7 +391,7 @@ fn portable(source: PortSource, record: &Value, records: &[Value]) -> Option<(Po
     ))
 }
 
-/// Old Buzz's linked definition owns the authored description, never a stale
+/// The classic app's linked definition owns the authored description, never a stale
 /// instance copy. Harness imports retain either that definition or a snapshot's
 /// public profile. A missing/blank source stays absent; no community lookup.
 fn description(source: PortSource, record: &Value, records: &[Value]) -> Option<String> {
@@ -430,7 +430,7 @@ pub(crate) fn public_picture(url: &str) -> bool {
         })
 }
 
-/// An image old Buzz kept inline as a base64 `data:` URL, which an import
+/// An image the classic app kept inline as a base64 `data:` URL, which an import
 /// uploads to the community: its type and bytes.
 pub fn inline_picture(url: &str) -> Option<(&'static str, Vec<u8>)> {
     use base64::Engine;

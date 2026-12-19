@@ -1935,7 +1935,7 @@ export function ChannelMembersDialog({
             openingDestination.current = true;
             if (
               onOpenMessage?.(
-                `buzz://channel/${encodeURIComponent(destination)}`,
+                `colmenis://channel/${encodeURIComponent(destination)}`,
               )
             ) {
               close();
@@ -2590,7 +2590,7 @@ export function ChannelMembersDialog({
           )}
           <MemberMenus
             scrollport={scrollport}
-            className={`${styles.memberList} buzz-thin-scrollbar`}
+            className={`${styles.memberList} colmenis-thin-scrollbar`}
             aria-label="Member list"
             data-refreshing={refreshing}
           >

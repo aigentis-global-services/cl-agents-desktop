@@ -12,7 +12,7 @@ use base64::{
     engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD},
     Engine,
 };
-use buzz_agent_controller::{AppAgent, Secret};
+use colmenis_agent_controller::{AppAgent, Secret};
 use grant::{Grant, GrantStore, SecureGrantStore};
 use serde::Deserialize;
 use std::collections::HashMap;

@@ -3,11 +3,11 @@
 //! with `build.rs`, which refuses an invalid override so it never compiles.
 
 /// The installed app's prefix.
-pub const DEFAULT: &str = "com.colmenis.buzz.desktop";
+pub const DEFAULT: &str = "com.colmenis.desktop";
 /// The installed app's items from before 1.0.
 pub const DEFAULT_LEGACY: &str = "dev.local.buzz.foundation";
 
-/// The prefix and the pre-1.0 prefix for `BUZZ_KEYCHAIN_PREFIX`, if set. An
+/// The prefix and the pre-1.0 prefix for `COLMENIS_KEYCHAIN_PREFIX`, if set. An
 /// override must name a child of the release prefix, and gets its own pre-1.0
 /// prefix so it never copies or locks the installed app's older items.
 pub fn resolve(raw: Option<&str>) -> Result<(String, String), String> {
@@ -27,7 +27,7 @@ pub fn resolve(raw: Option<&str>) -> Result<(String, String), String> {
         });
     if !valid {
         return Err(format!(
-            "BUZZ_KEYCHAIN_PREFIX must be {DEFAULT}.<label>[.<label>...] with lowercase \
+            "COLMENIS_KEYCHAIN_PREFIX must be {DEFAULT}.<label>[.<label>...] with lowercase \
              letters, digits and hyphens; got {raw:?}"
         ));
     }

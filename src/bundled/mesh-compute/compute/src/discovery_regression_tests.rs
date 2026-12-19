@@ -1,4 +1,4 @@
-//! Signed-event regressions adapted from classic Buzz's discovery tests.
+//! Signed-event regressions adapted from classic Colmenis's discovery tests.
 use super::*;
 use mesh_llm_host_runtime::crypto::OwnerKeypair;
 use nostr::{

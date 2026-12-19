@@ -9,12 +9,12 @@ it("declares protected file reads through the bundled helper with a positional p
     manifest.host.processes.find((process) => process.id === "read-protected"),
   ).toEqual({
     id: "read-protected",
-    program: "buzz-agent-command",
+    program: "colmenis-agent-command",
     bundled: true,
     args: [
       "--shell",
       `case "$1" in "~/"*) set -- "$HOME/\${1:2}";; esac; exec /usr/bin/base64 -i "$1"`,
-      "buzz-read",
+      "colmenis-read",
     ],
   });
 });
@@ -108,7 +108,7 @@ describe("GooseSetup", () => {
           kill,
           write: async (data: string) => {
             const request = JSON.parse(data);
-            if (request.method !== "_buzz/security/review")
+            if (request.method !== "_colmenis/security/review")
               return process.write(data);
             expect(request.params).toEqual({
               provider: "ollama",
@@ -131,7 +131,11 @@ describe("GooseSetup", () => {
         };
       };
       let settled = false;
-      const model = { runtime: "buzz.goose", provider: "ollama", id: "qwen3" };
+      const model = {
+        runtime: "colmenis.goose",
+        provider: "ollama",
+        id: "qwen3",
+      };
       const result = goose
         .review(
           model,
@@ -181,7 +185,7 @@ describe("GooseSetup", () => {
     expect(fake.geese).toHaveLength(0);
   });
 
-  /** A protected spawn whose goose answers `_buzz/security/review`, with what
+  /** A protected spawn whose goose answers `_colmenis/security/review`, with what
    * each review asked. */
   const reviewing = (fake: ReturnType<typeof fakeSpawn>) => {
     const asked: unknown[] = [];
@@ -191,7 +195,7 @@ describe("GooseSetup", () => {
         ...process,
         write: async (data: string) => {
           const request = JSON.parse(data);
-          if (request.method !== "_buzz/security/review")
+          if (request.method !== "_colmenis/security/review")
             return process.write(data);
           asked.push(request.params);
           options?.onStdout?.(
@@ -259,7 +263,9 @@ describe("GooseSetup", () => {
   );
 
   it("cancels a protected review: kills the worker, waits for its exit, then rejects", async () => {
-    const { fake, setup: goose } = setup({ silent: ["_buzz/security/review"] });
+    const { fake, setup: goose } = setup({
+      silent: ["_colmenis/security/review"],
+    });
     const kill = vi.fn(async () => undefined);
     const spawn = async (options: Parameters<typeof fake.spawn>[1]) => ({
       ...(await fake.spawn("goose", options)),
@@ -281,7 +287,7 @@ describe("GooseSetup", () => {
     await vi.waitFor(() =>
       expect(
         fake.geese[0]?.received.some(
-          (message) => message.method === "_buzz/security/review",
+          (message) => message.method === "_colmenis/security/review",
         ),
       ).toBe(true),
     );
@@ -301,7 +307,7 @@ describe("GooseSetup", () => {
     vi.useFakeTimers();
     try {
       const { fake, setup: goose } = setup({
-        silent: ["_buzz/security/review"],
+        silent: ["_colmenis/security/review"],
       });
       let settled = false;
       const result = goose
@@ -315,12 +321,12 @@ describe("GooseSetup", () => {
           settled = true;
         });
       const outcome = expect(result).rejects.toThrow(
-        "goose did not answer _buzz/security/review",
+        "goose did not answer _colmenis/security/review",
       );
       await vi.advanceTimersByTimeAsync(0);
       expect(
         fake.geese[0]?.received.some(
-          (message) => message.method === "_buzz/security/review",
+          (message) => message.method === "_colmenis/security/review",
         ),
       ).toBe(true);
       await vi.advanceTimersByTimeAsync(64_999);
@@ -1025,7 +1031,8 @@ describe("keyLabel", () => {
 });
 
 describe("explainTurn", () => {
-  const settings = "buzz://settings?section=agents&provider=buzz.goose%2Fgoose";
+  const settings =
+    "colmenis://settings?section=agents&provider=colmenis.goose%2Fgoose";
   const refused = `Goose's provider rejected its API key or sign-in. Head to [Settings](${settings}) to check its provider.`;
 
   // A deferred handover reports `String(error)`; a failed start, the label.

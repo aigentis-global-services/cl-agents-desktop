@@ -31,7 +31,7 @@ for (const action of ["archive", "delete"]) {
       app,
     }, testInfo) => {
       await page.addInitScript(() => {
-        localStorage.setItem("buzz-appearance.v1", "dark");
+        localStorage.setItem("colmenis-appearance.v1", "dark");
       });
       const presenceAccepted = () =>
         page.waitForResponse(

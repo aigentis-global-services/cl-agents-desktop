@@ -37,7 +37,7 @@ export const inject = [
 export const apply: PluginModule["apply"] = (ctx) => {
   ctx.reflect.get("sidebarSections")?.registerContext?.({
     id: "messages",
-    page: "buzz.channels/channels",
+    page: "colmenis.channels/channels",
     matches: () => true,
     order: 100,
     component: function MessagesContext(props: SidebarContextProps) {

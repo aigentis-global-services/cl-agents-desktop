@@ -29,7 +29,7 @@ it("loads the broker's Vite config without native-compatibility warnings", () =>
           import { loadConfigFromFile, resolveConfig } from 'vite';
           const configFile = join(process.cwd(), 'vite.config.ts');
           // Load the real config with isolated .env files, never personal settings.
-          const directory = mkdtempSync(join(tmpdir(), 'buzz-vite-config-'));
+          const directory = mkdtempSync(join(tmpdir(), 'colmenis-vite-config-'));
           const cwd = process.cwd();
           // All config cases share one unchanged checkout. Reuse its Git reads;
           // dirty/clean transitions have separate build-identity coverage.
@@ -53,8 +53,8 @@ it("loads the broker's Vite config without native-compatibility warnings", () =>
             const loaded = await loadConfigFromFile(
               { command: 'serve', mode: 'development' }, configFile,
             );
-            assert(loaded?.config.plugins.some(p => p?.name === 'buzz-relay-broker'));
-            assert.equal(loaded.config.define['import.meta.env.VITE_BUZZ_LIVE'], '"1"');
+            assert(loaded?.config.plugins.some(p => p?.name === 'colmenis-relay-broker'));
+            assert.equal(loaded.config.define['import.meta.env.VITE_COLMENIS_LIVE'], '"1"');
             // Inline server options are how Vite applies CLI --host overrides.
             // Resolve the real config without opening any listener or reading credentials.
             for (const host of [undefined, false, 'localhost', '127.0.0.1', '::1']) {
@@ -68,20 +68,20 @@ it("loads the broker's Vite config without native-compatibility warnings", () =>
               );
             }
             // Unpinned fixture servers and packaged builds do not load a signer.
-            process.env.BUZZ_DEV_VIEWER = '';
+            process.env.COLMENIS_DEV_VIEWER = '';
             const fixture = await resolveConfig({ configFile, server: { host: true } }, 'serve');
-            assert(!fixture.plugins.some(p => p.name === 'buzz-relay-broker'));
+            assert(!fixture.plugins.some(p => p.name === 'colmenis-relay-broker'));
             assert.equal(fixture.server.host, true);
-            process.env.BUZZ_DEV_VIEWER = 'a'.repeat(64);
+            process.env.COLMENIS_DEV_VIEWER = 'a'.repeat(64);
             const packaged = await resolveConfig({ configFile, server: { host: true } }, 'build');
-            assert(!packaged.plugins.some(p => p.name === 'buzz-relay-broker'));
+            assert(!packaged.plugins.some(p => p.name === 'colmenis-relay-broker'));
             // Re-evaluate the real config for each environment case. Node can
             // reuse the loaded factory without rebuilding its module graph.
             const { default: config } = await import(pathToFileURL(configFile).href);
             const configure = (env) => config({ isSsrBuild: false, isPreview: false, ...env });
             // The install-only selector is distributor configuration, not policy JSON.
-            const selectorInput = 'BUZZ_BUILD_INSTALL_ONLY_RECOMMENDATIONS';
-            const selectorDefine = 'import.meta.env.VITE_BUZZ_INSTALL_ONLY_RECOMMENDATIONS';
+            const selectorInput = 'COLMENIS_BUILD_INSTALL_ONLY_RECOMMENDATIONS';
+            const selectorDefine = 'import.meta.env.VITE_COLMENIS_INSTALL_ONLY_RECOMMENDATIONS';
             const selectors = JSON.stringify([{ source: 'Example Org', id: 'example.notes' }]);
             delete process.env[selectorInput];
             writeFileSync('.env.local', selectorInput + "='" + selectors + "'");
@@ -99,38 +99,38 @@ it("loads the broker's Vite config without native-compatibility warnings", () =>
             rmSync('.env.production');
             for (const command of ['serve', 'build']) {
               for (const setting of [undefined, '', '0', '1', 'true', 'invalid']) {
-                if (setting === undefined) delete process.env.BUZZ_DEV_NOTIFICATIONS;
-                else process.env.BUZZ_DEV_NOTIFICATIONS = setting;
+                if (setting === undefined) delete process.env.COLMENIS_DEV_NOTIFICATIONS;
+                else process.env.COLMENIS_DEV_NOTIFICATIONS = setting;
                 const result = await configure({ command, mode: command === 'serve' ? 'development' : 'production' });
                 assert.equal(
-                  result.plugins.some(p => p?.name === 'buzz-relay-broker'),
+                  result.plugins.some(p => p?.name === 'colmenis-relay-broker'),
                   command === 'serve',
                 );
                 assert.equal(
-                  result.define['import.meta.env.VITE_BUZZ_NOTIFICATIONS_PAUSED'],
+                  result.define['import.meta.env.VITE_COLMENIS_NOTIFICATIONS_PAUSED'],
                   JSON.stringify(command === 'serve' && setting === '0' ? '1' : '0'),
                 );
               }
             }
-            delete process.env.BUZZ_DEV_NOTIFICATIONS;
-            writeFileSync('.env.local', 'BUZZ_DEV_NOTIFICATIONS=0');
+            delete process.env.COLMENIS_DEV_NOTIFICATIONS;
+            writeFileSync('.env.local', 'COLMENIS_DEV_NOTIFICATIONS=0');
             for (const command of ['serve', 'build']) {
               const result = await configure({ command, mode: 'development' });
               assert.equal(
-                result.define['import.meta.env.VITE_BUZZ_NOTIFICATIONS_PAUSED'],
+                result.define['import.meta.env.VITE_COLMENIS_NOTIFICATIONS_PAUSED'],
                 JSON.stringify(command === 'serve' ? '1' : '0'),
               );
             }
-            // BUZZ_DEV_OPEN_RELAY exposes the canonical default relay to a live dev
+            // COLMENIS_DEV_OPEN_RELAY exposes the canonical default relay to a live dev
             // server only when set to exactly "1"; builds and other values see "".
-            process.env.BUZZ_RELAY_URL = 'wss://Relay.example.com/';
+            process.env.COLMENIS_RELAY_URL = 'wss://Relay.example.com/';
             for (const command of ['serve', 'build']) {
               for (const setting of [undefined, '', '0', '1', 'true']) {
-                if (setting === undefined) delete process.env.BUZZ_DEV_OPEN_RELAY;
-                else process.env.BUZZ_DEV_OPEN_RELAY = setting;
+                if (setting === undefined) delete process.env.COLMENIS_DEV_OPEN_RELAY;
+                else process.env.COLMENIS_DEV_OPEN_RELAY = setting;
                 const result = await configure({ command, mode: command === 'serve' ? 'development' : 'production' });
                 assert.equal(
-                  result.define['import.meta.env.VITE_BUZZ_OPEN_RELAY'],
+                  result.define['import.meta.env.VITE_COLMENIS_OPEN_RELAY'],
                   JSON.stringify(
                     command === 'serve' && setting === '1' ? 'https://relay.example.com' : '',
                   ),
@@ -139,42 +139,42 @@ it("loads the broker's Vite config without native-compatibility warnings", () =>
             }
             // OG build alias is presence-only, including empty/false/0. An explicit
             // development setting overrides it. Exercise the real dotenv + Vite boundary.
-            delete process.env.BUZZ_DEV_OPEN_RELAY;
+            delete process.env.COLMENIS_DEV_OPEN_RELAY;
             for (const alias of ['', '0', 'false', '1']) {
-              writeFileSync('.env.local', 'BUZZ_BUILD_AUTO_CONNECT_DEFAULT_RELAY=' + alias);
+              writeFileSync('.env.local', 'COLMENIS_BUILD_AUTO_CONNECT_DEFAULT_RELAY=' + alias);
               for (const command of ['serve', 'build']) {
                 for (const override of [undefined, '0', '1']) {
-                  if (override === undefined) delete process.env.BUZZ_DEV_OPEN_RELAY;
-                  else process.env.BUZZ_DEV_OPEN_RELAY = override;
+                  if (override === undefined) delete process.env.COLMENIS_DEV_OPEN_RELAY;
+                  else process.env.COLMENIS_DEV_OPEN_RELAY = override;
                   const result = await configure({ command, mode: command === 'serve' ? 'development' : 'production' });
-                  assert.equal(result.define['import.meta.env.VITE_BUZZ_OPEN_RELAY'],
+                  assert.equal(result.define['import.meta.env.VITE_COLMENIS_OPEN_RELAY'],
                     JSON.stringify(command === 'serve' && override !== '0' ? 'https://relay.example.com' : ''));
                 }
               }
             }
             // Packaged defaults are independent of dev relay/auto-open settings.
-            writeFileSync('.env.local', 'BUZZ_DEFAULT_COMMUNITY_URL=wss://Packaged.example.com/');
-            process.env.BUZZ_DEV_OPEN_RELAY = '0';
+            writeFileSync('.env.local', 'COLMENIS_DEFAULT_COMMUNITY_URL=wss://Packaged.example.com/');
+            process.env.COLMENIS_DEV_OPEN_RELAY = '0';
             for (const [command, override, expected] of [
               ['build', undefined, 'https://packaged.example.com'],
               ['build', 'https://other.example:8443/', 'https://other.example:8443'],
               ['build', '', ''],
               ['serve', undefined, ''],
             ]) {
-              if (override === undefined) delete process.env.BUZZ_DEFAULT_COMMUNITY_URL;
-              else process.env.BUZZ_DEFAULT_COMMUNITY_URL = override;
+              if (override === undefined) delete process.env.COLMENIS_DEFAULT_COMMUNITY_URL;
+              else process.env.COLMENIS_DEFAULT_COMMUNITY_URL = override;
               const result = await configure({ command, mode: command === 'serve' ? 'development' : 'production' });
-              assert.equal(result.define['import.meta.env.VITE_BUZZ_OPEN_RELAY'], JSON.stringify(expected));
+              assert.equal(result.define['import.meta.env.VITE_COLMENIS_OPEN_RELAY'], JSON.stringify(expected));
             }
             // Invalid packaged inputs fail the build without echoing credentials.
             for (const invalid of ['http://insecure.example', 'wss://user:secret@relay.example', 'https://relay.example/path']) {
-              process.env.BUZZ_DEFAULT_COMMUNITY_URL = invalid;
+              process.env.COLMENIS_DEFAULT_COMMUNITY_URL = invalid;
               await assert.rejects(
                 configure({ command: 'build', mode: 'production' }),
                 error => !String(error).includes('secret') && /relay URL/.test(String(error)),
               );
             }
-            delete process.env.BUZZ_DEFAULT_COMMUNITY_URL;
+            delete process.env.COLMENIS_DEFAULT_COMMUNITY_URL;
             // A packaged Databricks workspace reaches goose verbatim; invalid hosts
             // fail the build without echoing credentials.
             for (const [command, host, expected] of [
@@ -183,19 +183,19 @@ it("loads the broker's Vite config without native-compatibility warnings", () =>
               ['build', '', ''],
               ['build', undefined, ''],
             ]) {
-              if (host === undefined) delete process.env.BUZZ_DATABRICKS_HOST;
-              else process.env.BUZZ_DATABRICKS_HOST = host;
+              if (host === undefined) delete process.env.COLMENIS_DATABRICKS_HOST;
+              else process.env.COLMENIS_DATABRICKS_HOST = host;
               const result = await configure({ command, mode: command === 'serve' ? 'development' : 'production' });
-              assert.equal(result.define['import.meta.env.VITE_BUZZ_DATABRICKS_HOST'], JSON.stringify(expected));
+              assert.equal(result.define['import.meta.env.VITE_COLMENIS_DATABRICKS_HOST'], JSON.stringify(expected));
             }
             for (const invalid of ['http://workspace.example', 'https://user:secret@workspace.example', 'workspace.example']) {
-              process.env.BUZZ_DATABRICKS_HOST = invalid;
+              process.env.COLMENIS_DATABRICKS_HOST = invalid;
               await assert.rejects(
                 configure({ command: 'build', mode: 'production' }),
-                error => !String(error).includes('secret') && /BUZZ_DATABRICKS_HOST/.test(String(error)),
+                error => !String(error).includes('secret') && /COLMENIS_DATABRICKS_HOST/.test(String(error)),
               );
             }
-            delete process.env.BUZZ_DATABRICKS_HOST;
+            delete process.env.COLMENIS_DATABRICKS_HOST;
             // The gateway descriptor is read from the process only (never
             // .env files), compiled canonically, and off when unset.
             const descriptor = (communities, gateway = 'https://gateway.example') => ({
@@ -211,32 +211,32 @@ it("loads the broker's Vite config without native-compatibility warnings", () =>
             });
             const gateway = (communities) => JSON.stringify(descriptor(communities));
             const id = '22222222-2222-4222-8222-222222222222';
-            writeFileSync('.env.production', 'BUZZ_AGENT_GATEWAY=' + gateway([{ id, origin: 'wss://env.example' }]));
+            writeFileSync('.env.production', 'COLMENIS_AGENT_GATEWAY=' + gateway([{ id, origin: 'wss://env.example' }]));
             for (const [raw, expected] of [
               [undefined, ''],
               ['', ''],
               ['  ', ''],
               [gateway([{ id, origin: 'wss://relay.example/' }]), gateway([{ id, origin: 'https://relay.example' }])],
             ]) {
-              if (raw === undefined) delete process.env.BUZZ_AGENT_GATEWAY;
-              else process.env.BUZZ_AGENT_GATEWAY = raw;
+              if (raw === undefined) delete process.env.COLMENIS_AGENT_GATEWAY;
+              else process.env.COLMENIS_AGENT_GATEWAY = raw;
               const result = await configure({ command: 'build', mode: 'production' });
-              assert.equal(result.define['import.meta.env.VITE_BUZZ_AGENT_GATEWAY'], JSON.stringify(expected));
+              assert.equal(result.define['import.meta.env.VITE_COLMENIS_AGENT_GATEWAY'], JSON.stringify(expected));
             }
             const defaultLauncher = descriptor([{ id, origin: 'https://relay.example' }]);
             delete defaultLauncher.launcher_client;
-            process.env.BUZZ_AGENT_GATEWAY = JSON.stringify(defaultLauncher);
+            process.env.COLMENIS_AGENT_GATEWAY = JSON.stringify(defaultLauncher);
             const defaultConfig = await configure({ command: 'build', mode: 'production' });
             assert.deepEqual(
-              JSON.parse(JSON.parse(defaultConfig.define['import.meta.env.VITE_BUZZ_AGENT_GATEWAY'])),
-              { ...defaultLauncher, launcher_client: 'buzz' },
+              JSON.parse(JSON.parse(defaultConfig.define['import.meta.env.VITE_COLMENIS_AGENT_GATEWAY'])),
+              { ...defaultLauncher, launcher_client: 'colmenis' },
             );
             rmSync('.env.production');
             // The build only selects a packaged entry for a process relay URL.
             const gatewayCommunity = { id, origin: 'https://relay.example' };
             const packagedGateway = descriptor([gatewayCommunity]);
             const explicitGateway = descriptor([gatewayCommunity], 'https://explicit.example');
-            writeFileSync('.env.local', 'BUZZ_DEFAULT_COMMUNITY_URL=wss://relay.example');
+            writeFileSync('.env.local', 'COLMENIS_DEFAULT_COMMUNITY_URL=wss://relay.example');
             for (const [listed, relay, explicit, expected] of [
               [[], 'wss://relay.example', undefined, null],
               [[packagedGateway], undefined, undefined, null],
@@ -244,33 +244,33 @@ it("loads the broker's Vite config without native-compatibility warnings", () =>
               [[packagedGateway], 'wss://relay.example', explicitGateway, explicitGateway],
             ]) {
               packagedGateways = JSON.stringify(listed);
-              if (relay === undefined) delete process.env.BUZZ_DEFAULT_COMMUNITY_URL;
-              else process.env.BUZZ_DEFAULT_COMMUNITY_URL = relay;
-              if (explicit === undefined) delete process.env.BUZZ_AGENT_GATEWAY;
-              else process.env.BUZZ_AGENT_GATEWAY = JSON.stringify(explicit);
+              if (relay === undefined) delete process.env.COLMENIS_DEFAULT_COMMUNITY_URL;
+              else process.env.COLMENIS_DEFAULT_COMMUNITY_URL = relay;
+              if (explicit === undefined) delete process.env.COLMENIS_AGENT_GATEWAY;
+              else process.env.COLMENIS_AGENT_GATEWAY = JSON.stringify(explicit);
               const result = await configure({ command: 'build', mode: 'production' });
-              const compiled = JSON.parse(result.define['import.meta.env.VITE_BUZZ_AGENT_GATEWAY']);
+              const compiled = JSON.parse(result.define['import.meta.env.VITE_COLMENIS_AGENT_GATEWAY']);
               assert.deepEqual(compiled ? JSON.parse(compiled) : null, expected);
             }
             packagedGateways = '[]';
-            delete process.env.BUZZ_DEFAULT_COMMUNITY_URL;
+            delete process.env.COLMENIS_DEFAULT_COMMUNITY_URL;
             // Anything else must be a valid version 2 descriptor, and the
             // build's error never echoes it.
             for (const invalid of [
               descriptor([{ id, origin: 'wss://relay.example' }], 'https://u:secret@gateway.example'),
               { version: 1, gateway: 'https://secret.example', communities: [{ id, origin: 'wss://relay.example' }] },
             ]) {
-              process.env.BUZZ_AGENT_GATEWAY = JSON.stringify(invalid);
+              process.env.COLMENIS_AGENT_GATEWAY = JSON.stringify(invalid);
               await assert.rejects(
                 configure({ command: 'build', mode: 'production' }),
-                error => !String(error).includes('secret') && /BUZZ_AGENT_GATEWAY/.test(String(error)),
+                error => !String(error).includes('secret') && /COLMENIS_AGENT_GATEWAY/.test(String(error)),
               );
             }
-            delete process.env.BUZZ_AGENT_GATEWAY;
+            delete process.env.COLMENIS_AGENT_GATEWAY;
             // Mobile app store listings reach the mobile card verbatim; invalid
             // links fail the build without echoing credentials.
-            const mobileApps = ['BUZZ_MOBILE_APP_IOS_URL', 'BUZZ_MOBILE_APP_ANDROID_URL'];
-            for (const [link, expected] of [[' https://apps.example.com/buzz ', 'https://apps.example.com/buzz'], [undefined, '']]) {
+            const mobileApps = ['COLMENIS_MOBILE_APP_IOS_URL', 'COLMENIS_MOBILE_APP_ANDROID_URL'];
+            for (const [link, expected] of [[' https://apps.example.com/colmenis ', 'https://apps.example.com/colmenis'], [undefined, '']]) {
               for (const name of mobileApps) {
                 if (link === undefined) delete process.env[name];
                 else process.env[name] = link;
@@ -291,48 +291,48 @@ it("loads the broker's Vite config without native-compatibility warnings", () =>
             // unset (every OSS build) leaves no recommendation.
             const candidates = '[{"harness":"codex","model":"model-a","effort":"high","label":"Model A"},{"harness":"goose","provider":"provider-a","model":"model-b","effort":"high","label":"Model B"}]';
             for (const [value, expected] of [[candidates, candidates], [' ' + candidates + ' ', candidates], ['', ''], [undefined, '']]) {
-              if (value === undefined) delete process.env.BUZZ_RECOMMENDED_AGENT;
-              else process.env.BUZZ_RECOMMENDED_AGENT = value;
+              if (value === undefined) delete process.env.COLMENIS_RECOMMENDED_AGENT;
+              else process.env.COLMENIS_RECOMMENDED_AGENT = value;
               const result = await configure({ command: 'build', mode: 'production' });
-              assert.equal(result.define['import.meta.env.VITE_BUZZ_RECOMMENDED_AGENT'], JSON.stringify(expected));
+              assert.equal(result.define['import.meta.env.VITE_COLMENIS_RECOMMENDED_AGENT'], JSON.stringify(expected));
             }
             for (const invalid of ['{"harness":"goose"}', '[]', '[{"harness":"pi","model":"m","effort":"high","label":"M"}]', '[{"harness":"goose","model":"m","effort":"high","label":"M"}]', '[{"harness":"codex","provider":"p","model":"m","effort":"high","label":"M"}]', 'not json']) {
-              process.env.BUZZ_RECOMMENDED_AGENT = invalid;
+              process.env.COLMENIS_RECOMMENDED_AGENT = invalid;
               await assert.rejects(
                 configure({ command: 'build', mode: 'production' }),
-                /BUZZ_RECOMMENDED_AGENT/,
+                /COLMENIS_RECOMMENDED_AGENT/,
               );
             }
             // The build names the candidate and field at fault, not their values.
-            process.env.BUZZ_RECOMMENDED_AGENT = '[{"harness":"codex","model":"m","effort":"high","label":"M"},{"harness":"codex","model":"","effort":"secret","label":"M"}]';
+            process.env.COLMENIS_RECOMMENDED_AGENT = '[{"harness":"codex","model":"m","effort":"high","label":"M"},{"harness":"codex","model":"","effort":"secret","label":"M"}]';
             await assert.rejects(
               configure({ command: 'build', mode: 'production' }),
-              error => String(error).includes('BUZZ_RECOMMENDED_AGENT[1].model') && !String(error).includes('secret'),
+              error => String(error).includes('COLMENIS_RECOMMENDED_AGENT[1].model') && !String(error).includes('secret'),
             );
-            delete process.env.BUZZ_RECOMMENDED_AGENT;
+            delete process.env.COLMENIS_RECOMMENDED_AGENT;
             // A fresh checkout uses production for both dev and packaged frontends.
             // Explicit empty values retain the deployment opt-out.
-            for (const local of ['', 'BUZZ_BUILDERLAB_URL=']) {
+            for (const local of ['', 'COLMENIS_BUILDERLAB_URL=']) {
               writeFileSync('.env.local', local);
-              delete process.env.BUZZ_BUILDERLAB_URL;
+              delete process.env.COLMENIS_BUILDERLAB_URL;
               for (const command of ['serve', 'build']) {
                 const result = await configure({ command, mode: command === 'serve' ? 'development' : 'production' });
                 assert.equal(
-                  result.define['import.meta.env.VITE_BUZZ_BUILDERLAB_URL'],
+                  result.define['import.meta.env.VITE_COLMENIS_BUILDERLAB_URL'],
                   JSON.stringify(local ? '' : 'https://builderlab.colmenis.ai'),
                 );
               }
             }
             // Desktop shares .env.local/process inputs with the native build.
             // Mode-specific values cannot point the renderer at another same-origin path.
-            writeFileSync('.env.local', String.fromCharCode(0xfeff) + 'BUZZ_BUILDERLAB_URL=https://builderlab.colmenis.ai/');
-            writeFileSync('.env.development', 'BUZZ_BUILDERLAB_URL=https://builderlab.colmenis.ai/staging');
-            writeFileSync('.env.production', 'BUZZ_BUILDERLAB_URL=https://builderlab.colmenis.ai/staging');
+            writeFileSync('.env.local', String.fromCharCode(0xfeff) + 'COLMENIS_BUILDERLAB_URL=https://builderlab.colmenis.ai/');
+            writeFileSync('.env.development', 'COLMENIS_BUILDERLAB_URL=https://builderlab.colmenis.ai/staging');
+            writeFileSync('.env.production', 'COLMENIS_BUILDERLAB_URL=https://builderlab.colmenis.ai/staging');
             for (const [command, mode] of [['serve', 'development'], ['build', 'production']]) {
-              delete process.env.BUZZ_BUILDERLAB_URL;
+              delete process.env.COLMENIS_BUILDERLAB_URL;
               const result = await configure({ command, mode });
               assert.equal(
-                result.define['import.meta.env.VITE_BUZZ_BUILDERLAB_URL'],
+                result.define['import.meta.env.VITE_COLMENIS_BUILDERLAB_URL'],
                 JSON.stringify('https://builderlab.colmenis.ai/'),
               );
             }
@@ -342,40 +342,40 @@ it("loads the broker's Vite config without native-compatibility warnings", () =>
               ['build', 'https://login.example:8443/deployment/', 'https://login.example:8443/deployment/'],
               ['build', '', ''],
             ]) {
-              if (override === undefined) delete process.env.BUZZ_BUILDERLAB_URL;
-              else process.env.BUZZ_BUILDERLAB_URL = override;
+              if (override === undefined) delete process.env.COLMENIS_BUILDERLAB_URL;
+              else process.env.COLMENIS_BUILDERLAB_URL = override;
               const result = await configure({ command, mode: command === 'serve' ? 'development' : 'production' });
-              assert.equal(result.define['import.meta.env.VITE_BUZZ_BUILDERLAB_URL'], JSON.stringify(expected));
+              assert.equal(result.define['import.meta.env.VITE_COLMENIS_BUILDERLAB_URL'], JSON.stringify(expected));
             }
             // The Apps control plane follows the native build's sources too:
             // a mode file alone sets nothing, .env.local and process do.
-            delete process.env.BUZZ_BUILDERLAB_URL;
-            const plane = 'import.meta.env.VITE_BUZZ_BUILDERLAB_APPS_CONTROL_PLANE';
+            delete process.env.COLMENIS_BUILDERLAB_URL;
+            const plane = 'import.meta.env.VITE_COLMENIS_BUILDERLAB_APPS_CONTROL_PLANE';
             writeFileSync('.env.local', '');
-            writeFileSync('.env.production', 'BUZZ_BUILDERLAB_APPS_CONTROL_PLANE=https://ctrl.example');
+            writeFileSync('.env.production', 'COLMENIS_BUILDERLAB_APPS_CONTROL_PLANE=https://ctrl.example');
             const modeOnly = await configure({ command: 'build', mode: 'production' });
             assert.equal(modeOnly.define[plane], JSON.stringify(''));
-            writeFileSync('.env.local', 'BUZZ_BUILDERLAB_APPS_CONTROL_PLANE=https://local.example');
+            writeFileSync('.env.local', 'COLMENIS_BUILDERLAB_APPS_CONTROL_PLANE=https://local.example');
             const local = await configure({ command: 'build', mode: 'production' });
             assert.equal(local.define[plane], JSON.stringify('https://local.example'));
-            process.env.BUZZ_BUILDERLAB_APPS_CONTROL_PLANE = 'https://process.example';
+            process.env.COLMENIS_BUILDERLAB_APPS_CONTROL_PLANE = 'https://process.example';
             const fromProcess = await configure({ command: 'build', mode: 'production' });
             assert.equal(fromProcess.define[plane], JSON.stringify('https://process.example'));
-            process.env.BUZZ_BUILDERLAB_APPS_CONTROL_PLANE = 'https://process.example/';
+            process.env.COLMENIS_BUILDERLAB_APPS_CONTROL_PLANE = 'https://process.example/';
             await assert.rejects(
               configure({ command: 'build', mode: 'production' }),
               /HTTPS origin/,
             );
-            delete process.env.BUZZ_BUILDERLAB_APPS_CONTROL_PLANE;
+            delete process.env.COLMENIS_BUILDERLAB_APPS_CONTROL_PLANE;
             writeFileSync('.env.local', '');
             writeFileSync('.env.production', '');
             // The first-run account seed reaches only a dev server, and a
             // malformed value fails at configuration time without being echoed.
             for (const command of ['serve', 'build']) {
-              process.env.BUZZ_DEV_FIRST_RUN_ACCOUNT = 'unlinked';
+              process.env.COLMENIS_DEV_FIRST_RUN_ACCOUNT = 'unlinked';
               const seeded = await configure({ command, mode: command === 'serve' ? 'development' : 'production' });
               assert.equal(
-                seeded.define['import.meta.env.VITE_BUZZ_FIRST_RUN_ACCOUNT'],
+                seeded.define['import.meta.env.VITE_COLMENIS_FIRST_RUN_ACCOUNT'],
                 JSON.stringify(command === 'serve' ? 'unlinked' : ''),
               );
             }
@@ -387,10 +387,10 @@ it("loads the broker's Vite config without native-compatibility warnings", () =>
               backups: ['npub1424242424242424242424242424242424242424242424242424qamrcaj'],
               recovery: 'nsec1qyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqstywftw',
             });
-            process.env.BUZZ_DEV_FIRST_RUN_ACCOUNT = failingSeed;
+            process.env.COLMENIS_DEV_FIRST_RUN_ACCOUNT = failingSeed;
             const failing = await configure({ command: 'serve', mode: 'development' });
             assert.equal(
-              failing.define['import.meta.env.VITE_BUZZ_FIRST_RUN_ACCOUNT'],
+              failing.define['import.meta.env.VITE_COLMENIS_FIRST_RUN_ACCOUNT'],
               JSON.stringify(failingSeed),
             );
             for (const seed of [
@@ -400,24 +400,24 @@ it("loads the broker's Vite config without native-compatibility warnings", () =>
               '{"recovery":"nsec1s3cret"}',
               '{"known":["http://s3cret.example"]}',
             ]) {
-              process.env.BUZZ_DEV_FIRST_RUN_ACCOUNT = seed;
+              process.env.COLMENIS_DEV_FIRST_RUN_ACCOUNT = seed;
               await assert.rejects(
                 configure({ command: 'serve', mode: 'development' }),
-                (error) => /BUZZ_DEV_FIRST_RUN_ACCOUNT must be/.test(error.message) && !error.message.includes('s3cret'),
+                (error) => /COLMENIS_DEV_FIRST_RUN_ACCOUNT must be/.test(error.message) && !error.message.includes('s3cret'),
               );
             }
-            delete process.env.BUZZ_DEV_FIRST_RUN_ACCOUNT;
+            delete process.env.COLMENIS_DEV_FIRST_RUN_ACCOUNT;
             // Without a viewer pin nothing consumes the seed, so it is neither exposed nor required.
-            process.env.BUZZ_DEV_OPEN_RELAY = '1';
-            process.env.BUZZ_RELAY_URL = '';
-            process.env.BUZZ_DEV_VIEWER = '';
+            process.env.COLMENIS_DEV_OPEN_RELAY = '1';
+            process.env.COLMENIS_RELAY_URL = '';
+            process.env.COLMENIS_DEV_VIEWER = '';
             const shell = await configure({ command: 'serve', mode: 'development' });
-            assert.equal(shell.define['import.meta.env.VITE_BUZZ_OPEN_RELAY'], '""');
+            assert.equal(shell.define['import.meta.env.VITE_COLMENIS_OPEN_RELAY'], '""');
             // A live server with the flag but no relay URL fails at configuration time.
-            process.env.BUZZ_DEV_VIEWER = 'a'.repeat(64);
+            process.env.COLMENIS_DEV_VIEWER = 'a'.repeat(64);
             await assert.rejects(
               configure({ command: 'serve', mode: 'development' }),
-              /BUZZ_DEV_OPEN_RELAY=1 requires BUZZ_RELAY_URL/,
+              /COLMENIS_DEV_OPEN_RELAY=1 requires COLMENIS_RELAY_URL/,
             );
           } finally {
             childProcess.execFileSync = execFile;
@@ -431,15 +431,15 @@ it("loads the broker's Vite config without native-compatibility warnings", () =>
     {
       cwd: fileURLToPath(new URL("../", import.meta.url)),
       env: {
-        // Keep local Buzz credentials out of the config subprocess.
+        // Keep local Colmenis credentials out of the config subprocess.
         ...Object.fromEntries(
           Object.entries(process.env).filter(
-            ([key]) => !key.startsWith("BUZZ_"),
+            ([key]) => !key.startsWith("COLMENIS_"),
           ),
         ),
-        BUZZ_DEV_VIEWER: "a".repeat(64),
-        BUZZ_RELAY_URL: "",
-        BUZZ_COMMUNITY_ALIASES: "",
+        COLMENIS_DEV_VIEWER: "a".repeat(64),
+        COLMENIS_RELAY_URL: "",
+        COLMENIS_COMMUNITY_ALIASES: "",
         VITE_CONFIG_NATIVE_IGNORE_WARNING: "",
       },
       encoding: "utf8",
@@ -452,7 +452,7 @@ it("loads the broker's Vite config without native-compatibility warnings", () =>
 }, 35_000);
 
 it("refuses exposed Vite servers before reading identity and serves the broker on loopback", async () => {
-  const directory = mkdtempSync(join(tmpdir(), "buzz-broker-listener-"));
+  const directory = mkdtempSync(join(tmpdir(), "colmenis-broker-listener-"));
   const key = new Uint8Array(32).fill(1);
   let identityReads = 0;
   const options = (host) => ({

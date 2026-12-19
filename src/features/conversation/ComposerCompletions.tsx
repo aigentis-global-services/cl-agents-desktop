@@ -254,7 +254,7 @@ export function ComposerCompletions({
   const open =
     !!match &&
     !!observation &&
-    (match.provider.pluginId !== "buzz.channels" ||
+    (match.provider.pluginId !== "colmenis.channels" ||
       channelCompletionInProse(
         observation.text,
         resolved.document,
@@ -352,9 +352,9 @@ function OwnedCompletion({
   ): boolean | "typed";
 }) {
   const id = useId();
-  const compact = provider.pluginId === "buzz.emoji";
-  const mention = provider.pluginId === "buzz.mentions";
-  const channel = provider.pluginId === "buzz.channels";
+  const compact = provider.pluginId === "colmenis.emoji";
+  const mention = provider.pluginId === "colmenis.mentions";
+  const channel = provider.pluginId === "colmenis.channels";
   const named = mention || channel;
   // Typing a terminator accepts the provider-verified exact match (spaceId):
   // plain Space after a name, closing punctuation after a mention too, and the

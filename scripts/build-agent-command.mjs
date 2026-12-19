@@ -13,7 +13,7 @@ const result = spawnSync(
     "build",
     "--locked",
     "-p",
-    "buzz-agent-command",
+    "colmenis-agent-command",
     "--profile",
     profile,
     ...(triple ? ["--target", triple] : []),
@@ -25,7 +25,7 @@ if (result.status !== 0) process.exit(result.status ?? 1);
 const windows = triple
   ? triple.includes("windows")
   : process.platform === "win32";
-const name = windows ? "buzz-agent-command.exe" : "buzz-agent-command";
+const name = windows ? "colmenis-agent-command.exe" : "colmenis-agent-command";
 const destination = join(root, "src-tauri/resources/bin");
 const target = process.env.CARGO_TARGET_DIR || join(root, "target");
 mkdirSync(destination, { recursive: true });

@@ -1,4 +1,4 @@
-// Adapted from block/buzz desktop workflow condition helpers.
+// Adapted from aigentis-global-services/cl-agents-core desktop workflow condition helpers.
 import type { TriggerType } from "./workflowFormTypes";
 
 export const CONDITION_OPERATORS = [

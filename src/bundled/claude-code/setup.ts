@@ -1,4 +1,4 @@
-// Claude on this computer: Buzz's own copy, whether it can run (`auth.tsx`),
+// Claude on this computer: Colmenis's own copy, whether it can run (`auth.tsx`),
 // and keeping that copy on the latest release. Each step runs as a declared
 // process; the copy lives apart from any `claude` the user installed, and
 // shares their `~/.claude` settings.
@@ -21,7 +21,7 @@ import {
 
 export type ClaudeStatus =
   | Readonly<{ state: "missing" }>
-  /** Older than Buzz drives; Install updates it. */
+  /** Older than Colmenis drives; Install updates it. */
   | Readonly<{ state: "outdated"; version: string }>
   | Readonly<{ state: "signed-out"; version: string }>
   | Readonly<{ state: "ready"; version: string; account?: string }>
@@ -163,7 +163,7 @@ export async function checkClaude(
   let version: string;
   try {
     const result = await collect(spawn, "claude", ["--version"]);
-    // The launcher's answer when Buzz has no copy yet.
+    // The launcher's answer when Colmenis has no copy yet.
     if (result.code === 127) return { state: "missing" };
     if (result.code !== 0)
       return {
@@ -191,10 +191,10 @@ const pinned =
   (id, options) =>
     spawn(id, {
       ...options,
-      env: { ...options?.env, BUZZ_CLAUDE_VERSION: version },
+      env: { ...options?.env, COLMENIS_CLAUDE_VERSION: version },
     });
 
-/** A downloaded release must start and answer the protocol Buzz drives it
+/** A downloaded release must start and answer the protocol Colmenis drives it
  * with, listing its models without a turn, before any session uses it. */
 async function testRelease(spawn: Spawn, version: string) {
   const release = pinned(spawn, version);
@@ -288,8 +288,8 @@ export class ClaudeSetup {
   private cancelled = false;
   /** Releases that failed their test, not downloaded again until restart. */
   private readonly refused = new Set<string>();
-  /** Looking for Buzz's copy or downloading one, which deliveries wait for
-   * while Buzz has found no copy to run. */
+  /** Looking for Colmenis's copy or downloading one, which deliveries wait for
+   * while Colmenis has found no copy to run. */
   private holding: Promise<void> | undefined;
 
   /** Starts `claude` with the credentials when there are any. */
@@ -471,7 +471,7 @@ export class ClaudeSetup {
     return this.cataloging;
   }
 
-  /** Moves Buzz's copy to the latest release. Unless `needed`, a computer
+  /** Moves Colmenis's copy to the latest release. Unless `needed`, a computer
    * without a copy is left without one: the download is large. */
   update(needed: boolean) {
     const spawn = this.spawn;
@@ -487,9 +487,9 @@ export class ClaudeSetup {
     );
   }
 
-  /** Holds a delivery while Buzz looks for its copy and downloads a first
+  /** Holds a delivery while Colmenis looks for its copy and downloads a first
    * one, so a mention sent meanwhile is answered rather than lost to a
-   * missing copy. A copy too old for Buzz waits for its update too, and
+   * missing copy. A copy too old for Colmenis waits for its update too, and
    * refuses the delivery if it is still too old. Once a usable copy is found,
    * updating it holds nothing. */
   async installed(signal: AbortSignal) {
@@ -539,7 +539,7 @@ export class ClaudeSetup {
     return held;
   }
 
-  /** Installs or updates Buzz's copy, or runs the interactive sign-in when
+  /** Installs or updates Colmenis's copy, or runs the interactive sign-in when
    * there is one; then checks again. Asked for by the person, it also
    * retries a release that failed its test, and shows only this step's
    * output. */

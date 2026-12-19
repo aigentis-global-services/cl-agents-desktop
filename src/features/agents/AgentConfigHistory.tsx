@@ -43,7 +43,7 @@ const GAP_TEXT: Record<Gap, string> = {
 function text(expected: Expected, event: RelayEvent) {
   try {
     const value = JSON.parse(event.content) as Record<string, unknown>;
-    const field = expected.type === "buzz.team" ? "instructions" : "text";
+    const field = expected.type === "colmenis.team" ? "instructions" : "text";
     return typeof value[field] === "string" ? value[field] : "";
   } catch {
     return "";

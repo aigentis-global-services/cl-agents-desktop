@@ -80,14 +80,14 @@ function Content({
   };
   return (
     <div
-      data-buzz-ui=""
+      data-colmenis-ui=""
       className={styles.panel}
       data-terminal-version={version}
     >
       <PanelHeader
         title={
           <PanelHeaderLabel
-            title="BuzzTerm"
+            title="Colmenis Terminal"
             icon={<TerminalWindowIcon size="1rem" />}
           >
             <div className={styles.identity}>

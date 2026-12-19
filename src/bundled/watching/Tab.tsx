@@ -467,7 +467,7 @@ export function createAttentionComponents({
     })();
     return (
       <section
-        data-buzz-ui=""
+        data-colmenis-ui=""
         className="attention-page"
         aria-label="Attention"
         ref={page}

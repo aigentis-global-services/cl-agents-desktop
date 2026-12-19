@@ -35,7 +35,7 @@ pub(super) fn callback(request: &Authorization) -> Result<reqwest::Url, String> 
         || url.query().is_some()
         || url.fragment().is_some()
         || url.port().is_none_or(|port| port < 1024)
-        || url.path() != "/buzz/authorize"
+        || url.path() != "/colmenis/authorize"
         || url.as_str() != request.callback
         || !opaque(&request.state)
         || !opaque(&request.code_challenge)
@@ -68,7 +68,7 @@ pub(crate) async fn plugin_host_mcp_authorize<R: tauri::Runtime>(
         .map(|handle| servers.owned(&plugin, handle))
         .transpose()?;
     callback(&request)?;
-    if (request.approval.is_some() || request.resume.is_some()) && plugin != "buzz.agents" {
+    if (request.approval.is_some() || request.resume.is_some()) && plugin != "colmenis.agents" {
         return Err("Only Agents can manage external approval".into());
     }
     let pairing = if let Some(shared) = shared.clone() {
@@ -282,7 +282,7 @@ mod tests {
         tokio::task::JoinHandle<()>,
     ) {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
-        let url = format!("http://{}/buzz/authorize", listener.local_addr().unwrap());
+        let url = format!("http://{}/colmenis/authorize", listener.local_addr().unwrap());
         let (sent, received) = oneshot::channel();
         let sent = Arc::new(Mutex::new(Some(sent)));
         let task = tokio::spawn(async move {
@@ -325,16 +325,16 @@ mod tests {
     }
     #[test]
     fn callback_requires_an_exact_literal_loopback_endpoint() {
-        assert!(callback(&request("http://127.0.0.1:1234/buzz/authorize")).is_ok());
+        assert!(callback(&request("http://127.0.0.1:1234/colmenis/authorize")).is_ok());
         for url in [
-            "http://localhost:1234/buzz/authorize",
-            "https://127.0.0.1:1234/buzz/authorize",
-            "http://127.0.0.1:80/buzz/authorize",
-            "http://127.1:1234/buzz/authorize",
-            "http://127.0.0.1:1234/extra/../buzz/authorize",
-            "http://127.0.0.1:1234/buzz/authorize?x=1",
-            "http://user@127.0.0.1:1234/buzz/authorize",
-            "http://127.0.0.1:1234/buzz/authorize#x",
+            "http://localhost:1234/colmenis/authorize",
+            "https://127.0.0.1:1234/colmenis/authorize",
+            "http://127.0.0.1:80/colmenis/authorize",
+            "http://127.1:1234/colmenis/authorize",
+            "http://127.0.0.1:1234/extra/../colmenis/authorize",
+            "http://127.0.0.1:1234/colmenis/authorize?x=1",
+            "http://user@127.0.0.1:1234/colmenis/authorize",
+            "http://127.0.0.1:1234/colmenis/authorize#x",
         ] {
             assert!(callback(&request(url)).is_err(), "{url}");
         }

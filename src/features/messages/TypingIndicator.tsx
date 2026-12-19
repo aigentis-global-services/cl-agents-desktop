@@ -454,8 +454,8 @@ export function TypingIndicator({
       threadRootId ??
       (knownRoots.length === 1 ? knownRoots[0] : undefined);
     const conversation = conversationRoot
-      ? `buzz://message?${new URLSearchParams({ channel: channelId, id: conversationRoot, thread: conversationRoot })}`
-      : `buzz://channel/${encodeURIComponent(channelId)}`;
+      ? `colmenis://message?${new URLSearchParams({ channel: channelId, id: conversationRoot, thread: conversationRoot })}`
+      : `colmenis://channel/${encodeURIComponent(channelId)}`;
     const picture = profiles.get(pubkey)?.picture;
     const agent = choices.identities.find((choice) => choice.pubkey === pubkey);
     const remoteDetail = session.viewer
@@ -737,7 +737,7 @@ function AgentChooser({
         render={
           <button
             type="button"
-            data-buzz-ui=""
+            data-colmenis-ui=""
             className={messageStyles.activityBubbleTrigger}
             aria-label={label}
             data-agent-activity-trigger=""

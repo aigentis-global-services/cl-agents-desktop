@@ -402,12 +402,12 @@ pub fn valid_id(id: &str) -> Result<()> {
     }
     Ok(())
 }
-/// The `BUZZ_BUILDERLAB_URL` build input's origin, or empty when unconfigured.
-pub const BUILDERLAB_ORIGIN: &str = env!("BUZZ_BUILDERLAB_ORIGIN");
+/// The `COLMENIS_BUILDERLAB_URL` build input's origin, or empty when unconfigured.
+pub const BUILDERLAB_ORIGIN: &str = env!("COLMENIS_BUILDERLAB_ORIGIN");
 /// Exact Apps domain paired with the build's login origin, or empty when native SSO is unconfigured.
-pub const BUILDERLAB_APPS_DOMAIN: &str = env!("BUZZ_BUILDERLAB_APPS_DOMAIN");
-/// The `BUZZ_BUILDERLAB_APPS_CONTROL_PLANE` build input, or empty when unset.
-const BUILDERLAB_APPS_CONTROL_PLANE: &str = env!("BUZZ_BUILDERLAB_APPS_CONTROL_PLANE");
+pub const BUILDERLAB_APPS_DOMAIN: &str = env!("COLMENIS_BUILDERLAB_APPS_DOMAIN");
+/// The `COLMENIS_BUILDERLAB_APPS_CONTROL_PLANE` build input, or empty when unset.
+const BUILDERLAB_APPS_CONTROL_PLANE: &str = env!("COLMENIS_BUILDERLAB_APPS_CONTROL_PLANE");
 /// The Apps Platform control plane of the tenant whose Builderlab sign-in
 /// `origin` is, which the bundled Builderlab plugin deploys apps to through
 /// the native FI session: the build's own control plane for its login origin,
@@ -419,7 +419,7 @@ pub fn apps_control_plane(origin: &str) -> Option<&'static str> {
     }
     match origin {
         // aiGentis: no default control plane. Set
-        // `BUZZ_BUILDERLAB_APPS_CONTROL_PLANE` for the build's login origin.
+        // `COLMENIS_BUILDERLAB_APPS_CONTROL_PLANE` for the build's login origin.
         #[cfg(any(test, feature = "test-control-plane"))]
         "https://controlled.example" => Some("https://control.example"),
         _ => None,
@@ -497,15 +497,15 @@ const BUILDERLAB_FI_ROUTES: &[&str] = &[
     "v1/colmenis/admin/users/gateway-access",
 ];
 /// The matching Builderlab API base path, or empty when unconfigured.
-pub const BUILDERLAB_API_BASE_PATH: &str = env!("BUZZ_BUILDERLAB_API_BASE_PATH");
-/// This build's agent gateway, from its `BUZZ_AGENT_GATEWAY` descriptor:
+pub const BUILDERLAB_API_BASE_PATH: &str = env!("COLMENIS_BUILDERLAB_API_BASE_PATH");
+/// This build's agent gateway, from its `COLMENIS_AGENT_GATEWAY` descriptor:
 /// `None` when the build has none, which keeps the integration off. `build.rs`
 /// already refused an invalid one; checked again here, an invalid one is off.
 pub fn agent_gateway() -> Option<&'static gateway::Native> {
     static GATEWAY: std::sync::OnceLock<Option<gateway::Native>> = std::sync::OnceLock::new();
     GATEWAY
         .get_or_init(|| {
-            gateway::parse(env!("BUZZ_AGENT_GATEWAY"))
+            gateway::parse(env!("COLMENIS_AGENT_GATEWAY"))
                 .ok()
                 .flatten()
                 .map(|(native, _)| native)
@@ -520,8 +520,8 @@ fn gateway_grant(mut manifest: Manifest, gateway: Option<&gateway::Native>) -> M
         return manifest;
     };
     let reaches = match manifest.id.as_str() {
-        "buzz.agents" => true,
-        "buzz.goose" => gateway.upstreams.contains_key("goose"),
+        "colmenis.agents" => true,
+        "colmenis.goose" => gateway.upstreams.contains_key("goose"),
         _ => false,
     };
     if reaches {
@@ -553,7 +553,7 @@ fn bundled_manifests_for(gateway: Option<&gateway::Native>) -> Vec<Manifest> {
     // Builderlab is reached only through the native FI session forwarder: no
     // renderer network or file access. A development broker build reaches it
     // through the broker, and a build with neither has no Builderlab.
-    let descriptor = env!("BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG");
+    let descriptor = env!("COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG");
     builderlab.host = (!descriptor.is_empty()).then(|| {
         let config: serde_json::Value =
             serde_json::from_str(descriptor).expect("validated FI descriptor");
@@ -685,40 +685,40 @@ fn bundled_manifests_for(gateway: Option<&gateway::Native>) -> Vec<Manifest> {
 fn enabled_by_default(id: &str) -> bool {
     matches!(
         id,
-        "buzz.channels"
-            | "buzz.feedback"
-            | "buzz.diffs"
-            | "buzz.mermaid"
-            | "buzz.identity-naming"
-            | "buzz.agent-activity"
-            | "buzz.terminal"
-            | "buzz.profiles"
-            | "buzz.links"
-            | "buzz.voice-notes"
-            | "buzz.huddles"
-            | "buzz.github"
-            | "buzz.bestie"
-            | "buzz.watching"
-            | "buzz.pairing"
-            | "buzz.inbox"
-            | "buzz.repos"
-            | "buzz.agents"
-            | "buzz.claude-code"
-            | "buzz.codex"
-            | "buzz.goose"
+        "colmenis.channels"
+            | "colmenis.feedback"
+            | "colmenis.diffs"
+            | "colmenis.mermaid"
+            | "colmenis.identity-naming"
+            | "colmenis.agent-activity"
+            | "colmenis.terminal"
+            | "colmenis.profiles"
+            | "colmenis.links"
+            | "colmenis.voice-notes"
+            | "colmenis.huddles"
+            | "colmenis.github"
+            | "colmenis.bestie"
+            | "colmenis.watching"
+            | "colmenis.pairing"
+            | "colmenis.inbox"
+            | "colmenis.repos"
+            | "colmenis.agents"
+            | "colmenis.claude-code"
+            | "colmenis.codex"
+            | "colmenis.goose"
             | "block.builderlab"
-            | "buzz.moderation"
-            | "buzz.relay-staff"
-            | "buzz.typesafe"
-            | "buzz.plugin-development"
+            | "colmenis.moderation"
+            | "colmenis.relay-staff"
+            | "colmenis.typesafe"
+            | "colmenis.plugin-development"
     ) || org_plugins()
         .iter()
         .any(|plugin| plugin.manifest.id == id && plugin.enabled_by_default)
 }
 /// Bundled ids that older profiles may still hold as installed plugins.
-const FORMERLY_INSTALLED: &[&str] = &["buzz.claude-code", "buzz.codex"];
+const FORMERLY_INSTALLED: &[&str] = &["colmenis.claude-code", "colmenis.codex"];
 /// Host-owned features stay reserved even though they have no catalog entries.
-const BUILT_IN: &[&str] = &["buzz.emoji", "buzz.mentions", "buzz.plugin-requests"];
+const BUILT_IN: &[&str] = &["colmenis.emoji", "colmenis.mentions", "colmenis.plugin-requests"];
 fn is_bundled(id: &str) -> bool {
     bundled_manifests().iter().any(|manifest| manifest.id == id)
 }
@@ -826,12 +826,12 @@ fn pin_bundled_defaults(registry: &mut Registry, existing_profile: bool) -> bool
             .entry(manifest.id.clone())
             .or_insert_with(|| {
                 changed = true;
-                if existing_profile && manifest.id == "buzz.bestie" {
+                if existing_profile && manifest.id == "colmenis.bestie" {
                     false
                 } else {
                     enabled_by_default(&manifest.id)
                         || (existing_profile
-                            && matches!(manifest.id.as_str(), "buzz.reminders" | "buzz.workflows"))
+                            && matches!(manifest.id.as_str(), "colmenis.reminders" | "colmenis.workflows"))
                 }
             });
     }
@@ -869,14 +869,14 @@ struct Release {
     bytes: Vec<u8>,
     signature: Option<Event>,
 }
-const RELEASE_MARKER: &str = "buzz-plugin-release-v1";
+const RELEASE_MARKER: &str = "colmenis-plugin-release-v1";
 const RELEASE_KIND: Kind = Kind::Custom(1064);
 const UNSIGNED_PLUGIN_ERROR: &str =
     "External plugins require a signed release (plugin.artifact.json and plugin.signature.json)";
 const SIGNED_ROLLBACK_ERROR: &str = "Cannot roll back to an unsigned revision";
 
 fn signatures_required() -> bool {
-    std::env::var("BUZZ_REQUIRE_PLUGIN_SIGNATURES").as_deref() == Ok("1")
+    std::env::var("COLMENIS_REQUIRE_PLUGIN_SIGNATURES").as_deref() == Ok("1")
 }
 
 fn verified_publisher(digest: &str, signature: Option<&Event>) -> Result<Option<String>> {
@@ -938,11 +938,11 @@ pub fn sign_release(directory: &Path, key_text: &str) -> Result<String> {
     Ok(publisher)
 }
 
-const POLICY_MARKER: &str = "buzz-managed-plugins-v2";
+const POLICY_MARKER: &str = "colmenis-managed-plugins-v2";
 
 /// The hex public key that signed the managed plugin policy `bytes`, given its
 /// detached signature: a signed kind 1064 event with empty content whose `x` tag is
-/// the policy's SHA-256 and whose `t` tag is `buzz-managed-plugins-v2`.
+/// the policy's SHA-256 and whose `t` tag is `colmenis-managed-plugins-v2`.
 pub fn policy_signer(bytes: &[u8], signature: &str) -> Result<String> {
     let event: Event = serde_json::from_str(signature)
         .map_err(|_| "Managed plugin policy signature is not a signed event")?;
@@ -951,7 +951,7 @@ pub fn policy_signer(bytes: &[u8], signature: &str) -> Result<String> {
 
 /// Signs the managed plugin policy at `policy` with `key_text` (nsec or hex), writing
 /// its detached signature beside it. Returns the signer's hex public key, which a
-/// build names as `BUZZ_BUILD_MANAGED_PLUGINS_SIGNER`.
+/// build names as `COLMENIS_BUILD_MANAGED_PLUGINS_SIGNER`.
 pub fn sign_policy(policy: &Path, key_text: &str) -> Result<String> {
     let bytes = fs::read(policy).map_err(err)?;
     if bytes.len() as u64 > managed::MAX_BYTES {
@@ -976,14 +976,14 @@ pub fn sign_policy(policy: &Path, key_text: &str) -> Result<String> {
 
 /// Sign with the desktop human identity without creating or exporting a credential.
 pub fn sign_release_saved(directory: &Path) -> Result<String> {
-    sign_release_from_store(directory, buzz_credential_store::find_human)
+    sign_release_from_store(directory, colmenis_credential_store::find_human)
 }
 
 fn sign_release_from_store<K: AsRef<[u8]>>(
     directory: &Path,
-    read: impl FnOnce() -> std::result::Result<K, buzz_credential_store::Error>,
+    read: impl FnOnce() -> std::result::Result<K, colmenis_credential_store::Error>,
 ) -> Result<String> {
-    use buzz_credential_store::Error;
+    use colmenis_credential_store::Error;
     let bytes = read().map_err(|error| match error {
         Error::Absent => "Set up your Colmenis human identity in the desktop app before signing",
         Error::Denied => "Secure storage access was denied; unlock it and retry signing",
@@ -999,8 +999,8 @@ fn sign_release_from_store<K: AsRef<[u8]>>(
 /// The public key of the saved desktop human identity, without creating or exporting it.
 /// The flag is false for failures worth retrying: no identity yet, or busy storage.
 fn saved_human_publisher() -> (Result<String>, bool) {
-    use buzz_credential_store::Error;
-    let bytes = match buzz_credential_store::find_human() {
+    use colmenis_credential_store::Error;
+    let bytes = match colmenis_credential_store::find_human() {
         Ok(bytes) => bytes,
         Err(error) => {
             let (reason, lasting) = match error {
@@ -1092,16 +1092,16 @@ pub enum InstallationResult {
 /// it would stop the development copy, or leave both and stop the release move.
 fn default_home() -> Result<PathBuf> {
     let data =
-        dirs::data_dir().ok_or("Cannot determine application data directory; set BUZZODZ_HOME")?;
+        dirs::data_dir().ok_or("Cannot determine application data directory; set COLMENISODZ_HOME")?;
     let (home, older, open): (_, &[_], _) = if cfg!(debug_assertions) {
         (
-            "com.colmenis.buzz.desktop.dev",
-            &["com.colmenis.buzz.desktop", "dev.local.buzz.foundation"],
+            "com.colmenis.desktop.dev",
+            &["com.colmenis.desktop", "dev.local.buzz.foundation"],
             "Development Colmenis has not copied the installed app's storage yet. Run `just desktop` once",
         )
     } else {
         (
-            "com.colmenis.buzz.desktop",
+            "com.colmenis.desktop",
             &["dev.local.buzz.foundation"],
             "Colmenis has not moved its storage to its 1.0 folder yet. Open Colmenis once",
         )
@@ -1133,7 +1133,7 @@ impl Manager {
 
     pub fn open(home: Option<PathBuf>, profile: &str, safe_mode: bool) -> Result<Self> {
         valid_id(profile)?;
-        let home = match home.or_else(|| std::env::var_os("BUZZODZ_HOME").map(PathBuf::from)) {
+        let home = match home.or_else(|| std::env::var_os("COLMENISODZ_HOME").map(PathBuf::from)) {
             Some(home) => home,
             None => default_home()?,
         };
@@ -1159,9 +1159,9 @@ impl Manager {
     /// Opens the environment's plugin home, else `home`: the desktop passes its own app data folder.
     pub fn from_env(home: Option<PathBuf>) -> Result<Self> {
         Self::open(
-            std::env::var_os("BUZZODZ_HOME").map(PathBuf::from).or(home),
-            &std::env::var("BUZZODZ_PROFILE").unwrap_or_else(|_| "default".into()),
-            std::env::var("BUZZODZ_SAFE_MODE").as_deref() == Ok("1"),
+            std::env::var_os("COLMENISODZ_HOME").map(PathBuf::from).or(home),
+            &std::env::var("COLMENISODZ_PROFILE").unwrap_or_else(|_| "default".into()),
+            std::env::var("COLMENISODZ_SAFE_MODE").as_deref() == Ok("1"),
         )
     }
     /// The managed plugin policy and how each recommendation stands in `catalog`.
@@ -1206,7 +1206,7 @@ impl Manager {
     pub fn automatic_due(&self, managed: &managed::Managed, catalog: &Catalog) -> bool {
         !self.external_plugins_paused() && automatic::due(&self.automatic, managed, catalog)
     }
-    /// Files that decide what Buzz installs without review, which protected workers
+    /// Files that decide what Colmenis installs without review, which protected workers
     /// must not write: the policy file and the packaged policy's stored copy, each
     /// with its signature. The profile's own record lives under [`Self::storage_root`].
     pub fn managed_policy_paths(&self) -> Vec<PathBuf> {
@@ -1230,13 +1230,13 @@ impl Manager {
         access::load(&self.home, std::env::var_os(access::PATH_ENV))
     }
     /// Keeps a policy fetched from [`managed::PACKAGED_URL`], with the signature
-    /// fetched beside it if any, when Buzz can use it.
+    /// fetched beside it if any, when Colmenis can use it.
     pub fn store_packaged_policy(&self, bytes: &[u8], signature: Option<&[u8]>) -> Result<bool> {
         let stored = managed::store_packaged(&self.home, managed::PACKAGED_URL, bytes, signature);
         self.record_packaged_fetch(stored.as_ref().map(|_| ()).map_err(Clone::clone));
         stored
     }
-    /// Records a fetch that failed before Buzz could check the response.
+    /// Records a fetch that failed before Colmenis could check the response.
     pub fn packaged_policy_failed(&self, reason: String) {
         self.record_packaged_fetch(Err(reason));
     }
@@ -1248,7 +1248,7 @@ impl Manager {
             };
         }
     }
-    /// The plugin trust policy beside the profile folders, or `BUZZ_PLUGIN_TRUST`.
+    /// The plugin trust policy beside the profile folders, or `COLMENIS_PLUGIN_TRUST`.
     pub fn trust(&self) -> trust::Trust {
         trust::load(&self.home, std::env::var_os(trust::PATH_ENV))
     }
@@ -1301,7 +1301,7 @@ impl Manager {
         let docs_enabled = r.bundled_overrides.remove("com.squareup.docs");
         if let Some(enabled) = docs_enabled {
             r.bundled_overrides
-                .entry("buzz.docs".into())
+                .entry("colmenis.docs".into())
                 .or_insert(enabled);
         }
         let pinned = pin_bundled_defaults(&mut r, self.existing_profile);
@@ -1357,7 +1357,7 @@ impl Manager {
             .into_iter()
             .map(|manifest| {
                 // Required even when an older profile saved a disabled override.
-                let enabled = manifest.id == "buzz.channels"
+                let enabled = manifest.id == "colmenis.channels"
                     || registry
                         .bundled_overrides
                         .get(&manifest.id)
@@ -1534,7 +1534,7 @@ impl Manager {
                         registry.bundled_overrides.insert(id.into(), true);
                     }
                     "disable" => {
-                        if id == "buzz.channels" {
+                        if id == "colmenis.channels" {
                             return Err("Channels is required and cannot be disabled".into());
                         }
                         registry.bundled_overrides.insert(id.into(), false);
@@ -1586,7 +1586,7 @@ impl Manager {
                 }
             }
             if action == "remove" {
-                // Recorded first, so a removal Buzz kept is never undone by a later
+                // Recorded first, so a removal Colmenis kept is never undone by a later
                 // automatic install.
                 automatic::remember_removal(self, id)?;
             }
@@ -1824,7 +1824,7 @@ fn prepare_artifact(directory: &Path) -> Result<Release> {
 pub fn release_manifest(directory: &Path) -> Result<Manifest> {
     prepare_artifact(directory)?.validate()
 }
-/// The single-file artifact a URL source serves, and its SHA-256: the exact bytes Buzz
+/// The single-file artifact a URL source serves, and its SHA-256: the exact bytes Colmenis
 /// installs. A release signature is not part of it.
 pub fn pack_release(directory: &Path) -> Result<(Manifest, Vec<u8>, String)> {
     let release = prepare_artifact(directory)?;
@@ -2053,13 +2053,13 @@ mod tests {
     }
 
     pub(super) fn rerun_with_signatures_required(test: &str) -> bool {
-        if std::env::var("BUZZ_REQUIRE_PLUGIN_SIGNATURES").as_deref() == Ok("1") {
+        if std::env::var("COLMENIS_REQUIRE_PLUGIN_SIGNATURES").as_deref() == Ok("1") {
             return false;
         }
         // Keep the launch policy isolated from parallel tests in this process.
         let output = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", test, "--nocapture"])
-            .env("BUZZ_REQUIRE_PLUGIN_SIGNATURES", "1")
+            .env("COLMENIS_REQUIRE_PLUGIN_SIGNATURES", "1")
             .output()
             .unwrap();
         assert!(
@@ -2207,7 +2207,7 @@ mod tests {
 
     #[test]
     fn prebuilt_artifacts_cannot_claim_built_in_conversation_ids() {
-        for id in ["buzz.emoji", "buzz.mentions", "buzz.plugin-requests"] {
+        for id in ["colmenis.emoji", "colmenis.mentions", "colmenis.plugin-requests"] {
             let release = Release {
                 bytes: serde_json::to_vec(&serde_json::json!({
                     "manifest": { "id": id, "name": "Reserved feature", "apiVersion": 1 },
@@ -2247,7 +2247,7 @@ mod tests {
 
     #[test]
     fn saved_human_identity_signs_importable_release_without_storage_fallback() {
-        use buzz_credential_store::Error;
+        use colmenis_credential_store::Error;
         use nostr::{
             key::{Keys, SecretKey},
             nips::nip19::ToBech32,
@@ -2688,7 +2688,7 @@ mod tests {
             "id": "example.page",
             "name": "Example",
             "apiVersion": 1,
-            "description": "Reconcile invoices without leaving Buzz.",
+            "description": "Reconcile invoices without leaving Colmenis.",
             "discovery": {
                 "category": "finance",
                 "tags": ["accounting", "invoices"],
@@ -2699,7 +2699,7 @@ mod tests {
         assert!(parsed.validate().is_ok());
         assert_eq!(
             parsed.description.as_deref(),
-            Some("Reconcile invoices without leaving Buzz.")
+            Some("Reconcile invoices without leaving Colmenis.")
         );
         assert_eq!(
             parsed.discovery.as_ref().unwrap().category.as_deref(),
@@ -3132,7 +3132,7 @@ mod tests {
         }));
         let temp = tempfile::tempdir().unwrap();
         let opened = Manager::open(Some(temp.path().into()), "test", false).unwrap();
-        opened.change("enable", "buzz.pi").unwrap();
+        opened.change("enable", "colmenis.pi").unwrap();
         let origins = |gateway: Option<&'static super::gateway::Native>, id: &str| {
             let manager = Manager {
                 gateway,
@@ -3142,33 +3142,33 @@ mod tests {
         };
         let gateway = "https://gateway.example";
         let claude_own = "https://downloads.claude.ai";
-        let codex_own = origins(None, "buzz.codex");
+        let codex_own = origins(None, "colmenis.codex");
         // An unconfigured build grants as each manifest declares.
-        assert!(origins(None, "buzz.agents").is_empty());
-        assert_eq!(origins(None, "buzz.claude-code"), [claude_own]);
-        assert!(origins(None, "buzz.goose").is_empty());
+        assert!(origins(None, "colmenis.agents").is_empty());
+        assert_eq!(origins(None, "colmenis.claude-code"), [claude_own]);
+        assert!(origins(None, "colmenis.goose").is_empty());
         // Only Agents and configured goose need the native gateway origin.
-        assert_eq!(origins(Some(both), "buzz.agents"), [gateway]);
-        assert_eq!(origins(Some(both), "buzz.claude-code"), [claude_own]);
-        assert_eq!(origins(Some(both), "buzz.goose"), [gateway]);
-        assert_eq!(origins(Some(claude), "buzz.claude-code"), [claude_own]);
-        assert!(origins(Some(claude), "buzz.goose").is_empty());
-        assert_eq!(origins(Some(goose), "buzz.claude-code"), [claude_own]);
-        assert_eq!(origins(Some(goose), "buzz.goose"), [gateway]);
-        assert_eq!(origins(Some(pi), "buzz.claude-code"), [claude_own]);
-        assert!(origins(Some(pi), "buzz.goose").is_empty());
+        assert_eq!(origins(Some(both), "colmenis.agents"), [gateway]);
+        assert_eq!(origins(Some(both), "colmenis.claude-code"), [claude_own]);
+        assert_eq!(origins(Some(both), "colmenis.goose"), [gateway]);
+        assert_eq!(origins(Some(claude), "colmenis.claude-code"), [claude_own]);
+        assert!(origins(Some(claude), "colmenis.goose").is_empty());
+        assert_eq!(origins(Some(goose), "colmenis.claude-code"), [claude_own]);
+        assert_eq!(origins(Some(goose), "colmenis.goose"), [gateway]);
+        assert_eq!(origins(Some(pi), "colmenis.claude-code"), [claude_own]);
+        assert!(origins(Some(pi), "colmenis.goose").is_empty());
         // Direct Claude headers do not need a native network grant.
         for gateway in [both, claude, goose, pi] {
-            assert_eq!(origins(Some(gateway), "buzz.claude-code"), [claude_own]);
-            assert_eq!(origins(Some(gateway), "buzz.codex"), codex_own);
-            assert!(origins(Some(gateway), "buzz.pi").is_empty());
-            assert!(origins(Some(gateway), "buzz.channels").is_empty());
+            assert_eq!(origins(Some(gateway), "colmenis.claude-code"), [claude_own]);
+            assert_eq!(origins(Some(gateway), "colmenis.codex"), codex_own);
+            assert!(origins(Some(gateway), "colmenis.pi").is_empty());
+            assert!(origins(Some(gateway), "colmenis.channels").is_empty());
             let manager = Manager {
                 gateway: Some(gateway),
                 ..opened.clone()
             };
             // Every other grant is the manifest's own.
-            for id in ["buzz.agents", "buzz.claude-code", "buzz.goose"] {
+            for id in ["colmenis.agents", "colmenis.claude-code", "colmenis.goose"] {
                 let granted = manager.host_grants(id, "bundled").unwrap();
                 let declared = Manager {
                     gateway: None,
@@ -3185,7 +3185,7 @@ mod tests {
                 );
             }
             // A harness id is never an artifact's to claim.
-            for id in ["buzz.claude-code", "buzz.goose"] {
+            for id in ["colmenis.claude-code", "colmenis.goose"] {
                 assert!(manager.host_grants(id, &"a".repeat(64)).is_err());
             }
         }
@@ -3194,7 +3194,7 @@ mod tests {
             gateway: Some(both),
             ..opened.clone()
         };
-        for id in ["buzz.claude-code", "buzz.goose"] {
+        for id in ["colmenis.claude-code", "colmenis.goose"] {
             opened.change("disable", id).unwrap();
             assert!(manager.host_grants(id, "bundled").is_err());
             opened.change("enable", id).unwrap();
@@ -3204,7 +3204,7 @@ mod tests {
                     .unwrap()
                     .network_origins
                     .contains(&gateway.to_owned()),
-                id == "buzz.goose"
+                id == "colmenis.goose"
             );
         }
         // The build's own gateway is what `open` uses.
@@ -3295,7 +3295,7 @@ mod tests {
         let grants = manager.host_grants("block.builderlab", "bundled").unwrap();
         // Only the native session's Builderlab routes are granted, and only in
         // an FI build.
-        if env!("BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG").is_empty() {
+        if env!("COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG").is_empty() {
             assert_eq!(grants, super::HostGrants::default());
         } else {
             assert!(!grants.files);
@@ -3323,7 +3323,7 @@ mod tests {
             .is_err());
         assert!(manager.host_grants("unknown.plugin", "bundled").is_err());
         assert_eq!(
-            manager.host_grants("buzz.channels", "bundled").unwrap(),
+            manager.host_grants("colmenis.channels", "bundled").unwrap(),
             super::HostGrants::default()
         );
 
@@ -3416,19 +3416,19 @@ mod tests {
                 .unwrap()
                 .plugins
                 .into_iter()
-                .find(|plugin| plugin.manifest.id == "buzz.huddles")
+                .find(|plugin| plugin.manifest.id == "colmenis.huddles")
                 .expect("Desktop must expose the Huddles plugin")
         };
         assert!(huddles().enabled);
-        manager.change("disable", "buzz.huddles").unwrap();
+        manager.change("disable", "colmenis.huddles").unwrap();
         assert!(!huddles().enabled);
-        manager.change("enable", "buzz.huddles").unwrap();
+        manager.change("enable", "colmenis.huddles").unwrap();
         assert!(huddles().enabled);
     }
 
     #[test]
     fn optional_plugins_default_off_and_preserve_explicit_overrides() {
-        let id = "buzz.usage";
+        let id = "colmenis.usage";
         let temp = tempfile::tempdir().unwrap();
         let manager = Manager::open(Some(temp.path().into()), "optional-test", false).unwrap();
         let enabled = |manager: &Manager| {
@@ -3471,27 +3471,27 @@ mod tests {
                 .unwrap()
                 .plugins
                 .into_iter()
-                .find(|plugin| plugin.manifest.id == "buzz.agents")
+                .find(|plugin| plugin.manifest.id == "colmenis.agents")
                 .unwrap()
                 .enabled
         };
-        let (_v1, manager) = open(serde_json::json!({ "buzz.agents": false }));
+        let (_v1, manager) = open(serde_json::json!({ "colmenis.agents": false }));
         assert!(enabled(&manager), "v1's switch does not turn Agents off");
-        let (_temp, manager) = open(serde_json::json!({ "buzz.agents2": false }));
+        let (_temp, manager) = open(serde_json::json!({ "colmenis.agents2": false }));
         assert!(!enabled(&manager), "the Agents2 switch still applies");
-        manager.change("enable", "buzz.agents").unwrap();
+        manager.change("enable", "colmenis.agents").unwrap();
         assert!(enabled(&manager));
         let reopened = Manager::open(Some(_temp.path().into()), "agents", false).unwrap();
         assert!(enabled(&reopened), "reopening keeps the new preference");
-        reopened.change("disable", "buzz.agents").unwrap();
+        reopened.change("disable", "colmenis.agents").unwrap();
         assert!(!enabled(&manager), "migration does not reset later changes");
-        reopened.change("enable", "buzz.agents").unwrap();
+        reopened.change("enable", "colmenis.agents").unwrap();
         let saved: serde_json::Value = serde_json::from_slice(
             &fs::read(manager.storage_root().join("registry.json")).unwrap(),
         )
         .unwrap();
-        assert_eq!(saved["bundledOverrides"]["buzz.agents"], true);
-        assert!(saved["bundledOverrides"].get("buzz.agents2").is_none());
+        assert_eq!(saved["bundledOverrides"]["colmenis.agents"], true);
+        assert!(saved["bundledOverrides"].get("colmenis.agents2").is_none());
     }
 
     #[test]
@@ -3517,7 +3517,7 @@ mod tests {
             let registry = serde_json::json!({
                 "version": 1,
                 "bundledEnabled": true,
-                "bundledOverrides": { "buzz.usage": true },
+                "bundledOverrides": { "colmenis.usage": true },
                 "installed": installed,
             });
             fs::write(profile.join("registry.json"), registry.to_string()).unwrap();
@@ -3542,7 +3542,7 @@ mod tests {
                 let (_temp, manager) =
                     open(serde_json::json!({ (*id): installed(id, was_enabled) }));
                 assert_eq!(enabled(&manager, id), was_enabled);
-                assert!(enabled(&manager, "buzz.usage"), "other overrides survive");
+                assert!(enabled(&manager, "colmenis.usage"), "other overrides survive");
                 manager.change("enable", id).unwrap();
                 assert!(enabled(&manager, id));
                 manager.change("disable", id).unwrap();
@@ -3551,7 +3551,7 @@ mod tests {
         }
 
         let (_temp, manager) =
-            open(serde_json::json!({ "buzz.terminal": installed("buzz.terminal", true) }));
+            open(serde_json::json!({ "colmenis.terminal": installed("colmenis.terminal", true) }));
         assert_eq!(
             manager.catalog().err().as_deref(),
             Some("Invalid installed plugin identity")
@@ -3660,11 +3660,11 @@ mod tests {
     #[test]
     fn validates_agent_type_grants() {
         for (keys, valid) in [
-            (vec!["buzz.pi/pi"], true),
-            (vec!["buzz.pi/pi", "buzz.codex/codex"], true),
+            (vec!["colmenis.pi/pi"], true),
+            (vec!["colmenis.pi/pi", "colmenis.codex/codex"], true),
             (vec!["pi"], false),
-            (vec!["buzz.pi/pi", "buzz.pi/pi"], false),
-            (vec!["buzz.pi/../pi"], false),
+            (vec!["colmenis.pi/pi", "colmenis.pi/pi"], false),
+            (vec!["colmenis.pi/../pi"], false),
         ] {
             for field in ["agentHooks", "agentExecution"] {
                 let manifest: super::Manifest = serde_json::from_value(serde_json::json!({

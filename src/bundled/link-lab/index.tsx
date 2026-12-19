@@ -15,12 +15,12 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
 };
 
-// The Buzz link forms: a channel, a message, and a reply inside a thread.
-const general = "buzz://channel/general";
-const thread = `buzz://message?channel=general&id=${"2".repeat(64)}&thread=${"2".repeat(64)}`;
-const uuidChannel = "buzz://channel/c89a3185-29c5-40db-8284-054536d98b09";
+// The Colmenis link forms: a channel, a message, and a reply inside a thread.
+const general = "colmenis://channel/general";
+const thread = `colmenis://message?channel=general&id=${"2".repeat(64)}&thread=${"2".repeat(64)}`;
+const uuidChannel = "colmenis://channel/c89a3185-29c5-40db-8284-054536d98b09";
 const uuidMessage =
-  "buzz://message?channel=c89a3185-29c5-40db-8284-054536d98b09&id=9a77911a6e94147b1ce2cdb3c4e87046c67a29f29f3dd25626134621a5f6924b";
+  "colmenis://message?channel=c89a3185-29c5-40db-8284-054536d98b09&id=9a77911a6e94147b1ce2cdb3c4e87046c67a29f29f3dd25626134621a5f6924b";
 
 const serviceSamples = [
   ["Figma", "https://www.figma.com/design/example"],
@@ -36,7 +36,9 @@ const serviceSamples = [
 ] as const;
 
 function LinkLab() {
-  const [url, setUrl] = useState("https://github.com/block/buzz/pull/1234");
+  const [url, setUrl] = useState(
+    "https://github.com/aigentis-global-services/cl-agents-core/pull/1234",
+  );
   const [selected, setSelected] = useState(
     "Select a sample to try its focus and hover states.",
   );
@@ -73,8 +75,8 @@ function LinkLab() {
           <p>
             Ready for a look at{" "}
             {preview(
-              "https://github.com/block/buzz/pull/1234",
-              "block/buzz #1234",
+              "https://github.com/aigentis-global-services/cl-agents-core/pull/1234",
+              "aigentis-global-services/cl-agents-core #1234",
             )}
             ? The spacing is updated.
           </p>
@@ -132,7 +134,7 @@ function LinkLab() {
           <p>
             Here's the reference:{" "}
             {preview(
-              "https://github.com/block/buzz/issues/1234?view=conversation&filter=design-feedback",
+              "https://github.com/aigentis-global-services/cl-agents-core/issues/1234?view=conversation&filter=design-feedback",
             )}
             . Let me know what you think.
           </p>

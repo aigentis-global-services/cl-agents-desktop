@@ -5,7 +5,7 @@ import { open } from "./timeline.mjs";
 test.use({ historyCounts: { alpha: 640, beta: 1 } });
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const entry = (page) =>
-  page.evaluate(() => history.state.buzzNavigationV1.entry);
+  page.evaluate(() => history.state.colmenisNavigationV1.entry);
 
 for (const startingScope of ["Primary", "Personal space"]) {
   test(`successful community setup navigates from ${startingScope} Messages and restores both visits`, async ({

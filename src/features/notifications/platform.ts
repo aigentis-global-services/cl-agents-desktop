@@ -12,7 +12,7 @@ export type NotificationPresentation = Readonly<{
 export interface NotificationPlatform {
   readonly label: string;
   readonly systemManaged?: boolean;
-  /** The system prompt needs no user gesture, so Buzz may send it once on
+  /** The system prompt needs no user gesture, so Colmenis may send it once on
    * its own. */
   readonly requestsAutomatically?: boolean;
   permission(): Promise<NotificationPermissionState>;

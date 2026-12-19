@@ -1,5 +1,5 @@
-// Buzz's attribution on a Claude process's own gateway connection: the
-// person's settings choose the endpoint and sign-in, and Buzz only adds its
+// Colmenis's attribution on a Claude process's own gateway connection: the
+// person's settings choose the endpoint and sign-in, and Colmenis only adds its
 // context headers to `ANTHROPIC_CUSTOM_HEADERS` through Claude's flag
 // settings, between turns. Composition and eligibility are pure; the
 // process (`claude.ts`) reads its settings and applies the result. Nothing
@@ -15,7 +15,7 @@ export const HARNESS = "claude-code";
 
 /** What has Claude (2.1.323's strings) send its requests to a provider other
  * than Anthropic's API: on only for "1", "true", "yes" or "on". Read only,
- * so a person's Bedrock or Vertex setup never carries Buzz's context. */
+ * so a person's Bedrock or Vertex setup never carries Colmenis's context. */
 export const PROVIDERS = [
   "CLAUDE_CODE_USE_BEDROCK",
   "CLAUDE_CODE_USE_VERTEX",
@@ -39,7 +39,7 @@ export type Attribution = Readonly<{
 
 /** Claude's settings sources, lowest precedence first (Claude Code's
  * documented order: managed policy, command line, local, project, user).
- * Buzz's apply writes the flag layer; nothing else launches with one. */
+ * Colmenis's apply writes the flag layer; nothing else launches with one. */
 const SOURCES = [
   "userSettings",
   "projectSettings",
@@ -49,22 +49,22 @@ const SOURCES = [
 ] as const;
 const FLAG = "flagSettings";
 const POLICY = "policySettings";
-/** The one flag env key Buzz writes. */
+/** The one flag env key Colmenis writes. */
 export const HEADERS = "ANTHROPIC_CUSTOM_HEADERS";
 
 /** What a process's settings say now, read at each new turn. */
 export type Settings = Readonly<{
-  /** The person's own custom headers: the highest source but Buzz's flag
+  /** The person's own custom headers: the highest source but Colmenis's flag
    * layer (and a policy) that sets them, as Claude's newline-separated text. */
   headers: string | undefined;
   endpoint: string | undefined;
   /** It selects a provider other than Anthropic's API. */
   provider: boolean;
-  /** A managed policy sets custom headers, which outrank Buzz's. */
+  /** A managed policy sets custom headers, which outrank Colmenis's. */
   policy: boolean;
-  /** The flag layer's env holds any key, or any but Buzz's one. Replacing
-   * it drops every other key, so Buzz writes it only when it holds none
-   * before Buzz's first write, and none but Buzz's after. */
+  /** The flag layer's env holds any key, or any but Colmenis's one. Replacing
+   * it drops every other key, so Colmenis writes it only when it holds none
+   * before Colmenis's first write, and none but Colmenis's after. */
   flag: Readonly<{ any: boolean; others: boolean }>;
   /** Claude's inherited env sets custom headers, which its settings don't
    * report; undefined when that couldn't be checked. */
@@ -147,7 +147,7 @@ export function ineligible(
     return settings.inherited ? INHERITED : UNREADABLE;
 }
 
-/** `own`'s lines without any header reserved to Buzz, whatever its case
+/** `own`'s lines without any header reserved to Colmenis, whatever its case
  * or `_`/`-` spelling, then `bundle`'s: other headers pass through as the
  * person wrote them. */
 export function customHeaders(

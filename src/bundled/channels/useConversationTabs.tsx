@@ -33,7 +33,7 @@ import {
   ThreadIcon,
   InfoIcon,
 } from "../../shared/design-system/icons";
-import { parseBuzzLink } from "../../features/navigation/buzz-links";
+import { parseColmenisLink } from "../../features/navigation/colmenis-links";
 import { useIdentityNames } from "../../features/identity-names/react";
 import { dmLabel } from "../inbox/dm-label";
 import { ConversationTab } from "./ConversationTab";
@@ -63,7 +63,7 @@ export const historyPanel = (entry: PanelOpening) =>
   !entry.channelContext &&
   (entry.panel.addressable === true ||
     profileContentPanel(entry) ||
-    entry.panel.key === "buzz.github/object");
+    entry.panel.key === "colmenis.github/object");
 
 /** Shared secondary workspace. Pages retain their main reader and route semantics. */
 export function useConversationTabs({
@@ -705,7 +705,7 @@ export function useConversationTabs({
       connection.session !== queries
     )
       return false;
-    const parsed = parseBuzzLink(url);
+    const parsed = parseColmenisLink(url);
     if (
       parsed?.format === "legacy" &&
       !parsed.messageId &&

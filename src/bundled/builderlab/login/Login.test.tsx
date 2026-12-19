@@ -217,7 +217,7 @@ it("shows the account email when the notice is omitted", async () => {
 });
 
 it("names the provider and preserves shared account management", async () => {
-  vi.stubEnv("VITE_BUZZ_FEDERATED_IDENTITY", "1");
+  vi.stubEnv("VITE_COLMENIS_FEDERATED_IDENTITY", "1");
   try {
     const h = federatedFixture();
     h.request.mockResolvedValue(me);
@@ -261,7 +261,7 @@ it("names the provider and preserves shared account management", async () => {
 });
 
 it("uses the provider host when its organization label is absent", () => {
-  vi.stubEnv("VITE_BUZZ_FEDERATED_IDENTITY", "1");
+  vi.stubEnv("VITE_COLMENIS_FEDERATED_IDENTITY", "1");
   try {
     const h = federatedFixture();
     const authority = h.service.snapshot().authority;
@@ -312,7 +312,7 @@ it("shows a restore or account read as checking, without a browser step to cance
 it.each([true, false])(
   "moves focus to Identity after an FI retry only when the retry button had it (%s)",
   async (kept) => {
-    vi.stubEnv("VITE_BUZZ_FEDERATED_IDENTITY", "1");
+    vi.stubEnv("VITE_COLMENIS_FEDERATED_IDENTITY", "1");
     try {
       const h = federatedFixture();
       h.request.mockResolvedValueOnce({ status: 403, headers: {}, body: "{}" });

@@ -34,7 +34,7 @@ export class CodexExecution {
       args: [
         "--input-type=module",
         "-e",
-        `const BUZZ_CODEX_ARGS=${JSON.stringify(callbackHookArgs)};\n${relay}`,
+        `const COLMENIS_CODEX_ARGS=${JSON.stringify(callbackHookArgs)};\n${relay}`,
       ],
       ...(options?.onStderr ? { onStderr: options.onStderr } : {}),
       onStdout: (data) => {
@@ -51,8 +51,8 @@ export class CodexExecution {
             options?.onStdout?.(`${line}\n`);
             continue;
           }
-          if (wire.buzzCodexHook === "ready") ready(String(wire.url));
-          else if (wire.buzzCodexHook === "request")
+          if (wire.colmenisCodexHook === "ready") ready(String(wire.url));
+          else if (wire.colmenisCodexHook === "request")
             void this.callback(
               wire as { id: number; token: string; body: unknown },
               connection,
@@ -91,7 +91,7 @@ export class CodexExecution {
     }
     await connection
       ?.write(
-        `${JSON.stringify({ buzzCodexHook: "response", id: wire.id, status, body })}\n`,
+        `${JSON.stringify({ colmenisCodexHook: "response", id: wire.id, status, body })}\n`,
       )
       .catch(() => undefined);
   }

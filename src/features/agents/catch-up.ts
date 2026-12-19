@@ -11,7 +11,7 @@ import type { AgentStore } from "./store";
 import { AGENT_KEY, type AgentKey, pubkeyOf } from "./membership";
 import { CHANNEL_KINDS, LIVE_RESUME_LAG } from "../relay/live";
 
-export const CATCH_UP_KEY = "buzz.agents.catch-up.v1";
+export const CATCH_UP_KEY = "colmenis.agents.catch-up.v1";
 /** Events in one read, as Janet's catch-up pages are. */
 export const CATCH_UP_PAGE = 16;
 /** The most pages one window reads, and its most bytes, as Janet bounds a
@@ -151,7 +151,7 @@ export function heardOf(
 /** Each agent membership's catch-up progress has its own key, so programs
  * that run different agents and share this storage never write over each
  * other's progress. */
-export const CATCH_UP_PREFIX = "buzz.agents.catch-up.v1:";
+export const CATCH_UP_PREFIX = "colmenis.agents.catch-up.v1:";
 export const catchUpKey = (agent: AgentKey) => `${CATCH_UP_PREFIX}${agent}`;
 
 /** The membership a stream key belongs to, or undefined for a malformed key. */

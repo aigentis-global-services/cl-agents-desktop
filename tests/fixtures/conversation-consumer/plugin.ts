@@ -1,5 +1,5 @@
 import type { ChangeEvent } from "react";
-import type { Context, RelaySnapshot } from "@buzz/author";
+import type { Context, RelaySnapshot } from "@colmenis/author";
 
 // Test-only external consumer, built into a temporary profile by conversation.spec.mjs.
 // Type-only author contract. The installed artifact has no private paths, React
@@ -114,7 +114,7 @@ export function apply(ctx: Context) {
           close: () => setSharing(false),
           title: "Record access",
           shareLink:
-            "buzz://plugin?id=test.conversation-consumer&record=general",
+            "colmenis://plugin?id=test.conversation-consumer&record=general",
           memberActions: {
             canAdd: false,
             pending: false,

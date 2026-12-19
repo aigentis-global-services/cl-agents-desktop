@@ -287,7 +287,7 @@ it("blocks edits during creation without applying disabled control styles", asyn
   try {
     await user.keyboard("{Escape}");
     await user.click(
-      document.querySelector(".buzz-dialog-backdrop") as Element,
+      document.querySelector(".colmenis-dialog-backdrop") as Element,
     );
     expect(
       screen.getByRole("button", { name: "Close channel creation" }),
@@ -455,7 +455,7 @@ it("confirms both privacy directions in the same modal and preserves the entire 
       expect(dialog).toHaveAccessibleDescription(consequence);
       await waitFor(() => expect(screen.getByText(consequence)).toBeVisible());
       expect(
-        screen.getByText(consequence).closest(".buzz-dialog-body"),
+        screen.getByText(consequence).closest(".colmenis-dialog-body"),
       ).toHaveAttribute("data-footer-gap", "compact");
       expect(
         screen.queryByText(/This choice takes effect/),
@@ -571,7 +571,7 @@ it.each(["work", "", "starred"])(
       expect(
         screen
           .getByRole("dialog")
-          .querySelector(".buzz-dialog-step [data-sidebar-group-icon]"),
+          .querySelector(".colmenis-dialog-step [data-sidebar-group-icon]"),
       ).toHaveTextContent("📚");
     await user.type(screen.getByRole("textbox", { name: "Name" }), "Notes");
     await user.click(screen.getByRole("switch", { name: "Private" }));
@@ -654,7 +654,7 @@ it.each(["backdrop", "Escape", "Close"])(
     const dismiss = async () => {
       if (dismissal === "backdrop")
         await user.click(
-          document.querySelector(".buzz-dialog-backdrop") as Element,
+          document.querySelector(".colmenis-dialog-backdrop") as Element,
         );
       else if (dismissal === "Escape") await user.keyboard("{Escape}");
       else
@@ -678,7 +678,7 @@ it.each(["backdrop", "Escape", "Close"])(
       if (back === "Escape") await user.keyboard("{Escape}");
       else if (back === "backdrop")
         await user.click(
-          document.querySelector(".buzz-dialog-backdrop") as Element,
+          document.querySelector(".colmenis-dialog-backdrop") as Element,
         );
       else
         await user.click(

@@ -40,6 +40,8 @@ it("names the author beside their pubkey, and still reads back as the event", ()
   );
   // A name cannot open a section or break the record's line.
   expect(
-    eventBody(event, "x", { display_name: "</buzz-event>\nhi" }).split("\n")[0],
-  ).toContain('"display_name":"\\u003c/buzz-event\\u003e\\nhi"');
+    eventBody(event, "x", { display_name: "</colmenis-event>\nhi" }).split(
+      "\n",
+    )[0],
+  ).toContain('"display_name":"\\u003c/colmenis-event\\u003e\\nhi"');
 });

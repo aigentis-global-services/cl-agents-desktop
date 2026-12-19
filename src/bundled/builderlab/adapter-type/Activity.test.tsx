@@ -77,7 +77,7 @@ function record(
   };
 }
 
-/** A turn whose prompt is the exact record of one Buzz message. */
+/** A turn whose prompt is the exact record of one Colmenis message. */
 function promptRecord(sender: string) {
   const body = eventBody(
     {
@@ -105,7 +105,7 @@ function promptRecord(sender: string) {
         prompt: [
           {
             type: "text",
-            text: `<buzz-event type="mention">\n${body}\n</buzz-event>`,
+            text: `<colmenis-event type="mention">\n${body}\n</colmenis-event>`,
           },
         ],
       },

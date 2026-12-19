@@ -8,7 +8,7 @@ import { pipeline } from "node:stream/promises";
 
 /** One request owns a private spool; cleanup includes receive/write failure. */
 export async function receiveAttachment(req, limit, signal, sizeError) {
-  const directory = await mkdtemp(join(tmpdir(), "buzz-attachment-"));
+  const directory = await mkdtemp(join(tmpdir(), "colmenis-attachment-"));
   const path = join(directory, "source");
   const cleanup = () => rm(directory, { recursive: true, force: true });
   let size = 0;

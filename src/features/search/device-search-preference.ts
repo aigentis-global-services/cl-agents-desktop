@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
 import type { DeviceSetting } from "../../shared/device-settings";
 
-const preferenceKey = "buzz-search-device.v1";
-const changedEvent = "buzz-search-device-changed";
+const preferenceKey = "colmenis-search-device.v1";
+const changedEvent = "colmenis-search-device-changed";
 let unsavedPreference: boolean | undefined;
 
 /** Device-local choice to search messages this device already received

@@ -15,7 +15,7 @@ import {
   type ArtifactType,
 } from "./agent-config-artifacts";
 
-export const CONFIG_STORAGE_KEY = "buzz.agents.config.v1";
+export const CONFIG_STORAGE_KEY = "colmenis.agents.config.v1";
 
 export type ArtifactState = "present" | "invalid" | "deleted" | "unavailable";
 export type Subject = Readonly<{

@@ -22,7 +22,7 @@ export type ThreadFollowStorage = Readonly<{
 
 /** Newest choices win, as the reference keeps its newest roots. */
 export const THREAD_FOLLOW_LIMIT = 1000;
-const key = (scope: string) => `buzz.thread-follows.v1:${scope}`;
+const key = (scope: string) => `colmenis.thread-follows.v1:${scope}`;
 
 export function memoryThreadFollows(): ThreadFollowStorage {
   let saved: ThreadFollows = new Map();

@@ -16,7 +16,7 @@ const started = () => act(async () => {});
 const alice = "b".repeat(64);
 const id = (n: number) => n.toString(16).padStart(64, "a");
 const href = (messageId: string, thread?: string) =>
-  `buzz://message?${new URLSearchParams({ channel: "design", id: messageId, ...(thread ? { thread } : {}) })}`;
+  `colmenis://message?${new URLSearchParams({ channel: "design", id: messageId, ...(thread ? { thread } : {}) })}`;
 const message = (messageId: string, patch?: Partial<ChannelMessage>) =>
   ({
     id: messageId,

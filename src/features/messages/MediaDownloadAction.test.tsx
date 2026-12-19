@@ -21,7 +21,7 @@ import { AttachmentDownloadContext } from "./AttachmentDownloadContext";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn() }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: vi.fn() }));
 const url = `https://relay.test/media/${"a".repeat(64)}.mp4`;
-const source = `buzz-media://localhost/${encodeURIComponent(url)}`;
+const source = `colmenis-media://localhost/${encodeURIComponent(url)}`;
 const name = "recording.mp4";
 type Kind = "video" | "audio" | "voice note";
 function Surface({ kind, draft = false }: { kind: Kind; draft?: boolean }) {

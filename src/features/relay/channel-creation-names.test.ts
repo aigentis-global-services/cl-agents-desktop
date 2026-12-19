@@ -98,7 +98,7 @@ it.each(
         await vi.waitFor(() =>
           expect(
             Object.keys(localStorage).filter((key) =>
-              key.startsWith("buzz-channel-setup.v2:"),
+              key.startsWith("colmenis-channel-setup.v2:"),
             ),
           ).toHaveLength(0),
         );

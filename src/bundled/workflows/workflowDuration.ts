@@ -1,4 +1,4 @@
-// Adapted from block/buzz desktop workflow helpers at b9392d9d.
+// Adapted from aigentis-global-services/cl-agents-core desktop workflow helpers at b9392d9d.
 const DURATION_PARTS_PATTERN =
   /^\s*(?:(\d+)\s*w)?\s*(?:(\d+)\s*d)?\s*(?:(\d+)\s*h)?\s*(?:(\d+)\s*m)?\s*(?:(\d+)\s*s)?\s*$/i;
 

@@ -18,9 +18,11 @@ test.beforeEach(async ({ page }) => {
     (route) => route.fulfill({ json: [] }),
   );
 });
-const github = "https://github.com/block/buzz/pull/1";
+const github =
+  "https://github.com/aigentis-global-services/cl-agents-core/pull/1";
 const ordinary = "https://example.test/external-link";
-const unsupported = "https://github.com/block/buzz/blob/main/README.md";
+const unsupported =
+  "https://github.com/aigentis-global-services/cl-agents-core/blob/main/README.md";
 // Presentation plugins may shorten a raw URL label; the destination remains the contract.
 const link = (page, url) =>
   page.locator(`[data-channel-timeline] a[href=${JSON.stringify(url)}]`);
@@ -58,8 +60,10 @@ test("unhandled links open externally and disabling GitHub restores the fallback
         body: "<!doctype html><title>External destination</title>",
       }),
     );
-  await page.route("https://api.github.com/repos/block/buzz/pulls/1", (route) =>
-    route.fulfill({ json: { title: "A useful change", state: "open" } }),
+  await page.route(
+    "https://api.github.com/repos/aigentis-global-services/cl-agents-core/pulls/1",
+    (route) =>
+      route.fulfill({ json: { title: "A useful change", state: "open" } }),
   );
   await page.goto(app.origin);
   await openMessages(page);
@@ -114,7 +118,8 @@ test("GitHub API errors offer prominent external opening before retry", async ({
   app,
 }, testInfo) => {
   const target = github;
-  const detailsUrl = "https://api.github.com/repos/block/buzz/pulls/1";
+  const detailsUrl =
+    "https://api.github.com/repos/aigentis-global-services/cl-agents-core/pulls/1";
   // Permit only this injected response's engine console reports by exact URL:
   // once for the inline link's state, which then holds its public reads until
   // GitHub's reset, and once for the panel.
@@ -178,7 +183,7 @@ test("GitHub API errors offer prominent external opening before retry", async ({
   // At 200% text the controls may wrap, but retain reading order and stay usable.
   await page.setViewportSize({ width: 700, height: 950 });
   await page.evaluate(() => {
-    document.documentElement.style.setProperty("--buzz-text-scale", "2");
+    document.documentElement.style.setProperty("--colmenis-text-scale", "2");
   });
   await expect(external).toBeVisible();
   await expect(retry).toBeVisible();
@@ -219,8 +224,10 @@ test("message link context menus bypass the pane and return keyboard focus", asy
       }),
     );
   }
-  await page.route("https://api.github.com/repos/block/buzz/pulls/1", (route) =>
-    route.fulfill({ json: { title: "A useful change", state: "open" } }),
+  await page.route(
+    "https://api.github.com/repos/aigentis-global-services/cl-agents-core/pulls/1",
+    (route) =>
+      route.fulfill({ json: { title: "A useful change", state: "open" } }),
   );
   await page.addInitScript(() => {
     window.copiedLinks = [];
@@ -316,21 +323,34 @@ test("GitHub object identities use their intended artwork at one size", async ({
   app,
 }, testInfo) => {
   const targets = [
-    ["Repository", "https://github.com/block/buzz", "folder"],
+    [
+      "Repository",
+      "https://github.com/aigentis-global-services/cl-agents-core",
+      "folder",
+    ],
     [
       "Pull request",
-      "https://github.com/block/buzz/pull/1",
+      "https://github.com/aigentis-global-services/cl-agents-core/pull/1",
       "git-pull-request",
     ],
-    ["Issue", "https://github.com/block/buzz/issues/2"],
-    ["Commit", "https://github.com/block/buzz/commit/abcdef1", "git-commit"],
+    [
+      "Issue",
+      "https://github.com/aigentis-global-services/cl-agents-core/issues/2",
+    ],
+    [
+      "Commit",
+      "https://github.com/aigentis-global-services/cl-agents-core/commit/abcdef1",
+      "git-commit",
+    ],
   ];
-  await page.route("https://api.github.com/repos/block/buzz**", (route) =>
-    route.fulfill({
-      json: /\/(?:comments|reviews)\?/.test(route.request().url())
-        ? []
-        : { title: "GitHub object", state: "open" },
-    }),
+  await page.route(
+    "https://api.github.com/repos/aigentis-global-services/cl-agents-core**",
+    (route) =>
+      route.fulfill({
+        json: /\/(?:comments|reviews)\?/.test(route.request().url())
+          ? []
+          : { title: "GitHub object", state: "open" },
+      }),
   );
   await page.goto(app.origin);
   await openMessages(page);
@@ -402,10 +422,10 @@ test("PR state, changes and branch links use shared roles in both themes", async
   for (const url of [
     github,
     "https://github.com/block",
-    "https://github.com/block/buzz",
+    "https://github.com/aigentis-global-services/cl-agents-core",
     "https://github.com/sample-author",
-    "https://github.com/block/buzz/tree/main",
-    "https://github.com/block/buzz/tree/small-improvement",
+    "https://github.com/aigentis-global-services/cl-agents-core/tree/main",
+    "https://github.com/aigentis-global-services/cl-agents-core/tree/small-improvement",
   ]) {
     await context.route(url, (route) =>
       route.fulfill({
@@ -414,28 +434,30 @@ test("PR state, changes and branch links use shared roles in both themes", async
       }),
     );
   }
-  await page.route("https://api.github.com/repos/block/buzz/pulls/1", (route) =>
-    route.fulfill({
-      json: {
-        title: "A small improvement",
-        state: "open",
-        user: { login: "sample-author" },
-        head: {
-          label: "block:small-improvement",
-          ref: "small-improvement",
-          repo: { full_name: "block/buzz" },
+  await page.route(
+    "https://api.github.com/repos/aigentis-global-services/cl-agents-core/pulls/1",
+    (route) =>
+      route.fulfill({
+        json: {
+          title: "A small improvement",
+          state: "open",
+          user: { login: "sample-author" },
+          head: {
+            label: "block:small-improvement",
+            ref: "small-improvement",
+            repo: { full_name: "aigentis-global-services/cl-agents-core" },
+          },
+          base: {
+            label: "block:main",
+            ref: "main",
+            repo: { full_name: "aigentis-global-services/cl-agents-core" },
+          },
+          changed_files: 6,
+          additions: 174,
+          deletions: 28,
+          comments: 0,
         },
-        base: {
-          label: "block:main",
-          ref: "main",
-          repo: { full_name: "block/buzz" },
-        },
-        changed_files: 6,
-        additions: 174,
-        deletions: 28,
-        comments: 0,
-      },
-    }),
+      }),
   );
   await page.goto(app.origin);
   await openMessages(page);
@@ -470,7 +492,7 @@ test("PR state, changes and branch links use shared roles in both themes", async
   ).toBe("https://github.com/sample-author");
   for (const [name, url] of [
     ["block", "https://github.com/block"],
-    ["buzz", "https://github.com/block/buzz"],
+    ["colmenis", "https://github.com/aigentis-global-services/cl-agents-core"],
   ]) {
     const repositoryLink = panel.getByRole("link", { name, exact: true });
     await expect(repositoryLink).toHaveCSS("font-size", "16px");
@@ -492,7 +514,9 @@ test("PR state, changes and branch links use shared roles in both themes", async
   const changes = panel.getByText("Changes", { exact: true }).locator("..");
   expect(
     await popup(page, panel.getByRole("link", { name: "main", exact: true })),
-  ).toBe("https://github.com/block/buzz/tree/main");
+  ).toBe(
+    "https://github.com/aigentis-global-services/cl-agents-core/tree/main",
+  );
   expect(
     await popup(
       page,
@@ -501,7 +525,9 @@ test("PR state, changes and branch links use shared roles in both themes", async
         exact: true,
       }),
     ),
-  ).toBe("https://github.com/block/buzz/tree/small-improvement");
+  ).toBe(
+    "https://github.com/aigentis-global-services/cl-agents-core/tree/small-improvement",
+  );
   // Popup clicks leave the pointer on the branch. Assert rest paint off-target.
   await panel.getByRole("heading", { name: "A small improvement #1" }).hover();
   for (const mode of ["light", "dark"]) {
@@ -617,7 +643,7 @@ test("GitHub owns status mappings while shared colors and accent stay independen
     { id: 5, label: "Merged", state: "closed", merged: true },
   ];
   await page.route(
-    "https://api.github.com/repos/block/buzz/pulls/*",
+    "https://api.github.com/repos/aigentis-global-services/cl-agents-core/pulls/*",
     (route) => {
       const id = Number(
         new URL(route.request().url()).pathname.split("/").at(-1),
@@ -853,10 +879,10 @@ test("PR Last updated remains relative in the built pane beside its checklist", 
   }
   await page.setViewportSize({ width: 900, height: 950 });
   await page.evaluate(() => {
-    localStorage.setItem("buzz-font-scale.v1", "2");
+    localStorage.setItem("colmenis-font-scale.v1", "2");
     window.dispatchEvent(
       new StorageEvent("storage", {
-        key: "buzz-font-scale.v1",
+        key: "colmenis-font-scale.v1",
         storageArea: localStorage,
       }),
     );

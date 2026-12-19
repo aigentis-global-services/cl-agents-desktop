@@ -190,7 +190,7 @@ test.describe("with the thread's root beyond the channel's newest page", () => {
     await page.getByRole("menuitem", { name: "Open in channel" }).click();
     await expect(inbox).toHaveCount(0);
     const target = await page.evaluate(
-      () => history.state.buzzNavigationV1.entry.target,
+      () => history.state.colmenisNavigationV1.entry.target,
     );
     expect(target.threadRootId).toBe(root.id);
     // The tab opened the whole thread, so the channel opens it at its root,
@@ -589,7 +589,7 @@ test("Reaction activity turns Unread off and opens the exact message", async ({
     });
   }
   await page.evaluate(() =>
-    document.documentElement.style.setProperty("--buzz-text-scale", "1.5"),
+    document.documentElement.style.setProperty("--colmenis-text-scale", "1.5"),
   );
   await expect(
     inbox.getByRole("tab", { name: "Reactions", exact: true }),
@@ -622,7 +622,7 @@ test("Reaction activity turns Unread off and opens the exact message", async ({
           .querySelector('[aria-selected="true"]')
           .getBoundingClientRect();
         const indicator = element
-          .querySelector(".buzz-tabs-indicator")
+          .querySelector(".colmenis-tabs-indicator")
           .getBoundingClientRect();
         return (
           Math.abs(selected.left - indicator.left) < 2 &&

@@ -320,7 +320,7 @@ test("message actions reveal, copy, restore focus and reply across responsive la
     row.getByRole("status").filter({ hasText: /^Copied$/ }),
   ).toHaveCount(1);
   const copiedLink = await page.evaluate(() => window.copiedMessages.at(-1));
-  expect(copiedLink).toBe(`buzz://message?channel=alpha&id=${event.id}`);
+  expect(copiedLink).toBe(`colmenis://message?channel=alpha&id=${event.id}`);
   await page.clock.runFor(1500);
   await expect(copyLink.locator(".tabler-icon-link")).toBeVisible();
   // The clock a toast mounts on has run. The click dismissed the menu's
@@ -461,7 +461,7 @@ test("message actions reveal, copy, restore focus and reply across responsive la
   ).toBeFocused();
   await page
     .locator(
-      '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
+      '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
     )
     .click();
   await expect(
@@ -487,7 +487,7 @@ test("message actions reveal, copy, restore focus and reply across responsive la
   await expect(replyBox).toBeFocused();
   await page
     .locator(
-      '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
+      '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
     )
     .click();
   await broadcastRow.getByRole("button", { name: /^View thread:/ }).click();
@@ -496,7 +496,7 @@ test("message actions reveal, copy, restore focus and reply across responsive la
   ).toBeFocused();
   await page
     .locator(
-      '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
+      '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
     )
     .click();
 
@@ -525,7 +525,7 @@ test("message actions reveal, copy, restore focus and reply across responsive la
   await expect(panel.locator(`[data-message-id="${copy.id}"]`)).toHaveCount(0);
   await page
     .locator(
-      '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
+      '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
     )
     .click();
 
@@ -556,7 +556,7 @@ test("message actions reveal, copy, restore focus and reply across responsive la
   for (let tabs = 0; tabs < 2; tabs++)
     await page
       .locator(
-        '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
+        '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
       )
       .click();
   await expect(panel).toHaveCount(0);
@@ -593,7 +593,7 @@ test("message actions reveal, copy, restore focus and reply across responsive la
   for (let tabs = 0; tabs < 2; tabs++)
     await page
       .locator(
-        '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
+        '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
       )
       .click();
   await expect(panel).toHaveCount(0);
@@ -766,7 +766,7 @@ test("keyboard Copy link keeps its focus, toolbar and check while a slow clipboa
   await page.keyboard.press("Enter");
   const writes = () =>
     page.evaluate(() => window.clipboardWrites.map((write) => write.text));
-  const link = `buzz://message?channel=alpha&id=${event.id}`;
+  const link = `colmenis://message?channel=alpha&id=${event.id}`;
   await expect.poll(writes).toEqual([link]);
   // The write is still out. The button refuses another press, yet keeps
   // focus, so its row keeps the toolbar.
@@ -919,7 +919,7 @@ test("copied Colmenis links and the desktop alias reveal their destination from 
   );
   await hoverMessage(row);
   await row.getByRole("button", { name: "Copy link", exact: true }).click();
-  const copiedLink = `buzz://message?channel=alpha&id=${event.id}`;
+  const copiedLink = `colmenis://message?channel=alpha&id=${event.id}`;
   await expect
     .poll(() => page.evaluate(() => window.copiedMessageLink))
     .toBe(copiedLink);
@@ -933,9 +933,9 @@ test("copied Colmenis links and the desktop alias reveal their destination from 
   app.append(
     "primary",
     sharedChannel,
-    `${copiedLink}\n\n[Desktop alias](buzz://channel/alpha/${event.id})`,
+    `${copiedLink}\n\n[Desktop alias](colmenis://channel/alpha/${event.id})`,
   );
-  for (const href of [copiedLink, `buzz://channel/alpha/${event.id}`]) {
+  for (const href of [copiedLink, `colmenis://channel/alpha/${event.id}`]) {
     await sharedConversation.click();
     await page.locator(`[data-channel-timeline] a[href="${href}"]`).click();
     await expect(row).toBeVisible();
@@ -1175,7 +1175,7 @@ test("narrow timeline continuation actions never cover prose or move adjacent ro
   await page.setViewportSize({ width: 900, height: 950 });
   await settle(page);
   await page.evaluate(() =>
-    document.documentElement.style.setProperty("--buzz-text-scale", "2"),
+    document.documentElement.style.setProperty("--colmenis-text-scale", "2"),
   );
   // Let the virtual list reconcile resized rows before binding a scroll action
   // to a node that text scaling can replace. This observes layout, not a delay.

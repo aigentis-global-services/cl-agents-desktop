@@ -1,5 +1,5 @@
 [package]
-name = "buzz-agent-command"
+name = "colmenis-agent-command"
 version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"

@@ -60,7 +60,7 @@ async fn no_key_is_not_kept_so_one_saved_elsewhere_is_used() {
     let store = Arc::new(FakeStore::default());
     let key = host(&store);
     assert_eq!(kept(key.key().await), None);
-    // Another Buzz on this computer saves one.
+    // Another Colmenis on this computer saves one.
     *store.key.lock().unwrap() = Some("sk-ant-elsewhere".into());
     assert_eq!(kept(key.key().await).as_deref(), Some("sk-ant-elsewhere"));
     // Kept from then on.
@@ -148,16 +148,16 @@ async fn an_unreadable_store_is_an_error_and_is_read_again() {
 }
 
 #[test]
-fn only_buzz_claude_processes_may_have_the_key() {
+fn only_colmenis_claude_processes_may_have_the_key() {
     for process in [
         "claude-sh",
         "claude-protected-arm64",
         "claude-protected-x64",
     ] {
-        assert!(may_have("buzz.claude-code", process), "{process}");
-        assert!(!may_have("buzz.codex", process), "{process}");
+        assert!(may_have("colmenis.claude-code", process), "{process}");
+        assert!(!may_have("colmenis.codex", process), "{process}");
     }
     for process in ["claude", "read", "platform", "workspace"] {
-        assert!(!may_have("buzz.claude-code", process), "{process}");
+        assert!(!may_have("colmenis.claude-code", process), "{process}");
     }
 }

@@ -35,7 +35,7 @@ impl SignIn {
     }
 }
 
-const INVALID: &str = "Invalid BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG";
+const INVALID: &str = "Invalid COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG";
 
 /// The sign-in server every build trusts unless it opts out: Builderlab for
 /// the public hosted communities. Shaped like the descriptors that builds add.
@@ -45,7 +45,7 @@ const INVALID: &str = "Invalid BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG";
 pub(crate) const BUILT_IN: &str =
     include_str!("../../../src/features/federated-identity/built-in-server.json");
 
-/// A build's pinned development viewer (`BUZZ_DEV_VIEWER`), kept only for a
+/// A build's pinned development viewer (`COLMENIS_DEV_VIEWER`), kept only for a
 /// `tauri dev` run, which serves the development broker. Tauri marks that run
 /// by building without `custom-protocol` (`DEP_TAURI_DEV`); a packaged build,
 /// debug or release, keeps NIP-FI whatever its pin.
@@ -58,7 +58,7 @@ pub(crate) fn dev_viewer(viewer: Option<String>, tauri_dev: Option<&str>) -> Opt
 const MAX_SERVERS: usize = 16;
 
 /// The compiled list of trusted sign-in servers, from the build's
-/// `BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG` (`added`) and `BUZZ_BUILDERLAB_URL`.
+/// `COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG` (`added`) and `COLMENIS_BUILDERLAB_URL`.
 /// Unset: the built-in server only. Empty: none. A descriptor or a list of
 /// them: those servers, then the built-in one. A Builderlab URL for another
 /// deployment turns the built-in server off when nothing is added, so that
@@ -384,7 +384,7 @@ mod tests {
         }
     }
 
-    const BB_ACME: &str = r#"{"version":1,"id":"bb-acme","identityOrigin":"https://acme.builderlab.xyz","communityHosts":["buzz.acme.builderlab.xyz"],"adapterBase":"https://acme.builderlab.xyz/api/goose","apiBasePath":"/api/goose/","signIn":"at-launch","organization":"Acme"}"#;
+    const BB_ACME: &str = r#"{"version":1,"id":"bb-acme","identityOrigin":"https://acme.builderlab.xyz","communityHosts":["colmenis.acme.builderlab.xyz"],"adapterBase":"https://acme.builderlab.xyz/api/goose","apiBasePath":"/api/goose/","signIn":"at-launch","organization":"Acme"}"#;
 
     fn ids(servers: &[Config]) -> Vec<&str> {
         servers.iter().map(|server| server.id.as_str()).collect()
@@ -405,7 +405,7 @@ mod tests {
             assert!(built_in.matches_relay(relay).unwrap(), "{relay}");
         }
         assert!(!built_in
-            .matches_relay("wss://buzz.acme.builderlab.xyz")
+            .matches_relay("wss://colmenis.acme.builderlab.xyz")
             .unwrap());
         // The default Builderlab URL, however written, keeps it.
         for url in [

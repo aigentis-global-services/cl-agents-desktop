@@ -181,7 +181,7 @@ async function recordManifest(directory, target, profileArgs, extra = {}) {
 // origin. A rejected value may carry a credential, so it is never recorded.
 export async function configuredRelay(mode, directory = root) {
   const { loadEnv } = await import("vite");
-  const value = loadEnv(mode, directory, "BUZZ_").BUZZ_RELAY_URL;
+  const value = loadEnv(mode, directory, "COLMENIS_").COLMENIS_RELAY_URL;
   if (!value?.trim()) return null;
   try {
     return relayOrigin(value);
@@ -330,7 +330,7 @@ export function viteListenerUrl(address) {
 export function viteReadyToken(child, token, signal) {
   return new Promise((resolve, reject) => {
     let output = "";
-    const marker = `BUZZ_PROFILE_VITE_READY:${token}:`;
+    const marker = `COLMENIS_PROFILE_VITE_READY:${token}:`;
     const finish = (error, url) => {
       cleanup();
       if (error) reject(error);
@@ -517,7 +517,7 @@ export function networkRecorder(session, directory) {
         `${directory}/network.json`,
         `${JSON.stringify(
           {
-            format: "buzz-network-profile-v1",
+            format: "colmenis-network-profile-v1",
             startedAt,
             calibration: { ...calibration, cpuProfiles: clocks },
             privacy:
@@ -579,7 +579,7 @@ export async function runScenario(
         await scenario.run(page, { signal: stop });
         // The app's own client-metrics export (Settings → Developer).
         return await page.evaluate(
-          (label) => globalThis.__buzzClientMetrics.export(label),
+          (label) => globalThis.__colmenisClientMetrics.export(label),
           path.basename(scenario.file),
         );
       })(),
@@ -647,7 +647,7 @@ export async function profileWeb({
     {
       env: {
         ...process.env,
-        BUZZ_PROFILE_VITE_READY_TOKEN: readyToken,
+        COLMENIS_PROFILE_VITE_READY_TOKEN: readyToken,
         NODE_OPTIONS: nodeOptions,
       },
       stdio: ["inherit", "pipe", "pipe"],
@@ -876,7 +876,7 @@ async function profileDesktop({ directory, profileArgs, args }) {
   await recordManifest(directory, "desktop", profileArgs, {
     coverage: ["launched-desktop-native-application"],
     caveat:
-      "Instruments launches and samples the Buzz native parent process only, not all macOS processes. WebKit subprocesses and the Vite broker are outside this trace; JavaScriptCore stacks may not resolve to application JavaScript.",
+      "Instruments launches and samples the Colmenis native parent process only, not all macOS processes. WebKit subprocesses and the Vite broker are outside this trace; JavaScriptCore stacks may not resolve to application JavaScript.",
   });
   const control = stopController();
   const runner = fileURLToPath(
@@ -890,7 +890,7 @@ async function profileDesktop({ directory, profileArgs, args }) {
       runner,
       ...desktopProfileArgs(args),
     ],
-    { env: { ...process.env, BUZZ_PROFILE_TRACE: trace } },
+    { env: { ...process.env, COLMENIS_PROFILE_TRACE: trace } },
   );
   const desktopExit = new Promise((resolve) =>
     desktop.once("exit", (code, signal) =>
@@ -898,7 +898,7 @@ async function profileDesktop({ directory, profileArgs, args }) {
     ),
   );
   console.log(
-    "\nProfiling the launched Buzz desktop application. Press Ctrl-C to stop and save the profile.",
+    "\nProfiling the launched Colmenis desktop application. Press Ctrl-C to stop and save the profile.",
   );
   const outcome = await Promise.race([control.requested, desktopExit]);
   await stopChildren();

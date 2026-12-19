@@ -14,7 +14,7 @@ export type FoundCommunity = {
   policy: JoinPolicy | null;
 };
 
-export type FindFailure = "unreachable" | "not-buzz" | "no-community";
+export type FindFailure = "unreachable" | "not-colmenis" | "no-community";
 
 export class FindCommunityError extends Error {
   constructor(readonly failure: FindFailure) {
@@ -32,11 +32,12 @@ export type RelayFetch = (
 export const nativeRelayFetch: RelayFetch = (origin, path, signal) =>
   nativeRelayRequest(origin, path, undefined, signal);
 
-const BUZZ_SOFTWARE = "https://github.com/block/buzz";
+const COLMENIS_SOFTWARE =
+  "https://github.com/aigentis-global-services/cl-agents-core";
 
 /**
  * NIP-11 and the join policy in parallel; the NIP-11 verdict is reported first.
- * A policy 404 means "none" only once NIP-11 has confirmed a Buzz relay; any
+ * A policy 404 means "none" only once NIP-11 has confirmed a Colmenis relay; any
  * other non-answer is retryable rather than a silent waiver of consent.
  */
 export async function findCommunity(
@@ -77,7 +78,7 @@ async function policyAnswer(response: Response) {
   }
 }
 
-/** buzz-relay's NIP-11 answer for a host it maps to no community. */
+/** colmenis-relay's NIP-11 answer for a host it maps to no community. */
 const NO_COMMUNITY = "relay: no community is configured for this host";
 
 async function relayInfo(response: Response) {
@@ -91,16 +92,16 @@ async function relayInfo(response: Response) {
     ? await response.json().catch(() => undefined)
     : undefined;
   if (!body || typeof body !== "object" || Array.isArray(body))
-    throw new FindCommunityError("not-buzz");
+    throw new FindCommunityError("not-colmenis");
   const info = body as Record<string, unknown>;
-  // buzz-relay nip11.rs hard-codes both; either identifies the software.
+  // colmenis-relay nip11.rs hard-codes both; either identifies the software.
   if (
-    info.name !== "Buzz Relay" &&
+    info.name !== "Colmenis Relay" &&
     !(
       typeof info.software === "string" &&
-      info.software.startsWith(BUZZ_SOFTWARE)
+      info.software.startsWith(COLMENIS_SOFTWARE)
     )
   )
-    throw new FindCommunityError("not-buzz");
+    throw new FindCommunityError("not-colmenis");
   return info;
 }

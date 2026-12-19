@@ -70,7 +70,7 @@ afterEach(async () => {
 it.each([true, false])(
   "represents development pause=%s without changing saved preferences",
   async (paused) => {
-    vi.stubEnv("VITE_BUZZ_NOTIFICATIONS_PAUSED", paused ? "1" : "0");
+    vi.stubEnv("VITE_COLMENIS_NOTIFICATIONS_PAUSED", paused ? "1" : "0");
     const ctx = new Context();
     contexts.push(ctx);
     const runtime = new PluginRuntime(ctx, async () => ({ apply() {} }));
@@ -94,7 +94,7 @@ it.each([true, false])(
     service.selectViewer("a".repeat(64));
     service.updatePreferences({ enabled: true });
     const saved = localStorage.getItem(
-      `buzz-notification-preferences.v1:${"a".repeat(64)}`,
+      `colmenis-notification-preferences.v1:${"a".repeat(64)}`,
     );
     render(<NotificationSettings notifications={service} />, {
       wrapper: ToastProvider,
@@ -113,7 +113,7 @@ it.each([true, false])(
         screen.queryByRole("switch", { name: "Sound" }),
       ).not.toBeInTheDocument();
       expect(screen.getByRole("status")).toHaveTextContent(
-        "Remove BUZZ_DEV_NOTIFICATIONS=0",
+        "Remove COLMENIS_DEV_NOTIFICATIONS=0",
       );
       expect(
         screen.queryByRole("button", { name: "Allow notifications" }),
@@ -186,7 +186,7 @@ it.each([true, false])(
     expect(service.snapshot().preferences.enabled).toBe(true);
     expect(
       localStorage.getItem(
-        `buzz-notification-preferences.v1:${"a".repeat(64)}`,
+        `colmenis-notification-preferences.v1:${"a".repeat(64)}`,
       ),
     ).toBe(saved);
   },
@@ -587,10 +587,10 @@ it("selects and restores Silent for every category, stops previews, and can rest
 });
 
 it("restores a saved sound name this build lacks with alerts on and the default sound", () => {
-  // The payload a #2877 build writes, with "klaxon" standing in for its "buzz"
+  // The payload a #2877 build writes, with "klaxon" standing in for its "colmenis"
   // default so the seed stays unknown to every build.
   localStorage.setItem(
-    `buzz-notification-preferences.v1:${"a".repeat(64)}`,
+    `colmenis-notification-preferences.v1:${"a".repeat(64)}`,
     JSON.stringify({
       enabled: true,
       notifyWhileViewing: false,

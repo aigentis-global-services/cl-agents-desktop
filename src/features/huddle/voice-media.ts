@@ -96,7 +96,7 @@ export async function openVoiceMedia(
     if (closed) throw new Error("Voice connection closed");
     if (context.sampleRate !== 48000)
       throw new Error("Agent voice requires 48 kHz audio");
-    capture = new AudioWorkletNode(context, "buzz-huddle-capture");
+    capture = new AudioWorkletNode(context, "colmenis-huddle-capture");
     capture.port.onmessage = ({ data }: MessageEvent<Float32Array>) => {
       if (closed) return;
       // The Huddle seat owns bounded buffering and serial native sends.

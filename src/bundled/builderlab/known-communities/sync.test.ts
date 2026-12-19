@@ -297,7 +297,7 @@ it.each([
 });
 
 it("halts on a 200 list the real client cannot read, forgetting no membership", async () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   const s = store({
     memberships: [{ id: "https://primary.example", name: "Primary" }],
     sync: { known: [primary], outbox: [] },

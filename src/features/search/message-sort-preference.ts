@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
 import type { SearchSort } from "../../app/shell/useSearchMessages";
 
-const preferenceKey = "buzz-search-message-sort.v1";
-const changedEvent = "buzz-search-message-sort-changed";
+const preferenceKey = "colmenis-search-message-sort.v1";
+const changedEvent = "colmenis-search-message-sort-changed";
 let unsavedPreference: SearchSort | undefined;
 
 /** Device-local order each new search starts with, where it offers a choice. */

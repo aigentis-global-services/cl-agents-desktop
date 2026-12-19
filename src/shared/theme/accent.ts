@@ -6,9 +6,9 @@ import { ACCENTS } from "../design-system/tokens/brand";
 export { ACCENTS };
 export type Accent = (typeof ACCENTS)[number];
 export const DEFAULT_ACCENT: Accent = "citrus";
-export const ACCENT_KEY = "buzz-accent.v1";
+export const ACCENT_KEY = "colmenis-accent.v1";
 /** The former message-bubble preference; read once when no accent is saved. */
-export const LEGACY_BUBBLE_KEY = "buzz-bubble-color.v1";
+export const LEGACY_BUBBLE_KEY = "colmenis-bubble-color.v1";
 
 export function parseAccent(value: unknown): Accent {
   if (
@@ -43,7 +43,7 @@ export function parseLegacyBubbleColor(value: unknown): Accent {
 }
 
 export type Contrast = "low" | "high";
-export const CONTRAST_KEY = "buzz-contrast.v1";
+export const CONTRAST_KEY = "colmenis-contrast.v1";
 export const parseContrast = (value: unknown): Contrast =>
   value === "high" ? "high" : "low";
 

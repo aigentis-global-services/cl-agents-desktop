@@ -1,4 +1,4 @@
-# Buzz's own copy of Claude, apart from any `claude` the user installed.
+# Colmenis's own copy of Claude, apart from any `claude` the user installed.
 # The plugin runs it as `bash -c` (see `withScript` in setup.ts), each time
 # with one of these steps:
 #
@@ -12,16 +12,16 @@
 #                                    Claude's custom headers, never their value
 set -eu
 
-# Shared by every Buzz build on this computer, so there is one download.
+# Shared by every Colmenis build on this computer, so there is one download.
 # Security reviews keep their own Claude folder beside it (macOS only), which
-# Buzz Security hides from contained agents. The API key is not here: native
+# Colmenis Security hides from contained agents. The API key is not here: native
 # code keeps it in the OS credential store (`claude_key.rs`).
 review=""
 if [ "$(uname)" = Darwin ]; then
-  dir="$HOME/Library/Application Support/Buzz/claude-code"
-  review="$HOME/Library/Application Support/Buzz/claude-code-review-home"
+  dir="$HOME/Library/Application Support/Colmenis/claude-code"
+  review="$HOME/Library/Application Support/Colmenis/claude-code-review-home"
 else
-  dir="${XDG_DATA_HOME:-$HOME/.local/share}/buzz/claude-code"
+  dir="${XDG_DATA_HOME:-$HOME/.local/share}/colmenis/claude-code"
 fi
 
 # Refuses a review folder that is a link or not a folder.
@@ -65,13 +65,13 @@ run)
   shopt -s execfail
   while :; do
     # The plugin names a release to test it before it is in use.
-    version="${BUZZ_CLAUDE_VERSION:-$(cat "$dir/current" 2>/dev/null)}"
+    version="${COLMENIS_CLAUDE_VERSION:-$(cat "$dir/current" 2>/dev/null)}"
     # 127, as for a missing program: the plugin reads it as "not installed".
     valid "$version" || { echo "Claude is not installed" >&2; exit 127; }
     exec "$dir/$version/claude" "$@"
     # Builds that switched after the read above may have pruned its release;
     # then start the one `current` names now.
-    [ -z "${BUZZ_CLAUDE_VERSION:-}" ] &&
+    [ -z "${COLMENIS_CLAUDE_VERSION:-}" ] &&
       [ "$(cat "$dir/current" 2>/dev/null)" != "$version" ] || exit 127
   done
   ;;
@@ -95,7 +95,7 @@ install)
     exit 0
   fi
   mkdir -p "$dir/$version"
-  # Each download has its own temporary file, so two Buzz builds updating at
+  # Each download has its own temporary file, so two Colmenis builds updating at
   # once do not write over each other, and a stopped one leaves nothing.
   part="$dir/$version/claude.$$"
   trap 'rm -f "$part"' EXIT
@@ -112,7 +112,7 @@ install)
 use)
   version="$1"
   valid "$version" || { echo "Invalid version" >&2; exit 2; }
-  # One switch at a time across Buzz builds, so none prunes the release
+  # One switch at a time across Colmenis builds, so none prunes the release
   # another just switched to. The kernel holds the lock for this process and
   # releases it when the process ends, however it ends.
   exec 9>>"$dir/.lock"
@@ -138,7 +138,7 @@ use)
   done
   ;;
 review)
-  # Reviews' own Claude folder, made on first use, which Buzz Security hides
+  # Reviews' own Claude folder, made on first use, which Colmenis Security hides
   # from contained agents.
   [ -n "$review" ] || { echo "Claude security reviews need macOS" >&2; exit 2; }
   make_review
@@ -146,7 +146,7 @@ review)
   ;;
 inherited-headers)
   # Claude's settings don't report its process env, and a flag setting
-  # replaces this for good, so Buzz checks for it here: presence only.
+  # replaces this for good, so Colmenis checks for it here: presence only.
   if [ -n "${ANTHROPIC_CUSTOM_HEADERS:-}" ]; then echo set; else echo unset; fi
   ;;
 *)

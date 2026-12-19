@@ -10,7 +10,7 @@ export function ChannelCopyLinkMenuItem({ channelId }: { channelId: string }) {
     <MenuItem
       onClick={() =>
         writeClipboardText(
-          `buzz://channel/${encodeURIComponent(channelId)}`,
+          `colmenis://channel/${encodeURIComponent(channelId)}`,
         ).then(
           () => notify("Link copied.", "success"),
           () => notify("Couldn’t copy the link.", "error"),

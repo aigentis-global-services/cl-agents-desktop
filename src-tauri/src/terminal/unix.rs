@@ -28,16 +28,16 @@ pub(super) fn command(context: &TerminalContext, id: &str) -> Result<CommandBuil
     cmd.env("SHELL", shell);
     cmd.env("PATH", "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin");
     cmd.env("TERM", "xterm-256color");
-    cmd.env("TERM_PROGRAM", "Buzz");
+    cmd.env("TERM_PROGRAM", "Colmenis");
     cmd.env("COLORTERM", "truecolor");
-    cmd.env("BUZZ_CHANNEL_ID", &context.channel_id);
-    cmd.env("BUZZ_CHANNEL", context.display());
-    cmd.env("BUZZ_NPUB", &context.npub);
-    cmd.env("BUZZ_RELAY_URL", &context.relay_url);
-    cmd.env("BUZZ_TERM_SESSION", id);
-    cmd.env("BUZZ_TERM_VERSION", env!("CARGO_PKG_VERSION"));
+    cmd.env("COLMENIS_CHANNEL_ID", &context.channel_id);
+    cmd.env("COLMENIS_CHANNEL", context.display());
+    cmd.env("COLMENIS_NPUB", &context.npub);
+    cmd.env("COLMENIS_RELAY_URL", &context.relay_url);
+    cmd.env("COLMENIS_TERM_SESSION", id);
+    cmd.env("COLMENIS_TERM_VERSION", env!("CARGO_PKG_VERSION"));
     if let Some(thread) = &context.thread_id {
-        cmd.env("BUZZ_THREAD_ID", thread);
+        cmd.env("COLMENIS_THREAD_ID", thread);
     }
     Ok(cmd)
 }

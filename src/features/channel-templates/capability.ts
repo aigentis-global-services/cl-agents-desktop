@@ -258,7 +258,7 @@ export function createChannelKit({
   ) {
     if (!navigator.locks) throw new Error("Window ownership is unavailable.");
     return navigator.locks.request(
-      `buzz-save:${community}:${viewer}:${kind}:${target}`,
+      `colmenis-save:${community}:${viewer}:${kind}:${target}`,
       { ifAvailable: true },
       (lock) => {
         if (!lock)

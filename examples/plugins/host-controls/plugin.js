@@ -28,7 +28,11 @@ export function apply(ctx) {
           "section",
           { style: { padding: "var(--space-panel-inset)" } },
           h("h1", null, "Host controls playground"),
-          h("p", null, "This version of Buzz does not offer host controls."),
+          h(
+            "p",
+            null,
+            "This version of Colmenis does not offer host controls.",
+          ),
           summary,
         );
       const edit = () => {

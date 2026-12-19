@@ -132,7 +132,7 @@ function PositionedPopup({
   return (
     <BaseMenu.Portal>
       <BaseMenu.Positioner
-        className="buzz-menu-positioner"
+        className="colmenis-menu-positioner"
         align={align}
         alignOffset={alignOffset}
         anchor={anchor}
@@ -146,10 +146,10 @@ function PositionedPopup({
           {...props}
           ref={focus.ref}
           finalFocus={focus.finalFocus}
-          data-buzz-ui=""
+          data-colmenis-ui=""
           data-size={size}
           data-context-menu={contextMenu || undefined}
-          className="buzz-menu-popup text-body-sm"
+          className="colmenis-menu-popup text-body-sm"
         >
           {children}
         </BaseMenu.Popup>
@@ -183,7 +183,7 @@ type ItemProps = Omit<ComponentProps<typeof BaseMenu.Item>, "className"> & {
 
 export function MenuItem({ tone = "default", ...props }: ItemProps) {
   return (
-    <BaseMenu.Item {...props} data-tone={tone} className="buzz-menu-item" />
+    <BaseMenu.Item {...props} data-tone={tone} className="colmenis-menu-item" />
   );
 }
 
@@ -193,7 +193,7 @@ type LinkItemProps = Omit<
 >;
 
 export function MenuLinkItem(props: LinkItemProps) {
-  return <BaseMenu.LinkItem {...props} className="buzz-menu-item" />;
+  return <BaseMenu.LinkItem {...props} className="colmenis-menu-item" />;
 }
 
 type SubmenuTriggerProps = Omit<
@@ -206,10 +206,14 @@ export function MenuSubmenuTrigger({
   ...props
 }: SubmenuTriggerProps) {
   return (
-    <BaseMenu.SubmenuTrigger delay={0} {...props} className="buzz-menu-item">
+    <BaseMenu.SubmenuTrigger
+      delay={0}
+      {...props}
+      className="colmenis-menu-item"
+    >
       {children}
       <CaretRightIcon
-        className="buzz-menu-submenu-arrow"
+        className="colmenis-menu-submenu-arrow"
         size={16}
         aria-hidden="true"
       />
@@ -224,10 +228,10 @@ type CheckboxItemProps = Omit<
 
 export function MenuCheckboxItem({ children, ...props }: CheckboxItemProps) {
   return (
-    <BaseMenu.CheckboxItem {...props} className="buzz-menu-item">
-      <span className="buzz-menu-choice-label">{children}</span>
+    <BaseMenu.CheckboxItem {...props} className="colmenis-menu-item">
+      <span className="colmenis-menu-choice-label">{children}</span>
       <BaseMenu.CheckboxItemIndicator
-        className="buzz-menu-item-indicator"
+        className="colmenis-menu-item-indicator"
         keepMounted
       >
         <CheckIcon size={16} aria-hidden="true" />
@@ -249,13 +253,13 @@ export function MenuRadioItem({
   return (
     <BaseMenu.RadioItem
       {...props}
-      className="buzz-menu-item"
+      className="colmenis-menu-item"
       data-selection={selection}
     >
-      <span className="buzz-menu-choice-label">{children}</span>
+      <span className="colmenis-menu-choice-label">{children}</span>
       {selection === "check" && (
         <BaseMenu.RadioItemIndicator
-          className="buzz-menu-item-indicator"
+          className="colmenis-menu-item-indicator"
           keepMounted
         >
           <CheckIcon size={16} aria-hidden="true" />
@@ -274,7 +278,7 @@ export function MenuGroupLabel({
 }) {
   return (
     <BaseMenu.GroupLabel
-      className="buzz-menu-group-label"
+      className="colmenis-menu-group-label"
       data-emphasis={emphasis}
     >
       {children}
@@ -283,22 +287,22 @@ export function MenuGroupLabel({
 }
 
 export function MenuSeparator() {
-  return <BaseMenu.Separator className="buzz-menu-separator" />;
+  return <BaseMenu.Separator className="colmenis-menu-separator" />;
 }
 
 export function MenuIcon({ children }: { children: ReactNode }) {
   return (
-    <span className="buzz-menu-icon" aria-hidden="true">
+    <span className="colmenis-menu-icon" aria-hidden="true">
       {children}
     </span>
   );
 }
 
 export function MenuTrailing({ children }: { children: ReactNode }) {
-  return <span className="buzz-menu-trailing">{children}</span>;
+  return <span className="colmenis-menu-trailing">{children}</span>;
 }
 
 /** Supporting context and status text, outside the menu's keyboard item list. */
 export function MenuNote(props: Omit<ComponentProps<"p">, "className">) {
-  return <p {...props} className="buzz-menu-note text-body-sm" />;
+  return <p {...props} className="colmenis-menu-note text-body-sm" />;
 }

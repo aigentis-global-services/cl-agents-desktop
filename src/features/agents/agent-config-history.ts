@@ -18,7 +18,7 @@ import {
 import type { ConfigHistory } from "./service";
 
 /** Revisions per page: well under the relay's 1,000 so each "Load older"
- * stays a short list. The offset ceiling is the relay's (`buzz-core`
+ * stays a short list. The offset ceiling is the relay's (`colmenis-core`
  * artifact.rs `MAX_OFFSET`), so at most `HISTORY_LIMIT` revisions load. */
 export const HISTORY_PAGE = 100;
 export const HISTORY_MAX_OFFSET = 10_000;
@@ -341,7 +341,7 @@ export function revertTemplate(
     restore || revisionProblem(expected, head, settings) ? target : head;
   const title = base.tags.find((t) => t[0] === "title")?.[1] ?? "";
   let content = target.content;
-  if (expected.type === "buzz.team")
+  if (expected.type === "colmenis.team")
     content = JSON.stringify({
       ...parse(target.content),
       name: parse(base.content)?.name,

@@ -62,13 +62,13 @@ export const entry = {
       )
       .join("")}</div></details>`,
   }),
-  // A Buzz turn shows its request, with the full turn context collapsed.
+  // A Colmenis turn shows its request, with the full turn context collapsed.
   user: (timestamp, body, request) => ({
     timestamp,
     kind: "user",
     label: "user",
     preview: request ?? body,
-    html: `<div class="card user">${time(timestamp)}${request === undefined ? expandable(body, 20) : `<pre>${escapeHtml(request)}</pre><div class="title muted">Buzz turn</div>${expandable(body, 0)}`}</div>`,
+    html: `<div class="card user">${time(timestamp)}${request === undefined ? expandable(body, 20) : `<pre>${escapeHtml(request)}</pre><div class="title muted">Colmenis turn</div>${expandable(body, 0)}`}</div>`,
   }),
   assistant: (timestamp, body) => ({
     timestamp,
@@ -92,11 +92,11 @@ export const entry = {
     preview: detail || text(input),
     html: `<details class="card tool ${result === undefined ? "pending" : error ? "error" : "done"}"><summary>${escapeHtml(name)}${detail ? ` <span class="accent">${escapeHtml(detail)}</span>` : ""}${error ? ` <span class="status">failed</span>` : ""}</summary><div class="details-body">${time(timestamp)}${expandable(input, 20)}${result === undefined ? "" : `<div class="output">${expandable(result)}</div>`}</div></details>`,
   }),
-  // A message the agent posted to Buzz through its send tool.
+  // A message the agent posted to Colmenis through its send tool.
   sent: (timestamp, body) => ({
     timestamp,
     kind: "sent",
-    label: "posted to Buzz",
+    label: "posted to Colmenis",
     preview: body,
     html: `<div class="card sent">${time(timestamp)}<pre>${escapeHtml(body)}</pre></div>`,
   }),

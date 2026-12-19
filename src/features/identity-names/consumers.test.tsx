@@ -23,7 +23,7 @@ import { bindNames, IdentityNamesService } from "./service";
 import { createAgentDirectory, defaultNamingPolicy } from "./testing";
 import type { RelaySession } from "../relay/session";
 import type { PresenceStatus } from "../presence/presence";
-import { BuzzLinkPreview } from "../conversation/BuzzLinkPreview";
+import { ColmenisLinkPreview } from "../conversation/ColmenisLinkPreview";
 import { SearchResults } from "../../app/shell/SearchResults";
 import { useChannelLabels } from "../../bundled/channels/useChannelLabels";
 import { MessageRow } from "../messages/MessageRow";
@@ -413,7 +413,7 @@ it("uses channel scope in link previews and activity, and participant scope in s
   const view = render(
     <>
       <Sidebar />
-      <BuzzLinkPreview session={f.session} channelId="c" messageId="m" />
+      <ColmenisLinkPreview session={f.session} channelId="c" messageId="m" />
       <TypingIndicator
         session={f.session}
         channelId="c"
@@ -492,7 +492,7 @@ it("names a DM by its people, not its agents, in each consumer", async () => {
   render(
     <>
       <Sidebar />
-      <BuzzLinkPreview session={f.session} channelId="c" messageId="m" />
+      <ColmenisLinkPreview session={f.session} channelId="c" messageId="m" />
       <SearchResults
         session={f.session}
         query="hello"

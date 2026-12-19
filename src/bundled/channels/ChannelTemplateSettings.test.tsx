@@ -132,7 +132,7 @@ it.each(["backdrop", "Escape", "Close"])(
     const dismiss = async () => {
       if (dismissal === "backdrop")
         await user.click(
-          document.querySelector(".buzz-dialog-backdrop") as Element,
+          document.querySelector(".colmenis-dialog-backdrop") as Element,
         );
       else if (dismissal === "Escape") await user.keyboard("{Escape}");
       else
@@ -169,7 +169,7 @@ it.each(["backdrop", "Escape", "Close"])(
       if (back === "Escape") await user.keyboard("{Escape}");
       else if (back === "backdrop")
         await user.click(
-          document.querySelector(".buzz-dialog-backdrop") as Element,
+          document.querySelector(".colmenis-dialog-backdrop") as Element,
         );
       else
         await user.click(
@@ -218,7 +218,9 @@ it("dismisses only the editor's own layer inside a parent dialog", async () => {
   // The editor's backdrop is the last one; querySelector would find the parent's.
   const outside = () =>
     user.click(
-      [...document.querySelectorAll(".buzz-dialog-backdrop")].at(-1) as Element,
+      [...document.querySelectorAll(".colmenis-dialog-backdrop")].at(
+        -1,
+      ) as Element,
     );
   await user.click(screen.getByRole("button", { name: "New template" }));
   await user.type(screen.getByRole("textbox", { name: "Name" }), "Launch");

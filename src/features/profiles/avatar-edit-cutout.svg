@@ -1,4 +1,4 @@
-<!-- Buzz profile geometry: 192px avatar, 30px cutout at (165,165).
+<!-- Colmenis profile geometry: 192px avatar, 30px cutout at (165,165).
      Cubic joins preserve the reference's rounded circle intersections. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
   <title>Profile avatar edit cutout</title>

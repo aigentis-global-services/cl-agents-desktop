@@ -56,7 +56,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   // Transcript requests live in a module-level map; each test starts clean.
   for (const agent of [A, B])
-    claimProfileTranscript(`buzz:profile?agent=${agent}&tab=activity`);
+    claimProfileTranscript(`colmenis:profile?agent=${agent}&tab=activity`);
 });
 const A = "b".repeat(64),
   B = "c".repeat(64),
@@ -182,7 +182,9 @@ it("shows one bubble with one avatar per agent across multiple turns, removing o
     ).toHaveLength(1);
     expect(screen.getAllByTitle("Blossom")).toHaveLength(1);
     expect(screen.getAllByTitle("Bubbles")).toHaveLength(1);
-    expect(view.container.querySelector(".buzz-avatar-status-dot")).toBeNull();
+    expect(
+      view.container.querySelector(".colmenis-avatar-status-dot"),
+    ).toBeNull();
     f.send(A, "a1", 2, "turn_completed");
     expect(
       screen.getByRole("button", {
@@ -413,7 +415,7 @@ it("previews only live scoped actions for multiple agents and retains profile na
     fireEvent.click(
       screen.getByRole("button", { name: "View activity for Blossom" }),
     );
-    const activity = `buzz:profile?agent=${A}&tab=activity`;
+    const activity = `colmenis:profile?agent=${A}&tab=activity`;
     expect(f.props.open).toHaveBeenCalledExactlyOnceWith(activity);
     // It asks that Activity for this message's transcript, once.
     expect(claimProfileTranscript(activity)).toBeDefined();
@@ -463,7 +465,7 @@ it("removes the whole popup when access is revoked", () => {
 
 it("makes the compact avatar and tool preview one action, retaining the popup when opening fails", () => {
   const f = fixture();
-  const activity = `buzz:profile?agent=${A}&tab=activity`;
+  const activity = `colmenis:profile?agent=${A}&tab=activity`;
   let asked: number | undefined;
   // Opening fails, after seeing whether a transcript was asked for.
   f.props.open.mockImplementation(() => {
@@ -508,7 +510,7 @@ it("makes the compact avatar and tool preview one action, retaining the popup wh
       name: "View activity for Blossom",
     });
     expect(row).toHaveTextContent("Read file · Running");
-    expect(row.querySelector(".buzz-avatar")).not.toBeNull();
+    expect(row.querySelector(".colmenis-avatar")).not.toBeNull();
     fireEvent.click(row);
     expect(f.props.open).toHaveBeenCalledExactlyOnceWith(activity);
     expect(asked).toBeDefined();
@@ -518,7 +520,7 @@ it("makes the compact avatar and tool preview one action, retaining the popup wh
     view.rerender(
       <ActivityAccessory
         {...f.props}
-        canOpen={(target) => !target.startsWith("buzz:profile?")}
+        canOpen={(target) => !target.startsWith("colmenis:profile?")}
       />,
     );
     expect(
@@ -622,7 +624,7 @@ it("shows local receipt and failure without requiring an ACP transcript, and ope
     fireEvent.click(
       screen.getByRole("button", { name: "View activity for Blossom" }),
     );
-    const activity = `buzz:profile?agent=${A}&tab=activity`;
+    const activity = `colmenis:profile?agent=${A}&tab=activity`;
     expect(f.props.open).toHaveBeenCalledExactlyOnceWith(activity);
     expect(claimProfileTranscript(activity)).toBeDefined();
   } finally {
@@ -1473,7 +1475,7 @@ it("retries a failed local request from its row, before Dismiss, which begins it
     ).toBeInTheDocument();
     look();
     expect(f.props.open).toHaveBeenCalledExactlyOnceWith(
-      `buzz:profile?agent=${A}&tab=activity`,
+      `colmenis:profile?agent=${A}&tab=activity`,
     );
     expect(
       screen.queryByRole("button", { name: "Retry Blossom" }),
@@ -1666,10 +1668,10 @@ it("opens a single agent directly and stops it without opening activity", async 
     expect(bubble).toHaveAccessibleName(/Blossom, Stopping/);
     fireEvent.click(bubble);
     expect(f.props.open).toHaveBeenCalledExactlyOnceWith(
-      `buzz:profile?agent=${A}&tab=activity`,
+      `colmenis:profile?agent=${A}&tab=activity`,
     );
     expect(
-      claimProfileTranscript(`buzz:profile?agent=${A}&tab=activity`),
+      claimProfileTranscript(`colmenis:profile?agent=${A}&tab=activity`),
     ).toBeDefined();
     expect(screen.queryByRole("dialog")).toBeNull();
   } finally {
@@ -2445,7 +2447,7 @@ it("hands live work to only the latest history for each agent and keeps Stop and
     if (!transcript)
       throw new Error("Missing latest history transcript control");
     fireEvent.click(transcript);
-    const activity = `buzz:profile?agent=${A}&tab=activity`;
+    const activity = `colmenis:profile?agent=${A}&tab=activity`;
     expect(f.props.open).toHaveBeenCalledWith(activity, { rootId: root });
     expect(claimProfileTranscript(activity)).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "Stop Blossom" }));

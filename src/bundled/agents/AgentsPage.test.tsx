@@ -480,7 +480,7 @@ function setup(
       (_pubkey: string): ReturnType<Agents["memberships"]> => [],
     ),
     forget: vi.fn(),
-    removeFromBuzz: vi.fn(),
+    removeFromColmenis: vi.fn(),
     joinable: (): readonly Agent[] => [],
     join: vi.fn(),
     leave: vi.fn(),
@@ -666,7 +666,7 @@ it("opens memory Colmenis links in their community and rejects a retired page's 
   const viewer = "f".repeat(64),
     channelId = "11111111-1111-4111-8111-111111111111",
     messageId = "e".repeat(64);
-  const url = `buzz://message?channel=${channelId}&id=${messageId}`;
+  const url = `colmenis://message?channel=${channelId}&id=${messageId}`;
   // The relay names the linked channel, so its link isn't withheld.
   const relayKey = keypair();
   const metadata = signed(relayKey, {
@@ -700,7 +700,7 @@ it("opens memory Colmenis links in their community and rejects a retired page's 
   const target = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
     scope: null,
   } as const;
@@ -887,7 +887,7 @@ it("checks providers in Agent setup and opens their host-owned dialogs", async (
     ).toBeDisabled();
     act(() => echoProvider.set({ readiness: "ready" }));
     await user.click(
-      document.querySelector(".buzz-dialog-backdrop") as Element,
+      document.querySelector(".colmenis-dialog-backdrop") as Element,
     );
     await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 
@@ -924,7 +924,7 @@ it("restores provider links and retires only that provider's visits after close 
   const base = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
     scope: null,
   } as const;
@@ -1009,7 +1009,7 @@ it("lets the Back shortcut hide a routed provider's blocking work and Forward re
   const page = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
     scope: null,
   } as const;
@@ -1092,7 +1092,7 @@ it("opens the agent a link names, on Your agents", async () => {
   const target = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
     scope: null,
     route: { version: 1, params: { agent: "2".repeat(64) } },
@@ -2714,7 +2714,7 @@ it("keeps Import open and names each part of a team import that did not come", a
     warnings: [],
     here: [],
   });
-  // Renamed in old Buzz since it was listed: messages name what was saved.
+  // Renamed in the classic app since it was listed: messages name what was saved.
   const team = { id: "t", name: "Late Shift", instructions: "", members: [] };
   const bea = { ...agent("Bea", 2), pubkey: "b".repeat(64) };
   agents.portTeam
@@ -4868,7 +4868,7 @@ const closeTab = () => {
         "Event",
         "tabEvent",
         `return eval(${JSON.stringify(closeRequest)})`,
-      )(window, document, Event, "buzz:close-active-tab");
+      )(window, document, Event, "colmenis:close-active-tab");
     });
   } finally {
     rects.mockRestore();
@@ -5169,7 +5169,7 @@ it("leaves an agent a link opened while an unfinished agent's Delete was finishi
   const target = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
     scope: null,
     route: { version: 1, params: { agent: ada.pubkey } },
@@ -5230,7 +5230,7 @@ it("leaves a running save or restart open when another agent is visited, so its 
   const target = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
     scope: null,
     route: { version: 1, params: { agent: bo.pubkey } },
@@ -6565,7 +6565,7 @@ it("opens a restored version address in Settings, closes on Back, and retires on
   const base = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
     scope: null,
     route: { version: 1, params: { agent: ada.pubkey, revision: "" } },
@@ -6695,7 +6695,7 @@ it("opens a team's version link in its editor", async () => {
     tags: [
       ["h", "c"],
       ["d", "team"],
-      ["type", "buzz.team"],
+      ["type", "colmenis.team"],
       ["op", "create"],
       ["team", id],
     ],
@@ -6703,7 +6703,7 @@ it("opens a team's version link in its editor", async () => {
   const base = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
     scope: null,
     route: { version: 1, params: { team: id, revision: "" } },
@@ -6755,7 +6755,7 @@ it("opens a team's version link in its editor", async () => {
                 expected: {
                   channel: "c",
                   d: "team",
-                  type: "buzz.team",
+                  type: "colmenis.team",
                   team: id,
                 },
                 head: revision,
@@ -6789,7 +6789,7 @@ it("opens Create agent from an agent card's link and retires the link's visits w
   const base = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
     scope: null,
   } as const;
@@ -6864,7 +6864,7 @@ it("explains an agent card that can't be loaded, and retries it", async () => {
   const routed = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
     scope: null,
     route: { version: 1, params: { card: "gone" } },
@@ -6912,7 +6912,7 @@ describe("team editor visits", () => {
   const page = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
     scope: null,
   } as const;
@@ -7026,7 +7026,7 @@ describe("team editor visits", () => {
         ["ar", "1"],
         ["h", "c"],
         ["d", "team"],
-        ["type", "buzz.team"],
+        ["type", "colmenis.team"],
         ["title", "Crew"],
         ["op", n ? "update" : "create"],
         ["team", id],
@@ -7048,7 +7048,12 @@ describe("team editor visits", () => {
         sides: [
           {
             side: "instructions",
-            expected: { channel: "c", d: "team", type: "buzz.team", team: id },
+            expected: {
+              channel: "c",
+              d: "team",
+              type: "colmenis.team",
+              team: id,
+            },
             head: now,
             version: 0,
           },
@@ -7400,7 +7405,7 @@ it("leaves the next team's draft alone when a closed editor's Save finishes", as
   const base = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
     scope: null,
   } as const;
@@ -7503,7 +7508,7 @@ describe("a team Save that finishes after its editor is gone", () => {
   const base = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
     scope: null,
   } as const;
@@ -7559,7 +7564,7 @@ describe("a team Save that finishes after its editor is gone", () => {
       }, [attempt]);
       // App/PageView swaps the page subtree when the registered page changes.
       return entry.target.kind === "page" &&
-        entry.target.pluginId === "buzz.agents" ? (
+        entry.target.pluginId === "colmenis.agents" ? (
         <AgentsPage
           agents={view.agents}
           relay={view.relay}
@@ -7704,7 +7709,7 @@ describe("a team Save that finishes after its editor is gone", () => {
 
 it("shows Automatic as a read-only detail on a recommended agent card", async () => {
   vi.stubEnv(
-    "VITE_BUZZ_RECOMMENDED_AGENT",
+    "VITE_COLMENIS_RECOMMENDED_AGENT",
     JSON.stringify([
       { harness: "codex", model: "model-a", label: "Model A", effort: "high" },
     ]),

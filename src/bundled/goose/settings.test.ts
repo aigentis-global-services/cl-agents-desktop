@@ -97,7 +97,7 @@ it("keeps Recommended out of synced settings, so older versions never see an unk
       model: "m",
       effort: "high",
       instructions: "",
-      workspace: "~/.buzz",
+      workspace: "~/.colmenis",
       scope: "thread",
     }),
   );

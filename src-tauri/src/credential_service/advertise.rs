@@ -1,10 +1,10 @@
 //! The advertisement a command-line tool discovers this app by:
-//! `~/.buzz-foundation/credential-providers/<instance>.json`, `{instance,url}`.
+//! `~/.colmenis-foundation/credential-providers/<instance>.json`, `{instance,url}`.
 //! It holds no secret; written atomically, removed on quit.
 use std::path::{Path, PathBuf};
 
 pub(crate) fn path(home: &Path, instance: &str) -> PathBuf {
-    home.join(".buzz-foundation/credential-providers")
+    home.join(".colmenis-foundation/credential-providers")
         .join(format!("{instance}.json"))
 }
 

@@ -59,7 +59,7 @@ test("mark-read retains focus through a gated storage failure, working transitio
       // Background channel receipts also write this store. Gate the actual
       // thread mark, so aborting it exercises the action's recovery contract.
       if (
-        tx.db.name === "buzz-read-state-v1" &&
+        tx.db.name === "colmenis-read-state-v1" &&
         value?.state?.frontiers?.[`thread:${rootId}`]
       ) {
         IDBObjectStore.prototype.put = put;
@@ -181,7 +181,7 @@ for (const destination of ["reply", "off-window root"]) {
       page.getByRole("tab", { name: "Channel settings", exact: true }),
     ).toHaveCount(0);
     const close = page.locator(
-      '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"])',
+      '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"])',
     );
     await close.focus();
     await close.press(destination === "reply" ? "Escape" : "Enter");

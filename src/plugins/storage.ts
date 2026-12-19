@@ -9,7 +9,7 @@ import type {
 } from "./types";
 
 export const desktop = isTauri();
-const storageKey = "buzzodz.plugins.v1";
+const storageKey = "colmenisodz.plugins.v1";
 
 export function createPluginStorage(bundledCatalog: () => Catalog["plugins"]) {
   function webCatalog(reset = false): StorageResult {
@@ -24,7 +24,7 @@ export function createPluginStorage(bundledCatalog: () => Catalog["plugins"]) {
         !reset &&
         (raw !== null ||
           Object.keys(localStorage).some((key) =>
-            /^buzz-client\.v1:[a-f0-9]{64}$/.test(key),
+            /^colmenis-client\.v1:[a-f0-9]{64}$/.test(key),
           ));
       const flags: Record<string, boolean> = {};
       if (raw !== null && !reset) {
@@ -60,8 +60,9 @@ export function createPluginStorage(bundledCatalog: () => Catalog["plugins"]) {
       for (const plugin of catalog.plugins) {
         const id = plugin.manifest.id;
         flags[id] ??=
-          (plugin.enabled && !(existing && id === "buzz.bestie")) ||
-          (existing && (id === "buzz.reminders" || id === "buzz.workflows"));
+          (plugin.enabled && !(existing && id === "colmenis.bestie")) ||
+          (existing &&
+            (id === "colmenis.reminders" || id === "colmenis.workflows"));
         plugin.enabled = flags[id];
       }
       const saved = JSON.stringify({ version: 3, enabled: flags });
@@ -71,7 +72,7 @@ export function createPluginStorage(bundledCatalog: () => Catalog["plugins"]) {
     }
     // Channels is required even when an older installation saved it disabled.
     for (const plugin of catalog.plugins)
-      if (plugin.manifest.id === "buzz.channels") plugin.enabled = true;
+      if (plugin.manifest.id === "colmenis.channels") plugin.enabled = true;
     return { status: "ready", catalog, externalPluginsPaused: false };
   }
   async function getCatalog(): Promise<StorageResult> {
@@ -94,7 +95,7 @@ export function createPluginStorage(bundledCatalog: () => Catalog["plugins"]) {
       (action !== "enable" && action !== "disable")
     )
       throw new Error("Bundled plugins can only be enabled or disabled");
-    if (id === "buzz.channels" && action === "disable")
+    if (id === "colmenis.channels" && action === "disable")
       throw new Error("Channels is required and cannot be disabled");
     localStorage.setItem(
       storageKey,

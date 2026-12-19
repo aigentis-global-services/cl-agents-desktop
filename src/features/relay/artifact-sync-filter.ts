@@ -1,7 +1,7 @@
 import type { VerifiedEvent } from "nostr-tools";
 
 // Wire contract only: no imports beyond types, so the browser broker can load it.
-/** NIP-AR sync (docs/nips/NIP-AR.md "Sync" in block/buzz): a REQ with one
+/** NIP-AR sync (docs/nips/NIP-AR.md "Sync" in aigentis-global-services/cl-agents-core): a REQ with one
  * `"artifact": "current"` filter. `#h` is required; paging keys are refused. */
 export type ArtifactSyncFilter = Readonly<{
   artifact: "current";
@@ -16,7 +16,7 @@ export const ARTIFACT_REMOVAL_KIND = 45011;
 export const ARTIFACT_SYNC_MAX_CHANNELS = 256;
 /** Open syncs per relay session. The session and the browser broker share it. */
 export const ARTIFACT_SYNC_MAX_VIEWS = 32;
-// The relay's predicate limits (block/buzz buzz-core artifact.rs).
+// The relay's predicate limits (aigentis-global-services/cl-agents-core colmenis-core artifact.rs).
 const MAX_PREDICATES = 32;
 const MAX_QUERY_VALUES = 256;
 const MAX_PREDICATE_BYTES = 65536;

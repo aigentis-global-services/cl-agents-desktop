@@ -82,7 +82,7 @@ test("representative avatars preserve identity, inset artwork and profile contro
         (el) => !!el.closest("[data-membership-row]"),
       );
       const outer = await avatar.boundingBox();
-      const inner = await avatar.locator(".buzz-avatar").boundingBox();
+      const inner = await avatar.locator(".colmenis-avatar").boundingBox();
       const inset = inner.x - outer.x;
       expect(
         inset,
@@ -132,7 +132,7 @@ test("representative avatars preserve identity, inset artwork and profile contro
     await expectInsetArtwork();
     const representatives = system
       .locator(
-        '.buzz-avatar[data-size="default"], .buzz-avatar[data-size="small"]',
+        '.colmenis-avatar[data-size="default"], .colmenis-avatar[data-size="small"]',
       )
       .or(
         page

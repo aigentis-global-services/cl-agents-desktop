@@ -693,7 +693,7 @@ it("keeps formatted Colmenis conversation links and Page navigation through the 
   const doc = f.seed("Target", "Body");
   const openPage = vi.fn();
   const openLink = vi.fn(() => true);
-  const message = `buzz://message?channel=${doc.channel}&id=${"a".repeat(64)}`;
+  const message = `colmenis://message?channel=${doc.channel}&id=${"a".repeat(64)}`;
   const view = render(
     <DocMarkdown
       text={`[the **thread**](${message}) and [target page](<${docUrl(doc, f.origin)}>) and [unsafe](javascript:alert(1))\n\n| Item | Status |\n| --- | --- |\n| Plan | Ready |`}

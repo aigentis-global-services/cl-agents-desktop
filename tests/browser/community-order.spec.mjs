@@ -107,7 +107,7 @@ test.describe("a switcher too tall for its window", () => {
       const saved = () =>
         page.evaluate(() =>
           Object.entries(localStorage)
-            .filter(([key]) => key.startsWith("buzz-client.v1:"))
+            .filter(([key]) => key.startsWith("colmenis-client.v1:"))
             .flatMap(([, value]) =>
               JSON.parse(value).memberships.map(({ name }) => name),
             ),

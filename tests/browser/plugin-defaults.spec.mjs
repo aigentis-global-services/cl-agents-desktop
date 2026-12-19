@@ -25,21 +25,21 @@ test("cold app startup pins fresh defaults and activates opt-in Bestie setup", a
   app.watchPageErrors(fresh);
   const choices = () =>
     fresh.evaluate(() => {
-      const raw = localStorage.getItem("buzzodz.plugins.v1");
+      const raw = localStorage.getItem("colmenisodz.plugins.v1");
       return raw ? JSON.parse(raw).enabled : null;
     });
   await fresh.goto(app.origin);
   await expect.poll(choices).toMatchObject({
-    "buzz.reminders": false,
-    "buzz.workflows": false,
-    "buzz.bestie": true,
-    "buzz.docs": false,
+    "colmenis.reminders": false,
+    "colmenis.workflows": false,
+    "colmenis.bestie": true,
+    "colmenis.docs": false,
   });
   // Add the account only after first-run defaults are durable. This exercises
   // real plugin activation after community setup without pre-seeding preferences.
   await fresh.evaluate((viewer) => {
     localStorage.setItem(
-      `buzz-client.v1:${viewer}`,
+      `colmenis-client.v1:${viewer}`,
       JSON.stringify({
         profile: { name: "Fresh install" },
         memberships: [{ id: "primary", name: "Primary" }],
@@ -49,10 +49,10 @@ test("cold app startup pins fresh defaults and activates opt-in Bestie setup", a
   }, app.viewer);
   await fresh.reload();
   await expect.poll(choices).toMatchObject({
-    "buzz.reminders": false,
-    "buzz.workflows": false,
-    "buzz.bestie": true,
-    "buzz.docs": false,
+    "colmenis.reminders": false,
+    "colmenis.workflows": false,
+    "colmenis.bestie": true,
+    "colmenis.docs": false,
   });
   await openPage(fresh, "Messages");
   const destination = fresh
@@ -85,7 +85,7 @@ test("an untouched client profile keeps its defaults and can opt in to Docs", as
   await upgraded.goto(app.origin);
   await upgraded.evaluate((viewer) => {
     localStorage.setItem(
-      `buzz-client.v1:${viewer}`,
+      `colmenis-client.v1:${viewer}`,
       JSON.stringify({
         profile: { name: "Untouched upgrade" },
         memberships: [{ id: "primary", name: "Primary" }],
@@ -94,7 +94,7 @@ test("an untouched client profile keeps its defaults and can opt in to Docs", as
     );
   }, app.viewer);
   expect(await upgraded.evaluate(() => Object.keys(localStorage))).toEqual([
-    `buzz-client.v1:${app.viewer}`,
+    `colmenis-client.v1:${app.viewer}`,
   ]);
   for (let launch = 0; launch < 2; launch++) {
     await upgraded.reload();
@@ -108,13 +108,14 @@ test("an untouched client profile keeps its defaults and can opt in to Docs", as
     );
     expect(
       await upgraded.evaluate(
-        () => JSON.parse(localStorage.getItem("buzzodz.plugins.v1")).enabled,
+        () =>
+          JSON.parse(localStorage.getItem("colmenisodz.plugins.v1")).enabled,
       ),
     ).toMatchObject({
-      "buzz.reminders": true,
-      "buzz.workflows": true,
-      "buzz.bestie": false,
-      "buzz.docs": false,
+      "colmenis.reminders": true,
+      "colmenis.workflows": true,
+      "colmenis.bestie": false,
+      "colmenis.docs": false,
     });
     await closeSettings(upgraded);
   }
@@ -206,7 +207,7 @@ test("an existing profile keeps Reminders and Workflows until deliberately disab
   await openPage(page, "Messages");
   await page.evaluate(() => {
     localStorage.setItem(
-      "buzzodz.plugins.v1",
+      "colmenisodz.plugins.v1",
       JSON.stringify({ version: 3, enabled: {} }),
     );
   });

@@ -117,14 +117,17 @@ export function Dialog({
         </>
       ) : (
         <header
-          className="buzz-dialog-header"
+          className="colmenis-dialog-header"
           data-chrome-spacing={chromeSpacing}
           data-artwork={artwork != null || undefined}
         >
-          <ScrollEdgeMaterial edge="top" className="buzz-dialog-bar-material" />
-          <div className="buzz-dialog-heading">
+          <ScrollEdgeMaterial
+            edge="top"
+            className="colmenis-dialog-bar-material"
+          />
+          <div className="colmenis-dialog-heading">
             {artwork != null && (
-              <div className="buzz-dialog-artwork">{artwork}</div>
+              <div className="colmenis-dialog-artwork">{artwork}</div>
             )}
             {step ? (
               <div className="text-label" aria-hidden="true">
@@ -137,16 +140,16 @@ export function Dialog({
             )}
             {description &&
               (step ? (
-                <p className="buzz-dialog-description" aria-hidden="true">
+                <p className="colmenis-dialog-description" aria-hidden="true">
                   {description}
                 </p>
               ) : (
-                <BaseDialog.Description className="buzz-dialog-description">
+                <BaseDialog.Description className="colmenis-dialog-description">
                   {description}
                 </BaseDialog.Description>
               ))}
           </div>
-          <div className="buzz-dialog-header-actions">
+          <div className="colmenis-dialog-header-actions">
             {headerActions}
             <BaseDialog.Close
               disabled={preventClose}
@@ -165,17 +168,17 @@ export function Dialog({
       )}
       {((children != null && children !== false) || navigation) && (
         <div
-          className="buzz-dialog-body buzz-dialog-content"
+          className="colmenis-dialog-body colmenis-dialog-content"
           data-chrome-spacing={chromeSpacing}
           data-header-gap={headerGap}
           data-footer-gap={footerGap}
         >
           {navigation ? (
-            <div className="buzz-dialog-navigation-layout">
+            <div className="colmenis-dialog-navigation-layout">
               {/* biome-ignore lint/a11y/useKeyWithClickEvents: Delegated buttons emit click for both keyboard and pointer activation. */}
               <nav
                 aria-label={navigation.label}
-                className="buzz-dialog-navigation"
+                className="colmenis-dialog-navigation"
                 onClick={() => {
                   const content = detail.current;
                   if (!content) return;
@@ -194,7 +197,7 @@ export function Dialog({
                 {navigation.content}
               </nav>
               <div
-                className="buzz-dialog-navigation-detail"
+                className="colmenis-dialog-navigation-detail"
                 ref={detail}
                 tabIndex={-1}
               >
@@ -208,16 +211,16 @@ export function Dialog({
       )}
       {(actions || leadingActions) && (
         <footer
-          className="buzz-dialog-actions"
+          className="colmenis-dialog-actions"
           data-chrome-spacing={chromeSpacing}
         >
           <ScrollEdgeMaterial
             edge="bottom"
-            className="buzz-dialog-bar-material"
+            className="colmenis-dialog-bar-material"
           />
-          <div className="buzz-dialog-action-row">
+          <div className="colmenis-dialog-action-row">
             {leadingActions && (
-              <div className="buzz-dialog-leading-actions">
+              <div className="colmenis-dialog-leading-actions">
                 {leadingActions}
               </div>
             )}
@@ -259,13 +262,13 @@ export function Dialog({
           onLostPointerCapture={windowDrag.onLostPointerCapture}
           data-outside-dismissal={dismissOnOutsideClick || undefined}
           data-placement={placement}
-          data-buzz-ui=""
+          data-colmenis-ui=""
           data-motion={transition}
-          className="buzz-dialog-backdrop"
+          className="colmenis-dialog-backdrop"
         />
         <BaseDialog.Popup
-          data-buzz-ui=""
-          className="buzz-dialog gap-0"
+          data-colmenis-ui=""
+          className="colmenis-dialog gap-0"
           data-placement={placement}
           data-presentation={presentation}
           data-height={height}
@@ -339,7 +342,7 @@ function DialogStep({
   };
   return (
     <motion.div
-      className="buzz-dialog-step"
+      className="colmenis-dialog-step"
       data-height={height}
       data-body-layout={bodyLayout}
       inert={!present}

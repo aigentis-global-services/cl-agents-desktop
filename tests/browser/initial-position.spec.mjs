@@ -11,7 +11,7 @@ import {
 } from "./timeline.mjs";
 
 test.use({
-  enabledPlugins: ["buzz.workflows"],
+  enabledPlugins: ["colmenis.workflows"],
   productionBroker: true,
   developmentReact: true,
 });
@@ -106,7 +106,7 @@ threaded(
   "entering a channel with or without its thread dock paints only the bottom",
   async ({ page, app }) => {
     await page.addInitScript(() =>
-      localStorage.setItem("buzz-thread-placement.v1", "side"),
+      localStorage.setItem("colmenis-thread-placement.v1", "side"),
     );
     await open(page, app);
     const root = app.histories

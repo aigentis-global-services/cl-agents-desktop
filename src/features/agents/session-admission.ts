@@ -125,7 +125,7 @@ export type AgentSessionRouter = Readonly<{
   >;
 }>;
 
-export const SESSION_ADMISSION_PREFIX = "buzz.agents.session-admission.v1:";
+export const SESSION_ADMISSION_PREFIX = "colmenis.agents.session-admission.v1:";
 type Pointer = Readonly<{
   sessionKey: string;
   adopted?: true;
@@ -500,7 +500,7 @@ export function createSessionAdmissions(root: Context, storage: AgentStore) {
           router: saved.router,
           association: structuredClone(saved.association),
         }),
-        // A plugin's text: it cannot open Buzz's own sections of a turn.
+        // A plugin's text: it cannot open Colmenis's own sections of a turn.
         ...(!saved.contextAcknowledged && saved.context
           ? { context: unframed(saved.context) }
           : {}),

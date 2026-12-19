@@ -14,7 +14,7 @@ let url;
 // Immutable build/server per worker; each test owns its page and fixture state.
 test.beforeAll(async () => {
   const root = fileURLToPath(new URL("../../", import.meta.url));
-  directory = await mkdtemp(join(tmpdir(), "buzz-goose-model-row-"));
+  directory = await mkdtemp(join(tmpdir(), "colmenis-goose-model-row-"));
   const config = {
     root,
     configFile: false,
@@ -55,11 +55,11 @@ test("a long goose model name stays inside its Settings row", async ({
     });
     await expect(model).toBeEnabled();
     const geometry = await model.evaluate((button) => {
-      const rowElement = button.closest(".buzz-preference-row");
+      const rowElement = button.closest(".colmenis-preference-row");
       const row = rowElement.getBoundingClientRect();
-      const title = rowElement.querySelector(".buzz-preference-row-label");
+      const title = rowElement.querySelector(".colmenis-preference-row-label");
       const box = button.getBoundingClientRect();
-      const value = button.querySelector(".buzz-select-value");
+      const value = button.querySelector(".colmenis-select-value");
       return {
         inside: box.left >= row.left - 0.5 && box.right <= row.right + 0.5,
         truncated: value.scrollWidth > value.clientWidth,
@@ -91,11 +91,11 @@ test("a long goose model name leaves Create agent's Model title whole", async ({
   });
   await expect(model).toBeEnabled();
   const geometry = await model.evaluate((button) => {
-    const rowElement = button.closest(".buzz-preference-row");
+    const rowElement = button.closest(".colmenis-preference-row");
     const row = rowElement.getBoundingClientRect();
-    const title = rowElement.querySelector(".buzz-preference-row-label");
+    const title = rowElement.querySelector(".colmenis-preference-row-label");
     const box = button.getBoundingClientRect();
-    const value = button.querySelector(".buzz-select-value");
+    const value = button.querySelector(".colmenis-select-value");
     return {
       inside: box.left >= row.left - 0.5 && box.right <= row.right + 0.5,
       truncated: value.scrollWidth > value.clientWidth,
@@ -135,9 +135,9 @@ test("Create agent's model picker gives the name what the level leaves", async (
     const geometry = await button.evaluate((trigger) => {
       const rect = (selector) =>
         trigger.querySelector(selector).getBoundingClientRect();
-      const value = trigger.querySelector(".buzz-select-value");
+      const value = trigger.querySelector(".colmenis-select-value");
       const effort = rect(".text-body-sm.text-subtle");
-      const suffix = trigger.querySelector(".buzz-select-value-suffix");
+      const suffix = trigger.querySelector(".colmenis-select-value-suffix");
       const labelEnd = (suffix ?? value).getBoundingClientRect().right;
       const caret = [...trigger.querySelectorAll("svg")]
         .at(-1)

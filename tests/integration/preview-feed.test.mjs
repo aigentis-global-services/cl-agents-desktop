@@ -51,7 +51,7 @@ function fixture(dir, version = "0.0.0-beta.22", embedded = endpoint) {
     `Colmenis_${version}_x86_64.AppImage`,
   ].map((name) => join(assetDir, name));
   const [archive] = installers;
-  const binary = join(dir, "buzz-foundation");
+  const binary = join(dir, "colmenis-foundation");
   const sig = `${archive}.sig`;
   const manifest = join(dir, "manifest.json");
   function signFile(file, versionField = "", signingKey = privateKey) {
@@ -93,9 +93,9 @@ function fixture(dir, version = "0.0.0-beta.22", embedded = endpoint) {
       encoding: "utf8",
       env: {
         ...process.env,
-        BUZZ_UPDATER_PUBLIC_KEY: encodedKey,
-        BUZZ_UPDATER_ENDPOINT: embedded,
-        BUZZ_UPDATER_ASSET_BASE_URL: `https://updates.colmenis.ai/desktop/releases/${version}`,
+        COLMENIS_UPDATER_PUBLIC_KEY: encodedKey,
+        COLMENIS_UPDATER_ENDPOINT: embedded,
+        COLMENIS_UPDATER_ASSET_BASE_URL: `https://updates.colmenis.ai/desktop/releases/${version}`,
         ...env,
       },
     });
@@ -171,14 +171,14 @@ test("the feed refuses to run without the release public key", (t) => {
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const { assetDir, manifest, binary } = fixture(dir);
   const env = { ...process.env };
-  delete env.BUZZ_UPDATER_PUBLIC_KEY;
+  delete env.COLMENIS_UPDATER_PUBLIC_KEY;
   const result = spawnSync(
     process.execPath,
     [script, "generate", "0.0.0-beta.22", assetDir, manifest, binary],
     { encoding: "utf8", env },
   );
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /BUZZ_UPDATER_PUBLIC_KEY/);
+  assert.match(result.stderr, /COLMENIS_UPDATER_PUBLIC_KEY/);
 });
 
 test("preview feed signs every desktop installer into its updater target", (t) => {
@@ -319,8 +319,9 @@ test("stable releases get their own feed; betas and previews never reach it", (t
   mkdirSync(join(dir, "preview"));
   const preview = fixture(join(dir, "preview"), undefined, stable);
   assert.match(
-    preview.execute("verify", undefined, { BUZZ_UPDATER_ENDPOINT: endpoint })
-      .stderr,
+    preview.execute("verify", undefined, {
+      COLMENIS_UPDATER_ENDPOINT: endpoint,
+    }).stderr,
     /updater endpoint/,
   );
 });
@@ -331,16 +332,17 @@ test("the release job's feed and asset locations must match the version's channe
   const { execute } = fixture(dir);
   assert.equal(execute("generate").status, 0);
   assert.match(
-    execute("generate", undefined, { BUZZ_UPDATER_ENDPOINT: feedUrl("stable") })
-      .stderr,
-    /BUZZ_UPDATER_ENDPOINT/,
+    execute("generate", undefined, {
+      COLMENIS_UPDATER_ENDPOINT: feedUrl("stable"),
+    }).stderr,
+    /COLMENIS_UPDATER_ENDPOINT/,
   );
   assert.match(
     execute("generate", undefined, {
-      BUZZ_UPDATER_ASSET_BASE_URL:
+      COLMENIS_UPDATER_ASSET_BASE_URL:
         "https://github.com/aigentis-global-services/cl-agents-desktop/releases/download/colmenis-v0.0.0-beta.22",
     }).stderr,
-    /BUZZ_UPDATER_ASSET_BASE_URL/,
+    /COLMENIS_UPDATER_ASSET_BASE_URL/,
   );
 });
 
@@ -363,7 +365,7 @@ test("successful preview publication promotes automatically; manual recovery byp
   assert.match(desktop.if, /!inputs\.promote_version/);
   // Upstream's preview channel is dormant in the Colmenis fork.
   for (const job of [desktop, promotion])
-    assert.match(job.if, /github\.repository == 'block\/buzz-app'/);
+    assert.match(job.if, /github\.repository == 'block\/colmenis-app'/);
   // Publication follows every platform: through the signer, which needs them all.
   const build = parse(read(".github/workflows/desktop-build.yml")).jobs;
   assert.deepEqual(build.publish.needs, ["build", "updater_signatures"]);

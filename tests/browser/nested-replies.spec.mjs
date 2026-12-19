@@ -333,13 +333,13 @@ test("nested replies send, stay open, and reveal through links at readable panel
   await page.setViewportSize({ width: 1440, height: 950 });
   await page
     .locator(
-      '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"])',
+      '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"])',
     )
     .click();
   const linked = app.append(
     "primary",
     "alpha",
-    `Open <buzz://message?channel=alpha&id=${grandchild.id}>`,
+    `Open <colmenis://message?channel=alpha&id=${grandchild.id}>`,
   );
   const linkRow = page.locator(
     `[data-channel-timeline] [data-message-id="${linked.id}"]`,
@@ -707,7 +707,7 @@ test("an exact linked reply stays readable when its parent is outside loaded his
   const link = app.append(
     "primary",
     "alpha",
-    `Open <buzz://message?channel=alpha&id=${child.id}>`,
+    `Open <colmenis://message?channel=alpha&id=${child.id}>`,
     false,
   );
   await open(page, app);

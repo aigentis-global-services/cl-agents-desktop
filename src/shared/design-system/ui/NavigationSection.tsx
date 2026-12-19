@@ -11,7 +11,7 @@ export function NavigationSection({
 }) {
   return (
     <section
-      data-buzz-ui=""
+      data-colmenis-ui=""
       className="navigation-section"
       data-headingless={!label || undefined}
     >

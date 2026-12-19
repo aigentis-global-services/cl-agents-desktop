@@ -1415,7 +1415,7 @@ export function createRelaySession(
     floor: options.readStateFloor,
     notify,
     broadcastName: transport?.readState
-      ? `buzz-read-state:${readScope}`
+      ? `colmenis-read-state:${readScope}`
       : undefined,
   });
   // Synced follow choices share the read-state journal and publisher lock;
@@ -1430,7 +1430,7 @@ export function createRelaySession(
     notify,
     capacity: reads,
     broadcastName: transport?.readState
-      ? `buzz-read-state:${readScope}`
+      ? `colmenis-read-state:${readScope}`
       : undefined,
   });
   void reads.ready.then(() => threadFollows.refresh());

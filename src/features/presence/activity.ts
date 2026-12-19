@@ -29,7 +29,7 @@ export function createPresenceActivity(
     snapshot = { status: status(), preference: choice, error };
     for (const listener of listeners) listener();
   };
-  const storageKey = () => `buzz-presence.v1:${viewer}`;
+  const storageKey = () => `colmenis-presence.v1:${viewer}`;
   const restore = () => {
     try {
       const restored = preference(localStorage.getItem(storageKey()));
@@ -50,7 +50,7 @@ export function createPresenceActivity(
   let shown = visible();
   const channel =
     typeof window !== "undefined" && typeof BroadcastChannel !== "undefined"
-      ? new BroadcastChannel("buzz-presence-input")
+      ? new BroadcastChannel("colmenis-presence-input")
       : undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let idleTimer: ReturnType<typeof setTimeout> | undefined;
@@ -67,7 +67,7 @@ export function createPresenceActivity(
         last = Math.max(last, Date.now() - seconds * 1000);
       }
     } catch {
-      // Unsupported/failed native sensing falls back to captured Buzz input.
+      // Unsupported/failed native sensing falls back to captured Colmenis input.
     }
     if (disposed) return;
     update();

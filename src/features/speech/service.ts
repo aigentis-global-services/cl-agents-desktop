@@ -43,7 +43,7 @@ export type SpeechConnectRequest = Readonly<{
   /** The WebRTC SDP offer for one audio track and an `oai-events` data
    * channel, as OpenAI Realtime transcription takes it. */
   offer: string;
-  /** The Buzz community (its relay URL) the speech is for. A provider that
+  /** The Colmenis community (its relay URL) the speech is for. A provider that
    * bills the community, such as Builderlab, refuses a call without one. */
   community?: string;
   timeoutMs: number;
@@ -106,7 +106,7 @@ declare module "@deepseek-ai/cordis" {
   }
 }
 
-export const SPEECH_PROVIDER_KEY = "buzz-speech-provider.v1";
+export const SPEECH_PROVIDER_KEY = "colmenis-speech-provider.v1";
 /** The provider that listens while the user has not chosen one. */
 export const DEFAULT_SPEECH_PROVIDER = "block.builderlab/builderlab";
 const CONNECT_TIMEOUT_MS = 20_000;

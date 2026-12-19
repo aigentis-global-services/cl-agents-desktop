@@ -83,7 +83,7 @@ for (const path of files(root)) {
       if (
         rule === "custom text size" &&
         relative(root, path) === "shared/styles/globals.css" &&
-        match[0] === "font-size: calc(100% * var(--buzz-text-scale, 1))"
+        match[0] === "font-size: calc(100% * var(--colmenis-text-scale, 1))"
       )
         continue;
       // Non-CSS strings can contain event IDs, channel hashtags or selector IDs.

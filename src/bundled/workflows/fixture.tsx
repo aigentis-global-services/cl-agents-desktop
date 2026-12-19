@@ -31,7 +31,7 @@ function Fixture() {
     Object.assign(fixture, { unmount: () => setMounted(false) });
   }, []);
   return (
-    <main data-buzz-ui="" className="text-body" style={{ padding: 24 }}>
+    <main data-colmenis-ui="" className="text-body" style={{ padding: 24 }}>
       <p>Offline fixture — no relay or signing identity.</p>
       <div className="workflow-toolbar">
         <Button onClick={() => fixture.finish("succeeded")}>

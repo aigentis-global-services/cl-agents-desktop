@@ -31,7 +31,7 @@ pub(crate) async fn web_inspector<R: tauri::Runtime>(
             webview
                 .with_webview(move |platform| {
                     // SAFETY: Wry supplies a WKWebView on the UI thread. Check for the
-                    // macOS 13.3 API because Buzz also runs on earlier versions.
+                    // macOS 13.3 API because Colmenis also runs on earlier versions.
                     let view = unsafe { &*platform.inner().cast::<WKWebView>() };
                     let value =
                         NSObject::respondsToSelector(view, sel!(setInspectable:)).then(|| unsafe {

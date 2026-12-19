@@ -1,4 +1,4 @@
-// Adapted from block/buzz desktop workflow helpers at b9392d9d.
+// Adapted from aigentis-global-services/cl-agents-core desktop workflow helpers at b9392d9d.
 export const CRON_FIELD_DEFINITIONS = [
   { label: "Minute", max: 59, min: 0 },
   { label: "Hour", max: 23, min: 0 },

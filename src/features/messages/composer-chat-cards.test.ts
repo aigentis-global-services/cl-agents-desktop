@@ -3,7 +3,7 @@ import { restoreChatLinks, stageChatCards } from "./composer-chat-cards";
 import { mentionDraft } from "./mention-draft";
 import { composerMarkdown } from "./composer-markdown";
 
-const link = "[Session: Fix](buzz://channel/session-id)";
+const link = "[Session: Fix](colmenis://channel/session-id)";
 describe("staged session references", () => {
   it.each([link, `**${link}**`])(
     "removes card-only formatting wrappers: %s",
@@ -103,7 +103,7 @@ it("keeps a partially spoiler-marked label hidden instead of staging a masked ca
     content: [
       { type: "text", text: "[Session: " },
       { type: "text", text: "Secret name", marks: [{ type: "spoiler" }] },
-      { type: "text", text: "](buzz://channel/session-id)" },
+      { type: "text", text: "](colmenis://channel/session-id)" },
     ],
   };
   const draft = mentionDraft({
@@ -116,9 +116,9 @@ it("keeps a partially spoiler-marked label hidden instead of staging a masked ca
 });
 
 it.each([
-  '[Session: Fix](buzz://channel/session-id "title")',
-  "[Session: Fix](<buzz://channel/session-id>)",
-  "[Session: Fix](BUZZ://channel/session-id)",
+  '[Session: Fix](colmenis://channel/session-id "title")',
+  "[Session: Fix](<colmenis://channel/session-id>)",
+  "[Session: Fix](COLMENIS://channel/session-id)",
 ])("restores every admitted card after serialization: %s", (text) => {
   expect(
     mentionDraft({ text: "Caption", recipients: [], chatCards: [text] })
@@ -135,7 +135,7 @@ it.each([
 it("preserves literal label punctuation across repeated card restoration", () => {
   const name = "PR *45* _fix_ `code` &amp; <fix> [a] \\ ok";
   const escaped = name.replace(/[\\`[\]*_~<>&|]/g, "\\$&");
-  const card = `[Session: ${escaped}](buzz://channel/session-id)`;
+  const card = `[Session: ${escaped}](colmenis://channel/session-id)`;
   let draft = stageChatCards(mentionDraft(card), []);
   for (let i = 0; i < 3; i++) {
     draft = mentionDraft(JSON.parse(JSON.stringify(draft)));
@@ -145,7 +145,7 @@ it("preserves literal label punctuation across repeated card restoration", () =>
 
 it("stages new Chat labels and legacy Session labels with identical source identity", () => {
   for (const label of ["Chat: Fix", "Session: Fix", "Session · Fix"]) {
-    const link = `[${label}](buzz://channel/session-id)`;
+    const link = `[${label}](colmenis://channel/session-id)`;
     expect(stageChatCards(mentionDraft(link), []).chatCards).toEqual([link]);
   }
 });

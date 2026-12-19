@@ -18,7 +18,7 @@ export async function feedbackImage(
     (kind === "image/gif" && file.size > 10 * 1024 * 1024)
   )
     throw new Error("Choose a PNG, JPEG, GIF, or WebP image.");
-  // The message preparation pipeline preserves Buzz snapshot manifests. Feedback
+  // The message preparation pipeline preserves Colmenis snapshot manifests. Feedback
   // must not carry that private editor state into the operator inbox.
   const prepared = await prepareAttachment(file, signal);
   if (prepared.type !== "image/png") return prepared;

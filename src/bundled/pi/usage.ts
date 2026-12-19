@@ -14,7 +14,7 @@ import type { Pi } from "./pi";
 import type { PiEntry } from "./transcript";
 
 type Json = Record<string, unknown>;
-/** A Buzz conversation's Pi conversation, as `places` lists it. */
+/** A Colmenis conversation's Pi conversation, as `places` lists it. */
 type Place = Readonly<{
   conversation: number;
   /** Absent for a standalone turn's conversation. */
@@ -26,7 +26,7 @@ type Place = Readonly<{
   at?: number;
 }>;
 
-/** pi-ai's counts, named as Buzz names them. */
+/** pi-ai's counts, named as Colmenis names them. */
 const TOKENS = [
   "input",
   "output",
@@ -172,7 +172,7 @@ async function entries(
   return found.reverse();
 }
 
-/** The agent's Buzz conversations, and conversations of its standalone turns,
+/** The agent's Colmenis conversations, and conversations of its standalone turns,
  * used since `since`. A conversation's
  * requests follow the newest message it was shown. */
 export async function readUsage(

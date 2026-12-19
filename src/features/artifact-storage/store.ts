@@ -15,7 +15,7 @@ import type {
   SavedArtifact,
 } from "./types";
 
-const DB = "buzz-artifacts-v1";
+const DB = "colmenis-artifacts-v1";
 const STORES = ["records", "preferences", "entries", "metadata"];
 type Row = {
   record: SavedArtifact;

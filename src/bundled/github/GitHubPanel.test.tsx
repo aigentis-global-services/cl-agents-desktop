@@ -285,16 +285,16 @@ it("links the PR owner and repository and moves its number to the title", async 
   );
   render(
     <GitHubPanel
-      target="https://github.com/block/buzz-app/pull/629"
+      target="https://github.com/aigentis-global-services/cl-agents-desktop/pull/629"
       close={() => {}}
     />,
   );
   const owner = screen.getByRole("link", { name: "block" });
-  const repository = screen.getByRole("link", { name: "buzz-app" });
+  const repository = screen.getByRole("link", { name: "colmenis-app" });
   expect(owner).toHaveAttribute("href", "https://github.com/block");
   expect(repository).toHaveAttribute(
     "href",
-    "https://github.com/block/buzz-app",
+    "https://github.com/aigentis-global-services/cl-agents-desktop",
   );
   for (const link of [owner, repository]) {
     expect(link).toHaveAttribute("target", "_blank");
@@ -303,7 +303,7 @@ it("links the PR owner and repository and moves its number to the title", async 
   const identity = screen.getByText("Pull request", {
     selector: "small",
   }).parentElement;
-  expect(identity).toHaveTextContent("block / buzz-appPull request");
+  expect(identity).toHaveTextContent("block / colmenis-appPull request");
   expect(identity).not.toHaveTextContent("#629");
   const title = await screen.findByRole("heading", {
     name: "A small improvement #629",
@@ -314,7 +314,7 @@ it("links the PR owner and repository and moves its number to the title", async 
   });
   expect(titleLink).toHaveAttribute(
     "href",
-    "https://github.com/block/buzz-app/pull/629",
+    "https://github.com/aigentis-global-services/cl-agents-desktop/pull/629",
   );
   expect(titleLink).toHaveAttribute("target", "_blank");
   expect(titleLink).toHaveAttribute("rel", "noreferrer");
@@ -335,7 +335,8 @@ it("opens Command-clicked panel links in the desktop browser", async () => {
         new Response(JSON.stringify({ title: "A small improvement" })),
       ),
   );
-  const target = "https://github.com/block/buzz-app/pull/629";
+  const target =
+    "https://github.com/aigentis-global-services/cl-agents-desktop/pull/629";
   render(<GitHubPanel target={target} close={() => {}} />, {
     wrapper: ToastProvider,
   });
@@ -350,8 +351,8 @@ it("opens Command-clicked panel links in the desktop browser", async () => {
   for (const [link, url] of [
     [title, target],
     [
-      screen.getByRole("link", { name: "buzz-app" }),
-      "https://github.com/block/buzz-app",
+      screen.getByRole("link", { name: "colmenis-app" }),
+      "https://github.com/aigentis-global-services/cl-agents-desktop",
     ],
   ] as const) {
     invoke.mockClear();
@@ -413,7 +414,8 @@ it.each([
 it.each([400])(
   "keeps the PR title and prominent external recovery action usable after API failure %s",
   async (status) => {
-    const target = "https://github.com/block/buzz-app/pull/629";
+    const target =
+      "https://github.com/aigentis-global-services/cl-agents-desktop/pull/629";
     let finish!: (response: Response) => void;
     const response = new Promise<Response>((resolve) => {
       finish = resolve;
@@ -425,7 +427,8 @@ it.each([400])(
         async (input: string) =>
           new Response(
             JSON.stringify(
-              input === "https://api.github.com/repos/block/buzz-app/pulls/629"
+              input ===
+                "https://api.github.com/repos/aigentis-global-services/cl-agents-desktop/pulls/629"
                 ? { title: "Recovered PR" }
                 : [],
             ),
@@ -460,7 +463,7 @@ it.each([400])(
       screen.queryByRole("link", { name: "Open on Github" }),
     ).not.toBeInTheDocument();
     expect(fetch.mock.calls[1]?.[0]).toBe(
-      "https://api.github.com/repos/block/buzz-app/pulls/629",
+      "https://api.github.com/repos/aigentis-global-services/cl-agents-desktop/pulls/629",
     );
   },
 );

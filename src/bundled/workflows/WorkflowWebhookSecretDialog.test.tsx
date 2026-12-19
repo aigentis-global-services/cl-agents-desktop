@@ -74,7 +74,9 @@ it("takes the secret exactly once under StrictMode, masks it and reveals on requ
 it("an outside click never discards a revealed secret", async () => {
   const { onContinue } = mount();
   fireEvent.click(button("Reveal webhook secret"));
-  const backdrop = document.querySelector(".buzz-dialog-backdrop") as Element;
+  const backdrop = document.querySelector(
+    ".colmenis-dialog-backdrop",
+  ) as Element;
   fireEvent.pointerDown(backdrop);
   fireEvent.mouseDown(backdrop);
   fireEvent.click(backdrop);

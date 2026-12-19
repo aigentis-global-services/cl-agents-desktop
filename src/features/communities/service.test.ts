@@ -21,7 +21,7 @@ function setup(saved?: unknown, savedViewer = viewer, openRelay = "") {
   // A string is stored verbatim so cases can pin the exact stored text.
   if (saved !== undefined)
     storage.set(
-      `buzz-client.v1:${savedViewer}`,
+      `colmenis-client.v1:${savedViewer}`,
       typeof saved === "string" ? saved : JSON.stringify(saved),
     );
   vi.stubGlobal("localStorage", {
@@ -175,7 +175,9 @@ async function nativeAtLimit() {
   };
   vi.stubGlobal("localStorage", {
     getItem: (key: string) =>
-      key === `buzz-client.v1:${nativeViewer}` ? JSON.stringify(saved) : null,
+      key === `colmenis-client.v1:${nativeViewer}`
+        ? JSON.stringify(saved)
+        : null,
     setItem: vi.fn(),
   });
   const held = new Set<string>();
@@ -526,7 +528,7 @@ it("persists arbitrary canonical origins, preserves legacy aliases, and restores
   expect(client.snapshot().memberships).toHaveLength(4);
   expect(client.snapshot().selected).toBe("https://third.example");
   expect(client.relay.snapshot().scope).toContain("https://third.example");
-  const persisted = localStorage.getItem(`buzz-client.v1:${viewer}`);
+  const persisted = localStorage.getItem(`colmenis-client.v1:${viewer}`);
   assert.exists(persisted);
   const saved = JSON.parse(persisted);
   requests.length = 0;
@@ -647,7 +649,7 @@ it("preserves unresolved saved aliases across profile saves and reloads without 
   expect(() => client.select(membership.id)).toThrow();
   client.saveProfile({ name: "After", picture: "" });
   const persisted = JSON.parse(
-    localStorage.getItem(`buzz-client.v1:${viewer}`) ?? "null",
+    localStorage.getItem(`colmenis-client.v1:${viewer}`) ?? "null",
   );
   expect(persisted).toEqual({
     ...saved,
@@ -658,7 +660,7 @@ it("preserves unresolved saved aliases across profile saves and reloads without 
   await flush();
   reloaded.saveProfile({ name: "After reload", picture: "" });
   const again = JSON.parse(
-    localStorage.getItem(`buzz-client.v1:${viewer}`) ?? "null",
+    localStorage.getItem(`colmenis-client.v1:${viewer}`) ?? "null",
   );
   expect(again.memberships).toEqual([membership]);
   expect(again.selected).toBe(membership.id);
@@ -695,7 +697,7 @@ it("retains unresolved memberships but honors an explicit Personal selection or 
   await flush();
   client.select(null);
   let persisted = JSON.parse(
-    localStorage.getItem(`buzz-client.v1:${viewer}`) ?? "null",
+    localStorage.getItem(`colmenis-client.v1:${viewer}`) ?? "null",
   );
   expect(persisted.memberships).toEqual([membership]);
   expect(persisted.selected).toBeNull();
@@ -705,7 +707,7 @@ it("retains unresolved memberships but honors an explicit Personal selection or 
   );
   await flush();
   persisted = JSON.parse(
-    localStorage.getItem(`buzz-client.v1:${viewer}`) ?? "null",
+    localStorage.getItem(`colmenis-client.v1:${viewer}`) ?? "null",
   );
   expect(persisted.memberships).toEqual([
     { id: "primary", name: "New community" },
@@ -733,7 +735,7 @@ it("keeps only valid unique unresolved aliases and never carries them to another
   await flush();
   client.saveProfile({ name: "After", picture: "" });
   const persisted = JSON.parse(
-    localStorage.getItem(`buzz-client.v1:${viewer}`) ?? "null",
+    localStorage.getItem(`colmenis-client.v1:${viewer}`) ?? "null",
   );
   expect(persisted.memberships).toEqual([
     { id: "unconfigured-old", name: "Saved" },
@@ -743,7 +745,7 @@ it("keeps only valid unique unresolved aliases and never carries them to another
   await flush();
   other.saveProfile({ name: "Other", picture: "" });
   expect(
-    JSON.parse(localStorage.getItem(`buzz-client.v1:${viewer}`) ?? "null")
+    JSON.parse(localStorage.getItem(`colmenis-client.v1:${viewer}`) ?? "null")
       .memberships,
   ).toEqual([]);
 });
@@ -762,7 +764,7 @@ it("opens the configured relay for an identity without a saved record and rememb
   expect(requests.filter((url) => url.endsWith("/session"))).toEqual([
     "/api/relay/https%3A%2F%2Fthird.example/session",
   ]);
-  const persisted = localStorage.getItem(`buzz-client.v1:${viewer}`);
+  const persisted = localStorage.getItem(`colmenis-client.v1:${viewer}`);
   assert.exists(persisted);
   expect(JSON.parse(persisted)).toEqual({
     profile: { name: "", picture: "", about: "" },
@@ -789,7 +791,7 @@ it("does not seed the configured relay over a stored falsy record", async () => 
     selected: null,
   });
   expect(requests).toEqual(["/api/relay/identity"]);
-  expect(localStorage.getItem(`buzz-client.v1:${viewer}`)).toBe("null");
+  expect(localStorage.getItem(`colmenis-client.v1:${viewer}`)).toBe("null");
 });
 
 it("does not seed the configured relay over a stored malformed record", async () => {
@@ -802,7 +804,7 @@ it("does not seed the configured relay over a stored malformed record", async ()
     selected: null,
   });
   expect(requests).toEqual(["/api/relay/identity"]);
-  expect(localStorage.getItem(`buzz-client.v1:${viewer}`)).toBe(
+  expect(localStorage.getItem(`colmenis-client.v1:${viewer}`)).toBe(
     '{"memberships":',
   );
 });
@@ -818,7 +820,7 @@ it("keeps a saved record, including Personal space, instead of the configured re
   await flush();
   expect(client.snapshot()).toMatchObject({ ...saved, status: "ready" });
   expect(requests).toEqual(["/api/relay/identity"]);
-  expect(localStorage.getItem(`buzz-client.v1:${viewer}`)).toBe(
+  expect(localStorage.getItem(`colmenis-client.v1:${viewer}`)).toBe(
     JSON.stringify(saved),
   );
 });
@@ -852,7 +854,7 @@ it("leave forgets the selected community: Personal space, a disposed session and
   });
   expect(client.relay.snapshot().status).toBe("disconnected");
   expect(
-    JSON.parse(localStorage.getItem(`buzz-client.v1:${viewer}`) ?? "null"),
+    JSON.parse(localStorage.getItem(`colmenis-client.v1:${viewer}`) ?? "null"),
   ).toMatchObject({
     memberships: [{ id: "secondary", name: "Secondary" }],
     selected: null,
@@ -894,10 +896,10 @@ it("leave of an inactive community keeps the selection and its session; unknown 
   });
   expect(client.relay.snapshot()).toBe(active);
   const state = client.snapshot();
-  const persisted = localStorage.getItem(`buzz-client.v1:${viewer}`);
+  const persisted = localStorage.getItem(`colmenis-client.v1:${viewer}`);
   expect(await client.leave("https://unknown.example")).toEqual([]);
   expect(client.snapshot()).toBe(state);
-  expect(localStorage.getItem(`buzz-client.v1:${viewer}`)).toBe(persisted);
+  expect(localStorage.getItem(`colmenis-client.v1:${viewer}`)).toBe(persisted);
 });
 
 it("leave still forgets the community when a store will not clear, and logs and returns what remained", async () => {
@@ -910,7 +912,7 @@ it("leave still forgets the community when a store will not clear, and logs and 
   await flush();
   const origin = communityDestination("primary").url;
   localStorage.setItem(
-    `buzz.quick-reactions.v1:${origin}:${viewer}`,
+    `colmenis.quick-reactions.v1:${origin}:${viewer}`,
     '[{"emoji":"🎉","count":1,"used":1}]',
   );
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -924,7 +926,7 @@ it("leave still forgets the community when a store will not clear, and logs and 
   expect(client.relay.snapshot().status).toBe("disconnected");
   // The stores that could be cleared were; the rest are named for the caller.
   expect(
-    localStorage.getItem(`buzz.quick-reactions.v1:${origin}:${viewer}`),
+    localStorage.getItem(`colmenis.quick-reactions.v1:${origin}:${viewer}`),
   ).toBeNull();
   expect(failures).toEqual([
     { store: "view state", error: denied },
@@ -952,7 +954,7 @@ it("leave without a purge forgets the community and disposes its session but kee
   writeView(scope, "draft:general", "unsent");
   writeView(scope, "channel", "general");
   localStorage.setItem(
-    `buzz.quick-reactions.v1:${scope}`,
+    `colmenis.quick-reactions.v1:${scope}`,
     '[{"emoji":"🎉","count":1,"used":1}]',
   );
   const sessions = () => requests.filter((url) => url.endsWith("/session"));
@@ -963,11 +965,11 @@ it("leave without a purge forgets the community and disposes its session but kee
   expect(client.snapshot()).toMatchObject({ selected: null, memberships: [] });
   expect(client.relay.snapshot().status).toBe("disconnected");
   expect(
-    JSON.parse(localStorage.getItem(`buzz-client.v1:${viewer}`) ?? "null"),
+    JSON.parse(localStorage.getItem(`colmenis-client.v1:${viewer}`) ?? "null"),
   ).toMatchObject({ memberships: [], selected: null });
   expect(readView(scope, "draft:general", "")).toBe("unsent");
   expect(readView(scope, "channel", "")).toBe("general");
-  expect(localStorage.getItem(`buzz.quick-reactions.v1:${scope}`)).not.toBe(
+  expect(localStorage.getItem(`colmenis.quick-reactions.v1:${scope}`)).not.toBe(
     null,
   );
   // The session was disposed all the same: adding the community again by its
@@ -995,7 +997,7 @@ it("a native leave whose device record will not save throws before anything chan
     selected: community,
   };
   const storage = new Map([
-    [`buzz-client.v1:${nativeViewer}`, JSON.stringify(saved)],
+    [`colmenis-client.v1:${nativeViewer}`, JSON.stringify(saved)],
   ]);
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => storage.get(key) ?? null,
@@ -1041,7 +1043,7 @@ it("a native leave whose device record will not save throws before anything chan
   const snapshot = client.snapshot();
   const session = client.relay.snapshot();
   expect(session.status).toBe("connecting");
-  const persisted = localStorage.getItem(`buzz-client.v1:${nativeViewer}`);
+  const persisted = localStorage.getItem(`colmenis-client.v1:${nativeViewer}`);
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   const full = new Error("Full disk");
   vi.spyOn(localStorage, "setItem").mockImplementation(() => {
@@ -1058,7 +1060,7 @@ it("a native leave whose device record will not save throws before anything chan
   // (still the selected community's, not the disconnected fallback), the
   // device state, and nothing was disposed or purged to warn about.
   expect(client.snapshot()).toBe(snapshot);
-  expect(localStorage.getItem(`buzz-client.v1:${nativeViewer}`)).toBe(
+  expect(localStorage.getItem(`colmenis-client.v1:${nativeViewer}`)).toBe(
     persisted,
   );
   expect(client.relay.snapshot()).toBe(session);
@@ -1089,7 +1091,7 @@ it("leaving the last community lands on Personal space with an empty saved recor
   expect(client.snapshot()).toMatchObject({ memberships: [], selected: null });
   expect(client.relay.snapshot().status).toBe("disconnected");
   expect(
-    JSON.parse(localStorage.getItem(`buzz-client.v1:${viewer}`) ?? "null"),
+    JSON.parse(localStorage.getItem(`colmenis-client.v1:${viewer}`) ?? "null"),
   ).toEqual({
     profile: { name: "Local", picture: "", about: "" },
     memberships: [],
@@ -1107,7 +1109,7 @@ it("join and leave each save the membership change and its upload intent in one 
   const writes = vi.spyOn(localStorage, "setItem");
   const records = () =>
     writes.mock.calls
-      .filter(([key]) => key === `buzz-client.v1:${viewer}`)
+      .filter(([key]) => key === `colmenis-client.v1:${viewer}`)
       .map(([, value]) => JSON.parse(value));
   client.joined(
     { id: "wss://THIRD.example:443/", name: "Third" },
@@ -1156,7 +1158,7 @@ it("reorder moves a community to another's place, keeps the selection and saves 
   const saved = () =>
     JSON.parse(
       writes.mock.calls
-        .filter(([key]) => key === `buzz-client.v1:${viewer}`)
+        .filter(([key]) => key === `colmenis-client.v1:${viewer}`)
         .at(-1)?.[1] ?? "null",
     );
   // Upwards and downwards both land on the place the other community held.
@@ -1237,7 +1239,7 @@ it("applies a server list in one record write: adds under the host name, forgets
     "wss://primary.example",
   ]);
   expect(
-    writes.mock.calls.filter(([key]) => key === `buzz-client.v1:${viewer}`),
+    writes.mock.calls.filter(([key]) => key === `colmenis-client.v1:${viewer}`),
   ).toHaveLength(1);
   expect(client.snapshot()).toMatchObject({
     memberships: [
@@ -1282,7 +1284,7 @@ it("a native sync write that will not save throws before anything changes", asyn
   const nativeViewer = "c".repeat(64);
   const storage = new Map([
     [
-      `buzz-client.v1:${nativeViewer}`,
+      `colmenis-client.v1:${nativeViewer}`,
       JSON.stringify({
         profile: { name: "Native", picture: "", about: "" },
         memberships: [{ id: "https://native.example", name: "Native" }],
@@ -1317,7 +1319,7 @@ it("a native sync write that will not save throws before anything changes", asyn
 
 it("hydrates presence intent before acquiring a retained session and keeps it across communities", async () => {
   const client = setup();
-  localStorage.setItem(`buzz-presence.v1:${viewer}`, "offline");
+  localStorage.setItem(`colmenis-presence.v1:${viewer}`, "offline");
   await flush();
   expect(client.presence.status()).toBe("offline");
   client.joined(
@@ -1334,7 +1336,7 @@ it("hydrates presence intent before acquiring a retained session and keeps it ac
   client.presence.setPreference("away");
   client.select("primary");
   expect(client.presence.status()).toBe("away");
-  expect(localStorage.getItem(`buzz-presence.v1:${viewer}`)).toBe("away");
+  expect(localStorage.getItem(`colmenis-presence.v1:${viewer}`)).toBe("away");
 });
 
 it("hydrates native public identity without contacting the development broker", async () => {
@@ -1346,7 +1348,9 @@ it("hydrates native public identity without contacting the development broker", 
   };
   vi.stubGlobal("localStorage", {
     getItem: (key: string) =>
-      key === `buzz-client.v1:${nativeViewer}` ? JSON.stringify(saved) : null,
+      key === `colmenis-client.v1:${nativeViewer}`
+        ? JSON.stringify(saved)
+        : null,
     setItem: vi.fn(),
   });
   vi.stubGlobal(

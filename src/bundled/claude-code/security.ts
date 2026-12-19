@@ -157,9 +157,9 @@ export function protectionSources(
     return message(value);
   return [raw(value)];
 }
-/** Buzz's Claude folder on a Mac, the only platform protected agents run on. */
+/** Colmenis's Claude folder on a Mac, the only platform protected agents run on. */
 export const PROTECTED_CLAUDE_ROOT =
-  "~/Library/Application Support/Buzz/claude-code";
+  "~/Library/Application Support/Colmenis/claude-code";
 /** The manifest's pinned copy of the protected release, by `uname -sm`. */
 const PROTECTED_PROCESSES: Readonly<Record<string, string>> = {
   "Darwin arm64": "claude-protected-arm64",

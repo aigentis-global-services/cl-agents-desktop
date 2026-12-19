@@ -347,7 +347,7 @@ describe("durable read-state owner", () => {
       const store = f.host.publish.getMockImplementation();
       if (!store) throw new Error("Missing fixture publisher");
       f.host.publish.mockImplementation(async (event) => {
-        // Buzz relay ingest checks ±900 seconds before storing the event.
+        // Colmenis relay ingest checks ±900 seconds before storing the event.
         // Match the browser broker's current proven-rejection response shape;
         // use the real response parser rather than guessing its error type.
         if (Math.abs(event.created_at - now) > 900) {

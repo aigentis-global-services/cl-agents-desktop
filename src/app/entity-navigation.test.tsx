@@ -65,7 +65,7 @@ vi.mock("../plugins/modules", async (original) => {
     createModuleLoader(...args: Parameters<typeof actual.createModuleLoader>) {
       const load = actual.createModuleLoader(...args);
       return async (plugin: Parameters<typeof load>[0]) => {
-        if (plugin.manifest.id === "buzz.inbox") await inboxGate.value;
+        if (plugin.manifest.id === "colmenis.inbox") await inboxGate.value;
         return load(plugin);
       };
     },
@@ -89,20 +89,20 @@ vi.mock("../bundled/channels/ChannelInventory", async (original) => {
 vi.mock("../bundled", async () => ({
   bundledPlugins: [
     {
-      manifest: { id: "buzz.channels", name: "Channels", apiVersion: 1 },
+      manifest: { id: "colmenis.channels", name: "Channels", apiVersion: 1 },
       module: await import("../bundled/channels"),
     },
     {
-      manifest: { id: "buzz.repos", name: "Projects", apiVersion: 1 },
+      manifest: { id: "colmenis.repos", name: "Projects", apiVersion: 1 },
       module: await import("../bundled/repos"),
     },
     {
-      manifest: { id: "buzz.agents", name: "Agents", apiVersion: 1 },
+      manifest: { id: "colmenis.agents", name: "Agents", apiVersion: 1 },
       module: await import("../bundled/agents"),
     },
     {
       manifest: {
-        id: "buzz.watching",
+        id: "colmenis.watching",
         name: "Attention",
         apiVersion: 1,
       },
@@ -110,11 +110,11 @@ vi.mock("../bundled", async () => ({
       enabledByDefault: true,
     },
     {
-      manifest: { id: "buzz.inbox", name: "Activity", apiVersion: 1 },
+      manifest: { id: "colmenis.inbox", name: "Activity", apiVersion: 1 },
       module: await import("../bundled/inbox"),
     },
     {
-      manifest: { id: "buzz.bestie", name: "Bestie", apiVersion: 1 },
+      manifest: { id: "colmenis.bestie", name: "Bestie", apiVersion: 1 },
       module: await import("../bundled/bestie"),
     },
     {
@@ -184,9 +184,9 @@ it("keeps an OS entity intent through real community selection and Retry in App"
       disconnect() {}
     },
   );
-  vi.stubEnv("VITE_BUZZ_LIVE", "1");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "1");
   localStorage.setItem(
-    `buzz-client.v1:${viewer}`,
+    `colmenis-client.v1:${viewer}`,
     JSON.stringify({
       profile: { name: "Fixture", picture: "" },
       memberships: [{ id: origin, name: "Fixture community" }],
@@ -212,7 +212,7 @@ it("keeps an OS entity intent through real community selection and Retry in App"
   );
   services = createServices();
   const current = services;
-  const queue = [`buzz://repo?owner=${viewer}&d=project`];
+  const queue = [`colmenis://repo?owner=${viewer}&d=project`];
   let ping = () => {};
   stop = bindDeepLinks(current.deepLinks, current.communities, {
     take: async () => queue.splice(0),
@@ -261,7 +261,7 @@ it("keeps an OS entity intent through real community selection and Retry in App"
     entry: {
       target: {
         kind: "page",
-        pluginId: "buzz.repos",
+        pluginId: "colmenis.repos",
         route: { params: { type: "repo", dtag: "project" } },
       },
     },
@@ -270,7 +270,7 @@ it("keeps an OS entity intent through real community selection and Retry in App"
   // page in place: no visit, and history is unchanged.
   const before = current.navigation.snapshot();
   await act(async () => {
-    queue.push("buzz://unknown");
+    queue.push("colmenis://unknown");
     ping();
   });
   await screen.findByRole("dialog", { name: "This link doesn’t work" });
@@ -285,7 +285,7 @@ it("keeps an OS entity intent through real community selection and Retry in App"
   // The notice is the only failure shown: no card replaces the page.
   expect(screen.getAllByText(pageFailure)).toHaveLength(1);
   await act(async () => {
-    queue.push("buzz://channel/general");
+    queue.push("colmenis://channel/general");
     ping();
   });
   await waitFor(() =>
@@ -315,12 +315,12 @@ it.each([
     const identity = new Promise<void>((resolve) => (release = resolve));
     const { current } = bindCommunityLinks(
       origin,
-      async () => ["buzz://unknown"],
+      async () => ["colmenis://unknown"],
       identity,
     );
     await waitFor(() => expect(current.plugins.startup()).not.toBe("loading"));
     if (!inbox)
-      await act(() => current.plugins.change("disable", "buzz.inbox"));
+      await act(() => current.plugins.change("disable", "colmenis.inbox"));
     const before = current.navigation.snapshot();
     release();
     await screen.findByRole("dialog", { name: "This link doesn’t work" });
@@ -331,7 +331,7 @@ it.each([
           entry: {
             target: {
               kind: "page",
-              pluginId: "buzz.inbox",
+              pluginId: "colmenis.inbox",
               pageId: "inbox",
               scope: { viewer, communityOrigin: origin },
             },
@@ -351,7 +351,7 @@ it("opens Inbox for a malformed launch link when the catalog settles after the c
   let release = () => {};
   catalogGate.value = new Promise<void>((resolve) => (release = resolve));
   const { current } = bindCommunityLinks(origin, async () => [
-    "buzz://unknown",
+    "colmenis://unknown",
   ]);
   await waitFor(() =>
     expect(current.communities.snapshot()).toMatchObject({
@@ -367,7 +367,7 @@ it("opens Inbox for a malformed launch link when the catalog settles after the c
       entry: {
         target: {
           kind: "page",
-          pluginId: "buzz.inbox",
+          pluginId: "colmenis.inbox",
           pageId: "inbox",
           scope: { viewer, communityOrigin: origin },
         },
@@ -381,7 +381,7 @@ it("opens Inbox for a malformed launch link when Inbox activates last", async ()
   let release = () => {};
   inboxGate.value = new Promise<void>((resolve) => (release = resolve));
   const { current } = bindCommunityLinks(origin, async () => [
-    "buzz://unknown",
+    "colmenis://unknown",
   ]);
   await waitFor(() => {
     expect(current.communities.snapshot()).toMatchObject({
@@ -389,8 +389,8 @@ it("opens Inbox for a malformed launch link when Inbox activates last", async ()
       selected: origin,
     });
     expect(current.plugins.snapshot().activation).toMatchObject({
-      "buzz.channels": { status: "active" },
-      "buzz.inbox": { status: "starting" },
+      "colmenis.channels": { status: "active" },
+      "colmenis.inbox": { status: "starting" },
     });
   });
   expect(current.rejectedLinks.snapshot()).toBeUndefined();
@@ -402,7 +402,7 @@ it("opens Inbox for a malformed launch link when Inbox activates last", async ()
       entry: {
         target: {
           kind: "page",
-          pluginId: "buzz.inbox",
+          pluginId: "colmenis.inbox",
           pageId: "inbox",
           scope: { viewer, communityOrigin: origin },
         },
@@ -415,11 +415,11 @@ it("keeps a malformed launch link on the start page when the catalog turning Inb
   let release = () => {};
   catalogGate.value = new Promise<void>((resolve) => (release = resolve));
   localStorage.setItem(
-    "buzzodz.plugins.v1",
-    JSON.stringify({ version: 3, enabled: { "buzz.inbox": false } }),
+    "colmenisodz.plugins.v1",
+    JSON.stringify({ version: 3, enabled: { "colmenis.inbox": false } }),
   );
   const { current } = bindCommunityLinks(origin, async () => [
-    "buzz://unknown",
+    "colmenis://unknown",
   ]);
   await waitFor(() =>
     expect(current.communities.snapshot()).toMatchObject({
@@ -442,7 +442,7 @@ it("keeps a malformed launch link on the start page when the catalog turning Inb
   });
   expect(current.navigation.snapshot().status).not.toBe("failed");
   expect(current.navigation.snapshot().entry.target).not.toMatchObject({
-    pluginId: "buzz.inbox",
+    pluginId: "colmenis.inbox",
   });
 });
 
@@ -460,12 +460,12 @@ it("a malformed link in a running app retires an earlier link's Try again", asyn
   );
   const before = current.navigation.snapshot();
   await act(async () => {
-    queue.push("buzz://channel/general");
+    queue.push("colmenis://channel/general");
     ping();
   });
   await screen.findByRole("button", { name: "Try again" });
   await act(async () => {
-    queue.push("buzz://unknown");
+    queue.push("colmenis://unknown");
     ping();
   });
   await screen.findByRole("dialog", { name: "This link doesn’t work" });
@@ -497,9 +497,9 @@ function bindCommunityLinks(
       disconnect() {}
     },
   );
-  vi.stubEnv("VITE_BUZZ_LIVE", "1");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "1");
   localStorage.setItem(
-    `buzz-client.v1:${viewer}`,
+    `colmenis-client.v1:${viewer}`,
     JSON.stringify({
       profile: { name: "Fixture", picture: "" },
       memberships: [
@@ -545,9 +545,9 @@ function offlineMessagesFixture() {
       disconnect() {}
     },
   );
-  vi.stubEnv("VITE_BUZZ_LIVE", "1");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "1");
   localStorage.setItem(
-    `buzz-client.v1:${viewer}`,
+    `colmenis-client.v1:${viewer}`,
     JSON.stringify({
       profile: { name: "Fixture", picture: "" },
       memberships: [{ id: origin, name: "Fixture community" }],
@@ -570,11 +570,11 @@ function offlineMessagesFixture() {
   window.history.replaceState(
     null,
     "",
-    `/#buzz=${encodeURIComponent(
+    `/#colmenis=${encodeURIComponent(
       JSON.stringify({
         version: 1,
         kind: "page",
-        pluginId: "buzz.channels",
+        pluginId: "colmenis.channels",
         pageId: "channels",
         scope: { viewer, communityOrigin: origin },
       }),
@@ -675,9 +675,9 @@ it("keeps Messages on screen when only the linked message fails to open", async 
       disconnect() {}
     },
   );
-  vi.stubEnv("VITE_BUZZ_LIVE", "1");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "1");
   localStorage.setItem(
-    `buzz-client.v1:${viewer}`,
+    `colmenis-client.v1:${viewer}`,
     JSON.stringify({
       profile: { name: "Fixture", picture: "" },
       memberships: [{ id: origin, name: "Fixture community" }],
@@ -709,7 +709,7 @@ it("keeps Messages on screen when only the linked message fails to open", async 
   window.history.replaceState(
     null,
     "",
-    `/#buzz=${encodeURIComponent(
+    `/#colmenis=${encodeURIComponent(
       JSON.stringify({
         version: 1,
         kind: "conversation",
@@ -744,9 +744,9 @@ it("keeps a failed message read in place until its own Retry succeeds", async ()
       disconnect() {}
     },
   );
-  vi.stubEnv("VITE_BUZZ_LIVE", "1");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "1");
   localStorage.setItem(
-    `buzz-client.v1:${viewer}`,
+    `colmenis-client.v1:${viewer}`,
     JSON.stringify({
       profile: { name: "Fixture", picture: "" },
       memberships: [{ id: origin, name: "Fixture community" }],
@@ -791,7 +791,7 @@ it("keeps a failed message read in place until its own Retry succeeds", async ()
   window.history.replaceState(
     null,
     "",
-    `/#buzz=${encodeURIComponent(
+    `/#colmenis=${encodeURIComponent(
       JSON.stringify({
         version: 1,
         kind: "conversation",
@@ -847,9 +847,9 @@ it("opens and closes a thread without rendering the sidebar", async () => {
       disconnect() {}
     },
   );
-  vi.stubEnv("VITE_BUZZ_LIVE", "1");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "1");
   localStorage.setItem(
-    `buzz-client.v1:${viewer}`,
+    `colmenis-client.v1:${viewer}`,
     JSON.stringify({
       profile: { name: "Fixture", picture: "" },
       memberships: [{ id: origin, name: "Fixture community" }],
@@ -896,7 +896,7 @@ it("opens and closes a thread without rendering the sidebar", async () => {
   window.history.replaceState(
     null,
     "",
-    `/#buzz=${encodeURIComponent(JSON.stringify(alpha))}`,
+    `/#colmenis=${encodeURIComponent(JSON.stringify(alpha))}`,
   );
   services = createServices();
   const current = services;
@@ -938,7 +938,7 @@ it("opens and closes a thread without rendering the sidebar", async () => {
 });
 it("offers to join a code-less link's community, or opens it once joined", async () => {
   const queue = [
-    "buzz://add-community?relay=wss%3A%2F%2Fother.example%2F&name=other",
+    "colmenis://add-community?relay=wss%3A%2F%2Fother.example%2F&name=other",
   ];
   const { current, ping } = bindCommunityLinks(null, async () =>
     queue.splice(0),
@@ -947,7 +947,7 @@ it("offers to join a code-less link's community, or opens it once joined", async
     "https://other.example",
   );
   await act(async () => {
-    queue.push("buzz://connect?relay=wss%3A%2F%2Fcommunity.example");
+    queue.push("colmenis://connect?relay=wss%3A%2F%2Fcommunity.example");
     ping();
   });
   await waitFor(() =>
@@ -956,7 +956,7 @@ it("offers to join a code-less link's community, or opens it once joined", async
       entry: {
         target: {
           kind: "page",
-          pluginId: "buzz.channels",
+          pluginId: "colmenis.channels",
           scope: { viewer, communityOrigin: origin },
         },
       },
@@ -983,14 +983,14 @@ it("keeps a link read while a code-less link switches communities", async () => 
   // A second link arrives while the first read is pending.
   ping();
   await act(async () =>
-    reads[0]?.(["buzz://connect?relay=wss%3A%2F%2Fcommunity.example"]),
+    reads[0]?.(["colmenis://connect?relay=wss%3A%2F%2Fcommunity.example"]),
   );
   await waitFor(() => expect(reads).toHaveLength(2));
   await waitFor(() =>
     expect(current.communities.snapshot().selected).toBe(origin),
   );
   await act(async () =>
-    reads[1]?.(["buzz://add-community?relay=wss%3A%2F%2Fother.example"]),
+    reads[1]?.(["colmenis://add-community?relay=wss%3A%2F%2Fother.example"]),
   );
   expect(await screen.findByLabelText("Community URL")).toHaveValue(
     "https://other.example",
@@ -1011,14 +1011,14 @@ it("lists active primary pages in the app dock", async () => {
     configurable: true,
     value: () => {},
   });
-  vi.stubEnv("VITE_BUZZ_LIVE", "1");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "1");
   // An existing install with Bestie explicitly enabled, not first-run setup.
   localStorage.setItem(
-    "buzzodz.plugins.v1",
-    JSON.stringify({ version: 3, enabled: { "buzz.bestie": true } }),
+    "colmenisodz.plugins.v1",
+    JSON.stringify({ version: 3, enabled: { "colmenis.bestie": true } }),
   );
   localStorage.setItem(
-    `buzz-client.v1:${viewer}`,
+    `colmenis-client.v1:${viewer}`,
     JSON.stringify({
       profile: { name: "Fixture", picture: "" },
       memberships: [{ id: origin, name: "Fixture community" }],
@@ -1064,26 +1064,29 @@ it("lists active primary pages in the app dock", async () => {
       .sort();
   await waitFor(() =>
     expect(tabs()).toEqual([
-      "buzz.bestie/bestie",
-      "buzz.bestie/former-bestie",
-      "buzz.watching/watching",
+      "colmenis.bestie/bestie",
+      "colmenis.bestie/former-bestie",
+      "colmenis.watching/watching",
     ]),
   );
-  await act(() => current.plugins.change("disable", "buzz.watching"));
-  await waitFor(() =>
-    expect(tabs()).toEqual(["buzz.bestie/bestie", "buzz.bestie/former-bestie"]),
-  );
-  expect(providers()).toContain("attention/command");
-  await act(() => current.plugins.change("enable", "buzz.watching"));
+  await act(() => current.plugins.change("disable", "colmenis.watching"));
   await waitFor(() =>
     expect(tabs()).toEqual([
-      "buzz.bestie/bestie",
-      "buzz.bestie/former-bestie",
-      "buzz.watching/watching",
+      "colmenis.bestie/bestie",
+      "colmenis.bestie/former-bestie",
+    ]),
+  );
+  expect(providers()).toContain("attention/command");
+  await act(() => current.plugins.change("enable", "colmenis.watching"));
+  await waitFor(() =>
+    expect(tabs()).toEqual([
+      "colmenis.bestie/bestie",
+      "colmenis.bestie/former-bestie",
+      "colmenis.watching/watching",
     ]),
   );
 
-  await act(() => current.plugins.change("disable", "buzz.agents"));
+  await act(() => current.plugins.change("disable", "colmenis.agents"));
   expect(
     within(screen.getByRole("navigation", { name: "Pages" })).getByRole(
       "button",
@@ -1113,7 +1116,7 @@ it("lists active primary pages in the app dock", async () => {
   await userEvent.keyboard("{Escape}");
 
   // Disabling optional pages removes their entries without hiding Messages.
-  for (const id of ["buzz.inbox", "buzz.bestie", "buzz.repos"])
+  for (const id of ["colmenis.inbox", "colmenis.bestie", "colmenis.repos"])
     await act(() => current.plugins.change("disable", id));
   // Without sidebar pages, the sidebar lists no empty Plugins section.
   expect(
@@ -1149,9 +1152,9 @@ function legacyPageFixture(
       disconnect() {}
     },
   );
-  vi.stubEnv("VITE_BUZZ_LIVE", "1");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "1");
   localStorage.setItem(
-    `buzz-client.v1:${viewer}`,
+    `colmenis-client.v1:${viewer}`,
     JSON.stringify({
       profile: { name: "Fixture", picture: "" },
       memberships,
@@ -1185,8 +1188,8 @@ it.each(
   async ({ name, scope }) => {
     if (name === "Bestie")
       localStorage.setItem(
-        "buzzodz.plugins.v1",
-        JSON.stringify({ version: 3, enabled: { "buzz.bestie": true } }),
+        "colmenisodz.plugins.v1",
+        JSON.stringify({ version: 3, enabled: { "colmenis.bestie": true } }),
       );
     const current = legacyPageFixture();
     await findActivityRow();
@@ -1206,7 +1209,7 @@ it.each(
     const old: OpenTarget = {
       version: 1,
       kind: "page",
-      pluginId: "buzz.channels",
+      pluginId: "colmenis.channels",
       pageId: "channels",
       route: { version: 1, params: name },
       ...(scope !== undefined ? { scope } : {}),
@@ -1227,7 +1230,7 @@ it.each(
       target: {
         version: 1,
         kind: "page",
-        pluginId: `buzz.${pageId}`,
+        pluginId: `colmenis.${pageId}`,
         pageId,
         ...(scope !== undefined ? { scope } : {}),
       },
@@ -1301,21 +1304,21 @@ it("restores legacy placeholder history but does not normalize unknown versions 
   const old: OpenTarget = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.channels",
+    pluginId: "colmenis.channels",
     pageId: "channels",
     route: { version: 1, params: "Inbox" },
   };
   window.history.replaceState(
     null,
     "",
-    `/#buzz=${encodeURIComponent(JSON.stringify(old))}`,
+    `/#colmenis=${encodeURIComponent(JSON.stringify(old))}`,
   );
   const current = legacyPageFixture();
   await waitFor(() =>
     expect(current.navigation.snapshot().status).toBe("opened"),
   );
   expect(current.navigation.snapshot().entry.target).toMatchObject({
-    pluginId: "buzz.inbox",
+    pluginId: "colmenis.inbox",
     pageId: "inbox",
   });
   for (const target of [
@@ -1332,7 +1335,7 @@ it("restores legacy placeholder history but does not normalize unknown versions 
     );
     expect(await result).toMatchObject({ status: "failed" });
   }
-  await act(() => current.plugins.change("disable", "buzz.inbox"));
+  await act(() => current.plugins.change("disable", "colmenis.inbox"));
   let result!: ReturnType<typeof current.navigation.open>;
   act(() => {
     result = current.navigation.open(old);
@@ -1347,7 +1350,7 @@ it("cold Settings Close uses required Messages when Inbox is disabled", async ()
   window.history.replaceState(
     null,
     "",
-    `/#buzz=${encodeURIComponent(
+    `/#colmenis=${encodeURIComponent(
       JSON.stringify({
         version: 1,
         kind: "settings",
@@ -1357,16 +1360,22 @@ it("cold Settings Close uses required Messages when Inbox is disabled", async ()
   );
   const current = legacyPageFixture();
   const back = await screen.findByRole("button", { name: "Close Settings" });
-  await act(() => current.plugins.change("disable", "buzz.inbox"));
+  await act(() => current.plugins.change("disable", "colmenis.inbox"));
   expect(
-    current.pages.snapshot().some((page) => page.key === "buzz.inbox/inbox"),
+    current.pages
+      .snapshot()
+      .some((page) => page.key === "colmenis.inbox/inbox"),
   ).toBe(false);
   await userEvent.click(back);
   await waitFor(() =>
     expect(current.navigation.snapshot()).toMatchObject({
       status: "opened",
       entry: {
-        target: { kind: "page", pluginId: "buzz.channels", pageId: "channels" },
+        target: {
+          kind: "page",
+          pluginId: "colmenis.channels",
+          pageId: "channels",
+        },
       },
     }),
   );
@@ -1441,11 +1450,11 @@ async function backOntoTurnedOffActivity() {
   await waitFor(() =>
     expect(current.navigation.snapshot()).toMatchObject({
       status: "opened",
-      entry: { target: { kind: "page", pluginId: "buzz.inbox" } },
+      entry: { target: { kind: "page", pluginId: "colmenis.inbox" } },
     }),
   );
   const visit = current.navigation.snapshot().entry.id;
-  await act(() => current.plugins.change("disable", "buzz.inbox"));
+  await act(() => current.plugins.change("disable", "colmenis.inbox"));
   await userEvent.click(
     within(await activityTurnedOff()).getByRole("button", {
       name: "Go to Messages",
@@ -1454,7 +1463,7 @@ async function backOntoTurnedOffActivity() {
   await waitFor(() =>
     expect(current.navigation.snapshot()).toMatchObject({
       status: "opened",
-      entry: { target: { kind: "page", pluginId: "buzz.channels" } },
+      entry: { target: { kind: "page", pluginId: "colmenis.channels" } },
     }),
   );
   act(() => current.navigation.back());
@@ -1478,7 +1487,7 @@ it("says when the open page's plugin is turned off, again after Back, and its Ma
       version: 1,
       kind: "settings",
       section: "plugins",
-      pluginId: "buzz.inbox",
+      pluginId: "colmenis.inbox",
       scope: { viewer, communityOrigin: origin },
     }),
   );
@@ -1488,7 +1497,9 @@ it("says when the open page's plugin is turned off, again after Back, and its Ma
   );
   await waitFor(() =>
     expect(
-      current.pages.snapshot().some((page) => page.key === "buzz.inbox/inbox"),
+      current.pages
+        .snapshot()
+        .some((page) => page.key === "colmenis.inbox/inbox"),
     ).toBe(true),
   );
   await userEvent.click(
@@ -1497,7 +1508,10 @@ it("says when the open page's plugin is turned off, again after Back, and its Ma
   await waitFor(() =>
     expect(current.navigation.snapshot()).toMatchObject({
       status: "opened",
-      entry: { id: visit, target: { kind: "page", pluginId: "buzz.inbox" } },
+      entry: {
+        id: visit,
+        target: { kind: "page", pluginId: "colmenis.inbox" },
+      },
     }),
   );
   expect(current.navigation.snapshot().reason).toBeUndefined();
@@ -1512,7 +1526,7 @@ it("turning a plugin back on over its failed page offers Try again, which opens 
   const { current, visit } = await backOntoTurnedOffActivity();
 
   // As ⌘K's switch does.
-  await act(() => current.plugins.change("enable", "buzz.inbox"));
+  await act(() => current.plugins.change("enable", "colmenis.inbox"));
   const card = (
     await screen.findByRole("heading", { name: "This page isn’t available" })
   ).closest<HTMLElement>('[role="alert"]');
@@ -1535,7 +1549,10 @@ it("turning a plugin back on over its failed page offers Try again, which opens 
   await waitFor(() =>
     expect(current.navigation.snapshot()).toMatchObject({
       status: "opened",
-      entry: { id: visit, target: { kind: "page", pluginId: "buzz.inbox" } },
+      entry: {
+        id: visit,
+        target: { kind: "page", pluginId: "colmenis.inbox" },
+      },
     }),
   );
   expect(current.navigation.snapshot().reason).toBeUndefined();
@@ -1636,12 +1653,12 @@ it("a Settings section that isn’t available offers Try again, not Go to Messag
 it("a turned-off plugin's Settings section offers Manage plugins, not Go to Messages", async () => {
   const current = legacyPageFixture();
   await findActivityRow();
-  await act(() => current.plugins.change("disable", "buzz.agents"));
+  await act(() => current.plugins.change("disable", "colmenis.agents"));
   act(() => {
     void current.navigation.open({
       version: 1,
       kind: "settings",
-      section: "buzz.agents/external-apps",
+      section: "colmenis.agents/external-apps",
     });
   });
   const settings = await screen.findByRole("dialog", { name: "Settings" });

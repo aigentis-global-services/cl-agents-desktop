@@ -9,7 +9,7 @@ it("shares a Pi agent's provider and model as the pi runtime and imports them ba
   let type: AgentType | undefined;
   apply({
     agentProtection: { registerModels: vi.fn() },
-    pluginOwner: { id: "buzz.pi", revision: "r1" },
+    pluginOwner: { id: "colmenis.pi", revision: "r1" },
     host: { request: vi.fn() },
     agents: {
       register: (registered: AgentType) => {
@@ -33,7 +33,7 @@ it("shares a Pi agent's provider and model as the pi runtime and imports them ba
   expect(type?.importShared?.(shared ?? { model: "" })).toMatchObject({
     provider: "anthropic",
     model: "sonnet",
-    workspace: "~/.buzz",
+    workspace: "~/.colmenis",
   });
   expect(
     type?.importShared?.({ runtime: "codex", model: "x" }),

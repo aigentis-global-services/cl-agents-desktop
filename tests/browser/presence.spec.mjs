@@ -27,9 +27,9 @@ test("profile snapshot and same-socket renewal coexist with real chat while opti
     await expect(
       profile.getByRole("img", { name: "Alice Fixture avatar", exact: true }),
     ).toBeVisible();
-    await expect(profile.locator(".buzz-avatar-status")).not.toHaveAttribute(
-      "data-status",
-    );
+    await expect(
+      profile.locator(".colmenis-avatar-status"),
+    ).not.toHaveAttribute("data-status");
     // Narrowing the timeline for the profile can demand an older page. This
     // fixture deliberately holds those pages; retire that foreground work first.
     await expect
@@ -80,7 +80,7 @@ test("profile snapshot and same-socket renewal coexist with real chat while opti
     await expect(
       profile.getByRole("img", { name: "Alice Fixture avatar, online" }),
     ).toBeVisible();
-    await expect(profile.locator(".buzz-avatar-status")).toHaveAttribute(
+    await expect(profile.locator(".colmenis-avatar-status")).toHaveAttribute(
       "data-status",
       "online",
     );
@@ -256,13 +256,13 @@ test.describe("human message bylines omit presence", () => {
       timeline
         .getByRole("button", { name: "View Alice Fixture profile" })
         .first()
-        .locator(".buzz-avatar-status"),
+        .locator(".colmenis-avatar-status"),
     ).not.toHaveAttribute("data-status");
     await expect(
       thread
         .getByRole("button", { name: "View Alice Fixture profile" })
         .first()
-        .locator(".buzz-avatar-status"),
+        .locator(".colmenis-avatar-status"),
     ).not.toHaveAttribute("data-status");
     await thread
       .getByRole("button", { name: "View Alice Fixture profile", exact: true })
@@ -284,7 +284,7 @@ test.describe("human message bylines omit presence", () => {
         snapshot.filter.authors.includes(root.pubkey),
       ),
     ).toBe(true);
-    await expect(profile.locator(".buzz-avatar-status")).toHaveAttribute(
+    await expect(profile.locator(".colmenis-avatar-status")).toHaveAttribute(
       "data-status",
       "away",
     );
@@ -317,7 +317,9 @@ test("real same-origin windows queue one publisher and transfer its Web Lock on 
       const locks = await navigator.locks.query();
       const select = (entries) =>
         entries.filter(({ name }) =>
-          partition ? name === partition : name.startsWith("buzz-presence:"),
+          partition
+            ? name === partition
+            : name.startsWith("colmenis-presence:"),
         );
       return { held: select(locks.held), pending: select(locks.pending) };
     }, partition);
@@ -504,8 +506,8 @@ test("avatar choices publish through the existing socket and persist across relo
     .locator("[data-message-id]")
     .filter({ hasText: "My presence follows the shared directory" });
   await expect(ownRow).toBeVisible();
-  const ownBadge = ownRow.locator(".buzz-avatar-status");
-  const badge = avatar.locator(".buzz-avatar-status-dot");
+  const ownBadge = ownRow.locator(".colmenis-avatar-status");
+  const badge = avatar.locator(".colmenis-avatar-status-dot");
   const account = page.getByRole("menu", { name: "Fixture Reader" });
   const published = (status) =>
     app.report.presencePublications.filter(
@@ -516,7 +518,7 @@ test("avatar choices publish through the existing socket and persist across relo
   ).toBeVisible();
   await expect
     .poll(() =>
-      avatar.locator(".buzz-avatar").evaluate(async (element) => {
+      avatar.locator(".colmenis-avatar").evaluate(async (element) => {
         const mask = getComputedStyle(element).maskImage;
         const image = new Image();
         image.src = mask.slice(4, -1).replace(/^["']|["']$/g, "");

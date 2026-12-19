@@ -78,7 +78,7 @@ export function formatBindings(
 ): readonly ComposerFormatBinding[] {
   return [format.binding, ...("aliases" in format ? format.aliases : [])];
 }
-/** Add or edit a link around the selection: Buzz's ⌘K, then Slack's ⌘⇧U. */
+/** Add or edit a link around the selection: Colmenis's ⌘K, then Slack's ⌘⇧U. */
 export const linkBindings: readonly ComposerFormatBinding[] = [
   { key: "k", mod: true, shift: false },
   { key: "u", mod: true, shift: true },

@@ -141,7 +141,7 @@ export function ModelFamilyMenu({
   const selectedLabel = `${selected.label}${selected.fast ? " · Fast" : ""}${valueSuffix ?? (inherited && selected.description ? ` · ${selected.description}` : "")}`;
   const choiceRow = (model: ModelChoice, inFastSection: boolean) => {
     const leading = inFastSection && hasFamilyLogos && (
-      <span className="buzz-select-leading" aria-hidden="true">
+      <span className="colmenis-select-leading" aria-hidden="true">
         {modelLogo(modelFamily(model))}
       </span>
     );
@@ -187,26 +187,26 @@ export function ModelFamilyMenu({
             title={selectedLabel}
           >
             {leading && (
-              <span className="buzz-select-leading" aria-hidden="true">
+              <span className="colmenis-select-leading" aria-hidden="true">
                 {leading}
               </span>
             )}
             {selected.route ? (
               <ArrowsSplitIcon
-                className="buzz-select-leading"
+                className="colmenis-select-leading"
                 size={20}
                 aria-hidden="true"
               />
             ) : (
-              modelLogo(modelFamily(selected), "buzz-select-leading")
+              modelLogo(modelFamily(selected), "colmenis-select-leading")
             )}
             <span className={styles.value}>
-              <span className={`buzz-select-value ${styles.model}`}>
+              <span className={`colmenis-select-value ${styles.model}`}>
                 {selected.label}
               </span>
               {selected.fast && <FastMark />}
               {valueSuffix && (
-                <span className="buzz-select-value-suffix text-subtle">
+                <span className="colmenis-select-value-suffix text-subtle">
                   {valueSuffix}
                 </span>
               )}
@@ -233,7 +233,7 @@ export function ModelFamilyMenu({
               closeOnClick
             >
               {leadingColumn && (
-                <span className="buzz-select-leading" aria-hidden="true" />
+                <span className="colmenis-select-leading" aria-hidden="true" />
               )}
               <ChoiceRow
                 label="Default"
@@ -257,7 +257,7 @@ export function ModelFamilyMenu({
                   closeOnClick
                 >
                   {/* A split arrow marks a route: it picks the model per turn. */}
-                  <span className="buzz-select-leading" aria-hidden="true">
+                  <span className="colmenis-select-leading" aria-hidden="true">
                     <ArrowsSplitIcon size={20} aria-hidden="true" />
                   </span>
                   <ChoiceRow
@@ -297,7 +297,7 @@ export function ModelFamilyMenu({
             <MenuSubmenu key={family}>
               <MenuSubmenuTrigger>
                 {leadingColumn && (
-                  <span className="buzz-select-leading" aria-hidden="true">
+                  <span className="colmenis-select-leading" aria-hidden="true">
                     {modelLogo(family)}
                   </span>
                 )}
@@ -326,7 +326,7 @@ export function ModelFamilyMenu({
   // Like Select's preference variant, rows hold the compact recipe, which
   // bounds the trigger and ellipsizes long model names.
   const control = (
-    <div className="buzz-select" data-variant="compact">
+    <div className="colmenis-select" data-variant="compact">
       {menu}
     </div>
   );

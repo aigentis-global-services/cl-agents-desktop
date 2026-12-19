@@ -17,7 +17,7 @@ pub(crate) struct Fixture {
     pub(crate) temp: tempfile::TempDir,
     pub(crate) app: tauri::App<MockRuntime>,
     pub(crate) view: tauri::WebviewWindow<MockRuntime>,
-    pub(crate) manager: buzzodz_plugins::Manager,
+    pub(crate) manager: colmenisodz_plugins::Manager,
     pub(crate) revision: String,
 }
 impl Fixture {
@@ -40,7 +40,7 @@ impl Fixture {
         let temp = tempfile::tempdir().unwrap();
         let base = dunce::canonicalize(temp.path()).unwrap();
         let manager =
-            buzzodz_plugins::Manager::open(Some(base.join("registry")), "test", false).unwrap();
+            colmenisodz_plugins::Manager::open(Some(base.join("registry")), "test", false).unwrap();
         let source = base.join("source");
         std::fs::create_dir(&source).unwrap();
         std::fs::write(source.join("plugin.js"), "export function apply() {}").unwrap();
@@ -49,7 +49,7 @@ impl Fixture {
             "host":{"managedFiles":managed,"files":files,"networkOrigins":["https://example.test"],
                 "processes":[{"id":"read","program":"cat"},{"id":"read-protected","program":"cat"}]}
         })).unwrap()).unwrap();
-        buzzodz_plugins::sign_release(&source, &nostr::key::SecretKey::generate().to_secret_hex())
+        colmenisodz_plugins::sign_release(&source, &nostr::key::SecretKey::generate().to_secret_hex())
             .unwrap();
         let catalog = manager.install(&source).unwrap();
         let revision = catalog
@@ -171,20 +171,20 @@ impl Fixture {
     ) -> Result<serde_json::Value, String> {
         let mut headers = reqwest::header::HeaderMap::from_iter([
             (
-                reqwest::header::HeaderName::from_static("x-buzz-plugin-id"),
+                reqwest::header::HeaderName::from_static("x-colmenis-plugin-id"),
                 "example.bytes".parse().unwrap(),
             ),
             (
-                reqwest::header::HeaderName::from_static("x-buzz-plugin-revision"),
+                reqwest::header::HeaderName::from_static("x-colmenis-plugin-revision"),
                 self.revision.parse().unwrap(),
             ),
             (
-                reqwest::header::HeaderName::from_static("x-buzz-sha256"),
+                reqwest::header::HeaderName::from_static("x-colmenis-sha256"),
                 hash.parse().unwrap(),
             ),
         ]);
         if release {
-            headers.insert("x-buzz-release-after-send", "1".parse().unwrap());
+            headers.insert("x-colmenis-release-after-send", "1".parse().unwrap());
         }
         self.ipc(
             "plugin_host_save_bytes",
@@ -517,7 +517,7 @@ fn independent_process_cannot_enter_a_held_root_gate() {
             "host_files::managed_tests::root_gate_child",
             "--nocapture",
         ])
-        .env("BUZZ_TEST_MANAGED_ROOT", f.root())
+        .env("COLMENIS_TEST_MANAGED_ROOT", f.root())
         .stdout(std::process::Stdio::piped())
         .spawn()
         .unwrap();
@@ -541,7 +541,7 @@ fn independent_process_cannot_enter_a_held_root_gate() {
 #[test]
 fn root_gate_child() {
     // Set only by the isolated parent fixture, never application configuration.
-    if let Some(root) = std::env::var_os("BUZZ_TEST_MANAGED_ROOT") {
+    if let Some(root) = std::env::var_os("COLMENIS_TEST_MANAGED_ROOT") {
         assert!(managed_lock(Path::new(&root))
             .err()
             .unwrap()
@@ -752,7 +752,7 @@ fn own_managed_delete_refuses_other_plugins_legacy_paths_and_active_reads() {
         .unwrap(),
     )
     .unwrap();
-    buzzodz_plugins::sign_release(&source, &nostr::key::SecretKey::generate().to_secret_hex())
+    colmenisodz_plugins::sign_release(&source, &nostr::key::SecretKey::generate().to_secret_hex())
         .unwrap();
     let catalog = f.manager.install(&source).unwrap();
     let other = catalog
@@ -1134,19 +1134,19 @@ fn host_release_raw_save_requires_strict_flag_and_native_ack() {
     let headers = |value: &str| {
         reqwest::header::HeaderMap::from_iter([
             (
-                reqwest::header::HeaderName::from_static("x-buzz-plugin-id"),
+                reqwest::header::HeaderName::from_static("x-colmenis-plugin-id"),
                 "example.bytes".parse().unwrap(),
             ),
             (
-                reqwest::header::HeaderName::from_static("x-buzz-plugin-revision"),
+                reqwest::header::HeaderName::from_static("x-colmenis-plugin-revision"),
                 f.revision.parse().unwrap(),
             ),
             (
-                reqwest::header::HeaderName::from_static("x-buzz-sha256"),
+                reqwest::header::HeaderName::from_static("x-colmenis-sha256"),
                 digest(bytes).parse().unwrap(),
             ),
             (
-                reqwest::header::HeaderName::from_static("x-buzz-release-after-send"),
+                reqwest::header::HeaderName::from_static("x-colmenis-release-after-send"),
                 value.parse().unwrap(),
             ),
         ])
@@ -1232,19 +1232,19 @@ async fn wait_for_managed_gate(
 fn start_release_save(f: &Fixture) -> std::sync::mpsc::Receiver<tauri::ipc::InvokeResponse> {
     let headers = reqwest::header::HeaderMap::from_iter([
         (
-            reqwest::header::HeaderName::from_static("x-buzz-plugin-id"),
+            reqwest::header::HeaderName::from_static("x-colmenis-plugin-id"),
             "example.bytes".parse().unwrap(),
         ),
         (
-            reqwest::header::HeaderName::from_static("x-buzz-plugin-revision"),
+            reqwest::header::HeaderName::from_static("x-colmenis-plugin-revision"),
             f.revision.parse().unwrap(),
         ),
         (
-            reqwest::header::HeaderName::from_static("x-buzz-sha256"),
+            reqwest::header::HeaderName::from_static("x-colmenis-sha256"),
             digest(b"fenced").parse().unwrap(),
         ),
         (
-            reqwest::header::HeaderName::from_static("x-buzz-release-after-send"),
+            reqwest::header::HeaderName::from_static("x-colmenis-release-after-send"),
             "1".parse().unwrap(),
         ),
     ]);
@@ -1366,15 +1366,15 @@ fn host_release_identity_close_while_queued_or_at_commit_refuses_without_reassig
                 tauri::ipc::InvokeBody::Raw(b"ordinary".to_vec()),
                 reqwest::header::HeaderMap::from_iter([
                     (
-                        reqwest::header::HeaderName::from_static("x-buzz-plugin-id"),
+                        reqwest::header::HeaderName::from_static("x-colmenis-plugin-id"),
                         "example.bytes".parse().unwrap(),
                     ),
                     (
-                        reqwest::header::HeaderName::from_static("x-buzz-plugin-revision"),
+                        reqwest::header::HeaderName::from_static("x-colmenis-plugin-revision"),
                         f.revision.parse().unwrap(),
                     ),
                     (
-                        reqwest::header::HeaderName::from_static("x-buzz-sha256"),
+                        reqwest::header::HeaderName::from_static("x-colmenis-sha256"),
                         digest(b"ordinary").parse().unwrap(),
                     ),
                 ]),

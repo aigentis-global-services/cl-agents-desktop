@@ -45,15 +45,15 @@ export function textProblem(text: string) {
   return undefined;
 }
 
-/** The tags Buzz prints around parts of a prompt or a turn. */
+/** The tags Colmenis prints around parts of a prompt or a turn. */
 const HOST_TAGS =
-  /<(\/?)(owner-section|plugin-section|base-section-updates|base|identity|workspace|agent-instructions|team-instructions|team|core-memory|recent-notes|community-repositories|plugin-instructions|owner-instructions|workspace-canvas|referenced-folders|referenced-skills|thread-context|conversation-context|context|mention|interest|self-handoff|plugin-wake|app-wake|buzz-events?|new-message-arrived-while-you-were-working)(?![\w-])/gi;
+  /<(\/?)(owner-section|plugin-section|base-section-updates|base|identity|workspace|agent-instructions|team-instructions|team|core-memory|recent-notes|community-repositories|plugin-instructions|owner-instructions|workspace-canvas|referenced-folders|referenced-skills|thread-context|conversation-context|context|mention|interest|self-handoff|plugin-wake|app-wake|colmenis-events?|new-message-arrived-while-you-were-working)(?![\w-])/gi;
 /** The tags that frame a section's text, which no replacement may print. */
 const FRAMES = /^(owner-section|plugin-section|base-section-updates|base)$/i;
 /** Inline code, as a default text names a tag in it: `<mention>`. */
 const CODE = /(`[^`\n]*`)/;
 /** Replacement `text` as it is printed in its wrapper: it cannot close the
- * wrapper or open or close another of Buzz's tags. A tag in inline code is a
+ * wrapper or open or close another of Colmenis's tags. A tag in inline code is a
  * reference, so it stays as written unless it frames a section. */
 export const wrapped = (text: string) =>
   text

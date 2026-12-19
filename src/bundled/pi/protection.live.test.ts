@@ -26,7 +26,7 @@ function start(check,protectedAgent=agent) {
  const input=new PassThrough(),output=new PassThrough(),pending=new Map(),checks=new Map(),transfers=new Map(),actions=[],nativeHooks=[];let id=0;
  createInterface({input:output}).on('line',line=>{
   const m=JSON.parse(line);
-  if(m.method?.startsWith('buzz/security/evidence/')) {
+  if(m.method?.startsWith('colmenis/security/evidence/')) {
    const operation=m.method.split('/').at(-1),p=m.params;
    const reply=result=>input.write(JSON.stringify({id:m.id,result})+'\n');
    if(operation==='begin'){const id=p.id;transfers.set(id,{kind:p.kind,session:p.session,parts:[],bytes:0,sequence:0});reply({id,chunkBytes:65536});}
@@ -168,7 +168,7 @@ console.log(JSON.stringify(result));
 it.skipIf(!deps)(
   "enforces protected Pi against real side effects, provider calls and durable recovery",
   async () => {
-    const folder = await mkdtemp(join(tmpdir(), "buzz-pi-protection-"));
+    const folder = await mkdtemp(join(tmpdir(), "colmenis-pi-protection-"));
     try {
       await symlink(
         join(deps ?? "", "node_modules"),

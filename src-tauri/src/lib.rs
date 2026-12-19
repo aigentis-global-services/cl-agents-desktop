@@ -130,7 +130,7 @@ use relay::{huddle_close, huddle_open, huddle_pcm, huddle_touch, Huddles};
 mod terminal;
 #[cfg(all(test, unix))]
 mod test_executable;
-use buzzodz_plugins::{
+use colmenisodz_plugins::{
     imports::{
         check_saved_folder, prepare_folder, prepare_saved_folder, prepare_upload, FolderUpload,
         PreparedImport, Preview, UpdateCheck,
@@ -447,12 +447,12 @@ async fn plugin_import_git(
     path: Option<String>,
 ) -> Result<Option<Preview>, String> {
     if let Some(commit) = &commit {
-        buzzodz_plugins::imports::RequiredCommit::parse(commit)?;
+        colmenisodz_plugins::imports::RequiredCommit::parse(commit)?;
     }
     if let Some(path) = &path {
-        buzzodz_plugins::imports::repository_folder(path)?;
+        colmenisodz_plugins::imports::repository_folder(path)?;
     }
-    let repository = buzzodz_plugins::imports::repository_url(&repository)?;
+    let repository = colmenisodz_plugins::imports::repository_url(&repository)?;
     let url = url::Url::parse(&repository).map_err(|_| "Invalid repository")?;
     let community = url.origin().ascii_serialization();
     let is_community = relay::git_repository(&community, &repository).is_ok();
@@ -481,9 +481,9 @@ async fn plugin_import_git(
         tauri::async_runtime::spawn_blocking(move || {
             let required = commit
                 .as_deref()
-                .map(buzzodz_plugins::imports::RequiredCommit::parse)
+                .map(colmenisodz_plugins::imports::RequiredCommit::parse)
                 .transpose()?;
-            buzzodz_plugins::imports::prepare_git_authorized(
+            colmenisodz_plugins::imports::prepare_git_authorized(
                 &repository,
                 &reference,
                 path.as_deref(),
@@ -510,9 +510,9 @@ async fn plugin_import_git(
             });
             let required = commit
                 .as_deref()
-                .map(buzzodz_plugins::imports::RequiredCommit::parse)
+                .map(colmenisodz_plugins::imports::RequiredCommit::parse)
                 .transpose()?;
-            buzzodz_plugins::imports::prepare_git_authorized(
+            colmenisodz_plugins::imports::prepare_git_authorized(
                 &repository,
                 &reference,
                 path.as_deref(),
@@ -559,7 +559,7 @@ async fn import_url(
 ) -> Result<Option<Preview>, String> {
     prepare_import(imports, move || {
         let bytes = tauri::async_runtime::block_on(download)?;
-        buzzodz_plugins::imports::prepare_url(&url, &sha256, bytes).map(Some)
+        colmenisodz_plugins::imports::prepare_url(&url, &sha256, bytes).map(Some)
     })
     .await
 }
@@ -650,9 +650,9 @@ fn ready(manager: &Manager, catalog: Catalog) -> InstallationResult {
 // Invalid environment configuration must not prevent the recovery shell from opening.
 struct PluginManager(Result<Manager, String>);
 
-/// Read per import so an edited rules file applies without restarting Buzz.
-fn repository_access(manager: &Result<Manager, String>) -> buzzodz_plugins::access::AccessRules {
-    use buzzodz_plugins::access::{built_in, Status};
+/// Read per import so an edited rules file applies without restarting Colmenis.
+fn repository_access(manager: &Result<Manager, String>) -> colmenisodz_plugins::access::AccessRules {
+    use colmenisodz_plugins::access::{built_in, Status};
     let Ok(manager) = manager else {
         return built_in();
     };
@@ -1009,22 +1009,22 @@ pub fn run() {
     // Reject unsafe test launch settings before any identity or pending erase work.
     let native_mcp = native_mcp::plugin(
         context.config(),
-        std::env::var_os("BUZZ_NATIVE_MCP_PORT"),
-        std::env::var_os("BUZZ_DEV_VIEWER"),
+        std::env::var_os("COLMENIS_NATIVE_MCP_PORT"),
+        std::env::var_os("COLMENIS_DEV_VIEWER"),
     )
     .unwrap_or_else(|message| {
         eprintln!("Cannot enable native MCP: {message}");
         std::process::exit(1);
     });
     // A pending Sign out finishes before any window, webview storage, service or
-    // identity read; if it can't, Buzz explains and exits without opening.
+    // identity read; if it can't, Colmenis explains and exits without opening.
     let instance = sign_out::Paths::resolve(&context.config().identifier).map(|paths| {
         sign_out::boot(
             &paths,
             |app_data| {
                 sign_out::remove_local_agents(
                     app_data,
-                    &buzz_agent_controller::PlatformCredentials::default(),
+                    &colmenis_agent_controller::PlatformCredentials::default(),
                     &agent_env::os_store,
                 )
             },
@@ -1108,11 +1108,11 @@ pub fn run() {
             );
             if let Some(window) = app.get_webview_window("main") {
                 if let Err(error) = window_state::restore(&window.as_ref().window()) {
-                    eprintln!("Could not restore Buzz window: {error}");
+                    eprintln!("Could not restore Colmenis window: {error}");
                 }
                 #[cfg(target_os = "macos")]
                 if let Err(error) = window_state::opaque_background(&window) {
-                    eprintln!("Could not set the Buzz window background: {error}");
+                    eprintln!("Could not set the Colmenis window background: {error}");
                 }
             }
             #[cfg(target_os = "macos")]
@@ -1126,7 +1126,7 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             if let Some(home) = dirs::home_dir() {
                 if let Err(error) = legacy_cli_shortcut::remove_stale(&home.join(".local/bin")) {
-                    eprintln!("Could not remove old Buzz's CLI shortcut: {error}");
+                    eprintln!("Could not remove the classic app's CLI shortcut: {error}");
                 }
             }
             #[cfg(unix)]
@@ -1135,7 +1135,7 @@ pub fn run() {
                 app.path()
                     .resource_dir()
                     .map_err(std::io::Error::other)
-                    .and_then(|resources| resources.join("bin/buzz").canonicalize()),
+                    .and_then(|resources| resources.join("bin/colmenis").canonicalize()),
             ) {
                 if cli_link::owns(
                     cli_link::development(tauri::is_dev()),
@@ -1144,7 +1144,7 @@ pub fn run() {
                     &cli,
                 ) {
                     if let Err(error) = cli_link::ensure(&home.join(".local/bin"), &cli) {
-                        eprintln!("Could not link the buzz command: {error}");
+                        eprintln!("Could not link the colmenis command: {error}");
                     }
                 }
             }
@@ -1252,7 +1252,7 @@ pub fn run() {
                     .map_err(Clone::clone),
                 paths
                     .as_ref()
-                    .map(|(root, _, legacy)| buzz_agent_controller::OldStores {
+                    .map(|(root, _, legacy)| colmenis_agent_controller::OldStores {
                         harness: root.join("agents.json"),
                         data_dir: legacy.clone(),
                     })
@@ -1310,7 +1310,7 @@ pub fn run() {
         .menu(close_menu::menu)
         .on_menu_event(close_menu::handle);
     // Register the updater only in configured release builds; omit it locally.
-    #[cfg(buzz_updater_enabled)]
+    #[cfg(colmenis_updater_enabled)]
     let builder = if tauri::is_dev() {
         builder
     } else {
@@ -1337,7 +1337,7 @@ pub fn run() {
         .manage(HuddleWindow::default())
         .manage(saved_downloads::SavedDownloads::default())
         .manage(relay::Uploads::default())
-        .register_asynchronous_uri_scheme_protocol("buzz-media", relay::media_protocol)
+        .register_asynchronous_uri_scheme_protocol("colmenis-media", relay::media_protocol)
         .manage(Imports::default())
         .manage(Terminals::default())
         .manage(HostCalls::default())
@@ -1415,7 +1415,7 @@ pub fn run() {
                     // Keep the webview and running agents alive until explicit Quit.
                     api.prevent_close();
                     if let Err(error) = window.hide() {
-                        eprintln!("Could not close Buzz window: {error}");
+                        eprintln!("Could not close Colmenis window: {error}");
                     } else {
                         reshow::closed();
                     }
@@ -1425,7 +1425,7 @@ pub fn run() {
             browser::window_event(window, event);
         })
         .build(context)
-        .expect("failed to build Buzz Foundation")
+        .expect("failed to build Colmenis Foundation")
         .run(|app, event| {
             #[cfg(target_os = "macos")]
             if matches!(event, tauri::RunEvent::Reopen { .. }) {
@@ -1436,11 +1436,11 @@ pub fn run() {
                 #[cfg(target_os = "macos")]
                 relaunch::on_exit(app);
                 // AppKit exits through libc exit(), whose C++ static destructors can
-                // abort in the embedded ggml/Metal runtime (block/buzz desktop
+                // abort in the embedded ggml/Metal runtime (aigentis-global-services/cl-agents-core desktop
                 // `hard_exit_after_mesh_shutdown`). Only once Mesh has run.
                 #[cfg(target_os = "macos")]
                 if app.state::<MeshHost>().runtime_started() {
-                    // SAFETY: Buzz and Mesh shutdown have run; skip only global destructors.
+                    // SAFETY: Colmenis and Mesh shutdown have run; skip only global destructors.
                     unsafe { libc::_exit(0) }
                 }
             }
@@ -1466,7 +1466,7 @@ fn credential_notice<R: tauri::Runtime>(
     };
 }
 
-/// Best-effort native teardown when Buzz exits, from Quit or a fenced sign-out.
+/// Best-effort native teardown when Colmenis exits, from Quit or a fenced sign-out.
 pub(crate) fn shut_down<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     app.state::<MeshHost>().shutdown();
     app.state::<NsecBackupHost>().close();

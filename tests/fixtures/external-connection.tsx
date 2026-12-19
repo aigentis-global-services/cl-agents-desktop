@@ -60,7 +60,7 @@ const request = () =>
     {
       version: 1,
       client: "Test external app",
-      callback: "http://127.0.0.1:1234/buzz/authorize",
+      callback: "http://127.0.0.1:1234/colmenis/authorize",
       state: "A".repeat(43),
       scope: ["agent"],
       code_challenge: "A".repeat(43),

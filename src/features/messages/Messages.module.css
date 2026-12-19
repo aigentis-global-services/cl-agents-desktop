@@ -2,12 +2,12 @@
 
 /* Match native selection while a message menu owns keyboard focus. Gate the
    rule to its visible lifetime, as Find on screen does for its highlights. */
-:root[data-message-highlight] ::highlight(buzz-message-highlight) {
+:root[data-message-highlight] ::highlight(colmenis-message-highlight) {
   background-color: var(--selection-fill, var(--surface-text-selection));
   color: var(--selection-text, var(--text-on-selection));
 }
 @media (forced-colors: active) {
-  :root[data-message-highlight] ::highlight(buzz-message-highlight) {
+  :root[data-message-highlight] ::highlight(colmenis-message-highlight) {
     background-color: Highlight;
     color: HighlightText;
   }
@@ -36,7 +36,7 @@
 }
 .feed {
   --message-hover-inset: var(--space-panel-inset);
-  --timeline-measure: var(--buzz-message-width, 52rem);
+  --timeline-measure: var(--colmenis-message-width, 52rem);
 
   flex: 1;
   min-height: 0;
@@ -123,7 +123,7 @@
    it, then slides it up; it never scrolls the history. */
 .trailingSheet {
   /* The history's measure, so the card lines up with its rows. */
-  --timeline-measure: var(--buzz-message-width, 52rem);
+  --timeline-measure: var(--colmenis-message-width, 52rem);
   position: absolute;
   z-index: 1;
   overflow-y: auto;
@@ -825,7 +825,10 @@ html[data-keyboard-navigation] .attachmentImage:focus-visible {
   border-radius: calc(var(--radius-icon-button) + var(--space-1h) + 1px);
   box-shadow: var(--shadow-xs);
   padding: var(--space-3) var(--space-1h) var(--space-1h);
-  width: min(calc(100% - 2 * var(--space-4)), var(--buzz-message-width, 52rem));
+  width: min(
+    calc(100% - 2 * var(--space-4)),
+    var(--colmenis-message-width, 52rem)
+  );
   margin: 0 auto var(--space-4);
   display: flex;
   flex-shrink: 0;
@@ -869,7 +872,7 @@ html[data-keyboard-navigation] .attachmentImage:focus-visible {
   .composer {
     width: min(
       calc(100% - 2 * var(--space-3)),
-      var(--buzz-message-width, 52rem)
+      var(--colmenis-message-width, 52rem)
     );
     margin: 0 auto var(--space-3);
   }
@@ -886,7 +889,7 @@ html[data-keyboard-navigation] .attachmentImage:focus-visible {
   flex-shrink: 0;
   width: min(
     calc(100% - var(--timeline-aside-width, 0px) - 2 * var(--space-4)),
-    var(--buzz-message-width, 52rem)
+    var(--colmenis-message-width, 52rem)
   );
   margin: 0 auto var(--space-4);
   /* Beside a docked workspace aside, centered in the history's width. */
@@ -899,7 +902,7 @@ html[data-keyboard-navigation] .attachmentImage:focus-visible {
   .composerDock {
     width: min(
       calc(100% - 2 * var(--space-3)),
-      var(--buzz-message-width, 52rem)
+      var(--colmenis-message-width, 52rem)
     );
     margin: 0 auto var(--space-3);
   }
@@ -1092,7 +1095,7 @@ html[data-keyboard-navigation] .attachmentImage:focus-visible {
   gap: var(--space-1);
   color: var(--text-standard);
 }
-.messageBody :where([data-thread-summary]) > [class~="buzz-button-label"] {
+.messageBody :where([data-thread-summary]) > [class~="colmenis-button-label"] {
   flex-wrap: wrap;
   justify-content: flex-start;
 }
@@ -1177,7 +1180,7 @@ html[data-keyboard-navigation] .attachmentImage:focus-visible {
 }
 .threadHistory {
   --message-hover-inset: var(--space-4);
-  --timeline-measure: var(--buzz-message-width, 52rem);
+  --timeline-measure: var(--colmenis-message-width, 52rem);
   position: relative;
   flex: 1;
   min-height: 0;
@@ -2276,7 +2279,7 @@ html[data-keyboard-navigation] .membership .membershipName:focus-visible {
 .replyBranchSummary > button {
   max-width: 100%;
 }
-.replyBranchSummary > button > [class~="buzz-button-label"] {
+.replyBranchSummary > button > [class~="colmenis-button-label"] {
   flex-wrap: wrap;
 }
 /* Replies indent from both edges, so a reply on either side reads as nested. */
@@ -3109,7 +3112,7 @@ html[data-keyboard-navigation] .rawDiff:focus-visible {
 .jumpToLatestSurface [data-jump-to-latest] {
   padding-inline: var(--space-2);
 }
-.jumpToLatestSurface > button > [class~="buzz-button-label"] {
+.jumpToLatestSurface > button > [class~="colmenis-button-label"] {
   gap: var(--space-1);
 }
 .jumpToLatest[data-visible="true"] .jumpToLatestSurface {
@@ -3368,7 +3371,7 @@ html[data-keyboard-navigation] .rawDiff:focus-visible {
   --reaction-ink: var(--text-message-own);
   --reaction-self-surface: var(--affordance-reaction-self-own);
   --reaction-self-ink: var(--text-reaction-self-own);
-  /* State icons inside the bubble take their -own pair: the link ink at Buzzin’. */
+  /* State icons inside the bubble take their -own pair: the link ink at Colmenisin’. */
   --message-icon-subtle: var(--icon-subtle-own);
   --message-metadata: var(--text-metadata-own);
   --message-icon-success: var(--icon-success-own);

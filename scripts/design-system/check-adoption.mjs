@@ -40,7 +40,7 @@ const nativeRecipes = new Map([
 const visualProperty =
   /^(?:background(?:-.+)?|color|border(?:-.+)?|box-shadow|font(?:-.+)?|line-height|letter-spacing|padding(?:-.+)?|outline(?:-.+)?)$/;
 const controlSelector =
-  /(?:^|[\s>+~])(?:button|input|textarea|select)(?:[.#][\w-]+|\[[^\]]*\]|:[\w-]+)*$|\.buzz-(?:button|input|textarea|radio|checkbox)\b/;
+  /(?:^|[\s>+~])(?:button|input|textarea|select)(?:[.#][\w-]+|\[[^\]]*\]|:[\w-]+)*$|\.colmenis-(?:button|input|textarea|radio|checkbox)\b/;
 const palette =
   /--(?:neutral|purple|red|green|amber|blue|cyan|orange|gray|chartreuse|bee|citrus|mono|flame|magenta|iris|cobalt|jade)-(?:\d+|action-pressed|contrast|ink|pressed|link(?:-hover)?)\b|\b(?:bg|text|border|outline|ring|fill|stroke|shadow|from|via|to)-(?:neutral|purple|red|green|amber|blue|cyan|orange|gray|chartreuse|bee|citrus|mono|flame|magenta|iris|cobalt|jade)-\d+\b/g;
 
@@ -59,7 +59,7 @@ export function adoptionFindings(file, source) {
     postcss.parse(code).walkRules((rule) => {
       // Host fallback explicitly excludes shared controls. GIF tiles, rendered
       // Markdown checkboxes and inline links have their own native contracts.
-      if (rule.selector.includes(":not(:where([data-buzz-ui]")) return;
+      if (rule.selector.includes(":not(:where([data-colmenis-ui]")) return;
       if (
         !controlSelector.test(rule.selector) ||
         nativeRecipes.get(file)?.has(rule.selector)

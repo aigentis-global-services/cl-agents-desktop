@@ -10,7 +10,7 @@ it.each(["", "/"])(
   (path) => {
     expect(
       parseInviteLink(
-        `buzz://join${path}?relay=wss%3A%2F%2Frelay.example%2F&code=v2.invite&policy_receipt=receipt`,
+        `colmenis://join${path}?relay=wss%3A%2F%2Frelay.example%2F&code=v2.invite&policy_receipt=receipt`,
       ),
     ).toEqual({
       community: "https://relay.example",
@@ -19,10 +19,10 @@ it.each(["", "/"])(
   },
 );
 it.each([
-  "buzz://connect?relay=wss%3A%2F%2Frelay.example%2F&code=ignored",
-  "buzz://connect/?relay=wss%3A%2F%2Frelay.example",
-  "buzz://add-community?relay=wss%3A%2F%2Frelay.example%2F&name=relay",
-  "buzz://add-community/?relay=wss%3A%2F%2Frelay.example",
+  "colmenis://connect?relay=wss%3A%2F%2Frelay.example%2F&code=ignored",
+  "colmenis://connect/?relay=wss%3A%2F%2Frelay.example",
+  "colmenis://add-community?relay=wss%3A%2F%2Frelay.example%2F&name=relay",
+  "colmenis://add-community/?relay=wss%3A%2F%2Frelay.example",
 ])("parses the code-less community link %s", (url) => {
   expect(parseInviteLink(url)).toEqual({
     community: "https://relay.example",
@@ -30,14 +30,14 @@ it.each([
   });
 });
 it.each([
-  "buzz://connect?relay=ws%3A%2F%2Frelay.example",
-  "buzz://connect?relay=wss%3A%2F%2Frelay.example&relay=wss%3A%2F%2Fother.example",
-  "buzz://connect/extra?relay=wss%3A%2F%2Frelay.example",
-  "buzz://connect?code=x",
-  "buzz://add-community?relay=ws%3A%2F%2Frelay.example",
-  "buzz://join?relay=example&code=x",
-  "buzz://join?relay=wss%3A%2F%2Fuser%40relay.example&code=x",
-  "buzz://join?relay=wss%3A%2F%2Frelay.example%2Fother&code=x",
+  "colmenis://connect?relay=ws%3A%2F%2Frelay.example",
+  "colmenis://connect?relay=wss%3A%2F%2Frelay.example&relay=wss%3A%2F%2Fother.example",
+  "colmenis://connect/extra?relay=wss%3A%2F%2Frelay.example",
+  "colmenis://connect?code=x",
+  "colmenis://add-community?relay=ws%3A%2F%2Frelay.example",
+  "colmenis://join?relay=example&code=x",
+  "colmenis://join?relay=wss%3A%2F%2Fuser%40relay.example&code=x",
+  "colmenis://join?relay=wss%3A%2F%2Frelay.example%2Fother&code=x",
   "https://relay.example/invite/x?redirect=evil",
 ])("rejects an unsafe or ambiguous invite: %s", (url) => {
   expect(parseInviteLink(url)).toBeNull();
@@ -46,15 +46,15 @@ it.each([
 it.each(["", "/"])("keeps invite validation with path %j", (path) => {
   const query = "relay=wss%3A%2F%2Frelay.example&code=v2.invite";
   for (const url of [
-    `buzz://join${path}?${query}&code=other`,
-    `buzz://join${path}?${query}&relay=wss%3A%2F%2Fother.example`,
-    `buzz://join${path}?${query}&policy_receipt=`,
-    `buzz://join${path}?${query}&policy_receipt=x&policy_receipt=y`,
-    `buzz://join${path}?${query}#fragment`,
-    `buzz://join:443${path}?${query}`,
-    `buzz://user@join${path}?${query}`,
-    `buzz://join${path}?relay=ws%3A%2F%2Frelay.example&code=x`,
-    `buzz://join${path}?relay=wss%3A%2F%2Frelay.example&code=`,
+    `colmenis://join${path}?${query}&code=other`,
+    `colmenis://join${path}?${query}&relay=wss%3A%2F%2Fother.example`,
+    `colmenis://join${path}?${query}&policy_receipt=`,
+    `colmenis://join${path}?${query}&policy_receipt=x&policy_receipt=y`,
+    `colmenis://join${path}?${query}#fragment`,
+    `colmenis://join:443${path}?${query}`,
+    `colmenis://user@join${path}?${query}`,
+    `colmenis://join${path}?relay=ws%3A%2F%2Frelay.example&code=x`,
+    `colmenis://join${path}?relay=wss%3A%2F%2Frelay.example&code=`,
   ])
     expect(parseInviteLink(url), url).toBeNull();
 });
@@ -63,7 +63,7 @@ it.each(["//", "/extra", "/%2F", "/./", "/extra/.."])(
   (path) => {
     expect(
       parseInviteLink(
-        `buzz://join${path}?relay=wss%3A%2F%2Frelay.example&code=x`,
+        `colmenis://join${path}?relay=wss%3A%2F%2Frelay.example&code=x`,
       ),
     ).toBeNull();
   },
@@ -82,7 +82,7 @@ it.each([
     { community: "https://relay.example", code: "v2+invite" },
   ],
   [
-    "buzz://join?relay=wss%3A%2F%2Frelay.example&code=v2.invite",
+    "colmenis://join?relay=wss%3A%2F%2Frelay.example&code=v2.invite",
     { community: "https://relay.example", code: "v2.invite" },
   ],
   ["wss://relay.example", { community: "https://relay.example", code: "" }],

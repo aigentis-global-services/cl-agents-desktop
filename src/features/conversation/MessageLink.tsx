@@ -32,7 +32,10 @@ import {
   fullSession,
   type ComposerSession,
 } from "../messages/composer-session";
-import { parseBuzzLink, isBuzzLink } from "../navigation/buzz-links";
+import {
+  parseColmenisLink,
+  isColmenisLink,
+} from "../navigation/colmenis-links";
 import { safeLinkUrl } from "../relay/message-content";
 import { canonicalDetailsName } from "../relay/channel-details-protocol";
 import {
@@ -48,10 +51,10 @@ import {
   type LinkPreview,
 } from "./LinkLabelContext";
 import {
-  BuzzLinkPreview,
+  ColmenisLinkPreview,
   ChannelLinkPreview,
   previewFailures,
-} from "./BuzzLinkPreview";
+} from "./ColmenisLinkPreview";
 import { namedChannel, useChannelReference } from "./channel-reference";
 import { useLinkedMessageByline } from "./linked-message";
 import { messageViewKey } from "../messages/view-key";
@@ -127,19 +130,20 @@ export function MessageLink({
   const [previewOpen, setPreviewOpen] = useState(false);
   const [description, setDescription] = useState<string>();
   const [accessibleName, setAccessibleName] = useState<string>();
-  // A renderer's own hover card, such as an agent card's Add to Buzz.
+  // A renderer's own hover card, such as an agent card's Add to Colmenis.
   const [offered, setOffered] = useState<LinkPreview>();
   const offeredAction = useRef<HTMLDivElement>(null);
   if (!active && previewOpen) setPreviewOpen(false);
   const trigger = useRef<HTMLAnchorElement>(null);
   // Entering the card hides the row's actions; keep its lift while it's open.
   const lift = useRef(previewGap);
-  const panelTarget = !safeLinkUrl(url) && !isBuzzLink(url) && !!canOpenLink;
-  const internal = isBuzzLink(url) || panelTarget;
-  const parsed = internal ? parseBuzzLink(url) : null;
+  const panelTarget =
+    !safeLinkUrl(url) && !isColmenisLink(url) && !!canOpenLink;
+  const internal = isColmenisLink(url) || panelTarget;
+  const parsed = internal ? parseColmenisLink(url) : null;
   const destination = parsed?.format === "legacy" ? parsed : undefined;
   const host = fullSession(session);
-  // Any Buzz link names a channel the reader may not have joined. A composer
+  // Any Colmenis link names a channel the reader may not have joined. A composer
   // decoration is the writer's own draft: it never looks one up.
   const lookedUp = interactive ? destination?.channelId : undefined;
   // Only a channel-only link presents the channel itself; a message or thread
@@ -389,7 +393,7 @@ export function MessageLink({
           ? {
               label: "Message preview",
               body: previewOpen && (
-                <BuzzLinkPreview
+                <ColmenisLinkPreview
                   key={messageViewKey(host, scope, url)}
                   session={host}
                   channelId={preview.channelId}

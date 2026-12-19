@@ -20,7 +20,7 @@ export function WorkingAgentsBadge({
     profiles.get(agent)?.name ?? labels.get(agent) ?? "Agent";
   return (
     <span
-      className={`${styles.thinkingBadge} buzz-arrive`}
+      className={`${styles.thinkingBadge} colmenis-arrive`}
       data-channel-working=""
       data-indicator-layer="working"
       role="img"

@@ -1,6 +1,6 @@
 /** Compact three-cell strokes on a staggered hexagon field. Decoration only. */
 const WORDMARK = Array.from({ length: 12 }, (_, y) =>
-  [..."buzz"].flatMap((letter, index) => [
+  [..."colmenis"].flatMap((letter, index) => [
     ...Array.from({ length: 8 }, (_, x) => {
       if (y < 3) return letter === "b" && x < 3;
       const bar = y < 5 || y >= 10;

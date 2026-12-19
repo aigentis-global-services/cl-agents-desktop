@@ -28,7 +28,7 @@ import {
 import { activeRoute, routeLabel } from "../../features/agents/model-routes";
 import { AppServer, listModels } from "./rpc";
 import { CODEX_ROUTES, HARNESS } from "./gateway";
-/** How often Buzz's copy of Codex looks for a new release. */
+/** How often Colmenis's copy of Codex looks for a new release. */
 const UPDATE_MS = 6 * 60 * 60_000;
 export const inject = [
   "agents",
@@ -61,7 +61,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
         : {}),
     },
   );
-  const typeKey = `${ctx.pluginOwner?.id ?? "buzz.codex"}/${TYPE_ID}`;
+  const typeKey = `${ctx.pluginOwner?.id ?? "colmenis.codex"}/${TYPE_ID}`;
   const runtime = new CodexRuntime(
     start,
     (key) =>
@@ -120,7 +120,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   runtime.explain = (notice) =>
     explainTurn(
       notice,
-      `buzz://settings?section=agents&provider=${encodeURIComponent(typeKey)}`,
+      `colmenis://settings?section=agents&provider=${encodeURIComponent(typeKey)}`,
     );
   ctx.agentProtection.registerModels({
     label: "Codex",
@@ -141,7 +141,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
         reviewHome(start),
       ),
   });
-  /** A Codex agent is running, so Buzz's copy is needed; unknown until the
+  /** A Codex agent is running, so Colmenis's copy is needed; unknown until the
    * agents have loaded. */
   let needed: boolean | undefined;
   // Agents that stop running stop their turns, and the last one stops the

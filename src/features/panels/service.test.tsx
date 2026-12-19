@@ -65,11 +65,15 @@ it("independently unloads panels without removing the page or shared data", asyn
     runtime.reconcile(desired(["channels", "github"]));
     await flush();
     expect(pages.snapshot()).toHaveLength(1);
-    expect(panels.resolve("https://github.com/block/buzz/pull/23")?.title).toBe(
-      "GitHub",
-    );
     expect(
-      panels.resolve("https://github.com/block/buzz/pull/23")?.deferUntilShown,
+      panels.resolve(
+        "https://github.com/aigentis-global-services/cl-agents-core/pull/23",
+      )?.title,
+    ).toBe("GitHub");
+    expect(
+      panels.resolve(
+        "https://github.com/aigentis-global-services/cl-agents-core/pull/23",
+      )?.deferUntilShown,
     ).toBe(true);
     const channelPanels = panels
       .snapshot()
@@ -84,7 +88,9 @@ it("independently unloads panels without removing the page or shared data", asyn
     runtime.reconcile(desired(["channels", "github"]));
     await flush();
     expect(
-      panels.resolve("https://github.com/block/buzz/pull/23"),
+      panels.resolve(
+        "https://github.com/aigentis-global-services/cl-agents-core/pull/23",
+      ),
     ).toBeDefined();
     runtime.reconcile(desired(["github"]));
     await flush();
@@ -93,7 +99,9 @@ it("independently unloads panels without removing the page or shared data", asyn
       panels.snapshot().some((panel) => panel.pluginId === "channels"),
     ).toBe(false);
     expect(
-      panels.resolve("https://github.com/block/buzz/pull/23"),
+      panels.resolve(
+        "https://github.com/aigentis-global-services/cl-agents-core/pull/23",
+      ),
     ).toBeDefined();
     expect(relay.snapshot().session).toBe(queries);
   } finally {
@@ -138,14 +146,14 @@ it("skips faulty matchers, resolves by order then key, and removes disposed cont
     ctx.panels.register({
       id: "zeta",
       title: "Zeta",
-      matches: (target) => target.startsWith("buzz:"),
+      matches: (target) => target.startsWith("colmenis:"),
       component,
     });
     // Same band as zeta, registered later: the key decides, not registration.
     ctx.panels.register({
       id: "alpha",
       title: "Alpha",
-      matches: (target) => target.startsWith("buzz:"),
+      matches: (target) => target.startsWith("colmenis:"),
       component,
     });
     // A throwing order counts as the default band rather than being skipped.
@@ -163,21 +171,21 @@ it("skips faulty matchers, resolves by order then key, and removes disposed cont
       id: "threads",
       title: "Threads",
       matches: () => true,
-      order: (target) => (target.startsWith("buzz:thread") ? -10 : 100),
+      order: (target) => (target.startsWith("colmenis:thread") ? -10 : 100),
       component,
     });
   });
   await fiber.await();
-  expect(panels.resolve("buzz:object")).toBeUndefined();
+  expect(panels.resolve("colmenis:object")).toBeUndefined();
   active = true;
   for (const listener of listeners) listener();
-  expect(panels.resolve("buzz:object")?.id).toBe("alpha");
-  expect(panels.resolve("buzz:thread/1")?.id).toBe("threads");
+  expect(panels.resolve("colmenis:object")?.id).toBe("alpha");
+  expect(panels.resolve("colmenis:thread/1")?.id).toBe("threads");
   expect(panels.resolve("shaky:1")?.id).toBe("shaky");
   // Two catch-alls tie at 100; the key breaks it.
   expect(panels.resolve("https://example.org/")?.id).toBe("fallback");
   await fiber.dispose();
-  expect(panels.resolve("buzz:object")).toBeUndefined();
+  expect(panels.resolve("colmenis:object")).toBeUndefined();
   await root.fiber.dispose();
 });
 
@@ -209,7 +217,8 @@ it("keeps the specific panel ahead of a catch-all after it is disabled and re-en
         component,
       });
     });
-  const pull = "https://github.com/block/buzz/pull/23";
+  const pull =
+    "https://github.com/aigentis-global-services/cl-agents-core/pull/23";
   const site = "https://example.org/";
   const first = github("one");
   await Promise.all([browser.await(), first.await()]);

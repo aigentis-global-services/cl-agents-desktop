@@ -34,7 +34,7 @@ export async function signPackage(directory) {
       content: "",
       tags: [
         ["x", createHash("sha256").update(bytes).digest("hex")],
-        ["t", "buzz-plugin-release-v1"],
+        ["t", "colmenis-plugin-release-v1"],
       ],
     },
     signingKey,

@@ -347,7 +347,11 @@ it("keeps source completion across reload and clears it when a source is edited"
   expect(setAttention(saved, "watch/pr", null, 8).sourceRuns).toEqual({});
 });
 
-it.each(["monitor/command", "buzz.agents/command", "buzz.agents/github-pr"])(
+it.each([
+  "monitor/command",
+  "colmenis.agents/command",
+  "colmenis.agents/github-pr",
+])(
   "preserves provider %s and its completion without plugin-specific migration",
   async (provider) => {
     const storage = memoryStorage();

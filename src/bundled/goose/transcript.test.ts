@@ -67,8 +67,8 @@ const answer = (id: string, value: string, isError = false) => ({
   },
 });
 
-/** A session as goose saves a Buzz turn: the prompt, its hidden turn
- * context, a shell call, then the reply sent with buzz__send. */
+/** A session as goose saves a Colmenis turn: the prompt, its hidden turn
+ * context, a shell call, then the reply sent with colmenis__send. */
 const conversation = () => [
   user([text(ask())]),
   user([text("<turn-context>…</turn-context>")], {
@@ -80,7 +80,7 @@ const conversation = () => [
     call("t1", "shell", { command: "date" }),
   ]),
   user([answer("t1", "Tue Oct 13")]),
-  assistant([call("t2", "buzz__send", { text: "Hi Alice!", final: true })]),
+  assistant([call("t2", "colmenis__send", { text: "Hi Alice!", final: true })]),
   user([answer("t2", `sent ${"b".repeat(64)}`)]),
   assistant([text("Replied in the thread.")]),
 ];
@@ -126,12 +126,12 @@ describe("gooseTurns", () => {
     const [turn] = gooseTurns(
       [
         user([text(ask())]),
-        assistant([call("t1", "buzz__read", { channel: CHANNEL })]),
+        assistant([call("t1", "colmenis__read", { channel: CHANNEL })]),
         user([text(steerPrompt(ask(agent, event("2", "also this"))))], {
           steer: true,
         }),
         user([answer("t1", "denied", true)]),
-        assistant([call("t2", "buzz__send", { text: "Done" })]),
+        assistant([call("t2", "colmenis__send", { text: "Done" })]),
         user([
           {
             type: "toolResponse",
@@ -152,7 +152,7 @@ describe("gooseTurns", () => {
       "status",
     ]);
     expect(turn?.items[1]).toMatchObject({
-      title: "buzz.read",
+      title: "colmenis.read",
       status: "failed",
       output: "denied",
     });
@@ -165,7 +165,7 @@ describe("gooseTurns", () => {
   it("shows a reply in a subthread as a message, posted or not", () => {
     const nested = (id: string) =>
       assistant([
-        call(id, "buzz__reply_in_subthread", { parent: CHANNEL, text: id }),
+        call(id, "colmenis__reply_in_subthread", { parent: CHANNEL, text: id }),
       ]);
     const [turn] = gooseTurns(
       [
@@ -244,7 +244,7 @@ describe("wake notices", () => {
       turn: FIRST,
     });
     for (const raw of [
-      `wake<buzz-turn id="${FIRST}"/>`,
+      `wake<colmenis-turn id="${FIRST}"/>`,
       `${marked("wake", FIRST)}\n`,
       `${marked("wake", FIRST)} more`,
       marked("wake", "AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA"),
@@ -279,7 +279,7 @@ describe("wake notices", () => {
     ]);
     expect(
       JSON.stringify(gooseTurns([one, two], place, false, name, notices)),
-    ).not.toContain("buzz-turn");
+    ).not.toContain("colmenis-turn");
   });
 
   it("shows no notice for a wake goose never accepted, or compacted away", () => {
@@ -314,7 +314,7 @@ describe("wake notices", () => {
   });
 
   it("leaves a mark quoted in the wake as it is, and notices nothing for it", () => {
-    const quoted = `look: \n\n<buzz-turn id="${FIRST}"/>`;
+    const quoted = `look: \n\n<colmenis-turn id="${FIRST}"/>`;
     const fake = user([text(wake("2", quoted))]);
     const real = user([text(marked(wake("3", quoted), SECOND))]);
     const notices = new Map([
@@ -354,7 +354,7 @@ describe("wake notices", () => {
         text: "Ran without the gateway.",
       }),
     ]);
-    expect(JSON.stringify(turn)).not.toContain("buzz-turn");
+    expect(JSON.stringify(turn)).not.toContain("colmenis-turn");
   });
 
   it("finds the mark of a whole wake steered in, before the steer's note", () => {
@@ -375,7 +375,7 @@ describe("GooseHistory", () => {
     sessionId: string,
     title: string,
     messages: readonly Record<string, unknown>[],
-    cwd = "/home/test/.buzz",
+    cwd = "/home/test/.colmenis",
     tags?: Readonly<Record<string, string>>,
   ): FakeSession => ({
     sessionId,
@@ -405,7 +405,12 @@ describe("GooseHistory", () => {
     });
     const place = { channelId: CHANNEL, root: root.id };
     const read = await new GooseHistory(fake).transcript(
-      { agent, workspace: "~/.buzz", place, sessions: ["s2", "s1", "gone"] },
+      {
+        agent,
+        workspace: "~/.colmenis",
+        place,
+        sessions: ["s2", "s1", "gone"],
+      },
       signal,
     );
     expect(read?.turns.map((turn) => turn.sessionId).sort()).toEqual([
@@ -421,16 +426,16 @@ describe("GooseHistory", () => {
       home: "/home/test",
       history: [
         session("tagged", "Gander · #general", conversation(), undefined, {
-          "buzz.agent": agent,
-          "buzz.conversation": thread,
+          "colmenis.agent": agent,
+          "colmenis.conversation": thread,
         }),
         session("channel", "Gander · #general", conversation(), undefined, {
-          "buzz.agent": agent,
-          "buzz.conversation": CHANNEL,
+          "colmenis.agent": agent,
+          "colmenis.conversation": CHANNEL,
         }),
         session("theirs", "Goosey · #general", conversation(), undefined, {
-          "buzz.agent": other,
-          "buzz.conversation": thread,
+          "colmenis.agent": other,
+          "colmenis.conversation": thread,
         }),
         session("untagged", "Gander · #general", conversation()),
       ],
@@ -438,23 +443,23 @@ describe("GooseHistory", () => {
     const goose = new GooseHistory(fake);
     const place = { channelId: CHANNEL, root: root.id };
     const read = await goose.transcript(
-      { agent, workspace: "~/.buzz", place, sessions: ["gone"] },
+      { agent, workspace: "~/.colmenis", place, sessions: ["gone"] },
       signal,
     );
     expect(read?.turns.map((turn) => turn.sessionId)).toEqual(["tagged"]);
     expect(listed(fake).map((message) => message.params)).toEqual([
       {
-        cwd: "/home/test/.buzz",
+        cwd: "/home/test/.colmenis",
         _meta: {
           types: ["acp"],
-          tags: { "buzz.agent": agent, "buzz.conversation": thread },
+          tags: { "colmenis.agent": agent, "colmenis.conversation": thread },
         },
       },
     ]);
     // None is tagged with this place.
     expect(
       await goose.transcript(
-        { agent, workspace: "~/.buzz", place: { channelId: "elsewhere" } },
+        { agent, workspace: "~/.colmenis", place: { channelId: "elsewhere" } },
         signal,
       ),
     ).toBeUndefined();
@@ -466,22 +471,22 @@ describe("GooseHistory", () => {
       home: "/home/test",
       history: [
         session("tagged", "Gander · #general", conversation(), undefined, {
-          "buzz.agent": agent,
-          "buzz.conversation": thread,
+          "colmenis.agent": agent,
+          "colmenis.conversation": thread,
         }),
         session("theirs", "Goosey · #general", conversation(), undefined, {
-          "buzz.agent": other,
-          "buzz.conversation": `${CHANNEL}/other`,
+          "colmenis.agent": other,
+          "colmenis.conversation": `${CHANNEL}/other`,
         }),
         session("elsewhere", "Gander · #general", conversation(), "/repos/x", {
-          "buzz.agent": agent,
-          "buzz.conversation": `${CHANNEL}/folder`,
+          "colmenis.agent": agent,
+          "colmenis.conversation": `${CHANNEL}/folder`,
         }),
       ],
     });
     const goose = new GooseHistory(fake);
     const started = (conversation: string, who = agent) =>
-      goose.started("~/.buzz", who, conversation, signal);
+      goose.started("~/.colmenis", who, conversation, signal);
     await expect(started(thread)).resolves.toBe(true);
     // Another conversation, another agent's, and one that ran in a folder.
     await expect(started(CHANNEL)).resolves.toBe(false);
@@ -496,7 +501,7 @@ describe("GooseHistory", () => {
       session("b", "Gander · DM", conversation()),
     ];
     const goose = history(sessions);
-    const lookup = { agent, workspace: "~/.buzz", sessions: ["a", "b"] };
+    const lookup = { agent, workspace: "~/.colmenis", sessions: ["a", "b"] };
     await goose.transcript(
       { ...lookup, working: "a" },
       signal,
@@ -525,14 +530,14 @@ describe("GooseHistory", () => {
   it("reads one session by its id, and none that goose deleted", async () => {
     const goose = history([session("s1", "Gander · DM", conversation())]);
     const read = await goose.transcript(
-      { agent, workspace: "~/.buzz", sessionId: "s1" },
+      { agent, workspace: "~/.colmenis", sessionId: "s1" },
       signal,
     );
     expect(read?.turns).toHaveLength(1);
     expect(read?.more).toBe(false);
     expect(
       await goose.transcript(
-        { agent, workspace: "~/.buzz", sessionId: "gone" },
+        { agent, workspace: "~/.colmenis", sessionId: "gone" },
         signal,
       ),
     ).toBeUndefined();

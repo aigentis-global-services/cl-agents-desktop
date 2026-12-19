@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const root = await realpath(
-  await mkdtemp(join(tmpdir(), "buzz-codex-resume-")),
+  await mkdtemp(join(tmpdir(), "colmenis-codex-resume-")),
 );
 /** The body of each request Codex made to the model, oldest first. */
 const asked = [];
@@ -86,7 +86,11 @@ function open() {
     request,
     async initialize() {
       await request("initialize", {
-        clientInfo: { name: "buzz_resume_check", title: "Buzz", version: "0" },
+        clientInfo: {
+          name: "colmenis_resume_check",
+          title: "Colmenis",
+          version: "0",
+        },
         capabilities: { experimentalApi: true },
       });
       send({ method: "initialized" });
@@ -121,7 +125,12 @@ function open() {
   };
 }
 
-const MARKS = ["BUZZ-START", "BUZZ-JOINED", "BUZZ-RELEASED", "BUZZ-RESTARTED"];
+const MARKS = [
+  "COLMENIS-START",
+  "COLMENIS-JOINED",
+  "COLMENIS-RELEASED",
+  "COLMENIS-RESTARTED",
+];
 const seen = (body) => MARKS.filter((mark) => body.includes(mark)).join(" + ");
 try {
   await new Promise((resolve) => model.listen(0, "127.0.0.1", resolve));

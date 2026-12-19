@@ -205,7 +205,7 @@ function PageContext({
     <ResizableSidebar scope={scope} className="shell-sidebar">
       <div
         style={{ display: "contents" }}
-        data-buzz-launch-pending={ready ? undefined : "required"}
+        data-colmenis-launch-pending={ready ? undefined : "required"}
       >
         <PageSidebarState value={{ ...replacement, children }}>
           <SidebarSectionSources

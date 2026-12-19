@@ -28,7 +28,7 @@ import { isBuiltInSettingsSection } from "./settings-sections";
 import { linkedPage, linkedPageTarget } from "../features/pages/plugin-link";
 import { offerMessageLink } from "../features/pages/message-link";
 
-const channelsKey = "buzz.channels/channels";
+const channelsKey = "colmenis.channels/channels";
 const isMessageLink = (target: OpenTarget) =>
   target.kind === "conversation" && target.messageLink === true;
 /** Presentation-only lease for an already-confirmed Settings departure. */
@@ -169,7 +169,7 @@ export function useAppNavigation(
   const legacyHome = target.kind === "home";
   const legacyPage = useMemo(() => legacyPageTarget(target), [target]);
   const legacyMessagesSettings =
-    settings && target.section === "buzz.channels/messages";
+    settings && target.section === "colmenis.channels/messages";
   let waiting =
     legacyHome ||
     legacyPage !== undefined ||
@@ -187,7 +187,7 @@ export function useAppNavigation(
     if (startup === "loading") waiting = true;
     else if (
       plugins.activation[
-        target.kind === "page" ? target.pluginId : "buzz.channels"
+        target.kind === "page" ? target.pluginId : "colmenis.channels"
       ]?.status === "starting"
     )
       waiting = true;
@@ -270,7 +270,7 @@ export function useAppNavigation(
       services.navigationHost.resolve(state.attempt, {
         version: 1,
         kind: "page",
-        pluginId: "buzz.channels",
+        pluginId: "colmenis.channels",
         pageId: "channels",
       });
     else if (legacyPage)
@@ -830,7 +830,7 @@ export function useAppNavigation(
       dismiss({
         version: 1,
         kind: "page",
-        pluginId: "buzz.channels",
+        pluginId: "colmenis.channels",
         pageId: "channels",
         scope: here,
       });
@@ -840,8 +840,8 @@ export function useAppNavigation(
       // selected, authorized destination; never reconnect an unrelated community.
       if (
         (pageKey === channelsKey ||
-          pageKey === "buzz.repos/repos" ||
-          pageKey === "buzz.agents/agents" ||
+          pageKey === "colmenis.repos/repos" ||
+          pageKey === "colmenis.agents/agents" ||
           settings) &&
         !state.ingress &&
         (!failure ||
@@ -878,7 +878,7 @@ function legacyPageTarget(
       : {};
   if (
     target.kind === "page" &&
-    target.pluginId === "buzz.channels" &&
+    target.pluginId === "colmenis.channels" &&
     target.pageId === "channels" &&
     target.route?.version === 1 &&
     (target.route.params === "Inbox" || target.route.params === "Bestie")
@@ -887,7 +887,7 @@ function legacyPageTarget(
     return {
       version: 1,
       kind: "page",
-      pluginId: `buzz.${page}`,
+      pluginId: `colmenis.${page}`,
       pageId: page,
       ...scope,
     };
@@ -895,18 +895,18 @@ function legacyPageTarget(
   // Drafts & sent was briefly a Messages route, before that its own plugin.
   if (
     (target.kind === "page" &&
-      target.pluginId === "buzz.channels" &&
+      target.pluginId === "colmenis.channels" &&
       target.pageId === "channels" &&
       target.route?.version === 1 &&
       target.route.params === "drafts-sent") ||
     ((target.kind === "page" || target.kind === "plugin") &&
-      target.pluginId === "buzz.drafts-sent" &&
+      target.pluginId === "colmenis.drafts-sent" &&
       (target.pageId === undefined || target.pageId === "drafts-sent"))
   ) {
     return {
       version: 1,
       kind: "page",
-      pluginId: "buzz.drafts-and-sent",
+      pluginId: "colmenis.drafts-and-sent",
       pageId: "drafts-sent",
       ...scope,
     };

@@ -1,14 +1,14 @@
-//! Old Buzz linked `~/.local/bin/buzz` to the CLI inside its `Buzz.app`. This app
+//! The classic app linked `~/.local/bin/colmenis` to the CLI inside its `Buzz.app`. This app
 //! replaces that bundle without a CLI, and on a case-insensitive volume the link's
-//! `Contents/MacOS/buzz` then opens this app's `Buzz` executable, so every `buzz`
-//! command launches and foregrounds Buzz. Startup removes the link once no file
-//! named exactly `buzz` is beside its target; a dangling link is removed too,
+//! `Contents/MacOS/colmenis` then opens this app's `Colmenis` executable, so every `colmenis`
+//! command launches and foregrounds Colmenis. Startup removes the link once no file
+//! named exactly `colmenis` is beside its target; a dangling link is removed too,
 //! because installing this app at its target turns it into the same launcher.
 use std::path::Path;
 
 pub(crate) fn remove_stale(local_bin: &Path) -> std::io::Result<()> {
-    let link = local_bin.join("buzz");
-    // Old Buzz linked only to the absolute `buzz` inside its own `Buzz.app`.
+    let link = local_bin.join("colmenis");
+    // The classic app linked only to the absolute `colmenis` inside its own `Buzz.app`.
     let Ok(target) = std::fs::read_link(&link) else {
         return Ok(());
     };
@@ -16,7 +16,7 @@ pub(crate) fn remove_stale(local_bin: &Path) -> std::io::Result<()> {
         return Ok(());
     };
     if !target.is_absolute()
-        || target.file_name() != Some("buzz".as_ref())
+        || target.file_name() != Some("colmenis".as_ref())
         || !directory.ends_with("Buzz.app/Contents/MacOS")
     {
         return Ok(());
@@ -24,7 +24,7 @@ pub(crate) fn remove_stale(local_bin: &Path) -> std::io::Result<()> {
     match std::fs::read_dir(directory) {
         Ok(entries) => {
             for entry in entries {
-                if entry?.file_name() == "buzz" {
+                if entry?.file_name() == "colmenis" {
                     return Ok(());
                 }
             }
@@ -42,13 +42,13 @@ mod tests {
     use std::os::unix::fs::symlink;
 
     #[test]
-    fn removes_only_old_buzz_links_without_a_cli() {
+    fn removes_only_classic_links_without_a_cli() {
         let root = tempfile::tempdir().unwrap();
         let root = root.path();
         for (bundle, executable) in [
-            ("Buzz.app", "Buzz"),
-            ("Old/Buzz.app", "buzz"),
-            ("Other.app", "Buzz"),
+            ("Buzz.app", "Colmenis"),
+            ("Old/Buzz.app", "colmenis"),
+            ("Other.app", "Colmenis"),
         ] {
             let directory = root.join(bundle).join("Contents/MacOS");
             fs::create_dir_all(&directory).unwrap();
@@ -56,15 +56,15 @@ mod tests {
         }
         let local_bin = root.join("bin");
         fs::create_dir(&local_bin).unwrap();
-        let link = local_bin.join("buzz");
+        let link = local_bin.join("colmenis");
         // Case-collided and dangling `Buzz.app` links go; the CLI, other bundles,
         // relative links and files stay.
         for (target, removed) in [
-            (root.join("Buzz.app/Contents/MacOS/buzz"), true),
-            (root.join("Gone/Buzz.app/Contents/MacOS/buzz"), true),
-            (root.join("Old/Buzz.app/Contents/MacOS/buzz"), false),
-            (root.join("Other.app/Contents/MacOS/buzz"), false),
-            ("../Buzz.app/Contents/MacOS/buzz".into(), false),
+            (root.join("Buzz.app/Contents/MacOS/colmenis"), true),
+            (root.join("Gone/Buzz.app/Contents/MacOS/colmenis"), true),
+            (root.join("Old/Buzz.app/Contents/MacOS/colmenis"), false),
+            (root.join("Other.app/Contents/MacOS/colmenis"), false),
+            ("../Buzz.app/Contents/MacOS/colmenis".into(), false),
         ] {
             symlink(&target, &link).unwrap();
             remove_stale(&local_bin).unwrap();

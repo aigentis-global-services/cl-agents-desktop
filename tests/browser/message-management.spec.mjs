@@ -27,7 +27,7 @@ test("discarding an orphan already removed by another window closes confirmation
   await page.addInitScript(
     ({ scope, message }) => {
       localStorage.setItem(
-        `buzz-outbox-v1:${scope}`,
+        `colmenis-outbox-v1:${scope}`,
         JSON.stringify([
           {
             event: message,
@@ -219,7 +219,7 @@ test("manage a channel message, peer unread state, and its thread", async ({
   await expect(row).toContainText("Edited from thread");
   await page
     .locator(
-      '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
+      '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
     )
     .click();
   for (const width of [900, 390]) {

@@ -48,7 +48,7 @@ const conversation = {
   root,
 };
 const prompt = (content: string) =>
-  `<context>\nScope: thread\n</context>\n\n<buzz-event type="mention">\nEvent ID: e\nFrom: Sam (npub: npub1x, hex: ${"a".repeat(64)})\nContent: ${content}\nTags: []\n</buzz-event>`;
+  `<context>\nScope: thread\n</context>\n\n<colmenis-event type="mention">\nEvent ID: e\nFrom: Sam (npub: npub1x, hex: ${"a".repeat(64)})\nContent: ${content}\nTags: []\n</colmenis-event>`;
 let clock = 0;
 const line = (type: string, content: unknown, extra = {}) =>
   JSON.stringify({
@@ -151,7 +151,7 @@ it("groups a session file into prompted turns with steering, tools and replies",
 
 const send = (id: string, text: string, tool = "send") =>
   line("assistant", [
-    { type: "tool_use", id, name: `mcp__buzz__${tool}`, input: { text } },
+    { type: "tool_use", id, name: `mcp__colmenis__${tool}`, input: { text } },
   ]);
 const result = (id: string, content: string, is_error = false) =>
   line("user", [{ type: "tool_result", tool_use_id: id, content, is_error }]);
@@ -165,7 +165,7 @@ it("shows what the agent posted as its reply once sent, and names Colmenis tools
         {
           type: "tool_use",
           id: "r",
-          name: "mcp__buzz__read",
+          name: "mcp__colmenis__read",
           input: { thread: root },
         },
       ]),
@@ -184,7 +184,7 @@ it("shows what the agent posted as its reply once sent, and names Colmenis tools
   );
   expect(turn?.items).toEqual([
     expect.objectContaining({ type: "prompt", text: "review it" }),
-    expect.objectContaining({ type: "tool", title: "buzz.read" }),
+    expect.objectContaining({ type: "tool", title: "colmenis.read" }),
     expect.objectContaining({
       type: "message",
       text: "Looks good.",
@@ -241,7 +241,7 @@ it("keeps steps before the first loaded prompt as a partial turn", () => {
 });
 
 it("names projects as Claude Code does", () => {
-  expect(projectName("/Users/me/.buzz")).toBe("-Users-me--buzz");
+  expect(projectName("/Users/me/.colmenis")).toBe("-Users-me--colmenis");
   expect(projectName("/Users/me/my_repo")).toBe("-Users-me-my-repo");
 });
 
@@ -350,7 +350,7 @@ function host(files: Record<string, string>) {
     if (["list", "starts", "size", "read-page"].includes(id))
       return listed(id, options);
     let code = 0;
-    if (id === "workspace") options.onStdout?.("/Users/me/.buzz\n");
+    if (id === "workspace") options.onStdout?.("/Users/me/.colmenis\n");
     if (id === "read") {
       reads.push(options);
       const path = options.args?.[0] ?? "";
@@ -370,7 +370,7 @@ function host(files: Record<string, string>) {
   return { spawn, reads, home };
 }
 
-const savedPath = "./-Users-me--buzz/session-1.jsonl";
+const savedPath = "./-Users-me--colmenis/session-1.jsonl";
 
 const ownerReads = {
   ownerReadable: () => true,
@@ -429,7 +429,7 @@ it("opens only the bound saved tail before reading canonical order across sessio
         timestamp: "2026-01-01T00:00:01Z",
       }),
     ].join("\n"),
-    "./-Users-me--buzz/discovered.jsonl": line(
+    "./-Users-me--colmenis/discovered.jsonl": line(
       "user",
       turn("discovered prompt"),
       { uuid: "discovered", timestamp: "2026-01-02T00:00:00Z" },
@@ -437,7 +437,7 @@ it("opens only the bound saved tail before reading canonical order across sessio
   });
   const preview = await runtime.transcriptPreview(
     conversation,
-    "~/.buzz",
+    "~/.colmenis",
     false,
     signal,
   );
@@ -468,7 +468,7 @@ it("opens only the bound saved tail before reading canonical order across sessio
 
   const canonical = await runtime.transcript(
     conversation,
-    "~/.buzz",
+    "~/.colmenis",
     false,
     signal,
   );
@@ -488,7 +488,7 @@ it.each(["bound", "inspected"] as const)(
       placement,
     );
     await expect(
-      runtime.transcriptPreview(conversation, "~/.buzz", false, signal),
+      runtime.transcriptPreview(conversation, "~/.colmenis", false, signal),
     ).resolves.toBeUndefined();
     expect(spawn).not.toHaveBeenCalled();
   },
@@ -506,9 +506,14 @@ it("leaves a prompt without a timestamp to the full reader's preceding turn cloc
     ].join("\n"),
   });
   await expect(
-    runtime.transcriptPreview(conversation, "~/.buzz", false, signal),
+    runtime.transcriptPreview(conversation, "~/.colmenis", false, signal),
   ).resolves.toBeUndefined();
-  const full = await runtime.transcript(conversation, "~/.buzz", false, signal);
+  const full = await runtime.transcript(
+    conversation,
+    "~/.colmenis",
+    false,
+    signal,
+  );
   expect(full?.turns.at(-1)).toMatchObject({
     turnId: "latest",
     startedAt: Date.parse("2026-01-03T00:00:00Z"),
@@ -530,11 +535,11 @@ it("leaves a visible clock rollback to canonical timestamp order", async () => {
     ].join("\n"),
   });
   await expect(
-    runtime.transcriptPreview(conversation, "~/.buzz", false, signal),
+    runtime.transcriptPreview(conversation, "~/.colmenis", false, signal),
   ).resolves.toBeUndefined();
   const canonical = await runtime.transcript(
     conversation,
-    "~/.buzz",
+    "~/.colmenis",
     false,
     signal,
   );
@@ -547,7 +552,7 @@ it("leaves a visible clock rollback to canonical timestamp order", async () => {
 it("does not preview an ID saved for another agent or conversation, or only discovered on disk", async () => {
   const { runtime, spawn, signal } = previewHost({
     [savedPath]: line("user", turn("saved prompt")),
-    "./-Users-me--buzz/discovered.jsonl": line(
+    "./-Users-me--colmenis/discovered.jsonl": line(
       "user",
       turn("discovered prompt"),
     ),
@@ -560,7 +565,7 @@ it("does not preview an ID saved for another agent or conversation, or only disc
     await expect(
       runtime.transcriptPreview(
         { ...conversation, ...mismatch },
-        "~/.buzz",
+        "~/.colmenis",
         false,
         signal,
       ),
@@ -590,11 +595,11 @@ it.each(["queued steer", "user steer"] as const)(
       ].join("\n"),
     });
     await expect(
-      runtime.transcriptPreview(conversation, "~/.buzz", false, signal),
+      runtime.transcriptPreview(conversation, "~/.colmenis", false, signal),
     ).resolves.toBeUndefined();
     const canonical = await runtime.transcript(
       conversation,
-      "~/.buzz",
+      "~/.colmenis",
       false,
       signal,
     );
@@ -633,7 +638,7 @@ it.each(["discarded", "retained"] as const)(
     });
     const preview = await runtime.transcriptPreview(
       conversation,
-      "~/.buzz",
+      "~/.colmenis",
       false,
       signal,
     );
@@ -647,7 +652,7 @@ it.each(["discarded", "retained"] as const)(
       },
     ];
     const latest = (working: boolean) =>
-      runtime.latestTurns(conversation, "~/.buzz", working, signal, []);
+      runtime.latestTurns(conversation, "~/.colmenis", working, signal, []);
     await expect(latest(true)).resolves.toMatchObject(visibleTurns);
     if (location === "retained") {
       expect(preview).toBeUndefined();
@@ -662,18 +667,18 @@ it.each(["discarded", "retained"] as const)(
 it("uses canonical discovery directly for a saved file small enough to fit one page", async () => {
   const { runtime, spawn, signal } = previewHost({
     [savedPath]: line("user", turn("saved prompt")),
-    "./-Users-me--buzz/discovered.jsonl": line(
+    "./-Users-me--colmenis/discovered.jsonl": line(
       "user",
       turn("discovered prompt"),
     ),
   });
   await expect(
-    runtime.transcriptPreview(conversation, "~/.buzz", false, signal),
+    runtime.transcriptPreview(conversation, "~/.colmenis", false, signal),
   ).resolves.toBeUndefined();
   expect(spawn.mock.calls.some(([id]) => id === "read-page")).toBe(false);
   const canonical = await runtime.transcript(
     conversation,
-    "~/.buzz",
+    "~/.colmenis",
     false,
     signal,
   );
@@ -692,12 +697,12 @@ it("leaves a 9 MiB session record for canonical history", async () => {
     ].join("\n"),
   });
   await expect(
-    runtime.transcriptPreview(conversation, "~/.buzz", false, signal),
+    runtime.transcriptPreview(conversation, "~/.colmenis", false, signal),
   ).resolves.toBeUndefined();
   expect(reads).toHaveLength(0);
   const canonical = await runtime.transcript(
     conversation,
-    "~/.buzz",
+    "~/.colmenis",
     false,
     signal,
   );
@@ -709,22 +714,22 @@ it("leaves a 9 MiB session record for canonical history", async () => {
 
 it("reads the session file from the project of the agent's workspace", async () => {
   const { spawn, reads } = host({
-    "./-Users-me--buzz/session-1.jsonl": file(),
+    "./-Users-me--colmenis/session-1.jsonl": file(),
   });
   const read = await readTranscript(
     spawn,
-    "~/.buzz",
+    "~/.colmenis",
     conversation,
     false,
     new AbortController().signal,
   );
   expect(spawn).toHaveBeenCalledWith(
     "workspace",
-    expect.objectContaining({ cwd: "~/.buzz" }),
+    expect.objectContaining({ cwd: "~/.colmenis" }),
   );
   expect(reads[0]).toMatchObject({
     cwd: "~/.claude/projects",
-    args: ["./-Users-me--buzz/session-1.jsonl"],
+    args: ["./-Users-me--colmenis/session-1.jsonl"],
   });
   expect(read).toMatchObject({ more: false });
   expect(read?.turns).toHaveLength(2);
@@ -735,7 +740,7 @@ it("treats a missing session file as no transcript, not a failure", async () => 
   await expect(
     readTranscript(
       spawn,
-      "~/.buzz",
+      "~/.colmenis",
       conversation,
       false,
       new AbortController().signal,
@@ -749,7 +754,7 @@ const large = (...turns: string[]) => {
   clock = 0;
   const thread = `Session scope: thread\nChannel: dev (#channel)\nThread root: ${root}\nAgent: ${agent}`;
   return {
-    "./-Users-me--buzz/large.jsonl": [
+    "./-Users-me--colmenis/large.jsonl": [
       line(
         "user",
         prompt("first").replace("Scope: thread", `Scope: thread\n${thread}`),
@@ -770,7 +775,7 @@ it("reads a session too large to read whole a page at a time", async () => {
   );
   const read = await readTranscript(
     spawn,
-    "~/.buzz",
+    "~/.colmenis",
     conversation,
     false,
     new AbortController().signal,
@@ -800,7 +805,7 @@ it("stops reading a large session once it has its latest turns", async () => {
   );
   const read = await readTranscript(
     spawn,
-    "~/.buzz",
+    "~/.colmenis",
     conversation,
     false,
     new AbortController().signal,
@@ -834,7 +839,7 @@ it("reads no more than two pages of a large session with few turns", async () =>
   );
   const read = await readTranscript(
     spawn,
-    "~/.buzz",
+    "~/.colmenis",
     conversation,
     false,
     new AbortController().signal,
@@ -865,11 +870,11 @@ it("leaves other sessions' turns from before a large session's kept ones", async
   clock = -10;
   const { spawn } = host({
     ...files,
-    "./-Users-me--buzz/session-1.jsonl": line("user", prompt("old")),
+    "./-Users-me--colmenis/session-1.jsonl": line("user", prompt("old")),
   });
   const read = await readTranscript(
     spawn,
-    "~/.buzz",
+    "~/.colmenis",
     conversation,
     false,
     new AbortController().signal,
@@ -897,7 +902,7 @@ it("labels no turn of a cut session as its start", async () => {
   );
   const read = await readTranscript(
     spawn,
-    "~/.buzz",
+    "~/.colmenis",
     conversation,
     false,
     new AbortController().signal,
@@ -917,11 +922,11 @@ it("keeps no older sessions' turns when a cut session kept none", async () => {
   clock = -10;
   const { spawn } = host({
     ...files,
-    "./-Users-me--buzz/session-1.jsonl": line("user", prompt("old")),
+    "./-Users-me--colmenis/session-1.jsonl": line("user", prompt("old")),
   });
   const read = await readTranscript(
     spawn,
-    "~/.buzz",
+    "~/.colmenis",
     conversation,
     false,
     new AbortController().signal,
@@ -942,26 +947,26 @@ it("merges the agent's other sessions for the thread, oldest turn first", async 
   };
   const thread = `Session scope: thread\nChannel: dev (#channel)\nThread root: ${root}`;
   const { spawn } = host({
-    "./-Users-me--buzz/session-1.jsonl": session(20, thread, "latest"),
-    "./-Users-me--buzz/earlier.jsonl": session(
+    "./-Users-me--colmenis/session-1.jsonl": session(20, thread, "latest"),
+    "./-Users-me--colmenis/earlier.jsonl": session(
       10,
       `${thread}\nAgent: ${agent}`,
       "first",
     ),
     // Started before agents were named.
-    "./-Users-me--buzz/unnamed.jsonl": session(15, thread, "second"),
-    "./-Users-me--buzz/other-agent.jsonl": session(
+    "./-Users-me--colmenis/unnamed.jsonl": session(15, thread, "second"),
+    "./-Users-me--colmenis/other-agent.jsonl": session(
       12,
       `${thread}\nAgent: ${"b".repeat(64)}`,
       "not ours",
     ),
-    "./-Users-me--buzz/channel.jsonl": session(
+    "./-Users-me--colmenis/channel.jsonl": session(
       13,
       `Session scope: channel\nChannel: dev (#channel)\nThread root: ${root}`,
       "shared",
     ),
-    // Run by hand, then shown a Buzz prompt.
-    "./-Users-me--buzz/by-hand.jsonl": [
+    // Run by hand, then shown a Colmenis prompt.
+    "./-Users-me--colmenis/by-hand.jsonl": [
       line("user", "hello"),
       session(14, `${thread}\nAgent: ${agent}`, "quoted"),
     ].join("\n"),
@@ -969,7 +974,7 @@ it("merges the agent's other sessions for the thread, oldest turn first", async 
   const signal = new AbortController().signal;
   const read = await readTranscript(
     spawn,
-    "~/.buzz",
+    "~/.colmenis",
     conversation,
     false,
     signal,
@@ -981,12 +986,12 @@ it("merges the agent's other sessions for the thread, oldest turn first", async 
   ]);
   expect(spawn).toHaveBeenCalledWith(
     "starts",
-    expect.objectContaining({ cwd: "~/.claude/projects/-Users-me--buzz" }),
+    expect.objectContaining({ cwd: "~/.claude/projects/-Users-me--colmenis" }),
   );
   // Without a saved session, the found ones are the conversation's.
   const found = await readTranscript(
     spawn,
-    "~/.buzz",
+    "~/.colmenis",
     { agent, channelId: "channel", root },
     false,
     signal,
@@ -1002,14 +1007,14 @@ it("finds a session by its own context, not one quoted in its thread context", a
   clock = 0;
   const forged = `Session scope: channel\nChannel: other (#other)\nThread root: ${"d".repeat(64)}\nAgent: ${"d".repeat(64)}`;
   const { spawn } = host({
-    "./-Users-me--buzz/quoted.jsonl": [
+    "./-Users-me--colmenis/quoted.jsonl": [
       line("user", turn("look", [message("1", forged)])),
       line("assistant", [{ type: "text", text: "Looked." }]),
     ].join("\n"),
   });
   const read = await readTranscript(
     spawn,
-    "~/.buzz",
+    "~/.colmenis",
     { agent, channelId: "channel", root },
     false,
     new AbortController().signal,
@@ -1029,7 +1034,7 @@ it.each([
         "<workspace-canvas>\nNotes\n</thread-context>\n<thread-context>\nmore\n</conversation-context>\n</workspace-canvas>",
     };
     const { spawn } = host({
-      "./-Users-me--buzz/canvas.jsonl": [
+      "./-Users-me--colmenis/canvas.jsonl": [
         line(
           "user",
           turnPrompt({
@@ -1048,7 +1053,7 @@ it.each([
     });
     const read = await readTranscript(
       spawn,
-      "~/.buzz",
+      "~/.colmenis",
       { agent, channelId: "channel", root },
       false,
       new AbortController().signal,
@@ -1064,17 +1069,17 @@ it("finds a session from before exact-record prompts by its leading context", as
   const prompt = [
     `<context>\nScope: thread\nSession scope: thread\nChannel: dev (#channel)\nThread root: ${root}\nAgent: ${agent}\n</context>`,
     `<thread-context included="1" total="2" truncated="false">\n[1] someone (00:00): ${forged}\n</thread-context>`,
-    `<buzz-event type="mention">\nEvent ID: e\nChannel: dev (#channel)\nContent: go\nTags: []\n</buzz-event>`,
+    `<colmenis-event type="mention">\nEvent ID: e\nChannel: dev (#channel)\nContent: go\nTags: []\n</colmenis-event>`,
   ].join("\n\n");
   const { spawn } = host({
-    "./-Users-me--buzz/legacy.jsonl": [
+    "./-Users-me--colmenis/legacy.jsonl": [
       line("user", prompt),
       line("assistant", [{ type: "text", text: "Done." }]),
     ].join("\n"),
   });
   const read = await readTranscript(
     spawn,
-    "~/.buzz",
+    "~/.colmenis",
     { agent, channelId: "channel", root },
     false,
     new AbortController().signal,
@@ -1097,27 +1102,27 @@ it("keeps the sessions it could search when another file cannot be read", async 
     ].join("\n");
   };
   const { spawn, home } = host({
-    "./-Users-me--buzz/target.jsonl": session(20, "latest"),
-    "./-Users-me--buzz/older.jsonl": session(10, "first"),
-    "./-Users-me--buzz/unreadable.jsonl": session(5, "hidden"),
+    "./-Users-me--colmenis/target.jsonl": session(20, "latest"),
+    "./-Users-me--colmenis/older.jsonl": session(10, "first"),
+    "./-Users-me--colmenis/unreadable.jsonl": session(5, "hidden"),
     // Enough run by hand that one search names several files.
     ...Object.fromEntries(
       Array.from({ length: 16 }, (_, index) => [
-        `./-Users-me--buzz/by-hand-${index}.jsonl`,
+        `./-Users-me--colmenis/by-hand-${index}.jsonl`,
         line("user", "hello"),
       ]),
     ),
   });
   const unreadable = join(
     home,
-    ".claude/projects/-Users-me--buzz/unreadable.jsonl",
+    ".claude/projects/-Users-me--colmenis/unreadable.jsonl",
   );
   chmodSync(unreadable, 0);
   const signal = new AbortController().signal;
   const place = { agent, channelId: "channel", root };
   const saved = await readTranscript(
     spawn,
-    "~/.buzz",
+    "~/.colmenis",
     { ...place, sessionId: "target" },
     false,
     signal,
@@ -1133,7 +1138,13 @@ it("keeps the sessions it could search when another file cannot be read", async 
       .flatMap(([, options]) => options?.args ?? []);
   const first = searched().length;
   // Without a saved session, the ones it searched are still found.
-  const found = await readTranscript(spawn, "~/.buzz", place, false, signal);
+  const found = await readTranscript(
+    spawn,
+    "~/.colmenis",
+    place,
+    false,
+    signal,
+  );
   expect(found?.turns.map((turn) => turn.sessionId)).toEqual([
     "older",
     "target",
@@ -1142,7 +1153,13 @@ it("keeps the sessions it could search when another file cannot be read", async 
   // The next read searched again the file it could not read, and only that.
   expect(searched().slice(first)).toEqual(["unreadable.jsonl"]);
   chmodSync(unreadable, 0o644);
-  const retried = await readTranscript(spawn, "~/.buzz", place, false, signal);
+  const retried = await readTranscript(
+    spawn,
+    "~/.colmenis",
+    place,
+    false,
+    signal,
+  );
   expect(retried?.turns.map((turn) => turn.sessionId)).toEqual([
     "unreadable",
     "older",
@@ -1153,13 +1170,16 @@ it("keeps the sessions it could search when another file cannot be read", async 
 
 it("fails, not reports no transcript, when it found none and could not search everything", async () => {
   const { spawn, home } = host({
-    "./-Users-me--buzz/unreadable.jsonl": file(),
+    "./-Users-me--colmenis/unreadable.jsonl": file(),
   });
-  chmodSync(join(home, ".claude/projects/-Users-me--buzz/unreadable.jsonl"), 0);
+  chmodSync(
+    join(home, ".claude/projects/-Users-me--colmenis/unreadable.jsonl"),
+    0,
+  );
   await expect(
     readTranscript(
       spawn,
-      "~/.buzz",
+      "~/.colmenis",
       { agent, channelId: "channel", root },
       false,
       new AbortController().signal,
@@ -1181,7 +1201,7 @@ function partlyWritten() {
     ),
     line("assistant", [{ type: "text", text: "re: first" }]),
   ].join("\n");
-  const path = "./-Users-me--buzz/writing.jsonl";
+  const path = "./-Users-me--colmenis/writing.jsonl";
   const files = { [path]: whole.slice(0, whole.indexOf("Thread root")) };
   const { spawn, home } = host(files);
   const complete = (at: Date) => {
@@ -1198,10 +1218,16 @@ it("searches a session again once its cut-off first prompt is written", async ()
   const { spawn, complete } = partlyWritten();
   const signal = new AbortController().signal;
   await expect(
-    readTranscript(spawn, "~/.buzz", thread, false, signal),
+    readTranscript(spawn, "~/.colmenis", thread, false, signal),
   ).resolves.toBeUndefined();
   complete(new Date());
-  const read = await readTranscript(spawn, "~/.buzz", thread, false, signal);
+  const read = await readTranscript(
+    spawn,
+    "~/.colmenis",
+    thread,
+    false,
+    signal,
+  );
   expect(read?.turns.map((turn) => turn.sessionId)).toEqual(["writing"]);
 });
 
@@ -1209,14 +1235,20 @@ it("searches every session again after the clock is set back", async () => {
   const { spawn, complete } = partlyWritten();
   const signal = new AbortController().signal;
   await expect(
-    readTranscript(spawn, "~/.buzz", thread, false, signal),
+    readTranscript(spawn, "~/.colmenis", thread, false, signal),
   ).resolves.toBeUndefined();
   // Written before the clock's new time, so no listing of changes finds it.
   const earlier = Date.now() - 3_600_000;
   complete(new Date(earlier - 60_000));
   const now = vi.spyOn(Date, "now").mockReturnValue(earlier);
   try {
-    const read = await readTranscript(spawn, "~/.buzz", thread, false, signal);
+    const read = await readTranscript(
+      spawn,
+      "~/.colmenis",
+      thread,
+      false,
+      signal,
+    );
     expect(read?.turns.map((turn) => turn.sessionId)).toEqual(["writing"]);
   } finally {
     now.mockRestore();
@@ -1227,7 +1259,7 @@ it("passes this platform's base64 a session path it reads as a file", async () =
   const { spawn, reads } = host({});
   await readTranscript(
     spawn,
-    "~/.buzz",
+    "~/.colmenis",
     conversation,
     false,
     new AbortController().signal,
@@ -1236,8 +1268,8 @@ it("passes this platform's base64 a session path it reads as a file", async () =
   const read = manifest.host.processes.find((process) => process.id === "read");
   const root = mkdtempSync(join(tmpdir(), "claude-projects-"));
   try {
-    mkdirSync(join(root, "-Users-me--buzz"));
-    writeFileSync(join(root, "-Users-me--buzz", "session-1.jsonl"), "{}\n");
+    mkdirSync(join(root, "-Users-me--colmenis"));
+    writeFileSync(join(root, "-Users-me--colmenis", "session-1.jsonl"), "{}\n");
     const output = execFileSync(
       read?.program ?? "",
       [...(read?.args ?? []), path],
@@ -1300,7 +1332,7 @@ it("shows a notice only after the prompt saved under its message's id", () => {
 it("reads a session's latest whole turns from its end", async () => {
   clock = 0;
   const { spawn } = host({
-    "./-Users-me--buzz/session-1.jsonl": [
+    "./-Users-me--colmenis/session-1.jsonl": [
       line("user", prompt("older")),
       line("assistant", [{ type: "text", text: "x".repeat(3 << 20) }]),
       line("assistant", [{ type: "text", text: "older reply" }]),
@@ -1310,7 +1342,7 @@ it("reads a session's latest whole turns from its end", async () => {
   });
   const turns = await readLatestTurns(
     spawn,
-    "~/.buzz",
+    "~/.colmenis",
     conversation,
     true,
     new AbortController().signal,
@@ -1335,7 +1367,7 @@ it("requests a full read when a clipped turn contains a delivered steer", async 
   clock = 0;
   const session = { ...conversation, sessionId: "clipped-steer" };
   const { spawn } = host({
-    "./-Users-me--buzz/clipped-steer.jsonl": [
+    "./-Users-me--colmenis/clipped-steer.jsonl": [
       line("user", turn("older")),
       line("assistant", [{ type: "text", text: "x".repeat(3 << 20) }]),
       line("attachment", undefined, {
@@ -1351,16 +1383,28 @@ it("requests a full read when a clipped turn contains a delivered steer", async 
   });
   const signal = new AbortController().signal;
   await expect(
-    readLatestTurns(spawn, "~/.buzz", session, true, signal),
+    readLatestTurns(spawn, "~/.colmenis", session, true, signal),
   ).resolves.toBeUndefined();
-  const full = await readTranscript(spawn, "~/.buzz", session, true, signal);
+  const full = await readTranscript(
+    spawn,
+    "~/.colmenis",
+    session,
+    true,
+    signal,
+  );
   expect(full?.turns[0]?.items).toMatchObject([
     { text: "older" },
     expect.anything(),
     expect.objectContaining({ text: "also lint", steer: true }),
     expect.objectContaining({ text: "Lint passed." }),
   ]);
-  const latest = await readLatestTurns(spawn, "~/.buzz", session, true, signal);
+  const latest = await readLatestTurns(
+    spawn,
+    "~/.colmenis",
+    session,
+    true,
+    signal,
+  );
   expect(latest?.map(({ turnId }) => turnId)).toEqual(["u5"]);
 });
 
@@ -1380,7 +1424,7 @@ it("keeps an incomplete UTF-8 record across working polls and retries from the a
   const accepted: WorkingPoll = {};
   const full = await readTranscript(
     spawn,
-    "~/.buzz",
+    "~/.colmenis",
     conversation,
     true,
     signal,
@@ -1399,7 +1443,7 @@ it("keeps an incomplete UTF-8 record across working polls and retries from the a
   const latest = (poll: WorkingPoll) =>
     readLatestTurns(
       spawn,
-      "~/.buzz",
+      "~/.colmenis",
       conversation,
       true,
       signal,
@@ -1437,7 +1481,7 @@ it("matches each accepted working poll to a full read of the same session bytes"
   const path = join(home, ".claude/projects", savedPath);
   const disk = manifestProcesses(home);
   const args = [
-    "~/.buzz",
+    "~/.colmenis",
     conversation,
     true,
     new AbortController().signal,
@@ -1536,7 +1580,7 @@ it("matches each accepted working poll to a full read of the same session bytes"
 it("requests a full read immediately for a second oversized working turn", async () => {
   clock = 0;
   const session = { ...conversation, sessionId: "consecutive-oversized" };
-  const path = "./-Users-me--buzz/consecutive-oversized.jsonl";
+  const path = "./-Users-me--colmenis/consecutive-oversized.jsonl";
   const progress = JSON.stringify({
     type: "progress",
     text: "x".repeat(3 << 20),
@@ -1545,7 +1589,7 @@ it("requests a full read immediately for a second oversized working turn", async
     `${line("user", prompt(text))}\n${progress}\n`;
   const { spawn, home } = host({ [path]: oversizedTurn("first") });
   const signal = new AbortController().signal;
-  const args = [spawn, "~/.buzz", session, true, signal] as const;
+  const args = [spawn, "~/.colmenis", session, true, signal] as const;
   vi.useFakeTimers({ toFake: ["Date"] });
   try {
     vi.setSystemTime(1_000_000);
@@ -1575,7 +1619,7 @@ it("reads a turn larger than the chunk in full only every 30 s, keeping what is 
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(1_000_000);
   const latest = (working = true) =>
-    readLatestTurns(spawn, "~/.buzz", conversation, working, signal);
+    readLatestTurns(spawn, "~/.colmenis", conversation, working, signal);
   try {
     expect((await latest())?.[0]?.turnId).toBe("u1");
     append("x".repeat(3 << 20));
@@ -1589,7 +1633,7 @@ it("reads a turn larger than the chunk in full only every 30 s, keeping what is 
     await expect(latest(false)).resolves.toBeUndefined();
     const stopped = await readTranscript(
       spawn,
-      "~/.buzz",
+      "~/.colmenis",
       conversation,
       false,
       signal,
@@ -1607,7 +1651,7 @@ it("reads a turn larger than the chunk in full only every 30 s, keeping what is 
 it("shows a session's prompt once over the latest turns it swaps in", async () => {
   clock = 0;
   const { spawn } = host({
-    "./-Users-me--buzz/session-1.jsonl": [
+    "./-Users-me--colmenis/session-1.jsonl": [
       line("user", prompt("latest")),
       line("assistant", [{ type: "text", text: "re: latest" }]),
     ].join("\n"),
@@ -1636,7 +1680,7 @@ it("shows a session's prompt once over the latest turns it swaps in", async () =
         place: (_agent: string, _key: string, workspace: string) => workspace,
       } as never,
       conversation,
-      "~/.buzz",
+      "~/.colmenis",
       false,
       new AbortController().signal,
       held,
@@ -1669,7 +1713,7 @@ it("shows a session's prompt once over the latest turns it swaps in", async () =
 it("discovers a community transcript from a different source channel", async () => {
   clock = 0;
   const { spawn } = host({
-    "./-Users-me--buzz/community.jsonl": [
+    "./-Users-me--colmenis/community.jsonl": [
       line(
         "user",
         turnPrompt({
@@ -1686,7 +1730,7 @@ it("discovers a community transcript from a different source channel", async () 
   });
   const read = await readTranscript(
     spawn,
-    "~/.buzz",
+    "~/.colmenis",
     { agent, channelId: "other", community: true },
     false,
     new AbortController().signal,
@@ -1696,7 +1740,7 @@ it("discovers a community transcript from a different source channel", async () 
 
 it("discovers a community session whose first turn was an unaddressed wake", async () => {
   const { spawn } = host({
-    "./-Users-me--buzz/wake.jsonl": [
+    "./-Users-me--colmenis/wake.jsonl": [
       line(
         "user",
         `<context>\nScope: standalone\nSession scope: community\nAgent: ${agent}\n</context>\n\ncheck`,
@@ -1706,7 +1750,7 @@ it("discovers a community session whose first turn was an unaddressed wake", asy
   });
   const read = await readTranscript(
     spawn,
-    "~/.buzz",
+    "~/.colmenis",
     { agent, channelId: "other", community: true },
     false,
     new AbortController().signal,

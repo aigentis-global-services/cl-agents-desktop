@@ -22,7 +22,7 @@ const { readCredential, readers } = vi.hoisted(() => ({
       args: [
         "find-generic-password",
         "-s",
-        "buzz-desktop",
+        "colmenis-desktop",
         "-a",
         "secrets",
         "-w",
@@ -31,7 +31,7 @@ const { readCredential, readers } = vi.hoisted(() => ({
     },
     linux: {
       command: "secret-tool",
-      args: ["lookup", "service", "buzz-desktop", "username", "secrets"],
+      args: ["lookup", "service", "colmenis-desktop", "username", "secrets"],
       failure: "Secret service read unavailable",
     },
   } as const,
@@ -72,12 +72,12 @@ function onPlatform(platform: NodeJS.Platform) {
 const platforms = Object.keys(readers) as (keyof typeof readers)[];
 
 beforeEach(() => {
-  // Neutralize every BUZZ_ input the config reads: loadEnv would otherwise mix
+  // Neutralize every COLMENIS_ input the config reads: loadEnv would otherwise mix
   // a developer's .env.local into what these tests assert.
-  vi.stubEnv("BUZZ_RELAY_URL", "");
-  vi.stubEnv("BUZZ_COMMUNITY_ALIASES", "");
-  vi.stubEnv("BUZZ_DEV_VIEWER", "");
-  vi.stubEnv("BUZZ_DEV_OPEN_RELAY", "");
+  vi.stubEnv("COLMENIS_RELAY_URL", "");
+  vi.stubEnv("COLMENIS_COMMUNITY_ALIASES", "");
+  vi.stubEnv("COLMENIS_DEV_VIEWER", "");
+  vi.stubEnv("COLMENIS_DEV_OPEN_RELAY", "");
   onPlatform("darwin");
   readCredential.mockReset();
   readCredential.mockReturnValue(Buffer.from(credential));
@@ -96,7 +96,7 @@ async function startup(command: "serve" | "build" = "serve") {
     mode: command === "serve" ? "development" : "production",
   });
   const plugin = (resolved.plugins as Plugin[]).find(
-    (entry) => entry.name === "buzz-relay-broker",
+    (entry) => entry.name === "colmenis-relay-broker",
   );
   const server = createServer();
   servers.push(server);
@@ -120,33 +120,43 @@ async function startup(command: "serve" | "build" = "serve") {
 it.each(["", "  "])(
   "starts without the broker or credential access when no public pin is configured (%#)",
   async (configured) => {
-    vi.stubEnv("BUZZ_DEV_VIEWER", configured);
+    vi.stubEnv("COLMENIS_DEV_VIEWER", configured);
     const app = await startup();
     expect(app.plugin).toBeUndefined();
-    expect(app.resolved.define?.["import.meta.env.VITE_BUZZ_LIVE"]).toBe('"0"');
+    expect(app.resolved.define?.["import.meta.env.VITE_COLMENIS_LIVE"]).toBe(
+      '"0"',
+    );
     expect(
-      app.resolved.define?.["import.meta.env.VITE_BUZZ_FRONTEND_SOURCE_STATE"],
+      app.resolved.define?.[
+        "import.meta.env.VITE_COLMENIS_FRONTEND_SOURCE_STATE"
+      ],
     ).toBe('"unknown"');
     expect(readCredential).not.toHaveBeenCalled();
   },
 );
 
 it("never registers the broker for production builds, even with a configured pin", async () => {
-  vi.stubEnv("BUZZ_DEV_VIEWER", viewer);
+  vi.stubEnv("COLMENIS_DEV_VIEWER", viewer);
   const root = fileURLToPath(new URL("../../../", import.meta.url));
   vi.spyOn(process, "cwd").mockReturnValue(tmpdir());
   const app = await startup("build");
   expect(app.plugin).toBeUndefined();
-  expect(app.resolved.define?.["import.meta.env.VITE_BUZZ_LIVE"]).toBe('"0"');
+  expect(app.resolved.define?.["import.meta.env.VITE_COLMENIS_LIVE"]).toBe(
+    '"0"',
+  );
   const revision =
-    app.resolved.define?.["import.meta.env.VITE_BUZZ_FRONTEND_SOURCE_REVISION"];
+    app.resolved.define?.[
+      "import.meta.env.VITE_COLMENIS_FRONTEND_SOURCE_REVISION"
+    ];
   if (existsSync(join(root, ".git"))) {
     expect(revision).toMatch(/^"(?:[a-f\d]{40}|[a-f\d]{64})"$/i);
   } else {
     expect(revision).toBe('""');
   }
   expect(
-    app.resolved.define?.["import.meta.env.VITE_BUZZ_FRONTEND_SOURCE_STATE"],
+    app.resolved.define?.[
+      "import.meta.env.VITE_COLMENIS_FRONTEND_SOURCE_STATE"
+    ],
   ).toMatch(/^"(?:clean|dirty|unknown)"$/);
   expect(readCredential).not.toHaveBeenCalled();
 });
@@ -159,10 +169,10 @@ it.each([
 ])(
   "rejects missing/invalid public configuration before Keychain access (%#)",
   async (configured) => {
-    vi.stubEnv("BUZZ_DEV_VIEWER", configured);
+    vi.stubEnv("COLMENIS_DEV_VIEWER", configured);
     const app = await startup();
     await expect(app.start()).rejects.toThrow(
-      "Set BUZZ_DEV_VIEWER in .env.local",
+      "Set COLMENIS_DEV_VIEWER in .env.local",
     );
     expect(readCredential).not.toHaveBeenCalled();
     expect(app.use).not.toHaveBeenCalled();
@@ -180,7 +190,7 @@ it.each(
   "uses the explicit matching public identity through Vite startup on %s (%#)",
   async (platform, configured) => {
     onPlatform(platform);
-    vi.stubEnv("BUZZ_DEV_VIEWER", configured);
+    vi.stubEnv("COLMENIS_DEV_VIEWER", configured);
     const app = await startup();
     await app.start();
     expect(readCredential).toHaveBeenCalledExactlyOnceWith(
@@ -192,9 +202,11 @@ it.each(
     expect(app.info).toHaveBeenCalledWith(
       expect.stringContaining(`signing as ${viewer.slice(0, 8)}`),
     );
-    expect(app.resolved.define?.["import.meta.env.VITE_BUZZ_LIVE"]).toBe('"1"');
+    expect(app.resolved.define?.["import.meta.env.VITE_COLMENIS_LIVE"]).toBe(
+      '"1"',
+    );
     expect(JSON.stringify(app.resolved.define)).not.toContain(
-      "BUZZ_DEV_VIEWER",
+      "COLMENIS_DEV_VIEWER",
     );
     expect(JSON.stringify(app.info.mock.calls)).not.toContain(credential);
   },
@@ -204,7 +216,7 @@ it.each(["win32", "freebsd"] as const)(
   "refuses an unsupported platform before touching any credential reader (%s)",
   async (platform) => {
     onPlatform(platform);
-    vi.stubEnv("BUZZ_DEV_VIEWER", viewer);
+    vi.stubEnv("COLMENIS_DEV_VIEWER", viewer);
     const app = await startup();
     await expect(app.start()).rejects.toThrow(
       `macOS or Linux only (this is ${platform}); no credential fallback`,
@@ -216,7 +228,7 @@ it.each(["win32", "freebsd"] as const)(
 );
 
 it("rejects a different Keychain identity instead of adopting it", async () => {
-  vi.stubEnv("BUZZ_DEV_VIEWER", viewer);
+  vi.stubEnv("COLMENIS_DEV_VIEWER", viewer);
   readCredential.mockReturnValue(
     Buffer.from(
       JSON.stringify({ identity: nip19.nsecEncode(generateSecretKey()) }),
@@ -224,7 +236,7 @@ it("rejects a different Keychain identity instead of adopting it", async () => {
   );
   const app = await startup();
   await expect(app.start()).rejects.toThrow(
-    "Keychain identity does not match BUZZ_DEV_VIEWER",
+    "Keychain identity does not match COLMENIS_DEV_VIEWER",
   );
   expect(app.use).not.toHaveBeenCalled();
   expect(app.info).not.toHaveBeenCalled();
@@ -234,7 +246,7 @@ it.each(platforms)(
   "fails closed when the %s credential read is denied, without leaking command output",
   async (platform) => {
     onPlatform(platform);
-    vi.stubEnv("BUZZ_DEV_VIEWER", viewer);
+    vi.stubEnv("COLMENIS_DEV_VIEWER", viewer);
     readCredential.mockImplementation(() => {
       throw new Error(credential);
     });
@@ -254,7 +266,7 @@ it.each(platforms)(
   "treats an empty %s credential read as unavailable instead of parsing nothing",
   async (platform) => {
     onPlatform(platform);
-    vi.stubEnv("BUZZ_DEV_VIEWER", viewer);
+    vi.stubEnv("COLMENIS_DEV_VIEWER", viewer);
     readCredential.mockReturnValue(Buffer.from("\n"));
     const app = await startup();
     await expect(app.start()).rejects.toThrow(readers[platform].failure);
@@ -268,7 +280,7 @@ it.each([
   JSON.stringify({ identity: "not-nip19" }),
   JSON.stringify({ identity: nip19.npubEncode(viewer) }),
 ])("rejects malformed or non-secret Keychain entries (%#)", async (raw) => {
-  vi.stubEnv("BUZZ_DEV_VIEWER", viewer);
+  vi.stubEnv("COLMENIS_DEV_VIEWER", viewer);
   readCredential.mockReturnValue(Buffer.from(raw));
   const app = await startup();
   await expect(app.start()).rejects.toThrow(
@@ -279,23 +291,23 @@ it.each([
 });
 
 it("loads the public pin from .env.local and lets explicit environment override it", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "buzz-viewer-"));
+  const dir = mkdtempSync(join(tmpdir(), "colmenis-viewer-"));
   const cwd = process.cwd();
   process.chdir(dir);
   try {
-    delete process.env.BUZZ_DEV_VIEWER;
+    delete process.env.COLMENIS_DEV_VIEWER;
     writeFileSync(
       join(dir, ".env.local"),
-      `BUZZ_DEV_VIEWER=${nip19.npubEncode(viewer)}\n`,
+      `COLMENIS_DEV_VIEWER=${nip19.npubEncode(viewer)}\n`,
     );
     const app = await startup();
     await app.start();
     expect(app.use).toHaveBeenCalledOnce();
 
-    vi.stubEnv("BUZZ_DEV_VIEWER", getPublicKey(generateSecretKey()));
+    vi.stubEnv("COLMENIS_DEV_VIEWER", getPublicKey(generateSecretKey()));
     const overridden = await startup();
     await expect(overridden.start()).rejects.toThrow(
-      "does not match BUZZ_DEV_VIEWER",
+      "does not match COLMENIS_DEV_VIEWER",
     );
     expect(overridden.use).not.toHaveBeenCalled();
   } finally {

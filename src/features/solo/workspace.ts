@@ -136,7 +136,7 @@ export function shareableInstructions(content: string): string {
 }
 
 /** A Canvas's workspace block: its settings, and whether its text is other
- * than what Buzz generates from them, so its owner edited it by hand.
+ * than what Colmenis generates from them, so its owner edited it by hand.
  * Undefined when the Canvas has no block or it cannot be read. */
 function workspaceBlock(content: string) {
   if (!content.startsWith(prefix)) return undefined;
@@ -165,7 +165,7 @@ export function ownerWorktreeRules(content: string) {
   return !!block?.edited && !!block.value.worktree;
 }
 
-/** A Canvas as its agent reads it. A workspace block that Buzz generated is
+/** A Canvas as its agent reads it. A workspace block that Colmenis generated is
  * printed again from its settings, so what an agent is told can change
  * without changing what Canvases hold. `elsewhere`: the conversation works in
  * a folder of its own, or where the plugin that manages it says, so the block

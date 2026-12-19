@@ -114,7 +114,7 @@ it("re-reads on same-origin storage events and ignores unrelated keys", () => {
   );
   window.dispatchEvent(
     new StorageEvent("storage", {
-      key: "buzz-appearance.v1",
+      key: "colmenis-appearance.v1",
       storageArea: localStorage,
     }),
   );

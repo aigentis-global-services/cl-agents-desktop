@@ -171,18 +171,24 @@ it("reads the diff from the base branch to the head a review names", async () =>
   const diff = gitHubDiff({ spawn });
   expect(
     await diff?.({
-      repository: "block/buzz",
+      repository: "aigentis-global-services/cl-agents-core",
       base: "release/1.0",
       head: "abc123",
     }),
   ).toBe("diff --git a/x b/x\n@@ -1 +1 @@\n");
   expect(spawn).toHaveBeenCalledWith("diff", {
-    args: ["repos/block/buzz/compare/release/1.0...abc123"],
+    args: [
+      "repos/aigentis-global-services/cl-agents-core/compare/release/1.0...abc123",
+    ],
     onStdout: expect.any(Function),
     onStderr: expect.any(Function),
   });
   await expect(
-    diff?.({ repository: "block/buzz", base: "main", head: "HEAD;rm" }),
+    diff?.({
+      repository: "aigentis-global-services/cl-agents-core",
+      base: "main",
+      head: "HEAD;rm",
+    }),
   ).rejects.toThrow(GitHubError);
 });
 
@@ -190,19 +196,19 @@ it("reads a merged pull request's own diff, since its head is in the base by the
   const { spawn } = diffSpawn(["diff --git a/x b/x\n"], 0);
   const diff = gitHubDiff({ spawn });
   await diff?.({
-    repository: "block/buzz",
+    repository: "aigentis-global-services/cl-agents-core",
     base: "main",
     head: "abc123",
     merged: 42,
   });
   expect(spawn).toHaveBeenCalledWith("diff", {
-    args: ["repos/block/buzz/pulls/42"],
+    args: ["repos/aigentis-global-services/cl-agents-core/pulls/42"],
     onStdout: expect.any(Function),
     onStderr: expect.any(Function),
   });
   await expect(
     diff?.({
-      repository: "block/buzz",
+      repository: "aigentis-global-services/cl-agents-core",
       base: "main",
       head: "abc123",
       merged: 0,
@@ -215,7 +221,11 @@ it("gives GitHub's reason a diff was refused, and stops gh past the size the pan
     diffSpawn(['{"message":"Not Found"}'], 1, "gh: Not Found (HTTP 404)"),
   );
   await expect(
-    refused?.({ repository: "block/buzz", base: "main", head: "abc123" }),
+    refused?.({
+      repository: "aigentis-global-services/cl-agents-core",
+      base: "main",
+      head: "abc123",
+    }),
   ).rejects.toThrow(new GitHubError("Not Found (HTTP 404)"));
   const escaped = gitHubDiff(
     diffSpawn(
@@ -225,16 +235,24 @@ it("gives GitHub's reason a diff was refused, and stops gh past the size the pan
     ),
   );
   await expect(
-    escaped?.({ repository: "block/buzz", base: "main", head: "abc123" }),
+    escaped?.({
+      repository: "aigentis-global-services/cl-agents-core",
+      base: "main",
+      head: "abc123",
+    }),
   ).rejects.toThrow(GitHubError);
   const signedOut = gitHubDiff(diffSpawn([], 4, "gh auth login"));
   await expect(
-    signedOut?.({ repository: "block/buzz", base: "main", head: "abc123" }),
+    signedOut?.({
+      repository: "aigentis-global-services/cl-agents-core",
+      base: "main",
+      head: "abc123",
+    }),
   ).rejects.toThrow(GhUnavailable);
   const { spawn, kill } = diffSpawn(["x".repeat(MAX_DIFF_CHARS), "y"], 0);
   await expect(
     gitHubDiff({ spawn })?.({
-      repository: "block/buzz",
+      repository: "aigentis-global-services/cl-agents-core",
       base: "main",
       head: "abc123",
     }),

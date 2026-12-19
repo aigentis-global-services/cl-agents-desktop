@@ -19,7 +19,7 @@ test("grouped reaction counts fit and preview in both themes and text sizes", as
         ({ theme, scale }) => {
           document.documentElement.dataset.colorMode = theme;
           document.documentElement.style.setProperty(
-            "--buzz-text-scale",
+            "--colmenis-text-scale",
             String(scale),
           );
         },
@@ -48,10 +48,10 @@ test("grouped reaction counts fit and preview in both themes and text sizes", as
   // Activation dismisses the preview; keyboard re-entry opens it again.
   await group.press("Tab");
   await page.evaluate(() =>
-    document.documentElement.style.setProperty("--buzz-text-scale", "1"),
+    document.documentElement.style.setProperty("--colmenis-text-scale", "1"),
   );
   await group.focus();
-  const preview = page.locator('.buzz-preview-card[role="tooltip"]');
+  const preview = page.locator('.colmenis-preview-card[role="tooltip"]');
   await expect(preview).toBeVisible();
   await expect(preview).toHaveCSS("opacity", "1");
   await preview.screenshot({
@@ -79,14 +79,14 @@ test("all reactor names wrap and remain reachable with pointer and keyboard", as
     await page.evaluate(
       (scale) =>
         document.documentElement.style.setProperty(
-          "--buzz-text-scale",
+          "--colmenis-text-scale",
           String(scale),
         ),
       scale,
     );
     const group = page.getByRole("button", { name: `👍: ${count} people` });
     await group.hover();
-    const preview = page.locator(".buzz-preview-card[data-open]");
+    const preview = page.locator(".colmenis-preview-card[data-open]");
     const people = preview.getByRole("region", {
       name: "Everyone who reacted",
     });
@@ -245,7 +245,7 @@ test("reaction emojis and hit areas grow together without clipping", async ({
       ({ theme, scale }) => {
         document.documentElement.dataset.colorMode = theme;
         document.documentElement.style.setProperty(
-          "--buzz-text-scale",
+          "--colmenis-text-scale",
           String(scale),
         );
       },
@@ -426,7 +426,9 @@ test("reaction bubbles wrap, preview, toggle, and add from the inline control", 
   await message.screenshot({ path: testInfo.outputPath("reaction-row.png") });
 
   await custom.hover();
-  const tooltip = page.locator('.buzz-preview-card[role="tooltip"][data-open]');
+  const tooltip = page.locator(
+    '.colmenis-preview-card[role="tooltip"][data-open]',
+  );
   await expect(tooltip).toBeVisible({ timeout: 2500 });
   await expect(tooltip.locator("img")).toHaveCount(1);
   await expect(tooltip).toContainText(":party:");
@@ -548,7 +550,7 @@ test("short bubbles keep one reaction beside the add-reaction pill", async ({
       ({ theme, scale }) => {
         document.documentElement.dataset.colorMode = theme;
         document.documentElement.style.setProperty(
-          "--buzz-text-scale",
+          "--colmenis-text-scale",
           String(scale),
         );
       },
@@ -601,7 +603,7 @@ test("reaction previews center above each emoji bubble", async ({ page }) => {
   await expect(
     row.locator('button[data-reaction=":party:"] img'),
   ).toHaveJSProperty("naturalWidth", 16);
-  const preview = page.locator(".buzz-preview-card[data-open]");
+  const preview = page.locator(".colmenis-preview-card[data-open]");
   for (const [theme, width, scale] of [
     ["light", 1440, 1],
     ["dark", 900, 2],
@@ -611,7 +613,7 @@ test("reaction previews center above each emoji bubble", async ({ page }) => {
       ({ theme, scale }) => {
         document.documentElement.dataset.colorMode = theme;
         document.documentElement.style.setProperty(
-          "--buzz-text-scale",
+          "--colmenis-text-scale",
           String(scale),
         );
       },
@@ -653,7 +655,9 @@ test("reaction previews use the delayed first open, immediate warm switch, and r
     exact: true,
   });
   const heart = row.locator('button[data-reaction="❤️"]');
-  const tooltip = page.locator('.buzz-preview-card[role="tooltip"][data-open]');
+  const tooltip = page.locator(
+    '.colmenis-preview-card[role="tooltip"][data-open]',
+  );
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
   await page.clock.pauseAt(new Date("2026-01-01T00:00:10Z"));
   try {

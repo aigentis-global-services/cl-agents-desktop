@@ -12,7 +12,7 @@ pub(super) fn migrate(paths: &Paths, locks: &Locks) -> Result<(), String> {
     if !real_dir(&old).map_err(failed)? {
         return Ok(());
     }
-    // Another running build may still write the old path. Reuse Buzz's shared
+    // Another running build may still write the old path. Reuse Colmenis's shared
     // instance lock rather than moving files out from under it. Our key lock
     // stays shared so sign-out cannot start during the migration.
     locks.all.unlock().map_err(failed)?;

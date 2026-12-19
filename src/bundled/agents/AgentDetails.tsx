@@ -81,10 +81,10 @@ import { AgentEnvironment } from "./AgentEnvironment";
 
 /** The bundled harnesses that start an agent with its own variables. */
 const OWN_ENV_TYPES = new Set([
-  "buzz.claude-code",
-  "buzz.codex",
-  "buzz.goose",
-  "buzz.pi",
+  "colmenis.claude-code",
+  "colmenis.codex",
+  "colmenis.goose",
+  "colmenis.pi",
 ]);
 import styles from "./AgentsPage.module.css";
 import { PackedAgentAvatar } from "./PackedAgentAvatar";

@@ -24,12 +24,12 @@ import type { Contribution } from "../../plugins/contributions";
 import { CustomEmoji } from "../../bundled/emoji/CustomEmoji";
 import { emojiMatches } from "../relay/emoji";
 import { profileKey, profileTarget } from "../profiles/target";
-import { parseBuzzLink } from "../navigation/buzz-links";
+import { parseColmenisLink } from "../navigation/colmenis-links";
 import styles from "./Messages.module.css";
 import { LinkLabel } from "../../bundled/links/InlineLink";
 import { MessageMarkdown } from "./MessageMarkdown";
 import { serializeSelection } from "./selection-copy";
-import { buzzCopyDocument } from "./composer-clipboard";
+import { colmenisCopyDocument } from "./composer-clipboard";
 import { projectComposerDocument } from "./composer-document";
 import { createRelaySession } from "../relay/session";
 import { createAgentDirectory } from "../identity-names/testing";
@@ -89,7 +89,8 @@ function props(
     },
     media: () => undefined,
     onOpenLink: () => false,
-    canOpenLink: (target) => !!profileKey(target) || !!parseBuzzLink(target),
+    canOpenLink: (target) =>
+      !!profileKey(target) || !!parseColmenisLink(target),
     participantProfiles: profiles,
     ...options,
   };
@@ -125,8 +126,8 @@ it("admits registered panel links from cached Markdown and rechecks activation",
   selection.addRange(range);
   expect(serializeSelection(selection, "text")).toBe(`Task (${target})`);
   expect(serializeSelection(selection, "markdown")).toBe(`[Task](${target})`);
-  const pasted = buzzCopyDocument(
-    `<div data-buzz-copy="timeline">${serializeSelection(selection, "html")}</div>`,
+  const pasted = colmenisCopyDocument(
+    `<div data-colmenis-copy="timeline">${serializeSelection(selection, "html")}</div>`,
   );
   expect(pasted && projectComposerDocument(pasted).draft.text).toBe(
     `[Task](${target})`,
@@ -371,7 +372,7 @@ describe("mounted Markdown preparation", () => {
         subscribe: () => () => {},
       },
     };
-    const url = "buzz://channel/design";
+    const url = "colmenis://channel/design";
     const initial = props(`<${url}>\n\nPLUGIN`, {
       extensions: liveExtensions,
       media: () => "first-media",
@@ -490,7 +491,7 @@ describe("mounted Markdown preparation", () => {
       named: [],
       channels: [{ id: "design", name, channelType: "forum" as const }],
     });
-    const content = "<buzz://channel/design> **revisited**";
+    const content = "<colmenis://channel/design> **revisited**";
     const first = renderDom(
       <MessageMarkdown
         {...props(content, { directory: directory("first") })}
@@ -913,7 +914,7 @@ describe("Markdown inline extensions", () => {
 
   it("renders a message ending in a bare Colmenis link without duplicate React keys", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    const content = "see buzz://channel/x";
+    const content = "see colmenis://channel/x";
     const { container } = renderDom(
       <MessageMarkdown {...props(content, { extensions })} />,
     );
@@ -939,15 +940,15 @@ describe("Markdown inline extensions", () => {
 
   it.each([
     [
-      "https://github.com/block/buzz-app。",
-      "https://github.com/block/buzz-app",
+      "https://github.com/aigentis-global-services/cl-agents-desktop。",
+      "https://github.com/aigentis-global-services/cl-agents-desktop",
     ],
     ["看这个 https://example.com/spec，大家看一下", "https://example.com/spec"],
     ["（https://example.com）", "https://example.com/"],
     ["他说“https://example.com/a”。", "https://example.com/a"],
     [
-      "https://github。com/block/buzz-app。",
-      "https://github.com/block/buzz-app",
+      "https://github。com/aigentis-global-services/cl-agents-desktop。",
+      "https://github.com/aigentis-global-services/cl-agents-desktop",
     ],
     ["http://localhost:3000。OK", "http://localhost:3000/"],
     [
@@ -1036,12 +1037,14 @@ it.each([false, true])(
       subscribe: () => () => {},
     };
     const html = render(
-      "[**Important** or `code`](https://github.com/block/buzz-app)",
+      "[**Important** or `code`](https://github.com/aigentis-global-services/cl-agents-desktop)",
       { extensions: { ...extensions, links } },
     );
     expect(html).toContain("<strong>Important</strong>");
     expect(html).toContain("<code>code</code>");
-    expect(html).toContain('href="https://github.com/block/buzz-app"');
+    expect(html).toContain(
+      'href="https://github.com/aigentis-global-services/cl-agents-desktop"',
+    );
     expect(html.includes('data-link-kind="github"')).toBe(enabled);
   },
 );
@@ -1056,11 +1059,11 @@ it("keeps resolved private channel labels and lock icons for Colmenis links", ()
     matches: () => true,
     component: ({ url }: { url: string }) => <LinkLabel href={url} />,
   };
-  const href = `buzz://message?channel=design&id=${"a".repeat(64)}`;
+  const href = `colmenis://message?channel=design&id=${"a".repeat(64)}`;
   const channels = [
     { id: "design", name: "design", channelType: "forum", private: true },
   ] as const;
-  const html = render(`<${href}> <buzz://channel/design> #design`, {
+  const html = render(`<${href}> <colmenis://channel/design> #design`, {
     directory: { profiles: new Map(), agents: [], channels, named: channels },
     extensions: {
       ...extensions,
@@ -1072,7 +1075,7 @@ it("keeps resolved private channel labels and lock icons for Colmenis links", ()
   const container = document.createElement("div");
   container.innerHTML = html;
   expect(container.textContent).toContain("design");
-  expect(container.textContent).not.toContain("buzz://");
+  expect(container.textContent).not.toContain("colmenis://");
   const lock = renderToStaticMarkup(
     <LockIcon className={`${referenceStyles.icon} ${referenceStyles.snug}`} />,
   );
@@ -1160,7 +1163,7 @@ it.each([
   "nostr:npub1invalid",
   "nostr:nsec1invalid",
   "nostr:note1invalid",
-  `buzz:agent-profile:${mic}`,
+  `colmenis:agent-profile:${mic}`,
   `${profileTarget(mic)}?relay=https://example.test`,
   "javascript:alert%281%29",
   "data:text/html,hello",
@@ -1183,8 +1186,8 @@ it("keeps explicit profile links literal inside code", () => {
 });
 
 it.each([
-  `buzz:agent-profile:${mic}`,
-  `buzz:profile?agent=${mic}&tab=activity`,
+  `colmenis:agent-profile:${mic}`,
+  `colmenis:profile?agent=${mic}&tab=activity`,
   `${profileTarget(mic)}#version=1`,
 ])(
   "rejects app-local profile targets even when a panel matches: %s",
@@ -1704,7 +1707,7 @@ it("marks only a mention of the viewer as a mention of you", () => {
 
 it("opens a plugin page link in message content through the host opener", () => {
   const href =
-    "buzz://plugin?id=com.example.catalog&page=detail&route.slug=hello";
+    "colmenis://plugin?id=com.example.catalog&page=detail&route.slug=hello";
   const onOpenLink = vi.fn(() => true);
   renderDom(
     <ToastProvider>

@@ -1,9 +1,9 @@
-//! Keeps Buzz's own webviews on the app.
+//! Keeps Colmenis's own webviews on the app.
 //!
 //! A website link the page leaves unhandled, such as a plain or ⌘-click on a
 //! link without `target="_blank"` (the opener's click script skips both),
 //! would otherwise replace the whole app with that website and leave no way
-//! back. Such navigations open in the system browser instead. Buzz Browser
+//! back. Such navigations open in the system browser instead. Colmenis Browser
 //! guests are plain Wry webviews outside Tauri's plugin hooks, so they keep
 //! their own navigation policy.
 

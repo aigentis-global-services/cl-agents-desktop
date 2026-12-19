@@ -15,7 +15,7 @@ let server, directory, fixture;
 // navigation timeout to load them, so build the page once and serve the bundle.
 test.beforeAll(async () => {
   const root = fileURLToPath(new URL("../../", import.meta.url));
-  directory = await mkdtemp(join(tmpdir(), "buzz-mentions-"));
+  directory = await mkdtemp(join(tmpdir(), "colmenis-mentions-"));
   const config = {
     root,
     configFile: false,
@@ -62,7 +62,7 @@ test("actual composer selects namesakes by exact key, publishes channel/reply ta
 }) => {
   // This journey exercises one-message recipients; prefill-on has separate coverage.
   await page.addInitScript(() => {
-    localStorage.setItem("buzz-remember-mentioned-agents.v1", "off");
+    localStorage.setItem("colmenis-remember-mentioned-agents.v1", "off");
   });
   const errors = watchPageErrors(page);
   await page.goto(`${fixture}?test-controls`);
@@ -74,7 +74,7 @@ test("actual composer selects namesakes by exact key, publishes channel/reply ta
   // Real layout is required: the popup follows the whole composer, including
   // multiple lines of text, rather than the trigger's toolbar position.
   const expectComposerAnchor = async (popup) => {
-    await expect(popup).toHaveClass(/buzz-popover/);
+    await expect(popup).toHaveClass(/colmenis-popover/);
     expect(
       await popup.evaluate((element) => element.closest("form") === null),
     ).toBe(true);
@@ -122,7 +122,7 @@ test("actual composer selects namesakes by exact key, publishes channel/reply ta
     await expect(choice).toHaveAttribute("data-selected", "true");
     await expect(search).toBeFocused();
     await expect(choice).toHaveCSS("padding", "8px");
-    await expect(choice.locator(".buzz-avatar")).toHaveCSS("width", "40px");
+    await expect(choice.locator(".colmenis-avatar")).toHaveCSS("width", "40px");
     await search.press("ArrowUp");
     await search.press("ArrowDown");
     await expect(choice).toHaveAttribute("data-selected", "true");
@@ -245,7 +245,7 @@ test("actual composer selects namesakes by exact key, publishes channel/reply ta
   });
   expect(copied).toEqual({
     text: "@Honey @Honey ",
-    html: `<div data-buzz-copy="composer"><p><a href="nostr:${npubEncode(keys.first)}">@Honey</a> <a href="nostr:${npubEncode(keys.second)}">@Honey</a> </p></div>`,
+    html: `<div data-colmenis-copy="composer"><p><a href="nostr:${npubEncode(keys.first)}">@Honey</a> <a href="nostr:${npubEncode(keys.second)}">@Honey</a> </p></div>`,
   });
   await input.press("ArrowRight");
   // Typing can rebuild editor portals; it must not replay the reveal.
@@ -296,10 +296,10 @@ test("actual composer selects namesakes by exact key, publishes channel/reply ta
   });
   await expect(recipients.getByRole("button")).toHaveCount(2);
   await expect(
-    recipients.locator('.buzz-avatar[data-avatar-shape="circle"]'),
+    recipients.locator('.colmenis-avatar[data-avatar-shape="circle"]'),
   ).toHaveCount(1);
   await expect(
-    recipients.locator('.buzz-avatar[data-avatar-shape="squircle"]'),
+    recipients.locator('.colmenis-avatar[data-avatar-shape="squircle"]'),
   ).toHaveCount(1);
   await expect
     .poll(() =>
@@ -370,7 +370,7 @@ test("actual composer selects namesakes by exact key, publishes channel/reply ta
   await chip.hover();
   await chip.click();
   await expect(input.locator("button, a, [tabindex], [title]")).toHaveCount(0);
-  await expect(page.locator(".buzz-preview-card")).toHaveCount(0);
+  await expect(page.locator(".colmenis-preview-card")).toHaveCount(0);
   await input.press("Escape");
   await page.screenshot({
     path: test.info().outputPath("mention-recipients.png"),
@@ -410,7 +410,7 @@ test("actual composer selects namesakes by exact key, publishes channel/reply ta
   await page.getByRole("button", { name: "Toggle thread" }).click();
   await choose(keys.second);
   await page.evaluate(() =>
-    window.mentionFixture.change("disable", "buzz.mentions"),
+    window.mentionFixture.change("disable", "colmenis.mentions"),
   );
   await expect(
     page.getByRole("button", { name: "Mention a member", exact: true }),
@@ -431,7 +431,7 @@ test("actual composer selects namesakes by exact key, publishes channel/reply ta
     ["p", keys.second],
   ]);
   await page.evaluate(() =>
-    window.mentionFixture.change("enable", "buzz.mentions"),
+    window.mentionFixture.change("enable", "colmenis.mentions"),
   );
   await expect.poll(order).toEqual(["Mention a member", "Emoji and GIFS"]);
   await choose(keys.first);
@@ -600,7 +600,7 @@ test("owner send proof stays in the invocation when the composer targets an inne
 }) => {
   // A trusted browser Send must carry the composer address through delivery.
   await page.addInitScript(() => {
-    localStorage.setItem("buzz-remember-mentioned-agents.v1", "off");
+    localStorage.setItem("colmenis-remember-mentioned-agents.v1", "off");
   });
   await page.goto(`${fixture}?invocation`);
   const composer = page.getByRole("textbox", { name: "Reply to thread" });
@@ -687,7 +687,7 @@ test("selected mentions inside code remain visible through draft restore and cha
 }) => {
   // Browser-only boundary: real picker insertion and source selection in a code literal.
   await page.addInitScript(() => {
-    localStorage.setItem("buzz-remember-mentioned-agents.v1", "off");
+    localStorage.setItem("colmenis-remember-mentioned-agents.v1", "off");
   });
   await page.goto(`${fixture}?test-controls`);
   await expect(page.getByRole("textbox")).toBeVisible();

@@ -370,7 +370,7 @@ export const fixturePlugins: readonly BundledPlugin[] = [
           select: () => ({
             version: 1,
             kind: "page",
-            pluginId: "buzz.channels",
+            pluginId: "colmenis.channels",
             pageId: "channels",
           }),
         });
@@ -387,7 +387,7 @@ export const fixturePlugins: readonly BundledPlugin[] = [
           select: () => ({
             version: 1,
             kind: "page",
-            pluginId: "buzz.channels",
+            pluginId: "colmenis.channels",
             pageId: "channels",
           }),
         });

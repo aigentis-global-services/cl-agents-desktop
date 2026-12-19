@@ -1,5 +1,5 @@
 // Dev-only Builderlab account broker for the Hosted communities plugin, mirroring
-// block/buzz desktop's builderlab.rs. The session credential and the signing key stay
+// aigentis-global-services/cl-agents-core desktop's builderlab.rs. The session credential and the signing key stay
 // in this Node process; the page only sees account metadata and API results.
 import { execFile } from "node:child_process";
 import { createServer } from "node:http";
@@ -62,7 +62,7 @@ function callbackPage(status) {
       )
       .replace(
         "{{message}}",
-        status === 200 ? "" : "Return to Buzz to retry sign-in.",
+        status === 200 ? "" : "Return to Colmenis to retry sign-in.",
       ),
     policy: `default-src 'none'; img-src data:; font-src data:; style-src 'sha256-${hash(style)}'; script-src 'sha256-${hash(script)}'; base-uri 'none'; frame-ancestors 'none'`,
   };
@@ -92,7 +92,7 @@ const ROUTES = {
 export const builderlabResponseStatus = (value) =>
   value?.[RESPONSE_STATUS] ?? 200;
 
-/** Signs the kind 24243 challenge exactly as block/buzz desktop does, after the same checks. */
+/** Signs the kind 24243 challenge exactly as aigentis-global-services/cl-agents-core desktop does, after the same checks. */
 export function bindingEvent(
   key,
   challenge,
@@ -214,7 +214,7 @@ function awaitCallback(signal, open, api, verifier) {
       const returnTo = `http://127.0.0.1:${server.address().port}/callback/${nonce}`;
       const login = new URL(`${api}/v1/auth/login`);
       login.searchParams.set("type", "cli");
-      login.searchParams.set("product", "buzz");
+      login.searchParams.set("product", "colmenis");
       login.searchParams.set("state", state);
       login.searchParams.set(
         "code_challenge",
@@ -232,8 +232,8 @@ const capabilityFlags = (capabilities) => ({
   can_use_remote_agents: capabilities?.can_use_remote_agents === true,
   can_use_builderlab_decisions:
     capabilities?.can_use_builderlab_decisions === true,
-  can_delete_buzz_communities:
-    capabilities?.can_delete_buzz_communities === true,
+  can_delete_colmenis_communities:
+    capabilities?.can_delete_colmenis_communities === true,
   can_use_hosted_transcription:
     capabilities?.can_use_hosted_transcription === true,
   // An absent field is false. The runtime enforces the capability itself.
@@ -551,7 +551,7 @@ export function createBuilderlab({
             ].includes(path)
           : apps
             ? /^\/v1\/agent\//.test(path)
-            : /^\/(?:v3\/beekeeper\/|v1\/buzz\/known-communities\/(?:list|add|remove)$|v1\/colmenis\/admin\/[a-z]+\/[a-z-]+$)/.test(
+            : /^\/(?:v3\/beekeeper\/|v1\/colmenis\/known-communities\/(?:list|add|remove)$|v1\/colmenis\/admin\/[a-z]+\/[a-z-]+$)/.test(
                 path,
               ))
       )

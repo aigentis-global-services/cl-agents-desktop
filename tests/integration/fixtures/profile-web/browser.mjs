@@ -1,6 +1,6 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
 
-const scenario = JSON.parse(process.env.BUZZ_TEST_SCENARIO);
+const scenario = JSON.parse(process.env.COLMENIS_TEST_SCENARIO);
 const release = Promise.withResolvers();
 process.on("message", (message) => {
   if (message === "release") release.resolve();

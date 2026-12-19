@@ -17,4 +17,4 @@ class HuddleCapture extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor("buzz-huddle-capture", HuddleCapture);
+registerProcessor("colmenis-huddle-capture", HuddleCapture);

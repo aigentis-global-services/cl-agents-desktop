@@ -14,7 +14,7 @@
       "!!dist",
       "!!dist-author",
       "!!dist-plugins",
-      "!!dist-buzz-mcp",
+      "!!dist-colmenis-mcp",
       "!!.profiles",
       "!!src-tauri/target",
       "!!src-tauri/gen",

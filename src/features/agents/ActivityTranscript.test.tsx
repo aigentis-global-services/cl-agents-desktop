@@ -125,7 +125,7 @@ it("shows the recorded tool name, highlights tool calls, and keeps script text i
     { channelId: "channel" },
   );
   const script =
-    "text(await tools.buzz__channels({all:true}));\ntext(await tools.clock__curr_time({}));";
+    "text(await tools.colmenis__channels({all:true}));\ntext(await tools.clock__curr_time({}));";
   restoreRecordedTools(
     turns,
     [
@@ -165,7 +165,9 @@ it("shows the recorded tool name, highlights tool calls, and keeps script text i
     />,
   );
   await user.click(screen.getByText("exec", { exact: true }));
-  const channels = screen.getByText("tools.buzz__channels", { exact: true });
+  const channels = screen.getByText("tools.colmenis__channels", {
+    exact: true,
+  });
   expect(channels).toBeVisible();
   expect(channels).toHaveClass("text-accent");
   expect(
@@ -243,7 +245,7 @@ it("discloses tool arguments and results without raw details, including a posted
           {
             type: "dynamicToolCall",
             id: "read",
-            namespace: "buzz",
+            namespace: "colmenis",
             tool: "read",
             arguments: { limit: 2 },
             status: "completed",
@@ -253,7 +255,7 @@ it("discloses tool arguments and results without raw details, including a posted
           {
             type: "dynamicToolCall",
             id: "send",
-            namespace: "buzz",
+            namespace: "colmenis",
             tool: "send",
             arguments: { text: "Done" },
             status: "completed",
@@ -273,12 +275,12 @@ it("discloses tool arguments and results without raw details, including a posted
       state={() => "ended"}
     />,
   );
-  // A Buzz tool reads by its title; opened, it also gives the name as sent.
+  // A Colmenis tool reads by its title; opened, it also gives the name as sent.
   const tool = screen.getByText("Read messages").closest("details");
   expect(tool).not.toHaveAttribute("open");
   await user.click(screen.getByText("Read messages"));
   expect(tool).toHaveAttribute("open");
-  expect(screen.getByText("buzz.read", { selector: "pre" })).toBeVisible();
+  expect(screen.getByText("colmenis.read", { selector: "pre" })).toBeVisible();
   expect(screen.getByText('{ "limit": 2 }')).toBeVisible();
   expect(screen.getByText("two messages")).toBeVisible();
   expect(screen.getByText("Done", { selector: "summary span" })).toBeVisible();
@@ -751,7 +753,7 @@ it("shows the turn a message began, its prompt open, instead of the latest, once
         text: `Prompt ${n}`,
         sections: [
           {
-            tag: "buzz-event",
+            tag: "colmenis-event",
             body: eventBody(
               {
                 id: id(event),
@@ -1303,7 +1305,7 @@ it("titles a Colmenis tool's row and leaves another server's tool as sent", asyn
             endedAt: at + 1,
             partial: false,
             items: [
-              call("buzz", "mcp__buzz__channel_list"),
+              call("colmenis", "mcp__colmenis__channel_list"),
               call("other", "mcp__other__read"),
             ],
           },
@@ -1314,13 +1316,13 @@ it("titles a Colmenis tool's row and leaves another server's tool as sent", asyn
     />,
   );
   const user = userEvent.setup();
-  const buzz = screen.getByText("List channels");
-  expect(buzz).toHaveTextContent(/^List channels$/);
-  await user.click(buzz);
+  const colmenis = screen.getByText("List channels");
+  expect(colmenis).toHaveTextContent(/^List channels$/);
+  await user.click(colmenis);
   expect(
-    screen.getByText("mcp__buzz__channel_list", { selector: "pre" }),
+    screen.getByText("mcp__colmenis__channel_list", { selector: "pre" }),
   ).toBeVisible();
-  // Not "Read messages": the server is not Buzz, so nothing is made of it.
+  // Not "Read messages": the server is not Colmenis, so nothing is made of it.
   expect(screen.getByText("mcp__other__read")).not.toHaveProperty(
     "tagName",
     "PRE",

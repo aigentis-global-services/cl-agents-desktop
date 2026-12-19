@@ -4,11 +4,11 @@ import { join } from "node:path";
 import { parseEnv } from "node:util";
 import { worktreeIcon } from "./worktree-icon.mjs";
 
-// The environment a launcher gives Tauri: the process plus every `BUZZ_` value
+// The environment a launcher gives Tauri: the process plus every `COLMENIS_` value
 // in repository-root `.env.local`. Like the native build, it skips Vite's mode
 // files; unlike it, values are always literal (no `$VAR` expansion, quoted or
 // not), as in the frontend's Builderlab URL reader. Process values win,
-// including an explicit empty one. Names without the `BUZZ_` prefix stay out:
+// including an explicit empty one. Names without the `COLMENIS_` prefix stay out:
 // the file can hold unrelated settings and credentials. Updater inputs stay
 // release-only, from the process environment.
 export function launchEnvironment(root) {
@@ -20,7 +20,8 @@ export function launchEnvironment(root) {
     if (error?.code !== "ENOENT") throw new Error("Could not read .env.local");
   }
   const local = Object.entries(parseEnv(text.replace(/^\uFEFF/, ""))).filter(
-    ([name]) => name.startsWith("BUZZ_") && !name.startsWith("BUZZ_UPDATER_"),
+    ([name]) =>
+      name.startsWith("COLMENIS_") && !name.startsWith("COLMENIS_UPDATER_"),
   );
   return { ...Object.fromEntries(local), ...process.env };
 }
@@ -52,7 +53,7 @@ export function options(args, names) {
 // Development launches keep their own app storage, copied once from the
 // installed app's, so they never take or block it, but share its Agents folder
 // (see `src-tauri/src/sign_out/legacy_identifier.rs`).
-const DEV_IDENTIFIER = "com.colmenis.buzz.desktop.dev";
+const DEV_IDENTIFIER = "com.colmenis.desktop.dev";
 
 export function desktopOverlay(root) {
   const config = { identifier: DEV_IDENTIFIER };

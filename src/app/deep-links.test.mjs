@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { isBuzzLink } from "../features/navigation/buzz-links";
+import { isColmenisLink } from "../features/navigation/colmenis-links";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -9,8 +9,8 @@ it("declares exactly the in-app link scheme so packages can claim it", () => {
   const config = JSON.parse(read("../../src-tauri/tauri.conf.json"));
   const schemes = config.plugins["deep-link"].desktop.schemes;
   expect(config.plugins["deep-link"]).toEqual({ desktop: { schemes } });
-  expect(schemes).toEqual(["buzz"]);
-  expect(isBuzzLink(`${schemes[0]}://channel/general`)).toBe(true);
+  expect(schemes).toEqual(["colmenis"]);
+  expect(isColmenisLink(`${schemes[0]}://channel/general`)).toBe(true);
   expect(config.bundle.active).toBe(true);
 });
 

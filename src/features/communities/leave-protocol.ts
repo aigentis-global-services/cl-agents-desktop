@@ -14,7 +14,7 @@ export function leaveRequestTemplate(now = Math.floor(Date.now() / 1000)) {
   };
 }
 
-// Exact relay refusals (buzz-relay handlers/ingest.rs). Anything else,
+// Exact relay refusals (colmenis-relay handlers/ingest.rs). Anything else,
 // including database or internal text, stays a generic summary.
 const ABSENT = new Set([
   "invalid: you are not a relay member",
@@ -22,7 +22,7 @@ const ABSENT = new Set([
 ]);
 // The relay refuses a banned identity at authentication, before any leave
 // handler runs, so no retry can succeed while the ban lasts. The ban may be
-// timed or lifted later (buzz-relay handlers/moderation_commands.rs), and the
+// timed or lifted later (colmenis-relay handlers/moderation_commands.rs), and the
 // relay keeps the membership meanwhile, so the viewer is not absent.
 const REVOKED = "blocked: you are banned from this community";
 const REFUSALS = new Set([

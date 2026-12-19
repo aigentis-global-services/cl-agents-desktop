@@ -33,7 +33,7 @@ function AvatarArtwork({
     const timer = window.setTimeout(() => setLate(true), 150);
     return () => window.clearTimeout(timer);
   }, [status]);
-  // data-avatar-fallback: see `.buzz-avatar:has(> [data-avatar-fallback])`.
+  // data-avatar-fallback: see `.colmenis-avatar:has(> [data-avatar-fallback])`.
   const initial = (
     <span aria-hidden="true" data-avatar-fallback="">
       {fallback}
@@ -82,14 +82,14 @@ export function Avatar({
   const content = fallbackContent ?? initial;
   return (
     <span
-      className="buzz-avatar-status"
+      className="colmenis-avatar-status"
       data-size={size}
       data-shape={shape}
       data-status={statusBadge}
     >
       <BaseAvatar.Root
-        data-buzz-ui=""
-        className="buzz-avatar"
+        data-colmenis-ui=""
+        className="colmenis-avatar"
         data-size={size}
         data-avatar-shape={shape}
         data-fallback-surface={fallbackSurface}
@@ -108,14 +108,14 @@ export function Avatar({
               loading={loading}
             />
           ) : (
-            // data-avatar-fallback: see `.buzz-avatar:has(> [data-avatar-fallback])`.
+            // data-avatar-fallback: see `.colmenis-avatar:has(> [data-avatar-fallback])`.
             <span aria-hidden="true" data-avatar-fallback="">
               {content}
             </span>
           ))}
       </BaseAvatar.Root>
       {statusBadge && (
-        <span className="buzz-avatar-status-dot" aria-hidden="true" />
+        <span className="colmenis-avatar-status-dot" aria-hidden="true" />
       )}
     </span>
   );

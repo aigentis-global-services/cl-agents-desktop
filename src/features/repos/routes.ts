@@ -26,11 +26,11 @@ export function entityDtag(value: string) {
   );
 }
 
-/** Canonical Buzz entity forms shared by OS ingress, message links and page routes. */
+/** Canonical Colmenis entity forms shared by OS ingress, message links and page routes. */
 export function parseEntityLink(url: URL): EntityRoute | null {
   const type = url.hostname;
   if (
-    url.protocol !== "buzz:" ||
+    url.protocol !== "colmenis:" ||
     url.username ||
     url.password ||
     url.port ||
@@ -40,7 +40,7 @@ export function parseEntityLink(url: URL): EntityRoute | null {
   )
     return null;
   // Query parameters outside the type's grammar are ignored, values and repeats
-  // included, matching `parseBuzzLink`. A duplicated known key is ambiguous and
+  // included, matching `parseColmenisLink`. A duplicated known key is ambiguous and
   // still rejects.
   const allowed =
     type === "repo" ? ["owner", "d", "tab", "commit"] : ["owner", "d", "id"];
@@ -87,7 +87,7 @@ export function parseEntityRoute(value: unknown): EntityRoute | null {
     )
   )
     return null;
-  const url = new URL(`buzz://${route.type}`);
+  const url = new URL(`colmenis://${route.type}`);
   for (const [key, value] of Object.entries(route)) {
     if (key !== "type")
       url.searchParams.set(key === "dtag" ? "d" : key, value as string);
@@ -110,14 +110,14 @@ export function entityTarget(
   return {
     version: 1,
     kind: "page",
-    pluginId: "buzz.repos",
+    pluginId: "colmenis.repos",
     pageId: "repos",
     scope,
     route: { version: 1, params },
   };
 }
 export function entityHref(route: EntityRoute): string {
-  const url = new URL(`buzz://${route.type}`);
+  const url = new URL(`colmenis://${route.type}`);
   if ("id" in route) url.searchParams.set("id", route.id);
   url.searchParams.set("owner", route.owner);
   url.searchParams.set("d", route.dtag);

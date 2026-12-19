@@ -1,4 +1,4 @@
-const ORIGIN = "https://changeset.buzz.changesets.invalid";
+const ORIGIN = "https://changeset.colmenis.changesets.invalid";
 
 /** A panel link to one checkout of a recorded turn, optionally at a file.
  * It looks like a link so the host can open it beside the chat. */

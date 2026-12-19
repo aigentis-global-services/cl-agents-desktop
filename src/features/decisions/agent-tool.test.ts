@@ -1,7 +1,7 @@
 import { Context } from "@deepseek-ai/cordis";
 import { expect, it, vi } from "vitest";
-import type { BuzzClient } from "../../buzz-mcp/client";
-import type { AddedTool } from "../../buzz-mcp/session-tools";
+import type { ColmenisClient } from "../../colmenis-mcp/client";
+import type { AddedTool } from "../../colmenis-mcp/session-tools";
 import { flush } from "../relay/testing";
 import { AGENT_CALL_LIMIT, registerDecideTool } from "./agent-tool";
 import {
@@ -12,7 +12,7 @@ import {
 } from "./service";
 
 const AGENT = "a".repeat(64);
-const PROVIDER = "buzz.typesafe/typesafe";
+const PROVIDER = "colmenis.typesafe/typesafe";
 
 /** Some answer of each question's own type. */
 function answerAll(request: DecisionRequest) {
@@ -56,7 +56,7 @@ async function setup(
   );
   if (provider) {
     await root
-      .extend({ pluginOwner: { id: "buzz.typesafe", revision: "one" } })
+      .extend({ pluginOwner: { id: "colmenis.typesafe", revision: "one" } })
       .plugin((ctx) =>
         ctx.decisions.registerProvider({
           id: "typesafe",
@@ -83,7 +83,7 @@ async function setup(
   const tool = addTool.mock.calls[0]?.[0];
   if (!tool) throw new Error("the tool was not added");
   const call = async (args: Record<string, unknown>, key = AGENT) =>
-    JSON.parse(String(await tool.call({ key } as BuzzClient, {}, args)));
+    JSON.parse(String(await tool.call({ key } as ColmenisClient, {}, args)));
   /** What the provider was last asked, as the service passed it on. */
   const asked = () => decide.mock.lastCall?.[0];
   return { tool, decide, call, asked };

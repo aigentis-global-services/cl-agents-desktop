@@ -69,7 +69,7 @@ it("asks an expired sign-in the same way, and a sign-in in progress can be cance
   expect(h.service.cancelSignIn).toHaveBeenCalledOnce();
 });
 
-// The relay rejected evidence from a session Buzz still holds: signing in
+// The relay rejected evidence from a session Colmenis still holds: signing in
 // again means signing out of that server first, whatever its status says.
 it("signs in again when the refused session still looks signed in", async () => {
   const h = federatedFixture();

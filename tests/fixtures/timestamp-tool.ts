@@ -1,5 +1,5 @@
 // Automated external-producer fixture only; separate from the consumer page.
-import type { Context, ComposerToolProps } from "@buzz/author";
+import type { Context, ComposerToolProps } from "@colmenis/author";
 
 export const inject = ["react", "conversation"];
 export function apply(ctx: Context) {

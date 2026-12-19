@@ -2,11 +2,11 @@
 // Mesh route. Each turn starts its own goose process and one ACP session, then
 // stops it: the turn's prompt is rebuilt from the relay conversation, so nothing
 // carries between turns. goose's built-in OpenAI provider talks to the loopback
-// lease route; the Buzz tools are the same in-process handlers the Goose plugin
-// serves over a loopback MCP server. No Buzz key reaches goose.
+// lease route; the Colmenis tools are the same in-process handlers the Goose plugin
+// serves over a loopback MCP server. No Colmenis key reaches goose.
 import type { AgentHandle } from "../../features/agents/service";
-import { appClient, readFile } from "../../buzz-mcp/app-client";
-import { errorText, respond } from "../../buzz-mcp/rpc";
+import { appClient, readFile } from "../../colmenis-mcp/app-client";
+import { errorText, respond } from "../../colmenis-mcp/rpc";
 import {
   GooseProcess,
   type PlatformExtension,
@@ -33,9 +33,9 @@ type Saved = {
 
 /** Where goose keeps its config and sessions for Mesh turns, apart from the
  * owner's own goose. */
-const GOOSE_ROOT = ".buzz/.mesh-goose";
+const GOOSE_ROOT = ".colmenis/.mesh-goose";
 
-/** goose's tools for Mesh turns beside the Buzz tools: a shell and skills.
+/** goose's tools for Mesh turns beside the Colmenis tools: a shell and skills.
  * Small models do better with a short tool list. */
 const MESH_EXTENSIONS: readonly PlatformExtension[] = [
   { type: "platform", name: "developer", available_tools: ["shell"] },
@@ -204,7 +204,7 @@ export class MeshGoose {
         ],
       });
       await check();
-      // Empty model output alone is not evidence of a Buzz answer.
+      // Empty model output alone is not evidence of a Colmenis answer.
       return { text, answered: settled.answered === true };
     } catch (error) {
       saved.messages.push({

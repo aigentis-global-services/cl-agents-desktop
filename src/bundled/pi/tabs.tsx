@@ -9,7 +9,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { errorText } from "../../buzz-mcp/rpc";
+import { errorText } from "../../colmenis-mcp/rpc";
 import { isRetryableRead, retryRead } from "../../features/relay/read-retry";
 import { PiStopped } from "./pi";
 import activityStyles from "../../features/agents/ActivityLayout.module.css";
@@ -83,7 +83,7 @@ const SCOPES = [
 
 type Choice = Readonly<{ provider: string; model: string }>;
 
-/** Marks for the providers Buzz has one for, by Pi's provider ID. */
+/** Marks for the providers Colmenis has one for, by Pi's provider ID. */
 const PROVIDER_ICONS: ReadonlyMap<string, DefinedIcon> = new Map([
   ["anthropic", ClaudeLogoIcon],
   ["openai", OpenAILogoIcon],
@@ -168,8 +168,8 @@ const modelless = (
   choice: Choice,
   defaults: Providers["defaults"] | undefined,
 ) => Boolean(defaults && !choice.model && !defaultModel(choice, defaults));
-/** The provider a choice runs on, once Pi's providers are known, when Buzz's
- * Pi doesn't have it: not built in, and added by no Pi package Buzz loaded. */
+/** The provider a choice runs on, once Pi's providers are known, when Colmenis's
+ * Pi doesn't have it: not built in, and added by no Pi package Colmenis loaded. */
 const unknownProvider = (choice: Choice, providers: Providers | undefined) => {
   const id = choice.provider || providers?.defaults.provider;
   return id && providers && !providers.providers.some((item) => item.id === id)
@@ -350,7 +350,7 @@ export function createTabs({
         {listing.status === "error" && (
           <div className="flex flex-wrap items-center gap-3">
             <Button onClick={reload}>Try again</Button>
-            <p role="alert" className="buzz-field-error m-0">
+            <p role="alert" className="colmenis-field-error m-0">
               {listing.error}
             </p>
           </div>
@@ -399,7 +399,9 @@ export function createTabs({
         {tested && tested !== "testing" && (
           <p
             role={tested.ok ? "status" : "alert"}
-            className={tested.ok ? "m-0 text-body-sm" : "buzz-field-error m-0"}
+            className={
+              tested.ok ? "m-0 text-body-sm" : "colmenis-field-error m-0"
+            }
           >
             {tested.message}
           </p>
@@ -476,7 +478,7 @@ export function createTabs({
             Save to Pi
           </Button>
           {error && (
-            <p role="alert" className="buzz-field-error m-0">
+            <p role="alert" className="colmenis-field-error m-0">
               {error}
             </p>
           )}
@@ -605,7 +607,7 @@ export function createTabs({
     return (
       <>
         {/* The compact select recipe ellipsizes long model names in cards. */}
-        <div className="buzz-select" data-variant="compact">
+        <div className="colmenis-select" data-variant="compact">
           <Button
             size="sm"
             variant={modelAppearance ?? "outline"}
@@ -614,16 +616,16 @@ export function createTabs({
             aria-haspopup="dialog"
             onClick={() => setChoosing(true)}
           >
-            <span className="buzz-select-value-content">
-              <span className="buzz-select-leading" aria-hidden="true">
+            <span className="colmenis-select-value-content">
+              <span className="colmenis-select-leading" aria-hidden="true">
                 <PiLogoIcon size={18} />
               </span>
               {mark && (
-                <span className="buzz-select-leading" aria-hidden="true">
+                <span className="colmenis-select-leading" aria-hidden="true">
                   {mark}
                 </span>
               )}
-              <span className="buzz-select-value" title={label}>
+              <span className="colmenis-select-value" title={label}>
                 {label}
               </span>
             </span>
@@ -708,7 +710,7 @@ export function createTabs({
 
   /** The Pi conversation of the place the profile was opened from, and the
    * agent's other recent ones, each with its transcript. Pi's storage is
-   * shared by every Buzz build here, so the list is the whole history. */
+   * shared by every Colmenis build here, so the list is the whole history. */
   function ActivityTab({
     agent,
     conversation,
@@ -748,7 +750,7 @@ export function createTabs({
     if (!places)
       return listing.status === "error" ? (
         <div className="grid gap-2">
-          <p role="alert" className="buzz-field-error m-0">
+          <p role="alert" className="colmenis-field-error m-0">
             Could not list Pi's conversations: {listing.error}
           </p>
           <div>
@@ -968,7 +970,7 @@ export function createTabs({
             ref={saveErrorRef}
             tabIndex={-1}
             role="alert"
-            className="buzz-field-error"
+            className="colmenis-field-error"
           >
             {error}
           </p>

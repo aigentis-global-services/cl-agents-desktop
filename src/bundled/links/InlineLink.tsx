@@ -34,7 +34,7 @@ import {
   LinkChannelKindContext,
   LinkAccessibleNameContext,
 } from "../../features/conversation/LinkLabelContext";
-import { buzzLinkKind } from "../../features/navigation/buzz-links";
+import { colmenisLinkKind } from "../../features/navigation/colmenis-links";
 import styles from "../../shared/InlineReference.module.css";
 import { channelIconClass } from "../../shared/inline-reference";
 import { parseDocLink } from "../docs/links";
@@ -103,9 +103,9 @@ export function githubSkillLabel(href: string): string | undefined {
 export function linkKind(href: string) {
   try {
     const url = new URL(href);
-    if (url.protocol === "buzz:") {
+    if (url.protocol === "colmenis:") {
       // Identify Docs links even when the reader has not enabled Docs.
-      return parseDocLink(href) ? "doc" : buzzLinkKind(href);
+      return parseDocLink(href) ? "doc" : colmenisLinkKind(href);
     }
     if (url.protocol !== "https:" && url.protocol !== "http:") return null;
     if (githubSkillLabel(href)) return "github";
@@ -155,7 +155,7 @@ const icons = {
   presentation: PresentationIcon,
   plugin: SquaresFourIcon,
   doc: NoteIcon,
-  buzz: ChatCircleIcon,
+  colmenis: ChatCircleIcon,
   chat: ChatCircleIcon,
   channel: HashIcon,
   message: ThreadIcon,
@@ -204,7 +204,7 @@ export function LinkLabel({
     else if (kind === "thread") label = "Thread";
     else if (kind === "plugin") label = "Plugin";
     else if (kind === "doc") label = "Docs";
-    else if (kind === "buzz") label = "Colmenis";
+    else if (kind === "colmenis") label = "Colmenis";
   }
   // The channel icon already supplies the visual hash.
   if (kind === "channel" && label.startsWith("#")) label = label.slice(1);

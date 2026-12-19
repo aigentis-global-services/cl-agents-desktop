@@ -147,7 +147,7 @@ export function StoredActivity({
       // An inline link wraps in a narrow pane at large text sizes.
       <p className="m-0 text-body-sm text-secondary">
         <BaseButton
-          data-buzz-ui=""
+          data-colmenis-ui=""
           className={inlineStyles.link}
           onClick={() => openConversation(item.channelId, item.root)}
         >

@@ -108,7 +108,7 @@ it("orders each new choice after the last, even when the clock moves back", () =
 });
 
 it("orders a choice after one stored by an earlier load, even when the clock moves back", async () => {
-  const stored = new Map([["buzz-message-intent.v1", "9000"]]);
+  const stored = new Map([["colmenis-message-intent.v1", "9000"]]);
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => stored.get(key) ?? null,
     setItem: (key: string, value: string) => stored.set(key, value),
@@ -118,7 +118,7 @@ it("orders a choice after one stored by an earlier load, even when the clock mov
   const fresh = await import("./new-message-route");
   const next = fresh.nextMessageIntent();
   expect(next).toBe(9_001);
-  expect(stored.get("buzz-message-intent.v1")).toBe("9001");
+  expect(stored.get("colmenis-message-intent.v1")).toBe("9001");
   now.mockRestore();
   vi.unstubAllGlobals();
 });
@@ -180,7 +180,7 @@ it("retains opaque region context in a saved destination with or without a separ
 
 it("builds Solo draft destinations in the community", () => {
   expect(soloDraftTarget(partition, { agent })).toEqual(
-    page("buzz.channels", "channels", { kind: "solo-draft", agent }),
+    page("colmenis.channels", "channels", { kind: "solo-draft", agent }),
   );
   expect(() => soloDraftTarget("bad")).toThrow();
 });

@@ -8,7 +8,7 @@ import { CodexExecution } from "./execution";
 import { openHookBridge } from "./hook-bridge";
 
 it("carries scoped native hooks over guest stdio and retires callback URLs", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "buzz-codex-execution-"));
+  const directory = await mkdtemp(join(tmpdir(), "colmenis-codex-execution-"));
   const lifetime = new AbortController();
   let child: ReturnType<typeof spawn> | undefined;
   let exit!: Promise<number | null>;
@@ -69,7 +69,7 @@ createInterface({ input: process.stdin }).on('line', async (line) => {
     const run = vi.fn(async () => ({ decision: "block", reason: "policy" }));
     const bridge = await openHookBridge(transport.serve, run);
     bridge.bind("one");
-    const url = bridge.config.buzz_native_hooks.url;
+    const url = bridge.config.colmenis_native_hooks.url;
     const request = async (id: number, session: string, endpoint = url) => {
       await process.write(
         `${JSON.stringify({

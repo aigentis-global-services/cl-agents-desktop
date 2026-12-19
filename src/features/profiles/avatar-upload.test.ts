@@ -112,7 +112,7 @@ function pngChunk(type: string, payload: Uint8Array): Uint8Array {
   return out;
 }
 
-/** A 1x1 transparent PNG carrying an agent-snapshot text chunk, as old Buzz
+/** A 1x1 transparent PNG carrying an agent-snapshot text chunk, as the classic app
  * shares wrote them. */
 function snapshotPng(manifest: string): Uint8Array<ArrayBuffer> {
   const header = new Uint8Array(13);

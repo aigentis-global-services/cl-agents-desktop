@@ -18,12 +18,12 @@ const user = (body) => ({
 // The request a turn shows, or undefined when it shows its whole body.
 const shown = (body) => {
   const [row] = buildClaude([user(body)]).entries;
-  return row.html.includes("Buzz turn") ? row.preview : undefined;
+  return row.html.includes("Colmenis turn") ? row.preview : undefined;
 };
 
 it("shows the request of an exact-record event, in a turn or a steer", () => {
   for (const tag of [
-    "buzz-event",
+    "colmenis-event",
     "new-message-arrived-while-you-were-working",
   ])
     expect(
@@ -36,14 +36,16 @@ it("shows the request of an exact-record event, in a turn or a steer", () => {
 it("shows a request holding a line or paragraph separator", () => {
   for (const request of ["a\u2028b", "a\u2029b"])
     expect(
-      shown(`<buzz-event>\n${eventBody(event, request)}\n</buzz-event>`),
+      shown(
+        `<colmenis-event>\n${eventBody(event, request)}\n</colmenis-event>`,
+      ),
     ).toBe(request);
 });
 
 it("shows older events by their content", () => {
   expect(
     shown(
-      '<buzz-event type="mention">\nContent: old one\nTags: []\n</buzz-event>',
+      '<colmenis-event type="mention">\nContent: old one\nTags: []\n</colmenis-event>',
     ),
   ).toBe("old one");
 });
@@ -52,8 +54,8 @@ it("leaves a Request line in other text alone, and does not throw on one", () =>
   for (const body of [
     'please check\nRequest: "foo"\nthanks',
     'Request: "\\q"',
-    `<buzz-event>\n{"id":"x"}\nRequest: "foo"\n</buzz-event>`,
-    `<buzz-event>\n${JSON.stringify(event)}\nRequest: "\\q"\n</buzz-event>`,
+    `<colmenis-event>\n{"id":"x"}\nRequest: "foo"\n</colmenis-event>`,
+    `<colmenis-event>\n${JSON.stringify(event)}\nRequest: "\\q"\n</colmenis-event>`,
   ]) {
     expect(shown(body)).toBeUndefined();
   }

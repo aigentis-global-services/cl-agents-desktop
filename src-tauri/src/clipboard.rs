@@ -150,7 +150,7 @@ pub(crate) async fn clipboard_write_text<R: tauri::Runtime>(
 }
 
 /// On Linux the clipboard owner can be this app's own GTK main loop: a copy
-/// inside Buzz after the key makes WebKitGTK the owner. A read on that loop
+/// inside Colmenis after the key makes WebKitGTK the owner. A read on that loop
 /// would wait on itself (arboard waits up to 4 s on X11, without limit on
 /// Wayland), so the expiry check reads from a worker with its own handle and
 /// only the clear runs on the main thread.

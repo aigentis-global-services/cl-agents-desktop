@@ -122,10 +122,10 @@ export function teamOps(deps: TeamDeps) {
 
   async function side(id: string, channel: string, name: string) {
     const subject = teamArtifact(owner, deps.community, { id, channel });
-    const d = await artifactD("buzz.team", channel);
+    const d = await artifactD("colmenis.team", channel);
     const write: WriteSide = {
       subject,
-      expected: { channel, type: "buzz.team", d, team: id },
+      expected: { channel, type: "colmenis.team", d, team: id },
       title: name,
     };
     return write;

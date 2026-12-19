@@ -36,7 +36,7 @@ export async function builderlabCommunityHosts(
  * federated-identity build is only when its identity origin is that portal.
  */
 export function atPublicBuilderlab(
-  build = import.meta.env.VITE_BUZZ_BUILDERLAB_URL ?? "",
+  build = import.meta.env.VITE_COLMENIS_BUILDERLAB_URL ?? "",
 ): boolean {
   try {
     return new URL(build).origin === "https://builderlab.colmenis.ai";

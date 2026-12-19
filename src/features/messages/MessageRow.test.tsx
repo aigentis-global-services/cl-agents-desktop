@@ -310,7 +310,7 @@ it("tells link handlers the thread a reply was opened from", () => {
 
 it.each([
   { agentEnvelope: false, scheme: "nostr:npub1" },
-  { agentEnvelope: true, scheme: "buzz:agent-profile:" },
+  { agentEnvelope: true, scheme: "colmenis:agent-profile:" },
 ])(
   "opens the author's profile from the byline name: %j",
   ({ agentEnvelope, scheme }) => {
@@ -527,7 +527,8 @@ it("keeps plain agent presence without avatar activity, and omits human presence
 it.each(["bare", "angle", "markdown", "escaped"] as const)(
   "renders link contributions inside message prose, preserving punctuation and plain-link fallback (%s)",
   (format) => {
-    const url = "https://github.com/block/buzz/issues/1234";
+    const url =
+      "https://github.com/aigentis-global-services/cl-agents-core/issues/1234";
     const label =
       format === "markdown" || format === "escaped" ? "Repository" : url;
     const content = {
@@ -539,8 +540,8 @@ it.each(["bare", "angle", "markdown", "escaped"] as const)(
     const entry = {
       id: "link",
       title: "Link",
-      key: "buzz.links/link",
-      pluginId: "buzz.links",
+      key: "colmenis.links/link",
+      pluginId: "colmenis.links",
       revision: "one",
       matches: () => true,
       component: ({ url }: { url: string }) => <LinkLabel href={url} />,
@@ -1106,7 +1107,7 @@ it("binds signed names beside removed attachments that cannot join them", () => 
     );
   expect(
     render(
-      "@kalvin <https://github.com/block/buzz/pull/7904> :pray-for-stamp:\n![image](https://static.example/stamp.gif)",
+      "@kalvin <https://github.com/aigentis-global-services/cl-agents-core/pull/7904> :pray-for-stamp:\n![image](https://static.example/stamp.gif)",
       [person.pubkey],
     ),
   ).toMatch(chip("person", "kalvin"));
@@ -1798,11 +1799,12 @@ it.each([
         ...row,
         attachments: [{ kind: "image", url: "https://relay.test/media/a.png" }],
       },
-      media: (url) => `http://buzz-media.localhost/${encodeURIComponent(url)}`,
+      media: (url) =>
+        `http://colmenis-media.localhost/${encodeURIComponent(url)}`,
     });
     try {
       const source =
-        "http://buzz-media.localhost/https%3A%2F%2Frelay.test%2Fmedia%2Fa.png";
+        "http://colmenis-media.localhost/https%3A%2F%2Frelay.test%2Fmedia%2Fa.png";
       const thumbnail = screen.getByRole("link", {
         name: "Open image attachment",
       });
@@ -2435,7 +2437,7 @@ it.each(
     } as unknown as RelaySession;
     const noEntries: never[] = [];
     const empty = { snapshot: () => noEntries, subscribe };
-    const target = `buzz:profile?agent=${"a".repeat(64)}&tab=activity`;
+    const target = `colmenis:profile?agent=${"a".repeat(64)}&tab=activity`;
     const entries = [
       {
         id: "activity",
@@ -2656,7 +2658,7 @@ it("shows unbadged working-agent avatars and shared dots only while a known agen
       "https://proxy/brain",
     );
     expect(media).toHaveBeenCalledWith("https://safe/brain", "small");
-    expect(indicator?.querySelector(".buzz-avatar-status-dot")).toBeNull();
+    expect(indicator?.querySelector(".colmenis-avatar-status-dot")).toBeNull();
     expect(indicator?.querySelector("i")).toBeNull();
     act(() => {
       entries = [
@@ -2992,7 +2994,7 @@ it.each([true, false])(
       layout: "thread" as const,
     };
     const view = renderDom(<MessageRow {...props} compactAvatar />);
-    expect(view.container.querySelector(".buzz-avatar")).toHaveAttribute(
+    expect(view.container.querySelector(".colmenis-avatar")).toHaveAttribute(
       "data-size",
       "small",
     );
@@ -3002,7 +3004,7 @@ it.each([true, false])(
       ).toHaveAttribute("data-size", "sm");
     }
     view.rerender(<MessageRow {...props} />);
-    expect(view.container.querySelector(".buzz-avatar")).toHaveAttribute(
+    expect(view.container.querySelector(".colmenis-avatar")).toHaveAttribute(
       "data-size",
       "default",
     );
@@ -3026,7 +3028,7 @@ it("plays native audio and voice notes through the authenticated scheme", () => 
         }}
         profile={undefined}
         media={() =>
-          `buzz-media://localhost/${encodeURIComponent(`https://relay.test/media/${"a".repeat(64)}.m4a`)}`
+          `colmenis-media://localhost/${encodeURIComponent(`https://relay.test/media/${"a".repeat(64)}.m4a`)}`
         }
         onOpenLink={() => false}
         day={false}
@@ -3048,7 +3050,7 @@ it("never mounts an audio player for a native lookalike", () => {
       }}
       profile={undefined}
       media={() =>
-        `buzz-media://evil.test/${encodeURIComponent(`https://relay.test/media/${"a".repeat(64)}.m4a`)}`
+        `colmenis-media://evil.test/${encodeURIComponent(`https://relay.test/media/${"a".repeat(64)}.m4a`)}`
       }
       onOpenLink={() => false}
       day={false}
@@ -3075,7 +3077,7 @@ it("opens the exact source thread from a shared message", () => {
     );
     fireEvent.click(screen.getByRole("link", { name: "Thread" }));
     expect(open).toHaveBeenCalledWith(
-      `buzz://message?channel=channel&id=${rootId}&thread=${rootId}`,
+      `colmenis://message?channel=channel&id=${rootId}&thread=${rootId}`,
       { rootId: "root" },
     );
   } finally {
@@ -3605,8 +3607,8 @@ it("lets a menu action in a list's shared menu open targets as its row", async (
         canOpen(target: string): boolean;
         open(target: string): boolean;
       }) => (
-        <button type="button" onClick={() => open("buzz://target")}>
-          {canOpen("buzz://target") ? "Open target" : "Target unavailable"}
+        <button type="button" onClick={() => open("colmenis://target")}>
+          {canOpen("colmenis://target") ? "Open target" : "Target unavailable"}
         </button>
       ),
     },
@@ -3641,7 +3643,7 @@ it("lets a menu action in a list's shared menu open targets as its row", async (
             profile={undefined}
             media={() => undefined}
             onOpenLink={onOpenLink}
-            canOpenLink={(target) => target === "buzz://target"}
+            canOpenLink={(target) => target === "colmenis://target"}
             day={false}
             retry={undefined}
             extensions={{
@@ -3655,7 +3657,7 @@ it("lets a menu action in a list's shared menu open targets as its row", async (
     );
     fireEvent.contextMenu(screen.getByText("Root"));
     fireEvent.click(await screen.findByRole("button", { name: "Open target" }));
-    expect(onOpenLink).toHaveBeenCalledWith("buzz://target", {
+    expect(onOpenLink).toHaveBeenCalledWith("colmenis://target", {
       rootId: "thread",
     });
   } finally {
@@ -3730,7 +3732,7 @@ it.each(["timeline", "thread", "continuation"] as const)(
       );
       expect(container.querySelector("[data-own]")).toBeNull();
       expect(container.querySelector("[data-viewer-message]")).toBeNull();
-      expect(container.querySelector(".buzz-avatar")).toHaveAttribute(
+      expect(container.querySelector(".colmenis-avatar")).toHaveAttribute(
         "data-size",
         "default",
       );
@@ -3756,7 +3758,7 @@ it.each(["timeline", "thread", "continuation"] as const)(
         ).toHaveTextContent("Root"),
       );
       expect(container.querySelector("[data-own]")).toHaveTextContent("Root");
-      expect(container.querySelector(".buzz-avatar")).toHaveAttribute(
+      expect(container.querySelector(".colmenis-avatar")).toHaveAttribute(
         "data-size",
         "small",
       );
@@ -3894,7 +3896,7 @@ it.each(["", "Please review "])(
   "keeps chat links in their authored bubble with normal message interactions (caption=%s)",
   async (caption) => {
     const suffix = caption ? " before merge." : "";
-    const content = `${caption}[Session: PR 45 fixes](buzz://channel/session-id)${suffix}`;
+    const content = `${caption}[Session: PR 45 fixes](colmenis://channel/session-id)${suffix}`;
     const reply = vi.fn(),
       thread = vi.fn(),
       open = vi.fn(() => true),
@@ -3933,7 +3935,7 @@ it.each(["", "Please review "])(
         1,
       );
       fireEvent.click(card);
-      expect(open).toHaveBeenCalledWith("buzz://channel/session-id", {
+      expect(open).toHaveBeenCalledWith("colmenis://channel/session-id", {
         rootId: "root",
       });
       fireEvent.click(screen.getByRole("button", { name: "Reply" }));
@@ -3959,7 +3961,7 @@ it("keeps the timestamp seek action beside an inline chat link", () => {
       <MessageRow
         row={{
           ...row,
-          content: "⏱ 0:42 — [Session: Fix](buzz://channel/session-id)",
+          content: "⏱ 0:42 — [Session: Fix](colmenis://channel/session-id)",
         }}
         profile={undefined}
         media={() => undefined}
@@ -4297,7 +4299,9 @@ it.each(["available", "human", "profiles disabled", "retired"])(
       await screen.findByRole("menu");
       if (mode === "available" || mode === "retired") {
         const item = screen.getByRole("menuitem", { name: "View activity" });
-        expect(item.querySelector(".buzz-menu-icon svg")).toBeInTheDocument();
+        expect(
+          item.querySelector(".colmenis-menu-icon svg"),
+        ).toBeInTheDocument();
         expect(screen.queryByRole("separator")).not.toBeInTheDocument();
         retired = mode === "retired";
         fireEvent.click(item);
@@ -4952,7 +4956,7 @@ it.each([
     fails: false,
     card: true,
     listed: ["notes.txt"],
-    content: "[Session: PR 45 fixes](buzz://channel/session-id)",
+    content: "[Session: PR 45 fixes](colmenis://channel/session-id)",
   },
 ])(
   "lists only the attachments a message renderer does not claim: %o",

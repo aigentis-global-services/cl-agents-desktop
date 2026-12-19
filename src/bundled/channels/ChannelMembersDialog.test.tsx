@@ -1708,7 +1708,7 @@ it("a person added without history opens a new DM of its people and them", async
   );
   await vi.waitFor(() =>
     expect(onOpenMessage).toHaveBeenCalledWith(
-      `buzz://channel/${encodeURIComponent(t.forkId)}`,
+      `colmenis://channel/${encodeURIComponent(t.forkId)}`,
     ),
   );
   expect(t.openDirectMessage).toHaveBeenLastCalledWith(
@@ -1725,7 +1725,7 @@ it("a person added to a DM of one person and their agents starts a new DM withou
   await t.user.click(await t.search());
   await vi.waitFor(() =>
     expect(onOpenMessage).toHaveBeenCalledWith(
-      `buzz://channel/${encodeURIComponent(t.forkId)}`,
+      `colmenis://channel/${encodeURIComponent(t.forkId)}`,
     ),
   );
   expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();

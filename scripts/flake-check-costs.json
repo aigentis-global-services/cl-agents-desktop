@@ -286,8 +286,8 @@
     "tests/browser/builtin-conversation.spec.mjs": {
       "old disabled flags cannot hide built-in emoji or mentions": [6.9, 13.4]
     },
-    "tests/browser/buzz-links.spec.mjs": {
-      "Buzz channel and message links render, reveal verified targets, and preserve navigation history": [
+    "tests/browser/colmenis-links.spec.mjs": {
+      "Colmenis channel and message links render, reveal verified targets, and preserve navigation history": [
         13.9, 25
       ],
       "a hovered message preview survives scroll anchoring and closes when its link scrolls away": [
@@ -299,7 +299,7 @@
       "a message link's context menu opens its thread as a tab without leaving the channel": [
         9.1, 16.3
       ],
-      "a mixed-case Buzz scheme activates in-app instead of falling through to an external tab": [
+      "a mixed-case Colmenis scheme activates in-app instead of falling through to an external tab": [
         6.2, 13.7
       ],
       "activating a panel from a linked thread retires the navigation-owned thread instead of splitting the rail": [
@@ -1495,7 +1495,7 @@
       "coordination keeps its first line visible throughout expansion and collapse": [
         4.6, 12.6
       ],
-      "copied Buzz links and the desktop alias reveal their destination from a conversation": [
+      "copied Colmenis links and the desktop alias reveal their destination from a conversation": [
         4.2, 10.8
       ],
       "historical single-day DMs and their threads expose dates without hover": [
@@ -3615,17 +3615,17 @@
     "src/bundled/workflows/workflowFormTypes.test.mjs": 0.1,
     "src/bundled/workflows/workflowSchedule.test.mjs": 0,
     "src/bundled/workflows/workflowYamlDocument.test.mjs": 0,
-    "src/buzz-mcp/app-client.test.ts": 0.1,
-    "src/buzz-mcp/attention.test.ts": 0.1,
-    "src/buzz-mcp/connection.test.ts": 0,
-    "src/buzz-mcp/external.test.ts": 0,
-    "src/buzz-mcp/node.test.ts": 4.7,
-    "src/buzz-mcp/plugins.test.ts": 0,
-    "src/buzz-mcp/session-tools.test.ts": 0,
-    "src/buzz-mcp/settings.test.ts": 0,
-    "src/buzz-mcp/solo-worker-protocol.test.ts": 0.2,
-    "src/buzz-mcp/solo-worker.test.ts": 4.9,
-    "src/buzz-mcp/tools.test.ts": 0.7,
+    "src/colmenis-mcp/app-client.test.ts": 0.1,
+    "src/colmenis-mcp/attention.test.ts": 0.1,
+    "src/colmenis-mcp/connection.test.ts": 0,
+    "src/colmenis-mcp/external.test.ts": 0,
+    "src/colmenis-mcp/node.test.ts": 4.7,
+    "src/colmenis-mcp/plugins.test.ts": 0,
+    "src/colmenis-mcp/session-tools.test.ts": 0,
+    "src/colmenis-mcp/settings.test.ts": 0,
+    "src/colmenis-mcp/solo-worker-protocol.test.ts": 0.2,
+    "src/colmenis-mcp/solo-worker.test.ts": 4.9,
+    "src/colmenis-mcp/tools.test.ts": 0.7,
     "src/features/agent-harness/acp/client.test.ts": 0,
     "src/features/agent-harness/attention-prompt.test.ts": 0,
     "src/features/agent-harness/core-memory.test.ts": 0,
@@ -3766,7 +3766,7 @@
     "src/features/communities/repositories.test.ts": 0,
     "src/features/communities/service.test.ts": 0.4,
     "src/features/conversation/AttachmentView.test.tsx": 0,
-    "src/features/conversation/BuzzLinkPreview.test.tsx": 0.1,
+    "src/features/conversation/ColmenisLinkPreview.test.tsx": 0.1,
     "src/features/conversation/ComposerAccessories.test.tsx": 0.1,
     "src/features/conversation/ComposerCompletions.test.tsx": 0.2,
     "src/features/conversation/EmbeddedThread.test.tsx": 0.5,
@@ -3921,7 +3921,7 @@
     "src/features/navigation/RejectedLinkNotice.test.tsx": 0.2,
     "src/features/navigation/SettingsSectionLink.test.tsx": 0.2,
     "src/features/navigation/browser-history.test.ts": 0.1,
-    "src/features/navigation/buzz-links.test.ts": 0.1,
+    "src/features/navigation/colmenis-links.test.ts": 0.1,
     "src/features/navigation/controller-reentrancy.test.ts": 0,
     "src/features/navigation/controller.test.ts": 0,
     "src/features/navigation/deep-links.test.ts": 1,

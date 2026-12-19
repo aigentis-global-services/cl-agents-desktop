@@ -18,7 +18,7 @@ test("Canvas confirmation backdrop dismisses only the top layer and retains the 
 }, testInfo) => {
   await page.addInitScript(
     ({ viewer, relay }) => {
-      localStorage.setItem("buzz-appearance.v1", "dark");
+      localStorage.setItem("colmenis-appearance.v1", "dark");
       localStorage.setItem(
         `buzz-view.v1:${JSON.stringify([`${relay}:${viewer}`, "canvas-draft-v1:alpha"])}`,
         JSON.stringify({ content: "Local draft", base: "a".repeat(64) }),

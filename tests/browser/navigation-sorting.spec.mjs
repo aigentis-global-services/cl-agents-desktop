@@ -275,7 +275,7 @@ test.describe("nearby motion after layout changes", () => {
         for (let step = 0; step < 3; step++)
           await page.keyboard.press(`${modifier}+=`);
         await expect(page.locator("html")).toHaveCSS(
-          "--buzz-text-scale",
+          "--colmenis-text-scale",
           "1.3",
         );
       }
@@ -371,7 +371,7 @@ test.describe("membership changes after layout changes", () => {
           for (let step = 0; step < 3; step++)
             await page.keyboard.press(`${modifier}+=`);
           await expect(page.locator("html")).toHaveCSS(
-            "--buzz-text-scale",
+            "--colmenis-text-scale",
             insertion ? "1.6" : "1.3",
           );
         }
@@ -822,7 +822,7 @@ test("section sort applies immediately, rolls back on failure, and persists retr
   app,
 }, testInfo) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-appearance.v1", "dark"),
+    localStorage.setItem("colmenis-appearance.v1", "dark"),
   );
   await open(page, app);
   const sidebar = page.getByRole("navigation", {
@@ -962,7 +962,7 @@ test("section sort applies immediately, rolls back on failure, and persists retr
     for (const width of [720, 1000, 1440]) {
       await page.setViewportSize({ width, height: 950 });
       const radius = await sort.evaluate((element) => {
-        const popup = element.closest(".buzz-menu-popup");
+        const popup = element.closest(".colmenis-menu-popup");
         const style = getComputedStyle(popup);
         return `${Math.max(
           0,
@@ -1200,7 +1200,7 @@ test.describe("cold sidebar presentation", () => {
     await page.clock.install({ time: base });
     await page.clock.pauseAt(base + 20_000);
     await page.addInitScript(() =>
-      localStorage.setItem("buzz-appearance.v1", "dark"),
+      localStorage.setItem("colmenis-appearance.v1", "dark"),
     );
     await page.route("**/sidebar-preferences", async (route) => {
       const response = await route.fetch();

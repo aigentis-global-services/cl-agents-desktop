@@ -21,28 +21,28 @@ pub fn dev_item(
     account: &str,
     value: &[u8],
 ) -> Option<Result<Zeroizing<Vec<u8>>>> {
-    std::env::var_os("BUZZ_DEV_CREDENTIAL_HELPER")
+    std::env::var_os("COLMENIS_DEV_CREDENTIAL_HELPER")
         .map(|helper| dev_helper::item(&helper, operation, service, account, value))
 }
 
 pub mod keychain_prefix;
 
-/// Every Keychain service name, under the build's prefix (`BUZZ_KEYCHAIN_PREFIX`,
+/// Every Keychain service name, under the build's prefix (`COLMENIS_KEYCHAIN_PREFIX`,
 /// see `build.rs`); unset, they are the installed app's names. `LEGACY_*` are
 /// the names from before 1.0, which reads copy from.
 pub mod keychain {
     macro_rules! current {
         ($name:literal) => {
-            concat!(env!("BUZZ_KEYCHAIN_PREFIX_RESOLVED"), ".", $name)
+            concat!(env!("COLMENIS_KEYCHAIN_PREFIX_RESOLVED"), ".", $name)
         };
     }
     macro_rules! legacy {
         ($name:literal) => {
-            concat!(env!("BUZZ_KEYCHAIN_LEGACY_PREFIX_RESOLVED"), ".", $name)
+            concat!(env!("COLMENIS_KEYCHAIN_LEGACY_PREFIX_RESOLVED"), ".", $name)
         };
     }
-    pub const PREFIX: &str = env!("BUZZ_KEYCHAIN_PREFIX_RESOLVED");
-    pub const LEGACY_PREFIX: &str = env!("BUZZ_KEYCHAIN_LEGACY_PREFIX_RESOLVED");
+    pub const PREFIX: &str = env!("COLMENIS_KEYCHAIN_PREFIX_RESOLVED");
+    pub const LEGACY_PREFIX: &str = env!("COLMENIS_KEYCHAIN_LEGACY_PREFIX_RESOLVED");
 
     pub const IDENTITY: &str = current!("identity");
     pub const IDENTITY_DEBUG: &str = current!("identity.debug");
@@ -67,7 +67,7 @@ pub mod keychain {
     /// The app data lock every build sharing these items holds (see `sign_out`).
     pub const LEGACY_INSTANCE_LOCK: &str = concat!(
         ".",
-        env!("BUZZ_KEYCHAIN_LEGACY_PREFIX_RESOLVED"),
+        env!("COLMENIS_KEYCHAIN_LEGACY_PREFIX_RESOLVED"),
         ".instance.lock"
     );
 
@@ -115,7 +115,7 @@ pub enum Error {
     Denied,
     Corrupt,
     /// Several Secret Service items match one service and account. Reads and
-    /// deletes both refuse, and Buzz can't tell which item is the key.
+    /// deletes both refuse, and Colmenis can't tell which item is the key.
     Ambiguous,
     Unavailable,
     Busy,
@@ -174,7 +174,7 @@ fn lock_root() -> Result<std::path::PathBuf> {
     #[cfg(windows)]
     let home = dirs::home_dir(); // Windows Known Folder API, not environment.
     home.filter(|path| path.is_absolute())
-        .map(|path| path.join(".buzz-foundation/credential-locks"))
+        .map(|path| path.join(".colmenis-foundation/credential-locks"))
         .ok_or(Error::Unavailable)
 }
 
@@ -360,7 +360,7 @@ fn optional(result: Result<Zeroizing<Vec<u8>>>) -> Result<Option<Zeroizing<Vec<u
 /// the release build's human key. Only that launcher sets the variable.
 pub fn reads_release_human() -> bool {
     cfg!(debug_assertions)
-        && std::env::var_os("BUZZ_DEV_RELEASE_KEY").as_deref() == Some(std::ffi::OsStr::new("1"))
+        && std::env::var_os("COLMENIS_DEV_RELEASE_KEY").as_deref() == Some(std::ffi::OsStr::new("1"))
 }
 
 /// The human identity the desktop app signs with. A `just desktop me` build reads
@@ -569,7 +569,7 @@ pub fn compare_session(
     }
     let result = session_write(service, account, replacement);
     #[cfg(all(target_os = "macos", debug_assertions))]
-    if result == Err(Error::Unavailable) && std::env::var_os("BUZZ_DEV_CREDENTIAL_HELPER").is_some()
+    if result == Err(Error::Unavailable) && std::env::var_os("COLMENIS_DEV_CREDENTIAL_HELPER").is_some()
     {
         let stored = match read_session(service, account) {
             Ok(value) => Some(value),

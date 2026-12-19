@@ -126,7 +126,7 @@ function start(target: OpenTarget) {
   window.history.replaceState(
     null,
     "",
-    `/#buzz=${encodeURIComponent(JSON.stringify(target))}`,
+    `/#colmenis=${encodeURIComponent(JSON.stringify(target))}`,
   );
   const current = createServices();
   services = current;
@@ -210,7 +210,7 @@ it.each([
 
 it("says a link's plugin is turned off and offers Manage plugins", async () => {
   localStorage.setItem(
-    "buzzodz.plugins.v1",
+    "colmenisodz.plugins.v1",
     JSON.stringify({ version: 3, enabled: { "test.plain": false } }),
   );
   const current = start(link({ pluginId: "test.plain" }));
@@ -235,7 +235,7 @@ it("says a link's plugin is turned off and offers Manage plugins", async () => {
 
 it("says a Settings section's plugin is turned off and offers Manage plugins", async () => {
   localStorage.setItem(
-    "buzzodz.plugins.v1",
+    "colmenisodz.plugins.v1",
     JSON.stringify({ version: 3, enabled: { "test.plain": false } }),
   );
   const current = start({
@@ -277,7 +277,7 @@ it("opens a Settings section's card while its plugin is enabled", async () => {
 
 it("keeps the not-available card for a bare section id, even when a plugin of that name is turned off", async () => {
   localStorage.setItem(
-    "buzzodz.plugins.v1",
+    "colmenisodz.plugins.v1",
     JSON.stringify({ version: 3, enabled: { "test.plain": false } }),
   );
   const current = start({

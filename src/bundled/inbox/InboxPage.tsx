@@ -223,7 +223,7 @@ export function InboxPage({
             navigation={navigation}
           />
         ) : (
-          <div data-buzz-ui="" className={styles.page}>
+          <div data-colmenis-ui="" className={styles.page}>
             <PanelHeader
               title={
                 <PanelHeaderLabel
@@ -1029,7 +1029,7 @@ function InboxList({
     </header>
   );
   return (
-    <div data-buzz-ui="" className={styles.page}>
+    <div data-colmenis-ui="" className={styles.page}>
       {failure && (
         <div className={styles.notice} role="alert">
           <p className="text-body">{failure}</p>

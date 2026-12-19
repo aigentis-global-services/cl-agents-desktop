@@ -1,12 +1,13 @@
 /** Only the URLs `nativeMediaUrl` emits: convertFileSrc(relayMediaUrl,
- * "buzz-media"), optionally with the `channel` that shows the image. */
+ * "colmenis-media"), optionally with the `channel` that shows the image. */
 export function isNativeMediaSource(source: string): boolean {
   try {
     const url = new URL(source);
     if (
       !(
-        (url.protocol === "buzz-media:" && url.hostname === "localhost") ||
-        (url.protocol === "http:" && url.hostname === "buzz-media.localhost")
+        (url.protocol === "colmenis-media:" && url.hostname === "localhost") ||
+        (url.protocol === "http:" &&
+          url.hostname === "colmenis-media.localhost")
       ) ||
       url.port ||
       url.username ||

@@ -7,12 +7,12 @@ import {
 } from "./navigation.mjs";
 import { test, expect } from "./fixture.mjs";
 
-test.use({ enabledPlugins: ["buzz.workflows"], pluginFixtures: true });
+test.use({ enabledPlugins: ["colmenis.workflows"], pluginFixtures: true });
 
 const home = { version: 1, kind: "home" };
 const settings = { version: 1, kind: "settings" };
 const address = (origin, target) =>
-  `${origin}/#buzz=${encodeURIComponent(JSON.stringify(target))}`;
+  `${origin}/#colmenis=${encodeURIComponent(JSON.stringify(target))}`;
 const messages = (page) =>
   page.getByRole("textbox", { name: "Message #Alpha", exact: true });
 
@@ -223,12 +223,12 @@ test("Channels stays enabled despite saved disabled settings and has no disable 
   await expect(pluginAction(page, "Workflows")).toBeVisible();
   // Older disabled preferences cannot turn off the required launch destination.
   await page.evaluate(() => {
-    const key = "buzzodz.plugins.v1";
+    const key = "colmenisodz.plugins.v1";
     const saved = JSON.parse(localStorage.getItem(key)) ?? {
       version: 2,
       enabled: {},
     };
-    saved.enabled["buzz.channels"] = false;
+    saved.enabled["colmenis.channels"] = false;
     localStorage.setItem(key, JSON.stringify(saved));
   });
   await page.goto(address(app.origin, home));
@@ -258,7 +258,7 @@ test("launch retains plugin-configuration recovery without Home", async ({
   app,
 }) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzzodz.plugins.v1", "invalid"),
+    localStorage.setItem("colmenisodz.plugins.v1", "invalid"),
   );
   await page.goto(app.origin);
   await expect(

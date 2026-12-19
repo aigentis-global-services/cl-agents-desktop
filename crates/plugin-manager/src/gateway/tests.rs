@@ -88,7 +88,7 @@ fn errors_name_their_rule_and_never_the_value() {
         let error = parse(&raw).unwrap_err().to_string();
         assert!(!error.contains(secret), "{error}");
         assert!(
-            error.starts_with("BUZZ_AGENT_GATEWAY is invalid ("),
+            error.starts_with("COLMENIS_AGENT_GATEWAY is invalid ("),
             "{error}"
         );
     }
@@ -528,7 +528,7 @@ fn selects_as_the_canonical_vectors() {
             assert_eq!(
                 chosen.map(|_| ()),
                 Err(format!(
-                    "BUZZ_AGENT_GATEWAY is invalid ({})",
+                    "COLMENIS_AGENT_GATEWAY is invalid ({})",
                     code.as_str().unwrap()
                 )),
                 "{}",

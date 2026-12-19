@@ -13,7 +13,7 @@ const isFocusStatus = (status: UserStatus | undefined) =>
   status?.text === FOCUS_STATUS.text && status.emoji === FOCUS_STATUS.emoji;
 
 /** The viewer's newest status event, including a clear or an expired one. The
- * Buzz relay keeps expired events. */
+ * Colmenis relay keeps expired events. */
 async function latestStatusEvent(session: RelaySession, viewer: string) {
   const events = await session.readRemote([
     {

@@ -71,8 +71,8 @@ pub(crate) fn root() -> Option<PathBuf> {
     #[cfg(not(any(unix, windows)))]
     let home: Option<PathBuf> = None;
     home.filter(|path| path.is_absolute()).map(|path| {
-        path.join(".buzz-foundation/nsec-backups")
-            .join(buzz_credential_store::HUMAN_STORE)
+        path.join(".colmenis-foundation/nsec-backups")
+            .join(colmenis_credential_store::HUMAN_STORE)
     })
 }
 
@@ -84,8 +84,8 @@ fn path() -> Result<PathBuf> {
 
 fn config() -> Result<Option<Config>> {
     crate::nsec_backup_config::configured(
-        option_env!("BUZZ_NSEC_BACKUP_SERVICE_URL"),
-        option_env!("BUZZ_NSEC_BACKUP_NAMESPACE"),
+        option_env!("COLMENIS_NSEC_BACKUP_SERVICE_URL"),
+        option_env!("COLMENIS_NSEC_BACKUP_NAMESPACE"),
     )
 }
 

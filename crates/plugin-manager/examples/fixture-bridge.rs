@@ -1,5 +1,5 @@
 //! Test bridge to the real native manager; never reads the user's default profile.
-use buzzodz_plugins::Manager;
+use colmenisodz_plugins::Manager;
 use std::fs::{self, OpenOptions};
 use std::io::{Read, Write};
 use std::path::PathBuf;

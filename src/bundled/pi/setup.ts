@@ -1,6 +1,6 @@
 // Pi's providers, as Pi itself has them: the ones it offers, their models,
 // saving a provider's key, and testing that a model answers. Keys go to Pi's
-// own `~/.pi/agent/auth.json`, shared with the `pi` command, never into Buzz.
+// own `~/.pi/agent/auth.json`, shared with the `pi` command, never into Colmenis.
 import type { ModelChoice } from "../../features/agents/ModelPicker";
 import type { Pi } from "./pi";
 import type { ReviewPrompt } from "../../features/agent-protection/models";

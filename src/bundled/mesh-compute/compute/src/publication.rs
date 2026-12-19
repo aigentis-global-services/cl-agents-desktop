@@ -1,4 +1,4 @@
-//! Community-only status notes, compatible with classic Buzz's discovery reader.
+//! Community-only status notes, compatible with classic Colmenis's discovery reader.
 use mesh_llm_host_runtime::crypto::OwnerKeypair;
 use nostr::event::{EventBuilder, Kind, Tag};
 use serde_json::{json, Value};
@@ -117,7 +117,7 @@ pub fn status_event(
         "models": models,
         "serveTargets": targets,
     });
-    // Top-level keys classic Buzz's snapshot reader already understands.
+    // Top-level keys classic Colmenis's snapshot reader already understands.
     if let Some(name) = device.and_then(|device| device.name.as_deref()) {
         payload["deviceName"] = json!(name);
     }
@@ -128,9 +128,9 @@ pub fn status_event(
         EventBuilder::new(Kind::Custom(MESH_STATUS_KIND as u16), payload.to_string()).tags([
             Tag::parse([
                 "d",
-                &format!("buzz-mesh-member-status:{}", owner.owner_id()),
+                &format!("colmenis-mesh-member-status:{}", owner.owner_id()),
             ])?,
-            Tag::parse(["k", "buzz-mesh-status"])?,
+            Tag::parse(["k", "colmenis-mesh-status"])?,
         ]),
     )
 }
@@ -204,7 +204,7 @@ fn ready_models(status: Option<&Value>) -> Vec<MeshModelOption> {
 }
 
 /// Host-injected `{mesh model name: display name}` from Mesh's `/api/models`.
-pub const DISPLAY_NAMES_KEY: &str = "buzz_display_names";
+pub const DISPLAY_NAMES_KEY: &str = "colmenis_display_names";
 
 /// Project Mesh's `/api/models` response into the display-name map.
 pub fn display_names_from_models(models: &Value) -> Value {
@@ -405,7 +405,7 @@ mod tests {
         };
         let serving = note(true);
         let payload: Value = serde_json::from_str(&serving.content).unwrap();
-        // Classic Buzz reads these top-level keys; this app reads the targets.
+        // Classic Colmenis reads these top-level keys; this app reads the targets.
         assert_eq!(payload["deviceName"], "Apple M4 Max");
         assert_eq!(payload["my_vram_gb"], 64.0);
         let target = &availability_from_events(vec![membership.clone(), serving]).serve_targets[0];

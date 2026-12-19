@@ -2,7 +2,7 @@ import { forwardTerminalKey as forwardHostKey } from "../../features/shortcuts/t
 import scrollbarStyles from "../../shared/design-system/styles/scrollbars.css?raw";
 import searchFieldStyles from "../../shared/design-system/styles/search-field.css?raw";
 import { pickerIcons } from "../../shared/design-system/icons/svg";
-// Emoji Mart config adapted from block/buzz's shared picker; see NOTICE.md.
+// Emoji Mart config adapted from aigentis-global-services/cl-agents-core's shared picker; see NOTICE.md.
 import data from "@emoji-mart/data";
 import english from "@emoji-mart/data/i18n/en.json";
 import { Data, FrequentlyUsed, Picker, SearchIndex } from "emoji-mart";
@@ -33,7 +33,7 @@ function checkMartPropTimer(picker: HTMLElement) {
       "emoji-mart no longer exposes component.nextStateTimer; dispose() cannot cancel its deferred re-render",
     );
 }
-// Buzz owns usage history. Mart caches its copy per window, overwriting other
+// Colmenis owns usage history. Mart caches its copy per window, overwriting other
 // windows' choices, and counts a pick before the tone prompt confirms it.
 Object.assign(FrequentlyUsed, {
   add() {},
@@ -60,7 +60,7 @@ const previewStrings = {
   search_no_results_2: "",
 };
 // Unknown IDs render nothing in place of Mart's pointing and crying emoji.
-const NO_PREVIEW_EMOJI = "buzz-none";
+const NO_PREVIEW_EMOJI = "colmenis-none";
 /** Mart sets `title` only without a preview; identify results by their glyph. */
 const resultKey = (button: HTMLButtonElement | undefined) =>
   button?.getAttribute("aria-label") ??
@@ -79,7 +79,7 @@ const categoryIcons = {
   symbols: { svg: pickerIcons.shapes },
   flags: { svg: pickerIcons.flag },
   custom: { svg: pickerIcons.asterisk },
-  "buzz-custom": { svg: pickerIcons.asterisk },
+  "colmenis-custom": { svg: pickerIcons.asterisk },
 };
 // At most one picker is live: each mount disposes `active` first, so dispose()
 // may delete its scope's entries from Mart's shared Data.emojis without a peer.
@@ -164,7 +164,7 @@ export function mountEmojiMart({
   const picker = new Picker({
     data,
     custom: emojis.length
-      ? [{ id: "buzz-custom", name: "Custom", emojis }]
+      ? [{ id: "colmenis-custom", name: "Custom", emojis }]
       : [],
     autoFocus: false,
     categoryIcons,
@@ -252,16 +252,16 @@ export function mountEmojiMart({
       --color-c: var(--text-metadata);
       --em-color-border: var(--border-standard);
       --em-color-border-over: var(--affordance-subtle-hover);
-      --buzz-category-fill: var(--affordance-subtle-hover);
-      --buzz-category-icon: var(--text-subtle);
-      --buzz-category-icon-selected: var(--text-standard);
-      --buzz-category-label: var(--text-subtle);
+      --colmenis-category-fill: var(--affordance-subtle-hover);
+      --colmenis-category-icon: var(--text-subtle);
+      --colmenis-category-icon-selected: var(--text-standard);
+      --colmenis-category-label: var(--text-subtle);
       background: var(--surface-popover);
       color: var(--text-standard);
       font-family: var(--font-sans);
     }
     #root {
-      ${preview ? "--buzz-preview-height: calc(var(--size-control) + 2 * var(--space-2)); --buzz-skin-menu-end: var(--picker-grid-gutter, var(--space-3));" : ""}
+      ${preview ? "--colmenis-preview-height: calc(var(--size-control) + 2 * var(--space-2)); --colmenis-skin-menu-end: var(--picker-grid-gutter, var(--space-3));" : ""}
       --padding: var(--space-2);
       position: relative;
       width: 100% !important;
@@ -274,7 +274,7 @@ export function mountEmojiMart({
     }
     .category .sticky {
       background: var(--surface-popover);
-      color: var(--buzz-category-label);
+      color: var(--colmenis-category-label);
       font-size: var(--text-caption);
       font-weight: var(--type-weight-normal);
       letter-spacing: 0;
@@ -316,7 +316,7 @@ export function mountEmojiMart({
     #preview {
       box-sizing: border-box;
       flex-shrink: 0;
-      height: var(--buzz-preview-height);
+      height: var(--colmenis-preview-height);
       gap: var(--space-2);
       padding: var(--space-2) var(--picker-grid-gutter, var(--space-3));
       border-top: 1px solid var(--border-standard);
@@ -370,7 +370,7 @@ export function mountEmojiMart({
     #preview slot[name="${PREVIEW_ACTION_SLOT}"]::slotted(*) {
       order: -1;
     }
-    #preview[data-buzz-previewing] slot[name="${PREVIEW_ACTION_SLOT}"] {
+    #preview[data-colmenis-previewing] slot[name="${PREVIEW_ACTION_SLOT}"] {
       display: none;
     }
 
@@ -396,7 +396,7 @@ export function mountEmojiMart({
     #nav button {
       position: relative;
       z-index: 1;
-      color: var(--buzz-category-icon);
+      color: var(--colmenis-category-icon);
     }
     #nav {
       box-sizing: border-box;
@@ -410,7 +410,7 @@ export function mountEmojiMart({
     #nav > .flex.relative > button {
       flex: 1 1 0;
     }
-    #nav .buzz-skin-tone-nav-button {
+    #nav .colmenis-skin-tone-nav-button {
       height: 1.125rem;
       flex: 1 1 0;
       border: 0;
@@ -431,16 +431,16 @@ export function mountEmojiMart({
       transition: background-color 120ms ease;
     }
     #nav button[aria-selected] {
-      color: var(--buzz-category-icon-selected);
+      color: var(--colmenis-category-icon-selected);
     }
     #nav button[aria-selected]::before {
-      background: var(--buzz-category-fill);
+      background: var(--colmenis-category-fill);
     }
-    #nav .buzz-skin-tone-nav-button:hover::before,
-    #nav .buzz-skin-tone-nav-button[aria-selected]::before {
-      background: var(--buzz-category-fill);
+    #nav .colmenis-skin-tone-nav-button:hover::before,
+    #nav .colmenis-skin-tone-nav-button[aria-selected]::before {
+      background: var(--colmenis-category-fill);
     }
-    #nav .buzz-skin-tone-nav-button .skin-tone {
+    #nav .colmenis-skin-tone-nav-button .skin-tone {
       position: relative;
       z-index: 1;
     }
@@ -448,7 +448,7 @@ export function mountEmojiMart({
       width: 1rem;
       height: 1rem;
     }
-    .buzz-skin-tone-source {
+    .colmenis-skin-tone-source {
       width: 0 !important;
       height: 0 !important;
       overflow: hidden;
@@ -466,8 +466,8 @@ export function mountEmojiMart({
       backdrop-filter: none;
       top: auto !important;
       /* Open above the footer's skin-tone action, or else the category bar. */
-      right: var(--buzz-skin-menu-end, 0.5rem) !important;
-      bottom: var(--buzz-preview-height, var(--size-control)) !important;
+      right: var(--colmenis-skin-menu-end, 0.5rem) !important;
+      bottom: var(--colmenis-preview-height, var(--size-control)) !important;
       left: auto !important;
       z-index: 100 !important;
       transform-origin: 100% 100%;
@@ -506,7 +506,7 @@ ${TONE_ORDER.map((tone, index) => `    #root > .menu > :nth-child(${tone}) { ord
     .menu .option > .margin-small-lr {
       display: none;
     }
-${[1, 2, 3, 4, 5, 6].map((tone) => `    .menu .skin-tone-${tone}::before { content: var(--buzz-tone-${tone}, "${toneHand(tone)}"); }`).join("\n")}
+${[1, 2, 3, 4, 5, 6].map((tone) => `    .menu .skin-tone-${tone}::before { content: var(--colmenis-tone-${tone}, "${toneHand(tone)}"); }`).join("\n")}
     /* The saved tone is a fill; a ring marks keyboard focus only. */
     .menu input[type="radio"]:checked + .option {
       background: var(--affordance-selected);
@@ -533,7 +533,7 @@ ${[1, 2, 3, 4, 5, 6].map((tone) => `    .menu .skin-tone-${tone}::before { conte
     render: (tone: number, open: boolean) => void,
     focus: () => void,
   ) => {
-    source.parentElement?.classList.add("buzz-skin-tone-source");
+    source.parentElement?.classList.add("colmenis-skin-tone-source");
     let menuOpen = source.hasAttribute("aria-selected");
     const sync = () => {
       const open = source.hasAttribute("aria-selected");
@@ -565,10 +565,11 @@ ${[1, 2, 3, 4, 5, 6].map((tone) => `    .menu .skin-tone-${tone}::before { conte
     );
     const bar = navigation?.querySelector<HTMLElement>(":scope > .bar");
     if (!navigation || !bar) return;
-    if (navigation.querySelector(".buzz-skin-tone-nav-button")) return;
+    if (navigation.querySelector(".colmenis-skin-tone-nav-button")) return;
     const button = host.ownerDocument.createElement("button");
     button.type = "button";
-    button.className = "buzz-skin-tone-nav-button flex flex-center flex-middle";
+    button.className =
+      "colmenis-skin-tone-nav-button flex flex-center flex-middle";
     button.setAttribute(
       "aria-label",
       source.getAttribute("aria-label") ?? "Choose skin tone",
@@ -606,7 +607,7 @@ ${[1, 2, 3, 4, 5, 6].map((tone) => `    .menu .skin-tone-${tone}::before { conte
     // Mark the hovered state from this render observer rather than relying on
     // `:has()` style invalidation inside Mart's shadow root.
     row.toggleAttribute(
-      "data-buzz-previewing",
+      "data-colmenis-previewing",
       !!row.querySelector(".emoji-mart-emoji"),
     );
     const tone = slot(SKIN_TONE_SLOT);
@@ -659,7 +660,9 @@ ${[1, 2, 3, 4, 5, 6].map((tone) => `    .menu .skin-tone-${tone}::before { conte
     },
     true,
   );
-  const toneOptions = [1, 2, 3, 4, 5, 6].map((tone) => `--buzz-tone-${tone}`);
+  const toneOptions = [1, 2, 3, 4, 5, 6].map(
+    (tone) => `--colmenis-tone-${tone}`,
+  );
   const promptSkinTone = (id: string | undefined) => {
     if (!preview || !skinToneUnchosen()) return false;
     const skins = Data?.emojis[id ?? ""]?.skins;
@@ -752,7 +755,7 @@ ${[1, 2, 3, 4, 5, 6].map((tone) => `    .menu .skin-tone-${tone}::before { conte
     name: "x" | "magnifying-glass",
   ) => {
     const icon = root?.querySelector<SVGSVGElement>(selector);
-    if (!icon || icon.dataset.buzzSearchIcon) return;
+    if (!icon || icon.dataset.colmenisSearchIcon) return;
     const template = document.createElement("template");
     template.innerHTML = pickerIcons[name];
     const replacement = template.content.firstElementChild;
@@ -763,7 +766,7 @@ ${[1, 2, 3, 4, 5, 6].map((tone) => `    .menu .skin-tone-${tone}::before { conte
     for (const attribute of [...replacement.attributes])
       icon.setAttribute(attribute.name, attribute.value);
     icon.innerHTML = replacement.innerHTML;
-    icon.dataset.buzzSearchIcon = name;
+    icon.dataset.colmenisSearchIcon = name;
     icon.setAttribute("aria-hidden", "true");
   };
   // A geometry remount must keep the chosen result, not just its query. Restore
@@ -807,18 +810,18 @@ ${[1, 2, 3, 4, 5, 6].map((tone) => `    .menu .skin-tone-${tone}::before { conte
     const input = root?.querySelector<HTMLInputElement>('input[type="search"]');
     if (!root || !input || disposed) return;
     placeSkinTone();
-    root.querySelector(".scroll")?.classList.add("buzz-thin-scrollbar");
+    root.querySelector(".scroll")?.classList.add("colmenis-thin-scrollbar");
     input.parentElement?.classList.add("search-field");
     root
       .querySelector(".search .delete")
       ?.setAttribute("data-search-clear", "");
     installSearchIcon(".search .loupe svg", "magnifying-glass");
     installSearchIcon(".search .delete svg", "x");
-    if (input.dataset.buzzSearchReady) {
+    if (input.dataset.colmenisSearchReady) {
       restoreSelection(input);
       return;
     }
-    input.dataset.buzzSearchReady = "true";
+    input.dataset.colmenisSearchReady = "true";
     input.addEventListener("input", () => {
       if (!restoringQuery) {
         pendingSelection = undefined;
@@ -908,10 +911,10 @@ ${[1, 2, 3, 4, 5, 6].map((tone) => `    .menu .skin-tone-${tone}::before { conte
     for (const id of values.keys()) delete Data?.emojis[id];
     if (Data) {
       Data.categories = Data.categories.filter(
-        (c: { id: string }) => c.id !== "buzz-custom",
+        (c: { id: string }) => c.id !== "colmenis-custom",
       );
       Data.originalCategories = Data.originalCategories.filter(
-        (c: { id: string }) => c.id !== "buzz-custom",
+        (c: { id: string }) => c.id !== "colmenis-custom",
       );
     }
     SearchIndex.search = martSearch;

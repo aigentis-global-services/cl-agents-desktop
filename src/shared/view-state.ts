@@ -295,13 +295,13 @@ export function listDraftViews(
   return { entries: drafts, limited, unavailable };
 }
 
-const conflictDraftPrefix = "buzz-draft-conflict.v1:";
-const draftRetirementPrefix = "buzz-ret.v1:";
+const conflictDraftPrefix = "colmenis-draft-conflict.v1:";
+const draftRetirementPrefix = "colmenis-ret.v1:";
 const draftRetirementKey = (scope: string, key: string) =>
   `${draftRetirementPrefix}${JSON.stringify([scope, key])}`;
 const maxRetiredRevisions = 32;
 const viewScopePurgeKey = (scope: string) =>
-  `buzz-view-purge.v1:${JSON.stringify(scope)}`;
+  `colmenis-view-purge.v1:${JSON.stringify(scope)}`;
 
 /** A leave invalidates window-local recovery even when its editor is closed. */
 export function viewScopePurgeToken(scope: string) {

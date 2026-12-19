@@ -33,34 +33,34 @@ export function Field({
     <BaseField.Root
       {...props}
       invalid={invalid || Boolean(error)}
-      data-buzz-ui=""
-      className="buzz-field"
+      data-colmenis-ui=""
+      className="colmenis-field"
     >
       <BaseField.Label
         nativeLabel={nativeLabel}
         {...(controlId ? { htmlFor: controlId } : {})}
         render={nativeLabel ? undefined : <span />}
         className={
-          labelVisibility === "hidden" ? "sr-only" : "buzz-field-label"
+          labelVisibility === "hidden" ? "sr-only" : "colmenis-field-label"
         }
       >
         {label}
         {optional && (
           <>
             {" "}
-            <span className="buzz-field-optional">Optional</span>
+            <span className="colmenis-field-optional">Optional</span>
           </>
         )}
       </BaseField.Label>
       {children}
       {description && !error && (
-        <BaseField.Description className="buzz-field-description">
+        <BaseField.Description className="colmenis-field-description">
           {description}
         </BaseField.Description>
       )}
       {error && (
-        <div className="buzz-field-error-track">
-          <BaseField.Error match role="alert" className="buzz-field-error">
+        <div className="colmenis-field-error-track">
+          <BaseField.Error match role="alert" className="colmenis-field-error">
             {error}
           </BaseField.Error>
         </div>

@@ -1,12 +1,12 @@
 // A model route where an agent's settings leave this app's memory: its
 // synced settings (NIP-AP `buzz.agent.settings`), its saved record, and a
-// shared or exported definition. A version of Buzz without routes would run
+// shared or exported definition. A version of Colmenis without routes would run
 // `route:<id>` as a model, so each keeps the route beside the model and the
 // model empty, and that version runs the harness's default.
 //
 // Synced settings:
 // The route sits beside `settings`, as `modelRoute: "<id>"`, and
-// `settings.model` stays empty. A version of Buzz without routes reads only
+// `settings.model` stays empty. A version of Colmenis without routes reads only
 // `settings`, so it runs the harness's default instead of handing a route to
 // its harness as a model. That version keeps `modelRoute` when it saves
 // (NIP-AP "Editing"), so the route holds only while `settings.model` is

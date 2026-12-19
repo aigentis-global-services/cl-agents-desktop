@@ -226,7 +226,7 @@ async function choicesLoaded() {
     expect(
       screen
         .getByRole("form")
-        .querySelector('.buzz-loading-region[aria-busy="true"]'),
+        .querySelector('.colmenis-loading-region[aria-busy="true"]'),
     ).toBeNull(),
   );
 }
@@ -769,7 +769,7 @@ it("hides the formatting toggle while this device keeps Markdown as typed, live"
     expect(toggle()).toBeVisible();
   } finally {
     act(() => setMarkdownAsTypedPreference(false));
-    localStorage.removeItem("buzz-message-markdown-as-typed.v1");
+    localStorage.removeItem("colmenis-message-markdown-as-typed.v1");
   }
 });
 
@@ -1465,8 +1465,8 @@ function mountTypeahead(mounted?: (query: string) => void, viewer?: string) {
   const completions: readonly Contribution<ComposerCompletion>[] = [
     {
       id: "mentions",
-      key: "buzz.mentions/mentions",
-      pluginId: "buzz.mentions",
+      key: "colmenis.mentions/mentions",
+      pluginId: "colmenis.mentions",
       revision: "1",
       title: "Mention",
       match: ({ text, start }) => mentionQuery(text, start),
@@ -1730,8 +1730,8 @@ it.each(["click", "Enter", "Tab"])(
 it.each([
   [" ", "test", undefined],
   [" ", "test", "other"],
-  [":", "buzz.emoji", undefined],
-  [":", "buzz.emoji", "other"],
+  [":", "colmenis.emoji", undefined],
+  [":", "colmenis.emoji", "other"],
 ])(
   "leaves %s alone for %s if the latest publication's exact match is %s",
   (key, pluginId, spaceId) => {
@@ -3565,7 +3565,7 @@ it("names a failed background send's channel in another conversation and opens i
   fireEvent.click(
     within(notice).getByRole("button", { name: "Open #General" }),
   );
-  expect(onOpenLink).toHaveBeenCalledWith("buzz://channel/channel");
+  expect(onOpenLink).toHaveBeenCalledWith("colmenis://channel/channel");
   await waitFor(() => expect(notice).not.toBeInTheDocument());
 
   h.rerender(
@@ -3664,7 +3664,7 @@ it("names a failed background reply's thread and opens that thread", async () =>
     within(notice).getByRole("button", { name: "Open thread in #General" }),
   );
   expect(onOpenLink).toHaveBeenCalledWith(
-    `buzz://message?channel=channel&id=${root}&thread=${root}`,
+    `colmenis://message?channel=channel&id=${root}&thread=${root}`,
   );
 });
 
@@ -3733,7 +3733,7 @@ it("offers Open for a failed send to the conversation its covered tab hides", as
   fireEvent.click(
     within(notice).getByRole("button", { name: "Open #General" }),
   );
-  expect(onOpenLink).toHaveBeenCalledWith("buzz://channel/channel");
+  expect(onOpenLink).toHaveBeenCalledWith("colmenis://channel/channel");
   await waitFor(() => expect(notice).not.toBeInTheDocument());
 });
 
@@ -4240,8 +4240,8 @@ it("keeps a pick through a failed discovery of the agent's same type", async () 
   expect(await honey.sentPick()).toEqual({ effort: "high" });
 });
 
-/** Agents with none here yet, where an earlier Buzz saved `first` and `second`. */
-const oldBuzzAgents = () => {
+/** Agents with none here yet, where an earlier Colmenis saved `first` and `second`. */
+const classicAgents = () => {
   const port = vi.fn<Agents["port"]>(async () => ({
     agent: {} as never,
     notes: [],
@@ -4271,7 +4271,7 @@ const oldBuzzAgents = () => {
 };
 
 it("Enter on import entry keeps the draft without importing or sending", async () => {
-  const { agents, port } = oldBuzzAgents();
+  const { agents, port } = classicAgents();
   const h = mount({}, undefined, undefined, agents);
   fireEvent.click(screen.getByRole("button", { name: "First Honey" }));
   h.submit();
@@ -4289,7 +4289,7 @@ it("Enter on import entry keeps the draft without importing or sending", async (
 });
 
 it("imports a mentioned agent an earlier Colmenis runs before sending to it", async () => {
-  const { agents, port } = oldBuzzAgents();
+  const { agents, port } = classicAgents();
   const h = mount({}, undefined, undefined, agents);
   fireEvent.click(screen.getByRole("button", { name: "First Honey" }));
   h.submit();
@@ -4313,7 +4313,7 @@ it("imports a mentioned agent an earlier Colmenis runs before sending to it", as
 });
 
 it("sends without importing, and asks about that agent no more", async () => {
-  const { agents, port } = oldBuzzAgents();
+  const { agents, port } = classicAgents();
   const h = mount({}, undefined, undefined, agents);
   fireEvent.click(screen.getByRole("button", { name: "Second Honey" }));
   h.submit();
@@ -4328,7 +4328,7 @@ it("sends without importing, and asks about that agent no more", async () => {
 });
 
 it("shows what an import still needs before sending", async () => {
-  const { agents, port } = oldBuzzAgents();
+  const { agents, port } = classicAgents();
   port.mockResolvedValueOnce({
     agent: {} as never,
     notes: ["Honey's picture didn't come over."],
@@ -4354,7 +4354,7 @@ it.each([
 ])(
   "drops an import that finishes %s after its send stopped",
   async (_, notes) => {
-    const { agents, port } = oldBuzzAgents();
+    const { agents, port } = classicAgents();
     const late = deferred<Awaited<ReturnType<Agents["port"]>>>();
     port.mockReturnValueOnce(late.promise);
     const h = mount({}, undefined, undefined, agents);
@@ -4378,7 +4378,7 @@ it.each([
 );
 
 it("keeps focus on the import action while it runs, fails and finishes", async () => {
-  const { agents, port } = oldBuzzAgents();
+  const { agents, port } = classicAgents();
   const failed = deferred<Awaited<ReturnType<Agents["port"]>>>();
   const done = deferred<Awaited<ReturnType<Agents["port"]>>>();
   port.mockReturnValueOnce(failed.promise).mockReturnValueOnce(done.promise);
@@ -4407,7 +4407,7 @@ it("keeps focus on the import action while it runs, fails and finishes", async (
 });
 
 it("asks again when a send without importing stops at a later prompt", async () => {
-  const { agents, port } = oldBuzzAgents();
+  const { agents, port } = classicAgents();
   const h = mount({}, undefined, undefined, agents);
   const list = {
     status: "ready",
@@ -4438,7 +4438,7 @@ it("asks again when a send without importing stops at a later prompt", async () 
 });
 
 it("keeps the draft when the import dialog is closed", async () => {
-  const { agents, port } = oldBuzzAgents();
+  const { agents, port } = classicAgents();
   const h = mount({}, undefined, undefined, agents);
   fireEvent.click(screen.getByRole("button", { name: "First Honey" }));
   const draft = h.input().value;
@@ -5235,7 +5235,7 @@ it.each([
 it("keeps an active Claude model when a follow-up composer picker is untouched", async () => {
   const { spawn, processes } = fakeSpawn();
   const claude = await ClaudeProcess.start(spawn, {
-    cwd: "~/.buzz",
+    cwd: "~/.colmenis",
     systemPrompt: "test",
     model: "opus",
     sessionId: "s1",
@@ -5357,7 +5357,7 @@ it("sends the model and effort shown by an untouched agent picker", async () => 
   const h = mount({}, undefined, undefined, agents);
   const media = vi
     .spyOn(h.session, "media")
-    .mockReturnValue("buzz-media://localhost/honey-small");
+    .mockReturnValue("colmenis-media://localhost/honey-small");
   await h.user.type(h.input(), "use what you show");
   await h.user.click(screen.getByRole("button", { name: "First Honey" }));
   await h.user.click(
@@ -5386,7 +5386,7 @@ it("sends the model and effort shown by an untouched agent picker", async () => 
   );
   expect(
     screen.getByRole("dialog", { name: /Model.*effort/ }).querySelector("img"),
-  ).toHaveAttribute("src", "buzz-media://localhost/honey-small");
+  ).toHaveAttribute("src", "colmenis-media://localhost/honey-small");
   expect(media).toHaveBeenCalledWith("https://art.test/honey.png", "small");
   await h.user.keyboard("{Escape}");
   await h.user.click(screen.getByRole("button", { name: "Send message" }));
@@ -5924,7 +5924,7 @@ it("keeps initial saved choices pending, then supports retry without submitting 
       h
         .input()
         .closest("form")
-        ?.querySelector('.buzz-loading-region[aria-busy="true"]'),
+        ?.querySelector('.colmenis-loading-region[aria-busy="true"]'),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send message" })).toBeDisabled();
     expect(
@@ -5943,7 +5943,7 @@ it("keeps initial saved choices pending, then supports retry without submitting 
   );
   await choicesLoaded();
   expect(
-    h.input().closest("form")?.querySelector(".buzz-loading-region"),
+    h.input().closest("form")?.querySelector(".colmenis-loading-region"),
   ).not.toBeInTheDocument();
   await send(h);
   await waitFor(() => expect(h.messages.send).toHaveBeenCalledOnce());
@@ -7211,7 +7211,7 @@ it("resets saved Solo choices and reports persistence failures", async () => {
 });
 
 it("publishes a queued Solo message with the model and effort captured at submit", async () => {
-  localStorage.setItem("buzz-follow-up-behavior.v1", "queue");
+  localStorage.setItem("colmenis-follow-up-behavior.v1", "queue");
   const agents = sessionAgents("channel", [
     { id: "fast", label: "Fast", efforts: [] },
     {
@@ -7899,11 +7899,11 @@ it("restores live profile avatars with one removal control per exact recipient",
       ],
     ]),
   );
-  expect(controls[0]?.querySelector(".buzz-avatar")).toHaveAttribute(
+  expect(controls[0]?.querySelector(".colmenis-avatar")).toHaveAttribute(
     "data-avatar-shape",
     "circle",
   );
-  expect(controls[1]?.querySelector(".buzz-avatar")).toHaveAttribute(
+  expect(controls[1]?.querySelector(".colmenis-avatar")).toHaveAttribute(
     "data-avatar-shape",
     "squircle",
   );
@@ -8335,8 +8335,8 @@ function mountEmojiTypeahead() {
   const completions: readonly Contribution<ComposerCompletion>[] = [
     {
       id: "typeahead",
-      key: "buzz.emoji/typeahead",
-      pluginId: "buzz.emoji",
+      key: "colmenis.emoji/typeahead",
+      pluginId: "colmenis.emoji",
       revision: "1",
       title: "Emoji",
       match: ({ text, start }) => emojiQuery(text, start),
@@ -11270,7 +11270,7 @@ for (const channelType of ["stream", "forum"] as const)
       });
       fireEvent.submit(screen.getByRole("form"));
       expect(screen.getByRole("dialog")).toBeInTheDocument();
-      // block/buzz parity: without permission, Invite is absent, not disabled.
+      // aigentis-global-services/cl-agents-core parity: without permission, Invite is absent, not disabled.
       expect(screen.queryByRole("button", { name: "Invite" })).toBeNull();
       await waitFor(() =>
         expect(screen.getByRole("button", { name: "Close" })).toHaveFocus(),
@@ -11565,7 +11565,7 @@ it.each(["close", "escape"])(
     });
     const input = h.input();
     fireEvent.submit(screen.getByRole("form"));
-    // block/buzz parity: one send action, one invite action, and no Cancel.
+    // aigentis-global-services/cl-agents-core parity: one send action, one invite action, and no Cancel.
     expect(screen.getByRole("dialog")).toHaveTextContent(
       "Honey is not in this channel. Invite them to the channel, or send without inviting them.",
     );
@@ -12534,7 +12534,9 @@ it("adds an HTTP link in the dialog and reports unsafe destinations accurately",
     target: { value: "http://user:pw@example.com" },
   });
   // A stray outside click keeps the dialog and the typed URL.
-  const backdrop = document.querySelector(".buzz-dialog-backdrop") as Element;
+  const backdrop = document.querySelector(
+    ".colmenis-dialog-backdrop",
+  ) as Element;
   fireEvent.pointerDown(backdrop);
   fireEvent.mouseDown(backdrop);
   fireEvent.click(backdrop);
@@ -12543,7 +12545,7 @@ it("adds an HTTP link in the dialog and reports unsafe destinations accurately",
   );
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   expect(screen.getByRole("alert")).toHaveTextContent(
-    "Use an HTTP(S) URL or a valid buzz:// link.",
+    "Use an HTTP(S) URL or a valid colmenis:// link.",
   );
   fireEvent.change(screen.getByRole("textbox", { name: "URL" }), {
     target: { value: "http://example.com/docs" },
@@ -13070,7 +13072,7 @@ it.each([false, true])(
     const read = vi
       .spyOn(Storage.prototype, "getItem")
       .mockImplementation(function (this: Storage, key: string) {
-        if (cursorReadFails && key.startsWith("buzz-ret.v1:"))
+        if (cursorReadFails && key.startsWith("colmenis-ret.v1:"))
           throw new Error("Retirement history unavailable");
         return getItem.call(this, key);
       });
@@ -14076,7 +14078,7 @@ it("keeps snapshot paste from taking the attachment slot reserved for a recordin
     },
   ];
   const h = await mountUploadComposer({
-    media: (url) => `buzz-media://localhost/${encodeURIComponent(url)}`,
+    media: (url) => `colmenis-media://localhost/${encodeURIComponent(url)}`,
     extensions: {
       tools: { snapshot: () => tools, subscribe: () => () => {} },
       inline: { snapshot: () => empty, subscribe: () => () => {} },
@@ -14202,7 +14204,7 @@ it("drops the attachments mark while a row-requested edit holds pending items", 
 });
 
 it("keeps chat links inline with their caption, persists them, and sends them in place", async () => {
-  const link = "[Session: PR 45 fixes](buzz://channel/session-id)";
+  const link = "[Session: PR 45 fixes](colmenis://channel/session-id)";
   const text = `before ${link} after`;
   writeView("scope", "draft:channel", text);
   const h = mount();
@@ -14213,7 +14215,7 @@ it("keeps chat links inline with their caption, persists them, and sends them in
 });
 
 it("keeps pasted chat links editable and restores their position on remount", async () => {
-  const link = "[Session: PR 45 fixes](buzz://channel/session-id)";
+  const link = "[Session: PR 45 fixes](colmenis://channel/session-id)";
   const h = mount();
   act(() => h.input().insertText(`${link} Caption`));
   expect(h.input()).toHaveValue(`${link} Caption`);
@@ -14239,7 +14241,7 @@ it("keeps pasted chat links editable and restores their position on remount", as
 });
 
 it("sends a staged chat without a caption", async () => {
-  const link = "[Session: 12345678](buzz://channel/session-id)";
+  const link = "[Session: 12345678](colmenis://channel/session-id)";
   writeView("scope", "draft:channel", link);
   const h = mount();
   await h.user.click(screen.getByRole("button", { name: "Send message" }));
@@ -14252,7 +14254,7 @@ it("retains a new card-only followup when a background upload fails", async () =
   await userEvent.type(h.input(), "original caption");
   fireEvent.click(h.send());
   await waitFor(() => expect(h.uploadCalls).toHaveLength(1));
-  const link = "[Session: New work](buzz://channel/session-id)";
+  const link = "[Session: New work](colmenis://channel/session-id)";
   act(() => (h.input() as ComposerInputElement).insertText(link));
   await act(async () => h.uploadCalls[0]?.result.reject(new Error("offline")));
   expect(h.input()).toHaveValue(link);
@@ -14269,7 +14271,7 @@ it("retains a new card-only followup when a background upload fails", async () =
 });
 
 it("restores and sends an older chat-link draft with its selected mention intact", async () => {
-  const link = "[Session: Fix](buzz://channel/session-id)";
+  const link = "[Session: Fix](colmenis://channel/session-id)";
   writeView("scope", "draft:channel", {
     text: `@Honey ${link}`,
     recipients: [{ ...first, start: 0, end: 6 }],
@@ -14288,7 +14290,7 @@ it("restores and sends an older chat-link draft with its selected mention intact
 it("does not publish an unchanged inline session edit, including reverting a caption change", () => {
   const h = mount({}, undefined, first.pubkey);
   const content =
-    "please review [Session: Fix](buzz://channel/session-id) before merge";
+    "please review [Session: Fix](colmenis://channel/session-id) before merge";
   h.setRows([editableMessage({ content })]);
   fireEvent.keyDown(h.input(), { key: "ArrowUp" });
   h.submit();
@@ -14302,7 +14304,7 @@ it("does not publish an unchanged inline session edit, including reverting a cap
 });
 
 it("sends staged chat cards in thread replies without share tags", async () => {
-  const link = "[Session: Work](buzz://channel/session-id)";
+  const link = "[Session: Work](colmenis://channel/session-id)";
   const h = mount();
   h.retarget({ threadRootId: "root" });
   act(() => h.input().insertText(link));
@@ -14319,7 +14321,7 @@ it("sends staged chat cards in thread replies without share tags", async () => {
 it.each(["A ||hidden|| caption", "Use `a || b` here"])(
   "keeps inline links in prose containing spoiler delimiters: %s",
   async (caption) => {
-    const link = "[Session: Work](buzz://channel/session-id)";
+    const link = "[Session: Work](colmenis://channel/session-id)";
     writeView("scope", "draft:channel", `${link}\n\n${caption}`);
     const h = mount();
     await h.user.click(screen.getByRole("button", { name: "Send message" }));
@@ -15983,7 +15985,7 @@ it("a member whose profile has not loaded turns pill routing off", async () => {
 });
 
 it("queues an agent follow-up that also references a person outside the Solo chat", async () => {
-  localStorage.setItem("buzz-follow-up-behavior.v1", "queue");
+  localStorage.setItem("colmenis-follow-up-behavior.v1", "queue");
   const h = mount();
   const human = { pubkey: "e".repeat(64), name: "Teammate" };
   h.setLibrary([{ pubkey: first.pubkey, name: "Honey" }]);
@@ -16047,7 +16049,7 @@ it("queues an agent follow-up that also references a person outside the Solo cha
 });
 
 it("sends now a shared Solo chat message whose only tag is a reference, like untagged conversation", async () => {
-  localStorage.setItem("buzz-follow-up-behavior.v1", "queue");
+  localStorage.setItem("colmenis-follow-up-behavior.v1", "queue");
   const h = mount();
   const guest = { pubkey: "d".repeat(64), name: "Guest" };
   const outside = { pubkey: "e".repeat(64), name: "Teammate" };
@@ -16123,7 +16125,7 @@ it("sends now a shared Solo chat message whose only tag is a reference, like unt
 it.each(["joined", "left"] as const)(
   "decides a follow-up's queue from the fresh roster when the named person %s",
   async (change) => {
-    localStorage.setItem("buzz-follow-up-behavior.v1", "queue");
+    localStorage.setItem("colmenis-follow-up-behavior.v1", "queue");
     const h = mount();
     const pat = { pubkey: "e".repeat(64), name: "Pat" };
     h.setLibrary([{ pubkey: first.pubkey, name: "Honey" }]);
@@ -16204,7 +16206,7 @@ it.each(["joined", "left"] as const)(
 );
 
 it("queues a tagged agent follow-up while agent choices no longer list it", async () => {
-  localStorage.setItem("buzz-follow-up-behavior.v1", "queue");
+  localStorage.setItem("colmenis-follow-up-behavior.v1", "queue");
   const h = mount();
   h.setLibrary([{ pubkey: first.pubkey, name: "Honey" }]);
   const activity = {
@@ -16280,7 +16282,7 @@ it.each([
 ] as const)(
   "revalidates a queued Solo follow-up when the chat is %s at completion",
   async (mode) => {
-    localStorage.setItem("buzz-follow-up-behavior.v1", "queue");
+    localStorage.setItem("colmenis-follow-up-behavior.v1", "queue");
     const agents = mode === "compacting" ? sessionAgents("channel") : undefined;
     const h = mount({}, undefined, undefined, agents);
     h.setLibrary([{ pubkey: first.pubkey, name: "Honey" }]);
@@ -16754,7 +16756,7 @@ it("does not seed the pill with another person's agent outside the Solo chat", (
 });
 
 it("recovers an uploaded follow-up instead of queuing it after its chat disappeared", async () => {
-  localStorage.setItem("buzz-follow-up-behavior.v1", "queue");
+  localStorage.setItem("colmenis-follow-up-behavior.v1", "queue");
   const h = mount();
   h.setLibrary([{ pubkey: first.pubkey, name: "Honey" }]);
   const gate = deferred<ReturnType<typeof uploadDescriptor>>();
@@ -16967,7 +16969,7 @@ async function mountGifComposer() {
     await root.fiber.dispose();
   });
   const plugin = {
-    manifest: { id: "buzz.emoji", name: "Emoji", apiVersion: 1 as const },
+    manifest: { id: "colmenis.emoji", name: "Emoji", apiVersion: 1 as const },
     enabled: true,
     source: "external" as const,
     revision: "one",
@@ -17051,8 +17053,8 @@ function folderChips() {
   }
   const provider: Contribution<ComposerCompletion> = {
     id: "folders",
-    key: "buzz.mentions/folders",
-    pluginId: "buzz.mentions",
+    key: "colmenis.mentions/folders",
+    pluginId: "colmenis.mentions",
     revision: "bundled",
     title: "Folder",
     match: ({ text, start }) => mentionQuery(text, start),
@@ -17120,8 +17122,8 @@ function mountPendingMention(
   const completions: readonly Contribution<ComposerCompletion>[] = [
     {
       id: "mentions",
-      key: "buzz.mentions/mentions",
-      pluginId: "buzz.mentions",
+      key: "colmenis.mentions/mentions",
+      pluginId: "colmenis.mentions",
       revision: "1",
       title: "Mention",
       match: ({ text, start }) => mentionQuery(text, start),
@@ -17239,8 +17241,8 @@ it("leaves Space literal beside a loaded longer member name and selects that nam
   const completions: readonly Contribution<ComposerCompletion>[] = [
     {
       id: "mentions",
-      key: "buzz.mentions/mentions",
-      pluginId: "buzz.mentions",
+      key: "colmenis.mentions/mentions",
+      pluginId: "colmenis.mentions",
       revision: "1",
       title: "Mention",
       match: ({ text, start }) => mentionQuery(text, start),
@@ -17304,8 +17306,8 @@ function mountDirectoryMention(
   const completions: readonly Contribution<ComposerCompletion>[] = [
     {
       id: "mentions",
-      key: "buzz.mentions/mentions",
-      pluginId: "buzz.mentions",
+      key: "colmenis.mentions/mentions",
+      pluginId: "colmenis.mentions",
       revision: "1",
       title: "Mention",
       match: ({ text, start }) => mentionQuery(text, start),
@@ -17705,8 +17707,8 @@ function mountSavedSoloMention() {
   const completions: readonly Contribution<ComposerCompletion>[] = [
     {
       id: "mentions",
-      key: "buzz.mentions/mentions",
-      pluginId: "buzz.mentions",
+      key: "colmenis.mentions/mentions",
+      pluginId: "colmenis.mentions",
       revision: "1",
       title: "Mention",
       match: ({ text, start }) => mentionQuery(text, start),
@@ -18917,7 +18919,7 @@ describe("oversized paste feedback", () => {
   });
 
   it("counts restored chat links against the ordinary editor paste budget", () => {
-    const link = "[Session: PR 45 fixes](buzz://channel/session-id)";
+    const link = "[Session: PR 45 fixes](colmenis://channel/session-id)";
     writeView("scope", "draft:channel", {
       text: "",
       recipients: [],

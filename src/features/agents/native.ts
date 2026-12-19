@@ -1,4 +1,4 @@
-import type { PublishOptions } from "../../buzz-mcp/client";
+import type { PublishOptions } from "../../colmenis-mcp/client";
 import type {
   ProtectionBinding,
   ProtectionDefaults,
@@ -44,7 +44,7 @@ export type AgentIdentity = Readonly<{
 /** An agent in one community: what calls made there as the agent name. */
 export type Membership = Readonly<{ pubkey: string; relay: string }>;
 /** Where an earlier agent system saved an identity on this machine: this app's
- * harness agents, or the installed or development build of old Buzz. */
+ * harness agents, or the installed or development build of the classic app. */
 export type PortSource = "harness" | "installed" | "development";
 /** An identity an earlier agent system saved, which Agents can take over. */
 export type SavedConnection = Readonly<{
@@ -62,7 +62,7 @@ export type PortableAgent = Readonly<{
   /** The community it was saved for there, if valid. */
   relay: string;
 }>;
-/** An old Buzz team as old Buzz last saved it, keyed by its old ID. */
+/** An the classic app team as the classic app last saved it, keyed by its old ID. */
 export type OldTeam = Readonly<{
   id: string;
   name: string;
@@ -85,7 +85,7 @@ export type Carry = Readonly<{
 }>;
 export type PortableAgents = Readonly<{
   agents: readonly PortableAgent[];
-  /** Old Buzz's teams with a member, built-in ones left out. */
+  /** The classic app's teams with a member, built-in ones left out. */
   teams: readonly OldTeam[];
   /** A store that could not be read; the others are still listed. */
   warnings: readonly string[];

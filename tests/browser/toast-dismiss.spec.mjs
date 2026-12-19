@@ -12,7 +12,7 @@ test.use({
 // Scrollbar thickness on each axis: the part of the box its content can't use.
 function stackScrollbars(page) {
   return page.evaluate(() => {
-    const stack = document.querySelector(".buzz-toast-viewport");
+    const stack = document.querySelector(".colmenis-toast-viewport");
     if (!stack?.querySelector("[data-sonner-toast]")) return null;
     const style = getComputedStyle(stack);
     const px = (name) => Number.parseFloat(style.getPropertyValue(name));
@@ -53,7 +53,7 @@ test(
       name: "Chat archived: Lifecycle channel",
     });
     await expect(notice).toBeVisible();
-    const toast = page.locator(".buzz-toast-viewport [data-sonner-toast]");
+    const toast = page.locator(".colmenis-toast-viewport [data-sonner-toast]");
     await toast.evaluate((element) =>
       Promise.all(
         element.getAnimations().map((animation) => animation.finished),
@@ -64,13 +64,13 @@ test(
     // pressing expands the stack, which then scrolls.
     const label = notice
       .getByRole("button", { name: "Undo" })
-      .locator(".buzz-button-label");
+      .locator(".colmenis-button-label");
     const box = await label.boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
     await expect(toast).toHaveAttribute("data-swiping", "true");
     await expect(toast).toHaveAttribute("data-expanded", "true");
-    await expect(page.locator(".buzz-toast-viewport")).toHaveCSS(
+    await expect(page.locator(".colmenis-toast-viewport")).toHaveCSS(
       "overflow-y",
       "auto",
     );
@@ -83,7 +83,7 @@ test(
       window.stackSampling = true;
       const tick = () => {
         if (!window.stackSampling) return;
-        const stack = document.querySelector(".buzz-toast-viewport");
+        const stack = document.querySelector(".colmenis-toast-viewport");
         if (stack?.querySelector("[data-sonner-toast]"))
           window.stackSamples.push({
             horizontal: stack.offsetHeight - stack.clientHeight,

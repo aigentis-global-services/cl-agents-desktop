@@ -303,7 +303,9 @@ it("stays open after a stray outside click", async () => {
       close={close}
     />,
   );
-  const backdrop = document.querySelector(".buzz-dialog-backdrop") as Element;
+  const backdrop = document.querySelector(
+    ".colmenis-dialog-backdrop",
+  ) as Element;
   fireEvent.pointerDown(backdrop);
   fireEvent.mouseDown(backdrop);
   fireEvent.click(backdrop);

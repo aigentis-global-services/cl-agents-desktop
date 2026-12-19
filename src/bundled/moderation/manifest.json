@@ -1,5 +1,5 @@
 {
-  "id": "buzz.moderation",
+  "id": "colmenis.moderation",
   "name": "Membership",
   "apiVersion": 1,
   "description": "Invite people and manage their access and roles.",

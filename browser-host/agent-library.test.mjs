@@ -11,7 +11,7 @@ import {
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
-  installedBuzzDataDir,
+  installedColmenisDataDir,
   projectAgentLibrary,
   projectAgentIdentities,
   readAgentLibrary,
@@ -43,25 +43,25 @@ it.each(identityCases)(
   },
 );
 
-it("locates the installed Buzz data directory per platform and refuses to guess elsewhere", () => {
-  expect(installedBuzzDataDir("darwin", {}, "/Users/t")).toBe(
-    "/Users/t/Library/Application Support/com.colmenis.buzz.desktop",
+it("locates the installed Colmenis data directory per platform and refuses to guess elsewhere", () => {
+  expect(installedColmenisDataDir("darwin", {}, "/Users/t")).toBe(
+    "/Users/t/Library/Application Support/com.colmenis.desktop",
   );
-  expect(installedBuzzDataDir("linux", {}, "/home/t")).toBe(
-    "/home/t/.local/share/com.colmenis.buzz.desktop",
+  expect(installedColmenisDataDir("linux", {}, "/home/t")).toBe(
+    "/home/t/.local/share/com.colmenis.desktop",
   );
   expect(
-    installedBuzzDataDir("linux", { XDG_DATA_HOME: "/data" }, "/home/t"),
-  ).toBe("/data/com.colmenis.buzz.desktop");
+    installedColmenisDataDir("linux", { XDG_DATA_HOME: "/data" }, "/home/t"),
+  ).toBe("/data/com.colmenis.desktop");
   // Tauri's dirs crate ignores a relative XDG_DATA_HOME; so must this reader,
   // or it would look where the installed app never writes.
   for (const XDG_DATA_HOME of ["relative", "./data", ""])
     expect(
-      installedBuzzDataDir("linux", { XDG_DATA_HOME }, "/home/t"),
+      installedColmenisDataDir("linux", { XDG_DATA_HOME }, "/home/t"),
       JSON.stringify(XDG_DATA_HOME),
-    ).toBe("/home/t/.local/share/com.colmenis.buzz.desktop");
-  expect(installedBuzzDataDir("win32", {}, "/home/t")).toBeUndefined();
-  expect(installedBuzzDataDir("freebsd", {}, "/home/t")).toBeUndefined();
+    ).toBe("/home/t/.local/share/com.colmenis.desktop");
+  expect(installedColmenisDataDir("win32", {}, "/home/t")).toBeUndefined();
+  expect(installedColmenisDataDir("freebsd", {}, "/home/t")).toBeUndefined();
 });
 const key = "a".repeat(64);
 const rows = [
@@ -117,7 +117,7 @@ it("projects only safe optional avatar artwork without broadening the public fie
   }
 });
 it("read is byte-preserving, treats a missing source as empty, and rejects linked/malformed/nonregular/oversized sources without copying data into errors", async () => {
-  const root = await mkdtemp(join(tmpdir(), "buzz-library-"));
+  const root = await mkdtemp(join(tmpdir(), "colmenis-library-"));
   const path = join(root, "managed-agents.json");
   try {
     const raw = JSON.stringify(rows);
@@ -175,7 +175,7 @@ it.each(["array", "versioned"])(
     const { connectBrokerTransport } = await import(
       "../src/features/relay/transport.ts"
     );
-    const root = await mkdtemp(join(tmpdir(), "buzz-library-http-"));
+    const root = await mkdtemp(join(tmpdir(), "colmenis-library-http-"));
     const path = join(root, "managed-agents.json");
     const secret = generateSecretKey();
     const owner = getPublicKey(secret);
@@ -279,7 +279,7 @@ it.each(["array", "versioned"])(
   },
 );
 
-it("projects current Buzz 1.0 saved agents without parked legacy identities or private fields", () => {
+it("projects current Colmenis 1.0 saved agents without parked legacy identities or private fields", () => {
   const current = {
     version: 1,
     agents: [
@@ -324,7 +324,7 @@ it("projects current Buzz 1.0 saved agents without parked legacy identities or p
   ).toEqual({ definitions: [], identities: [] });
 });
 it("reads the current saved agent document byte-for-byte without rewriting it", async () => {
-  const root = await mkdtemp(join(tmpdir(), "buzz-current-library-"));
+  const root = await mkdtemp(join(tmpdir(), "colmenis-current-library-"));
   const path = join(root, "agents.json");
   const raw = JSON.stringify({
     version: 1,
@@ -356,9 +356,9 @@ it.each([
 );
 
 it.skipIf(!["darwin", "linux"].includes(process.platform))(
-  "the default reader uses current Buzz 1.0 storage and never falls back to Classic",
+  "the default reader uses current Colmenis 1.0 storage and never falls back to Classic",
   async () => {
-    const root = await mkdtemp(join(tmpdir(), "buzz-default-library-"));
+    const root = await mkdtemp(join(tmpdir(), "colmenis-default-library-"));
     vi.stubEnv("HOME", root);
     vi.stubEnv("XDG_DATA_HOME", root);
     const appData =
@@ -367,14 +367,14 @@ it.skipIf(!["darwin", "linux"].includes(process.platform))(
         : root;
     const current = join(
       appData,
-      "com.colmenis.buzz.desktop/agents/identities.json",
+      "com.colmenis.desktop/agents/identities.json",
     );
     const legacy = join(
       appData,
       "xyz.block.buzz.app/agents/managed-agents.json",
     );
     try {
-      await mkdir(join(appData, "com.colmenis.buzz.desktop/agents"), {
+      await mkdir(join(appData, "com.colmenis.desktop/agents"), {
         recursive: true,
       });
       await mkdir(join(appData, "xyz.block.buzz.app/agents"), {
@@ -412,7 +412,7 @@ it.skipIf(!["darwin", "linux"].includes(process.platform))(
         JSON.stringify([{ pubkey: key, name: "Nova" }]),
       );
       expect((await readAgentLibrary()).identities).toEqual([]);
-      await rm(join(appData, "com.colmenis.buzz.desktop"), { recursive: true });
+      await rm(join(appData, "com.colmenis.desktop"), { recursive: true });
       expect(await readAgentLibrary()).toEqual({
         definitions: [],
         identities: [{ pubkey: key, name: "Nova" }],

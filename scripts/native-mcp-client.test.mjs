@@ -162,7 +162,7 @@ it("fails a command in flight when the app quits, and keeps the client", async (
 it.each([
   { origin: "https://example.com" },
   { "sec-websocket-origin": "https://example.com" },
-  { "x-buzz-native-mcp-relay": "1" },
+  { "x-colmenis-native-mcp-relay": "1" },
 ])("refuses a handshake with %o", async (headers) => {
   await expect(connect(startRelay(identifier, start), headers)).rejects.toThrow(
     "401",

@@ -75,7 +75,7 @@ const params = new URLSearchParams(location.search);
 const html = document.documentElement;
 html.dataset.colorMode = params.get("mode") ?? "light";
 // The app's text scale, as the appearance service sets it.
-html.style.setProperty("--buzz-text-scale", params.get("scale") ?? "1");
+html.style.setProperty("--colmenis-text-scale", params.get("scale") ?? "1");
 
 const agent = "a".repeat(64);
 const at = Date.parse("2026-11-04T12:00:00Z");

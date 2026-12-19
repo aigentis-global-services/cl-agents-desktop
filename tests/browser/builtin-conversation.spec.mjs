@@ -16,10 +16,10 @@ test("old disabled flags cannot hide built-in emoji or mentions", async ({
 }) => {
   await page.addInitScript(() => {
     localStorage.setItem(
-      "buzzodz.plugins.v1",
+      "colmenisodz.plugins.v1",
       JSON.stringify({
         version: 3,
-        enabled: { "buzz.emoji": false, "buzz.mentions": false },
+        enabled: { "colmenis.emoji": false, "colmenis.mentions": false },
       }),
     );
   });

@@ -142,10 +142,10 @@ test("section emoji edits are centered, keyboard-safe, independently removable a
     path: testInfo.outputPath("edit-section-unicode-light.png"),
   });
   await page.evaluate(() => {
-    localStorage.setItem("buzz-appearance.v1", "dark");
+    localStorage.setItem("colmenis-appearance.v1", "dark");
     window.dispatchEvent(
       new StorageEvent("storage", {
-        key: "buzz-appearance.v1",
+        key: "colmenis-appearance.v1",
         newValue: "dark",
         storageArea: localStorage,
       }),
@@ -323,7 +323,9 @@ async function expectIconCentered(dialog) {
     })
     .evaluate((button) => {
       const artwork = button.querySelector("[data-sidebar-group-icon], svg");
-      const input = button.closest(".buzz-input-group")?.querySelector("input");
+      const input = button
+        .closest(".colmenis-input-group")
+        ?.querySelector("input");
       if (!artwork || !input) throw new Error("Section emoji geometry missing");
       const control = button.getBoundingClientRect();
       const icon = artwork.getBoundingClientRect();
@@ -368,7 +370,7 @@ async function expectPickerBelow(dialog, picker) {
   // Retry until Base UI has applied its collision position, not its entry transform.
   await expect
     .poll(async () => {
-      const field = await dialog.locator(".buzz-input-group").boundingBox();
+      const field = await dialog.locator(".colmenis-input-group").boundingBox();
       const popup = await picker.boundingBox();
       return Math.max(
         Math.abs(popup.x - field.x),

@@ -1,7 +1,7 @@
-//! Links `~/.local/bin/buzz` to the CLI bundled in the running app, so `buzz`
-//! works in a terminal. Startup relinks a dangling link or one to a Buzz app's
+//! Links `~/.local/bin/colmenis` to the CLI bundled in the running app, so `colmenis`
+//! works in a terminal. Startup relinks a dangling link or one to a Colmenis app's
 //! CLI, so that link follows updates and moves; a link to another CLI stays.
-//! Agents don't need it: `buzz-agent-command` puts its own `buzz` first.
+//! Agents don't need it: `colmenis-agent-command` puts its own `colmenis` first.
 use std::path::{Component, Path};
 
 /// A `tauri dev` run, or a debug build, which a packaged debug bundle is
@@ -24,19 +24,19 @@ pub(crate) fn owns(development: bool, identifier: &str, appimage: bool, cli: &Pa
         && identifier == crate::sign_out::legacy_identifier::CURRENT
 }
 
-/// Points `local_bin/buzz` at `cli`. Replaces a symlink that dangles or points
-/// at a Buzz app's CLI, and leaves any other link, file or directory alone.
+/// Points `local_bin/colmenis` at `cli`. Replaces a symlink that dangles or points
+/// at a Colmenis app's CLI, and leaves any other link, file or directory alone.
 pub(crate) fn ensure(local_bin: &Path, cli: &Path) -> std::io::Result<()> {
-    let link = local_bin.join("buzz");
+    let link = local_bin.join("colmenis");
     match link.symlink_metadata() {
         Ok(meta) if meta.file_type().is_symlink() => {
             let target = std::fs::read_link(&link)?;
             if target == cli {
                 return Ok(());
             }
-            let buzz = target.ends_with("Contents/Resources/bin/buzz")
-                || target.ends_with("Buzz.app/Contents/MacOS/buzz");
-            if link.exists() && !buzz {
+            let colmenis = target.ends_with("Contents/Resources/bin/colmenis")
+                || target.ends_with("Buzz.app/Contents/MacOS/colmenis");
+            if link.exists() && !colmenis {
                 return Ok(());
             }
             std::fs::remove_file(&link)?;
@@ -66,26 +66,26 @@ mod tests {
             cfg!(debug_assertions) && development(false),
             "a debug build is development"
         );
-        let cli = Path::new("/Applications/Buzz.app/Contents/Resources/bin/buzz");
+        let cli = Path::new("/Applications/Buzz.app/Contents/Resources/bin/colmenis");
         assert!(!owns(development(false), CURRENT, false, cli));
         assert!(owns(false, CURRENT, false, cli));
         assert!(!owns(false, CURRENT, true, cli));
-        assert!(!owns(false, "com.colmenis.buzz.desktop.dev", false, cli));
+        assert!(!owns(false, "com.colmenis.desktop.dev", false, cli));
         for temporary in [
-            "/Volumes/Buzz/Buzz.app/Contents/Resources/bin/buzz",
-            "/private/var/folders/x/AppTranslocation/1/d/Buzz.app/Contents/Resources/bin/buzz",
+            "/Volumes/Colmenis/Buzz.app/Contents/Resources/bin/colmenis",
+            "/private/var/folders/x/AppTranslocation/1/d/Buzz.app/Contents/Resources/bin/colmenis",
         ] {
             assert!(!owns(false, CURRENT, false, Path::new(temporary)));
         }
     }
 
     #[test]
-    fn links_replaces_buzz_links_and_leaves_others() {
+    fn links_replaces_colmenis_links_and_leaves_others() {
         let root = tempfile::tempdir().unwrap();
         let root = root.path();
         let (cli, other) = (root.join("cli"), root.join("other"));
         let local_bin = root.join(".local/bin");
-        let link = local_bin.join("buzz");
+        let link = local_bin.join("colmenis");
         ensure(&local_bin, &cli).unwrap();
         assert_eq!(
             fs::read_link(&link).unwrap(),
@@ -97,14 +97,14 @@ mod tests {
         ensure(&local_bin, &cli).unwrap();
         ensure(&local_bin, &cli).unwrap();
         assert_eq!(fs::read_link(&link).unwrap(), cli, "relinked");
-        let bundled = root.join("Old.app/Contents/Resources/bin/buzz");
+        let bundled = root.join("Old.app/Contents/Resources/bin/colmenis");
         fs::create_dir_all(bundled.parent().unwrap()).unwrap();
         fs::write(&bundled, "").unwrap();
         fs::remove_file(&link).unwrap();
         symlink(&bundled, &link).unwrap();
         ensure(&local_bin, &cli).unwrap();
         assert_eq!(fs::read_link(&link).unwrap(), cli, "another Colmenis's CLI");
-        let custom = root.join("src/buzz/target/release/buzz");
+        let custom = root.join("src/colmenis/target/release/colmenis");
         fs::create_dir_all(custom.parent().unwrap()).unwrap();
         fs::write(&custom, "").unwrap();
         fs::remove_file(&link).unwrap();

@@ -76,7 +76,7 @@ export function PopoverPopup({
   return (
     <BasePopover.Portal>
       <BasePopover.Positioner
-        className="buzz-popover-positioner"
+        className="colmenis-popover-positioner"
         side={side}
         align={align}
         sideOffset={sideOffset}
@@ -91,11 +91,11 @@ export function PopoverPopup({
           {...props}
           ref={focus.ref}
           finalFocus={focus.finalFocus}
-          data-buzz-ui=""
+          data-colmenis-ui=""
           data-size={size}
           data-padding={padding}
           data-color-mode={colorMode}
-          className={`buzz-popover-popup text-body ${colorMode ?? ""}`}
+          className={`colmenis-popover-popup text-body ${colorMode ?? ""}`}
         />
       </BasePopover.Positioner>
     </BasePopover.Portal>
@@ -106,7 +106,10 @@ export function PopoverTitle(
   props: Omit<ComponentProps<typeof BasePopover.Title>, "className">,
 ) {
   return (
-    <BasePopover.Title {...props} className="buzz-popover-title text-label" />
+    <BasePopover.Title
+      {...props}
+      className="colmenis-popover-title text-label"
+    />
   );
 }
 
@@ -116,7 +119,7 @@ export function PopoverDescription(
   return (
     <BasePopover.Description
       {...props}
-      className="buzz-popover-description text-body-sm"
+      className="colmenis-popover-description text-body-sm"
     />
   );
 }

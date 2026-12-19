@@ -150,7 +150,7 @@ it("puts notice navigation first in the toast's Tab order and opens it with Ente
 
 it("keeps startup notices inside the inert toast host", async () => {
   const host = document.createElement("div");
-  host.id = "buzz-toast-root";
+  host.id = "colmenis-toast-root";
   host.setAttribute("inert", "");
   host.setAttribute("aria-hidden", "true");
   document.body.append(host);

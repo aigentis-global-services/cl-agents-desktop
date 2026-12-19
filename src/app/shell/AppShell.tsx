@@ -314,7 +314,7 @@ function AppShellContent({
         data-integrated-window-controls={
           hasIntegratedWindowControls() || undefined
         }
-        data-buzz-window-drag={
+        data-colmenis-window-drag={
           macDesktop || hasIntegratedWindowControls() || undefined
         }
         data-tauri-drag-region={macDesktop ? undefined : true}
@@ -324,7 +324,7 @@ function AppShellContent({
         <div
           ref={historyRef}
           className="shell-history"
-          data-buzz-window-drag={
+          data-colmenis-window-drag={
             macDesktop || hasIntegratedWindowControls() || undefined
           }
           data-tauri-drag-region={macDesktop ? undefined : true}
@@ -471,8 +471,8 @@ function AppShellContent({
                           : {})}
                         className={
                           fillsWorkspace
-                            ? "buzz-tabs-panel h-full min-h-0"
-                            : "buzz-tabs-panel h-full min-h-0 overflow-y-auto px-2 pt-10 pb-8 sm:px-4 sm:pt-14 sm:pb-10"
+                            ? "colmenis-tabs-panel h-full min-h-0"
+                            : "colmenis-tabs-panel h-full min-h-0 overflow-y-auto px-2 pt-10 pb-8 sm:px-4 sm:pt-14 sm:pb-10"
                         }
                       >
                         <div

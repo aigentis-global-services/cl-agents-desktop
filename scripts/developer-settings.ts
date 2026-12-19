@@ -13,7 +13,7 @@ import {
 
 /** Worktree-local dev preferences, independent of the broker's identity/relay. */
 export function developerSettingsPlugin(root: string): Plugin {
-  const directory = join(root, ".buzz");
+  const directory = join(root, ".colmenis");
   const file = join(directory, "developer-settings.json");
   setLogLevel(DEFAULT_LOG_LEVEL);
   try {
@@ -31,9 +31,9 @@ export function developerSettingsPlugin(root: string): Plugin {
   return {
     apply: "serve",
     config: () => ({
-      define: { "import.meta.env.BUZZ_DEV_SETTINGS": JSON.stringify("1") },
+      define: { "import.meta.env.COLMENIS_DEV_SETTINGS": JSON.stringify("1") },
     }),
-    name: "buzz-developer-settings",
+    name: "colmenis-developer-settings",
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         if (req.url?.split("?")[0] !== DEVELOPER_SETTINGS_PATH) return next();

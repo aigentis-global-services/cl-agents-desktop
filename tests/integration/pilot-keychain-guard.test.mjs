@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 // Keychain item or shared store of the installed app (REQ-005).
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const script = join(root, "scripts/pilot-keychain-guard.sh");
-const PREFIX = "com.colmenis.buzz.desktop.pilot";
+const PREFIX = "com.colmenis.desktop.pilot";
 // Every service the app names, release and debug, as rodata would hold them:
 // string literals packed with no separator.
 const SERVICES = [
@@ -60,26 +60,26 @@ test("passes a binary that names only pilot items", () => {
 
 test("allows the development identifier, which is not a Keychain item", () => {
   const { status, stdout, stderr } = guard(
-    `${pilot.join("")}\x00com.colmenis.buzz.desktop.dev\x00`,
+    `${pilot.join("")}\x00com.colmenis.desktop.dev\x00`,
   );
   assert.equal(status, 0, stdout + stderr);
-  assert.match(stdout, /allowed: com\.colmenis\.buzz\.desktop\.dev/);
+  assert.match(stdout, /allowed: com\.colmenis\.colmenis\.desktop\.dev/);
 });
 
 // Release binaries pack literals with no separator: the dev identifier and the
 // pilot prefix run into the next string (seen in the 0.1.1 aarch64 app).
 test("reads a name run into the next string as that name", () => {
   const { status, stdout, stderr } = guard(
-    `${pilot.join("")}com.colmenis.buzz.desktop.devcom.colmenis.buzz.desktop.pilotindex`,
+    `${pilot.join("")}com.colmenis.desktop.devcom.colmenis.desktop.pilotindex`,
   );
   assert.equal(status, 0, stdout + stderr);
 });
 
 test("still finds an installed-app name packed after an allowed one", () => {
   for (const packed of [
-    "com.colmenis.buzz.desktop.devcom.colmenis.buzz.desktop.agents",
-    `${PREFIX}com.colmenis.buzz.desktop.identity`,
-    "com.colmenis.buzz.desktop.devdev.local.buzz.foundation.identity",
+    "com.colmenis.desktop.devcom.colmenis.desktop.agents",
+    `${PREFIX}com.colmenis.desktop.identity`,
+    "com.colmenis.desktop.devdev.local.buzz.foundation.identity",
   ]) {
     const { status } = guard(`${pilot.join("")}${packed}`);
     assert.notEqual(status, 0, packed);
@@ -88,8 +88,8 @@ test("still finds an installed-app name packed after an allowed one", () => {
 
 test("refuses the packed names the reviewers named", () => {
   for (const packed of [
-    "com.colmenis.buzz.desktop.devcom.colmenis.buzz.desktop.identity",
-    "com.colmenis.buzz.desktop.pilotcom.colmenis.buzz.desktop.agents",
+    "com.colmenis.desktop.devcom.colmenis.desktop.identity",
+    "com.colmenis.desktop.pilotcom.colmenis.desktop.agents",
     "\x00dev.local.buzz.foundation.x\x00",
   ]) {
     const { status, stderr } = guard(`${pilot.join("")}${packed}`);
@@ -103,13 +103,13 @@ test("names the blocked service whatever follows it", () => {
     (service) => !service.endsWith(".debug"),
   )) {
     const { status, stderr } = guard(
-      `${pilot.join("")}xcom.colmenis.buzz.desktop.${name}zz`,
+      `${pilot.join("")}xcom.colmenis.desktop.${name}zz`,
     );
     assert.notEqual(status, 0, name);
     assert.match(
       stderr,
       new RegExp(
-        `blocked: com\\.colmenis\\.buzz\\.desktop\\.${name.replace(/\./g, "\\.")}`,
+        `blocked: com\\.colmenis\\.colmenis\\.desktop\\.${name.replace(/\./g, "\\.")}`,
       ),
       name,
     );
@@ -118,14 +118,14 @@ test("names the blocked service whatever follows it", () => {
 
 test("refuses a service under the development identifier", () => {
   const { status } = guard(
-    `${pilot.join("")}\x00com.colmenis.buzz.desktop.dev.identity\x00`,
+    `${pilot.join("")}\x00com.colmenis.desktop.dev.identity\x00`,
   );
   assert.notEqual(status, 0);
 });
 
 test("refuses every installed-app service, release and debug", () => {
   for (const name of SERVICES) {
-    const leaked = `com.colmenis.buzz.desktop.${name}`;
+    const leaked = `com.colmenis.desktop.${name}`;
     const { status, stderr } = guard(`${pilot.join("")}${leaked}`);
     assert.notEqual(status, 0, leaked);
     assert.match(stderr, /installed app/, leaked);
@@ -141,16 +141,14 @@ test("refuses any pre-1.0 store name", () => {
 });
 
 test("refuses an unknown name under the release prefix", () => {
-  const { status } = guard(
-    `${pilot.join("")}com.colmenis.buzz.desktop.new-item`,
-  );
+  const { status } = guard(`${pilot.join("")}com.colmenis.desktop.new-item`);
   assert.notEqual(status, 0);
 });
 
 test("checks every file it is given", () => {
   const { status, stderr } = guard(
     pilot.join(""),
-    `${PREFIX}.identity com.colmenis.buzz.desktop.agents`,
+    `${PREFIX}.identity com.colmenis.desktop.agents`,
   );
   assert.notEqual(status, 0);
   assert.match(stderr, /bin1/);

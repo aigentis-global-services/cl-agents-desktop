@@ -8,7 +8,7 @@ import { captureBuildIdentity } from "./build-identity.mjs";
 const directories = [];
 
 function repository() {
-  const root = mkdtempSync(join(tmpdir(), "buzz-build-identity-"));
+  const root = mkdtempSync(join(tmpdir(), "colmenis-build-identity-"));
   directories.push(root);
   const git = (...args) =>
     execFileSync(
@@ -25,8 +25,8 @@ function repository() {
       },
     );
   git("init", "--quiet", "--template=");
-  git("config", "user.name", "Buzz Test");
-  git("config", "user.email", "buzz-test@example.org");
+  git("config", "user.name", "Colmenis Test");
+  git("config", "user.email", "colmenis-test@example.org");
   git("config", "commit.gpgsign", "false");
   writeFileSync(join(root, "source.txt"), "source\n");
   git("add", "source.txt");
@@ -63,7 +63,7 @@ it("keeps a dev server or a source archive unknown without failing configuration
     state: "unknown",
   });
 
-  const archive = mkdtempSync(join(tmpdir(), "buzz-build-archive-"));
+  const archive = mkdtempSync(join(tmpdir(), "colmenis-build-archive-"));
   directories.push(archive);
   expect(captureBuildIdentity(archive)).toEqual({
     revision: null,

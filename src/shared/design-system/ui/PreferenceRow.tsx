@@ -35,34 +35,34 @@ export function PreferenceRow({
   return (
     <div
       id={rowId}
-      data-buzz-ui=""
-      className="buzz-preference-row"
+      data-colmenis-ui=""
+      className="colmenis-preference-row"
       data-variant={variant}
       data-disabled={disabled || undefined}
       data-has-icon={icon ? "" : undefined}
     >
       {icon && (
-        <span className="buzz-preference-row-icon" aria-hidden="true">
+        <span className="colmenis-preference-row-icon" aria-hidden="true">
           {icon}
         </span>
       )}
-      <div className="buzz-preference-row-content">
+      <div className="colmenis-preference-row-content">
         <Title
           id={titleId}
-          className="buzz-preference-row-label"
+          className="colmenis-preference-row-label"
           htmlFor={controlId}
           aria-label={accessibleTitle}
         >
           {title}
         </Title>
         {subtitle && (
-          <span id={subtitleId} className="buzz-preference-row-description">
+          <span id={subtitleId} className="colmenis-preference-row-description">
             {subtitle}
           </span>
         )}
       </div>
       {trailing != null && (
-        <div className="buzz-preference-row-trailing">
+        <div className="colmenis-preference-row-trailing">
           {typeof trailing === "function"
             ? trailing({
                 "aria-labelledby": titleId,

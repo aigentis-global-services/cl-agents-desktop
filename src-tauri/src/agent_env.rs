@@ -1,7 +1,7 @@
 //! Environment variables local agents start with: one list for every agent on
 //! this device, and one for each agent. Native code owns them: each list is
-//! kept in the OS credential store under Buzz's own item, never synced, and no
-//! command returns a value. They are added to the processes of Buzz's harnesses
+//! kept in the OS credential store under Colmenis's own item, never synced, and no
+//! command returns a value. They are added to the processes of Colmenis's harnesses
 //! that ask for them and run a local, unprotected agent (a bundled plugin's
 //! process declared `agentEnv`, `for_spawn`): the device list, then the named
 //! agent's own, so its variable wins, after the login shell's and before the
@@ -22,17 +22,17 @@ use zeroize::Zeroizing;
 
 /// The device list's item.
 #[cfg_attr(test, allow(dead_code))]
-const DEVICE_SERVICE: &str = buzz_credential_store::keychain::this_build(
-    buzz_credential_store::keychain::AGENT_ENV,
-    buzz_credential_store::keychain::AGENT_ENV_DEBUG,
+const DEVICE_SERVICE: &str = colmenis_credential_store::keychain::this_build(
+    colmenis_credential_store::keychain::AGENT_ENV,
+    colmenis_credential_store::keychain::AGENT_ENV_DEBUG,
 );
 /// The device list's key among the lists; never an agent's pubkey.
 const DEVICE: &str = "default";
 /// Each agent's list, under its pubkey as the account.
 #[cfg_attr(test, allow(dead_code))]
-const AGENT_SERVICE: &str = buzz_credential_store::keychain::this_build(
-    buzz_credential_store::keychain::AGENT_ENV_AGENT,
-    buzz_credential_store::keychain::AGENT_ENV_AGENT_DEBUG,
+const AGENT_SERVICE: &str = colmenis_credential_store::keychain::this_build(
+    colmenis_credential_store::keychain::AGENT_ENV_AGENT,
+    colmenis_credential_store::keychain::AGENT_ENV_AGENT_DEBUG,
 );
 /// The Windows Credential Manager's limit on a stored password: its UTF-16
 /// bytes. Applied everywhere, so a list saved on one platform fits on all.
@@ -40,7 +40,7 @@ const SIZE_LIMIT: usize = 2560;
 const NAME_LIMIT: usize = 128;
 
 /// Model, provider and endpoint choices belong to Harness defaults and each
-/// agent's settings; Buzz sets `PATH` itself. Compared ignoring case.
+/// agent's settings; Colmenis sets `PATH` itself. Compared ignoring case.
 const BLOCKED: &[&str] = &[
     "PATH",
     // Claude Code: model and provider.
@@ -157,22 +157,22 @@ const BLOCKED: &[&str] = &[
     "AWS_EC2_METADATA_SERVICE_ENDPOINT",
 ];
 
-/// Where a harness, or Buzz reading its conversations, finds its files: an
+/// Where a harness, or Colmenis reading its conversations, finds its files: an
 /// agent's own value would point it at another install, home or database.
 /// Compared ignoring case.
 const PATHS: &[&str] = &[
-    // Every harness's install and Buzz's reads of `~/.claude` and the rest.
+    // Every harness's install and Colmenis's reads of `~/.claude` and the rest.
     "HOME",
-    // Claude Code's settings and conversations, which Buzz reads.
+    // Claude Code's settings and conversations, which Colmenis reads.
     "CLAUDE_CONFIG_DIR",
-    // Codex's home, which `codex.sh` links Buzz's shared state into.
+    // Codex's home, which `codex.sh` links Colmenis's shared state into.
     "CODEX_HOME",
-    // Goose's config and sessions, which Buzz reads from another goose.
+    // Goose's config and sessions, which Colmenis reads from another goose.
     "GOOSE_PATH_ROOT",
     // Goose's `config.yaml` and `secrets.yaml` on Linux and macOS, which
-    // Buzz's goose setup writes.
+    // Colmenis's goose setup writes.
     "XDG_CONFIG_HOME",
-    // Pi's settings and keys, which Buzz's Pi settings save to `~/.pi/agent`.
+    // Pi's settings and keys, which Colmenis's Pi settings save to `~/.pi/agent`.
     "PI_CODING_AGENT_DIR",
     // Windows's home folder, where Pi finds `~/.pi/agent`.
     "USERPROFILE",
@@ -357,7 +357,7 @@ fn check(name: &str, windows: bool) -> Result<(), String> {
     if windows && upper == crate::claude_key::ENV && name != crate::claude_key::ENV {
         return Err(format!("Write {name} as {}", crate::claude_key::ENV));
     }
-    if upper.starts_with("BUZZ_") || upper.starts_with("NOSTR_") {
+    if upper.starts_with("COLMENIS_") || upper.starts_with("NOSTR_") {
         return Err(format!("{name} is reserved by Colmenis"));
     }
     if upper == "PATH" {
@@ -389,22 +389,22 @@ struct OsStore {
 ))]
 impl KeyStore for OsStore {
     fn read(&self) -> Result<Option<Zeroizing<String>>, String> {
-        match buzz_credential_store::read(self.service, &self.account) {
+        match colmenis_credential_store::read(self.service, &self.account) {
             Ok(bytes) => String::from_utf8(bytes.to_vec())
                 .map(|text| Some(Zeroizing::new(text)))
                 .map_err(|_| "The saved environment variables are damaged".into()),
-            Err(buzz_credential_store::Error::Absent) => Ok(None),
+            Err(colmenis_credential_store::Error::Absent) => Ok(None),
             Err(error) => Err(crate::claude_key::stored(error)),
         }
     }
     fn replace(&self, text: &str) -> Result<(), String> {
-        buzz_credential_store::replace(self.service, &self.account, text.as_bytes())
+        colmenis_credential_store::replace(self.service, &self.account, text.as_bytes())
             .map_err(crate::claude_key::stored)
     }
     /// Gone already is gone.
     fn delete(&self) -> Result<(), String> {
-        match buzz_credential_store::delete(self.service, &self.account) {
-            Ok(()) | Err(buzz_credential_store::Error::Absent) => Ok(()),
+        match colmenis_credential_store::delete(self.service, &self.account) {
+            Ok(()) | Err(colmenis_credential_store::Error::Absent) => Ok(()),
             Err(error) => Err(crate::claude_key::stored(error)),
         }
     }
@@ -443,7 +443,7 @@ fn agent_key(pubkey: &str) -> Result<(), String> {
 /// is under way for: the only agents with a list of their own. A started
 /// Delete marks every row `deleting` before anything goes, so from then on
 /// nothing saves a list it would leave behind.
-pub(crate) fn eligible(agents: &[buzz_agent_controller::AppAgent], pubkey: &str) -> bool {
+pub(crate) fn eligible(agents: &[colmenis_agent_controller::AppAgent], pubkey: &str) -> bool {
     agents.iter().any(|agent| {
         agent.pubkey == pubkey
             && !agent.deleted
@@ -555,7 +555,7 @@ impl AgentEnvs {
 /// Deletes the own list of every agent the registry names, for Sign out's
 /// removal of agents: run before their rows go, so a failure is retried.
 pub(crate) fn forget_registry(
-    agents: &buzz_agent_controller::AppAgents,
+    agents: &colmenis_agent_controller::AppAgents,
     open: &dyn Fn(&str) -> Box<dyn KeyStore>,
 ) -> Result<(), String> {
     for agent in agents.list().map_err(|error| error.to_string())? {
@@ -599,7 +599,7 @@ async fn eligible_here(
 
 /// The lists a spawn gets: only a process that asks for them with `SECRET`,
 /// unprotected, that a bundled plugin's validated manifest declares
-/// `agentEnv` (grants at `revision` "bundled" come from Buzz's own catalog,
+/// `agentEnv` (grants at `revision` "bundled" come from Colmenis's own catalog,
 /// `host_grants`). Without `env_agent` it gets the device list alone; with
 /// one, that agent must be able to have its own list here. Decided before
 /// any list is read.
@@ -608,7 +608,7 @@ pub(crate) async fn for_spawn(
     agents: &crate::app_agents::AppAgentHost,
     secrets: &[String],
     env_agent: Option<&str>,
-    declared: &buzzodz_plugins::HostProcess,
+    declared: &colmenisodz_plugins::HostProcess,
     revision: &str,
     protected: bool,
 ) -> Result<Lists, String> {

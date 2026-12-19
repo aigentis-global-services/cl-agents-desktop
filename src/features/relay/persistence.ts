@@ -42,7 +42,7 @@ export interface HeadPersistence {
   usage?(): Promise<number>;
   close(): void;
 }
-const DB = "buzz-channel-heads-v1";
+const DB = "colmenis-channel-heads-v1";
 const STORE = "heads";
 const STARTUP = "startup";
 const MIRROR = ":profiles";

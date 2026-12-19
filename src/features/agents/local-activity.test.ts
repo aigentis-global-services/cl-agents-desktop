@@ -362,8 +362,8 @@ it("shows the latest live step while working and drops it once settled", () => {
     step: { tool: "Read", target: "notes.txt" },
   });
   expect(localWorkLabel(row())).toBe("Reading notes.txt");
-  // The same name and target is another step when only one is Buzz's.
-  work.step("search", "release notes", "buzz");
+  // The same name and target is another step when only one is Colmenis's.
+  work.step("search", "release notes", "colmenis");
   expect(localWorkLabel(row())).toBe("Search messages · release notes");
   work.step("search", "release notes");
   expect(localWorkLabel(row())).toBe("search · release notes");
@@ -394,28 +394,28 @@ it("words readable steps from the harness's own tool names and targets", () => {
 });
 
 it("titles only a step its harness identified as a Colmenis tool", () => {
-  const buzz = (tool: string, target?: string) =>
-    stepText({ tool, origin: "buzz", ...(target ? { target } : {}) });
+  const colmenis = (tool: string, target?: string) =>
+    stepText({ tool, origin: "colmenis", ...(target ? { target } : {}) });
   const text = (tool: string, target?: string) =>
     stepText(target ? { tool, target } : { tool });
-  expect(buzz("channel_list")).toBe("List channels");
-  expect(buzz("search", "release notes")).toBe(
+  expect(colmenis("channel_list")).toBe("List channels");
+  expect(colmenis("search", "release notes")).toBe(
     "Search messages · release notes",
   );
-  expect(buzz("edit")).toBe("Edit message");
+  expect(colmenis("edit")).toBe("Edit message");
   // A fixed phrase wins over a title, with or without a target.
-  expect(buzz("send")).toBe("Sending a message");
-  expect(buzz("read", "notes.md")).toBe("Reading the conversation");
-  // Identified as Buzz but not one of its tools: shown as reported.
-  expect(buzz("channel_lists")).toBe("channel_lists");
+  expect(colmenis("send")).toBe("Sending a message");
+  expect(colmenis("read", "notes.md")).toBe("Reading the conversation");
+  // Identified as Colmenis but not one of its tools: shown as reported.
+  expect(colmenis("channel_lists")).toBe("channel_lists");
   // Without the origin the same name is another server's `search` or the
   // harness's own file `edit`, and is shown as reported.
   for (const tool of [
     "search",
     "edit",
     "channel_list",
-    "buzz.channel_list",
-    "mcp__buzz__channel_list",
+    "colmenis.channel_list",
+    "mcp__colmenis__channel_list",
     "shell",
   ]) {
     expect(text(tool), tool).toBe(tool);

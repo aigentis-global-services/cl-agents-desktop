@@ -13,9 +13,9 @@ export function RadioGroup<Value>({
   return (
     <BaseRadioGroup
       {...props}
-      data-buzz-ui=""
+      data-colmenis-ui=""
       data-size={size}
-      className="buzz-radio-group"
+      className="colmenis-radio-group"
     >
       {children}
     </BaseRadioGroup>
@@ -41,7 +41,7 @@ export function Radio({
   return (
     <BaseField.Item>
       <label
-        className="buzz-choice"
+        className="colmenis-choice"
         data-variant={variant}
         data-size={size}
         htmlFor={controlId}
@@ -55,27 +55,27 @@ export function Radio({
               .filter(Boolean)
               .join(" ") || undefined
           }
-          data-buzz-ui=""
-          className="buzz-radio"
+          data-colmenis-ui=""
+          className="colmenis-radio"
           data-variant={variant}
           data-size={size}
         >
           {variant === "row" ? (
-            <BaseRadio.Indicator className="buzz-radio-check">
+            <BaseRadio.Indicator className="colmenis-radio-check">
               <CheckIcon aria-hidden="true" />
             </BaseRadio.Indicator>
           ) : (
             variant !== "tile" && (
-              <BaseRadio.Indicator className="buzz-radio-indicator" />
+              <BaseRadio.Indicator className="colmenis-radio-indicator" />
             )
           )}
         </BaseRadio.Root>
         <span>
-          <span id={`${controlId}-label`} className="buzz-choice-label">
+          <span id={`${controlId}-label`} className="colmenis-choice-label">
             {label}
           </span>
           {description && (
-            <span id={descriptionId} className="buzz-choice-description">
+            <span id={descriptionId} className="colmenis-choice-description">
               {description}
             </span>
           )}

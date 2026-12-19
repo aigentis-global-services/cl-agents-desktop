@@ -1,14 +1,14 @@
-//! The relays installed old Buzz saved, read from its WebKit localStorage so the
-//! app can add them once. Old Buzz kept its community list only there, outside
+//! The relays installed the classic app saved, read from its WebKit localStorage so the
+//! app can add them once. The classic app kept its community list only there, outside
 //! its data folder. Never written.
 use rusqlite::{Connection, OpenFlags, OptionalExtension};
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 
-const COMMUNITIES_KEY: &str = "buzz-communities";
+const COMMUNITIES_KEY: &str = "colmenis-communities";
 
 /// One saved community: its relay and the identity it was saved for, when
-/// old Buzz recorded one.
+/// the classic app recorded one.
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Saved {
@@ -19,7 +19,7 @@ pub(crate) struct Saved {
 
 #[cfg(target_os = "macos")]
 fn root() -> Option<PathBuf> {
-    let identifier = buzz_agent_controller::LegacySource::Installed.app_directory();
+    let identifier = colmenis_agent_controller::LegacySource::Installed.app_directory();
     Some(
         dirs::home_dir()?
             .join("Library/WebKit")
@@ -47,7 +47,7 @@ fn databases(entries: std::fs::ReadDir, found: &mut Vec<PathBuf>) -> std::io::Re
     Ok(())
 }
 
-/// WebKit stores values as UTF-16LE; UTF-8 is the fallback old Buzz's own reader used.
+/// WebKit stores values as UTF-16LE; UTF-8 is the fallback the classic app's own reader used.
 fn decode(bytes: &[u8]) -> Option<String> {
     let (pairs, rest) = bytes.as_chunks::<2>();
     if rest.is_empty() && pairs.iter().any(|pair| pair[1] == 0) {
@@ -102,7 +102,7 @@ fn read_all(root: &Path) -> Result<Vec<Saved>, String> {
         .and_then(|entries| databases(entries, &mut found))
         .map_err(|error| {
             eprintln!(
-                "buzz-desktop: legacy communities: {}: {error}",
+                "colmenis-desktop: legacy communities: {}: {error}",
                 root.display()
             );
             "Could not read old Colmenis's communities".to_string()
@@ -111,7 +111,7 @@ fn read_all(root: &Path) -> Result<Vec<Saved>, String> {
     for path in found {
         let saved = read(&path).map_err(|error| {
             eprintln!(
-                "buzz-desktop: legacy communities: {}: {error}",
+                "colmenis-desktop: legacy communities: {}: {error}",
                 path.display()
             );
             "Could not read old Colmenis's communities".to_string()

@@ -2,8 +2,8 @@
 //! Cmd+Shift+W only clears the current channel's tabs.
 //! The red button still closes the window directly.
 //! Edit → Paste and Match Style (Cmd+Shift+V) pastes the clipboard as plain text.
-//! Buzz → Settings… (Cmd+,) runs the app's Open Settings shortcut.
-//! Buzz → Check for Updates… opens Settings → Software updates and checks.
+//! Colmenis → Settings… (Cmd+,) runs the app's Open Settings shortcut.
+//! Colmenis → Check for Updates… opens Settings → Software updates and checks.
 //! Ctrl+Tab bypasses macOS menu highlighting latency. Menu commands and the
 //! native key handler both work while a raw guest webview owns keyboard focus.
 use std::{cell::RefCell, ptr::NonNull};
@@ -16,16 +16,16 @@ use tauri::{
     AppHandle, Manager, Runtime,
 };
 
-const CLOSE: &str = "buzz-close";
-const CLOSE_ALL: &str = "buzz-close-all";
-const NEXT: &str = "buzz-next-tab";
-const PREVIOUS: &str = "buzz-previous-tab";
-const PASTE_PLAIN: &str = "buzz-paste-plain";
-const SETTINGS: &str = "buzz-settings";
-const CHECK_UPDATES: &str = "buzz-check-for-updates";
+const CLOSE: &str = "colmenis-close";
+const CLOSE_ALL: &str = "colmenis-close-all";
+const NEXT: &str = "colmenis-next-tab";
+const PREVIOUS: &str = "colmenis-previous-tab";
+const PASTE_PLAIN: &str = "colmenis-paste-plain";
+const SETTINGS: &str = "colmenis-settings";
+const CHECK_UPDATES: &str = "colmenis-check-for-updates";
 // The focused composer marks the paste that follows as raw, whether or not a
 // key fired. A focused guest browser takes the paste itself.
-const PASTE_PLAIN_REQUEST: &str = "if (browserSessionId === null) document.activeElement?.dispatchEvent(new Event(\"buzz:paste-plain\"));";
+const PASTE_PLAIN_REQUEST: &str = "if (browserSessionId === null) document.activeElement?.dispatchEvent(new Event(\"colmenis:paste-plain\"));";
 const REQUEST: &str = include_str!("close-request.js");
 const SWITCH: &str = include_str!("switch-tab-request.js");
 
@@ -114,13 +114,13 @@ pub(crate) fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
 
 pub(crate) fn handle<R: Runtime>(app: &AppHandle<R>, event: tauri::menu::MenuEvent) {
     let script = match event.id().as_ref() {
-        CLOSE => format!("{{ const tabEvent = \"buzz:close-active-tab\";\n{REQUEST}}}"),
-        CLOSE_ALL => format!("{{ const tabEvent = \"buzz:close-all-tabs\";\n{REQUEST}}}"),
+        CLOSE => format!("{{ const tabEvent = \"colmenis:close-active-tab\";\n{REQUEST}}}"),
+        CLOSE_ALL => format!("{{ const tabEvent = \"colmenis:close-all-tabs\";\n{REQUEST}}}"),
         // A block keeps the binding out of the page's global scope.
-        NEXT => format!("{{ const tabEvent = \"buzz:next-tab\";\n{SWITCH}}}"),
-        PREVIOUS => format!("{{ const tabEvent = \"buzz:previous-tab\";\n{SWITCH}}}"),
-        SETTINGS => return show_and_request(app, "buzz:open-settings"),
-        CHECK_UPDATES => return show_and_request(app, "buzz:check-for-updates"),
+        NEXT => format!("{{ const tabEvent = \"colmenis:next-tab\";\n{SWITCH}}}"),
+        PREVIOUS => format!("{{ const tabEvent = \"colmenis:previous-tab\";\n{SWITCH}}}"),
+        SETTINGS => return show_and_request(app, "colmenis:open-settings"),
+        CHECK_UPDATES => return show_and_request(app, "colmenis:check-for-updates"),
         PASTE_PLAIN => {
             // On the UI thread the script is sent to the page at once, so it
             // runs before the paste command that follows it.
@@ -139,10 +139,10 @@ fn show_and_request<R: Runtime>(app: &AppHandle<R>, event: &str) {
         return;
     };
     if let Err(error) = crate::notifications::focus(&window) {
-        eprintln!("Could not show Buzz for {event}: {error}");
+        eprintln!("Could not show Colmenis for {event}: {error}");
     }
     if let Err(error) = window.eval(format!("window.dispatchEvent(new Event(\"{event}\"));")) {
-        eprintln!("Could not send Buzz request: {error}");
+        eprintln!("Could not send Colmenis request: {error}");
     }
 }
 
@@ -198,7 +198,7 @@ fn dispatch_request<R: Runtime>(app: &AppHandle<R>, script: &str, action: &str) 
                 && target.is_focused().unwrap_or(false)
             {
                 if let Err(error) = target.close() {
-                    eprintln!("Could not close Buzz window: {error}");
+                    eprintln!("Could not close Colmenis window: {error}");
                 }
             }
         })
@@ -206,7 +206,7 @@ fn dispatch_request<R: Runtime>(app: &AppHandle<R>, script: &str, action: &str) 
         window.eval(script)
     };
     if let Err(error) = result {
-        eprintln!("Could not send Buzz request: {error}");
+        eprintln!("Could not send Colmenis request: {error}");
         return false;
     }
     true
@@ -231,9 +231,9 @@ fn tab_key(key: u16, modifiers: NSEventModifierFlags) -> Option<&'static str> {
         return None;
     }
     Some(if modifiers.contains(NSEventModifierFlags::Shift) {
-        "buzz:previous-tab"
+        "colmenis:previous-tab"
     } else {
-        "buzz:next-tab"
+        "colmenis:next-tab"
     })
 }
 
@@ -265,7 +265,7 @@ fn install_tab_keys<R: Runtime>(app: &AppHandle<R>) {
         if let Some(token) = token {
             *slot.borrow_mut() = Some(TabKeys(token));
         } else {
-            eprintln!("Could not install Buzz tab keys; using menu accelerators");
+            eprintln!("Could not install Colmenis tab keys; using menu accelerators");
         }
     });
 }
@@ -294,14 +294,14 @@ mod tests {
     #[test]
     fn tab_keys_preserve_direction_and_leave_other_chords_to_appkit() {
         let control = NSEventModifierFlags::Control;
-        assert_eq!(tab_key(48, control), Some("buzz:next-tab"));
+        assert_eq!(tab_key(48, control), Some("colmenis:next-tab"));
         assert_eq!(
             tab_key(48, control | NSEventModifierFlags::Shift),
-            Some("buzz:previous-tab")
+            Some("colmenis:previous-tab")
         );
         assert_eq!(
             tab_key(48, control | NSEventModifierFlags::CapsLock),
-            Some("buzz:next-tab")
+            Some("colmenis:next-tab")
         );
         for modifiers in [
             NSEventModifierFlags::empty(),

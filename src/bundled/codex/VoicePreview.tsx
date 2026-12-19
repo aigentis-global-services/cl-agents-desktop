@@ -172,7 +172,7 @@ export function VoicePreview({
     <p
       role={feedback.error ? "alert" : "status"}
       className={
-        feedback.error ? "buzz-field-error" : "m-0 text-body-sm text-subtle"
+        feedback.error ? "colmenis-field-error" : "m-0 text-body-sm text-subtle"
       }
     >
       {feedback.text}

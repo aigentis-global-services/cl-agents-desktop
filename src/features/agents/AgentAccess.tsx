@@ -542,7 +542,7 @@ function AccessEditor({
         </p>
       )}
       {saveError && (
-        <p role="alert" className="buzz-field-error">
+        <p role="alert" className="colmenis-field-error">
           {saveError}
         </p>
       )}
@@ -665,7 +665,7 @@ function ChannelPicker({
         </p>
       )}
       {error && (
-        <p role="alert" className="buzz-field-error">
+        <p role="alert" className="colmenis-field-error">
           {error}
         </p>
       )}
@@ -695,7 +695,7 @@ function SearchResults({
   );
   if (search.error)
     return (
-      <p role="alert" className="buzz-field-error">
+      <p role="alert" className="colmenis-field-error">
         {search.error}
       </p>
     );

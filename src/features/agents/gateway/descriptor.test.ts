@@ -58,7 +58,7 @@ describe("parseGatewayDescriptor", () => {
     expect(error).toBeInstanceOf(GatewayDescriptorError);
     expect((error as GatewayDescriptorError).code).toBe(vector.error);
     const message = (error as Error).message;
-    expect(message).toMatch(/^BUZZ_AGENT_GATEWAY is invalid: /);
+    expect(message).toMatch(/^COLMENIS_AGENT_GATEWAY is invalid: /);
     // Fixed per code: no configured value is echoed.
     for (const value of strings(vector.descriptor ?? vector.raw))
       if (value.length > 3)

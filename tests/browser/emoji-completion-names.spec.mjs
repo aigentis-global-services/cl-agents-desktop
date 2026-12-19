@@ -31,7 +31,10 @@ test("truncated emoji names reveal their full value without taking composer focu
     await page.evaluate(
       ({ mode, scale }) => {
         document.documentElement.dataset.colorMode = mode;
-        document.documentElement.style.setProperty("--buzz-text-scale", scale);
+        document.documentElement.style.setProperty(
+          "--colmenis-text-scale",
+          scale,
+        );
       },
       { mode, scale },
     );
@@ -118,7 +121,7 @@ test("truncated emoji names reveal their full value without taking composer focu
   // Fully visible names keep their label without an unnecessary hint.
   await page.setViewportSize({ width: 1280, height: 844 });
   await page.evaluate(() =>
-    document.documentElement.style.setProperty("--buzz-text-scale", "1"),
+    document.documentElement.style.setProperty("--colmenis-text-scale", "1"),
   );
   await input.fill(":aonly");
   const shortChoice = page.getByRole("option", {

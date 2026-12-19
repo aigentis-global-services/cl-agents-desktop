@@ -115,7 +115,7 @@ async fn publish(
         }
         return Ok(());
     };
-    // Enrollment follows legacy Buzz: the member↔owner binding is published only
+    // Enrollment follows legacy Colmenis: the member↔owner binding is published only
     // once Mesh actually runs here (Share or a Mesh agent), never merely because
     // the plugin is enabled. After a run ends, one stopped note is published.
     let running = matches!(host.lifecycle.phase(), Phase::Starting | Phase::Ready);

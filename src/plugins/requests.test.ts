@@ -44,7 +44,7 @@ const preview = (
 
 function harness(
   current: Catalog = catalog(
-    plugin("buzz.channels", { source: "bundled", revision: "bundled" }),
+    plugin("colmenis.channels", { source: "bundled", revision: "bundled" }),
     plugin("example.notes", {
       updateSource: {
         repository: "https://example.com/plugins.git",
@@ -95,8 +95,8 @@ describe("list", () => {
     expect(await agent.list()).toEqual({
       plugins: [
         {
-          id: "buzz.channels",
-          name: "BUZZ.CHANNELS",
+          id: "colmenis.channels",
+          name: "COLMENIS.CHANNELS",
           enabled: true,
           bundled: true,
           revision: "bundled",
@@ -193,7 +193,7 @@ describe("disable", () => {
 
   it("refuses Channels and unknown plugins", async () => {
     const { agent, change } = harness();
-    await expect(agent.disable("buzz.channels")).rejects.toThrow(
+    await expect(agent.disable("colmenis.channels")).rejects.toThrow(
       "Channels is required and cannot be disabled",
     );
     await expect(agent.disable("example.missing")).rejects.toThrow(
@@ -314,7 +314,7 @@ describe("install requests", () => {
   it("refuse a bundled id", async () => {
     const { agent } = harness(
       undefined,
-      preview({ path: ".", id: "buzz.channels" }),
+      preview({ path: ".", id: "colmenis.channels" }),
     );
     await expect(agent.request(install({ path: "." }))).rejects.toThrow(
       "That plugin id is reserved",
@@ -397,7 +397,7 @@ describe("install requests", () => {
 
 describe("update, enable and remove requests", () => {
   const disabled = catalog(
-    plugin("buzz.channels", { source: "bundled", revision: "bundled" }),
+    plugin("colmenis.channels", { source: "bundled", revision: "bundled" }),
     plugin("example.notes", {
       enabled: false,
       updateSource: {
@@ -489,7 +489,7 @@ describe("update, enable and remove requests", () => {
       "reference and commit apply only to Git repositories",
     ],
     [
-      { action: "update", id: "buzz.channels" },
+      { action: "update", id: "colmenis.channels" },
       "Bundled plugins update with Colmenis",
     ],
     [
@@ -501,7 +501,7 @@ describe("update, enable and remove requests", () => {
       "example.local is already enabled",
     ],
     [
-      { action: "remove", id: "buzz.channels" },
+      { action: "remove", id: "colmenis.channels" },
       "Bundled plugins cannot be removed",
     ],
     [{ action: "remove" }, "id is required to remove"],
@@ -601,7 +601,7 @@ describe("owner-held boundaries", () => {
   );
 
   // Native code trims Unicode whitespace that JavaScript's URL parser does not,
-  // so a URL this side cannot read as Buzz-hosted may be one there.
+  // so a URL this side cannot read as Colmenis-hosted may be one there.
   it.each(["\u0085", "\u00a0", "\u2028", "\n", "\0"])(
     "refuse a repository with surrounding whitespace or control characters: %j",
     async (edge) => {
@@ -653,7 +653,7 @@ describe("owner-held boundaries", () => {
 
     async function configuredRequests() {
       vi.stubEnv(
-        "VITE_BUZZ_INSTALL_ONLY_RECOMMENDATIONS",
+        "VITE_COLMENIS_INSTALL_ONLY_RECOMMENDATIONS",
         JSON.stringify([{ source: "Example Org", id: "example.notes" }]),
       );
       vi.resetModules();
@@ -713,12 +713,14 @@ describe("owner-held boundaries", () => {
 
   it("refuse to enable plugins that need admin access", async () => {
     const { agent } = harness(
-      catalog(plugin("buzz.moderation", { source: "bundled", enabled: false })),
+      catalog(
+        plugin("colmenis.moderation", { source: "bundled", enabled: false }),
+      ),
     );
     await expect(
-      agent.request({ action: "enable", id: "buzz.moderation", reason }),
+      agent.request({ action: "enable", id: "colmenis.moderation", reason }),
     ).rejects.toThrow(
-      "buzz.moderation needs admin access; enable it in Settings",
+      "colmenis.moderation needs admin access; enable it in Settings",
     );
   });
 });

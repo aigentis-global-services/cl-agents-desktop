@@ -1,7 +1,7 @@
 import { OWNER_ONLY } from "../agents/access-policy";
 // Development only: stands in for what Import finds, so each case of the
 // Agents page's import flow can be tried without arranging real communities
-// and old Buzz data. Developer settings chooses it; its pretend imports
+// and the classic app data. Developer settings chooses it; its pretend imports
 // change nothing.
 import type { Agent, Agents, FoundAgents } from "../agents/service";
 
@@ -12,8 +12,8 @@ export type ImportScenarioSettings = Readonly<{
   empty: boolean;
 }>;
 
-const key = "buzz-dev-agent-import-scenario.v1";
-const changedEvent = "buzz-dev-agent-import-scenario-changed";
+const key = "colmenis-dev-agent-import-scenario.v1";
+const changedEvent = "colmenis-dev-agent-import-scenario-changed";
 const SCENARIOS: readonly ImportScenario[] = [
   "off",
   "none",
@@ -57,7 +57,7 @@ const fakeKey = (n: number) => n.toString(16).padStart(64, "0");
 const communities = (scenario: ImportScenario) =>
   scenario === "both" || scenario === "communities";
 
-/** What Import finds in old Buzz in `scenario`. */
+/** What Import finds in the classic app in `scenario`. */
 function found(scenario: ImportScenario): FoundAgents {
   const old = scenario === "both" || scenario === "old";
   const portable = (n: number, name: string) => ({

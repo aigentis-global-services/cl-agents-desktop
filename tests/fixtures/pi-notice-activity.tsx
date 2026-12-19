@@ -29,7 +29,7 @@ const wake = (id: number, text: string, notice?: string): PiEntry => ({
   model: [
     {
       role: "user",
-      content: `<buzz-event>\nFrom: Timer\nContent: ${text}\nTags: []\n</buzz-event>`,
+      content: `<colmenis-event>\nFrom: Timer\nContent: ${text}\nTags: []\n</colmenis-event>`,
       timestamp: T + id * 1000,
     },
   ],
@@ -102,7 +102,7 @@ const SCENARIOS: Record<"done" | "stopped" | "error" | "overlap", Scenario> = {
       ),
       {
         id: 3,
-        kind: "buzz.notice",
+        kind: "colmenis.notice",
         notice: NOTICE,
         error: NO_MODEL,
         at: T + 3000,

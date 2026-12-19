@@ -17,8 +17,8 @@ export type GitPluginInstallSource = Readonly<{
   commit?: string;
 }>;
 /**
- * One plugin artifact (`buzzodz plugin pack`) over HTTPS, for people without access
- * to the Git host. Buzz installs it only if it hashes to `sha256` and its manifest ID is `id`.
+ * One plugin artifact (`colmenisodz plugin pack`) over HTTPS, for people without access
+ * to the Git host. Colmenis installs it only if it hashes to `sha256` and its manifest ID is `id`.
  */
 export type UrlPluginInstallSource = Readonly<{
   id: string;

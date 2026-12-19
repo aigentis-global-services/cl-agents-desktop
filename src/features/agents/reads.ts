@@ -4,7 +4,7 @@
 // connection and agent-authenticated reads for conversations the owner cannot
 // read; a standalone host reads as the agent. Both give a type the same
 // answers, so the type runs the same code in either.
-import type { Memories } from "../../buzz-mcp/client";
+import type { Memories } from "../../colmenis-mcp/client";
 import type { Profile } from "../relay/contracts";
 import { validVerifiedName } from "../relay/verified-profile";
 import type { AuthorNames } from "../agent-harness/turn-records";
@@ -50,7 +50,7 @@ export type AgentReads = Readonly<{
   name(pubkey: string, members?: readonly string[]): string | undefined;
   /** A message author's names for a turn's prompt, once `profiles` read them:
    * their verified username, and their display name. Unlike `name`, neither
-   * carries a namesake qualifier, so the Buzz tools can resolve them. */
+   * carries a namesake qualifier, so the Colmenis tools can resolve them. */
   authorNames?(pubkey: string): AuthorNames | undefined;
   /** A person's signature-verified profile event, once `profiles` read it. */
   profile(pubkey: string): RelayEvent | undefined;

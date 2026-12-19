@@ -1,5 +1,5 @@
 {
-  "name": "buzz-pi-host",
+  "name": "colmenis-pi-host",
   "private": true,
   "type": "module",
   "dependencies": {

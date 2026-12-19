@@ -10,7 +10,7 @@ export function DialogBarMaterial({
   return (
     <ScrollEdgeMaterial
       edge="top"
-      className={`buzz-dialog-bar-material ${className}`}
+      className={`colmenis-dialog-bar-material ${className}`}
     />
   );
 }

@@ -1,7 +1,7 @@
 // A conversation's goose sessions, read back through a short-lived `goose-acp`
 // and shown in the host's turn-transcript model. goose keeps the sessions in
 // its own database; nothing here writes or keeps them.
-import { isMessageTool } from "../../buzz-mcp/session-tools";
+import { isMessageTool } from "../../colmenis-mcp/session-tools";
 import { readEventBody } from "../../features/agent-harness/turn-records";
 import {
   postedAs,
@@ -78,21 +78,21 @@ const KINDS: Record<string, string> = {
 /** A person's display name, if known. */
 type Names = (pubkey: string) => string | undefined;
 
-/** The suffix Buzz ends a fallback wake's prompt with, naming the turn only so
+/** The suffix Colmenis ends a fallback wake's prompt with, naming the turn only so
  * its notice shows beside it: never a wake's or the gateway's id. */
 const MARK =
-  /\n\n<buzz-turn id="([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})"\/>$/;
+  /\n\n<colmenis-turn id="([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})"\/>$/;
 export const marked = (text: string, id: string) =>
-  `${text}\n\n<buzz-turn id="${id}"/>`;
-/** `text`, which Buzz didn't mark, with every mark-like tag in it escaped, as
+  `${text}\n\n<colmenis-turn id="${id}"/>`;
+/** `text`, which Colmenis didn't mark, with every mark-like tag in it escaped, as
  * `unframed` escapes a section's: whatever a steer later adds or trims, no
  * mark is read from it. */
 export const unforged = (text: string) =>
-  text.replace(/<(?=buzz-turn)/g, "<\\");
+  text.replace(/<(?=colmenis-turn)/g, "<\\");
 /** What a steer adds after a marked wake: its note, and, for a wake it wraps
  * whole, the end of its section. */
 const STEERED = [`\n</${STEER}>${STEER_NOTE}`, STEER_NOTE];
-/** `raw` without Buzz's suffix, and the turn it names. Only the very end, or
+/** `raw` without Colmenis's suffix, and the turn it names. Only the very end, or
  * what a steer adds after it, counts, so the same text quoted within the
  * prompt stays as it is. */
 export function unmarked(raw: string): { text: string; turn?: string } {
@@ -104,7 +104,7 @@ export function unmarked(raw: string): { text: string; turn?: string } {
     : { text: raw };
 }
 
-/** A Buzz prompt, or a steer, as the turn's opening item, and the turn Buzz
+/** A Colmenis prompt, or a steer, as the turn's opening item, and the turn Colmenis
  * marked it as, if any. */
 function prompt(
   id: string,
@@ -145,14 +145,14 @@ function result(value: unknown) {
   return { failed: call?.isError === true, text: texts(content) };
 }
 
-/** A session's messages as turns, each opened by a Buzz prompt. Messages goose
+/** A session's messages as turns, each opened by a Colmenis prompt. Messages goose
  * hides from its own UI (the turn context it adds) are left out. */
 export function gooseTurns(
   messages: readonly Message[],
   conversation: Place & { sessionId: string },
   working: boolean,
   name?: Names,
-  /** Notices by the turn Buzz marked their prompts as. */
+  /** Notices by the turn Colmenis marked their prompts as. */
   notices?: ReadonlyMap<string, string>,
 ): TranscriptTurn[] {
   const turns: TranscriptTurn[] = [];
@@ -274,8 +274,8 @@ export function gooseTurns(
         const input = object(value.arguments) ?? {};
         const callId = str(block.id);
         if (
-          name.startsWith("buzz__") &&
-          isMessageTool(name.slice("buzz__".length)) &&
+          name.startsWith("colmenis__") &&
+          isMessageTool(name.slice("colmenis__".length)) &&
           str(input.text).trim()
         ) {
           const message: TranscriptItem & { posted?: boolean } = {
@@ -294,7 +294,7 @@ export function gooseTurns(
           at,
           type: "tool",
           toolCallId: callId,
-          // Extension tools as Codex names them: buzz.read, not buzz__read.
+          // Extension tools as Codex names them: colmenis.read, not colmenis__read.
           title: str(input.command) || name.replace("__", ".") || "Tool",
           kind: KINDS[name] ?? "other",
           status: call?.status === "error" ? "failed" : "in_progress",
@@ -338,12 +338,12 @@ function opening(messages: readonly Message[]) {
 export const ownerOf = (messages: readonly Message[]) =>
   opening(messages)?.("Agent");
 
-/** The tags a Buzz session opens with, which goose indexes: the agent's
+/** The tags a Colmenis session opens with, which goose indexes: the agent's
  * membership key, and the conversation's key (its channel, or `channel/root`
  * for a thread). A one-off turn has no conversation. */
 export const sessionTags = (agent: string, conversation?: string) => ({
-  "buzz.agent": agent,
-  ...(conversation ? { "buzz.conversation": conversation } : {}),
+  "colmenis.agent": agent,
+  ...(conversation ? { "colmenis.conversation": conversation } : {}),
 });
 const conversationOf = (place: Place) =>
   place.community

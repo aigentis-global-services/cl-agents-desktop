@@ -91,7 +91,7 @@ export const openHuddleAudio: OpenHuddleAudio = async (send, ended, signal) => {
     for (const track of stream.getAudioTracks()) track.onended = ended;
     await context.audioWorklet.addModule(workletUrl);
     signal.throwIfAborted();
-    capture = new AudioWorkletNode(context, "buzz-huddle-capture");
+    capture = new AudioWorkletNode(context, "colmenis-huddle-capture");
     capture.port.onmessage = ({ data }: MessageEvent<Float32Array>) => {
       if (!closed && !muted) send(Array.from(data));
     };

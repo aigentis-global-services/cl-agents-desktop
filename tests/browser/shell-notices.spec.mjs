@@ -205,7 +205,7 @@ test("over Settings, a notice without choices keeps its Tab order and the focus 
   await page.evaluate(() => {
     const setItem = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
-      if (key === "buzz-clock.v1")
+      if (key === "colmenis-clock.v1")
         throw new DOMException("Full", "QuotaExceededError");
       return setItem.call(this, key, value);
     };

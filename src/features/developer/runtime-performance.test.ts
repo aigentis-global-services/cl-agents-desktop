@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AddedTool } from "../../buzz-mcp/session-tools";
-import type { BuzzClient } from "../../buzz-mcp/client";
+import type { AddedTool } from "../../colmenis-mcp/session-tools";
+import type { ColmenisClient } from "../../colmenis-mcp/client";
 import { clientMetrics } from "./client-metrics";
 import { registerPerformanceTool } from "./performance-tool";
 import {
@@ -44,7 +44,7 @@ it("returns bounded numeric evidence through the production agent tool, even wit
     lifetime.signal,
   );
   expect(clientMetrics.enabled).toBe(false);
-  const pending = tool.call({} as BuzzClient, {}, { duration_ms: 1000 });
+  const pending = tool.call({} as ColmenisClient, {}, { duration_ms: 1000 });
   for (let index = 0; index < 100000; index++) {
     clientMetrics.cpu("fold", 2, 3);
     changed();

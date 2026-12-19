@@ -6,7 +6,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
 const media = `https://relay.test/media/${"a".repeat(64)}.mp4`;
-const source = `buzz-media://localhost/${encodeURIComponent(media)}`;
+const source = `colmenis-media://localhost/${encodeURIComponent(media)}`;
 const base = "http://127.0.0.1:4321/token/";
 
 beforeEach(() => {
@@ -33,7 +33,7 @@ it("loads a native relay source from the listener once its address is known", as
   expect(invoke).toHaveBeenCalledExactlyOnceWith("media_stream_base");
 });
 
-// `buzz-media` reads cannot be cancelled by a closed player, so a native
+// `colmenis-media` reads cannot be cancelled by a closed player, so a native
 // source never falls back to it.
 const unavailable = { src: undefined, unavailable: true };
 

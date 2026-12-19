@@ -253,7 +253,7 @@ const describe = (error: unknown) =>
 const AUX_PAGE = 50;
 const isAbort = (error: unknown) => readErrorKind(error) === "cancelled";
 /** An open channel name's match rank: the joined-channel rule (`matchRank`),
- * so "buzz community" finds "buzz-community"; an exact lookup names one. */
+ * so "colmenis community" finds "colmenis-community"; an exact lookup names one. */
 const publicRank = (name: string, needle: string, exact?: boolean) =>
   exact
     ? name.toLowerCase() === needle

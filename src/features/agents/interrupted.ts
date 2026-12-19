@@ -6,7 +6,7 @@ import { AGENT_KEY, type AgentKey } from "./membership";
 import type { MentionPlacement } from "./mention-placement";
 import type { AgentStore } from "./store";
 
-export const INTERRUPTED_PREFIX = "buzz.agents.interrupted.v1:";
+export const INTERRUPTED_PREFIX = "colmenis.agents.interrupted.v1:";
 
 /** Where a plugin placed the mention, and the notes its turn was given
  * (`Agents.registerMentionPlacement`, `Agents.deliverMention`), so it

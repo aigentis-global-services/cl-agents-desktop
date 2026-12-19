@@ -1,4 +1,4 @@
-// An agent card as a picture: avatar-colored foil around a white panel, the Buzz
+// An agent card as a picture: avatar-colored foil around a white panel, the Colmenis
 // mark, the agent's picture, its name, and its harness and model as stats.
 // It is the same in either theme, as a thing handed to someone else.
 
@@ -322,7 +322,7 @@ export async function drawShareCard(card: {
   spaced(context, "1.5px");
   context.textAlign = "right";
   context.textBaseline = "middle";
-  context.fillText("BUZZ AGENT", CARD_WIDTH - EDGE, EDGE + 20);
+  context.fillText("COLMENIS AGENT", CARD_WIDTH - EDGE, EDGE + 20);
   picture(context, card.name, card.picture);
   context.fillStyle = INK;
   context.font = `600 60px ${FONT}`;

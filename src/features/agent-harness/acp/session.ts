@@ -6,7 +6,7 @@ import type { AcpProcess } from "./process";
 import { codeOf, errorMessage, stepLabel } from "./steps";
 import type { ActivityReceipt, Choice, Settled } from "./types";
 
-/** The most of a turn's text kept, to post when it answers nowhere in Buzz. */
+/** The most of a turn's text kept, to post when it answers nowhere in Colmenis. */
 const WRITTEN_LIMIT = 20_000;
 /** How long a prompt the harness refused as `heldByOther` is sent again. */
 export const HELD_RETRY_MS = 20_000;
@@ -114,7 +114,7 @@ export class AcpSession {
   >();
   /** The burst's latest error, with the JSON-RPC code of that same error. */
   private lastFailure: { error: string; code?: number } | undefined;
-  /** Whether this work answered in Buzz, and what the harness wrote meanwhile: a
+  /** Whether this work answered in Colmenis, and what the harness wrote meanwhile: a
    * provider failure comes back as text, and text is never posted. */
   private acted = false;
   private written = "";
@@ -141,7 +141,7 @@ export class AcpSession {
   constructor(
     private readonly acp: AcpProcess,
     readonly id: string,
-    /** Serves this session's Buzz tools; closed with it. */
+    /** Serves this session's Colmenis tools; closed with it. */
     readonly server?: HostMcpServer,
     private readonly choice?: () => Choice,
     /** The provider, model and thinking level it runs on, as chosen here. */
@@ -316,7 +316,7 @@ export class AcpSession {
     this.acp.notify("session/cancel", { sessionId: this.id });
   }
 
-  /** A Buzz tool that answers, such as `send`, succeeded. */
+  /** A Colmenis tool that answers, such as `send`, succeeded. */
   answered() {
     this.acted = true;
   }
@@ -736,7 +736,7 @@ export class AcpSession {
     else this.active.delete(entry.scope);
   }
   private done() {
-    // Work that wrote text and never answered in Buzz answered only the
+    // Work that wrote text and never answered in Colmenis answered only the
     // harness: a model that forgot `send`, or one that cannot reach its provider.
     const text = this.acted || this.stopped ? "" : this.written.trim();
     const failure = this.lastFailure;

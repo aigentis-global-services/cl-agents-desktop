@@ -208,14 +208,16 @@ it("keeps Edit details disabled and loading for a save that outlives the editor"
   const edit = await screen.findByRole("button", { name: "Edit details" });
   expect(edit).toBeDisabled();
   expect(edit).toHaveAttribute("aria-busy", "true");
-  expect(edit.querySelector(".buzz-button-spinner")).toBeInTheDocument();
+  expect(edit.querySelector(".colmenis-button-spinner")).toBeInTheDocument();
   await user.click(edit);
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
   act(() => h.setAttempt({ draft, status: "unconfirmed" }));
   expect(edit).toBeEnabled();
   expect(edit).not.toHaveAttribute("aria-busy", "true");
-  expect(edit.querySelector(".buzz-button-spinner")).not.toBeInTheDocument();
+  expect(
+    edit.querySelector(".colmenis-button-spinner"),
+  ).not.toBeInTheDocument();
   await user.click(edit);
   expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue(draft.name);
   expect(screen.getByRole("textbox", { name: "Name" })).toBeDisabled();
@@ -489,7 +491,7 @@ it.each([
     );
     expect(open).toHaveBeenLastCalledWith("https://example.com/r2-runbook");
     await user.click(within(description).getByRole("link", { name: "#ops" }));
-    expect(open).toHaveBeenLastCalledWith("buzz://channel/ops");
+    expect(open).toHaveBeenLastCalledWith("colmenis://channel/ops");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     if (edit) {
       // The rendered value follows; its Markdown source would read twice.
@@ -615,11 +617,11 @@ it.each(["save", "check"] as const)(
       expect(screen.getByRole("button", { name: "Close" })).toBeDisabled();
       await user.click(screen.getByRole("button", { name: "Close" }));
       await user.click(
-        document.querySelector(".buzz-dialog-backdrop") as Element,
+        document.querySelector(".colmenis-dialog-backdrop") as Element,
       );
       await user.keyboard("{Escape}");
       await user.click(
-        document.querySelector(".buzz-dialog-backdrop") as Element,
+        document.querySelector(".colmenis-dialog-backdrop") as Element,
       );
       expect(screen.getByRole("dialog")).toHaveAccessibleName(
         "Edit channel details",
@@ -1273,7 +1275,7 @@ it.each(["backdrop", "Escape", "Close"])(
     const dismiss = async () => {
       if (dismissal === "backdrop")
         await user.click(
-          document.querySelector(".buzz-dialog-backdrop") as Element,
+          document.querySelector(".colmenis-dialog-backdrop") as Element,
         );
       else if (dismissal === "Escape") await user.keyboard("{Escape}");
       else
@@ -1301,7 +1303,7 @@ it.each(["backdrop", "Escape", "Close"])(
       if (back === "Escape") await user.keyboard("{Escape}");
       else if (back === "backdrop")
         await user.click(
-          document.querySelector(".buzz-dialog-backdrop") as Element,
+          document.querySelector(".colmenis-dialog-backdrop") as Element,
         );
       else
         await user.click(

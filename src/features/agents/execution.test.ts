@@ -17,7 +17,7 @@ function deferred<T>() {
 }
 
 const agent = "a".repeat(64);
-const harness = "buzz.pi/pi";
+const harness = "colmenis.pi/pi";
 const input = { id: "remote", config: { profile: "scratch" } };
 const session = { key: "session-1", intent: "new" as const };
 const roots: Context[] = [];
@@ -69,7 +69,9 @@ async function setup(storage: AgentStore = memoryStorage()) {
       });
     });
   await fiber.await();
-  const native = root.extend({ pluginOwner: { id: "buzz.pi", revision: "1" } });
+  const native = root.extend({
+    pluginOwner: { id: "colmenis.pi", revision: "1" },
+  });
   return {
     root,
     registry,
@@ -103,7 +105,7 @@ it("keeps a write-once provider selection across restarts and rejects another ha
     config: { profile: "scratch" },
   });
   await expect(
-    restarted.registry.check(agent, "buzz.codex/codex"),
+    restarted.registry.check(agent, "colmenis.codex/codex"),
   ).rejects.toThrow("does not support");
   expect(restarted.registry.read(agent)?.config).toEqual(input.config);
   await expect(
@@ -325,9 +327,9 @@ it("reads a binding saved after another window loads", async () => {
   const stale = await setup(disk.open());
   const writer = await setup(disk.open());
   await writer.registry.bind(writer.plugin, agent, harness, input);
-  await expect(stale.registry.check(agent, "buzz.codex/codex")).rejects.toThrow(
-    "does not support",
-  );
+  await expect(
+    stale.registry.check(agent, "colmenis.codex/codex"),
+  ).rejects.toThrow("does not support");
   expect(
     (await stale.registry.open(stale.native, agent, harness, session))
       ?.workspace,
@@ -335,7 +337,9 @@ it("reads a binding saved after another window loads", async () => {
 
   const localAgent = "b".repeat(64);
   await stale.registry.check(localAgent, harness);
-  expect(disk.disk.has(`buzz.agent.execution.v1:${localAgent}`)).toBe(false);
+  expect(disk.disk.has(`colmenis.agent.execution.v1:${localAgent}`)).toBe(
+    false,
+  );
   expect(
     await stale.registry.open(stale.native, localAgent, harness, session),
   ).toBeUndefined();
@@ -386,7 +390,7 @@ it("reuses a parsed binding until its saved text changes", async () => {
   const storage = memoryStorage();
   const f = await setup(storage);
   expect(() => f.registry.read("bad")).toThrow("Invalid agent membership key");
-  const key = `buzz.agent.execution.v1:${agent}`;
+  const key = `colmenis.agent.execution.v1:${agent}`;
   storage.setItem(key, JSON.stringify({ provider: "internal/remote" }));
   const first = f.registry.read(agent);
   expect(f.registry.read(agent)).toBe(first);

@@ -27,7 +27,7 @@ export interface RepoGit {
 }
 export const GIT_READ_BYTES = 4 * 1024 * 1024;
 
-/** The canonical URL of a Buzz git repository hosted by this community, or null for any
+/** The canonical URL of a Colmenis git repository hosted by this community, or null for any
  * other URL. `origin` is the community's https origin. Hosts re-validate before signing. */
 export function communityGitRepository(
   origin: string,

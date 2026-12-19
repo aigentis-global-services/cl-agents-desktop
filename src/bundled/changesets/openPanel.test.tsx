@@ -26,7 +26,7 @@ function registeredPanel() {
     panels: { register },
   } as unknown as Parameters<typeof apply>[0]);
   return {
-    key: "buzz.changesets/changes",
+    key: "colmenis.changesets/changes",
     ...register.mock.calls[0]?.[0],
   } as Panel & RegisteredPanel;
 }

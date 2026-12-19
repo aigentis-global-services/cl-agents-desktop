@@ -4,13 +4,13 @@ import { memoryStorage } from "../../features/agents/test-fakes";
 import { workspaceCanvas } from "../../features/solo/workspace";
 import type { SectionChoices } from "../../features/agent-harness/sections/choices";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AddedTool } from "../../buzz-mcp/session-tools";
+import type { AddedTool } from "../../colmenis-mcp/session-tools";
 import {
   type RecommendedRun,
   recommendedRun,
 } from "../../features/agents/recommended";
-import type { BuzzClient, Memories } from "../../buzz-mcp/client";
-import { callTool, memoryVersion } from "../../buzz-mcp/tools";
+import type { ColmenisClient, Memories } from "../../colmenis-mcp/client";
+import { callTool, memoryVersion } from "../../colmenis-mcp/tools";
 import { createAgentMemories } from "../../features/agents/memory";
 import {
   promptMessage,
@@ -20,7 +20,7 @@ import {
   RESUMED_PROMPT,
   TOP_LEVEL_MENTION_PROMPT,
   TOP_LEVEL_PROMPT,
-} from "../../buzz-mcp/prompt";
+} from "../../colmenis-mcp/prompt";
 import { STEER_NOTE, steerPrompt } from "../claude-code/prompt";
 import { STEER } from "../../features/agents/activity-transcript";
 import type { Agent, Delivery } from "../../features/agents/service";
@@ -1855,10 +1855,10 @@ describe("GooseRuntime", () => {
         "<workspace>\nCurrent working directory: /repos/worktree\n</workspace>",
       );
       expect(promptOf(0)).toContain(
-        "Your persistent workspace is at `/home/test/.buzz`, not in your working directory",
+        "Your persistent workspace is at `/home/test/.colmenis`, not in your working directory",
       );
       expect(promptOf(0)).toContain("This conversation has its own folder");
-      expect(goose()?.opened[1]).toMatchObject({ cwd: "/home/test/.buzz" });
+      expect(goose()?.opened[1]).toMatchObject({ cwd: "/home/test/.colmenis" });
       expect(promptOf(1)).not.toContain("This conversation has its own folder");
       expect(published).toEqual([]);
     });
@@ -1911,14 +1911,14 @@ describe("GooseRuntime", () => {
         await held;
         return undefined;
       });
-      // Taken in while Buzz is connected; it starts while Buzz reconnects.
+      // Taken in while Colmenis is connected; it starts while Colmenis reconnects.
       const first = deliver(root);
       await read;
       offline();
       release();
       await first;
       await vi.waitFor(() => expect(goose()?.turns).toHaveLength(1));
-      // Where one that comes now answers is not known until Buzz is back.
+      // Where one that comes now answers is not known until Colmenis is back.
       const later = deliver(message("3", "@Gander hi"));
       await vi.waitFor(() => expect(listening()).toBe(1));
       expect(goose()?.turns).toHaveLength(1);
@@ -1927,7 +1927,7 @@ describe("GooseRuntime", () => {
       await vi.waitFor(() => expect(goose()?.turns).toHaveLength(2));
       expect(goose()?.opened.map((session) => session.cwd)).toEqual([
         "/repos/worktree",
-        "/home/test/.buzz",
+        "/home/test/.colmenis",
       ]);
       expect(published).toEqual([]);
     });
@@ -2075,7 +2075,7 @@ describe("GooseRuntime", () => {
     });
     await flush(100);
     expect(named).toHaveBeenCalledExactlyOnceWith("Fix login bug");
-    // A channel's session keeps Buzz's title, which goose never replaces.
+    // A channel's session keeps Colmenis's title, which goose never replaces.
     const team = setup({ hold: true });
     await team.deliver(message("1", "@Gander hi"), { named: vi.fn() });
     await flush(100);
@@ -2083,8 +2083,8 @@ describe("GooseRuntime", () => {
       sessionTitle: "Colmenis agent · #general · 11111111",
       // goose finds the conversation's sessions by these.
       tags: {
-        "buzz.agent": self,
-        "buzz.conversation": `${channel}/${"1".repeat(64)}`,
+        "colmenis.agent": self,
+        "colmenis.conversation": `${channel}/${"1".repeat(64)}`,
       },
     });
   });
@@ -2099,7 +2099,7 @@ describe("GooseRuntime", () => {
     ]);
     // Tagged as the agent's alone: it belongs to no conversation.
     expect(goose()?.opened[0]?._meta).toMatchObject({
-      tags: { "buzz.agent": self },
+      tags: { "colmenis.agent": self },
     });
   });
 
@@ -2301,7 +2301,7 @@ describe("GooseRuntime", () => {
       label: model,
     }));
     beforeEach(() =>
-      vi.stubEnv("VITE_BUZZ_RECOMMENDED_AGENT", JSON.stringify(candidates)),
+      vi.stubEnv("VITE_COLMENIS_RECOMMENDED_AGENT", JSON.stringify(candidates)),
     );
     afterEach(() => vi.unstubAllEnvs());
     const onIt = { ...DEFAULT_CONFIG, preset: "recommended" };
@@ -2502,7 +2502,7 @@ describe("GooseRuntime", () => {
   });
 });
 
-/** A goose turn calling the Buzz tools, whose native memory reads each wait
+/** A goose turn calling the Colmenis tools, whose native memory reads each wait
  * for the test to answer them. */
 async function memoryTurn() {
   const reads: { slug?: string; answer(body: string): void }[] = [];
@@ -2633,11 +2633,11 @@ describe("goose memory reads", () => {
         memories(
           pubkey: string,
           slug?: string,
-        ): ReturnType<BuzzClient["memories"]>;
+        ): ReturnType<ColmenisClient["memories"]>;
       };
       const client = {
         memories: (slug?: string) => runtime.memories(self, slug),
-      } as unknown as BuzzClient;
+      } as unknown as ColmenisClient;
       const reply = callTool(client, {}, "mem_get", {});
       await vi.advanceTimersByTimeAsync(9_500);
       await expect(reply).resolves.toMatch(
@@ -2690,7 +2690,7 @@ const pluginWake = (root?: string) => ({
 });
 
 const GOOSE_SETTINGS =
-  "buzz://settings?section=agents&provider=buzz.goose%2Fgoose";
+  "colmenis://settings?section=agents&provider=colmenis.goose%2Fgoose";
 const REFUSED = `⚠️ I couldn't finish that: Goose's provider rejected its API key or sign-in. Head to [Settings](${GOOSE_SETTINGS}) to check its provider.`;
 /** ACP's refusal for credentials, as goose 1.57 sends it. */
 const AUTH_REQUIRED = {
@@ -3115,7 +3115,7 @@ it("hands Goose its own community repositories while retaining the session works
     expect([...(goose()?.prompts.values() ?? [])].join()).toContain(
       "/code/goose",
     );
-    expect(goose()?.opened[0]).toMatchObject({ cwd: "/home/test/.buzz" });
+    expect(goose()?.opened[0]).toMatchObject({ cwd: "/home/test/.colmenis" });
   } finally {
     runtime.dispose();
   }
@@ -3533,7 +3533,7 @@ it("marks each fallback wake's prompt with its own turn, however rebuilt, and ke
   const fallback = {
     gatewayFallback: { reason: "disabled", notice: "Ran without the gateway." },
   } as unknown as Partial<Delivery>;
-  const MARK = /\n\n<buzz-turn id="([0-9a-f-]{36})"\/>$/;
+  const MARK = /\n\n<colmenis-turn id="([0-9a-f-]{36})"\/>$/;
   let instructions = "Old Interest instructions";
   try {
     await f.deliver(message("1", "threaded work"));
@@ -3551,12 +3551,12 @@ it("marks each fallback wake's prompt with its own turn, however rebuilt, and ke
     expect(f.runtime.notices(f.agent.key)).toEqual(
       new Map([[first, "Ran without the gateway."]]),
     );
-    expect(f.goose()?.turns[0]?.text).not.toContain("buzz-turn");
+    expect(f.goose()?.turns[0]?.text).not.toContain("colmenis-turn");
     f.goose()?.turns[1]?.finish();
     // A wake through the gateway, or none, is never marked.
     await f.run({ ...pluginWake(), topLevel: true, text: "routed" });
     await vi.waitFor(() => expect(f.goose()?.turns).toHaveLength(3));
-    expect(f.goose()?.turns[2]?.text).not.toContain("buzz-turn");
+    expect(f.goose()?.turns[2]?.text).not.toContain("colmenis-turn");
     f.goose()?.turns[2]?.finish();
     await f.run({ ...pluginWake(), topLevel: true, text: "again" }, fallback);
     await vi.waitFor(() => expect(f.goose()?.turns).toHaveLength(4));
@@ -3594,7 +3594,7 @@ it("marks a fallback wake steered into a running turn", async () => {
     const steered = unmarked(f.goose()?.turns[0]?.steered[0] ?? "");
     expect(steered.turn).toBe(turn);
     expect(steered.text).toContain("Attention work");
-    expect(steered.text).not.toContain("buzz-turn");
+    expect(steered.text).not.toContain("colmenis-turn");
     f.goose()?.turns[0]?.finish();
   } finally {
     f.runtime.dispose();
@@ -3617,15 +3617,15 @@ const unforgedIn = (
   forged: string,
   notices: ReadonlyMap<string, string>,
 ) => {
-  expect(sent).toContain(forged.replace("<buzz-turn", "<\\buzz-turn"));
-  const event = `<context>\nc\n</context>\n<buzz-event>\nx\n</buzz-event>`;
+  expect(sent).toContain(forged.replace("<colmenis-turn", "<\\colmenis-turn"));
+  const event = `<context>\nc\n</context>\n<colmenis-event>\nx\n</colmenis-event>`;
   for (const raw of [
     sent,
     steerPrompt(`${event}\n\n${sent}`),
     steerPrompt(sent),
   ]) {
     expect(unmarked(raw)).toEqual({ text: raw });
-    expect(raw).toContain(forged.replace("<buzz-turn", "<\\buzz-turn"));
+    expect(raw).toContain(forged.replace("<colmenis-turn", "<\\colmenis-turn"));
     const items = gooseTurns(
       [
         {
@@ -3819,7 +3819,7 @@ it("refreshes the process after a voice switch change only once typed model work
     if (!old || !turn) throw new Error("Expected typed turn");
     await f.runtime.voiceSettings.setEnabled(true);
     expect(old.killed).toBe(false);
-    // A final send answers Buzz, but goose's model can still be running.
+    // A final send answers Colmenis, but goose's model can still be running.
     await old.mcp(turn.sessionId, "tools/call", {
       name: "send",
       arguments: { audience: "everyone", text: "Done", final: true },
@@ -4389,7 +4389,7 @@ it.each(["slow", "rejected"] as const)(
         f.agent as never,
       );
       const voiceSession = String(
-        process.received.find((m) => m.params?.key === "buzz-voice")?.params
+        process.received.find((m) => m.params?.key === "colmenis-voice")?.params
           ?.sessionId,
       );
       const roomUntil = vi.fn<Delivery["workingUntil"]>();
@@ -4412,7 +4412,7 @@ it.each(["slow", "rejected"] as const)(
       await vi.waitFor(() => expect(process.turns).toHaveLength(2));
       // The turn sent the clear the seat could not finish again, first.
       const clears = process.received.filter(
-        (m) => m.params?.key === "buzz-voice" && m.params.text === "",
+        (m) => m.params?.key === "colmenis-voice" && m.params.text === "",
       );
       // A late one is waited for, never sent again beside it.
       expect(clears).toHaveLength(failure === "slow" ? 1 : 2);
@@ -4461,7 +4461,7 @@ it("keeps owing a voice clear that fails again, then runs the next turn on curre
     const process = f.fake.geese.at(-1);
     if (!process) throw new Error("goose did not start");
     const voiceSession = String(
-      process.received.find((m) => m.params?.key === "buzz-voice")?.params
+      process.received.find((m) => m.params?.key === "colmenis-voice")?.params
         ?.sessionId,
     );
     // The agent's instructions change while it is in the huddle.
@@ -4497,8 +4497,10 @@ it("keeps owing a voice clear that fails again, then runs the next turn on curre
       .map(
         (m) => `${m.params?.key}:${m.params?.text === "" ? "clear" : "set"}`,
       );
-    expect(sets.filter((set) => set === "buzz-voice:clear")).toHaveLength(3);
-    expect(sets.at(-1)).toBe("buzz:set");
+    expect(sets.filter((set) => set === "colmenis-voice:clear")).toHaveLength(
+      3,
+    );
+    expect(sets.at(-1)).toBe("colmenis:set");
     expect(process.prompts.get(voiceSession)).toContain("Speak like a pirate.");
     process.turns[0]?.finish();
   } finally {
@@ -4561,7 +4563,7 @@ it("bounds a slow voice-instruction install by the seat, clearing it once it lan
     expect(openVoice).not.toHaveBeenCalled();
     const voice = () =>
       process.received
-        .filter((m) => m.params?.key === "buzz-voice")
+        .filter((m) => m.params?.key === "colmenis-voice")
         .map((m) => (m.params?.text === "" ? "clear" : "set"));
     // A clear sent now could be applied before the install it undoes.
     expect(voice()).toEqual(["set"]);
@@ -4574,7 +4576,7 @@ it("bounds a slow voice-instruction install by the seat, clearing it once it lan
     await vi.waitFor(() => expect(process.turns).toHaveLength(2));
     expect(voice()).toEqual(["set", "clear"]);
     const voiceSession = String(
-      process.received.find((m) => m.params?.key === "buzz-voice")?.params
+      process.received.find((m) => m.params?.key === "colmenis-voice")?.params
         ?.sessionId,
     );
     expect(process.prompts.get(voiceSession)).toBe("");
@@ -4662,7 +4664,7 @@ it("bounds a slow instruction refresh at a voice join by the seat, and sends a l
         .slice(before)
         .filter((m) => m.params?.sessionId === room && m.params?.key)
         .map((m) =>
-          m.params?.key === "buzz"
+          m.params?.key === "colmenis"
             ? String(m.params.text).match(/like a (\w+)/)?.[1]
             : `${m.params?.key}`,
         );
@@ -4756,7 +4758,8 @@ it("bounds a rejoining seat's instruction refresh by the seat, after paying what
     await second;
     expect(
       process.received.filter(
-        (m) => m.params?.key === "buzz" && /robot/.test(String(m.params.text)),
+        (m) =>
+          m.params?.key === "colmenis" && /robot/.test(String(m.params.text)),
       ),
     ).toHaveLength(1);
   } finally {
@@ -5122,7 +5125,7 @@ it("clears a voice install that goose refused, before the room's next turn", asy
     await f.deliver(message("2", "typed next"), { workingUntil: until });
     await vi.waitFor(() => expect(process.turns).toHaveLength(2));
     const voice = process.received
-      .filter((m) => m.params?.key === "buzz-voice")
+      .filter((m) => m.params?.key === "colmenis-voice")
       .map((m) => (m.params?.text === "" ? "clear" : "set"));
     expect(voice).toEqual(["set", "clear"]);
     expect(process.turns[1]).toMatchObject({ sessionId: room });
@@ -5173,7 +5176,7 @@ it("lets a late voice clear land before the next seat installs its instructions"
     await vi.advanceTimersByTimeAsync(1_000);
     const voice = () =>
       process.received
-        .filter((m) => m.params?.key === "buzz-voice")
+        .filter((m) => m.params?.key === "colmenis-voice")
         .map((m) => (m.params?.text === "" ? "clear" : "set"));
     // The new seat installs nothing while the old clear is in flight.
     expect(voice()).toEqual(["set", "clear"]);
@@ -5226,19 +5229,21 @@ it("puts a reused session on the agent's current instructions before voice deleg
       f.agent as never,
     );
     // The same warm session, put on the new instructions before voice
-    // starts. (openVoice is mocked here, so the buzz-voice append is last.)
+    // starts. (openVoice is mocked here, so the colmenis-voice append is last.)
     expect(f.fake.geese.flatMap((p) => p.opened)).toHaveLength(1);
     const sets = (process?.received ?? []).filter(
       (m) =>
         m.method === "_goose/unstable/session/system-prompt/set" &&
         m.params?.sessionId === sessionId &&
-        m.params?.key === "buzz",
+        m.params?.key === "colmenis",
     );
     expect(String(sets.at(-1)?.params?.text)).toContain("Speak like a pirate.");
     const order = (process?.received ?? []).map((m) =>
-      m.params?.key === "buzz" ? "buzz" : m.params?.key,
+      m.params?.key === "colmenis" ? "colmenis" : m.params?.key,
     );
-    expect(order.lastIndexOf("buzz")).toBeLessThan(order.indexOf("buzz-voice"));
+    expect(order.lastIndexOf("colmenis")).toBeLessThan(
+      order.indexOf("colmenis-voice"),
+    );
   } finally {
     await seat?.close();
     f.runtime.dispose();
@@ -5406,7 +5411,7 @@ describe("goose turns through the agent gateway", () => {
       }),
     };
     const forwarding = new GatewayForwarding(
-      { id: "buzz.goose", revision: "r1" },
+      { id: "colmenis.goose", revision: "r1" },
       { upstream: "goose", native: "goose" },
       inherited,
       native,
@@ -5458,7 +5463,7 @@ describe("goose turns through the agent gateway", () => {
       expect(write).toHaveBeenCalledTimes(1);
       goose.turns[0]?.finish();
       await vi.waitFor(() => expect(g.calls).toContain("close 1"));
-      // Its goose and Buzz tools' server are gone with it.
+      // Its goose and Colmenis tools' server are gone with it.
       await expect(call()).rejects.toThrow("No Colmenis MCP server");
       expect(write).toHaveBeenCalledTimes(1);
     } finally {
@@ -5514,7 +5519,7 @@ describe("goose turns through the agent gateway", () => {
       expect(first?.turns).toHaveLength(1);
       // Tagged as an ordinary session is, so its conversation finds it.
       expect(first?.opened[0]?._meta).toMatchObject({
-        tags: { "buzz.conversation": key },
+        tags: { "colmenis.conversation": key },
       });
       expect(second?.loaded).toEqual(["session-1"]);
       expect(second?.opened).toEqual([]);
@@ -5545,7 +5550,7 @@ describe("goose turns through the agent gateway", () => {
         ]),
       );
       expect(prompts.get("session-1")).toEqual([
-        { label: "", text: expect.stringContaining("Buzz") },
+        { label: "", text: expect.stringContaining("Colmenis") },
       ]);
     } finally {
       f.runtime.dispose();
@@ -5729,7 +5734,7 @@ describe("goose turns through the agent gateway", () => {
       const model = "catalog.schema.model";
       const g = gateway();
       vi.stubEnv(
-        "VITE_BUZZ_RECOMMENDED_AGENT",
+        "VITE_COLMENIS_RECOMMENDED_AGENT",
         JSON.stringify({
           candidates: [
             {
@@ -5938,7 +5943,7 @@ describe("goose turns through the agent gateway", () => {
       );
 
       // New session: the next forwarded turn loads nothing, opening a
-      // session under a fresh Buzz session of its own.
+      // session under a fresh Colmenis session of its own.
       await f.runtime.session(agent, place, "new");
       await f.deliver(reply("3", "Fresh"), dispatched());
       await vi.waitFor(() => expect(g.calls).toContain("close 2"));
@@ -6017,7 +6022,7 @@ describe("goose turns through the agent gateway", () => {
       let route: GatewayRoute = enabled;
       const g = gateway();
       const forwarding = new GatewayForwarding(
-        { id: "buzz.goose", revision: "r1" },
+        { id: "colmenis.goose", revision: "r1" },
         { upstream: "goose", native: "goose" },
         async () => ({ lists: ["", ""], proxied: false }),
         g.native,
@@ -6074,7 +6079,7 @@ describe("goose turns through the agent gateway", () => {
     let excluded = false;
     const g = gateway();
     const forwarding = new GatewayForwarding(
-      { id: "buzz.goose", revision: "r1" },
+      { id: "colmenis.goose", revision: "r1" },
       { upstream: "goose", native: "goose" },
       async () => ({ lists: ["", ""], proxied: false }),
       g.native,
@@ -6292,7 +6297,7 @@ describe("goose turns through the agent gateway", () => {
     const model = "catalog.schema.model";
     const g = gateway();
     vi.stubEnv(
-      "VITE_BUZZ_RECOMMENDED_AGENT",
+      "VITE_COLMENIS_RECOMMENDED_AGENT",
       JSON.stringify([
         { harness: "goose", provider, model, effort: "high", label: "Model" },
       ]),

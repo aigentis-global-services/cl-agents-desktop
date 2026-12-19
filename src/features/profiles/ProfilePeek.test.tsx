@@ -138,7 +138,7 @@ it("offers Message for a hosted agent while owned community evidence is availabl
       expect.any(AbortSignal),
     );
     await waitFor(() =>
-      expect(f.onOpen).toHaveBeenCalledWith("buzz://channel/hosted-dm"),
+      expect(f.onOpen).toHaveBeenCalledWith("colmenis://channel/hosted-dm"),
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   } finally {
@@ -195,7 +195,7 @@ it("shows DM failure, retries, and opens the returned conversation without sendi
     fireEvent.click(screen.getByRole("button", { name: "Message" }));
     expect(f.open).toHaveBeenCalledTimes(2);
     await act(async () => resolve("dm-1"));
-    expect(f.onOpen).toHaveBeenCalledWith("buzz://channel/dm-1");
+    expect(f.onOpen).toHaveBeenCalledWith("colmenis://channel/dm-1");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   } finally {
     resolve?.("dm-1");

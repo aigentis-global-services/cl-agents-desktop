@@ -12,7 +12,15 @@ import { publisher, signPackage } from "../fixtures/plugin-release.mjs";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const compiled = spawnSync(
   "cargo",
-  ["build", "--quiet", "--locked", "-p", "buzzodz-plugins", "--bin", "buzzodz"],
+  [
+    "build",
+    "--quiet",
+    "--locked",
+    "-p",
+    "colmenisodz-plugins",
+    "--bin",
+    "colmenisodz",
+  ],
   { cwd: root, encoding: "utf8" },
 );
 assert.equal(compiled.status, 0, compiled.stderr);
@@ -25,10 +33,10 @@ assert.equal(metadata.status, 0, metadata.stderr);
 const binary = path.join(
   JSON.parse(metadata.stdout).target_directory,
   "debug",
-  process.platform === "win32" ? "buzzodz.exe" : "buzzodz",
+  process.platform === "win32" ? "colmenisodz.exe" : "colmenisodz",
 );
 // Without --home the CLI would open this machine's development app storage.
-const home = mkdtempSync(path.join(tmpdir(), "buzzodz-home-"));
+const home = mkdtempSync(path.join(tmpdir(), "colmenisodz-home-"));
 test.after(() => rmSync(home, { recursive: true, force: true }));
 function cli(...args) {
   return spawnSync(binary, args, {
@@ -36,13 +44,13 @@ function cli(...args) {
     encoding: "utf8",
     env: {
       ...process.env,
-      BUZZODZ_HOME: home,
-      BUZZ_REQUIRE_PLUGIN_SIGNATURES: "1",
+      COLMENISODZ_HOME: home,
+      COLMENIS_REQUIRE_PLUGIN_SIGNATURES: "1",
     },
   });
 }
 async function project(run) {
-  const directory = await mkdtemp(path.join(tmpdir(), "buzzodz-build-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "colmenisodz-build-"));
   const source = path.join(directory, "page");
   try {
     const initialized = cli("plugin", "init", source, "test.page", "Test page");
@@ -55,7 +63,7 @@ async function project(run) {
       encoding: "utf8",
     });
     assert.equal(generated.status, 0, generated.stdout + generated.stderr);
-    const archive = path.join(directory, "buzz-author.tgz");
+    const archive = path.join(directory, "colmenis-author.tgz");
     const packed = spawnSync("pnpm", ["pack", "--out", archive], {
       cwd: author,
       encoding: "utf8",
@@ -63,7 +71,7 @@ async function project(run) {
     assert.equal(packed.status, 0, packed.stdout + packed.stderr);
     await rm(author, { recursive: true });
     const scaffold = await readFile(path.join(source, "src/index.tsx"), "utf8");
-    assert.match(scaffold, /import type.*@buzz\/author/);
+    assert.match(scaffold, /import type.*@colmenis\/author/);
     assert.doesNotMatch(scaffold, /declare module|interface Context/);
     const installed = spawnSync(
       "pnpm",
@@ -82,11 +90,11 @@ async function project(run) {
 test("CLI help and errors are readable text with appropriate exit codes", () => {
   const help = cli("--help");
   assert.equal(help.status, 0);
-  assert.match(help.stdout, /^buzzodz .*\n\nCommands:/);
+  assert.match(help.stdout, /^colmenisodz .*\n\nCommands:/);
   assert.doesNotMatch(help.stdout, /\\n/);
   assert.match(
     help.stdout,
-    /sign DIST_DIRECTORY\s+Sign with your saved Buzz human identity/,
+    /sign DIST_DIRECTORY\s+Sign with your saved Colmenis human identity/,
   );
   assert.doesNotMatch(help.stdout, /KEY_FILE/);
   const error = cli("plugin", "unknown");
@@ -101,10 +109,12 @@ test("CLI help and errors are readable text with appropriate exit codes", () => 
     "https://example.test/plugin.artifact.json",
   );
   assert.equal(oldSign.status, 1);
-  assert.match(oldSign.stderr, /Usage: buzzodz plugin sign DIST_DIRECTORY/);
+  assert.match(oldSign.stderr, /Usage: colmenisodz plugin sign DIST_DIRECTORY/);
 });
 test("CLI rejects unsigned and invalid releases without changing the installed revision", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "buzzodz-signatures-"));
+  const directory = await mkdtemp(
+    path.join(tmpdir(), "colmenisodz-signatures-"),
+  );
   const testHome = path.join(directory, "home");
   try {
     await writeFile(
@@ -287,7 +297,7 @@ test("failed source builds preserve the installed revision", async () => {
     const before = await readFile(registryPath, "utf8");
     for (const invalid of [
       "export const wrong = 1;",
-      'import { Context } from "@buzz/author"; export function apply() { new Context(); }',
+      'import { Context } from "@colmenis/author"; export function apply() { new Context(); }',
       "this is not javascript!",
       'import { Context } from "@deepseek-ai/cordis"; export function apply() { new Context(); }',
       'import * as React from "react"; export function apply(_ctx) { _ctx.pages.register({id: "main", title: "Main", component: () => React.createElement("h1")}); }',

@@ -1505,7 +1505,9 @@ it("shows a read view's window, then reads older pages for the parent of a loade
   expect(
     h.fetcher.mock.calls
       .filter(([, sent]) => String(sent?.body).includes("thread_window"))
-      .map(([, sent]) => new Headers(sent?.headers).get("X-Buzz-Read-Priority"))
+      .map(([, sent]) =>
+        new Headers(sent?.headers).get("X-Colmenis-Read-Priority"),
+      )
       .slice(-2),
   ).toEqual(["foreground", "background"]);
   expect(view.snapshot().replies.map((row) => row.id)).toContain(parent.id);
@@ -1955,7 +1957,7 @@ it("reads a page a person asks for in place of a read view's read for a missing 
     .filter((sent) => String(sent?.body).includes("thread_window"));
   expect(
     sent
-      .map((sent) => new Headers(sent?.headers).get("X-Buzz-Read-Priority"))
+      .map((sent) => new Headers(sent?.headers).get("X-Colmenis-Read-Priority"))
       .slice(-2),
   ).toEqual(["background", "foreground"]);
   // The page was read from the cursor the read for the parent had: the

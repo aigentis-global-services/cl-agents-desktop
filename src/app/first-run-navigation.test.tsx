@@ -28,7 +28,7 @@ vi.mock("@tauri-apps/api/core", async (importOriginal) => ({
 vi.mock("../bundled", async () => ({
   bundledPlugins: [
     {
-      manifest: { id: "buzz.channels", name: "Channels", apiVersion: 1 },
+      manifest: { id: "colmenis.channels", name: "Channels", apiVersion: 1 },
       module: await import("../bundled/channels"),
     },
   ],
@@ -53,8 +53,8 @@ const relaySelf: Record<string, string> = {
 let services: AppServices | undefined;
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
-  vi.stubEnv("VITE_BUZZ_LIVE", "0");
-  vi.stubEnv("VITE_BUZZ_OPEN_RELAY", "");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "0");
+  vi.stubEnv("VITE_COLMENIS_OPEN_RELAY", "");
   vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
   vi.stubGlobal("matchMedia", (media: string) => ({
     media,
@@ -78,7 +78,7 @@ beforeEach(() => {
   );
   vi.mocked(isTauri).mockReturnValue(true);
   localStorage.setItem(
-    `buzz-client.v1:${member.pubkey}`,
+    `colmenis-client.v1:${member.pubkey}`,
     JSON.stringify({
       profile: { name: "Ada", picture: "", about: "" },
       memberships: [
@@ -109,7 +109,7 @@ beforeEach(() => {
         catalog: {
           profile: "fixture",
           location: "fixture",
-          plugins: [catalogPlugin("buzz.channels", "Channels")],
+          plugins: [catalogPlugin("colmenis.channels", "Channels")],
         },
       };
     // Other native owners may initialize, but no actual native operations run.
@@ -138,7 +138,8 @@ function relayAnswer(args: unknown) {
   });
   const self = relaySelf[request.community];
   if (!self) return answer(404);
-  if (request.path === "/") return answer(200, { name: "Buzz Relay", self });
+  if (request.path === "/")
+    return answer(200, { name: "Colmenis Relay", self });
   if (request.path === "/query") {
     if (request.community === relayB) return new Promise(() => {});
     return answer(200, []);
@@ -189,7 +190,7 @@ it("presents the startup visit as-is however long the first-run gate stays up", 
   expect(current.navigation.snapshot().attempt.id).toBe(attempt.id);
   expect(current.navigation.snapshot().entry.target).toMatchObject({
     kind: "page",
-    pluginId: "buzz.channels",
+    pluginId: "colmenis.channels",
     pageId: "channels",
   });
   await act(async () => {
@@ -205,7 +206,7 @@ it("still times out a visit the mounted presenter never finishes", async () => {
   const pending = current.navigation.open({
     version: 1,
     kind: "page",
-    pluginId: "buzz.channels",
+    pluginId: "colmenis.channels",
     pageId: "channels",
     scope: {
       viewer: member.pubkey,

@@ -30,7 +30,7 @@ it.each([
   ({ live, tauri, available }) => {
     vi.stubGlobal("isTauri", tauri);
     vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
-    vi.stubEnv("VITE_BUZZ_LIVE", live);
+    vi.stubEnv("VITE_COLMENIS_LIVE", live);
     vi.stubGlobal("matchMedia", () => ({
       matches: false,
       addEventListener() {},

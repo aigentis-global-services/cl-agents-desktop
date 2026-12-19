@@ -214,7 +214,7 @@ async fn serve(
         };
         let header = auth.await?;
         let directory = tempfile::Builder::new()
-            .prefix("buzz-project-read-")
+            .prefix("colmenis-project-read-")
             .tempdir()
             .map_err(|_| "Repository read failed")?;
         let git = Git::new(directory.path(), &header, url, deadline, stop);

@@ -93,7 +93,7 @@ it.each([
     render(h.menu());
     const item = await screen.findByRole("menuitem", { name });
     expect(screen.getAllByRole("menuitem")).toHaveLength(1);
-    expect(item.querySelector(".buzz-menu-icon")).toHaveAttribute(
+    expect(item.querySelector(".colmenis-menu-icon")).toHaveAttribute(
       "aria-hidden",
       "true",
     );

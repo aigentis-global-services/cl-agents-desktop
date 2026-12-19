@@ -420,7 +420,7 @@ export const BlockLogoIcon = defineIcon("custom", BlockLogoArtwork, {
   meaning: "Block, Inc. corporate mark",
   category: "Custom brand mark",
   provenance:
-    "Block, Inc. corporate mark, current-color grid from the Builderlab Buzz site's block-logo.svg.",
+    "Block, Inc. corporate mark, current-color grid from the Builderlab Colmenis site's block-logo.svg.",
   intendedSizes: [{ width: 18, height: 18 }],
 });
 export const GitHubIssueIcon = defineIcon("custom", GitHubIssueArtwork, {

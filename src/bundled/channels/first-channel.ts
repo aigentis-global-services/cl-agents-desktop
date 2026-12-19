@@ -12,7 +12,7 @@ const attempted = new Set<string>();
 
 /**
  * Gives a brand-new community its first channel, until the relay does
- * (block/buzz#9108). Only the community owner's client acts, only while it
+ * (aigentis-global-services/cl-agents-core#9108). Only the community owner's client acts, only while it
  * has joined no channel, and only when the relay holds no channel at all,
  * archived and private ones included, DMs and Solo chats aside (one small
  * capped read). It then creates one open
@@ -22,7 +22,7 @@ const attempted = new Set<string>();
  *
  * Duplicates are bounded three ways: a settled marker per community on this
  * device, one attempt per app run, and the relay's unique open channel name
- * (block/buzz#8787), which refuses a second `general` from another device.
+ * (aigentis-global-services/cl-agents-core#8787), which refuses a second `general` from another device.
  */
 export function useFirstChannel({
   scope,

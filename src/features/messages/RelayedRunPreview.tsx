@@ -113,7 +113,7 @@ export function RelayedRunPreview({
       >
         <button
           type="button"
-          data-buzz-ui=""
+          data-colmenis-ui=""
           className={styles.relayedTrigger}
           aria-expanded={expanded}
           aria-label={label}
@@ -149,7 +149,7 @@ export function RelayedRunPreview({
         {chat && (
           <span className={styles.relayedChat}>
             <MessageLink
-              url={`buzz://channel/${encodeURIComponent(chat.id)}`}
+              url={`colmenis://channel/${encodeURIComponent(chat.id)}`}
               label={chatLabel}
               registry={extensions?.links}
               onOpenLink={onOpenLink}

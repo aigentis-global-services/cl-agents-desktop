@@ -19,15 +19,15 @@ export function InputGroup({
   return (
     <div
       {...props}
-      data-buzz-ui=""
+      data-colmenis-ui=""
       data-surface={surface}
       data-wrap={wrap ? "" : undefined}
-      className="buzz-input-group"
+      className="colmenis-input-group"
     >
-      {leading && <span className="buzz-input-leading">{leading}</span>}
+      {leading && <span className="colmenis-input-leading">{leading}</span>}
       {children}
       {trailing !== undefined && (
-        <span className="buzz-input-trailing">{trailing}</span>
+        <span className="colmenis-input-trailing">{trailing}</span>
       )}
     </div>
   );

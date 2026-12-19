@@ -42,7 +42,7 @@ it.each([
       viewer = "b".repeat(64),
       origin = "https://fixture.example.test";
     vi.stubEnv(
-      "VITE_BUZZ_EXTERNAL_MCP_COMMUNITIES",
+      "VITE_COLMENIS_EXTERNAL_MCP_COMMUNITIES",
       action === "disabled community" ? "" : origin,
     );
     const subscribe = () => () => {};
@@ -94,7 +94,7 @@ it.each([
       {
         version: 1,
         client: "Test app",
-        callback: "http://127.0.0.1:1234/buzz/authorize",
+        callback: "http://127.0.0.1:1234/colmenis/authorize",
         state: "A".repeat(43),
         scope: scopes,
         code_challenge: "A".repeat(43),
@@ -247,7 +247,7 @@ it("lets the owner dismiss an authorization error without starting setup again",
     {
       version: 1,
       client: "Test app",
-      callback: "http://127.0.0.1:1234/buzz/authorize",
+      callback: "http://127.0.0.1:1234/colmenis/authorize",
       state: "A".repeat(43),
       scope: ["agent"],
       code_challenge: "A".repeat(43),

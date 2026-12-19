@@ -1,9 +1,9 @@
-//! The Anthropic API key Buzz's Claude runs with, in OSS builds. Native code
-//! owns it: it is kept in the OS credential store under Buzz's own item, and
+//! The Anthropic API key Colmenis's Claude runs with, in OSS builds. Native code
+//! owns it: it is kept in the OS credential store under Colmenis's own item, and
 //! no command returns it. Native code adds it to the environment of the
-//! Claude processes `buzz.claude-code` starts that ask for it
+//! Claude processes `colmenis.claude-code` starts that ask for it
 //! (`plugin_host_process_spawn`'s `secrets`). On macOS the item is created by
-//! the Buzz binary, so only that binary reads it without a prompt; an agent's
+//! the Colmenis binary, so only that binary reads it without a prompt; an agent's
 //! shell cannot read it from the store.
 //!
 //! What this does not guarantee:
@@ -11,11 +11,11 @@
 //!   environment, so commands a Claude agent runs can read the key. Claude
 //!   scrubs it from them only with `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`, which
 //!   also strips `SSH_AUTH_SOCK`, `GIT_*` and every `*TOKEN`/`*KEY`
-//!   variable, so Buzz does not set it.
+//!   variable, so Colmenis does not set it.
 //! - `claude-sh` is `bash -c` with a script the caller supplies, so code that
-//!   can start it as `buzz.claude-code` can print the key back. Keeping it
+//!   can start it as `colmenis.claude-code` can print the key back. Keeping it
 //!   out of the webview is the plugin's convention (`auth.tsx`), not
-//!   something native code enforces: like the rest of Buzz's threat model,
+//!   something native code enforces: like the rest of Colmenis's threat model,
 //!   this trusts installed plugin code. What native code does enforce is
 //!   that no other plugin or process is given the key (`may_have`).
 use std::sync::Arc;
@@ -23,9 +23,9 @@ use tokio::sync::Mutex;
 use zeroize::Zeroizing;
 
 #[cfg_attr(test, allow(dead_code))]
-const SERVICE: &str = buzz_credential_store::keychain::this_build(
-    buzz_credential_store::keychain::CLAUDE_API_KEY,
-    buzz_credential_store::keychain::CLAUDE_API_KEY_DEBUG,
+const SERVICE: &str = colmenis_credential_store::keychain::this_build(
+    colmenis_credential_store::keychain::CLAUDE_API_KEY,
+    colmenis_credential_store::keychain::CLAUDE_API_KEY_DEBUG,
 );
 #[cfg_attr(test, allow(dead_code))]
 const ACCOUNT: &str = "anthropic";
@@ -34,11 +34,11 @@ const KEY_LIMIT: usize = 512;
 pub(crate) const SECRET: &str = "anthropic-api-key";
 /// The variable the secret is set as.
 pub(crate) const ENV: &str = "ANTHROPIC_API_KEY";
-const PLUGIN: &str = "buzz.claude-code";
+const PLUGIN: &str = "colmenis.claude-code";
 const NOT_A_KEY: &str =
     "That is not an Anthropic API key. Create one at console.anthropic.com and paste it here.";
 
-/// Whether `process_id` of `plugin` may be given the key: Buzz's Claude,
+/// Whether `process_id` of `plugin` may be given the key: Colmenis's Claude,
 /// which starts its copy through `claude-sh`, and the protected release.
 pub(crate) fn may_have(plugin: &str, process_id: &str) -> bool {
     plugin == PLUGIN
@@ -58,7 +58,7 @@ pub(crate) trait KeyStore: Send + Sync {
 pub(crate) struct ClaudeKey {
     store: Arc<dyn KeyStore>,
     /// The key last read or saved. Only a key is kept: with none, every ask
-    /// reads the store again, because another Buzz on this computer, or a
+    /// reads the store again, because another Colmenis on this computer, or a
     /// development copy sharing its item, may save one.
     key: Mutex<Option<Zeroizing<String>>>,
 }
@@ -97,7 +97,7 @@ impl ClaudeKey {
         self.reread(&mut key).await
     }
     /// Whether a key is saved, read from the store each time: the app's
-    /// explicit check, which also picks up a key another Buzz replaced or
+    /// explicit check, which also picks up a key another Colmenis replaced or
     /// removed for the processes started after it.
     pub(crate) async fn configured(&self) -> Result<bool, String> {
         let mut key = self.key.lock().await;
@@ -149,23 +149,23 @@ struct OsKeyStore;
 ))]
 impl KeyStore for OsKeyStore {
     fn read(&self) -> Result<Option<Zeroizing<String>>, String> {
-        match buzz_credential_store::read(SERVICE, ACCOUNT) {
+        match colmenis_credential_store::read(SERVICE, ACCOUNT) {
             Ok(bytes) => {
                 let text = std::str::from_utf8(&bytes)
                     .map_err(|_| "The saved key is damaged".to_string())?;
                 let key = text.trim();
                 Ok((!key.is_empty()).then(|| Zeroizing::new(key.to_owned())))
             }
-            Err(buzz_credential_store::Error::Absent) => Ok(None),
+            Err(colmenis_credential_store::Error::Absent) => Ok(None),
             Err(error) => Err(stored(error)),
         }
     }
     fn replace(&self, key: &str) -> Result<(), String> {
-        buzz_credential_store::replace(SERVICE, ACCOUNT, key.as_bytes()).map_err(stored)
+        colmenis_credential_store::replace(SERVICE, ACCOUNT, key.as_bytes()).map_err(stored)
     }
     fn delete(&self) -> Result<(), String> {
-        match buzz_credential_store::delete(SERVICE, ACCOUNT) {
-            Ok(()) | Err(buzz_credential_store::Error::Absent) => Ok(()),
+        match colmenis_credential_store::delete(SERVICE, ACCOUNT) {
+            Ok(()) | Err(colmenis_credential_store::Error::Absent) => Ok(()),
             Err(error) => Err(stored(error)),
         }
     }
@@ -175,8 +175,8 @@ impl KeyStore for OsKeyStore {
     any(target_os = "macos", target_os = "windows", target_os = "linux"),
     not(test)
 ))]
-pub(crate) fn stored(error: buzz_credential_store::Error) -> String {
-    use buzz_credential_store::Error;
+pub(crate) fn stored(error: colmenis_credential_store::Error) -> String {
+    use colmenis_credential_store::Error;
     match error {
         Error::Denied if cfg!(target_os = "macos") => {
             "Keychain access was denied. Allow access and retry"

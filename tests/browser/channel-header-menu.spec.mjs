@@ -23,7 +23,7 @@ test("header actions use the full-size menu and retain pane/dialog focus owners"
   context,
 }, testInfo) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-appearance.v1", "dark"),
+    localStorage.setItem("colmenis-appearance.v1", "dark"),
   );
   await page.goto(app.origin);
   await openPage(page, "Messages");

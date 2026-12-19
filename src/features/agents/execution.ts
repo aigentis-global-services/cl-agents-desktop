@@ -48,7 +48,7 @@ export type AgentExecution = AgentExecutionTarget &
     signal: AbortSignal;
   }>;
 
-const PREFIX = "buzz.agent.execution.v1:";
+const PREFIX = "colmenis.agent.execution.v1:";
 const LOCAL = '"local"';
 const ID = /^[a-z0-9][a-z0-9._-]*$/;
 const TYPE = /^[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._-]*$/;

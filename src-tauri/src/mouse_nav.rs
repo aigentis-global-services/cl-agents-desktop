@@ -1,7 +1,7 @@
 //! Mouse back/forward buttons and page-swipe gestures for the main window.
 //!
 //! WKWebView never delivers these inputs to the page, so an NSEvent local
-//! monitor sends `buzz:history-back` or `buzz:history-forward` to the main
+//! monitor sends `colmenis:history-back` or `colmenis:history-forward` to the main
 //! view through the menu's request path. A focused browser page goes back or
 //! forward; otherwise the app does, as its Back and Forward buttons would.
 //!
@@ -25,8 +25,8 @@ const REQUEST: &str = include_str!("history-request.js");
 /// X1 (button 3) is back; X2 (button 4) is forward.
 fn button_direction(button: isize) -> Option<&'static str> {
     match button {
-        3 => Some("buzz:history-back"),
-        4 => Some("buzz:history-forward"),
+        3 => Some("colmenis:history-back"),
+        4 => Some("colmenis:history-forward"),
         _ => None,
     }
 }
@@ -34,9 +34,9 @@ fn button_direction(button: isize) -> Option<&'static str> {
 /// Only a swipe's end event carries its direction; a zero delta is the begin.
 fn swipe_direction(delta_x: f64) -> Option<&'static str> {
     if delta_x > 0.0 {
-        Some("buzz:history-back")
+        Some("colmenis:history-back")
     } else if delta_x < 0.0 {
-        Some("buzz:history-forward")
+        Some("colmenis:history-forward")
     } else {
         None
     }
@@ -82,7 +82,7 @@ pub(crate) fn install<R: Runtime>(app: &AppHandle<R>) {
     match token {
         // The monitor lives for the whole app.
         Some(token) => std::mem::forget(token),
-        None => eprintln!("Could not install Buzz mouse back/forward navigation"),
+        None => eprintln!("Could not install Colmenis mouse back/forward navigation"),
     }
 }
 
@@ -92,8 +92,8 @@ mod tests {
 
     #[test]
     fn mouse_buttons_3_and_4_go_back_and_forward() {
-        assert_eq!(button_direction(3), Some("buzz:history-back"));
-        assert_eq!(button_direction(4), Some("buzz:history-forward"));
+        assert_eq!(button_direction(3), Some("colmenis:history-back"));
+        assert_eq!(button_direction(4), Some("colmenis:history-forward"));
         for button in [-1, 0, 1, 2, 5] {
             assert_eq!(button_direction(button), None);
         }
@@ -101,10 +101,10 @@ mod tests {
 
     #[test]
     fn swipe_delta_sign_picks_direction_and_begin_events_are_ignored() {
-        assert_eq!(swipe_direction(1.0), Some("buzz:history-back"));
-        assert_eq!(swipe_direction(0.5), Some("buzz:history-back"));
-        assert_eq!(swipe_direction(-1.0), Some("buzz:history-forward"));
-        assert_eq!(swipe_direction(-0.5), Some("buzz:history-forward"));
+        assert_eq!(swipe_direction(1.0), Some("colmenis:history-back"));
+        assert_eq!(swipe_direction(0.5), Some("colmenis:history-back"));
+        assert_eq!(swipe_direction(-1.0), Some("colmenis:history-forward"));
+        assert_eq!(swipe_direction(-0.5), Some("colmenis:history-forward"));
         assert_eq!(swipe_direction(0.0), None);
     }
 }

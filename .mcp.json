@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "buzz-native": {
+    "colmenis-native": {
       "command": "bin/node",
       "args": ["scripts/native-mcp-client.mjs"]
     }

@@ -26,7 +26,7 @@ afterEach(() => {
 
 const viewer = "ab".repeat(32);
 /** bb-public's community hosts, as its compiled sign-in server lists them. */
-const PUBLIC_HOSTS = ["*.communities.buzz.xyz", "communities.buzz.xyz"];
+const PUBLIC_HOSTS = ["*.relay.colmenis.ai", "relay.colmenis.ai"];
 /** A build whose first compiled sign-in server is bb-public. */
 const publicServers = async () =>
   [
@@ -48,7 +48,7 @@ const publicServers = async () =>
       cleanup: false,
     },
   ] as const;
-const HOSTED = "https://communities.buzz.xyz";
+const HOSTED = "https://relay.colmenis.ai";
 const INDEPENDENT = "https://relay.example.com";
 
 type Progress<S = BackupStatus> = S extends unknown
@@ -66,7 +66,7 @@ it.each([
   [
     "a hosted community among independent ones",
     "save",
-    [INDEPENDENT, "https://design.communities.buzz.xyz"],
+    [INDEPENDENT, "https://design.relay.colmenis.ai"],
   ],
   ["only independent communities", "ask", [INDEPENDENT, "acme"]],
   ["no communities", "ask", []],
@@ -85,7 +85,7 @@ it.each([
 );
 
 it("a build whose Builderlab doesn't host a community asks even for a hosted one", () => {
-  for (const hosts of [["buzz.acme.builderlab.xyz"], [], undefined])
+  for (const hosts of [["colmenis.acme.builderlab.xyz"], [], undefined])
     expect(
       decideBackup(
         consent(),
@@ -169,7 +169,7 @@ function setup(
         listeners.delete(listener);
       };
     },
-    /** Old Buzz's import adds through here. */
+    /** The classic app's import adds through here. */
     async applySync(sync: SyncState, add: string[] = []) {
       update({
         sync,
@@ -198,7 +198,7 @@ function setup(
     /** A community update that leaves the memberships as they were. */
     emit: () =>
       act(() => update({ selected: client.memberships[0]?.id ?? null })),
-    /** Runs old Buzz's import of `relayUrl`, held at its dialog until `answer`. */
+    /** Runs the classic app's import of `relayUrl`, held at its dialog until `answer`. */
     importLegacy(relayUrl: string) {
       let answer = (_approved: boolean) => {};
       const confirm = vi.fn(
@@ -393,7 +393,7 @@ it("a failed read or refused save decides again on the next community update", a
 });
 
 it("nothing is decided under the launch screen", async () => {
-  document.body.innerHTML = '<div id="buzz-launch"></div>';
+  document.body.innerHTML = '<div id="colmenis-launch"></div>';
   const app = setup(consent(), [HOSTED]);
   await act(() => app.backup.ready());
   await app.emit();
@@ -403,7 +403,7 @@ it("nothing is decided under the launch screen", async () => {
 
 it("waits while old Colmenis's communities are offered, then decides with the ones added", async () => {
   const app = setup(consent(), [INDEPENDENT]);
-  const legacy = app.importLegacy("wss://communities.buzz.xyz");
+  const legacy = app.importLegacy("wss://relay.colmenis.ai");
   try {
     await waitFor(() => expect(legacy.confirm).toHaveBeenCalledOnce());
     await act(() => app.backup.ready());
@@ -436,7 +436,7 @@ it("a prompt already open is held while old Colmenis's import runs, and stays cl
           resolve({ available: true, pubkey: viewer, automatic: null });
       }),
   );
-  const legacy = app.importLegacy("wss://communities.buzz.xyz");
+  const legacy = app.importLegacy("wss://relay.colmenis.ai");
   try {
     expect(prompt()).toBeNull();
     await waitFor(() => expect(legacy.confirm).toHaveBeenCalledOnce());

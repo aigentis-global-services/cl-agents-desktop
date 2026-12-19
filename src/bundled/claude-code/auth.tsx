@@ -1,4 +1,4 @@
-// How Buzz's Claude authenticates: with the person's own Claude setup when
+// How Colmenis's Claude authenticates: with the person's own Claude setup when
 // it already works (such as Amazon Bedrock or Google Vertex AI, as
 // `claude auth status` finds it), and otherwise with an
 // Anthropic API key, pasted in setup and kept by native code in the OS
@@ -69,11 +69,11 @@ async function output(spawn: Spawn, id: string) {
 const STATUS_TIMEOUT_MS = 15_000;
 type Connection = Readonly<{ account?: string }>;
 
-/** The person's own Claude setup, which works without Buzz's key: what
+/** The person's own Claude setup, which works without Colmenis's key: what
  * `claude auth status` finds in `~/.claude`, its settings and the app's
  * environment, asked as every Claude starts (`ENV`) and without the key:
  * found, or undefined when it is signed out; throws when Claude cannot say,
- * such as before Buzz's copy is installed. Which setup it is stays Claude's
+ * such as before Colmenis's copy is installed. Which setup it is stays Claude's
  * own, so nothing names it. It reads only local settings, so revoked
  * credentials still count until a turn fails. */
 async function ownConnection(spawn: Spawn): Promise<Connection | undefined> {
@@ -131,7 +131,7 @@ export const PROTECTED_NEEDS =
 /** Claude's credentials on this computer. */
 export class ClaudeAuth {
   /** Which way this build authenticates. */
-  readonly id = "buzz-claude-auth:api-key";
+  readonly id = "colmenis-claude-auth:api-key";
   /** What the agent type's row asks for while Claude cannot run. */
   readonly attentionLabel = "Add Claude API key";
   /** Ends "Claude 2.1.0 …" while Claude cannot run. */
@@ -198,7 +198,7 @@ export class ClaudeAuth {
     if (this.saved) return this.saved;
     const asking = store.status();
     this.saved = asking;
-    // Only a saved key is kept: another Buzz on this computer may save one.
+    // Only a saved key is kept: another Colmenis on this computer may save one.
     const forget = () => {
       if (this.saved === asking) this.saved = undefined;
     };
@@ -353,7 +353,7 @@ export class ClaudeAuth {
    * run with the key, and protected launches whenever one is saved. */
   authorize(spawn: Spawn, required = false): Spawn {
     return async (id, options) => {
-      // Buzz's copy, and the protected release (`claude-protected-*`).
+      // Colmenis's copy, and the protected release (`claude-protected-*`).
       if (id !== "claude" && !id.startsWith("claude-protected-"))
         return spawn(id, options);
       // An organization agent runs on its organization's gateway: never the
@@ -454,9 +454,9 @@ const agentSetsKey = async (options: Parameters<Spawn>[1]) =>
     ])
   ).some((names) => names?.includes("ANTHROPIC_API_KEY"));
 
-/** Whether a turn's error is Buzz's own refusal to start Claude without a
+/** Whether a turn's error is Colmenis's own refusal to start Claude without a
  * key, rather than anything Claude said. */
-export const refusedByBuzz = (error: string) => error.includes(NO_KEY);
+export const refusedByColmenis = (error: string) => error.includes(NO_KEY);
 
 /** Whether Claude's error says Anthropic refused the key; turns end with
  * "Invalid API key · Fix external API key". */
@@ -622,7 +622,9 @@ function KeyForm({
           <p
             role={saved.ok ? "status" : "alert"}
             className={
-              saved.ok ? "m-0 text-body-sm text-subtle" : "buzz-field-error m-0"
+              saved.ok
+                ? "m-0 text-body-sm text-subtle"
+                : "colmenis-field-error m-0"
             }
           >
             {saved.text}

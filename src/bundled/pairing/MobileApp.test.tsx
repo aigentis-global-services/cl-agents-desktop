@@ -310,8 +310,11 @@ it("switches to pairing when the Builderlab session ends", async () => {
 });
 
 it("lists only the store links the build sets", () => {
-  vi.stubEnv("VITE_BUZZ_MOBILE_APP_IOS_URL", "");
-  vi.stubEnv("VITE_BUZZ_MOBILE_APP_ANDROID_URL", "https://apps.example.com/a");
+  vi.stubEnv("VITE_COLMENIS_MOBILE_APP_IOS_URL", "");
+  vi.stubEnv(
+    "VITE_COLMENIS_MOBILE_APP_ANDROID_URL",
+    "https://apps.example.com/a",
+  );
   expect(mobileAppStores()).toEqual([
     { name: "Google Play", url: "https://apps.example.com/a" },
   ]);

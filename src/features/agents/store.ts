@@ -177,10 +177,10 @@ export type AgentRecord = Readonly<{
 type Stored = { version: 1; agents: Record<string, AgentRecord> };
 
 /** Where records were kept, all in one value, before each had its own key. */
-export const STORAGE_KEY = "buzz.agents.v1";
+export const STORAGE_KEY = "colmenis.agents.v1";
 /** Each agent's record has its own key, so programs that run different
  * agents and share this storage never write over each other's records. */
-export const RECORD_PREFIX = "buzz.agent.v1:";
+export const RECORD_PREFIX = "colmenis.agent.v1:";
 export const recordKey = (key: AgentKey) => `${RECORD_PREFIX}${key}`;
 const PUBKEY = /^[0-9a-f]{64}$/;
 /** Whether an older reader cannot apply this Interest: it is paused, or has a
@@ -616,7 +616,7 @@ export type Team = Readonly<{
   /** A synced team's confirmed head, the base its editor revises. */
   revision?: string;
 }>;
-export const TEAMS_KEY = "buzz.agents.teams.v1";
+export const TEAMS_KEY = "colmenis.agents.teams.v1";
 
 /** Reads every team, skipping any that is not one. */
 export function readTeams(storage: AgentStore): readonly Team[] {
@@ -667,7 +667,7 @@ export type Unfinished = Readonly<{
   /** Provider-owned creation settings, retained only until setup succeeds. */
   config?: unknown;
 }>;
-export const UNFINISHED_KEY = "buzz.agents.unfinished.v1";
+export const UNFINISHED_KEY = "colmenis.agents.unfinished.v1";
 
 /** Reads every unfinished setup, skipping any that is not one. */
 export function readUnfinished(storage: AgentStore): readonly Unfinished[] {
@@ -729,7 +729,7 @@ function rearmed(
 /** Agent memberships, by key, imported or added to their community where its
  * archive state could not be checked, so their settings keep offering Retry
  * across restarts until a check confirms it. */
-export const ARCHIVE_UNCHECKED_KEY = "buzz.agents.archive-unchecked.v1";
+export const ARCHIVE_UNCHECKED_KEY = "colmenis.agents.archive-unchecked.v1";
 
 export function readArchiveUnchecked(storage: AgentStore): Set<string> {
   let stored: unknown;

@@ -48,7 +48,7 @@ it.each([false, true])(
     );
     const registry = voiceRenderers();
     const url = `https://relay.test/media/${"a".repeat(64)}.wav`;
-    const source = `buzz-media://localhost/${encodeURIComponent(url)}`;
+    const source = `colmenis-media://localhost/${encodeURIComponent(url)}`;
     const item: DraftAttachment = {
       id: "voice",
       file: new File(["sample"], "voice-note-sample.wav", {
@@ -767,7 +767,7 @@ it("shows unavailable playback when the native media listener cannot start", asy
       disabled={false}
       remove={vi.fn()}
       retry={vi.fn()}
-      media={() => `buzz-media://localhost/${encodeURIComponent(url)}`}
+      media={() => `colmenis-media://localhost/${encodeURIComponent(url)}`}
     />,
   );
   await screen.findByText("Preview unavailable");

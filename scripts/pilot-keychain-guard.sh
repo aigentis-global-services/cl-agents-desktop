@@ -2,14 +2,14 @@
 # Modified by aiGentis - Gentis Global Services, 2026.
 # Refuses a pilot build that could touch the installed app's Keychain items or
 # shared stores (REQ-005), in two checks: (1) no installed-app service
-# (com.colmenis.buzz.desktop.<service>) and no pre-1.0 name
+# (com.colmenis.desktop.<service>) and no pre-1.0 name
 # (dev.local.buzz.foundation.) appears anywhere, even packed into another
-# literal; (2) every other name under com.colmenis.buzz.desktop. starts with
+# literal; (2) every other name under com.colmenis.desktop. starts with
 # PREFIX's label or an entry of the allowlist below. PREFIX's identity service
-# must be present, which shows BUZZ_KEYCHAIN_PREFIX reached the build.
+# must be present, which shows COLMENIS_KEYCHAIN_PREFIX reached the build.
 # It reads literals only: a name built at run time from the bare release prefix
-# (format!("{}.x", "com.colmenis.buzz.desktop")) would pass unseen. No such name
-# exists today; every service comes from buzz_credential_store::keychain.
+# (format!("{}.x", "com.colmenis.desktop")) would pass unseen. No such name
+# exists today; every service comes from colmenis_credential_store::keychain.
 #
 # Usage: pilot-keychain-guard.sh PREFIX FILE...
 set -euo pipefail
@@ -20,7 +20,7 @@ command -v perl > /dev/null || { echo '::error::pilot-keychain-guard.sh needs pe
 
 prefix=$1
 shift
-release=com.colmenis.buzz.desktop
+release=com.colmenis.desktop
 label=${prefix#"$release".}
 label=${label%%.*}
 [[ "$prefix" == "$release".* && -n "$label" ]] ||
@@ -35,7 +35,7 @@ allowed=(
   dev
 )
 
-# Every Keychain service the app names (buzz_credential_store::keychain); each
+# Every Keychain service the app names (colmenis_credential_store::keychain); each
 # also covers its .debug form.
 services=(identity agents federated-session agent-env agent-env.agent claude-api-key jev-key external-app-pairing.v1)
 
@@ -78,11 +78,11 @@ for file in "$@"; do
       echo "::error::$file names $release.${tail:0:40}, an installed app Keychain item or store" >&2
       failed=1
     fi
-  done < <(LC_ALL=C perl -0777 -ne 'while (/(com\.colmenis\.buzz\.desktop|dev\.local\.buzz\.foundation)\.(?=([A-Za-z0-9._-]{0,48}))/g) { print "$1 $2\n" }' "$file" | sort -u)
+  done < <(LC_ALL=C perl -0777 -ne 'while (/(com\.colmenis\.colmenis\.desktop|dev\.local\.colmenis\.foundation)\.(?=([A-Za-z0-9._-]{0,48}))/g) { print "$1 $2\n" }' "$file" | sort -u)
 done
 
 if ! LC_ALL=C grep -aqF "$prefix.identity" "$@"; then
-  echo "::error::The build does not name $prefix.identity: BUZZ_KEYCHAIN_PREFIX did not reach it" >&2
+  echo "::error::The build does not name $prefix.identity: COLMENIS_KEYCHAIN_PREFIX did not reach it" >&2
   failed=1
 fi
 ((failed == 0)) || exit 1

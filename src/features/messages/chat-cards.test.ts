@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import type { ChannelMessage } from "../relay/contracts";
 import { separateChatCards } from "./chat-cards";
 
-const link = "[Session: PR 45 fixes](buzz://channel/session-id)";
+const link = "[Session: PR 45 fixes](colmenis://channel/session-id)";
 const row = (content: string): ChannelMessage => ({
   id: "message",
   channelId: "channel",
@@ -22,7 +22,7 @@ it("separates multiple chat cards while preserving the caption's Markdown and th
   expect(result.cards.map((card) => card.content)).toEqual([link, link]);
   expect(result.caption.content).toContain("**Please review**");
   expect(result.caption.content).toContain("And this one:");
-  expect(result.caption.content).not.toContain("buzz:");
+  expect(result.caption.content).not.toContain("colmenis:");
   expect(source.content).toContain(link);
 });
 
@@ -38,7 +38,7 @@ it.each([
   `> ${link}`,
   `||${link}||`,
   "[Session: Example](https://example.com)",
-  `[Session: Message](buzz://channel/session-id/${"a".repeat(64)})`,
+  `[Session: Message](colmenis://channel/session-id/${"a".repeat(64)})`,
 ])("retains literal, quoted, hidden and non-session content: %s", (content) => {
   const source = row(content);
   expect(separateChatCards(source, [])).toEqual({
@@ -50,7 +50,7 @@ it.each([
 
 it("recognizes bare links to known Solo chats and respects known ordinary channels", () => {
   expect(
-    separateChatCards(row("buzz://channel/session-id"), [
+    separateChatCards(row("colmenis://channel/session-id"), [
       { id: "session-id", name: "Name", channelType: "solo" },
     ]).cards,
   ).toHaveLength(1);

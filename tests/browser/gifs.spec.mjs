@@ -30,7 +30,7 @@ const fulfillGifInfo = (route) =>
   route.fulfill({
     json: {
       policy: null,
-      supported_extensions: ["buzz-gif"],
+      supported_extensions: ["colmenis-gif"],
       gif: { provider: "klipy", search: "/gifs/search" },
     },
   });
@@ -227,7 +227,7 @@ test("relay-backed GIF tab searches KLIPY and inserts URL-only media", async ({
   await expect(
     picker.getByRole("tabpanel", { name: "Emoji", exact: true }),
   ).toHaveCount(0);
-  const tabIndicator = picker.locator(".buzz-tabs-indicator");
+  const tabIndicator = picker.locator(".colmenis-tabs-indicator");
   await expect(tabIndicator).toHaveCSS("height", "2px");
   const indicatorColor = await tabIndicator.evaluate((element) => {
     const probe = document.createElement("span");

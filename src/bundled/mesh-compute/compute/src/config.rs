@@ -132,7 +132,7 @@ mod tests {
         ClientConfig {
             api_port: 19337,
             console_port: 13131,
-            owner_key: std::env::temp_dir().join("buzz-mesh-test-owner.json"),
+            owner_key: std::env::temp_dir().join("colmenis-mesh-test-owner.json"),
             trusted_owners: vec!["fixture-owner".into()],
             owner_id: "self-owner".into(),
             join_token: None,
@@ -271,7 +271,7 @@ pub fn mesh_name_for_relay(relay_url: &str) -> String {
         .map(|url| url.origin().ascii_serialization())
         .unwrap_or_else(|_| relay_url.trim().trim_end_matches('/').to_ascii_lowercase());
     let digest = hex::encode(Sha256::digest(normalized.as_bytes()));
-    format!("buzz-community-{}", &digest[..32])
+    format!("colmenis-community-{}", &digest[..32])
 }
 
 #[cfg(test)]
@@ -279,12 +279,12 @@ mod mesh_name_tests {
     #[test]
     fn matches_legacy_fixture_origin_hash() {
         assert_eq!(
-            super::mesh_name_for_relay("wss://meshllm.communities.buzz.xyz/"),
-            "buzz-community-d91dbf16b4343b6383e4ff067f7d9ecc"
+            super::mesh_name_for_relay("wss://meshllm.relay.colmenis.ai/"),
+            "colmenis-community-d91dbf16b4343b6383e4ff067f7d9ecc"
         );
         assert_eq!(
-            super::mesh_name_for_relay("wss://meshllm.communities.buzz.xyz/path"),
-            super::mesh_name_for_relay("wss://meshllm.communities.buzz.xyz")
+            super::mesh_name_for_relay("wss://meshllm.relay.colmenis.ai/path"),
+            super::mesh_name_for_relay("wss://meshllm.relay.colmenis.ai")
         );
     }
 }

@@ -19,7 +19,7 @@ vi.mock("../agents/agent-env", () => ({
 
 const handlers = () => ({ tool: vi.fn(), event: vi.fn() });
 const evidence = (worker: FakeProcess, operation: string, params: object) =>
-  worker.tool(params, `buzz/security/evidence/${operation}`);
+  worker.tool(params, `colmenis/security/evidence/${operation}`);
 /** Sends one action over the evidence protocol, as host.mjs does. */
 async function review(worker: FakeProcess, action: Record<string, unknown>) {
   const { content, ...metadata } = action;
@@ -39,12 +39,12 @@ it("declares file reads through the bundled helper with a positional path", () =
     manifest.host.processes.find((process) => process.id === "read-protected"),
   ).toEqual({
     id: "read-protected",
-    program: "buzz-agent-command",
+    program: "colmenis-agent-command",
     bundled: true,
     args: [
       "--shell",
       `case "$1" in "~/"*) set -- "$HOME/\${1:2}";; esac; exec /usr/bin/base64 -i "$1"`,
-      "buzz-read",
+      "colmenis-read",
     ],
   });
 });
@@ -67,7 +67,7 @@ it("starts the host once, with the install script, and pairs each answer with it
   expect(process?.options.secrets).toEqual(["agent-env"]);
   expect(process?.options.cwd).toBe("~");
   expect(process?.options.args?.[1]).toBe("pi.sh");
-  expect(process?.options.args?.at(-1)).toContain("BUZZ_PI_HOST");
+  expect(process?.options.args?.at(-1)).toContain("COLMENIS_PI_HOST");
   // The packages it installs are the ones the lock pins.
   expect(process?.launched?.lock).toContain('"lockfileVersion"');
   expect(process?.launched?.host).toContain("export function serve");
@@ -82,7 +82,7 @@ it("starts Node itself on Windows, which has no bash", async () => {
     const [process] = host.processes;
     expect(process?.id).toBe("node");
     expect(process?.options.args).toHaveLength(1);
-    expect(process?.options.args?.[0]).toContain("BUZZ_PI_HOST");
+    expect(process?.options.args?.[0]).toContain("COLMENIS_PI_HOST");
     expect(process?.launched?.lock).toContain('"lockfileVersion"');
   } finally {
     vi.unstubAllGlobals();
@@ -420,7 +420,7 @@ it("isolates protected agents, contains their runtime code and cancels a native 
     expect(
       manifest.host.processes.find((process) => process.id === worker.id),
     ).toMatchObject({
-      program: "buzz-agent-command",
+      program: "colmenis-agent-command",
       bundled: true,
       args: ["--shell"],
     });

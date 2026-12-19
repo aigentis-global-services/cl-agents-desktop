@@ -122,7 +122,7 @@ test("Inbox edits an owned reply in place and restores the reply draft", async (
   await page.keyboard.press("Escape");
 
   // Optional review artifact from this exact feature build and disposable data.
-  if (process.env.BUZZ_CAPTURE_INBOX_EDIT) {
+  if (process.env.COLMENIS_CAPTURE_INBOX_EDIT) {
     await edit();
     await expect(editor).toBeFocused();
     await expect(editor).toHaveJSProperty("value", "Corrected from Inbox");

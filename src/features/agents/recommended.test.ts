@@ -34,7 +34,7 @@ const GOOSE = {
   label: "Model B",
 };
 const recommend = (...candidates: object[]) =>
-  vi.stubEnv("VITE_BUZZ_RECOMMENDED_AGENT", JSON.stringify(candidates));
+  vi.stubEnv("VITE_COLMENIS_RECOMMENDED_AGENT", JSON.stringify(candidates));
 afterEach(() => vi.unstubAllEnvs());
 
 const harness = (id: string, ready: boolean | Error) => ({
@@ -47,7 +47,7 @@ const harness = (id: string, ready: boolean | Error) => ({
 });
 
 it("has no recommendation when the build sets none", async () => {
-  vi.stubEnv("VITE_BUZZ_RECOMMENDED_AGENT", "");
+  vi.stubEnv("VITE_COLMENIS_RECOMMENDED_AGENT", "");
   expect(recommendedCandidates()).toEqual([]);
   expect(candidatesFor("goose")).toEqual([]);
   const goose = harness("goose", true);
@@ -84,7 +84,9 @@ it("parses candidates in order, several per harness, and rejects anything else",
     JSON.stringify([{ ...CODEX, extra: "x" }]),
     JSON.stringify([{ ...CODEX, harness: "claude-code", provider: "p" }]),
   ])
-    expect(() => parseRecommended(invalid)).toThrow(/BUZZ_RECOMMENDED_AGENT/);
+    expect(() => parseRecommended(invalid)).toThrow(
+      /COLMENIS_RECOMMENDED_AGENT/,
+    );
 });
 
 it("keeps optional distributor attribution with the configured candidates", () => {
@@ -94,7 +96,7 @@ it("keeps optional distributor attribution with the configured candidates", () =
     candidates: [CODEX, GOOSE],
   };
   expect(parseRecommended(JSON.stringify(setup))).toEqual(setup);
-  vi.stubEnv("VITE_BUZZ_RECOMMENDED_AGENT", JSON.stringify(setup));
+  vi.stubEnv("VITE_COLMENIS_RECOMMENDED_AGENT", JSON.stringify(setup));
   expect(recommendedSetup()).toEqual(setup);
   expect(recommendedCandidates()).toEqual([CODEX, GOOSE]);
   expect(parseRecommended(JSON.stringify({ candidates: [CODEX] }))).toEqual({
@@ -120,7 +122,7 @@ it("rejects malformed recommendation metadata without exposing its values", () =
     { recommendedBy: "secret-name", candidates: [{ ...CODEX, model: "" }] },
   ]) {
     expect(() => parseRecommended(JSON.stringify(input))).toThrow(
-      /BUZZ_RECOMMENDED_AGENT/,
+      /COLMENIS_RECOMMENDED_AGENT/,
     );
     try {
       parseRecommended(JSON.stringify(input));
@@ -376,27 +378,30 @@ it("asks again after RETRY_MS once nothing was offered, as after a sign-in", asy
 
 it("names the candidate and field a build rejects, never their values", () => {
   for (const [list, message] of [
-    ["nope", "BUZZ_RECOMMENDED_AGENT must be a JSON array"],
-    [[GOOSE, "secret-text"], "BUZZ_RECOMMENDED_AGENT[1] must be an object."],
+    ["nope", "COLMENIS_RECOMMENDED_AGENT must be a JSON array"],
+    [
+      [GOOSE, "secret-text"],
+      "COLMENIS_RECOMMENDED_AGENT[1] must be an object.",
+    ],
     [
       [GOOSE, { ...CODEX, harness: "secret-harness" }],
-      "BUZZ_RECOMMENDED_AGENT[1].harness must be goose, codex or claude-code.",
+      "COLMENIS_RECOMMENDED_AGENT[1].harness must be goose, codex or claude-code.",
     ],
     [
       [{ ...GOOSE, model: " secret-model " }],
-      "BUZZ_RECOMMENDED_AGENT[0].model must be text without surrounding spaces.",
+      "COLMENIS_RECOMMENDED_AGENT[0].model must be text without surrounding spaces.",
     ],
     [
       [{ ...GOOSE, provider: "" }],
-      "BUZZ_RECOMMENDED_AGENT[0].provider must be text without surrounding spaces.",
+      "COLMENIS_RECOMMENDED_AGENT[0].provider must be text without surrounding spaces.",
     ],
     [
       [CODEX, { ...CODEX, provider: "secret-provider" }],
-      "BUZZ_RECOMMENDED_AGENT[1].provider is only for goose.",
+      "COLMENIS_RECOMMENDED_AGENT[1].provider is only for goose.",
     ],
     [
       [{ ...CODEX, extra: "secret-value" }],
-      'BUZZ_RECOMMENDED_AGENT[0] has an unknown field, "extra".',
+      'COLMENIS_RECOMMENDED_AGENT[0] has an unknown field, "extra".',
     ],
   ] as const) {
     const text = typeof list === "string" ? list : JSON.stringify(list);
@@ -417,7 +422,7 @@ it("replaces candidates and attribution together at runtime, until cleared", () 
     description: "Prioritizes compatibility.",
     candidates: [CODEX],
   };
-  vi.stubEnv("VITE_BUZZ_RECOMMENDED_AGENT", JSON.stringify(build));
+  vi.stubEnv("VITE_COLMENIS_RECOMMENDED_AGENT", JSON.stringify(build));
   try {
     setRuntimeRecommendation(
       parseRecommended(
@@ -449,7 +454,7 @@ it("replaces candidates and attribution together at runtime, until cleared", () 
 });
 
 it("ignores an invalid list set at run time, keeping the last good one", () => {
-  vi.stubEnv("VITE_BUZZ_RECOMMENDED_AGENT", JSON.stringify([CODEX]));
+  vi.stubEnv("VITE_COLMENIS_RECOMMENDED_AGENT", JSON.stringify([CODEX]));
   try {
     expect(setRuntimeRecommendation({ candidates: [GOOSE] })).toBe(true);
     // A harness outside the closed set, and an unknown field, as a fetched

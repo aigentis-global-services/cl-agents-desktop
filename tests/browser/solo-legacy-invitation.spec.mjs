@@ -16,7 +16,7 @@ test.use({
 async function savedInvitations(page, scope) {
   return page.evaluate(async (scope) => {
     const db = await new Promise((resolve, reject) => {
-      const request = indexedDB.open("buzz-outbox-v2", 2);
+      const request = indexedDB.open("colmenis-outbox-v2", 2);
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
@@ -64,7 +64,7 @@ test("People Add retires a recorded then removed Solo invitation without replayi
   await page.addInitScript(
     ({ scope, original }) => {
       localStorage.setItem(
-        `buzz-outbox-v1:${scope}`,
+        `colmenis-outbox-v1:${scope}`,
         JSON.stringify([
           { event: original, signed: original, delivery: "unknown" },
         ]),
@@ -129,7 +129,7 @@ test("People Add retires a recorded then removed Solo invitation without replayi
   });
   const addAria = async () => {
     await page.goto(
-      `${app.origin}/#buzz=${encodeURIComponent(
+      `${app.origin}/#colmenis=${encodeURIComponent(
         JSON.stringify({
           version: 1,
           kind: "conversation",

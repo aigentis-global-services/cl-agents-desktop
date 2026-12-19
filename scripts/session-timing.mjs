@@ -52,7 +52,7 @@ function toolLabel(p) {
   const nested = [
     ...new Set(
       [...String(p.input ?? p.arguments ?? "").matchAll(/tools\.([\w]+)/g)].map(
-        (m) => m[1].replace(/^buzz__/, ""),
+        (m) => m[1].replace(/^colmenis__/, ""),
       ),
     ),
   ];

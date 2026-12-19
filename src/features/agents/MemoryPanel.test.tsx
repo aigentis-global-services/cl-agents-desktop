@@ -193,7 +193,7 @@ it("keeps memory images and raw HTML inert and unsafe links inactive", async () 
 });
 
 const channelId = "11111111-1111-4111-8111-111111111111";
-const buzzUrl = `buzz://message?channel=${channelId}&id=${"e".repeat(64)}`;
+const colmenisUrl = `colmenis://message?channel=${channelId}&id=${"e".repeat(64)}`;
 
 it("preserves memory link focus and notice across fresh parent link props", async () => {
   const session = createRelaySession({
@@ -206,7 +206,7 @@ it("preserves memory link focus and notice across fresh parent link props", asyn
   const nextOpen = vi.fn(() => true);
   const view = setup(
     async () => ({
-      entries: [entry("core", `[Read evidence](${buzzUrl})`)],
+      entries: [entry("core", `[Read evidence](${colmenisUrl})`)],
       partial: false,
     }),
     undefined,
@@ -224,7 +224,7 @@ it("preserves memory link focus and notice across fresh parent link props", asyn
     await openCore();
     const link = screen.getByRole("link", { name: "Read evidence" });
     fireEvent.click(link);
-    expect(open).toHaveBeenCalledExactlyOnceWith(buzzUrl);
+    expect(open).toHaveBeenCalledExactlyOnceWith(colmenisUrl);
     expect(link).toHaveFocus();
     expect(screen.getByRole("status")).toHaveTextContent(
       "This Colmenis link couldn’t be opened here.",
@@ -243,7 +243,7 @@ it("preserves memory link focus and notice across fresh parent link props", asyn
     expect(link).toHaveFocus();
     expect(screen.getByRole("status")).toBeVisible();
     fireEvent.click(link);
-    expect(nextOpen).toHaveBeenCalledExactlyOnceWith(buzzUrl);
+    expect(nextOpen).toHaveBeenCalledExactlyOnceWith(colmenisUrl);
     expect(open).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("status")).toBeNull();
   } finally {
@@ -256,7 +256,7 @@ it("dismisses a hovered memory preview before closing its containing detail", as
   const session = createRelaySession(null);
   const memories = createAgentMemories(
     async () => ({
-      entries: [entry("core", `[Source](${buzzUrl})`)],
+      entries: [entry("core", `[Source](${colmenisUrl})`)],
       partial: false,
     }),
     "c".repeat(64),
@@ -314,11 +314,11 @@ it("links bare and labelled Colmenis URLs in prose without changing code or nest
     entries: [
       entry(
         "core",
-        `Evidence: ${buzzUrl}. Next.\n\n` +
-          `[Read **evidence**](${buzzUrl})\n\n<${buzzUrl}>\n\n` +
-          `\`${buzzUrl}\`\n\n\`\`\`text\n${buzzUrl}\n\`\`\`\n\n` +
-          `[External](https://example.com/?ref=${buzzUrl})\n\n` +
-          "buzz://unknown\n\n[Invalid](buzz://message?channel=design&id=bad)",
+        `Evidence: ${colmenisUrl}. Next.\n\n` +
+          `[Read **evidence**](${colmenisUrl})\n\n<${colmenisUrl}>\n\n` +
+          `\`${colmenisUrl}\`\n\n\`\`\`text\n${colmenisUrl}\n\`\`\`\n\n` +
+          `[External](https://example.com/?ref=${colmenisUrl})\n\n` +
+          "colmenis://unknown\n\n[Invalid](colmenis://message?channel=design&id=bad)",
       ),
     ],
     partial: false,
@@ -326,25 +326,25 @@ it("links bare and labelled Colmenis URLs in prose without changing code or nest
   await openCore();
   const anchors = screen.getAllByRole("link");
   expect(
-    anchors.filter((link) => link.getAttribute("href") === buzzUrl),
+    anchors.filter((link) => link.getAttribute("href") === colmenisUrl),
   ).toHaveLength(3);
   expect(
     screen.getByRole("link", { name: "Read evidence" }).querySelector("strong"),
   ).toHaveTextContent("evidence");
   expect(screen.getByText(/^Evidence:/)).toHaveTextContent(
-    `Evidence: ${buzzUrl}. Next.`,
+    `Evidence: ${colmenisUrl}. Next.`,
   );
   expect(
     [...container.querySelectorAll("code")].map((node) =>
       node.textContent?.trim(),
     ),
-  ).toEqual([buzzUrl, buzzUrl]);
+  ).toEqual([colmenisUrl, colmenisUrl]);
   expect(container.querySelector("a a, code a")).toBeNull();
   expect(screen.getByRole("link", { name: "External" })).toHaveAttribute(
     "href",
-    `https://example.com/?ref=${buzzUrl}`,
+    `https://example.com/?ref=${colmenisUrl}`,
   );
-  expect(screen.getByText("buzz://unknown")).toBeVisible();
+  expect(screen.getByText("colmenis://unknown")).toBeVisible();
   expect(screen.getByText("Invalid").closest("a")).toBeNull();
   fireEvent.click(within(screen.getByText(/^Evidence:/)).getByRole("link"));
   expect(
@@ -363,7 +363,7 @@ it("resolves shared message labels and icons only when expanded and opens the or
     content: "Evidence from the linked message",
     tags: [["h", channelId]],
   });
-  const url = `buzz://message?channel=${channelId}&id=${linked.id}`;
+  const url = `colmenis://message?channel=${channelId}&id=${linked.id}`;
   const events = [
     signed(relay, {
       kind: 39000,
@@ -698,7 +698,7 @@ it("says when the agent has no memory yet", async () => {
   const memories = screen.getByRole("region", { name: "Memories" });
   for (const section of [core, memories]) {
     const empty = within(section).getByText("No memories yet");
-    expect(empty.closest(".buzz-settings-group")).toBeInTheDocument();
+    expect(empty.closest(".colmenis-settings-group")).toBeInTheDocument();
     expect(section.querySelector("svg[aria-hidden=true]")).toBeInTheDocument();
   }
 });

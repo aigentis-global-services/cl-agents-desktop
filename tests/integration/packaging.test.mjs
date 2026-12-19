@@ -9,17 +9,26 @@ import { parse } from "yaml";
 const root = new URL("../../", import.meta.url);
 const read = (file) => readFileSync(new URL(file, root), "utf8");
 function temporary(t) {
-  const directory = mkdtempSync(join(tmpdir(), "buzz-packaging-"));
+  const directory = mkdtempSync(join(tmpdir(), "colmenis-packaging-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   return directory;
 }
 
 test("candidate version embeds the updater only when both values are set, never changes product identity", (t) => {
   for (const [updater, plugins] of [
-    [{ BUZZ_UPDATER_PUBLIC_KEY: "", BUZZ_UPDATER_ENDPOINT: "" }, undefined],
-    [{ BUZZ_UPDATER_PUBLIC_KEY: "key", BUZZ_UPDATER_ENDPOINT: "" }, undefined],
     [
-      { BUZZ_UPDATER_PUBLIC_KEY: "key", BUZZ_UPDATER_ENDPOINT: "https://feed" },
+      { COLMENIS_UPDATER_PUBLIC_KEY: "", COLMENIS_UPDATER_ENDPOINT: "" },
+      undefined,
+    ],
+    [
+      { COLMENIS_UPDATER_PUBLIC_KEY: "key", COLMENIS_UPDATER_ENDPOINT: "" },
+      undefined,
+    ],
+    [
+      {
+        COLMENIS_UPDATER_PUBLIC_KEY: "key",
+        COLMENIS_UPDATER_ENDPOINT: "https://feed",
+      },
       { updater: { pubkey: "key", endpoints: ["https://feed"] } },
     ],
   ]) {
@@ -61,7 +70,7 @@ function selected(
   job,
   inputs = {},
   ref = "refs/heads/main",
-  repository = "block/buzz-app",
+  repository = "aigentis-global-services/cl-agents-desktop",
   needs = { source: { result: "success" } },
 ) {
   return new Function(
@@ -142,7 +151,7 @@ test("all-platform releases preserve candidate isolation and read-only installer
   const upstream = parse(read(".github/workflows/release.yml"));
   for (const name of ["source", "desktop", "promote_preview"]) {
     const job = upstream.jobs[name];
-    assert.match(job.if, /github\.repository == 'block\/buzz-app'/, name);
+    assert.match(job.if, /github\.repository == 'block\/colmenis-app'/, name);
     assert.equal(
       selected(job, {}, "refs/heads/main", colmenis, {
         source: { result: "success" },
@@ -193,8 +202,19 @@ test("all-platform releases preserve candidate isolation and read-only installer
       ours(job, { release_version: "1.0.0" }, "refs/tags/colmenis-v1.0.0"),
       true,
     );
-    assert.equal(selected(job, {}, "refs/heads/main", "block/buzz-app"), false);
-    assert.equal(selected(job, {}, "refs/heads/main", "fork/buzz-app"), false);
+    assert.equal(
+      selected(
+        job,
+        {},
+        "refs/heads/main",
+        "aigentis-global-services/cl-agents-desktop",
+      ),
+      false,
+    );
+    assert.equal(
+      selected(job, {}, "refs/heads/main", "fork/colmenis-app"),
+      false,
+    );
   }
   // The only job holding the updater key signs only the release's own tag.
   const signer = jobs.updater_signatures;
@@ -221,7 +241,7 @@ test("all-platform releases preserve candidate isolation and read-only installer
     [
       { release_version: "1.0.0" },
       "refs/tags/colmenis-v1.0.0",
-      "block/buzz-app",
+      "aigentis-global-services/cl-agents-desktop",
     ],
   ])
     assert.equal(selected(signer, inputs, ref, repository), false);
@@ -247,24 +267,30 @@ test("all-platform releases preserve candidate isolation and read-only installer
       "contains",
       `return (${workflow.env[name].replace(/^\$\{\{(.*)\}\}$/s, "$1")})`,
     )(inputs, vars, (haystack, needle) => haystack.includes(needle));
-  for (const name of ["BUZZ_UPDATER_PUBLIC_KEY", "BUZZ_UPDATER_ENDPOINT"])
+  for (const name of [
+    "COLMENIS_UPDATER_PUBLIC_KEY",
+    "COLMENIS_UPDATER_ENDPOINT",
+  ])
     assert.equal(value(name, { candidates: true, release_version: "" }), "");
   for (const release_version of ["1.0.0", "1.0.0-beta.1"])
     assert.equal(
-      value("BUZZ_UPDATER_PUBLIC_KEY", { candidates: false, release_version }),
+      value("COLMENIS_UPDATER_PUBLIC_KEY", {
+        candidates: false,
+        release_version,
+      }),
       "fixture-key",
     );
   const feed = (name) =>
     `https://updates.colmenis.ai/desktop/${name}/latest.json`;
   assert.equal(
-    value("BUZZ_UPDATER_ENDPOINT", {
+    value("COLMENIS_UPDATER_ENDPOINT", {
       candidates: false,
       release_version: "1.0.0",
     }),
     feed("stable"),
   );
   assert.equal(
-    value("BUZZ_UPDATER_ENDPOINT", {
+    value("COLMENIS_UPDATER_ENDPOINT", {
       candidates: false,
       release_version: "1.0.0-beta.1",
     }),
@@ -311,7 +337,9 @@ test("all-platform releases preserve candidate isolation and read-only installer
       'exe="$app/Contents/MacOS/$(/usr/libexec/PlistBuddy -c \'Print :CFBundleExecutable\' "$app/Contents/Info.plist")"',
     ),
   );
-  assert.ok(leg.includes("for tool in goose-acp buzz-agent-command buzz; do"));
+  assert.ok(
+    leg.includes("for tool in goose-acp colmenis-agent-command colmenis; do"),
+  );
   for (const binary of ["$exe", "$bin"])
     assert.ok(
       leg.includes(`test "$(lipo -archs "${binary}")" = "$lipo"`),
@@ -415,7 +443,7 @@ test("desktop bundle is named Colmenis on every platform without changing its id
   assert.equal(base.productName, "Colmenis");
   assert.equal(base.mainBinaryName, "Colmenis");
   // Data dir, Keychain and installs are keyed by the identifier: never rename it.
-  assert.equal(base.identifier, "com.colmenis.buzz.desktop");
+  assert.equal(base.identifier, "com.colmenis.desktop");
   assert.equal(config("tauri.windows.conf.json").productName, "Colmenis");
   const linux = config("tauri.linux.conf.json");
   assert.equal(linux.productName, "Colmenis");

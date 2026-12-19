@@ -184,7 +184,7 @@ it.each(["Win32"])(
       if (forwardTerminalKey(window, event)) toPty("\u0017");
     });
     const tabClose = vi.fn((event: Event) => event.preventDefault());
-    window.addEventListener("buzz:close-active-tab", tabClose);
+    window.addEventListener("colmenis:close-active-tab", tabClose);
     try {
       input.focus();
       expect(press(input).defaultPrevented).toBe(false);
@@ -197,7 +197,7 @@ it.each(["Win32"])(
       expect(tabClose).toHaveBeenCalledOnce();
       expect(close).not.toHaveBeenCalled();
     } finally {
-      window.removeEventListener("buzz:close-active-tab", tabClose);
+      window.removeEventListener("colmenis:close-active-tab", tabClose);
       await h.dispose();
     }
   },
@@ -216,12 +216,12 @@ it("does nothing behind a modal, with or without a tab consumer", async () => {
   try {
     press(input);
     expect(close).not.toHaveBeenCalled();
-    window.addEventListener("buzz:close-active-tab", tabClose);
+    window.addEventListener("colmenis:close-active-tab", tabClose);
     press(input);
     expect(tabClose).not.toHaveBeenCalled();
     expect(close).not.toHaveBeenCalled();
   } finally {
-    window.removeEventListener("buzz:close-active-tab", tabClose);
+    window.removeEventListener("colmenis:close-active-tab", tabClose);
     await h.dispose();
   }
 });
@@ -301,8 +301,8 @@ it("Win32 Ctrl+Tab and Ctrl+Shift+Tab request the next and previous tab, even wh
   const h = harness();
   const requests: string[] = [];
   const record = (event: Event) => requests.push(event.type);
-  window.addEventListener("buzz:next-tab", record);
-  window.addEventListener("buzz:previous-tab", record);
+  window.addEventListener("colmenis:next-tab", record);
+  window.addEventListener("colmenis:previous-tab", record);
   const input = document.createElement("input");
   document.body.append(input);
   try {
@@ -311,17 +311,17 @@ it("Win32 Ctrl+Tab and Ctrl+Shift+Tab request the next and previous tab, even wh
     press(input, { key: "Tab", shiftKey: true });
     press(input, { key: "Tab", repeat: true });
     expect(requests).toEqual([
-      "buzz:next-tab",
-      "buzz:previous-tab",
-      "buzz:next-tab",
+      "colmenis:next-tab",
+      "colmenis:previous-tab",
+      "colmenis:next-tab",
     ]);
     expect(press(input, { key: "Tab", ctrlKey: false }).defaultPrevented).toBe(
       false,
     );
     expect(requests).toHaveLength(3);
   } finally {
-    window.removeEventListener("buzz:next-tab", record);
-    window.removeEventListener("buzz:previous-tab", record);
+    window.removeEventListener("colmenis:next-tab", record);
+    window.removeEventListener("colmenis:previous-tab", record);
     await h.dispose();
   }
 });
@@ -613,10 +613,10 @@ it("macOS desktop leaves the default Mod+, to the Settings menu, not a rebound c
   const h = harness("MacIntel");
   const comma = { key: ",", metaKey: true, ctrlKey: false };
   try {
-    // Unhandled, the key reaches Buzz → Settings…, which flashes and opens it.
+    // Unhandled, the key reaches Colmenis → Settings…, which flashes and opens it.
     expect(press(document.body, comma).defaultPrevented).toBe(false);
     expect(h.openSettings).not.toHaveBeenCalled();
-    window.dispatchEvent(new Event("buzz:open-settings"));
+    window.dispatchEvent(new Event("colmenis:open-settings"));
     expect(h.openSettings).toHaveBeenCalledOnce();
     act(() => h.bindings.set("settings", { key: ";", mod: true }));
     expect(press(document.body, { ...comma, key: ";" }).defaultPrevented).toBe(
@@ -651,7 +651,8 @@ it.each([
 
 it("the macOS Settings menu request opens Settings, not behind a modal", async () => {
   const h = harness("MacIntel");
-  const request = () => window.dispatchEvent(new Event("buzz:open-settings"));
+  const request = () =>
+    window.dispatchEvent(new Event("colmenis:open-settings"));
   const confirmation = document.createElement("div");
   confirmation.setAttribute("role", "alertdialog");
   confirmation.setAttribute("aria-modal", "true");
@@ -695,15 +696,15 @@ it("mouse back/forward requests run the Back/Forward shortcuts, not behind a mod
     void navigation.open({ version: 1, kind: "settings" });
     await vi.waitFor(() => expect(navigation.snapshot().canGoBack).toBe(true));
     document.body.append(confirmation);
-    request("buzz:history-back");
+    request("colmenis:history-back");
     await Promise.resolve();
     expect(target()).toEqual({ version: 1, kind: "settings" });
     confirmation.remove();
-    request("buzz:history-back");
+    request("colmenis:history-back");
     await vi.waitFor(() =>
       expect(target()).toEqual({ version: 1, kind: "home" }),
     );
-    request("buzz:history-forward");
+    request("colmenis:history-forward");
     await vi.waitFor(() =>
       expect(target()).toEqual({ version: 1, kind: "settings" }),
     );
@@ -746,7 +747,10 @@ it("Back and Forward step through an addressable dialog, not past a confirmation
   try {
     const inputs: [() => void, () => void][] = [
       [() => keyboard("["), () => keyboard("]")],
-      [() => mouse("buzz:history-back"), () => mouse("buzz:history-forward")],
+      [
+        () => mouse("colmenis:history-back"),
+        () => mouse("colmenis:history-forward"),
+      ],
     ];
     for (const [back, forward] of inputs) {
       void navigation.open(home);
@@ -817,8 +821,8 @@ it.each(["menu", "popover"] as const)(
       await user.click(screen.getByRole("button", { name: "Open layer" }));
       const action = await screen.findByText("Layer action");
       for (const [key, historyEvent] of [
-        ["[", "buzz:history-back"],
-        ["]", "buzz:history-forward"],
+        ["[", "colmenis:history-back"],
+        ["]", "colmenis:history-forward"],
       ] as const) {
         press(action, { ctrlKey: false, metaKey: true, key });
         new Function(

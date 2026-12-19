@@ -13,7 +13,14 @@ import { createServer } from "vite";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const built = spawnSync(
   "cargo",
-  ["build", "--locked", "-p", "buzzodz-plugins", "--example", "fixture-bridge"],
+  [
+    "build",
+    "--locked",
+    "-p",
+    "colmenisodz-plugins",
+    "--example",
+    "fixture-bridge",
+  ],
   { cwd: root, encoding: "utf8" },
 );
 assert.equal(built.status, 0, built.stderr);
@@ -35,7 +42,7 @@ const binary = join(
 test("a held native registry lock cannot accumulate replacement catalog reads", {
   timeout: 30_000,
 }, async (t) => {
-  const home = await mkdtemp(join(tmpdir(), "buzz-manager-lock-"));
+  const home = await mkdtemp(join(tmpdir(), "colmenis-manager-lock-"));
   const children = [];
   function native(...args) {
     const child = spawn(binary, [home, ...args], {
@@ -111,7 +118,7 @@ test("a held native registry lock cannot accumulate replacement catalog reads", 
     await settle();
     assert.equal(plugins.startup(), "ready");
     // A separate native writer must remain observable after lock recovery.
-    await result(native("change", "disable", "buzz.links"));
+    await result(native("change", "disable", "colmenis.links"));
     t.mock.timers.tick(1000);
     assert.equal(reads.length, 3);
     await reads[2];
@@ -120,7 +127,7 @@ test("a held native registry lock cannot accumulate replacement catalog reads", 
       plugins
         .snapshot()
         .configuration.catalog.plugins.find(
-          (plugin) => plugin.manifest.id === "buzz.links",
+          (plugin) => plugin.manifest.id === "colmenis.links",
         ).enabled,
       false,
     );

@@ -201,9 +201,9 @@ it.each([
 ])(
   "closes the $target editor for account access (recovery: $recovery)",
   async ({ target, recovery }) => {
-    vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+    vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
     // Switching accounts from the sheet is the development broker's recovery.
-    if (recovery) vi.stubEnv("VITE_BUZZ_LIVE", "1");
+    if (recovery) vi.stubEnv("VITE_COLMENIS_LIVE", "1");
     let canUseRemoteAgents = true;
     const callbacks = new Set<() => void>();
     vi.stubGlobal(

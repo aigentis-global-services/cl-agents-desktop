@@ -38,7 +38,7 @@ export function newMessage(
     return { intent: { to, at } };
 }
 
-const intentOrder = "buzz-message-intent.v1";
+const intentOrder = "colmenis-message-intent.v1";
 let issued = 0;
 /** The order of a new choice: after every earlier one, in every window,
  * even when the clock moves back. */
@@ -68,7 +68,7 @@ export const newMessageTarget = (
 ): OpenTarget => ({
   version: 1,
   kind: "page",
-  pluginId: "buzz.channels",
+  pluginId: "colmenis.channels",
   pageId: "channels",
   scope,
   route: { version: 1, params: { kind: "new-message", to, at } },
@@ -80,7 +80,7 @@ export const workspaceMessageTarget = (
 ): OpenTarget => ({
   version: 1,
   kind: "page",
-  pluginId: "buzz.channels",
+  pluginId: "colmenis.channels",
   pageId: "channels",
   scope,
   route: { version: 1, params: { kind: "new-message", workspace } },

@@ -51,7 +51,7 @@ export function followUpStorage(scope: string) {
     owner() {
       if (!navigator.locks) throw new Error("Window ownership is unavailable.");
       owner ??= new Promise<string>((resolve, reject) => {
-        const name = `buzz-follow-up-window:${crypto.randomUUID()}`;
+        const name = `colmenis-follow-up-window:${crypto.randomUUID()}`;
         void navigator.locks
           .request(name, () => {
             resolve(name);
@@ -163,14 +163,14 @@ export function followUpStorage(scope: string) {
           "This browser cannot safely send saved queued messages.",
         );
       return navigator.locks.request(
-        `buzz-follow-up-chat:${scope}:${channelId}`,
+        `colmenis-follow-up-chat:${scope}:${channelId}`,
         run,
       );
     },
     async tryLock(id: string, run: () => void | Promise<void>) {
       if (!navigator.locks) return;
       await navigator.locks.request(
-        `buzz-follow-up:${scope}:${id}`,
+        `colmenis-follow-up:${scope}:${id}`,
         { ifAvailable: true },
         (lock) => {
           if (lock) return run();
@@ -182,7 +182,7 @@ export function followUpStorage(scope: string) {
         throw new Error(
           "This browser cannot safely send saved queued messages. Use a current browser.",
         );
-      return navigator.locks.request(`buzz-follow-up:${scope}:${id}`, run);
+      return navigator.locks.request(`colmenis-follow-up:${scope}:${id}`, run);
     },
   };
 }

@@ -1,5 +1,5 @@
 /** Picker light-DOM children with this slot render at the end of the preview. */
-export const PREVIEW_ACTION_SLOT = "buzz-preview-action";
+export const PREVIEW_ACTION_SLOT = "colmenis-preview-action";
 
 /** The picker's "Add emoji" action, present only while its Settings card is. */
 export function createAddEmoji() {

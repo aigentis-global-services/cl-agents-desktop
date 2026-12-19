@@ -35,7 +35,7 @@ for (const [scheme, width, scale] of [
     await page.evaluate(
       (scale) =>
         document.documentElement.style.setProperty(
-          "--buzz-text-scale",
+          "--colmenis-text-scale",
           String(scale),
         ),
       scale,
@@ -129,7 +129,7 @@ for (const [scheme, width, scale] of [
       await expect(menu).toHaveCount(0);
       await expect
         .poll(() => page.evaluate(() => window.copied.at(-1)))
-        .toBe(`buzz://message?channel=alpha&id=${message.id}`);
+        .toBe(`colmenis://message?channel=alpha&id=${message.id}`);
       const paragraph = link.locator("xpath=ancestor::p[1]");
       await paragraph.selectText();
       await paragraph.locator("strong").click({ button: "right" });
@@ -207,7 +207,7 @@ for (const [scheme, width, scale] of [
     await page.evaluate(() => getSelection()?.removeAllRanges());
     expect(
       await page.evaluate(() =>
-        [...(CSS.highlights.get("buzz-message-highlight") ?? [])]
+        [...(CSS.highlights.get("colmenis-message-highlight") ?? [])]
           .map((range) => range.toString())
           .join(""),
       ),
@@ -215,7 +215,7 @@ for (const [scheme, width, scale] of [
     expect(
       await link.evaluate(
         (element) =>
-          getComputedStyle(element, "::highlight(buzz-message-highlight)")
+          getComputedStyle(element, "::highlight(colmenis-message-highlight)")
             .backgroundColor,
       ),
     ).not.toBe("rgba(0, 0, 0, 0)");
@@ -229,7 +229,7 @@ for (const [scheme, width, scale] of [
       input.locator(":scope > p:first-child [data-source]").first(),
     ).toHaveAttribute(
       "data-source",
-      `buzz://message?channel=alpha&id=${message.id}`,
+      `colmenis://message?channel=alpha&id=${message.id}`,
     );
     await expect(input.locator(":scope > p:first-child")).toHaveText(
       /^From .+:$/,
@@ -244,7 +244,7 @@ for (const [scheme, width, scale] of [
     await expect(input.locator(":scope > p:last-child em")).toHaveCount(0);
     await expect
       .poll(() =>
-        page.evaluate(() => CSS.highlights.has("buzz-message-highlight")),
+        page.evaluate(() => CSS.highlights.has("colmenis-message-highlight")),
       )
       .toBe(false);
     if (scheme === "light") {

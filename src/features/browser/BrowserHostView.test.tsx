@@ -1510,10 +1510,10 @@ it("takes mouse back/forward requests for its page from app navigation", async (
   );
   if (!page) throw new Error("Browser page has no session");
   const app = vi.fn((event: Event) => event.defaultPrevented);
-  window.addEventListener("buzz:history-back", app);
-  window.addEventListener("buzz:history-forward", app);
+  window.addEventListener("colmenis:history-back", app);
+  window.addEventListener("colmenis:history-forward", app);
   try {
-    for (const name of ["buzz:history-back", "buzz:history-forward"]) {
+    for (const name of ["colmenis:history-back", "colmenis:history-forward"]) {
       page.dispatchEvent(new Event(name, { cancelable: true, bubbles: true }));
     }
     await waitFor(() =>
@@ -1525,7 +1525,7 @@ it("takes mouse back/forward requests for its page from app navigation", async (
       true,
     ]);
   } finally {
-    window.removeEventListener("buzz:history-back", app);
-    window.removeEventListener("buzz:history-forward", app);
+    window.removeEventListener("colmenis:history-back", app);
+    window.removeEventListener("colmenis:history-forward", app);
   }
 });

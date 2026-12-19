@@ -11,7 +11,7 @@ import { IconButton } from "../../shared/design-system/ui/IconButton";
 declare global {
   interface Window {
     /** Native document-start policy; absent in browser previews. */
-    __BUZZ_WINDOW_CONTROLS__?: { minimize: boolean; maximize: boolean };
+    __COLMENIS_WINDOW_CONTROLS__?: { minimize: boolean; maximize: boolean };
   }
 }
 
@@ -41,7 +41,7 @@ export function WindowControls() {
           {error}
         </span>
       )}
-      {window.__BUZZ_WINDOW_CONTROLS__?.minimize !== false && (
+      {window.__COLMENIS_WINDOW_CONTROLS__?.minimize !== false && (
         <IconButton
           hint="familiar"
           aria-label="Minimize window"
@@ -51,7 +51,7 @@ export function WindowControls() {
           onClick={() => void run(() => getCurrentWindow().minimize())}
         />
       )}
-      {window.__BUZZ_WINDOW_CONTROLS__?.maximize !== false && (
+      {window.__COLMENIS_WINDOW_CONTROLS__?.maximize !== false && (
         <IconButton
           hint="familiar"
           aria-label="Maximize or restore window"

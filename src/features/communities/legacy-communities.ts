@@ -3,10 +3,11 @@ import { communityDestination, relayAddress } from "./destination";
 import { enqueue } from "./known-communities";
 import type { Communities } from "./service";
 
-/** A community installed old Buzz saved, and the identity it saved it for. */
+/** A community installed the classic app saved, and the identity it saved it for. */
 export type LegacyCommunity = { relayUrl: string; pubkey?: string };
 
-const importedKey = (viewer: string) => `buzz-legacy-communities.v1:${viewer}`;
+const importedKey = (viewer: string) =>
+  `colmenis-legacy-communities.v1:${viewer}`;
 const imported = "1";
 
 let importing = 0;
@@ -40,10 +41,10 @@ function pendingRemovals(viewer: string): string[] {
   }
 }
 
-/** Offers the communities installed old Buzz saved for explicit import once,
+/** Offers the communities installed the classic app saved for explicit import once,
  * through the same write a known-community list uses: saved without a
  * session or join, so a relay that is unreachable fails only when opened, as
- * any saved community does. Only the communities old Buzz recorded for this
+ * any saved community does. Only the communities the classic app recorded for this
  * viewer's identity are taken; one saved for another identity, or that
  * records none, is not. Existing memberships stay as they are; a relay
  * already saved, not a secure origin, or saved or queued for removal at any
@@ -99,7 +100,7 @@ export function importLegacyCommunities(
           );
         known.saved = true;
       } catch (error) {
-        console.warn("Couldn't save old Buzz's import progress", error);
+        console.warn("Couldn't save the classic app's import progress", error);
       }
     }
     return known;
@@ -147,7 +148,7 @@ export function importLegacyCommunities(
       if (add.length) await communities.applySync(sync, add);
       localStorage.setItem(importedKey(viewer), imported);
     } catch (error) {
-      console.warn("Couldn't add old Buzz's communities", error);
+      console.warn("Couldn't add the classic app's communities", error);
     } finally {
       setImporting(-1);
     }

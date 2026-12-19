@@ -1,8 +1,8 @@
 {
-  "id": "buzz.agent-command-example",
+  "id": "colmenis.agent-command-example",
   "name": "Agent command example",
   "apiVersion": 1,
-  "description": "Run a saved command with its scheduling agent's Buzz identity.",
+  "description": "Run a saved command with its scheduling agent's Colmenis identity.",
   "host": {
     "processes": [
       {

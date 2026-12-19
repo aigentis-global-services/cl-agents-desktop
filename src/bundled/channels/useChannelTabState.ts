@@ -128,7 +128,7 @@ const empty: State = {
 };
 /** Specialized readers opt into native profile history without changing catch-all panels. */
 export const profileContentPanel = (entry: PanelOpening) =>
-  entry.panel.key === "buzz.profiles/profile" ||
+  entry.panel.key === "colmenis.profiles/profile" ||
   ((
     entry.panel.component as typeof entry.panel.component & {
       profileHistory?: boolean;

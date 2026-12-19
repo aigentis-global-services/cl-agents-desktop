@@ -5,8 +5,12 @@ import { loadGitHubObject } from "./object";
 import { parseGitHubReference } from "./references";
 
 afterEach(() => vi.unstubAllGlobals());
-const reference = parseGitHubReference("https://github.com/block/buzz/pull/23");
-const issue = parseGitHubReference("https://github.com/block/buzz/issues/23");
+const reference = parseGitHubReference(
+  "https://github.com/aigentis-global-services/cl-agents-core/pull/23",
+);
+const issue = parseGitHubReference(
+  "https://github.com/aigentis-global-services/cl-agents-core/issues/23",
+);
 assert.exists(reference);
 assert.exists(issue);
 it("loads PR details and preserves merged state, branches, and change counts", async () => {
@@ -34,7 +38,7 @@ it("loads PR details and preserves merged state, branches, and change counts", a
   const signal = new AbortController().signal;
   const data = await loadGitHubDetails(reference, signal);
   expect(fetch).toHaveBeenCalledWith(
-    "https://api.github.com/repos/block/buzz/pulls/23",
+    "https://api.github.com/repos/aigentis-global-services/cl-agents-core/pulls/23",
     expect.objectContaining({
       signal,
       credentials: "omit",
@@ -120,16 +124,28 @@ it("does not expose check head plumbing on non-PR objects", async () => {
 });
 
 it.each([
-  ["block/buzz", "tho/small-improvement", "tho/small-improvement"],
-  ["BLOCK/Buzz", "tho/small-improvement", "tho/small-improvement"],
-  ["contributor/buzz", "tho/small-improvement", "block:tho/small-improvement"],
+  [
+    "aigentis-global-services/cl-agents-core",
+    "tho/small-improvement",
+    "tho/small-improvement",
+  ],
+  ["BLOCK/Colmenis", "tho/small-improvement", "tho/small-improvement"],
+  [
+    "contributor/colmenis",
+    "tho/small-improvement",
+    "block:tho/small-improvement",
+  ],
   [
     "block/another-repo",
     "tho/small-improvement",
     "block:tho/small-improvement",
   ],
   [null, "tho/small-improvement", "block:tho/small-improvement"],
-  ["block/buzz", undefined, "block:tho/small-improvement"],
+  [
+    "aigentis-global-services/cl-agents-core",
+    undefined,
+    "block:tho/small-improvement",
+  ],
 ])(
   "shortens branches only for a known matching repository: %s, %s",
   async (repository, ref, label) => {
@@ -146,7 +162,7 @@ it.each([
             base: {
               label: "block:main",
               ref: "main",
-              repo: { full_name: "block/buzz" },
+              repo: { full_name: "aigentis-global-services/cl-agents-core" },
             },
           }),
         ),
@@ -166,7 +182,10 @@ it.each([
               ? `https://github.com/${repository}/tree/${ref}`
               : undefined,
         },
-        base: { label: "main", url: "https://github.com/block/buzz/tree/main" },
+        base: {
+          label: "main",
+          url: "https://github.com/aigentis-global-services/cl-agents-core/tree/main",
+        },
       },
     ]);
   },

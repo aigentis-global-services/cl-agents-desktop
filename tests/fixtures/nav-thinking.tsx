@@ -11,34 +11,34 @@ import "../../src/shared/styles/globals.css";
 import "./nav-thinking.css";
 
 const agents = {
-  buzzy: "a".repeat(64),
+  honey: "a".repeat(64),
   atlas: "b".repeat(64),
   nova: "c".repeat(64),
 };
 const channels: ChannelSummary[] = [
-  { id: "design", name: "buzz-design", channelType: "stream" },
-  { id: "development", name: "buzz-development", channelType: "stream" },
+  { id: "design", name: "colmenis-design", channelType: "stream" },
+  { id: "development", name: "colmenis-development", channelType: "stream" },
   {
-    id: "buzzy-dm",
-    name: "Buzzy",
+    id: "honey-dm",
+    name: "Honey",
     channelType: "dm",
-    participants: [agents.buzzy],
+    participants: [agents.honey],
   },
   {
     id: "group-dm",
-    name: "Buzzy, Atlas, Nova",
+    name: "Honey, Atlas, Nova",
     channelType: "dm",
     participants: Object.values(agents),
   },
 ];
 const profiles = new Map<string, Profile>([
-  [agents.buzzy, { name: "Buzzy", isAgent: true }],
+  [agents.honey, { name: "Honey", isAgent: true }],
   [agents.atlas, { name: "Atlas", isAgent: true }],
   [agents.nova, { name: "Nova", isAgent: true }],
 ]);
 type Active = Readonly<Record<string, readonly string[]>>;
 const listeners = new Set<() => void>();
-let active: Active = { design: [agents.buzzy] };
+let active: Active = { design: [agents.honey] };
 let activitySnapshot = snapshot(active);
 function snapshot(value: Active) {
   return {
@@ -168,14 +168,14 @@ const choices: { id: Scenario; label: string; activity: Active }[] = [
   {
     id: "one",
     label: "Channel · one agent",
-    activity: { design: [agents.buzzy] },
+    activity: { design: [agents.honey] },
   },
   {
     id: "two",
     label: "Channel · two agents",
-    activity: { design: [agents.buzzy, agents.atlas] },
+    activity: { design: [agents.honey, agents.atlas] },
   },
-  { id: "dm", label: "Agent DM", activity: { "buzzy-dm": [agents.buzzy] } },
+  { id: "dm", label: "Agent DM", activity: { "honey-dm": [agents.honey] } },
   {
     id: "group",
     label: "Group DM · three agents",
@@ -207,7 +207,7 @@ function Preview() {
     selectScenario(choice.id);
     setDetail(undefined);
     setActive(choice.activity);
-    if (choice.id === "dm") selectChannel("buzzy-dm");
+    if (choice.id === "dm") selectChannel("honey-dm");
     else if (choice.id === "group") selectChannel("group-dm");
     else if (choice.id === "one" || choice.id === "two")
       selectChannel("design");
@@ -311,7 +311,7 @@ function Preview() {
           </h2>
           <p className="text-body-md text-subtle">
             {detail
-              ? `${profiles.get(detail.agent)?.name ?? "Agent"} is working here. This opens ${detail.destination === "thread" ? "the thread" : "agent activity"} in Buzz.`
+              ? `${profiles.get(detail.agent)?.name ?? "Agent"} is working here. This opens ${detail.destination === "thread" ? "the thread" : "agent activity"} in Colmenis.`
               : activeNames.length
                 ? `${activeNames.join(" and ")} ${activeNames.length === 1 ? "is" : "are"} working here.`
                 : scenario === "complete"

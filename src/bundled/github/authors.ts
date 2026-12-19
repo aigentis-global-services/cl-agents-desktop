@@ -33,7 +33,7 @@ export type AuthorPolicy = Readonly<{
 
 /** The signed-in GitHub account, which agents use too. */
 export const ME = "@me";
-export const POLICY_KEY = "buzz.github.author-policy.v2";
+export const POLICY_KEY = "colmenis.github.author-policy.v2";
 /** Agents comment as the signed-in account and start with 🤖, so their own
  * comments wake nobody, and the fallback lets everyone else's wake the agent. */
 export const DEFAULT_RULES = `deny author:${ME} prefix:🤖`;

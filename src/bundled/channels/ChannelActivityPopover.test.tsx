@@ -593,7 +593,7 @@ test("working agents open their thread when linked, otherwise the conversation",
       trigger={<Button>Activity</Button>}
       agents={[first, second]}
       agentProfiles={
-        new Map([[first, { name: "Buzzy", picture: "https://safe/avatar" }]])
+        new Map([[first, { name: "Honey", picture: "https://safe/avatar" }]])
       }
       onOpenWorkingAgent={openWorkingAgent}
       onOpenAgentActivity={openAgentActivity}
@@ -620,9 +620,11 @@ test("working agents open their thread when linked, otherwise the conversation",
     "src",
     "media:https://safe/avatar",
   );
-  expect(agents.querySelectorAll(".buzz-avatar")[1]).toHaveTextContent(/\S/);
+  expect(agents.querySelectorAll(".colmenis-avatar")[1]).toHaveTextContent(
+    /\S/,
+  );
   expect(
-    agents.querySelectorAll(".buzz-avatar")[1]?.querySelector("img"),
+    agents.querySelectorAll(".colmenis-avatar")[1]?.querySelector("img"),
   ).toBeNull();
   expect(media).toHaveBeenCalledExactlyOnceWith("https://safe/avatar", "small");
   expect(ensure).not.toHaveBeenCalled();
@@ -630,7 +632,7 @@ test("working agents open their thread when linked, otherwise the conversation",
   expect(agents).toHaveTextContent("Working");
   expect(agents).not.toHaveTextContent("Open thread");
   const activityAction = screen.getByRole("button", {
-    name: "View Buzzy activity",
+    name: "View Honey activity",
   });
   expect(activityAction.closest(".navigation-item")).toBeNull();
   await user.click(activityAction);
@@ -643,7 +645,7 @@ test("working agents open their thread when linked, otherwise the conversation",
   screen.getByRole("button", { name: "Activity" }).focus();
   await user.keyboard("{Enter}");
   await user.click(
-    screen.getByRole("button", { name: "Open thread for Buzzy in Studio" }),
+    screen.getByRole("button", { name: "Open thread for Honey in Studio" }),
   );
   expect(openWorkingAgent).toHaveBeenCalledExactlyOnceWith(
     "studio",
@@ -688,7 +690,7 @@ test("a typing agent still opens its profile activity while Agent Activity is of
       channelName="Studio"
       trigger={<Button>Activity</Button>}
       agents={[agent]}
-      agentProfiles={new Map([[agent, { name: "Buzzy" }]])}
+      agentProfiles={new Map([[agent, { name: "Honey" }]])}
       onOpenWorkingAgent={openWorkingAgent}
       onOpenAgentActivity={openAgentActivity}
       onOpenThread={vi.fn()}
@@ -697,7 +699,7 @@ test("a typing agent still opens its profile activity while Agent Activity is of
   );
   screen.getByRole("button", { name: "Activity" }).focus();
   await user.keyboard("{Enter}");
-  await user.click(screen.getByRole("button", { name: "View Buzzy activity" }));
+  await user.click(screen.getByRole("button", { name: "View Honey activity" }));
   expect(openAgentActivity).toHaveBeenCalledExactlyOnceWith(
     "studio",
     agent,
@@ -707,7 +709,7 @@ test("a typing agent still opens its profile activity while Agent Activity is of
   await user.keyboard("{Enter}");
   await user.click(
     screen.getByRole("button", {
-      name: "Open conversation for Buzzy in Studio",
+      name: "Open conversation for Honey in Studio",
     }),
   );
   expect(openWorkingAgent).toHaveBeenCalledExactlyOnceWith(

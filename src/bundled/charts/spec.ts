@@ -197,7 +197,7 @@ function validateOption(input: Obj): OptionSpec {
 
 export function validateChart(input: unknown): ChartSpec {
   if (!record(input) || (input.version !== 1 && input.version !== 2))
-    throw Error("Use buzz-chart version 1 or 2");
+    throw Error("Use colmenis-chart version 1 or 2");
   return input.version === 2 ? validateOption(input) : validatePlot(input);
 }
 export function parseChart(code: string): ChartSpec {

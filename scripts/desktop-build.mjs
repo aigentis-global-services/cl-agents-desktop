@@ -11,7 +11,7 @@ import {
 // scheme only to a bundled application, so testing OS deep links there needs a
 // bundle registered with Launch Services. Windows and Linux can also use a debug
 // build for packaged deep-link behavior; ordinary `just desktop` deliberately
-// leaves the OS handler alone. All packaged builds use `buzz`.
+// leaves the OS handler alone. All packaged builds use `colmenis`.
 // Release bundling stays a plain `pnpm tauri build`.
 const args = process.argv.slice(2);
 const { forwarded, rest } = options(args, []);
@@ -72,8 +72,8 @@ if (process.platform === "darwin") {
   const signingIdentity = loadEnv(
     "development",
     root,
-    "BUZZ_DEV_SIGNING_IDENTITY",
-  ).BUZZ_DEV_SIGNING_IDENTITY;
+    "COLMENIS_DEV_SIGNING_IDENTITY",
+  ).COLMENIS_DEV_SIGNING_IDENTITY;
   if (signingIdentity) {
     config.bundle = {
       ...config.bundle,
@@ -97,7 +97,7 @@ if (result.status !== 0) process.exit(result.status ?? 1);
 if (launch) {
   if (!config.bundle?.macOS?.signingIdentity)
     console.warn(
-      "Warning: this bundle is ad-hoc signed. macOS notifications may reject it; set BUZZ_DEV_SIGNING_IDENTITY to a stable code-signing certificate.",
+      "Warning: this bundle is ad-hoc signed. macOS notifications may reject it; set COLMENIS_DEV_SIGNING_IDENTITY to a stable code-signing certificate.",
     );
   const app = fileURLToPath(
     new URL("../target/debug/bundle/macos/Colmenis.app", import.meta.url),

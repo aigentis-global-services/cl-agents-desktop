@@ -1,5 +1,5 @@
 {
-  "id": "buzz.identity-naming",
+  "id": "colmenis.identity-naming",
   "name": "Identity Naming",
   "apiVersion": 1,
   "description": "Resolve human-first display names throughout Colmenis.",

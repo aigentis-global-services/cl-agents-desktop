@@ -230,7 +230,7 @@ fn exchange_request(
             }
             Ok((
                 format!("{}/api/builderlab/viewer", broker.origin),
-                HeaderName::from_static("x-buzz-builderlab-revision"),
+                HeaderName::from_static("x-colmenis-builderlab-revision"),
                 HeaderValue::from_str(&broker.revision)
                     .map_err(|_| "Invalid development session")?,
             ))
@@ -260,7 +260,7 @@ pub(super) async fn prepare(
     auth: ViewerAuth,
     fi: &FederatedIdentity,
 ) -> Result<Option<Bootstrap>, ViewerError> {
-    let domain = buzzodz_plugins::BUILDERLAB_APPS_DOMAIN;
+    let domain = colmenisodz_plugins::BUILDERLAB_APPS_DOMAIN;
     if domain.is_empty() {
         return Ok(None);
     }
@@ -391,7 +391,7 @@ mod tests {
             let auth: ViewerAuth = serde_json::from_value(serde_json::json!({ "broker": { "origin": origin, "revision": "public-revision" } })).unwrap();
             let (url, header, value) = exchange_request(auth, &fi).unwrap();
             assert_eq!(url, format!("{origin}/api/builderlab/viewer"));
-            assert_eq!(header.as_str(), "x-buzz-builderlab-revision");
+            assert_eq!(header.as_str(), "x-colmenis-builderlab-revision");
             assert_eq!(value.to_str().unwrap(), "public-revision");
         }
         for origin in [

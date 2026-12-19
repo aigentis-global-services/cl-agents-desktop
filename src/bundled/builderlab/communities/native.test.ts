@@ -10,7 +10,7 @@ const API = "https://app.builderlab.xyz/api/goose";
 type Reply = { status?: number; body: unknown };
 
 beforeEach(() =>
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://app.builderlab.xyz"),
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://app.builderlab.xyz"),
 );
 afterEach(() => vi.unstubAllEnvs());
 
@@ -83,7 +83,7 @@ const signedIn = {
     body: {
       email: "a@example.com",
       expires_at: "2030",
-      capabilities: { can_delete_buzz_communities: true },
+      capabilities: { can_delete_colmenis_communities: true },
     },
   },
 };
@@ -109,7 +109,7 @@ it("signs in through the shared session and keeps its credential out of results"
     auth: {
       email: "a@example.com",
       expiresAt: "2030",
-      capabilities: { can_delete_buzz_communities: true },
+      capabilities: { can_delete_colmenis_communities: true },
     },
   });
   expect(JSON.stringify(value)).not.toContain("token");

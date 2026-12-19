@@ -401,7 +401,7 @@ export function PageSearch({
               onQueryChange={setQuery}
               input={input}
               enabled={pages.some(
-                (page) => page.key === "buzz.channels/channels",
+                (page) => page.key === "colmenis.channels/channels",
               )}
               scopedChannelId={scopedChannelId}
               currentChannelId={currentChannelId}

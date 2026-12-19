@@ -32,7 +32,7 @@ export type Model = {
   defaultReasoningEffort: string;
   supportedReasoningEfforts: { reasoningEffort: string; description: string }[];
 };
-/** Buzz owns model preferences; an unset choice follows Codex's
+/** Colmenis owns model preferences; an unset choice follows Codex's
  * recommendation, as does a saved model route outside the turn it picks. */
 export function resolveModel(selected: string, models: readonly Model[]) {
   return (
@@ -58,7 +58,7 @@ export const defaults: Config = {
   model: "",
   effort: "",
   instructions: "",
-  workspace: "~/.buzz",
+  workspace: "~/.colmenis",
   scope: "thread",
 };
 export function config(raw: unknown): Config {

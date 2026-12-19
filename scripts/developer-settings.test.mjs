@@ -25,7 +25,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 function directory() {
-  const root = mkdtempSync(join(tmpdir(), "buzz-logging-"));
+  const root = mkdtempSync(join(tmpdir(), "colmenis-logging-"));
   roots.push(root);
   return root;
 }
@@ -86,12 +86,12 @@ it("persists live levels before broadcasting and restores after restart without 
     });
     expect(h.send).toHaveBeenCalledWith({
       type: "custom",
-      event: "buzz:log-level",
+      event: "colmenis:log-level",
       data: { logLevel: "debug", revision: 1 },
     });
     expect(
       JSON.parse(
-        readFileSync(join(root, ".buzz/developer-settings.json"), "utf8"),
+        readFileSync(join(root, ".colmenis/developer-settings.json"), "utf8"),
       ),
     ).toEqual({ logLevel: "debug" });
   } finally {
@@ -164,15 +164,15 @@ it("rejects cross-origin, invalid and oversized writes without changing settings
 });
 it("keeps the active level when persistence fails and recovers from corrupt settings", async () => {
   const root = directory();
-  mkdirSync(join(root, ".buzz"));
-  writeFileSync(join(root, ".buzz/developer-settings.json"), "not-json");
+  mkdirSync(join(root, ".colmenis"));
+  writeFileSync(join(root, ".colmenis/developer-settings.json"), "not-json");
   const h = await harness(root);
   try {
     expect(await (await h.get()).json()).toEqual({
       logLevel: "info",
       revision: 0,
     });
-    mkdirSync(join(root, ".buzz/developer-settings.json.tmp"));
+    mkdirSync(join(root, ".colmenis/developer-settings.json.tmp"));
     expect((await h.post('{"logLevel":"trace"}')).status).toBe(500);
     expect(await (await h.get()).json()).toEqual({
       logLevel: "info",
@@ -184,7 +184,7 @@ it("keeps the active level when persistence fails and recovers from corrupt sett
   }
 });
 it("makes no unsupported settings request and retains JSON fallback protection", async () => {
-  vi.stubEnv("BUZZ_DEV_SETTINGS", "0");
+  vi.stubEnv("COLMENIS_DEV_SETTINGS", "0");
   const root = directory();
   writeFileSync(
     join(root, "index.html"),
@@ -223,7 +223,7 @@ it("makes no unsupported settings request and retains JSON fallback protection",
     );
     expect(statuses).toEqual([]);
     // Even an advertised endpoint that disappears must not get HTML fallback.
-    vi.stubEnv("BUZZ_DEV_SETTINGS", "1");
+    vi.stubEnv("COLMENIS_DEV_SETTINGS", "1");
     await expect(developerSettings()).rejects.toThrow(
       "Development settings are unavailable",
     );
@@ -239,7 +239,7 @@ it("the real serving plugin advertises settings capability to Vite modules", asy
   const root = directory();
   writeFileSync(
     join(root, "capability.js"),
-    "export default import.meta.env.BUZZ_DEV_SETTINGS;",
+    "export default import.meta.env.COLMENIS_DEV_SETTINGS;",
   );
   const server = await createViteServer({
     root,

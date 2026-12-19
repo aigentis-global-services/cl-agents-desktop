@@ -7,7 +7,11 @@ export function KeyboardShortcut({
   label: string;
 }) {
   return (
-    <kbd data-buzz-ui="" className="buzz-keyboard-shortcut" data-binding={text}>
+    <kbd
+      data-colmenis-ui=""
+      className="colmenis-keyboard-shortcut"
+      data-binding={text}
+    >
       <span className="sr-only">{label}</span>
       <span aria-hidden="true" dir="ltr">
         {text}

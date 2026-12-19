@@ -68,7 +68,7 @@ function provideKnownCommunities(root: Context, viewer: string) {
 beforeEach(() => {
   // jsdom lacks it; the agent form reveals a failed setup's error with it.
   Element.prototype.scrollIntoView = () => {};
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   vi.stubGlobal("navigator", {
     platform: "MacIntel",
     locks: {
@@ -99,7 +99,7 @@ function provideApps(root: Context) {
  * Returns a way to open this build's app once, signed in, and read the
  * sign-in route its view received. */
 function provideRecordedApps(root: Context) {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_APPS_DOMAIN", "apps.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_APPS_DOMAIN", "apps.example");
   const panels = new PanelsService(root);
   const View = vi.fn((_props: BrowserViewProps) => null);
   root.provide("browser", { available: true, View } as never);
@@ -174,8 +174,8 @@ const reply = (result: unknown): HostResponse => ({
 function fiBuild(
   respond: (url: string, body: string) => Promise<HostResponse>,
 ) {
-  vi.stubEnv("VITE_BUZZ_FEDERATED_IDENTITY", "1");
-  vi.stubEnv("VITE_BUZZ_LIVE", "0");
+  vi.stubEnv("VITE_COLMENIS_FEDERATED_IDENTITY", "1");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "0");
   const identity = federatedFixture();
   const url = (path: string) => `https://builderlab.example${path}`;
   identity.request.mockImplementation(({ path, body }) =>
@@ -199,7 +199,7 @@ it.each([undefined, "", "http://builderlab.example"])(
     const identity = fiBuild(async () => {
       throw new Error("No request expected");
     });
-    vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", url);
+    vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", url);
     const root = new Context();
     const runtime = new PluginRuntime(root, fiPlugin);
     new HostService(root);
@@ -290,7 +290,7 @@ it.each([
               : { communities: [], can_create: true, agents: [], status: 1 },
       ),
     );
-    vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+    vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
     const root = new Context();
     const runtime = new PluginRuntime(root, fiPlugin);
     new HostService(root);
@@ -363,8 +363,8 @@ it.each([
 );
 
 it("a build with neither NIP-FI nor the development broker has no Builderlab", async () => {
-  vi.stubEnv("VITE_BUZZ_FEDERATED_IDENTITY", "0");
-  vi.stubEnv("VITE_BUZZ_LIVE", "0");
+  vi.stubEnv("VITE_COLMENIS_FEDERATED_IDENTITY", "0");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "0");
   const root = new Context();
   const runtime = new PluginRuntime(root, async () => builderlab);
   new HostService(root);
@@ -487,7 +487,7 @@ it.each([undefined, false, true])(
       await user.keyboard("{Escape}");
       if (capability !== true) {
         const status = screen.getByText("Unavailable for this account", {
-          selector: ".buzz-preference-row-description span",
+          selector: ".colmenis-preference-row-description span",
         });
         await waitFor(() => expect(status).toHaveFocus());
         expect(status).toHaveAttribute("tabindex", "-1");
@@ -508,8 +508,10 @@ it.each([undefined, false, true])(
           screen.getByRole("heading", { name: "Remote agents" }),
         ).toBeInTheDocument();
         const row = screen
-          .getByText("Builderlab", { selector: ".buzz-preference-row-label" })
-          .closest(".buzz-preference-row");
+          .getByText("Builderlab", {
+            selector: ".colmenis-preference-row-label",
+          })
+          .closest(".colmenis-preference-row");
         expect(row).toHaveTextContent("Unavailable for this account");
         expect(row?.querySelector("button")).toBeNull();
         await expect(
@@ -764,8 +766,8 @@ it.each([true, false])(
 );
 
 it("signs in through the native NIP-FI session in an FI build, with no OAuth or token in the renderer", async () => {
-  vi.stubEnv("VITE_BUZZ_FEDERATED_IDENTITY", "1");
-  vi.stubEnv("VITE_BUZZ_LIVE", "0");
+  vi.stubEnv("VITE_COLMENIS_FEDERATED_IDENTITY", "1");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "0");
   const viewer = "01".repeat(32);
   native.invoke.mockImplementation(async (command) => {
     if (command === "nsec_backup_session" || command === "nsec_backup_retry")
@@ -876,7 +878,7 @@ it("signs in through the native NIP-FI session in an FI build, with no OAuth or 
     expect(navigation.open).toHaveBeenCalledExactlyOnceWith({
       version: 1,
       kind: "page",
-      pluginId: "buzz.agents",
+      pluginId: "colmenis.agents",
       pageId: "agents",
       route: { version: 1, params: { agent: saved.pubkey } },
     });
@@ -903,7 +905,7 @@ it("signs in through the native NIP-FI session in an FI build, with no OAuth or 
     const question = {
       timeoutMs: 30_000,
       state: "test",
-      community: "wss://buzz.example.com",
+      community: "wss://colmenis.example.com",
       questions: { a: { type: "yes_no" as const, instructions: "test" } },
     };
     await expect(
@@ -1177,7 +1179,7 @@ it.for([
       expect(provider?.status()).toBe("ready");
       expect(decisions.backend()).toBe("block.builderlab/builderlab");
       expect(decisions.status()).toBe("ready");
-      // Sign-in also checks the account's linked Buzz identity, and the
+      // Sign-in also checks the account's linked Colmenis identity, and the
       // account's community list follows through the same native session:
       // the complete list is read once. The card's Communities section reads
       // the account's identity and its hosted communities.
@@ -1217,8 +1219,8 @@ it.for([
       // Both writes happen after Beekeeper has returned the identity. Neither
       // failure may turn a retry into a second backend creation.
       for (const failedKey of [
-        `buzz.builderlab.adapter-identity.v1:${hostedKey}`,
-        "buzz.agents.unfinished.v1",
+        `colmenis.builderlab.adapter-identity.v1:${hostedKey}`,
+        "colmenis.agents.unfinished.v1",
       ]) {
         const setItem = localStorage.setItem.bind(localStorage);
         const storageFailure = vi
@@ -1492,7 +1494,7 @@ it.for([
       expect(createAgent).not.toHaveBeenCalled();
       expect(create).toBeDisabled();
       createAgent.mockRestore();
-      const group = model.closest(".buzz-settings-group");
+      const group = model.closest(".colmenis-settings-group");
       expect(group).toContainElement(
         within(createDialog).getByRole("combobox", { name: "Harness" }),
       );
@@ -1807,8 +1809,8 @@ it("opens Manage plugins from its agents' Activity tab while Agent Activity is o
 });
 
 it("uses one development-server login for the Settings account, hosting and remote agents, without native OAuth", async () => {
-  vi.stubEnv("VITE_BUZZ_LIVE", "1");
-  vi.stubEnv("VITE_BUZZ_FEDERATED_IDENTITY", "0");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "1");
+  vi.stubEnv("VITE_COLMENIS_FEDERATED_IDENTITY", "0");
   let receive: ((event: { data: string }) => void) | undefined;
   const state = (signedIn: boolean) => ({
     revision: signedIn ? "server-one" : "server-two",
@@ -1963,7 +1965,7 @@ it("uses one development-server login for the Settings account, hosting and remo
     const question = {
       timeoutMs: 30_000,
       state: "test",
-      community: "wss://buzz.example.com",
+      community: "wss://colmenis.example.com",
       questions: { a: { type: "yes_no" as const, instructions: "test" } },
     };
     await expect(

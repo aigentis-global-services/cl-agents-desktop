@@ -90,7 +90,7 @@ test("GitHub visits restore through native history and reload; X skips their ret
   // panel so this exercises the real bundled GitHub owner.
   await page.addInitScript(() =>
     localStorage.setItem(
-      "buzzodz.plugins.v1",
+      "colmenisodz.plugins.v1",
       JSON.stringify({ version: 2, enabled: { "fixture.notes": false } }),
     ),
   );
@@ -109,7 +109,7 @@ test("GitHub visits restore through native history and reload; X skips their ret
   );
   const channelVisit = (await address()).entry.id;
   const tabs = page.locator(
-    '[data-panel-workspace] [role="tab"][data-tab-value^="buzz.github/object:"]',
+    '[data-panel-workspace] [role="tab"][data-tab-value^="colmenis.github/object:"]',
   );
   const panel = page.getByRole("complementary", {
     name: "GitHub",
@@ -434,7 +434,7 @@ async function openGitHub(page, app) {
     page.getByRole("heading", { name: "Bulk close fixture #43", exact: true }),
   ).toBeVisible();
   return page.locator(
-    '[data-panel-workspace] [role="tab"][data-tab-value^="buzz.github/object:"]',
+    '[data-panel-workspace] [role="tab"][data-tab-value^="colmenis.github/object:"]',
   );
 }
 
@@ -479,7 +479,7 @@ test("Close all retires mixed active and inactive content visits", async ({
 }) => {
   await page.addInitScript(() =>
     localStorage.setItem(
-      "buzzodz.plugins.v1",
+      "colmenisodz.plugins.v1",
       JSON.stringify({ version: 2, enabled: { "fixture.notes": false } }),
     ),
   );
@@ -519,7 +519,7 @@ for (const keep of ["thread", "GitHub"]) {
   }) => {
     await page.addInitScript(() =>
       localStorage.setItem(
-        "buzzodz.plugins.v1",
+        "colmenisodz.plugins.v1",
         JSON.stringify({ version: 2, enabled: { "fixture.notes": false } }),
       ),
     );

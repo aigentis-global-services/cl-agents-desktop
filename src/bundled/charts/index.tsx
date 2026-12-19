@@ -5,9 +5,9 @@ import { ChartExpand } from "./ChartExpand";
 export const inject = ["conversation"];
 export const apply: PluginModule["apply"] = (ctx) => {
   ctx.conversation.registerCodeBlock({
-    id: "buzz-chart",
+    id: "colmenis-chart",
     title: "Chart",
-    matches: (language) => language.toLowerCase() === "buzz-chart",
+    matches: (language) => language.toLowerCase() === "colmenis-chart",
     component: Chart,
     action: ChartExpand,
   });

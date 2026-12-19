@@ -1,4 +1,4 @@
-//! A closed main window comes back whenever Buzz becomes the active app.
+//! A closed main window comes back whenever Colmenis becomes the active app.
 //!
 //! Closing the main window hides it (see the `CloseRequested` handler). AppKit
 //! sends Reopen, which shows it again, only for Dock and Finder reopens;
@@ -44,7 +44,7 @@ pub(crate) fn install<R: Runtime>(app: &AppHandle<R>) {
             return;
         }
         if let Err(error) = crate::notifications::focus(&window) {
-            eprintln!("Could not show the Buzz window: {error}");
+            eprintln!("Could not show the Colmenis window: {error}");
         }
     });
     // With no queue, AppKit runs the block on the main thread that posts the

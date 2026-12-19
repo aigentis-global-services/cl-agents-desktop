@@ -5,7 +5,7 @@
   padding: var(--space-4);
 }
 
-/* Literal colors are the spectrum's artwork, matching the original Buzz picker. */
+/* Literal colors are the spectrum's artwork, matching the original Colmenis picker. */
 .spectrum {
   position: relative;
   height: 14rem;

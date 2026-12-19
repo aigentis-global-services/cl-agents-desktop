@@ -13,13 +13,13 @@ export function threadId(value) {
   if (/^[a-f0-9]{64}$/i.test(value)) return value.toLowerCase();
   try {
     const url = new URL(value);
-    if (url.protocol !== "buzz:" || url.hostname !== "message")
+    if (url.protocol !== "colmenis:" || url.hostname !== "message")
       throw new Error();
     const id = url.searchParams.get("thread") || url.searchParams.get("id");
     if (/^[a-f0-9]{64}$/i.test(id)) return id.toLowerCase();
   } catch {}
   throw new Error(
-    "Use a Buzz thread ID, buzz://message link, or --file /absolute/session.jsonl",
+    "Use a Colmenis thread ID, colmenis://message link, or --file /absolute/session.jsonl",
   );
 }
 async function* files(root) {
@@ -93,24 +93,24 @@ export async function createInspector({
   rates = {},
 }) {
   const home = homedir();
-  // Buzz's Codex home (see src/bundled/codex/codex.sh), then the user's,
-  // which holds threads from older Buzz builds.
-  const buzzCodex =
+  // Colmenis's Codex home (see src/bundled/codex/codex.sh), then the user's,
+  // which holds threads from older Colmenis builds.
+  const colmenisCodex =
     process.platform === "darwin"
-      ? join(home, "Library/Application Support/Buzz/codex-home")
+      ? join(home, "Library/Application Support/Colmenis/codex-home")
       : join(
           process.env.XDG_DATA_HOME || join(home, ".local/share"),
-          "buzz/codex-home",
+          "colmenis/codex-home",
         );
   const userCodex = process.env.CODEX_HOME || join(home, ".codex");
   roots ??= [
-    ...[buzzCodex, userCodex].flatMap((codex) => [
+    ...[colmenisCodex, userCodex].flatMap((codex) => [
       join(codex, "sessions"),
       join(codex, "archived_sessions"),
     ]),
     join(process.env.CLAUDE_CONFIG_DIR || join(home, ".claude"), "projects"),
   ];
-  traceRoot ??= join(home, ".buzz", "session-debug");
+  traceRoot ??= join(home, ".colmenis", "session-debug");
   const known = new Map();
   let candidates = file ? [{ path: resolve(file) }] : [];
   let scanned = 0;
@@ -281,7 +281,7 @@ async function main() {
   const args = process.argv.slice(2);
   if (!args.length || args.includes("--help")) {
     console.log(
-      'Usage: bin/node scripts/session-debug.mjs <thread-id|buzz://message?...> [--no-open] [--rates rates.json]\n       bin/node scripts/session-debug.mjs --file session.jsonl [--no-open]\nRates: {"exact-model-id":{"input":2,"output":10,"cached":0.2,"written":2.5}} in USD per million tokens.',
+      'Usage: bin/node scripts/session-debug.mjs <thread-id|colmenis://message?...> [--no-open] [--rates rates.json]\n       bin/node scripts/session-debug.mjs --file session.jsonl [--no-open]\nRates: {"exact-model-id":{"input":2,"output":10,"cached":0.2,"written":2.5}} in USD per million tokens.',
     );
     return;
   }

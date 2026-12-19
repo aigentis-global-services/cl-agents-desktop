@@ -13,7 +13,7 @@ import {
 import type { RelaySession } from "../relay/session";
 import type { ComposerSession } from "./composer-session";
 import { MessageLink } from "../conversation/MessageLink";
-import { parseBuzzLink } from "../navigation/buzz-links";
+import { parseColmenisLink } from "../navigation/colmenis-links";
 import { bareHostParts, messageLinkParts } from "./message-link-parts";
 import { labelText } from "./label-text";
 import { placeholder } from "./placeholder-characters";
@@ -463,7 +463,7 @@ function remarkInlineContent(protectedContent: ProtectedContent) {
         plain += child.value.slice(end);
         if (plain) parts.push({ text: plain });
         return parts.map((part) => ({
-          type: "buzzInlineContent",
+          type: "colmenisInlineContent",
           data: {
             hName: "span",
             hProperties: {
@@ -711,10 +711,10 @@ function PreparedMessageMarkdown({
     a: ({ href: target, children }) => {
       const href =
         target &&
-        (parseBuzzLink(target) ||
+        (parseColmenisLink(target) ||
         profileKey(target) ||
         (interactive &&
-          !/^(?:https?|buzz|nostr):/i.test(target) &&
+          !/^(?:https?|colmenis|nostr):/i.test(target) &&
           canOpenLink?.(target))
           ? target
           : safeLinkUrl(target));

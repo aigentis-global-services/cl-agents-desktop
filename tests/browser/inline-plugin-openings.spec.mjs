@@ -21,7 +21,7 @@ const titled = (page, name) =>
 const side = (page) => page.locator("[data-panel-workspace]");
 // The visit's target, as the browser history entry records it.
 const address = (page) =>
-  page.evaluate(() => history.state.buzzNavigationV1.entry.target);
+  page.evaluate(() => history.state.colmenisNavigationV1.entry.target);
 
 async function chooseModel(page, panel) {
   const model = panel.getByRole("combobox", { name: "Model", exact: true });
@@ -151,7 +151,7 @@ test("a Solo chat link goes to the chat instead of opening its tab", async ({
   app.append(
     "primary",
     "alpha",
-    "Please review [the chat](buzz://channel/beta)",
+    "Please review [the chat](colmenis://channel/beta)",
   );
   await activate(page.getByRole("link", { name: "the chat" }));
   await expect.poll(async () => (await address(page)).channelId).toBe("beta");

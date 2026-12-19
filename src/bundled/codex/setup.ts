@@ -1,4 +1,4 @@
-// Codex on this computer: Buzz's own copy, whether it is signed in, and
+// Codex on this computer: Colmenis's own copy, whether it is signed in, and
 // keeping that copy on the latest release. Each step runs as a declared
 // process; the copy lives apart from any `codex` the user installed, and
 // shares their `~/.codex` sign-in and settings.
@@ -86,14 +86,14 @@ async function printed(spawn: Spawn, id: string, count: number) {
   const { code, stdout, stderr } = await collect(spawn, id, []);
   const lines = stdout.trim().split("\n");
   if (code !== 0 || lines.length < count || lines.some((line) => !line))
-    throw new Error(stderr.trim() || `Buzz's Codex ${id} is unavailable`);
+    throw new Error(stderr.trim() || `Colmenis's Codex ${id} is unavailable`);
   return lines;
 }
 
 const homes = new WeakMap<Spawn, Promise<string>>();
-/** Buzz's Codex home, where protected agents run as `codex.sh run` does. Only
+/** Colmenis's Codex home, where protected agents run as `codex.sh run` does. Only
  * a success is kept: a failure is looked up again. */
-export function buzzHome(spawn: Spawn) {
+export function colmenisHome(spawn: Spawn) {
   const known = homes.get(spawn);
   if (known) return known;
   const found = printed(spawn, "home", 1).then(([home = ""]) => home);
@@ -104,8 +104,8 @@ export function buzzHome(spawn: Spawn) {
   return found;
 }
 
-/** Makes Buzz's review home again, which holds only the sign-in and links to
- * the state folder, and returns both with the ChatGPT workspace a Buzz sign-in
+/** Makes Colmenis's review home again, which holds only the sign-in and links to
+ * the state folder, and returns both with the ChatGPT workspace a Colmenis sign-in
  * recorded, while the sign-in still names it. Each review starts with it. */
 export async function reviewHome(spawn: Spawn) {
   const [home = "", state = "", workspace] = await printed(spawn, "review", 2);
@@ -116,7 +116,7 @@ export async function checkCodex(spawn: Spawn): Promise<CodexStatus> {
   let version: string;
   try {
     const result = await collect(spawn, "codex", ["--version"]);
-    // The launcher's answer when Buzz has no copy yet.
+    // The launcher's answer when Colmenis has no copy yet.
     if (result.code === 127) return { state: "missing" };
     if (result.code !== 0)
       return {
@@ -185,10 +185,10 @@ const pinned =
   (id, options) =>
     spawn(id, {
       ...options,
-      env: { ...options?.env, BUZZ_CODEX_VERSION: version },
+      env: { ...options?.env, COLMENIS_CODEX_VERSION: version },
     });
 
-/** A downloaded release must start and answer the protocol Buzz drives it
+/** A downloaded release must start and answer the protocol Colmenis drives it
  * with, listing its models without a turn, before any session uses it. */
 async function testRelease(spawn: Spawn, version: string) {
   const release = pinned(spawn, version);
@@ -242,8 +242,8 @@ export class CodexSetup {
   private cancelled = false;
   /** Releases that failed their test, not downloaded again until restart. */
   private readonly refused = new Set<string>();
-  /** Looking for Buzz's copy or downloading one, which deliveries wait for
-   * while Buzz has found no copy to run. */
+  /** Looking for Colmenis's copy or downloading one, which deliveries wait for
+   * while Colmenis has found no copy to run. */
   private holding: Promise<void> | undefined;
   private checked: Promise<CodexStatus> | undefined;
 
@@ -288,7 +288,7 @@ export class CodexSetup {
     return this.checked;
   }
 
-  /** Moves Buzz's copy to the latest release. Unless `needed`, a computer
+  /** Moves Colmenis's copy to the latest release. Unless `needed`, a computer
    * without a copy is left without one: the download is large. */
   update(needed: boolean) {
     const spawn = this.spawn;
@@ -304,7 +304,7 @@ export class CodexSetup {
     );
   }
 
-  /** Holds a delivery while Buzz looks for its copy and downloads a first
+  /** Holds a delivery while Colmenis looks for its copy and downloads a first
    * one, so a mention sent meanwhile is answered rather than lost to a
    * missing copy. Once a copy is found, updating it holds nothing. */
   async installed(signal: AbortSignal) {
@@ -349,7 +349,7 @@ export class CodexSetup {
     return held;
   }
 
-  /** Installs or updates Buzz's copy, or runs sign-in; then checks again.
+  /** Installs or updates Colmenis's copy, or runs sign-in; then checks again.
    * Asked for by the person, it also retries a release that failed its test,
    * and shows only this step's output. */
   run(step: "install" | "login", asked = true) {
@@ -435,7 +435,9 @@ export class CodexSetup {
       this.refused.add(latest);
       const reason = `Codex ${latest} failed its test: ${message(error)}`;
       this.set({
-        notice: current ? `${reason}. Buzz keeps using ${current}.` : reason,
+        notice: current
+          ? `${reason}. Colmenis keeps using ${current}.`
+          : reason,
       });
       throw new Error(reason);
     }

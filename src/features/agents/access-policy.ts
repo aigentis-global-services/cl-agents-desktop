@@ -34,7 +34,7 @@ export type AccessGrant = "person" | "channel" | "dm";
  * whether that channel is a one-to-one DM. */
 export type AccessPlace = Readonly<{ channel?: string; dm?: boolean }>;
 
-/** The tag an agent's restricted-session post carries, added by its Buzz
+/** The tag an agent's restricted-session post carries, added by its Colmenis
  * tool server and never by the model: the pubkey of the person it answers.
  * Another agent of the same owner judges that post as that person's, never
  * as the owner's, though it carries the owner's attestation. */

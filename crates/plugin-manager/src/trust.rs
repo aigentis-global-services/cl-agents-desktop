@@ -1,6 +1,6 @@
 //! Plugin trust: a local JSON file, beside the profile folders, that limits which publisher
 //! keys may run external plugins. Without the file, any valid signature is accepted. With
-//! it, only listed publishers run, plus the saved Buzz human identity when self-developed
+//! it, only listed publishers run, plus the saved Colmenis human identity when self-developed
 //! plugins are allowed. An unusable file blocks every external plugin rather than
 //! silently dropping the restriction.
 use crate::{atomic_write, managed::read_file, Result};
@@ -13,7 +13,7 @@ use std::{
 };
 
 pub const FILE_NAME: &str = "plugin-trust.json";
-pub const PATH_ENV: &str = "BUZZ_PLUGIN_TRUST";
+pub const PATH_ENV: &str = "COLMENIS_PLUGIN_TRUST";
 const MAX_BYTES: u64 = 64 * 1024;
 const MAX_PUBLISHERS: usize = 64;
 const MAX_NAME_CHARS: usize = 80;
@@ -39,7 +39,7 @@ pub enum Status {
     Invalid {
         reason: String,
     },
-    /// `BUZZ_PLUGIN_TRUST` names a file that does not exist. Like `Invalid`, no external
+    /// `COLMENIS_PLUGIN_TRUST` names a file that does not exist. Like `Invalid`, no external
     /// plugin may run, so a mistyped or undeployed policy never lifts the restriction;
     /// unlike it, `update` may create the file.
     Missing,
@@ -52,7 +52,7 @@ pub struct Trust {
     pub status: Status,
 }
 
-/// `BUZZ_PLUGIN_TRUST` when set, otherwise the file beside the profile folders.
+/// `COLMENIS_PLUGIN_TRUST` when set, otherwise the file beside the profile folders.
 pub fn load(root: &Path, env: Option<OsString>) -> Trust {
     let explicit = env.as_ref().is_some_and(|value| !value.is_empty());
     let path = match env.filter(|value| !value.is_empty()) {
@@ -218,7 +218,7 @@ impl Trust {
             }
         }
         Err(format!(
-            "Publisher {publisher} is not trusted; add it with buzzodz plugin trust add"
+            "Publisher {publisher} is not trusted; add it with colmenisodz plugin trust add"
         ))
     }
 
@@ -270,7 +270,7 @@ impl Trust {
     }
 }
 
-/// The saved Buzz human identity's public key, read from secure storage at most once per
+/// The saved Colmenis human identity's public key, read from secure storage at most once per
 /// process so catalog polling never repeats a read or a prompt. A missing identity or
 /// busy storage is retried; any other failure is kept until restart.
 pub fn own_publisher() -> Result<String> {

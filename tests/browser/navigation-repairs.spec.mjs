@@ -4,13 +4,13 @@ import { test, expect } from "./fixture.mjs";
 import { open } from "./timeline.mjs";
 
 test.use({
-  enabledPlugins: ["buzz.workflows"],
+  enabledPlugins: ["colmenis.workflows"],
   historyCounts: { alpha: 1, beta: 1 },
 });
 // Regressions independently reproduced by Pinky against the first wiring handoff.
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const entry = (page) =>
-  page.evaluate(() => history.state.buzzNavigationV1.entry);
+  page.evaluate(() => history.state.colmenisNavigationV1.entry);
 
 test("Back restores Personal space without inheriting the active community", async ({
   page,
@@ -53,7 +53,7 @@ test("keyboard Retry keeps focus when the retry fails in place", async ({
     pageId: "x",
   };
   await page.goto(
-    `${app.origin}/#buzz=${encodeURIComponent(JSON.stringify(missing))}`,
+    `${app.origin}/#colmenis=${encodeURIComponent(JSON.stringify(missing))}`,
   );
   const retry = button(page, "Try again");
   await retry.focus();
@@ -82,7 +82,7 @@ test("keyboard Retry hands off focus while reconnecting a failed Messages tab op
   // Start outside Messages so its header activation owns preserve-focus intent.
   // Settings also reads the community profile through /session, racing this gate.
   await page.goto(
-    `${app.origin}/#buzz=${encodeURIComponent(JSON.stringify({ version: 1, kind: "page", pluginId: "buzz.workflows", pageId: "workflows" }))}`,
+    `${app.origin}/#colmenis=${encodeURIComponent(JSON.stringify({ version: 1, kind: "page", pluginId: "colmenis.workflows", pageId: "workflows" }))}`,
   );
   await expect
     .poll(async () => (await entry(page)).target.pageId)
@@ -193,7 +193,7 @@ test("An edited navigation hash opens its destination and survives reload and Ba
   const alpha = await entry(page);
   await page.evaluate(() => {
     location.hash =
-      "#buzz=" +
+      "#colmenis=" +
       encodeURIComponent(
         JSON.stringify({ version: 1, kind: "settings", section: "appearance" }),
       );
@@ -221,12 +221,12 @@ const launchTest = test.extend({ launchAnimation: true });
 launchTest(
   "malformed navigation addresses fail explicitly on cold and warm entry",
   async ({ page, app }) => {
-    await page.goto(`${app.origin}/#buzz=%7B`);
+    await page.goto(`${app.origin}/#colmenis=%7B`);
     const failed = page.getByRole("heading", {
       name: "This link doesn’t work",
       exact: true,
     });
-    await expect(page.locator("#buzz-launch")).toHaveCount(0);
+    await expect(page.locator("#colmenis-launch")).toHaveCount(0);
     await expect(failed).toBeVisible();
     const card = page.locator('.page-status[role="alert"]');
     // Opened cold, there is nowhere to go back to: Messages did not fail.
@@ -236,11 +236,11 @@ launchTest(
     await expect(failed).toBeHidden();
     await page.getByRole("tab", { name: "Agents", exact: true }).click();
     await page.evaluate(() => {
-      location.hash = "#buzz=%7B";
+      location.hash = "#colmenis=%7B";
     });
     await expect(failed).toBeVisible({ timeout: 1500 });
     await page.reload();
-    await expect(page.locator("#buzz-launch")).toHaveCount(0);
+    await expect(page.locator("#colmenis-launch")).toHaveCount(0);
     await expect(failed).toBeVisible();
     const history = page.getByRole("navigation", {
       name: "Navigation history",

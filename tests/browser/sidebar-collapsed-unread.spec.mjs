@@ -49,7 +49,7 @@ test("collapsed headings follow unread, confirmed mute and read changes", async 
   await expect(beta).toBeHidden();
   for (const mode of ["light", "dark"]) {
     await page.evaluate((mode) => {
-      localStorage.setItem("buzz-appearance.v1", mode);
+      localStorage.setItem("colmenis-appearance.v1", mode);
       window.dispatchEvent(
         new StorageEvent("storage", { key: null, storageArea: localStorage }),
       );
@@ -67,7 +67,7 @@ test("collapsed headings follow unread, confirmed mute and read changes", async 
     ]) {
       await resize.press(key);
       await page.evaluate((scale) => {
-        localStorage.setItem("buzz-font-scale.v1", String(scale));
+        localStorage.setItem("colmenis-font-scale.v1", String(scale));
         window.dispatchEvent(
           new StorageEvent("storage", { key: null, storageArea: localStorage }),
         );

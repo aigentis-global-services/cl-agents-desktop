@@ -86,7 +86,7 @@
   @apply text-body-sm;
   margin: var(--space-3) 0 0;
 }
-.section > :is(button, [data-buzz-ui]) {
+.section > :is(button, [data-colmenis-ui]) {
   width: 100%;
 }
 
@@ -114,7 +114,7 @@
 }
 
 /* biome-ignore lint/correctness/noUnknownPseudoClass: Status-owned popup portals keep their own scoped geometry. */
-:global(.buzz-menu-popup[data-status-menu]) {
+:global(.colmenis-menu-popup[data-status-menu]) {
   --floating-inset: var(--space-2);
   --interaction-row-hover: var(--affordance-subtle-hover);
   padding: var(--space-2);

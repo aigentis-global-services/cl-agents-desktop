@@ -10,7 +10,7 @@ test("editable composer renders links and mentions while preserving source and n
   // Keep the empty-after-send contract under test; agent-prefill behavior has
   // separate coverage in mention-edit.spec.mjs.
   await page.addInitScript(() => {
-    localStorage.setItem("buzz-remember-mentioned-agents.v1", "off");
+    localStorage.setItem("colmenis-remember-mentioned-agents.v1", "off");
   });
   const server = await createServer({
     root: fileURLToPath(new URL("../../", import.meta.url)),
@@ -138,7 +138,8 @@ test("editable composer renders links and mentions while preserving source and n
     await expect(input).toHaveJSProperty("value", "Replaced selection");
     await expect(input.locator("[data-editor-selected]")).toHaveCount(0);
 
-    const mouseSource = "Before https://github.com/block/buzz-app/pulls after";
+    const mouseSource =
+      "Before https://github.com/aigentis-global-services/cl-agents-desktop/pulls after";
     await input.fill(mouseSource);
     for (const target of [input, input.locator("[data-source]")]) {
       await page.keyboard.press("ArrowRight");
@@ -173,7 +174,7 @@ test("editable composer renders links and mentions while preserving source and n
     ).toEqual([0, mouseSource.length]);
 
     const text =
-      "Review [**GitHub**](https://github.com/block/buzz-app) in #design with ";
+      "Review [**GitHub**](https://github.com/aigentis-global-services/cl-agents-desktop) in #design with ";
     await input.fill(text);
     await input.press("End");
     await page
@@ -251,7 +252,8 @@ test("editable composer renders links and mentions while preserving source and n
     await expect(input).toHaveJSProperty("value", pasted);
     await expect(preview.locator(".inline-chip")).toHaveCount(0);
     // A rendered item at the end must have a real caret box after its label.
-    const linkSource = "See https://github.com/block/buzz-app";
+    const linkSource =
+      "See https://github.com/aigentis-global-services/cl-agents-desktop";
     await input.fill(linkSource);
     const caretBox = await input.evaluate((el) => {
       const range = getSelection().getRangeAt(0).cloneRange();
@@ -331,11 +333,12 @@ test("editable composer renders links and mentions while preserving source and n
     // The edit left the URL plain, so neither flavor links it.
     expect(copied).toEqual({
       text: linkSource,
-      html: `<div data-buzz-copy="composer"><p>${linkSource}</p></div>`,
+      html: `<div data-colmenis-copy="composer"><p>${linkSource}</p></div>`,
     });
 
     // Paste, Space and continued typing must not require refocusing the field.
-    const pastedUrl = "https://github.com/block/buzz-app/pulls";
+    const pastedUrl =
+      "https://github.com/aigentis-global-services/cl-agents-desktop/pulls";
     // Delete at a rendered boundary is a text edit, including native commands
     // without keydown. It must not consume only the invisible caret marker.
     for (const nativeCommand of browserName === "webkit"
@@ -515,12 +518,14 @@ test("editable composer renders links and mentions while preserving source and n
     await expect(input).toHaveJSProperty("value", "AY\nnextBC");
 
     await input.fill("");
-    await input.pressSequentially("https://github.com/block/buzz-app");
+    await input.pressSequentially(
+      "https://github.com/aigentis-global-services/cl-agents-desktop",
+    );
     await expect(input.locator('[data-link-kind="github"]')).toHaveCount(1);
     await input.pressSequentially(" after");
     await expect(input).toHaveJSProperty(
       "value",
-      "https://github.com/block/buzz-app after",
+      "https://github.com/aigentis-global-services/cl-agents-desktop after",
     );
     await input.locator("[data-source]").dblclick();
     await input.pressSequentially("https://drive.google.com/file/edited");
@@ -637,7 +642,7 @@ test("Up and Down move one line at a time through links that wrap", async ({
   // a real browser at a width where both links wrap.
   await page.setViewportSize({ width: 480, height: 900 });
   await page.addInitScript(() => {
-    localStorage.setItem("buzz-remember-mentioned-agents.v1", "off");
+    localStorage.setItem("colmenis-remember-mentioned-agents.v1", "off");
   });
   const server = await createServer({
     root: fileURLToPath(new URL("../../", import.meta.url)),
@@ -660,7 +665,7 @@ test("Up and Down move one line at a time through links that wrap", async ({
     const title =
       "Add fully custom Auth0 login screens with staging and production rollout tooling";
     const link = (label, pull) =>
-      `[${label}](https://github.com/block/buzz/pull/${pull})`;
+      `[${label}](https://github.com/aigentis-global-services/cl-agents-core/pull/${pull})`;
     // The first link starts its paragraph, so its first line holds only link
     // text. The second wraps twice, so its middle line does too.
     const first = link(title, 1);
@@ -1160,7 +1165,7 @@ test("Apple paragraph commands cross a link instead of stopping at it", async ({
   // Only a real browser runs the native commands the editor must replace.
   test.skip(process.platform !== "darwin", "Apple key bindings");
   await page.addInitScript(() => {
-    localStorage.setItem("buzz-remember-mentioned-agents.v1", "off");
+    localStorage.setItem("colmenis-remember-mentioned-agents.v1", "off");
   });
   const server = await createServer({
     root: fileURLToPath(new URL("../../", import.meta.url)),
@@ -1179,7 +1184,8 @@ test("Apple paragraph commands cross a link instead of stopping at it", async ({
       name: "Message #design",
       exact: true,
     });
-    const link = "https://github.com/block/buzz/pull/117/changes";
+    const link =
+      "https://github.com/aigentis-global-services/cl-agents-core/pull/117/changes";
     const text = `top line\nbefore ${link} after\nend line`;
     const start = text.indexOf("before");
     const end = text.indexOf("\nend");

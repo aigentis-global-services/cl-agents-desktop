@@ -1,4 +1,4 @@
-// What a turn a mention or DM starts adds to the Buzz base prompt, whose
+// What a turn a mention or DM starts adds to the Colmenis base prompt, whose
 // sections are in `./sections`.
 import mentionPrompt from "./mention_prompt.md?raw";
 

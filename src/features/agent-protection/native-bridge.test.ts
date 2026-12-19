@@ -75,11 +75,11 @@ it("uses native transport authority and preserves the exact evidence", async () 
   const check = vi.fn<AgentProtection["check"]>().mockResolvedValue();
   const f = await fixture(check);
   expect(f.bridge.env).toEqual({
-    BUZZ_SECURITY_CONTEXT: "1",
-    BUZZ_SECURITY_TOOL: "1",
-    BUZZ_SECURITY_TOOL_RESULT: "1",
-    BUZZ_SECURITY_URL: "http://127.0.0.1:1234/mcp",
-    BUZZ_SECURITY_TOKEN: "native-owned",
+    COLMENIS_SECURITY_CONTEXT: "1",
+    COLMENIS_SECURITY_TOOL: "1",
+    COLMENIS_SECURITY_TOOL_RESULT: "1",
+    COLMENIS_SECURITY_URL: "http://127.0.0.1:1234/mcp",
+    COLMENIS_SECURITY_TOKEN: "native-owned",
   });
   expect(await f.send(call)).toEqual({
     jsonrpc: "2.0",
@@ -243,7 +243,7 @@ it("explains a turn only by a refusal of a check that turn started", async () =>
 
 const evidenceCall = (operation: string, params: object) => ({
   id: crypto.randomUUID(),
-  method: `buzz/security/evidence/${operation}`,
+  method: `colmenis/security/evidence/${operation}`,
   params,
 });
 it("streams complete evidence beyond old budgets and keeps authority outside uploaded JSON", async () => {

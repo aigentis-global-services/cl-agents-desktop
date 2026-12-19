@@ -23,8 +23,8 @@ export function UpdateSettings({
   active: boolean;
 }) {
   const frontendIdentity = buildIdentity(
-    import.meta.env.VITE_BUZZ_FRONTEND_SOURCE_REVISION,
-    import.meta.env.VITE_BUZZ_FRONTEND_SOURCE_STATE,
+    import.meta.env.VITE_COLMENIS_FRONTEND_SOURCE_REVISION,
+    import.meta.env.VITE_COLMENIS_FRONTEND_SOURCE_STATE,
   );
   const status = useSyncExternalStore(
     updates.subscribe,

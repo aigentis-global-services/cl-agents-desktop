@@ -400,7 +400,7 @@ test("rejects an indexed page with a missing record when that record is due", as
       preferences: [{ id: "a", value: { pinned: true } }],
     });
     const db = await new Promise((resolve, reject) => {
-      const request = indexedDB.open("buzz-artifacts-v1");
+      const request = indexedDB.open("colmenis-artifacts-v1");
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
@@ -1690,7 +1690,7 @@ test("upgrades saved device data and removes the obsolete membership store", asy
   await open(page, storageUrl);
   const result = await page.evaluate(async () => {
     await new Promise((resolve, reject) => {
-      const request = indexedDB.open("buzz-artifacts-v1", 1);
+      const request = indexedDB.open("colmenis-artifacts-v1", 1);
       request.onupgradeneeded = () => {
         const db = request.result;
         for (const name of [
@@ -1749,7 +1749,7 @@ test("upgrades saved device data and removes the obsolete membership store", asy
     const saved = await c.get("task");
     const page = await c.page({ index: "pin", value: "false" });
     const schema = await new Promise((resolve, reject) => {
-      const request = indexedDB.open("buzz-artifacts-v1");
+      const request = indexedDB.open("colmenis-artifacts-v1");
       request.onsuccess = () => {
         const db = request.result;
         resolve({
@@ -1880,7 +1880,7 @@ test("direct reads do not wait for an index-only transaction", async ({
       records: [{ id: "task", local: { title: "saved" } }],
     });
     const db = await new Promise((resolve, reject) => {
-      const request = indexedDB.open("buzz-artifacts-v1", 3);
+      const request = indexedDB.open("colmenis-artifacts-v1", 3);
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
@@ -2126,7 +2126,7 @@ test("resets for legacy delivery, lifecycle gaps, upgrades and removals", async 
         next = resolve;
       });
     const channel = new BroadcastChannel(
-      `buzz-artifacts-v1:${JSON.stringify([c.scope.partition, JSON.stringify(["test", "tasks"])])}`,
+      `colmenis-artifacts-v1:${JSON.stringify([c.scope.partition, JSON.stringify(["test", "tasks"])])}`,
     );
     for (const data of [
       null,

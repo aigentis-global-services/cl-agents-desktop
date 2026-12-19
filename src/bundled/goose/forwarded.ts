@@ -45,7 +45,7 @@ export type ForwardedTurn = Readonly<{
   /** The resolved provider, even when ACP inherits the configured choice. */
   provider: GatewayProvider;
   choice: () => Choice;
-  /** The conversation (or one-off label) its Buzz tools act for. */
+  /** The conversation (or one-off label) its Colmenis tools act for. */
   conversation: string;
   title?: string;
   /** Keys goose indexes a new session by, so its conversation finds it. */
@@ -213,7 +213,7 @@ const noop = () => {};
  * or the owner's goose keeps in its keyring or `secrets.yaml`. So no
  * Databricks token of theirs reaches the gateway. Delegates run in the same
  * process on the same provider, so they send it too. */
-export const GATEWAY_TOKEN = "buzz-agent-gateway-placeholder";
+export const GATEWAY_TOKEN = "colmenis-agent-gateway-placeholder";
 
 /** A forwarded goose's environment on `generation`. */
 export function forwardedEnv(

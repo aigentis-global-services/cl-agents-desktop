@@ -8,7 +8,7 @@
 import type { AgentStore } from "./store";
 import type { TeamSent } from "./team-ops";
 
-export const TEAM_MOVES_KEY = "buzz.agents.teams.migration.v1";
+export const TEAM_MOVES_KEY = "colmenis.agents.teams.migration.v1";
 
 /** A move under way: its community, fixed before the first write.
  * `attempted`: what a try sent in its first save, which may have created the

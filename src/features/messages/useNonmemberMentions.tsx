@@ -132,7 +132,7 @@ export function useNonmemberMentions(
   };
 }
 
-/** Match block/buzz desktop: name the people, then the available outcome. */
+/** Match aigentis-global-services/cl-agents-core desktop: name the people, then the available outcome. */
 function describe(people: readonly MentionRecipient[], canAdd: boolean) {
   const names = people.map((person) => person.name).join(", ");
   const verb = people.length === 1 ? "is" : "are";

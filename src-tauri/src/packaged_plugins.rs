@@ -1,6 +1,6 @@
-//! Refreshes the packager's managed plugin policy from `BUZZ_BUILD_MANAGED_PLUGINS_URL`.
+//! Refreshes the packager's managed plugin policy from `COLMENIS_BUILD_MANAGED_PLUGINS_URL`.
 //! A failed or unusable fetch leaves the last good copy in place.
-use buzzodz_plugins::{managed, Manager};
+use colmenisodz_plugins::{managed, Manager};
 use std::{sync::OnceLock, time::Duration};
 
 const REFRESH: Duration = Duration::from_secs(6 * 60 * 60);
@@ -25,7 +25,7 @@ pub fn spawn(manager: Manager) {
     });
 }
 
-/// Fetches the policy now and records the outcome on `manager`; true when Buzz kept it.
+/// Fetches the policy now and records the outcome on `manager`; true when Colmenis kept it.
 pub async fn refresh(manager: &Manager) -> bool {
     if managed::PACKAGED_URL.is_empty() {
         return false;

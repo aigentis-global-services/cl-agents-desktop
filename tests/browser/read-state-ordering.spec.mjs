@@ -145,7 +145,7 @@ test("browser storage reopens a populated legacy journal with fresh Undo epochs"
         );
         const seedDatabase = () =>
           new Promise((resolve, reject) => {
-            const request = indexedDB.open("buzz-read-state-v1", 1);
+            const request = indexedDB.open("colmenis-read-state-v1", 1);
             request.onupgradeneeded = () =>
               request.result.createObjectStore("partitions");
             request.onerror = () => reject(request.error);

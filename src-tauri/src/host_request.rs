@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-use buzzodz_plugins::HostGrants;
+use colmenisodz_plugins::HostGrants;
 use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -355,7 +355,7 @@ pub(crate) async fn plugin_host_upload_bytes_once<R: tauri::Runtime>(
     };
     let metadata = request
         .headers()
-        .get("x-buzz-upload")
+        .get("x-colmenis-upload")
         .and_then(|v| v.to_str().ok())
         .filter(|v| v.len() <= MAX_UPLOAD_METADATA)
         .ok_or("Invalid upload metadata")?;
@@ -719,7 +719,7 @@ pub(crate) fn multipart(
     bytes: &[u8],
 ) -> Result<(String, Vec<u8>), String> {
     validate_form(fields, field, name, content_type)?;
-    let boundary = format!("buzz-{}", uuid::Uuid::new_v4().simple());
+    let boundary = format!("colmenis-{}", uuid::Uuid::new_v4().simple());
     let mut body = Vec::with_capacity(bytes.len() + 1024);
     for (name, value) in fields {
         body.extend(
@@ -1060,13 +1060,13 @@ mod tests {
     fn bundled_builderlab_has_no_renderer_network_or_files() {
         let temp = tempfile::tempdir().unwrap();
         let manager =
-            buzzodz_plugins::Manager::open(Some(temp.path().into()), "test", false).unwrap();
+            colmenisodz_plugins::Manager::open(Some(temp.path().into()), "test", false).unwrap();
         let grants = manager.host_grants("block.builderlab", "bundled").unwrap();
         // Builderlab is reached only through the native FI forwarder.
         assert!(!grants.files && grants.network_origins.is_empty());
         assert_eq!(
             grants.federated_identity.is_some(),
-            option_env!("BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG").is_some_and(|c| !c.is_empty())
+            option_env!("COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG").is_some_and(|c| !c.is_empty())
         );
     }
 

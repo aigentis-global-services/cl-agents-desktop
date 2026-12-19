@@ -3,7 +3,7 @@ use super::*;
 fn config() -> Config {
     Config {
         service_url: "https://backup.example".into(),
-        namespace: "buzz-test".into(),
+        namespace: "colmenis-test".into(),
     }
 }
 
@@ -17,7 +17,7 @@ fn an_opt_out_holds_under_any_service_and_an_opt_in_only_where_it_was_saved() {
         (
             "key",
             "https://backup.example",
-            "buzz-test",
+            "colmenis-test",
             1,
             true,
             Some(true),
@@ -25,7 +25,7 @@ fn an_opt_out_holds_under_any_service_and_an_opt_in_only_where_it_was_saved() {
         (
             "key",
             "https://backup.example",
-            "buzz-test",
+            "colmenis-test",
             1,
             false,
             Some(false),
@@ -33,7 +33,7 @@ fn an_opt_out_holds_under_any_service_and_an_opt_in_only_where_it_was_saved() {
         (
             "other",
             "https://backup.example",
-            "buzz-test",
+            "colmenis-test",
             1,
             true,
             None,
@@ -41,18 +41,18 @@ fn an_opt_out_holds_under_any_service_and_an_opt_in_only_where_it_was_saved() {
         (
             "other",
             "https://backup.example",
-            "buzz-test",
+            "colmenis-test",
             1,
             false,
             None,
         ),
-        ("key", "https://other.example", "buzz-test", 1, true, None),
+        ("key", "https://other.example", "colmenis-test", 1, true, None),
         ("key", "https://backup.example", "other", 1, true, None),
-        ("key", "https://backup.example", "buzz-test", 2, true, None),
+        ("key", "https://backup.example", "colmenis-test", 2, true, None),
         (
             "key",
             "https://other.example",
-            "buzz-test",
+            "colmenis-test",
             1,
             false,
             Some(false),
@@ -68,7 +68,7 @@ fn an_opt_out_holds_under_any_service_and_an_opt_in_only_where_it_was_saved() {
         (
             "key",
             "https://backup.example",
-            "buzz-test",
+            "colmenis-test",
             2,
             false,
             Some(false),

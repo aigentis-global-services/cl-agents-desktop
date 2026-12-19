@@ -203,7 +203,7 @@ test.each([
   [422, "video too long: duration exceeds 600 seconds", "duration"],
   [415, "unsupported container: only MP4 is accepted", "type"],
   [415, "disallowed content type: application/x-msdownload", "type"],
-  // Relays older than block/buzz#2006 answer this one with 400.
+  // Relays older than aigentis-global-services/cl-agents-core#2006 answer this one with 400.
   [400, "unknown content type", "type"],
 ])("names the relay's %i content rule: %s", async (status, error, code) => {
   const h = await harness(() => Response.json({ error }, { status }));
@@ -516,7 +516,7 @@ test("an upload the community refuses marks its response for the connection", as
       const response = await h.post();
       // The route still reports its own upload error.
       expect(await response.json()).toEqual({ code: "denied" });
-      expect(response.headers.get("x-buzz-refusal")).toBe(mark);
+      expect(response.headers.get("x-colmenis-refusal")).toBe(mark);
     }
   } finally {
     await h.close();

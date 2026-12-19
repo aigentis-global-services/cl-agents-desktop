@@ -280,10 +280,10 @@ test("New options → New workspace keeps selected artwork centered at enlarged 
   await page.setViewportSize({ width: 480, height: 800 });
   await page.goto(app.origin);
   await page.evaluate(() => {
-    localStorage.setItem("buzz-font-scale.v1", "2");
+    localStorage.setItem("colmenis-font-scale.v1", "2");
     window.dispatchEvent(
       new StorageEvent("storage", {
-        key: "buzz-font-scale.v1",
+        key: "colmenis-font-scale.v1",
         newValue: "2",
         storageArea: localStorage,
       }),
@@ -417,7 +417,9 @@ async function expectIconCentered(dialog) {
     })
     .evaluate((button) => {
       const artwork = button.querySelector("[data-sidebar-group-icon], svg");
-      const input = button.closest(".buzz-input-group")?.querySelector("input");
+      const input = button
+        .closest(".colmenis-input-group")
+        ?.querySelector("input");
       if (!artwork || !input) throw new Error("Section emoji geometry missing");
       const control = button.getBoundingClientRect();
       const icon = artwork.getBoundingClientRect();
@@ -552,10 +554,10 @@ test("only the top channel-section boundary reveals creation, latches, cancels a
     .locator(".shell-sidebar")
     .screenshot({ path: testInfo.outputPath("top-section-target.png") });
   await page.evaluate(() => {
-    localStorage.setItem("buzz-appearance.v1", "dark");
+    localStorage.setItem("colmenis-appearance.v1", "dark");
     window.dispatchEvent(
       new StorageEvent("storage", {
-        key: "buzz-appearance.v1",
+        key: "colmenis-appearance.v1",
         newValue: "dark",
         storageArea: localStorage,
       }),
@@ -668,10 +670,10 @@ test.describe("without saved sections", () => {
     await page.setViewportSize({ width: 480, height: 800 });
     await page.goto(app.origin);
     await page.evaluate(() => {
-      localStorage.setItem("buzz-font-scale.v1", "2");
+      localStorage.setItem("colmenis-font-scale.v1", "2");
       window.dispatchEvent(
         new StorageEvent("storage", {
-          key: "buzz-font-scale.v1",
+          key: "colmenis-font-scale.v1",
           newValue: "2",
           storageArea: localStorage,
         }),

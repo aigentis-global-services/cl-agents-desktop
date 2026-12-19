@@ -1,6 +1,6 @@
-// Buzz's side of the agent gateway's Buzz context contract. Everything here is
+// Colmenis's side of the agent gateway's Colmenis context contract. Everything here is
 // pure: harness adapters persist what it returns and apply what it composes,
-// and every check happens app-side before a request leaves Buzz. A value
+// and every check happens app-side before a request leaves Colmenis. A value
 // that fails a check fails the whole bundle; a partial bundle is never sent.
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -9,12 +9,12 @@ const HEX64 = /^[0-9a-f]{64}$/;
 /** The whole header block, counted as `name: value\r\n` lines. */
 export const GATEWAY_HEADER_BUDGET = 2048;
 
-export const isBuzzUuid = (value: unknown): value is string =>
+export const isColmenisUuid = (value: unknown): value is string =>
   typeof value === "string" && UUID.test(value) && value !== NIL_UUID;
 export const isHex64 = (value: unknown): value is string =>
   typeof value === "string" && HEX64.test(value);
 
-/** A membership's immutable provenance within one Buzz session: the agent's
+/** A membership's immutable provenance within one Colmenis session: the agent's
  * owner (never the triggering author), the agent's own hex pubkey (never an
  * AgentKey) and the relay's canonical NIP-11 community UUID. Client-asserted
  * provenance, not authentication: the gateway's ingress owns the principal. */
@@ -31,7 +31,7 @@ export type TurnContext = Readonly<{
   message_id: string | null;
   thread_id: string | null;
 }>;
-/** The Buzz product session saved beside a harness session: its UUID and the
+/** The Colmenis product session saved beside a harness session: its UUID and the
  * identity it was minted for. Distinct from every native session id. */
 export type GatewayBinding = Readonly<{
   v: 1;
@@ -59,7 +59,7 @@ export const GATEWAY_ROLES = Object.freeze([
 ] as const);
 export type GatewayRole = (typeof GATEWAY_ROLES)[number];
 /** The build's context header profile: the launcher value, each role's
- * header name and the prefixes reserved to Buzz. Deployed values come only
+ * header name and the prefixes reserved to Colmenis. Deployed values come only
  * from the build's descriptor; this code has none. */
 export type GatewayProfile = Readonly<{
   launcher_client: string;
@@ -70,9 +70,9 @@ export type GatewayProfile = Readonly<{
 /** A header name folded for comparison: ASCII lowercase, `_` as `-`. */
 export const foldHeader = (name: string) =>
   name.toLowerCase().replaceAll("_", "-");
-/** Whether only Buzz may set `name`: a profile header or a name under one of
+/** Whether only Colmenis may set `name`: a profile header or a name under one of
  * its reserved prefixes, in any case and with `_` for `-`. Any other header,
- * such as one the gateway or a client library owns, is not Buzz's to
+ * such as one the gateway or a client library owns, is not Colmenis's to
  * remove. */
 export const isReservedHeader = (profile: GatewayProfile, name: string) => {
   const folded = foldHeader(name);
@@ -85,7 +85,7 @@ export const isReservedHeader = (profile: GatewayProfile, name: string) => {
 export function identityErrors(identity: unknown): string | undefined {
   if (!record(identity) || !exactKeys(identity, IDENTITY_KEYS))
     return "Gateway identity is malformed";
-  if (!isBuzzUuid(identity.community_id))
+  if (!isColmenisUuid(identity.community_id))
     return "The community's ID isn't a canonical UUID";
   if (!isHex64(identity.human_pubkey))
     return "The agent owner's pubkey isn't 64 lowercase hex";
@@ -98,7 +98,7 @@ export function turnErrors(turn: unknown): string | undefined {
     return "Turn context is malformed";
   const nullable = (value: unknown, valid: (value: unknown) => boolean) =>
     value === null || valid(value);
-  if (!nullable(turn.channel_id, isBuzzUuid))
+  if (!nullable(turn.channel_id, isColmenisUuid))
     return "The turn's channel ID isn't a canonical UUID";
   if (!nullable(turn.message_id, isHex64))
     return "The turn's message ID isn't 64 lowercase hex";
@@ -106,8 +106,8 @@ export function turnErrors(turn: unknown): string | undefined {
     return "The turn's thread ID isn't 64 lowercase hex";
 }
 
-/** A new Buzz session UUID: lowercase, hyphenated, version 4. */
-export const newBuzzSession = () => crypto.randomUUID().toLowerCase();
+/** A new Colmenis session UUID: lowercase, hyphenated, version 4. */
+export const newColmenisSession = () => crypto.randomUUID().toLowerCase();
 
 /** The binding a harness session should use for `event`, given the identity
  * of an eligible membership and whatever its adapter read back from its own
@@ -138,7 +138,7 @@ export function bindSession(
   if (invalid) throw new Error(invalid);
   const identity = copyIdentity(route.identity);
   const fresh = (): GatewayBinding =>
-    Object.freeze({ v: 1, client_session_id: newBuzzSession(), identity });
+    Object.freeze({ v: 1, client_session_id: newColmenisSession(), identity });
   if (event === "standalone")
     return { ok: true, binding: fresh(), persist: false };
   if (event === "reset" || event === "new_generation")
@@ -169,7 +169,7 @@ export function parseBinding(saved: unknown): GatewayBinding | undefined {
     !record(saved) ||
     !exactKeys(saved, BINDING_KEYS) ||
     saved.v !== 1 ||
-    !isBuzzUuid(saved.client_session_id) ||
+    !isColmenisUuid(saved.client_session_id) ||
     identityErrors(saved.identity)
   )
     return;
@@ -194,7 +194,7 @@ export function inferenceBundle(
 }
 
 /** Discovery headers for a membership: available identity only, with the
- * Buzz session when one already exists. The gateway knows discovery by its
+ * Colmenis session when one already exists. The gateway knows discovery by its
  * endpoint; it carries no channel, message or thread. */
 export function discoveryBundle(
   profile: GatewayProfile,
@@ -216,7 +216,7 @@ export function discoveryBundle(
 
 /** `assembled` with every reserved header removed, whatever its case or
  * `_`/`-` spelling and whether or not the bundle sets it, then `bundle`
- * added: one authoritative set with no stale Buzz provenance. Untrusted
+ * added: one authoritative set with no stale Colmenis provenance. Untrusted
  * headers are stripped first; the bundle itself is never stripped. Other
  * headers pass through unchanged. The bundle may set only the profile's
  * header names, each lowercase, so a stored bundle carrying a retired or

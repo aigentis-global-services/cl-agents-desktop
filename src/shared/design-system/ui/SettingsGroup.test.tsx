@@ -16,7 +16,7 @@ it("mounts rows when first opened, then keeps them out of reach while closed", (
     </SettingsGroup>
   );
   const { container, rerender } = render(view(false));
-  const expand = container.querySelector(".buzz-settings-group-expand");
+  const expand = container.querySelector(".colmenis-settings-group-expand");
   expect(expand).toHaveAttribute("inert");
   expect(expand).not.toHaveAttribute("data-open");
   // Never opened, its rows do no work.

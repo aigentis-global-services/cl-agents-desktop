@@ -57,14 +57,14 @@ const noRequests = createPluginRequests({
 });
 vi.mock("../bundled/icons", () => ({
   bundledIcons: new Map([
-    ["buzz.channels", "/channels-icon.png"],
+    ["colmenis.channels", "/channels-icon.png"],
     ["example.helper", "/bundled-helper-icon.png"],
   ]),
 }));
 vi.mock("../bundled/readmes", () => ({
   bundledReadmes: new Map([
     [
-      "buzz.channels",
+      "colmenis.channels",
       "# Channels\n\nHold conversations.\n\n## Getting started\n\n- Read [the spec](../mentions/README.md) or [the site](https://example.com).\n- <b>Raw</b> markup is dropped.\n",
     ],
     ["example.helper", "# Helper\n\nNot from Colmenis.\n"],
@@ -250,7 +250,7 @@ it.each([false, true])("groups plugins (Essentials=%s)", async (essentials) => {
         plugins: [
           {
             manifest: {
-              id: "buzz.voice-notes",
+              id: "colmenis.voice-notes",
               name: "Voice Notes",
               apiVersion: 1,
               description: "Record voice notes and play them in conversations.",
@@ -268,7 +268,7 @@ it.each([false, true])("groups plugins (Essentials=%s)", async (essentials) => {
           },
           {
             manifest: {
-              id: "buzz.channels",
+              id: "colmenis.channels",
               name: "Channels",
               apiVersion: 1,
               description:
@@ -287,7 +287,7 @@ it.each([false, true])("groups plugins (Essentials=%s)", async (essentials) => {
           },
           {
             manifest: {
-              id: "buzz.codex",
+              id: "colmenis.codex",
               name: "Codex",
               apiVersion: 1,
               description: "Run local Codex coding agents in Colmenis.",
@@ -388,7 +388,9 @@ it.each([false, true])("groups plugins (Essentials=%s)", async (essentials) => {
     })
     .closest('[role="region"]');
   expect(communication).not.toBeNull();
-  const categoryGroup = communication?.querySelector(".buzz-settings-group");
+  const categoryGroup = communication?.querySelector(
+    ".colmenis-settings-group",
+  );
   expect(categoryGroup).not.toBeNull();
   expect(categoryGroup?.children).toHaveLength(3);
   for (const row of Array.from(categoryGroup?.children ?? [])) {
@@ -497,7 +499,7 @@ it.each([false, true])("groups plugins (Essentials=%s)", async (essentials) => {
   const search = within(content).getByRole("searchbox", {
     name: "Search plugins",
   });
-  fireEvent.change(search, { target: { value: "  BUZZ.CODEX  " } });
+  fireEvent.change(search, { target: { value: "  COLMENIS.CODEX  " } });
   expect(within(content).queryAllByRole("article")).toHaveLength(
     essentials ? 1 : 0,
   );
@@ -511,7 +513,7 @@ it.each([false, true])("groups plugins (Essentials=%s)", async (essentials) => {
     expect(within(content).getByText("Invoices")).toBeVisible(),
   );
   fireEvent.change(search, {
-    target: { value: "buzz.performance-diagnostics" },
+    target: { value: "colmenis.performance-diagnostics" },
   });
   expect(within(content).queryAllByRole("article")).toHaveLength(0);
   expect(within(content).getByText("No plugins match")).toBeVisible();
@@ -548,7 +550,7 @@ it("opens each plugin's existing metadata and controls in a detail aside", () =>
         plugins: [
           {
             manifest: {
-              id: "buzz.channels",
+              id: "colmenis.channels",
               name: "Channels",
               apiVersion: 1 as const,
               discovery: { tags: ["messaging", "  Essentials  "] },
@@ -614,7 +616,7 @@ it("opens each plugin's existing metadata and controls in a detail aside", () =>
   expect(rowRequired).toBeDisabled();
   expect(rowRequired).toHaveAttribute("data-variant", "outline");
   expect(rowRequired).toHaveAttribute("data-size", "sm");
-  expect(screen.queryByText("buzz.channels")).toBeNull();
+  expect(screen.queryByText("colmenis.channels")).toBeNull();
 
   fireEvent.click(bundledCard);
   const bundled = screen.getByRole("complementary", {
@@ -624,7 +626,7 @@ it("opens each plugin's existing metadata and controls in a detail aside", () =>
     screen.getByRole("navigation", { name: "Settings sections" }),
   );
   expect(within(bundled).queryByText("Colmenis")).toBeNull();
-  expect(within(bundled).getByText("buzz.channels")).toBeVisible();
+  expect(within(bundled).getByText("colmenis.channels")).toBeVisible();
   expect(within(bundled).queryByText("Signature")).toBeNull();
   const badge = within(bundled).getByText("Made by Colmenis");
   expect(badge).toBeVisible();
@@ -657,7 +659,7 @@ it("opens each plugin's existing metadata and controls in a detail aside", () =>
       .map((cell) => cell.textContent),
   ).toEqual(["Identifier", "Plugin API", "Tags"]);
   expect(
-    within(details).getByRole("cell", { name: "buzz.channels" }),
+    within(details).getByRole("cell", { name: "colmenis.channels" }),
   ).toBeVisible();
 
   fireEvent.click(
@@ -938,7 +940,7 @@ function reviewPluginFixture(
             ...external,
             manifest: {
               ...external.manifest,
-              id: "buzz.alphabet",
+              id: "colmenis.alphabet",
               name: "Alphabet bundled",
               discovery: { category: "agents", tags: [] },
             },
@@ -1093,7 +1095,11 @@ it("sorts Essentials first and names alphabetically", () => {
       },
       {
         ...essential,
-        manifest: { ...essential.manifest, id: "buzz.goose", name: "Goose" },
+        manifest: {
+          ...essential.manifest,
+          id: "colmenis.goose",
+          name: "Goose",
+        },
       },
     ],
   };
@@ -1117,9 +1123,9 @@ it("features bundled Core plugins once, preserving filters, colors and controls"
   if (!bundled) throw new Error("Missing bundled fixture");
   const core = (
     [
-      ["buzz.profiles", "Profiles", "people-and-communities"],
-      ["buzz.agents", "Agents", "agents"],
-      ["buzz.channels", "Channels", "communication"],
+      ["colmenis.profiles", "Profiles", "people-and-communities"],
+      ["colmenis.agents", "Agents", "agents"],
+      ["colmenis.channels", "Channels", "communication"],
     ] as const
   ).map(([id, name, category]) => ({
     ...bundled,
@@ -1186,7 +1192,7 @@ it("features bundled Core plugins once, preserving filters, colors and controls"
   fireEvent.click(
     within(featured).getByRole("button", { name: "Disable Agents" }),
   );
-  expect(manager.change).toHaveBeenCalledWith("disable", "buzz.agents");
+  expect(manager.change).toHaveBeenCalledWith("disable", "colmenis.agents");
   expect(
     within(featured).getByRole("button", { name: "Required" }),
   ).toBeDisabled();
@@ -1514,7 +1520,7 @@ it("opens Manage plugins from the Decisions API hint", async () => {
 });
 
 it("opens Builderlab from Identity sync only while its card is registered", async () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   onTestFinished(() => {
     vi.unstubAllEnvs();
   });
@@ -1623,9 +1629,9 @@ function pluginSectionsFixture(
         profile: "test",
         location: "test",
         plugins: [
-          plugin("buzz.github", "GitHub"),
-          plugin("buzz.codex", "Codex"),
-          plugin("buzz.typesafe", "TypeSafe"),
+          plugin("colmenis.github", "GitHub"),
+          plugin("colmenis.codex", "Codex"),
+          plugin("colmenis.typesafe", "TypeSafe"),
         ],
       },
     },
@@ -1726,8 +1732,8 @@ it("links a plugin's details to the Settings sections it adds", async () => {
   const user = userEvent.setup();
   const owned = (id: string, title: string, group?: string) => ({
     ...card(id, title, group),
-    key: `buzz.github/${id}`,
-    pluginId: "buzz.github",
+    key: `colmenis.github/${id}`,
+    pluginId: "colmenis.github",
   });
   const all = [
     owned("authors", "GitHub comment authors", "Plugins"),
@@ -1772,9 +1778,9 @@ it("links a plugin's details to the Settings sections it adds", async () => {
   await user.click(
     screen.getByRole("button", { name: "GitHub comment authors" }),
   );
-  expect(onSection).toHaveBeenCalledExactlyOnceWith("buzz.github/authors");
+  expect(onSection).toHaveBeenCalledExactlyOnceWith("colmenis.github/authors");
   // Opening the section removes the pane, so focus moves into the section.
-  rerender(view("buzz.github/authors", personal));
+  rerender(view("colmenis.github/authors", personal));
   expect(screen.getByText("GitHub comment authors body")).toBeVisible();
   expect(
     screen.queryByRole("complementary", { name: "GitHub details" }),
@@ -1787,8 +1793,8 @@ it("reopens the details a Manage plugins visit showed on Back or Forward, not on
   const { cards } = registry([
     {
       ...card("authors", "GitHub comment authors", "Plugins"),
-      key: "buzz.github/authors",
-      pluginId: "buzz.github",
+      key: "colmenis.github/authors",
+      pluginId: "colmenis.github",
     },
   ]);
   const { view, positions, stored } = pluginSectionsFixture(cards);
@@ -1801,7 +1807,7 @@ it("reopens the details a Manage plugins visit showed on Back or Forward, not on
   await user.click(
     screen.getByRole("button", { name: "GitHub comment authors" }),
   );
-  rerender(view("buzz.github/authors", undefined, { entryId: "a2" }));
+  rerender(view("colmenis.github/authors", undefined, { entryId: "a2" }));
   expect(details()).toBeNull();
 
   // Back, then Forward and Back again, return to the details that visit showed.
@@ -1813,7 +1819,7 @@ it("reopens the details a Manage plugins visit showed on Back or Forward, not on
       screen.getByRole("button", { name: "Close plugin details" }),
     ).toHaveFocus();
     rerender(
-      view("buzz.github/authors", undefined, {
+      view("colmenis.github/authors", undefined, {
         entryId: "a2",
         traversal: true,
       }),
@@ -1824,7 +1830,10 @@ it("reopens the details a Manage plugins visit showed on Back or Forward, not on
   rerender(view("plugins", undefined, { entryId: "p1", traversal: true }));
   fireEvent.click(screen.getByRole("button", { name: "Close plugin details" }));
   rerender(
-    view("buzz.github/authors", undefined, { entryId: "a2", traversal: true }),
+    view("colmenis.github/authors", undefined, {
+      entryId: "a2",
+      traversal: true,
+    }),
   );
   rerender(view("plugins", undefined, { entryId: "p1", traversal: true }));
   expect(details()).toBeNull();
@@ -1832,12 +1841,12 @@ it("reopens the details a Manage plugins visit showed on Back or Forward, not on
 
   // A new visit starts at the list, and a plugin removed since has no details.
   fireEvent.click(row());
-  rerender(view("buzz.github/authors", undefined, { entryId: "a3" }));
+  rerender(view("colmenis.github/authors", undefined, { entryId: "a3" }));
   rerender(view("plugins", undefined, { entryId: "p4" }));
   expect(details()).toBeNull();
   positions.set(
     JSON.stringify(["p5", "settings.pluginDetails"]),
-    "buzz.removed",
+    "colmenis.removed",
   );
   rerender(view("plugins", undefined, { entryId: "p5", traversal: true }));
   expect(screen.queryByRole("complementary")).toBeNull();
@@ -1921,7 +1930,7 @@ it("shows the list on Back to a visit that closed its details", () => {
   const { visit, toggle, shown } = pluginVisits();
   toggle("Codex");
   toggle("Codex");
-  visit("plugins", { entryId: "p2", pluginId: "buzz.github" });
+  visit("plugins", { entryId: "p2", pluginId: "colmenis.github" });
   expect(shown()).toBe("GitHub");
   visit("plugins", { entryId: "p1", traversal: true });
   expect(shown()).toBeNull();
@@ -1940,7 +1949,7 @@ it("records the details an adjacent visit inherits", () => {
 
 it("shows the list on Back to a visit that never opened details", () => {
   const { visit, shown } = pluginVisits();
-  visit("plugins", { entryId: "p2", pluginId: "buzz.github" });
+  visit("plugins", { entryId: "p2", pluginId: "colmenis.github" });
   expect(shown()).toBe("GitHub");
   visit("plugins", { entryId: "p1", traversal: true });
   expect(shown()).toBeNull();
@@ -1956,7 +1965,7 @@ it("records nothing for a section Manage plugins is left for", () => {
 it("returns from addressed details to the details the earlier visit showed", () => {
   const { visit, toggle, shown } = pluginVisits();
   toggle("GitHub");
-  visit("plugins", { entryId: "p2", pluginId: "buzz.codex" });
+  visit("plugins", { entryId: "p2", pluginId: "colmenis.codex" });
   expect(shown()).toBe("Codex");
   visit("plugins", { entryId: "p1", traversal: true });
   expect(shown()).toBe("GitHub");
@@ -1965,10 +1974,14 @@ it("returns from addressed details to the details the earlier visit showed", () 
 it("returns through another section to addressed details, then the earlier visit's", () => {
   const { visit, toggle, shown } = pluginVisits();
   toggle("GitHub");
-  visit("plugins", { entryId: "p2", pluginId: "buzz.codex" });
+  visit("plugins", { entryId: "p2", pluginId: "colmenis.codex" });
   visit("appearance", { entryId: "s3" });
   expect(shown()).toBeNull();
-  visit("plugins", { entryId: "p2", pluginId: "buzz.codex", traversal: true });
+  visit("plugins", {
+    entryId: "p2",
+    pluginId: "colmenis.codex",
+    traversal: true,
+  });
   expect(shown()).toBe("Codex");
   visit("plugins", { entryId: "p1", traversal: true });
   expect(shown()).toBe("GitHub");
@@ -1977,7 +1990,7 @@ it("returns through another section to addressed details, then the earlier visit
 it("lands on the list when Close dismisses addressed details", () => {
   const { visit, toggle, shown, onPluginDetailsClosed } = pluginVisits();
   toggle("GitHub");
-  visit("plugins", { entryId: "p2", pluginId: "buzz.codex" });
+  visit("plugins", { entryId: "p2", pluginId: "colmenis.codex" });
   fireEvent.click(screen.getByRole("button", { name: "Close plugin details" }));
   expect(onPluginDetailsClosed).toHaveBeenCalledOnce();
   visit("plugins", { entryId: "p1", traversal: true });
@@ -1986,9 +1999,9 @@ it("lands on the list when Close dismisses addressed details", () => {
 
 it("keeps the plugin Open in Colmenis shows when the import's dismissal lands later", async () => {
   const { visit, land, entry, shown, stored, onPluginImportClosed } =
-    pluginHost(linkedImport("buzz.codex"), { entryId: "p1" });
+    pluginHost(linkedImport("colmenis.codex"), { entryId: "p1" });
   visit("plugins", { entryId: "p2", pluginImport: imported });
-  // History returns to p1 after Open in Buzz has shown its plugin.
+  // History returns to p1 after Open in Colmenis has shown its plugin.
   onPluginImportClosed.mockImplementation(() =>
     setTimeout(() => land("plugins", { entryId: "p1", traversal: true })),
   );
@@ -1997,12 +2010,12 @@ it("keeps the plugin Open in Colmenis shows when the import's dismissal lands la
   );
   await waitFor(() => expect(entry()).toBe("p1"));
   expect(shown()).toBe("Codex");
-  expect(stored("p1")).toBe("buzz.codex");
+  expect(stored("p1")).toBe("colmenis.codex");
 });
 
 it("records the plugin Open in Colmenis shows on the visit replacing its import", async () => {
   const { visit, land, shown, stored, onPluginImportClosed } = pluginHost(
-    linkedImport("buzz.codex"),
+    linkedImport("colmenis.codex"),
     { entryId: "i1", pluginImport: imported },
   );
   // Opened from a channel: the import is replaced while it closes.
@@ -2013,7 +2026,7 @@ it("records the plugin Open in Colmenis shows on the visit replacing its import"
     await screen.findByRole("button", { name: "Open in Colmenis" }),
   );
   await waitFor(() => expect(shown()).toBe("Codex"));
-  expect(stored("p2")).toBe("buzz.codex");
+  expect(stored("p2")).toBe("colmenis.codex");
   visit("appearance", { entryId: "s3" });
   visit("plugins", { entryId: "p2", traversal: true });
   expect(shown()).toBe("Codex");
@@ -2080,12 +2093,16 @@ it("keeps an earlier visit's details when an import finishes after Back", async 
     { entryId: "p0" },
   );
   toggle("Codex");
-  visit("plugins", { entryId: "p1", pluginId: "buzz.github" });
+  visit("plugins", { entryId: "p1", pluginId: "colmenis.github" });
   visit("plugins", { entryId: "p2", pluginImport: imported });
   fireEvent.click(
     await screen.findByRole("button", { name: "Install plugin" }),
   );
-  visit("plugins", { entryId: "p1", pluginId: "buzz.github", traversal: true });
+  visit("plugins", {
+    entryId: "p1",
+    pluginId: "colmenis.github",
+    traversal: true,
+  });
   // The finished install closes a visit that is no longer shown.
   await act(async () => finish(true));
   await waitFor(() => expect(onPluginImportClosed).toHaveBeenCalledOnce());
@@ -2094,7 +2111,7 @@ it("keeps an earlier visit's details when an import finishes after Back", async 
 });
 
 /** Drives the ResizeObservers watching `watched` (the detail), for this test. */
-function resizeDetail(watched = ".buzz-settings-page") {
+function resizeDetail(watched = ".colmenis-settings-page") {
   const Stub = globalThis.ResizeObserver;
   const watching = new Set<() => void>();
   vi.stubGlobal(
@@ -2199,7 +2216,7 @@ it("keeps the plugin catalog's place in the detail it scrolls in, side by side",
   );
   const { rerender } = render(inPort("plugins"));
   const port = screen.getByTestId("scrollport");
-  const detail = port.querySelector(".buzz-settings-page") as HTMLElement;
+  const detail = port.querySelector(".colmenis-settings-page") as HTMLElement;
   let height = 3000;
   Object.defineProperty(detail, "clientHeight", { value: 500 });
   Object.defineProperty(detail, "scrollHeight", { get: () => height });
@@ -2241,8 +2258,8 @@ it("starts a section a link opens at its top, even with a kept place", async () 
   const { cards } = registry([
     {
       ...card("authors", "GitHub comment authors", "Plugins"),
-      key: "buzz.github/authors",
-      pluginId: "buzz.github",
+      key: "colmenis.github/authors",
+      pluginId: "colmenis.github",
     },
   ]);
   const { view, links } = pluginSectionsFixture(cards);
@@ -2251,7 +2268,7 @@ it("starts a section a link opens at its top, even with a kept place", async () 
       {view(section)}
     </div>
   );
-  const { rerender } = render(inPort("buzz.github/authors"));
+  const { rerender } = render(inPort("colmenis.github/authors"));
   const port = screen.getByTestId("scrollport");
   port.scrollTop = 720;
   fireEvent.scroll(port);
@@ -2264,7 +2281,7 @@ it("starts a section a link opens at its top, even with a kept place", async () 
       name: "GitHub comment authors",
     }),
   );
-  rerender(inPort("buzz.github/authors"));
+  rerender(inPort("colmenis.github/authors"));
   expect(port.scrollTop).toBe(0);
   expect(document.getElementById("settings-content")).toHaveFocus();
 });
@@ -2318,9 +2335,9 @@ it("links a decision provider's details to Decisions API", async () => {
     decide: vi.fn(),
   });
   const providers = [
-    provider("buzz.typesafe", "typesafe"),
-    provider("buzz.typesafe", "typesafe-fast"),
-    provider("buzz.github", "github"),
+    provider("colmenis.typesafe", "typesafe"),
+    provider("colmenis.typesafe", "typesafe-fast"),
+    provider("colmenis.github", "github"),
   ];
   const decisions = {
     backend: () => undefined,
@@ -2331,13 +2348,13 @@ it("links a decision provider's details to Decisions API", async () => {
   const { cards } = registry([
     {
       ...card("authors", "GitHub comment authors", "Plugins"),
-      key: "buzz.github/authors",
-      pluginId: "buzz.github",
+      key: "colmenis.github/authors",
+      pluginId: "colmenis.github",
     },
     {
       ...card("reviews", "GitHub reviews"),
-      key: "buzz.github/reviews",
-      pluginId: "buzz.github",
+      key: "colmenis.github/reviews",
+      pluginId: "colmenis.github",
     },
   ]);
   const { onSection, view, links, linkNames } = pluginSectionsFixture(
@@ -2381,8 +2398,8 @@ it.each([
     const { cards } = registry([
       {
         ...card("authors", "GitHub comment authors", "Plugins"),
-        key: "buzz.github/authors",
-        pluginId: "buzz.github",
+        key: "colmenis.github/authors",
+        pluginId: "colmenis.github",
       },
     ]);
     const { view, links } = pluginSectionsFixture(cards);
@@ -2415,7 +2432,7 @@ it.each([
       bottom: top + 3000,
     } as DOMRect);
 
-    rerender(stacked("buzz.github/authors"));
+    rerender(stacked("colmenis.github/authors"));
     expect(screen.getByText("GitHub comment authors body")).toBeVisible();
     if (via === "link") expect(content).toHaveFocus();
     if (scrolled)
@@ -2636,7 +2653,7 @@ it("renders a bundled plugin's README below its status, never an external one's"
   const { cards } = registry([]);
   const plugin = (source: "bundled" | "external") => ({
     manifest: {
-      id: source === "bundled" ? "buzz.channels" : "example.helper",
+      id: source === "bundled" ? "colmenis.channels" : "example.helper",
       name: source === "bundled" ? "Channels" : "Helper",
       apiVersion: 1 as const,
       description: "One-line description.",
@@ -2747,15 +2764,17 @@ it("keeps related plugins out of the pane even when tags overlap", () => {
         profile: "test",
         location: "test",
         plugins: [
-          plugin("buzz.profiles", "Profiles", "people-and-communities", [
+          plugin("colmenis.profiles", "Profiles", "people-and-communities", [
             "people",
           ]),
-          plugin("buzz.todos", "Todos", "productivity", ["tasks"]),
-          plugin("buzz.mentions", "Mentions", "communication", [
+          plugin("colmenis.todos", "Todos", "productivity", ["tasks"]),
+          plugin("colmenis.mentions", "Mentions", "communication", [
             "messaging",
             "people",
           ]),
-          plugin("buzz.channels", "Channels", "communication", ["messaging"]),
+          plugin("colmenis.channels", "Channels", "communication", [
+            "messaging",
+          ]),
           plugin(
             "example.helper",
             "Helper",
@@ -2803,7 +2822,7 @@ it("keeps related plugins out of the pane even when tags overlap", () => {
   fireEvent.click(screen.getByRole("button", { name: "Manage plugins" }));
   const header = screen
     .getByRole("heading", { name: "Manage plugins" })
-    .closest("[data-buzz-ui]");
+    .closest("[data-colmenis-ui]");
   expect(header).toContainElement(screen.getByRole("button", { name: "Add" }));
   fireEvent.click(
     screen.getByRole("button", { name: "View Channels details" }),
@@ -3038,7 +3057,7 @@ it("restores a selected row remounted by clearing search", async () => {
   expect(restored).toHaveFocus();
 });
 
-it.each(["buzz.moderation", "buzz.relay-staff"])(
+it.each(["colmenis.moderation", "colmenis.relay-staff"])(
   "keeps %s details openable while access gates only Enable",
   async (id) => {
     const listeners = new Set<() => void>();
@@ -3117,7 +3136,7 @@ it.each(["buzz.moderation", "buzz.relay-staff"])(
       });
       const reason =
         next === "denied"
-          ? id === "buzz.moderation"
+          ? id === "colmenis.moderation"
             ? "Select a community where you’re an owner or admin."
             : "Select a community on a relay where you have staff access."
           : next === "no-community"
@@ -3923,7 +3942,7 @@ it.each(["updated", "failed"])(
     try {
       await waitFor(() => expect(checkGit).toHaveBeenCalledOnce());
       expect(
-        fixture.view.container.querySelector(".buzz-loading-region"),
+        fixture.view.container.querySelector(".colmenis-loading-region"),
       ).toBeNull();
       expect(
         screen.getByRole("button", { name: "Disable Zebra external" }),
@@ -4634,7 +4653,7 @@ it("shows the background notice's update immediately on opening Manage plugins w
     screen.getByRole("button", { name: "Update Zebra external" }),
   ).toBeVisible();
   expect(
-    fixture.view.container.querySelector(".buzz-loading-region"),
+    fixture.view.container.querySelector(".colmenis-loading-region"),
   ).toBeNull();
   await act(async () => fireEvent.focus(window));
   expect(checkGit).toHaveBeenCalledOnce();

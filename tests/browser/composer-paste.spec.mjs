@@ -6,10 +6,10 @@ test.use({ productionBroker: true });
 
 // The timeline shows a raw message link under its channel's name, but only an
 // authored label copies.
-const link = `buzz://message?channel=alpha&id=${"b".repeat(64)}`;
+const link = `colmenis://message?channel=alpha&id=${"b".repeat(64)}`;
 const linkHtml = link.replace("&", "&amp;");
 const anchors = (viewer) =>
-  `Ping <a href="nostr:${npubEncode(viewer)}">@Fixture Reader</a> about <a href="buzz://channel/beta">#Beta</a>, <a href="${linkHtml}">${linkHtml}</a> and <a href="${linkHtml}">Alpha</a>`;
+  `Ping <a href="nostr:${npubEncode(viewer)}">@Fixture Reader</a> about <a href="colmenis://channel/beta">#Beta</a>, <a href="${linkHtml}">${linkHtml}</a> and <a href="${linkHtml}">Alpha</a>`;
 
 /** Deliver both flavors at once, as a real clipboard does. */
 const pasteInto = (input, payload) =>
@@ -85,7 +85,7 @@ test("pasting copied messages into the composer restores chips, the recipient an
   else await page.keyboard.press("ControlOrMeta+c");
   const timeline = {
     text: `Ping @Fixture Reader about #Beta, ${link} and Alpha (${link})`,
-    html: `<div data-buzz-copy="timeline"><p>${anchors(app.viewer)}</p></div>`,
+    html: `<div data-colmenis-copy="timeline"><p>${anchors(app.viewer)}</p></div>`,
   };
   await expect
     .poll(() => page.evaluate(() => window.__copyPayload))
@@ -96,7 +96,7 @@ test("pasting copied messages into the composer restores chips, the recipient an
     exact: true,
   });
   const recipients = page.getByRole("region", { name: "Explicit mentions" });
-  const source = `Ping @Fixture Reader about [#Beta](buzz://channel/beta), ${link} and [Alpha](${link})`;
+  const source = `Ping @Fixture Reader about [#Beta](colmenis://channel/beta), ${link} and [Alpha](${link})`;
   await input.click();
   await pasteInto(input, timeline);
   await expect(input).toHaveJSProperty("value", source);
@@ -125,7 +125,7 @@ test("pasting copied messages into the composer restores chips, the recipient an
   // text/plain stays Markdown source except for identity and channel locators.
   expect(composer).toEqual({
     text: `Ping @Fixture Reader about #Beta, ${link} and [Alpha](${link})`,
-    html: `<div data-buzz-copy="composer"><p>${anchors(app.viewer)}</p></div>`,
+    html: `<div data-colmenis-copy="composer"><p>${anchors(app.viewer)}</p></div>`,
   });
   await input.fill("");
   await expect(recipients).toBeHidden();
@@ -227,7 +227,7 @@ test("pasting copied messages into the composer restores chips, the recipient an
   await input.press("Enter");
   await expect.poll(() => app.report.publications.length).toBe(3);
   expect(app.report.publications[2].event.content).toBe(
-    "[#Beta](buzz://channel/beta)",
+    "[#Beta](colmenis://channel/beta)",
   );
 });
 
@@ -270,7 +270,7 @@ test("a triple-clicked heading message pastes into the current line", async ({
   else await page.keyboard.press("ControlOrMeta+c");
   const copied = {
     text: "Title",
-    html: '<div data-buzz-copy="timeline"><h2>Title</h2></div>',
+    html: '<div data-colmenis-copy="timeline"><h2>Title</h2></div>',
   };
   await expect
     .poll(() => page.evaluate(() => window.__copyPayload))
@@ -335,7 +335,7 @@ test("copied office text pastes as text, not its picture", async ({
   const paste = (raw = false) =>
     input.evaluate(
       (element, { cells, raw }) => {
-        if (raw) element.dispatchEvent(new Event("buzz:paste-plain"));
+        if (raw) element.dispatchEvent(new Event("colmenis:paste-plain"));
         const clipboardData = new DataTransfer();
         clipboardData.setData("text/plain", cells);
         clipboardData.setData(
@@ -804,7 +804,7 @@ test("Ctrl+Shift+V pastes plain text over the selection without sending", async 
         event.clipboardData?.setData("text/plain", text);
         event.clipboardData?.setData(
           "text/html",
-          '<div data-buzz-copy="timeline"><p><strong>Read</strong> <a href="https://example.com/release-notes">notes</a></p><ul><li><p>first</p></li></ul></div>',
+          '<div data-colmenis-copy="timeline"><p><strong>Read</strong> <a href="https://example.com/release-notes">notes</a></p><ul><li><p>first</p></li></ul></div>',
         );
       },
       { once: true, capture: true },

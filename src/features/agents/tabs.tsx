@@ -261,7 +261,7 @@ function HostSettings({ host }: { host: AgentSettingsHost }) {
     >
       {host.typeControl?.(false)}
       {error && (
-        <p role="alert" className="buzz-field-error">
+        <p role="alert" className="colmenis-field-error">
           {error}
         </p>
       )}
@@ -306,7 +306,7 @@ function EditorBase({
   return (
     <>
       {agent.configProblem && (
-        <p role="alert" className="buzz-field-error">
+        <p role="alert" className="colmenis-field-error">
           {agent.configProblem}
           {recoveryProblem && <>. {recoveryProblem}</>}
           {openVersionHistory && (

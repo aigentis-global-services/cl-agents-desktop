@@ -37,7 +37,7 @@ export async function readProjectGit({ input, relay, key, signal }) {
     origin.password
   )
     throw new Error("Invalid repository origin");
-  const directory = await mkdtemp(join(tmpdir(), "buzz-project-read-"));
+  const directory = await mkdtemp(join(tmpdir(), "colmenis-project-read-"));
   try {
     const auth = finalizeEvent(
       {

@@ -371,7 +371,7 @@ function ReactionEmoji({
   };
   return (
     <span
-      className={`${styles.reactionItem} buzz-compact-controls`}
+      className={`${styles.reactionItem} colmenis-compact-controls`}
       data-mine={mine || undefined}
     >
       <PreviewCard
@@ -579,7 +579,7 @@ export function MessageReactions(
         row.audience !== "agents" &&
         !props.disabled && (
           <span
-            className={`${styles.inlineReactionTool} buzz-compact-controls`}
+            className={`${styles.inlineReactionTool} colmenis-compact-controls`}
             data-message-reactions
             data-testid="inline-add-reaction"
           >

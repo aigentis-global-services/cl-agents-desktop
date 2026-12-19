@@ -558,7 +558,7 @@ test("an open queue recovers Remove when another window releases an abandoned ha
         window.releaseQueueLock = resolve;
       });
       window.queueLockHeld = navigator.locks.request(
-        `buzz-follow-up:${scope}:${saved.id}`,
+        `colmenis-follow-up:${scope}:${saved.id}`,
         async () => {
           localStorage.setItem(
             key,

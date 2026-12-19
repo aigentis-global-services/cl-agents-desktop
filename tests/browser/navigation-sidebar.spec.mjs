@@ -12,7 +12,7 @@ import { createServer } from "./vite-server.mjs";
 import { animationsSettled } from "./animations.mjs";
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 test.use({
-  enabledPlugins: ["buzz.workflows"],
+  enabledPlugins: ["colmenis.workflows"],
   largeSidebar: true,
   historyCounts: { alpha: 1, beta: 1 },
 });
@@ -41,9 +41,9 @@ test("segmented selections slide but window resizing follows the selected tab im
       await page.setViewportSize({ width: 1280, height: 900 });
       const list = page.getByRole("tablist", { name: label, exact: true });
       await list.getByRole("tab").first().click();
-      await animationsSettled(list.locator(".buzz-tabs-indicator"));
+      await animationsSettled(list.locator(".colmenis-tabs-indicator"));
       const capture = await list.evaluateHandle((list) => {
-        const indicator = list.querySelector(".buzz-tabs-indicator");
+        const indicator = list.querySelector(".colmenis-tabs-indicator");
         if (!indicator) throw new Error("Missing segmented indicator");
         const start = indicator.getBoundingClientRect().left;
         const state = {
@@ -156,7 +156,7 @@ test.describe("workspace heading resize", () => {
     for (const scale of [1, 2]) {
       await page.evaluate((value) => {
         document.documentElement.style.setProperty(
-          "--buzz-text-scale",
+          "--colmenis-text-scale",
           String(value),
         );
       }, scale);
@@ -171,7 +171,7 @@ test.describe("workspace heading resize", () => {
           .poll(async () =>
             heading.evaluate((row) => {
               const control = row
-                .querySelector(".buzz-split-button")
+                .querySelector(".colmenis-split-button")
                 .getBoundingClientRect();
               const bounds = row.getBoundingClientRect();
               return (
@@ -465,7 +465,7 @@ test("hovering a sidebar row inks only that row, not its siblings", async ({
   app,
 }) => {
   await open(page, app);
-  // Buzzin' light is where hover ink differs from resting navigation ink.
+  // Busy light is where hover ink differs from resting navigation ink.
   await page.evaluate(() => {
     document.documentElement.dataset.colorMode = "light";
     document.documentElement.dataset.colorLevel = "high";

@@ -127,8 +127,8 @@ test("failed agent creation keeps its error above sticky actions and allows retr
     .poll(() =>
       alert.evaluate((element) => {
         const dialog = element.closest('[role="dialog"]');
-        const header = dialog.querySelector(".buzz-dialog-header");
-        const footer = dialog.querySelector(".buzz-dialog-actions");
+        const header = dialog.querySelector(".colmenis-dialog-header");
+        const footer = dialog.querySelector(".colmenis-dialog-actions");
         const error = element.getBoundingClientRect();
         return (
           error.top >= header.getBoundingClientRect().bottom &&

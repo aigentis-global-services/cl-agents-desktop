@@ -26,9 +26,9 @@ const card = (
 };
 const cards = [
   // Plugin activation/re-enable order must not determine community navigation.
-  card("buzz.pairing/mobile", { personal: true }),
-  card("buzz.emoji/custom-emoji"),
-  card("buzz.channels/templates", { group: "App" }),
+  card("colmenis.pairing/mobile", { personal: true }),
+  card("colmenis.emoji/custom-emoji"),
+  card("colmenis.channels/templates", { group: "App" }),
   card("example/groups"),
   card("other/groups"),
   card("example/membership", { section: "administration" }),
@@ -49,7 +49,7 @@ const app = [
   "agents",
   "decisions",
   "speech",
-  "buzz.channels/templates",
+  "colmenis.channels/templates",
   "updates",
   ...(developerMode ? ["developer"] : []),
 ];
@@ -73,10 +73,10 @@ it.each([
         [
           "profile",
           "local-settings",
-          "buzz.emoji/custom-emoji",
+          "colmenis.emoji/custom-emoji",
           "example/groups",
           "other/groups",
-          "buzz.pairing/mobile",
+          "colmenis.pairing/mobile",
           "leave-community",
         ],
       ],
@@ -91,7 +91,7 @@ it.each([
     undefined,
     "appearance",
     [
-      ["personal", "Personal space", ["profile", "buzz.pairing/mobile"]],
+      ["personal", "Personal space", ["profile", "colmenis.pairing/mobile"]],
       ["app", "Colmenis", app],
       ["plugins", "Plugins", plugins],
       ["group:Communities", "Communities", ["example/hosted"]],
@@ -116,13 +116,13 @@ it("classifies built-in sections apart from plugin card keys", () => {
     "local-settings",
     "plugins",
     "leave-community",
-    ...app.filter((id) => id !== "buzz.channels/templates"),
+    ...app.filter((id) => id !== "colmenis.channels/templates"),
   ])
     expect(isBuiltInSettingsSection(id)).toBe(true);
   expect(isBuiltInSettingsSection("developer")).toBe(developerMode);
   for (const id of [
     "example/groups",
-    "buzz.channels/templates",
+    "colmenis.channels/templates",
     "Profile",
     "",
     "administration",

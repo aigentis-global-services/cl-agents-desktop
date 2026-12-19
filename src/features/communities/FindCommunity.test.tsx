@@ -16,9 +16,9 @@ import type { RelayFetch } from "./find-community";
 const url = "https://relay.example.com:8443";
 const host = "relay.example.com:8443";
 const self = "76aa9daa7edc9c2e1dc6a2a90dbce10c1bd52f060fa6506ba7bad4f50240fc01";
-const buzz = {
-  name: "Buzz Relay",
-  software: "https://github.com/block/buzz",
+const colmenis = {
+  name: "Colmenis Relay",
+  software: "https://github.com/aigentis-global-services/cl-agents-core",
   version: "1.4.2",
   icon: "https://cdn.example.com/icon.png",
   self,
@@ -84,7 +84,7 @@ it("shows the host while finding, then only published facts, gating Join on ever
   expect(screen.queryByRole("status")).toBeNull();
   expect(screen.getByRole("button", { name: "Cancel" })).toBeEnabled();
   expect(screen.queryByRole("button", { name: /join/i })).toBeNull();
-  await act(async () => info.resolve(Response.json(buzz)));
+  await act(async () => info.resolve(Response.json(colmenis)));
   expect(joinCommunity()).toBeVisible();
   expect(document.querySelector("img")).toHaveAttribute(
     "src",
@@ -125,7 +125,7 @@ it("shows the host while finding, then only published facts, gating Join on ever
     {
       url,
       host,
-      name: "Buzz Relay",
+      name: "Colmenis Relay",
       icon: "https://cdn.example.com/icon.png",
       self,
       policy,
@@ -141,7 +141,7 @@ it("shows the host while finding, then only published facts, gating Join on ever
 
 it("without a policy Join needs no consent", async () => {
   const request = relay(() => ({
-    "/": Response.json({ ...buzz, icon: undefined, version: undefined }),
+    "/": Response.json({ ...colmenis, icon: undefined, version: undefined }),
     "/api/join-policy": new Response("missing", { status: 404 }),
   }));
   render(
@@ -162,7 +162,7 @@ it("without a policy Join needs no consent", async () => {
 
 it("with onFound a found community is handed over while the lookup page stays", async () => {
   const request = relay(() => ({
-    "/": Response.json(buzz),
+    "/": Response.json(colmenis),
     "/api/join-policy": Response.json({ policy }),
   }));
   const onFound = vi.fn();
@@ -180,7 +180,7 @@ it("with onFound a found community is handed over while the lookup page stays", 
     expect(onFound).toHaveBeenCalledWith({
       url,
       host,
-      name: "Buzz Relay",
+      name: "Colmenis Relay",
       icon: "https://cdn.example.com/icon.png",
       self,
       policy,
@@ -199,7 +199,7 @@ it("with onFound a found community is handed over while the lookup page stays", 
 
 it("holds the page while onJoin is pending and leaves a failed join's meaning to the caller", async () => {
   const request = relay(() => ({
-    "/": Response.json(buzz),
+    "/": Response.json(colmenis),
     "/api/join-policy": new Response("missing", { status: 404 }),
   }));
   const pending = deferred<void>();
@@ -237,7 +237,7 @@ it("holds the page while onJoin is pending and leaves a failed join's meaning to
 
 it("with autoJoin a found community asking no consent joins at once, holding the page without Join Community, and Join Community follows a join that returns", async () => {
   const request = relay(() => ({
-    "/": Response.json(buzz),
+    "/": Response.json(colmenis),
     "/api/join-policy": new Response("missing", { status: 404 }),
   }));
   const pending = deferred<void>();
@@ -278,7 +278,7 @@ it("with autoJoin a found community asking no consent joins at once, holding the
 
 it("with autoJoin a policy's consent is still asked on Join Community", async () => {
   const request = relay(() => ({
-    "/": Response.json(buzz),
+    "/": Response.json(colmenis),
     "/api/join-policy": Response.json({ policy }),
   }));
   const onJoin = vi.fn();
@@ -300,7 +300,7 @@ it("with autoJoin a policy's consent is still asked on Join Community", async ()
 
 it("a community whose consent was given asks nothing on Join Community, and Join attests it", async () => {
   const request = relay(() => ({
-    "/": Response.json(buzz),
+    "/": Response.json(colmenis),
     "/api/join-policy": Response.json({ policy }),
   }));
   const onJoin = vi.fn();
@@ -331,7 +331,7 @@ it("a community whose consent was given asks nothing on Join Community, and Join
 
 it("with autoJoin a community whose consent was given joins at once, attesting it", async () => {
   const request = relay(() => ({
-    "/": Response.json(buzz),
+    "/": Response.json(colmenis),
     "/api/join-policy": Response.json({ policy }),
   }));
   const onJoin = vi.fn(() => new Promise<void>(() => {}));
@@ -400,7 +400,7 @@ it("announces the lookup only after a second, and again a second after Retry", a
       await vi.advanceTimersByTimeAsync(1);
     });
     expect(screen.getByRole("status")).toHaveTextContent(`Looking up ${host}…`);
-    await act(async () => info.resolve(Response.json(buzz)));
+    await act(async () => info.resolve(Response.json(colmenis)));
     expect(joinCommunity()).toBeVisible();
     expect(screen.queryByRole("status")).toBeNull();
     expect(document.querySelector("[aria-busy]")).toBeNull();
@@ -429,7 +429,7 @@ it("Cancel while finding leaves at once and discards the late answer", async () 
   await user.click(screen.getByRole("button", { name: "Cancel" }));
   expect(onCancel).toHaveBeenCalledTimes(1);
   expect(signal?.aborted).toBe(true);
-  await act(async () => info.resolve(Response.json(buzz)));
+  await act(async () => info.resolve(Response.json(colmenis)));
   expect(
     screen.getByRole("heading", { name: "Finding community" }),
   ).toBeVisible();
@@ -465,7 +465,7 @@ it("an unreachable relay offers Retry, which looks again", async () => {
     ),
   ).toBe(true);
   answers = {
-    "/": Response.json(buzz),
+    "/": Response.json(colmenis),
     "/api/join-policy": Response.json({}),
   };
   await user.click(screen.getByRole("button", { name: "Retry" }));

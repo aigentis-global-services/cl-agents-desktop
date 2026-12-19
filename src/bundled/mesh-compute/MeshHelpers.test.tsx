@@ -15,8 +15,8 @@ import { MESH_AGENT_PRESETS } from "./meshAgentPresets";
 afterEach(cleanup);
 const type = {
   id: "mesh",
-  key: "buzz.mesh-compute/mesh",
-  pluginId: "buzz.mesh-compute",
+  key: "colmenis.mesh-compute/mesh",
+  pluginId: "colmenis.mesh-compute",
   title: "Mesh",
   revision: "1",
   defaults: () => ({ config: DEFAULT_MESH_AGENT_CONFIG }),

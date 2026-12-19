@@ -138,7 +138,7 @@ test("Back and Forward return a link-opened channel to the reader's place; a fre
   const opener = app.append(
     "primary",
     "beta",
-    `Older decision: <buzz://message?channel=alpha&id=${target.id}>`,
+    `Older decision: <colmenis://message?channel=alpha&id=${target.id}>`,
     false,
     false,
   );
@@ -209,7 +209,7 @@ test("Back between two links in one channel returns to the reader's place; the s
   const opener = app.append(
     "primary",
     "alpha",
-    `See <buzz://message?channel=alpha&id=${first.id}> and <buzz://message?channel=alpha&id=${second.id}>`,
+    `See <colmenis://message?channel=alpha&id=${first.id}> and <colmenis://message?channel=alpha&id=${second.id}>`,
     false,
     false,
   );

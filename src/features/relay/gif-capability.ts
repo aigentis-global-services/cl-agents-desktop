@@ -10,7 +10,7 @@ export type RelayGifSearchInfo = {
 export function relayKlipySearchPath(info: RelayGifSearchInfo): string | null {
   const path = info.gif?.search;
   if (
-    info.supported_extensions?.includes("buzz-gif") !== true ||
+    info.supported_extensions?.includes("colmenis-gif") !== true ||
     info.gif?.provider !== "klipy" ||
     typeof path !== "string" ||
     !/^\/[a-zA-Z0-9/_-]+$/.test(path) ||

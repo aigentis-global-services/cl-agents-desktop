@@ -16,7 +16,7 @@ export type ClaudeProviderDefaults = Readonly<{
   effort?: string;
 }>;
 const NATIVE_DEFAULTS: ClaudeProviderDefaults = Object.freeze({ model: "" });
-const STORAGE_KEY = "buzz.claude-code.provider-defaults.v1";
+const STORAGE_KEY = "colmenis.claude-code.provider-defaults.v1";
 
 /** Device-wide defaults are separate from agent records; a blank agent value
  * inherits this store and a blank store value leaves Claude Code in charge. */

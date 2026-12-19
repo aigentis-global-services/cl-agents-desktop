@@ -13,7 +13,8 @@ import {
 } from "./watch";
 import type { PullState } from "./pull-states";
 
-const url = "https://github.com/block/buzz-app/pull/7";
+const url =
+  "https://github.com/aigentis-global-services/cl-agents-desktop/pull/7";
 const watch: Watch = { agent: "a".repeat(64), url, channel: "c", wakes: 0 };
 const comment = (
   id: string,
@@ -578,17 +579,23 @@ describe("step", () => {
 describe("pullOf", () => {
   it("accepts pull request URLs only, in one spelling", () => {
     expect(
-      pullOf("https://github.com/Block/Buzz-App/pull/7/files#diff"),
+      pullOf("https://github.com/Block/Colmenis-App/pull/7/files#diff"),
     ).toEqual({
       owner: "block",
-      name: "buzz-app",
+      name: "colmenis-app",
       number: 7,
       url,
     });
     expect(
-      pullOf("https://github.com/block/buzz-app/issues/7"),
+      pullOf(
+        "https://github.com/aigentis-global-services/cl-agents-desktop/issues/7",
+      ),
     ).toBeUndefined();
-    expect(pullOf("https://example.com/block/buzz-app/pull/7")).toBeUndefined();
+    expect(
+      pullOf(
+        "https://example.com/aigentis-global-services/cl-agents-desktop/pull/7",
+      ),
+    ).toBeUndefined();
   });
 });
 

@@ -9,7 +9,7 @@ test("Local Settings retain plugin recovery without blocking Profile and Appeara
   app,
 }) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzzodz.plugins.v1", "{"),
+    localStorage.setItem("colmenisodz.plugins.v1", "{"),
   );
   await page.goto(app.origin);
   await button(page, "Your profile").click();

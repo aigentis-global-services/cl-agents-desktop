@@ -25,34 +25,32 @@ const server = (id: string, communityHosts: string[]) =>
     cleanup: false,
   }) satisfies SessionSnapshot;
 const PUBLIC = server("bb-public", [
-  "*.communities.buzz.xyz",
-  "communities.buzz.xyz",
+  "*.relay.colmenis.ai",
+  "relay.colmenis.ai",
 ]);
-const ACME = server("bb-acme", ["buzz.acme.builderlab.xyz"]);
+const ACME = server("bb-acme", ["colmenis.acme.builderlab.xyz"]);
 const hosted = (input: string, servers: SessionSnapshot[]) =>
   hostedByThisBuilderlab({ url: relayOrigin(input) }, async () => servers);
 
 it("follows the build's first compiled server, by its community hosts", async () => {
-  expect(await hosted("wss://design.communities.buzz.xyz", [PUBLIC])).toBe(
-    true,
-  );
-  expect(await hosted("wss://communities.buzz.xyz", [PUBLIC])).toBe(true);
+  expect(await hosted("wss://design.relay.colmenis.ai", [PUBLIC])).toBe(true);
+  expect(await hosted("wss://relay.colmenis.ai", [PUBLIC])).toBe(true);
   // Deeper than the one-label wildcard: native attaches no token there.
-  expect(await hosted("wss://a.b.communities.buzz.xyz", [PUBLIC])).toBe(false);
+  expect(await hosted("wss://a.b.relay.colmenis.ai", [PUBLIC])).toBe(false);
   // Another server covers it, but first run signs in to the first only.
-  expect(
-    await hosted("wss://design.communities.buzz.xyz", [ACME, PUBLIC]),
-  ).toBe(false);
-  expect(await hosted("wss://buzz.acme.builderlab.xyz", [ACME, PUBLIC])).toBe(
-    true,
+  expect(await hosted("wss://design.relay.colmenis.ai", [ACME, PUBLIC])).toBe(
+    false,
   );
+  expect(
+    await hosted("wss://colmenis.acme.builderlab.xyz", [ACME, PUBLIC]),
+  ).toBe(true);
 });
 
 it("treats every community as unhosted without a compiled server", async () => {
-  expect(await hosted("wss://design.communities.buzz.xyz", [])).toBe(false);
+  expect(await hosted("wss://design.relay.colmenis.ai", [])).toBe(false);
   expect(
     await hostedByThisBuilderlab(
-      { url: relayOrigin("wss://design.communities.buzz.xyz") },
+      { url: relayOrigin("wss://design.relay.colmenis.ai") },
       () => Promise.reject(new Error("native unavailable")),
     ),
   ).toBe(false);
@@ -62,8 +60,8 @@ it.each([
   "https://builderlab.colmenis.ai",
   "https://builderlab.colmenis.ai/",
   // A federated-identity build at the public portal, as vite.config.ts
-  // derives it from an `apiBasePath` of /buzz/api/goose/.
-  "https://builderlab.colmenis.ai/buzz",
+  // derives it from an `apiBasePath` of /colmenis/api/goose/.
+  "https://builderlab.colmenis.ai/colmenis",
 ])("%s is the public Builderlab", (build) => {
   expect(atPublicBuilderlab(build)).toBe(true);
 });

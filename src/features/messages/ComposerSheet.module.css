@@ -206,7 +206,7 @@
 /* The reader fades into the raised surface above the reply box too. */
 .sheet[data-contained-composer]
   [data-thread-history-frame]
-  > [class~="buzz-dialog-bar-material"] {
+  > [class~="colmenis-dialog-bar-material"] {
   display: block;
 }
 .sheet[data-contained-composer] [data-thread-history-frame] {
@@ -347,7 +347,7 @@ html[data-keyboard-navigation] .sheet[data-contained-composer] {
 .sheet[data-reader-only]:has([data-panel-content-heading])
   > .content
   > .header
-  > [class~="buzz-dialog-header-actions"] {
+  > [class~="colmenis-dialog-header-actions"] {
   pointer-events: auto;
 }
 .sheet[data-reader-only]:has([data-panel-content-heading])

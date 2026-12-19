@@ -429,7 +429,7 @@ it("defaults to platform storage using the bundled manifests", async () => {
   expect(plugins.snapshot().activation.example?.status).toBe("active");
   await plugins.change("disable", "example");
   expect(plugins.snapshot().activation.example).toBeUndefined();
-  expect(values.get("buzzodz.plugins.v1")).toContain('"example":false');
+  expect(values.get("colmenisodz.plugins.v1")).toContain('"example":false');
 });
 
 it.each(["resolve", "reject"] as const)(

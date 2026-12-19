@@ -21,8 +21,8 @@ import { tmpdir, userInfo } from "node:os";
 import { join } from "node:path";
 
 // The code identifier `dev-sign-run.sh` signs debug builds with.
-export const IDENTIFIER = "com.colmenis.buzz.desktop.dev";
-const CERTIFICATE = "Buzz Dev Signing";
+export const IDENTIFIER = "com.colmenis.desktop.dev";
+const CERTIFICATE = "Colmenis Dev Signing";
 
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, { encoding: "utf8", ...options });
@@ -47,7 +47,7 @@ function installedProtocol(helper) {
   const result = spawnSync(helper, ["--version"], { encoding: "utf8" });
   const match =
     result.status === 0 &&
-    /^buzz-dev-credential-helper protocol (\d+)$/m.exec(result.stdout);
+    /^colmenis-dev-credential-helper protocol (\d+)$/m.exec(result.stdout);
   return match ? Number(match[1]) : 0;
 }
 
@@ -58,7 +58,7 @@ function install(root, helper) {
     : "cargo";
   const build = run(
     cargo,
-    ["build", "--release", "--locked", "-p", "buzz-dev-credential-helper"],
+    ["build", "--release", "--locked", "-p", "colmenis-dev-credential-helper"],
     {
       cwd: root,
       stdio: "inherit",
@@ -68,7 +68,7 @@ function install(root, helper) {
   if (build.status !== 0) throw new Error("could not build the helper");
   // Replace atomically: a running app may start the helper at any moment.
   const staged = `${helper}.${process.pid}`;
-  copyFileSync(join(target, "release/buzz-dev-credential-helper"), staged);
+  copyFileSync(join(target, "release/colmenis-dev-credential-helper"), staged);
   chmodSync(staged, 0o755);
   renameSync(staged, helper);
 }
@@ -90,7 +90,7 @@ function findIdentity() {
 // A self-signed code-signing certificate, made with the system LibreSSL: the
 // PKCS#12 files OpenSSL 3 writes by default are refused by `security import`.
 function createIdentity() {
-  const directory = mkdtempSync(join(tmpdir(), "buzz-dev-signing-"));
+  const directory = mkdtempSync(join(tmpdir(), "colmenis-dev-signing-"));
   try {
     const config = join(directory, "certificate.cnf");
     writeFileSync(
@@ -113,10 +113,10 @@ function createIdentity() {
     const certificate = join(directory, "certificate.pem");
     const bundle = join(directory, "identity.p12");
     const password = randomBytes(24).toString("hex");
-    const env = { ...process.env, BUZZ_DEV_SIGNING_PASSWORD: password };
+    const env = { ...process.env, COLMENIS_DEV_SIGNING_PASSWORD: password };
     for (const args of [
       ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "3650"],
-      ["pkcs12", "-export", "-passout", "env:BUZZ_DEV_SIGNING_PASSWORD"],
+      ["pkcs12", "-export", "-passout", "env:COLMENIS_DEV_SIGNING_PASSWORD"],
     ]) {
       const files =
         args[0] === "req"
@@ -152,12 +152,12 @@ function createIdentity() {
 export function prepareCredentialHelper(root) {
   const directory = join(
     userInfo().homedir,
-    ".buzz-foundation/dev-credential-helper",
+    ".colmenis-foundation/dev-credential-helper",
   );
   mkdirSync(directory, { recursive: true, mode: 0o700 });
   chmodSync(directory, 0o700);
   const needed = protocol(root);
-  const helper = join(directory, `buzz-dev-credential-helper-v${needed}`);
+  const helper = join(directory, `colmenis-dev-credential-helper-v${needed}`);
   if (installedProtocol(helper) !== needed) {
     install(root, helper);
     if (installedProtocol(helper) !== needed)

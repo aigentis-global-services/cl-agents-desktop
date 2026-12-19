@@ -68,8 +68,8 @@ if (!inlineLink) throw new Error("Expected the bundled link renderer");
 const renderers = [
   {
     ...inlineLink,
-    pluginId: "buzz.links",
-    key: "buzz.links/links",
+    pluginId: "colmenis.links",
+    key: "colmenis.links/links",
     revision: "1",
   },
 ];
@@ -84,7 +84,7 @@ const link = (
 ) => (
   <MessageLink
     key={`${id}:${label}`}
-    url={`buzz://channel/${id}`}
+    url={`colmenis://channel/${id}`}
     registry={withRenderer ? registry : undefined}
     onOpenLink={() => true}
     session={session}
@@ -127,7 +127,7 @@ it("names an open channel and shows its hover card", async () => {
   const rich = (key: string, children: ReactNode) => (
     <MessageLink
       key={key}
-      url="buzz://channel/open"
+      url="colmenis://channel/open"
       registry={undefined}
       onOpenLink={() => true}
       session={t.session}
@@ -210,7 +210,7 @@ it("marks a withheld channel private and keeps an authored label beside the lock
   const [raw, authored] = screen.getAllByRole("link");
   expect(raw?.textContent).toBe("Private channel");
   expect(raw?.getAttribute("aria-label")).toBe("Private channel");
-  expect(raw?.getAttribute("href")).toBe("buzz://channel/secret");
+  expect(raw?.getAttribute("href")).toBe("colmenis://channel/secret");
   expect(raw?.getAttribute("title")).toContain("aren’t a member");
   // Copy returns the authored text, so the link shows it too.
   expect(authored?.textContent).toBe("#authored");
@@ -222,7 +222,7 @@ it("does not open a withheld channel link, and keeps its href for copying", () =
   const open = vi.fn(() => true);
   render(
     <MessageLink
-      url="buzz://channel/secret"
+      url="colmenis://channel/secret"
       registry={undefined}
       onOpenLink={open}
       session={t.session}
@@ -232,7 +232,7 @@ it("does not open a withheld channel link, and keeps its href for copying", () =
   t.answer("secret", { state: "withheld" });
   const raw = screen.getByRole("link", { name: "Private channel" });
   expect(raw.getAttribute("aria-disabled")).toBe("true");
-  expect(raw.getAttribute("href")).toBe("buzz://channel/secret");
+  expect(raw.getAttribute("href")).toBe("colmenis://channel/secret");
   fireEvent.click(raw);
   fireEvent(raw, new MouseEvent("auxclick", { bubbles: true, button: 1 }));
   expect(open).not.toHaveBeenCalled();
@@ -246,8 +246,8 @@ it("does not open a message or thread link into a withheld channel until access 
   const id = "a".repeat(64);
   const root = "b".repeat(64);
   const urls = [
-    `buzz://message?channel=secret&id=${id}`,
-    `buzz://message?channel=secret&id=${id}&thread=${root}`,
+    `colmenis://message?channel=secret&id=${id}`,
+    `colmenis://message?channel=secret&id=${id}&thread=${root}`,
   ];
   render(
     <LinkThreadTabContext value={openThreadTab}>
@@ -345,7 +345,7 @@ it("shows a withheld message link's card as an explanation, not a second link", 
     this.style.display = "block";
   };
   const t = fixture();
-  const url = `buzz://message?channel=secret&id=${"a".repeat(64)}`;
+  const url = `colmenis://message?channel=secret&id=${"a".repeat(64)}`;
   render(
     <MessageLink
       url={url}
@@ -384,7 +384,7 @@ it("returns focus to a message link when its focused card learns the channel is 
   const t = fixture();
   render(
     <MessageLink
-      url={`buzz://message?channel=slow&id=${"a".repeat(64)}`}
+      url={`colmenis://message?channel=slow&id=${"a".repeat(64)}`}
       label="the plan"
       registry={undefined}
       onOpenLink={() => true}

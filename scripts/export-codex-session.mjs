@@ -26,8 +26,8 @@ const contextLabel = (role, body) =>
       : (body.match(/^<([A-Za-z][\w.-]*)>/)?.[1].replace(/[_.]/g, " ") ??
         "instructions")
   }`;
-// Buzz turns end with `Request: "<json string>"`; show that instead of context.
-function buzzRequest(value) {
+// Colmenis turns end with `Request: "<json string>"`; show that instead of context.
+function colmenisRequest(value) {
   const match = value.match(/^Request: (".*")$/m);
   try {
     return match ? JSON.parse(match[1]) : undefined;
@@ -96,7 +96,7 @@ export function buildCodex(records) {
           }),
         );
       else if (item.role === "user")
-        entries.push(entry.user(timestamp, body, buzzRequest(body)));
+        entries.push(entry.user(timestamp, body, colmenisRequest(body)));
       else entries.push(entry.assistant(timestamp, body));
     } else if (item.type === "reasoning") {
       const summary = (item.summary ?? []).map((part) => part.text).join("\n");
@@ -111,7 +111,7 @@ export function buildCodex(records) {
           result: output && outputText(output.output),
         });
       // Code Mode runs nested tools from an `exec` script: name the calls in
-      // order, and show each Buzz send as the message it posted.
+      // order, and show each Colmenis send as the message it posted.
       let group = [];
       const flush = () => {
         if (group.length) entries.push(tool([...new Set(group)].join(", ")));
@@ -123,7 +123,8 @@ export function buildCodex(records) {
         ),
       ];
       for (const [, name, literal] of calls) {
-        const body = name === "buzz__send" && literal && jsonString(literal);
+        const body =
+          name === "colmenis__send" && literal && jsonString(literal);
         if (body === undefined || body === false || body === "")
           group.push(name);
         else {

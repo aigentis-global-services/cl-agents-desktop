@@ -90,11 +90,11 @@ pub fn configure_native_build(manifest_dir: &Path) {
         }
     }
     println!(
-        "cargo:rustc-env=BUZZ_NATIVE_SOURCE_REVISION={}",
+        "cargo:rustc-env=COLMENIS_NATIVE_SOURCE_REVISION={}",
         identity.revision.as_deref().unwrap_or_default()
     );
     println!(
-        "cargo:rustc-env=BUZZ_NATIVE_SOURCE_STATE={}",
+        "cargo:rustc-env=COLMENIS_NATIVE_SOURCE_STATE={}",
         identity.state.as_str()
     );
 }

@@ -5,7 +5,7 @@ use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 use tauri::Manager;
 
-const SERVICE: &str = buzz_credential_store::keychain::EXTERNAL_APP_PAIRING;
+const SERVICE: &str = colmenis_credential_store::keychain::EXTERNAL_APP_PAIRING;
 const LIFETIME: u64 = 30 * 24 * 60 * 60;
 static LOCK: Mutex<()> = Mutex::new(());
 static REVISION: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -228,7 +228,7 @@ pub(crate) fn revoke(path: &Path) -> Result<(), String> {
 }
 
 fn load(account: &Path) -> Result<Option<Grant>, String> {
-    match buzz_credential_store::read(SERVICE, &account_id(account)) {
+    match colmenis_credential_store::read(SERVICE, &account_id(account)) {
         Ok(bytes) => {
             let mut grant: Grant =
                 serde_json::from_slice(&bytes).map_err(|_| "Invalid saved pairing")?;
@@ -247,19 +247,19 @@ fn load(account: &Path) -> Result<Option<Grant>, String> {
             grant.account = account.into();
             Ok(Some(grant))
         }
-        Err(buzz_credential_store::Error::Absent) => Ok(None),
+        Err(colmenis_credential_store::Error::Absent) => Ok(None),
         Err(_) => Err("Cannot read the saved Colmenis approval".into()),
     }
 }
 fn save(account: &Path, grant: &Grant) -> Result<(), String> {
     let bytes =
         zeroize::Zeroizing::new(serde_json::to_vec(grant).map_err(|_| "Cannot encode pairing")?);
-    buzz_credential_store::replace(SERVICE, &account_id(account), &bytes)
+    colmenis_credential_store::replace(SERVICE, &account_id(account), &bytes)
         .map_err(|_| "Cannot save the Colmenis approval".into())
 }
 fn clear(account: &Path) -> Result<(), String> {
-    match buzz_credential_store::delete(SERVICE, &account_id(account)) {
-        Ok(()) | Err(buzz_credential_store::Error::Absent) => Ok(()),
+    match colmenis_credential_store::delete(SERVICE, &account_id(account)) {
+        Ok(()) | Err(colmenis_credential_store::Error::Absent) => Ok(()),
         Err(_) => Err("Cannot revoke the saved Colmenis approval".into()),
     }
 }
@@ -360,7 +360,7 @@ pub(crate) async fn plugin_host_mcp_pairing<R: tauri::Runtime>(
     operation: String,
     request: Option<Authorization>,
 ) -> Result<Option<serde_json::Value>, String> {
-    if id != "buzz.agents" {
+    if id != "colmenis.agents" {
         return Err("Only Agents can manage external approval".into());
     }
     let granted = with_manager(manager, move |manager| {
@@ -447,7 +447,7 @@ mod tests {
     }
     fn request() -> Authorization {
         Authorization {
-            callback: "http://127.0.0.1:1234/buzz/authorize".into(),
+            callback: "http://127.0.0.1:1234/colmenis/authorize".into(),
             state: "A".repeat(43),
             code_challenge: format!("{}A", "B".repeat(42)),
             approval: None,
@@ -493,9 +493,9 @@ mod tests {
                 .unwrap();
             servers.owned(plugin, info.handle).unwrap()
         };
-        let pending = serve("buzz.agents");
-        let published = serve("buzz.agents");
-        let legacy = serve("buzz.agents");
+        let pending = serve("colmenis.agents");
+        let published = serve("colmenis.agents");
+        let legacy = serve("colmenis.agents");
         let generic = serve("other-plugin");
         let expected_revision = revision();
         begin(&pending, expected_revision).unwrap();
@@ -522,12 +522,12 @@ mod tests {
         let info = servers
             .serve(
                 servers.page(),
-                "buzz.agents".into(),
+                "colmenis.agents".into(),
                 Channel::new(|_| Ok(())),
                 false,
             )
             .unwrap();
-        let shared = servers.owned("buzz.agents", info.handle).unwrap();
+        let shared = servers.owned("colmenis.agents", info.handle).unwrap();
         let _lock = LOCK.lock().unwrap();
         let expected_revision = revision();
         shared.stop.cancel();
@@ -655,7 +655,7 @@ mod tests {
         for field in ["callback", "state", "challenge", "id", "counter", "proof"] {
             let mut request = request();
             match field {
-                "callback" => request.callback = "http://127.0.0.1:1235/buzz/authorize".into(),
+                "callback" => request.callback = "http://127.0.0.1:1235/colmenis/authorize".into(),
                 "state" => request.state = "D".repeat(43),
                 "challenge" => request.code_challenge = "E".repeat(43),
                 "id" => request.resume.as_mut().unwrap().id = "F".repeat(43),

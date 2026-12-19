@@ -11,11 +11,11 @@ mod repository_access;
 #[allow(dead_code)]
 mod federated_identity_config;
 
-const BUILDERLAB_URL_KEY: &str = "BUZZ_BUILDERLAB_URL";
-const BUILDERLAB_APPS_DOMAIN_KEY: &str = "BUZZ_BUILDERLAB_APPS_DOMAIN";
-const BUILDERLAB_API_BASE_PATH_KEY: &str = "BUZZ_BUILDERLAB_API_BASE_PATH";
-const BUILDERLAB_APPS_CONTROL_PLANE_KEY: &str = "BUZZ_BUILDERLAB_APPS_CONTROL_PLANE";
-const REPOSITORY_ACCESS_KEY: &str = "BUZZ_BUILD_REPOSITORY_ACCESS";
+const BUILDERLAB_URL_KEY: &str = "COLMENIS_BUILDERLAB_URL";
+const BUILDERLAB_APPS_DOMAIN_KEY: &str = "COLMENIS_BUILDERLAB_APPS_DOMAIN";
+const BUILDERLAB_API_BASE_PATH_KEY: &str = "COLMENIS_BUILDERLAB_API_BASE_PATH";
+const BUILDERLAB_APPS_CONTROL_PLANE_KEY: &str = "COLMENIS_BUILDERLAB_APPS_CONTROL_PLANE";
+const REPOSITORY_ACCESS_KEY: &str = "COLMENIS_BUILD_REPOSITORY_ACCESS";
 
 /// Default repository access rules, in `repository-access.json`'s schema. Every rule
 /// must be usable, so a typo fails the build instead of dropping a rule. Cargo reads
@@ -57,8 +57,8 @@ fn builderlab_apps_control_plane(
     }
     Ok(raw)
 }
-const GATEWAY_KEY: &str = "BUZZ_AGENT_GATEWAY";
-const DEFAULT_COMMUNITY_KEY: &str = "BUZZ_DEFAULT_COMMUNITY_URL";
+const GATEWAY_KEY: &str = "COLMENIS_AGENT_GATEWAY";
+const DEFAULT_COMMUNITY_KEY: &str = "COLMENIS_DEFAULT_COMMUNITY_URL";
 
 #[path = "src/gateway.rs"]
 #[allow(dead_code)]
@@ -70,7 +70,7 @@ fn packaged_gateway(path: &Path, explicit: &str, community_url: &str) -> Result<
         .map_or_else(String::new, |(_, canonical)| canonical))
 }
 
-const MANAGED_PLUGINS_URL_KEY: &str = "BUZZ_BUILD_MANAGED_PLUGINS_URL";
+const MANAGED_PLUGINS_URL_KEY: &str = "COLMENIS_BUILD_MANAGED_PLUGINS_URL";
 const MANAGED_PLUGINS_URL_MAX_CHARS: usize = 2048;
 
 fn packaged_managed_plugins_url(
@@ -85,7 +85,7 @@ fn packaged_managed_plugins_url(
     if raw.is_empty() {
         return Ok(String::new());
     }
-    let url = url::Url::parse(raw).map_err(|_| "BUZZ_BUILD_MANAGED_PLUGINS_URL is not a URL")?;
+    let url = url::Url::parse(raw).map_err(|_| "COLMENIS_BUILD_MANAGED_PLUGINS_URL is not a URL")?;
     if url.scheme() != "https"
         || url.host_str().is_none_or(str::is_empty)
         || !url.username().is_empty()
@@ -93,12 +93,12 @@ fn packaged_managed_plugins_url(
         || url.fragment().is_some()
         || url.as_str().len() > MANAGED_PLUGINS_URL_MAX_CHARS
     {
-        return Err("BUZZ_BUILD_MANAGED_PLUGINS_URL must be an https URL without credentials or a fragment, at most 2048 characters");
+        return Err("COLMENIS_BUILD_MANAGED_PLUGINS_URL must be an https URL without credentials or a fragment, at most 2048 characters");
     }
     Ok(url.into())
 }
 
-const MANAGED_PLUGINS_SIGNER_KEY: &str = "BUZZ_BUILD_MANAGED_PLUGINS_SIGNER";
+const MANAGED_PLUGINS_SIGNER_KEY: &str = "COLMENIS_BUILD_MANAGED_PLUGINS_SIGNER";
 
 /// The hex public key whose signature lets a managed plugin policy install and update
 /// plugins without review. Empty leaves every policy advisory.
@@ -112,7 +112,7 @@ fn managed_plugins_signer(local: &Path, process: Option<String>) -> Result<Strin
         return Ok(String::new());
     }
     if raw.len() != 64 || !raw.bytes().all(|b| b.is_ascii_hexdigit()) {
-        return Err("BUZZ_BUILD_MANAGED_PLUGINS_SIGNER must be a 64-character hex public key");
+        return Err("COLMENIS_BUILD_MANAGED_PLUGINS_SIGNER must be a 64-character hex public key");
     }
     Ok(raw.to_ascii_lowercase())
 }
@@ -184,8 +184,8 @@ fn builderlab_apps_domain(
     Ok(domain.into())
 }
 
-const FI: &str = "BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG";
-const DEV_VIEWER: &str = "BUZZ_DEV_VIEWER";
+const FI: &str = "COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG";
+const DEV_VIEWER: &str = "COLMENIS_DEV_VIEWER";
 
 /// The build's Builderlab sign-in server, its first, when it has one. A
 /// `tauri dev` run's pinned viewer is the frontend's development broker.
@@ -206,7 +206,7 @@ fn federated_identity(
     if added.as_deref().is_some_and(|raw| !raw.is_empty())
         && builderlab_url.as_deref().is_some_and(|url| !url.is_empty())
     {
-        panic!("BUZZ_BUILDERLAB_URL must be removed when FI is configured");
+        panic!("COLMENIS_BUILDERLAB_URL must be removed when FI is configured");
     }
     federated_identity_config::compiled(
         added.as_deref(),
@@ -259,9 +259,9 @@ fn main() {
     };
     let apps_domain = builderlab_apps_domain(&local, &origin, process(BUILDERLAB_APPS_DOMAIN_KEY))
         .expect("Invalid Builderlab Apps build configuration");
-    println!("cargo:rustc-env=BUZZ_BUILDERLAB_ORIGIN={origin}");
+    println!("cargo:rustc-env=COLMENIS_BUILDERLAB_ORIGIN={origin}");
     println!("cargo:rustc-env={BUILDERLAB_API_BASE_PATH_KEY}={api_base_path}");
-    println!("cargo:rustc-env=BUZZ_BUILDERLAB_APPS_DOMAIN={apps_domain}");
+    println!("cargo:rustc-env=COLMENIS_BUILDERLAB_APPS_DOMAIN={apps_domain}");
     let control_plane =
         builderlab_apps_control_plane(&local, &origin, process(BUILDERLAB_APPS_CONTROL_PLANE_KEY))
             .expect("Invalid Builderlab Apps control plane build configuration");
@@ -329,7 +329,7 @@ mod tests {
     fn pinned_viewer_turns_off_nip_fi_only_in_tauri_dev() {
         let directory = tempfile::tempdir().unwrap();
         let local = directory.path().join(".env.local");
-        std::fs::write(&local, "BUZZ_DEV_VIEWER=viewer.example\n").unwrap();
+        std::fs::write(&local, "COLMENIS_DEV_VIEWER=viewer.example\n").unwrap();
         for (mode, tauri_dev, fi) in [
             ("dev", Some("true"), None),
             ("packaged debug", Some("false"), Some("bb-public")),
@@ -382,7 +382,7 @@ mod tests {
         .is_err());
         std::fs::write(
             &local,
-            "BUZZ_BUILD_MANAGED_PLUGINS_URL=https://plugins.example/policy.json\n",
+            "COLMENIS_BUILD_MANAGED_PLUGINS_URL=https://plugins.example/policy.json\n",
         )
         .unwrap();
         assert_eq!(
@@ -421,7 +421,7 @@ mod tests {
             builderlab_apps_domain(&local, "https://login.example", None).unwrap(),
             ""
         );
-        std::fs::write(&local, "BUZZ_BUILDERLAB_APPS_DOMAIN=apps.example\n").unwrap();
+        std::fs::write(&local, "COLMENIS_BUILDERLAB_APPS_DOMAIN=apps.example\n").unwrap();
         assert_eq!(
             builderlab_apps_domain(&local, "https://login.example", None).unwrap(),
             "apps.example"
@@ -483,7 +483,7 @@ mod tests {
             builderlab_target(&local, Some(String::new())).unwrap(),
             (String::new(), String::new())
         );
-        std::fs::write(&local, "BUZZ_BUILDERLAB_URL=\n").unwrap();
+        std::fs::write(&local, "COLMENIS_BUILDERLAB_URL=\n").unwrap();
         assert_eq!(
             builderlab_target(&local, None).unwrap(),
             (String::new(), String::new())
@@ -508,7 +508,7 @@ mod tests {
         );
         std::fs::write(
             &local,
-            "\u{feff}export BUZZ_BUILDERLAB_URL=\"https://OVERRIDE.EXAMPLE:443/deployment/\" # comment\n",
+            "\u{feff}export COLMENIS_BUILDERLAB_URL=\"https://OVERRIDE.EXAMPLE:443/deployment/\" # comment\n",
         )
         .unwrap();
         assert_eq!(
@@ -557,7 +557,7 @@ mod tests {
             let error = builderlab_target(&local, Some(configured.into())).unwrap_err();
             assert!(!error.contains(configured));
         }
-        std::fs::write(&local, "BUZZ_BUILDERLAB_URL='unterminated").unwrap();
+        std::fs::write(&local, "COLMENIS_BUILDERLAB_URL='unterminated").unwrap();
         assert_eq!(
             builderlab_target(&local, None).unwrap_err(),
             "Invalid native build .env.local"
@@ -586,7 +586,7 @@ mod tests {
             std::fs::write(
                 &local,
                 format!(
-                    "PRIVATE_VALUE={quote}multiline\nBUZZ_BUILDERLAB_URL=https://hidden.example\n{quote}\nINVALID=unquoted value\nexport BUZZ_BUILDERLAB_URL=https://after-multiline.example/\nTRAILING='unfinished\n"
+                    "PRIVATE_VALUE={quote}multiline\nCOLMENIS_BUILDERLAB_URL=https://hidden.example\n{quote}\nINVALID=unquoted value\nexport COLMENIS_BUILDERLAB_URL=https://after-multiline.example/\nTRAILING='unfinished\n"
                 ),
             )
             .unwrap();
@@ -602,7 +602,7 @@ mod tests {
             std::fs::write(
                 &local,
                 format!(
-                    "PRIVATE_VALUE={quote}unfinished\nBUZZ_BUILDERLAB_URL=https://hidden.example\n"
+                    "PRIVATE_VALUE={quote}unfinished\nCOLMENIS_BUILDERLAB_URL=https://hidden.example\n"
                 ),
             )
             .unwrap();
@@ -660,7 +660,7 @@ mod tests {
         // mode files are never read.
         std::fs::write(
             directory.path().join(".env.production"),
-            "BUZZ_BUILDERLAB_APPS_CONTROL_PLANE=https://mode.example\n",
+            "COLMENIS_BUILDERLAB_APPS_CONTROL_PLANE=https://mode.example\n",
         )
         .unwrap();
         assert_eq!(
@@ -669,7 +669,7 @@ mod tests {
         );
         std::fs::write(
             &local,
-            "BUZZ_BUILDERLAB_APPS_CONTROL_PLANE=https://local.example\n",
+            "COLMENIS_BUILDERLAB_APPS_CONTROL_PLANE=https://local.example\n",
         )
         .unwrap();
         assert_eq!(

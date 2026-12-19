@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
-import { buzzLinkTarget } from "../navigation/buzz-links";
+import { colmenisLinkTarget } from "../navigation/colmenis-links";
 import { PanelView } from "../panels/PanelView";
 import { panelOpening, type PanelOpening } from "../panels/service";
 import type { ThreadPanelProps } from "../messages/ThreadPanel";
@@ -108,7 +108,10 @@ export function ConversationHost({
   /** Replacements stay in the opening message's thread, like Channels. */
   const open = (url: string, rootId?: string) => {
     if (!active()) return false;
-    const target = buzzLinkTarget(url, { viewer, communityOrigin: relayUrl });
+    const target = colmenisLinkTarget(url, {
+      viewer,
+      communityOrigin: relayUrl,
+    });
     if (target) {
       setOverlay(undefined);
       void host.navigation.open(target);

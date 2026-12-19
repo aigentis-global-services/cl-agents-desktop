@@ -61,7 +61,7 @@ export type ConfigBinding = Readonly<{
 
 const TYPES: Record<ConfigFamily, readonly ArtifactType[]> = {
   "agent-config": ["buzz.agent.settings", "buzz.agent.instructions"],
-  "team-config": ["buzz.team"],
+  "team-config": ["colmenis.team"],
 };
 
 type Artifact = Readonly<{ subject: Subject; expected: Expected }>;

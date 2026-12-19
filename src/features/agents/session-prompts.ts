@@ -1,4 +1,4 @@
-// What Buzz supplied each local agent session when it started, kept so the
+// What Colmenis supplied each local agent session when it started, kept so the
 // activity view can show it once at the top of the session. It is saved
 // exactly as it was sent, in labeled pieces, and never rebuilt later: a
 // session from before this was kept, or one dropped to keep the value small,
@@ -13,9 +13,9 @@ import { validTime } from "../agent-harness/acp/agent-sessions";
 import type { AgentKey } from "./membership";
 import type { AgentStore } from "./store";
 
-/** One piece of what Buzz sent, labeled by where it came from. */
+/** One piece of what Colmenis sent, labeled by where it came from. */
 export type PromptPart = Readonly<{ label: string; text: string }>;
-export const PROMPTS_PREFIX = "buzz.session-prompts.v1:";
+export const PROMPTS_PREFIX = "colmenis.session-prompts.v1:";
 /** Each agent's value is kept under this many UTF-8 bytes, the oldest
  * sessions dropped first. Agent storage takes 4 MiB a value, and the app
  * reads all of it at startup. */

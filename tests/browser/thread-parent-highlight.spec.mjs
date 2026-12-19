@@ -30,8 +30,8 @@ for (const density of ["default", "compact"]) {
     }, testInfo) => {
       await page.addInitScript(
         ({ density, theme }) => {
-          localStorage.setItem("buzz-message-density.v1", density);
-          localStorage.setItem("buzz-appearance.v1", theme);
+          localStorage.setItem("colmenis-message-density.v1", density);
+          localStorage.setItem("colmenis-appearance.v1", theme);
         },
         { density, theme },
       );
@@ -114,8 +114,8 @@ test.describe("touch-only pointer", () => {
       app,
     }) => {
       await page.addInitScript((density) => {
-        localStorage.setItem("buzz-message-density.v1", density);
-        localStorage.setItem("buzz-appearance.v1", "light");
+        localStorage.setItem("colmenis-message-density.v1", density);
+        localStorage.setItem("colmenis-appearance.v1", "light");
       }, density);
       await open(page, app);
       expect(
@@ -167,7 +167,7 @@ for (const density of ["default", "compact"]) {
     app,
   }) => {
     await page.addInitScript((density) => {
-      localStorage.setItem("buzz-message-density.v1", density);
+      localStorage.setItem("colmenis-message-density.v1", density);
     }, density);
     await open(page, app);
     const event = app.append(

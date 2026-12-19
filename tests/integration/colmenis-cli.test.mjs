@@ -1,0 +1,111 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import {
+  colmenisPin,
+  cliBuildDir,
+  cliTarget,
+} from "../../scripts/build-colmenis-cli.mjs";
+
+const read = (path) =>
+  readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+const rev = "7e6461242aa7d98f132919dd672f7cc5f4abbba6";
+
+test("the bundled colmenis CLI builds from the revision of the aigentis-global-services/cl-agents-core dependency", () => {
+  const { git, rev: pinned } = colmenisPin(read("src-tauri/Cargo.toml"));
+  assert.equal(
+    git,
+    "https://github.com/aigentis-global-services/cl-agents-core.git",
+  );
+  assert.ok(
+    read("Cargo.lock").includes(
+      `source = "git+${git}?rev=${pinned}#${pinned}"`,
+    ),
+    "Cargo.lock locks a different aigentis-global-services/cl-agents-core revision than Cargo.toml",
+  );
+});
+
+test("a manifest without a pinned revision is rejected", () => {
+  for (const manifest of [
+    "",
+    'colmenis-audio-client = { git = "https://github.com/aigentis-global-services/cl-agents-core.git" }',
+    `colmenis-audio-client = { git = "https://example.com/colmenis.git", rev = "${rev}" }`,
+    'colmenis-audio-client = { git = "https://github.com/aigentis-global-services/cl-agents-core.git", rev = "main" }',
+  ])
+    assert.throws(
+      () => colmenisPin(manifest),
+      /no colmenis-audio-client git revision/,
+    );
+});
+
+test("linked worktrees share the main checkout's colmenis CLI build", (t) => {
+  const scratch = realpathSync(mkdtempSync(join(tmpdir(), "colmenis-cli-")));
+  t.after(() => rmSync(scratch, { recursive: true, force: true }));
+  // Drop a calling hook's GIT_* and isolate user config while allowing ~/ includes.
+  const env = { PATH: process.env.PATH, HOME: scratch };
+  const main = join(scratch, "main");
+  const linked = join(scratch, "linked");
+  const git = (...args) =>
+    execFileSync("git", args, { cwd: scratch, env, stdio: "ignore" });
+  git("init", "-q", main);
+  git(
+    "-C",
+    main,
+    "-c",
+    "user.name=Example",
+    "-c",
+    "user.email=dev@example.org",
+    "commit",
+    "-q",
+    "--allow-empty",
+    "-m",
+    "init",
+  );
+  git("-C", main, "worktree", "add", "-q", linked);
+
+  assert.equal(cliTarget(linked, env), join(main, "target"));
+  assert.equal(cliTarget(main, env), join(main, "target"));
+  assert.equal(cliTarget(scratch, env), join(scratch, "target"));
+  assert.equal(
+    cliTarget(linked, { ...env, CARGO_TARGET_DIR: join(scratch, "custom") }),
+    join(scratch, "custom"),
+  );
+});
+
+test("each aigentis-global-services/cl-agents-core revision builds in its own directory", () => {
+  const other = "0e6037c74d67930de36143ed4661f469039d8dc7";
+  assert.equal(cliBuildDir("/t", rev), join("/t", "colmenis-cli-build", rev));
+  assert.notEqual(cliBuildDir("/t", rev), cliBuildDir("/t", other));
+});
+
+test("desktop builds stage colmenis after the other helpers", () => {
+  const { beforeBuildCommand } = JSON.parse(
+    read("src-tauri/tauri.conf.json"),
+  ).build;
+  assert.match(
+    beforeBuildCommand,
+    /build-agent-command\.mjs && node scripts\/build-colmenis-cli\.mjs && pnpm build$/,
+  );
+});
+
+test("every release job checks that its packaged colmenis exists and runs", () => {
+  const release = read(".github/workflows/desktop-build.yml");
+  for (const check of [
+    "for tool in goose-acp colmenis-agent-command colmenis; do",
+    'test -x "$bin" || { echo "::error::The $arch app is missing $tool"; exit 1; }',
+    '"$app/Contents/Resources/bin/colmenis" --help',
+    '"$destination\\bin\\colmenis.exe" --help',
+    '"$RUNNER_TEMP/deb/usr/lib/Colmenis/bin/colmenis" --help',
+    '"$RUNNER_TEMP/appimage/squashfs-root/usr/lib/Colmenis/bin/colmenis"',
+  ])
+    assert.ok(release.includes(check), check);
+  // The ad-hoc signature is verified deeply, covering the bundled colmenis, in
+  // the same step that runs it.
+  assert.match(
+    release,
+    /codesign --verify --deep --strict --verbose=2 "\$app"\n(?:[^\n]*\n)*?[^\n]*"\$app\/Contents\/Resources\/bin\/colmenis" --help/,
+  );
+});

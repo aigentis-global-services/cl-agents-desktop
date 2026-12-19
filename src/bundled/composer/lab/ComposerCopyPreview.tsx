@@ -8,14 +8,14 @@ const CONTEXTS = [
     group: "Channel",
     value: "channel-start",
     label: "Channel · New message",
-    copy: "buzz-design",
+    copy: "colmenis-design",
     threadRootId: undefined,
   },
   {
     group: "Channel",
     value: "channel-reply",
     label: "Channel · Reply",
-    copy: "buzz-design",
+    copy: "colmenis-design",
     threadRootId: "preview-thread",
   },
   {

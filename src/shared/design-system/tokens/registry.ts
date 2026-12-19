@@ -105,7 +105,7 @@ export interface BackdropTreatment {
 }
 
 /**
- * Raw palette values are based on Radix Colors (MIT), with Buzz adjustments
+ * Raw palette values are based on Radix Colors (MIT), with Colmenis adjustments
  * in tokens.css. These are copied values, not a Radix component dependency.
  * Each hue has authored light and dark steps; components use semantic roles.
  */
@@ -412,7 +412,7 @@ export const ROLE_GROUPS: RoleGroup[] = [
       {
         token: "bg-surface-message-own",
         variable: "--surface-message-own",
-        pointsAt: "accent 4 at Chillin’; accent 9 at Buzzin’",
+        pointsAt: "accent 4 at Chillin’; accent 9 at Colmenisin’",
         use: "Own message bubbles; pair with --text-message-own.",
         status: "core",
       },
@@ -452,7 +452,7 @@ export const ROLE_GROUPS: RoleGroup[] = [
         token: "--affordance-message-own-hover",
         variable: "--affordance-message-own-hover",
         pointsAt:
-          "black 4% on light bubbles / white 8% on dark ones; at Buzzin’, black 4% on the accent fill (white 8% on Mono in light mode)",
+          "black 4% on light bubbles / white 8% on dark ones; at Colmenisin’, black 4% on the accent fill (white 8% on Mono in light mode)",
         use: "Overlay across your own bubble while its actions show. It follows the bubble's lightness, as its chips do.",
         status: "core",
       },
@@ -467,7 +467,7 @@ export const ROLE_GROUPS: RoleGroup[] = [
         token: "--affordance-message-own-highlight",
         variable: "--affordance-message-own-highlight",
         pointsAt:
-          "affordance-message-highlight; at Buzzin’, the accent's regular overlay step on its fill (black 10%, white 16% on Mono in light mode)",
+          "affordance-message-highlight; at Colmenisin’, the accent's regular overlay step on its fill (black 10%, white 16% on Mono in light mode)",
         use: "Temporary arrival cue across your own bubble. It follows the bubble's lightness, as its chips do.",
         status: "core",
       },
@@ -489,14 +489,14 @@ export const ROLE_GROUPS: RoleGroup[] = [
         token: "--affordance-reaction-own",
         variable: "--affordance-reaction-own",
         pointsAt:
-          "affordance-reaction; at Buzzin’, black 6% on the accent fill, 12% in dark mode (white 10% on Mono in light mode)",
+          "affordance-reaction; at Colmenisin’, black 6% on the accent fill, 12% in dark mode (white 10% on Mono in light mode)",
         use: "Reaction strip inside your own bubble. It follows the bubble's lightness, as its chips do.",
         status: "core",
       },
       {
         token: "--affordance-reaction-self",
         variable: "--affordance-reaction-self",
-        pointsAt: "surface-message-own at Buzzin’; accent-9 at Chillin’",
+        pointsAt: "surface-message-own at Colmenisin’; accent-9 at Chillin’",
         use: "A reaction you made, on received bubbles and the panel: your own bubble's fill, paired with text-reaction-self.",
         status: "core",
       },
@@ -504,7 +504,7 @@ export const ROLE_GROUPS: RoleGroup[] = [
         token: "--affordance-reaction-self-own",
         variable: "--affordance-reaction-self-own",
         pointsAt:
-          "surface-message at Buzzin’; neutral-1 at Chillin’ (neutral-7 in dark mode)",
+          "surface-message at Colmenisin’; neutral-1 at Chillin’ (neutral-7 in dark mode)",
         use: "A reaction you made inside your own bubble: the received bubble's fill, paired with text-reaction-self-own.",
         status: "core",
       },
@@ -663,7 +663,7 @@ export const ROLE_GROUPS: RoleGroup[] = [
       {
         token: "text-on-selection-own",
         variable: "--text-on-selection-own",
-        pointsAt: "neutral-1 / own bubble fill at Buzzin’",
+        pointsAt: "neutral-1 / own bubble fill at Colmenisin’",
         use: "Selected text inside outgoing bubbles, paired with surface-text-selection-own.",
         status: "core",
       },
@@ -741,7 +741,7 @@ export const ROLE_GROUPS: RoleGroup[] = [
       {
         token: "icon-subtle-own",
         variable: "--icon-subtle-own",
-        pointsAt: "icon-subtle; the own bubble's link ink at Buzzin’",
+        pointsAt: "icon-subtle; the own bubble's link ink at Colmenisin’",
         use: "Neutral state icons inside your own bubble, where the solid fill clears no grey.",
         status: "core",
       },
@@ -755,7 +755,7 @@ export const ROLE_GROUPS: RoleGroup[] = [
       {
         token: "icon-success-own",
         variable: "--icon-success-own",
-        pointsAt: "icon-success; the own bubble's link ink at Buzzin’",
+        pointsAt: "icon-success; the own bubble's link ink at Colmenisin’",
         use: "Success state icons inside your own bubble, where the solid fill clears no green.",
         status: "core",
       },
@@ -777,14 +777,14 @@ export const ROLE_GROUPS: RoleGroup[] = [
       {
         token: "text-message-link-own",
         variable: "--text-message-link-own",
-        pointsAt: "accent link at Chillin’; accent ink at Buzzin’",
+        pointsAt: "accent link at Chillin’; accent ink at Colmenisin’",
         use: "Links on the selected outgoing message surface.",
         status: "core",
       },
       {
         token: "text-reaction-self",
         variable: "--text-reaction-self",
-        pointsAt: "text-message-own at Buzzin’; accent ink at Chillin’",
+        pointsAt: "text-message-own at Colmenisin’; accent ink at Chillin’",
         use: "Count of a reaction you made on received bubbles and the panel, paired with bg-affordance-reaction-self.",
         status: "core",
       },
@@ -805,7 +805,7 @@ export const ROLE_GROUPS: RoleGroup[] = [
       {
         token: "text-mention-own",
         variable: "--text-mention-own",
-        pointsAt: "text-mention; the own bubble's ink at Buzzin’",
+        pointsAt: "text-mention; the own bubble's ink at Colmenisin’",
         use: "Mention labels inside your own bubble, paired with bg-affordance-mention-own.",
         status: "core",
       },
@@ -834,7 +834,7 @@ export const ROLE_GROUPS: RoleGroup[] = [
         token: "icon-categorical-purple-own",
         variable: "--icon-categorical-purple-own",
         pointsAt:
-          "icon-categorical-purple; the own bubble's link ink at Buzzin’",
+          "icon-categorical-purple; the own bubble's link ink at Colmenisin’",
         use: "Categorical state icons inside your own bubble, where the solid fill clears no purple.",
         status: "core",
       },
@@ -1455,7 +1455,7 @@ export const ROLE_GROUPS: RoleGroup[] = [
       {
         token: "bg-surface-text-selection-own",
         variable: "--surface-text-selection-own",
-        pointsAt: "neutral-12 / accent ink at Buzzin’",
+        pointsAt: "neutral-12 / accent ink at Colmenisin’",
         use: "Neutral selection fill that contrasts with the outgoing bubble at either vibe.",
         status: "core",
       },
@@ -1498,7 +1498,7 @@ export const ROLE_GROUPS: RoleGroup[] = [
         token: "bg-affordance-mention-own",
         variable: "--affordance-mention-own",
         pointsAt:
-          "affordance-mention; at Buzzin’, black 10% on the accent fill (16% on Magenta, Iris and Cobalt; white 16% on Mono in light mode)",
+          "affordance-mention; at Colmenisin’, black 10% on the accent fill (16% on Magenta, Iris and Cobalt; white 16% on Mono in light mode)",
         use: "Mention chip fill inside your own bubble, paired with text-mention-own.",
         status: "core",
       },
@@ -1506,7 +1506,7 @@ export const ROLE_GROUPS: RoleGroup[] = [
         token: "bg-affordance-mention-own-hover",
         variable: "--affordance-mention-own-hover",
         pointsAt:
-          "affordance-mention-hover; at Buzzin’, black 14% on the accent fill (22% on Magenta, Iris and Cobalt; white 20% on Mono in light mode)",
+          "affordance-mention-hover; at Colmenisin’, black 14% on the accent fill (22% on Magenta, Iris and Cobalt; white 20% on Mono in light mode)",
         use: "Own-bubble mention chip under the pointer.",
         status: "core",
       },

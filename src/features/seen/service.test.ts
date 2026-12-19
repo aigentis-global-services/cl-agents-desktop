@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SeenService } from "./service";
 
 const key = "example.plugin/welcome";
-const storageKey = `buzz.seen.v1:alice:${key}`;
+const storageKey = `colmenis.seen.v1:alice:${key}`;
 const roots: Context[] = [];
 const disk = new Map<string, string>();
 const windowEvents = new EventTarget();
@@ -78,7 +78,7 @@ it("updates subscribers for the active identity when another window saves", () =
   const stop = seen.subscribe(changes);
   const peer = windowFor("alice").seen;
   peer.mark(key);
-  storageChanged(`buzz.seen.v1:bob:${key}`);
+  storageChanged(`colmenis.seen.v1:bob:${key}`);
   expect(changes).not.toHaveBeenCalled();
   storageChanged(storageKey);
   expect(changes).toHaveReturnedWith(true);
@@ -99,7 +99,7 @@ it("persists independent marks immediately even before window teardown", async (
   first.seen.mark(key);
   second.seen.mark(other);
   expect(disk.get(storageKey)).toBe("1");
-  expect(disk.get(`buzz.seen.v1:alice:${other}`)).toBe("1");
+  expect(disk.get(`colmenis.seen.v1:alice:${other}`)).toBe("1");
   await first.dispose();
   await second.dispose();
   const reopened = windowFor("alice").seen;

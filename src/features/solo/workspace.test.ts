@@ -38,7 +38,7 @@ it.each([{ folders: [] }, { folders: [" ", "\t"] }])(
 it("round trips folders, worktrees and Canvas through existing template records", async () => {
   const workspace = {
     folders: ["/workspace/one", "~/Development/two"],
-    worktree: { location: "~/.buzz/worktrees", baseBranch: "develop" },
+    worktree: { location: "~/.colmenis/worktrees", baseBranch: "develop" },
     canvas: "# Goal\nShip it\n",
   };
   const canvas = workspaceCanvas(workspace);

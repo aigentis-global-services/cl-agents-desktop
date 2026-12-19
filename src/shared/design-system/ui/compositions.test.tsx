@@ -208,7 +208,7 @@ test.each(["dialog", "alertdialog"] as const)(
     expect(screen.getByRole("button", { name: "Close" })).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "Close" }));
     await user.click(
-      document.querySelector(".buzz-dialog-backdrop") as Element,
+      document.querySelector(".colmenis-dialog-backdrop") as Element,
     );
     await user.click(screen.getByRole("textbox", { name: "Name" }));
     await user.keyboard("{Escape}");
@@ -330,7 +330,7 @@ test("navigation rows keep rich session labels readable and selected", async () 
     name: "Release planning Review the proposal Unread messages",
   });
   expect(row).toHaveAttribute("aria-current", "page");
-  expect(row).toHaveAttribute("data-buzz-ui");
+  expect(row).toHaveAttribute("data-colmenis-ui");
   await user.click(row);
   expect(select).toHaveBeenCalledTimes(1);
 });
@@ -442,7 +442,7 @@ test("a nested right dialog renders its own dismissal backdrop", () => {
     "right",
   );
   expect(
-    document.querySelector('.buzz-dialog-backdrop[data-placement="right"]'),
+    document.querySelector('.colmenis-dialog-backdrop[data-placement="right"]'),
   ).not.toBeNull();
 });
 
@@ -552,7 +552,9 @@ test("centered nested pointer-dismissal owns a backdrop and leaves the parent op
     </Dialog>,
   );
   const popup = screen.getByRole("dialog", { name: "Confirm" });
-  const backdrop = popup.parentElement?.querySelector(".buzz-dialog-backdrop");
+  const backdrop = popup.parentElement?.querySelector(
+    ".colmenis-dialog-backdrop",
+  );
   expect(backdrop).toHaveAttribute("data-outside-dismissal", "true");
   await user.click(backdrop as Element);
   expect(child).toHaveBeenCalledExactlyOnceWith(false);
@@ -577,7 +579,7 @@ test.each([undefined, false])(
       </Dialog>,
     );
     await user.click(
-      document.querySelector(".buzz-dialog-backdrop") as Element,
+      document.querySelector(".colmenis-dialog-backdrop") as Element,
     );
     if (dismissOnOutsideClick === false) expect(change).not.toHaveBeenCalled();
     else expect(change).toHaveBeenCalledExactlyOnceWith(false);
@@ -605,17 +607,19 @@ test("dialog steps keep one labelled modal and make outgoing controls inert", as
   const popup = screen.getByRole("dialog", { name: "Edit notes" });
   const outgoing = screen
     .getByRole("textbox", { name: "Note" })
-    .closest(".buzz-dialog-step");
+    .closest(".colmenis-dialog-step");
   view.rerender(content(true));
   expect(screen.getByRole("dialog", { name: "Confirm change" })).toBe(popup);
   expect(screen.getAllByRole("dialog")).toHaveLength(1);
-  expect(document.querySelectorAll(".buzz-dialog-backdrop")).toHaveLength(1);
+  expect(document.querySelectorAll(".colmenis-dialog-backdrop")).toHaveLength(
+    1,
+  );
   expect(popup).toHaveAccessibleDescription("Applies only after Save.");
   expect(outgoing).toHaveAttribute("data-height", "stable");
   expect(outgoing).toHaveAttribute("data-body-layout", "flex");
   const incoming = screen
     .getByRole("button", { name: "Continue" })
-    .closest(".buzz-dialog-step");
+    .closest(".colmenis-dialog-step");
   expect(incoming).toHaveAttribute("data-height", "content");
   expect(incoming).toHaveAttribute("data-body-layout", "flow");
   expect(outgoing).toHaveAttribute("inert");
@@ -631,7 +635,7 @@ test("dialog steps keep one labelled modal and make outgoing controls inert", as
   expect(outgoing).not.toHaveAttribute("inert");
   expect(popup).not.toHaveAccessibleDescription();
   await waitFor(() =>
-    expect(popup.querySelectorAll(".buzz-dialog-step")).toHaveLength(1),
+    expect(popup.querySelectorAll(".colmenis-dialog-step")).toHaveLength(1),
   );
   expect(
     screen.queryByRole("button", { name: "Continue" }),
@@ -776,7 +780,7 @@ test.each(["dialog", "contained", "alert"] as const)(
         )}
       </ModalWindowDragProvider>,
     );
-    const backdrop = document.querySelector(".buzz-dialog-backdrop");
+    const backdrop = document.querySelector(".colmenis-dialog-backdrop");
     if (!backdrop) throw new Error("Missing modal backdrop");
     const mouse = {
       pointerType: "mouse",

@@ -1184,7 +1184,7 @@ it("keeps a saved draft that only tags the default agent in Back history", async
 it("keeps a linked chat draft in Back history until its source is used", async () => {
   const linked = "22222222-2222-4222-8222-222222222222";
   const f = fixture({ target: (scope) => soloDraftTarget(scope, { linked }) });
-  const link = `buzz://message?channel=33333333-3333-4333-8333-333333333333&id=${"e".repeat(64)}`;
+  const link = `colmenis://message?channel=33333333-3333-4333-8333-333333333333&id=${"e".repeat(64)}`;
   writeView(f.scope, linkedDraftKey(linked), {
     channelId: "33333333-3333-4333-8333-333333333333",
     link,
@@ -1330,7 +1330,7 @@ it.each([
 ] as const)(
   "with queued follow-ups, the owner's send to %s goes out now",
   async (_, withAgent) => {
-    localStorage.setItem("buzz-follow-up-behavior.v1", "queue");
+    localStorage.setItem("colmenis-follow-up-behavior.v1", "queue");
     try {
       const person = "c".repeat(64);
       const f = fixture({ people: [person] });
@@ -1359,7 +1359,7 @@ it.each([
         screen.queryByText(/no longer available/, { selector: "[role=alert]" }),
       ).toBeNull();
     } finally {
-      localStorage.removeItem("buzz-follow-up-behavior.v1");
+      localStorage.removeItem("colmenis-follow-up-behavior.v1");
     }
   },
 );
@@ -2027,7 +2027,7 @@ it("finishes a linked chat across roster updates without appending source prose"
   const f = fixture({ target: (scope) => soloDraftTarget(scope, { linked }) });
   const source = {
     channelId: "33333333-3333-4333-8333-333333333333",
-    link: `buzz://message?channel=33333333-3333-4333-8333-333333333333&id=${"e".repeat(64)}`,
+    link: `colmenis://message?channel=33333333-3333-4333-8333-333333333333&id=${"e".repeat(64)}`,
   };
   writeView(f.scope, linkedDraftKey(linked), source);
   f.mount();
@@ -2074,7 +2074,7 @@ it("offers no Escape mark-read for a read-only preview or the new message page",
     target: (scope) => ({
       version: 1,
       kind: "page",
-      pluginId: "buzz.channels",
+      pluginId: "colmenis.channels",
       pageId: "channels",
       scope: splitPartition(scope) as never,
       route: { version: 1, params: "new-message" },
@@ -2274,7 +2274,7 @@ it.each(["private", "public"] as const)(
     expect(f.open).toHaveBeenCalledExactlyOnceWith({
       version: 1,
       kind: "page",
-      pluginId: "buzz.channels",
+      pluginId: "colmenis.channels",
       pageId: "channels",
       route: { version: 1, params: "empty" },
     });

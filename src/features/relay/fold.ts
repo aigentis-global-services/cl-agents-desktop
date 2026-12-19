@@ -36,7 +36,7 @@ import { compareMessages, eventMs } from "./message-order";
 const HEX64 = /^[0-9a-f]{64}$/;
 
 function isLegacyVoiceNote(mime: string | undefined, name: string | undefined) {
-  // Old Buzz uploads voice notes as video/mp4: a 16x16 H.264 black track plus AAC
+  // The classic app uploads voice notes as video/mp4: a 16x16 H.264 black track plus AAC
   // because the relay video validator requires a video track; classify by filename convention.
   return (
     (mime === "video/mp4" || mime?.startsWith("video/mp4;") === true) &&
@@ -211,7 +211,7 @@ function parseSummary(
   }
 }
 
-/** Base Buzz's displayed author: output signed by the relay's explicit NIP-11
+/** Base Colmenis's displayed author: output signed by the relay's explicit NIP-11
  * `self` names its author in `actor`, else a leading `p` on channel events.
  * Any other signer, including a contact-key fallback, is the author. */
 export function messageAuthor(

@@ -176,7 +176,7 @@ it.each(["application/octet-stream"])(
   },
 );
 
-const nativeSource = `buzz-media://localhost/${encodeURIComponent(`https://relay.test/media/${"a".repeat(64)}.pdf`)}`;
+const nativeSource = `colmenis-media://localhost/${encodeURIComponent(`https://relay.test/media/${"a".repeat(64)}.pdf`)}`;
 
 it("keeps preview and native download as separate keyboard actions", async () => {
   vi.mocked(downloadNativeMedia).mockClear().mockResolvedValue(undefined);
@@ -240,8 +240,8 @@ it("downloads authenticated native documents through the host without navigating
 });
 
 it.each([
-  `buzz-media://evil.test/${encodeURIComponent(`https://relay.test/media/${"a".repeat(64)}`)}`,
-  `buzz-media://localhost/${encodeURIComponent("https://relay.test/query")}`,
+  `colmenis-media://evil.test/${encodeURIComponent(`https://relay.test/media/${"a".repeat(64)}`)}`,
+  `colmenis-media://localhost/${encodeURIComponent("https://relay.test/query")}`,
 ])("does not offer a download for native lookalike %s", (source) => {
   render(
     <FileAttachment

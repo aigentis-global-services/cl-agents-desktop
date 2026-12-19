@@ -43,7 +43,7 @@ const response = (agents: unknown[], status = 200): HostResponse => ({
   body: JSON.stringify({ status: 1, agents }),
 });
 async function fixture(canUseRemoteAgents = true) {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   const session = createTestSession(
     async () => ({
       revision: "secret",
@@ -65,7 +65,7 @@ async function fixture(canUseRemoteAgents = true) {
   return { session, client, request };
 }
 it("asks for sign-in only when signed out, not while a sign-in is pending", async () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   const held = deferred<never>();
   const session = createTestSession(() => held.promise);
   render(
@@ -100,7 +100,7 @@ it("offers the sign-in it is given for its own server when signed out", async ()
   expect(screen.getByRole("button", { name: "Sign in to peer" })).toBeVisible();
 });
 it("keeps its own server's sign-in status and Cancel while that sign-in is pending", async () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   const held = deferred<never>();
   const peer = createTestSession(() => held.promise);
   render(

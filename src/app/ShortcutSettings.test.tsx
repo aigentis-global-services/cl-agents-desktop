@@ -58,7 +58,7 @@ const catalog = (
       catalog: { profile: "", location: "", plugins },
       externalPluginsPaused: false,
     },
-    hostOwned: [info("buzz.emoji", "Emoji").manifest],
+    hostOwned: [info("colmenis.emoji", "Emoji").manifest],
     activation: {},
     busy: false,
     error: null,
@@ -141,7 +141,7 @@ async function harness() {
     order: -10,
     run: vi.fn(),
   });
-  await contribute("buzz.terminal", {
+  await contribute("colmenis.terminal", {
     id: "toggle",
     title: "Toggle channel terminal",
     binding: { key: "j", mod: true },
@@ -154,7 +154,7 @@ async function harness() {
     contribute,
     plugins: catalog([
       info("example.counter", "Shortcut counter"),
-      info("buzz.terminal", "Terminal"),
+      info("colmenis.terminal", "Terminal"),
     ]),
     setActive(id: string, active: boolean) {
       if (active) inactive.delete(id);
@@ -227,16 +227,18 @@ it("lists live host and plugin shortcuts without search or intro text and follow
     const grow = row("Increase interface size");
     expect(within(grow).getByText("Command =")).toHaveClass("sr-only");
     expect(within(grow).getByText("⌘=")).toHaveAttribute("aria-hidden", "true");
-    expect(grow.querySelector(".buzz-keyboard-shortcut")).toHaveAttribute(
+    expect(grow.querySelector(".colmenis-keyboard-shortcut")).toHaveAttribute(
       "data-binding",
       "⌘=",
     );
     // Layout aliases of one key (⌘= ⌘+ ⇧⌘= ⇧⌘+) show once.
-    expect(grow.querySelectorAll(".buzz-keyboard-shortcut")).toHaveLength(1);
+    expect(grow.querySelectorAll(".colmenis-keyboard-shortcut")).toHaveLength(
+      1,
+    );
     // Distinct chords each show, in order.
     const search = row("Search Colmenis");
     expect(
-      [...search.querySelectorAll(".buzz-keyboard-shortcut")].map((chord) =>
+      [...search.querySelectorAll(".colmenis-keyboard-shortcut")].map((chord) =>
         chord.getAttribute("data-binding"),
       ),
     ).toEqual(["⌘K", "⌘T"]);
@@ -256,12 +258,12 @@ it("lists live host and plugin shortcuts without search or intro text and follow
       ),
     ).not.toBeInTheDocument();
 
-    act(() => h.setActive("buzz.terminal", false));
+    act(() => h.setActive("colmenis.terminal", false));
     expect(
       screen.queryByRole("heading", { name: "Terminal" }),
     ).not.toBeInTheDocument();
     expect(appRows()).toHaveLength(5);
-    act(() => h.setActive("buzz.terminal", true));
+    act(() => h.setActive("colmenis.terminal", true));
     expect(row("Toggle channel terminal")).toBeInTheDocument();
   } finally {
     await h.dispose();
@@ -569,7 +571,7 @@ it("captures a chord, refuses conflicts and bare keys, applies overrides to the 
     expect(within(row("Toggle channel terminal")).queryByText("Modified")).toBe(
       null,
     );
-    expect(h.bindings.resolve("buzz.terminal/toggle")).toBeUndefined();
+    expect(h.bindings.resolve("colmenis.terminal/toggle")).toBeUndefined();
 
     // Rebinding an alias set replaces the whole set; reset restores it.
     await user.click(change("Increase interface size"));
@@ -854,7 +856,7 @@ it("keeps a change active when saving fails and offers a retry", async () => {
     );
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(localStorage.getItem(SHORTCUT_BINDINGS_KEY)).toBe(
-      JSON.stringify({ "buzz.terminal/toggle": { key: "u", mod: true } }),
+      JSON.stringify({ "colmenis.terminal/toggle": { key: "u", mod: true } }),
     );
   } finally {
     await h.dispose();
@@ -881,9 +883,9 @@ it("stores Option and Shift chords as the composed key on Apple platforms (known
     fireEvent.keyDown(capture(terminal), { key: "˚", altKey: true });
     expect(within(row(terminal)).getByText("Option ˚")).toBeInTheDocument();
     expect(
-      row(terminal).querySelector(".buzz-keyboard-shortcut"),
+      row(terminal).querySelector(".colmenis-keyboard-shortcut"),
     ).toHaveAttribute("data-binding", "⌥˚");
-    expect(h.bindings.resolve("buzz.terminal/toggle")).toEqual([
+    expect(h.bindings.resolve("colmenis.terminal/toggle")).toEqual([
       { key: "˚", alt: true },
     ]);
     expect(fireEvent.keyDown(document.body, { key: "˚", altKey: true })).toBe(
@@ -1012,13 +1014,13 @@ it("marks rows that share an effective chord once a plugin is re-enabled, and cl
     const terminal = "Toggle channel terminal";
     expect(screen.queryByText(/Also used by/)).toBeNull();
     // With the terminal disabled its chord is not listed, so Ctrl+J is accepted.
-    act(() => h.setActive("buzz.terminal", false));
+    act(() => h.setActive("colmenis.terminal", false));
     await user.click(change(counter));
     fireEvent.keyDown(capture(counter), { key: "j", ctrlKey: true });
     expect(within(row(counter)).getByText("Control J")).toBeInTheDocument();
     expect(screen.queryByText(/Also used by/)).toBeNull();
     // Re-enabling brings the default back; the dispatcher would pick one silently.
-    act(() => h.setActive("buzz.terminal", true));
+    act(() => h.setActive("colmenis.terminal", true));
     const marker = within(row(counter)).getByText(
       "Also used by Toggle channel terminal (Terminal)",
     );
@@ -1052,11 +1054,11 @@ it("marks rows that share an effective chord once a plugin is re-enabled, and cl
   }
 });
 
-it("keeps the host group distinct from a plugin whose manifest id is buzz", async () => {
+it("keeps the host group distinct from a plugin whose manifest id is colmenis", async () => {
   const h = await harness();
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
   try {
-    await h.contribute("buzz", {
+    await h.contribute("colmenis", {
       id: "ping",
       title: "Ping",
       binding: { key: "p", mod: true },
@@ -1068,8 +1070,8 @@ it("keeps the host group distinct from a plugin whose manifest id is buzz", asyn
         bindings={h.bindings}
         plugins={catalog([
           info("example.counter", "Shortcut counter"),
-          info("buzz.terminal", "Terminal"),
-          info("buzz", "Colmenis plugin"),
+          info("colmenis.terminal", "Terminal"),
+          info("colmenis", "Colmenis plugin"),
         ])}
         apple
       />,
@@ -1100,7 +1102,7 @@ it("names a host-owned feature's group and conflict owner from its manifest, and
   const h = await harness();
   try {
     // Host-owned features contribute like plugins but have no catalog entry.
-    await h.contribute("buzz.emoji", {
+    await h.contribute("colmenis.emoji", {
       id: "gif-picker",
       title: "Open GIF picker",
       binding: { key: "g", mod: true },
@@ -1147,7 +1149,7 @@ it("names a host-owned feature's group and conflict owner from its manifest, and
 it("names a host-owned feature from its own manifest when a catalog entry shares its id", async () => {
   const h = await harness();
   try {
-    await h.contribute("buzz.emoji", {
+    await h.contribute("colmenis.emoji", {
       id: "gif-picker",
       title: "Open GIF picker",
       binding: { key: "g", mod: true },
@@ -1158,7 +1160,7 @@ it("names a host-owned feature from its own manifest when a catalog entry shares
         shortcuts={h.shortcuts}
         bindings={h.bindings}
         // The manager never activates this entry: the host feature owns the id.
-        plugins={catalog([info("buzz.emoji", "Shadowed emoji")])}
+        plugins={catalog([info("colmenis.emoji", "Shadowed emoji")])}
       />,
     );
     expect(
@@ -1289,7 +1291,7 @@ it("lists the message editor's formatting keys read-only and warns when a shortc
       within(code).queryByRole("button", { name: /Change shortcut/ }),
     ).toBeNull();
     expect(
-      [...code.querySelectorAll(".buzz-keyboard-shortcut")].map((chord) =>
+      [...code.querySelectorAll(".colmenis-keyboard-shortcut")].map((chord) =>
         chord.getAttribute("data-binding"),
       ),
     ).toEqual(["Ctrl+E", "Ctrl+Shift+C"]);
@@ -1317,8 +1319,8 @@ it("switches sending to Ctrl+Enter and shows the editor keys that follow", async
       />,
     );
     const chords = (title: string) =>
-      [...row(title).querySelectorAll(".buzz-keyboard-shortcut")].map((chord) =>
-        chord.getAttribute("data-binding"),
+      [...row(title).querySelectorAll(".colmenis-keyboard-shortcut")].map(
+        (chord) => chord.getAttribute("data-binding"),
       );
     const toggle = screen.getByRole("switch", { name: "Send with Ctrl+Enter" });
     expect(toggle).not.toBeChecked();
@@ -1326,7 +1328,7 @@ it("switches sending to Ctrl+Enter and shows the editor keys that follow", async
     expect(chords("New line")).toEqual(["Shift+Enter"]);
     await userEvent.setup().click(toggle);
     expect(toggle).toBeChecked();
-    expect(localStorage.getItem("buzz-send-with-mod-enter.v1")).toBe("on");
+    expect(localStorage.getItem("colmenis-send-with-mod-enter.v1")).toBe("on");
     expect(chords("Send message")).toEqual(["Ctrl+Enter"]);
     expect(chords("New line")).toEqual(["Enter", "Shift+Enter"]);
   } finally {
@@ -1352,7 +1354,7 @@ it("saves the Up Arrow editing choice and restores it when settings remounts", a
     expect(toggle).not.toBeChecked();
     await userEvent.setup().click(toggle);
     expect(toggle).toBeChecked();
-    expect(localStorage.getItem("buzz-edit-with-up-arrow.v1")).toBe("on");
+    expect(localStorage.getItem("colmenis-edit-with-up-arrow.v1")).toBe("on");
     view.unmount();
     settings();
     const restored = screen.getByRole("switch", {
@@ -1361,15 +1363,15 @@ it("saves the Up Arrow editing choice and restores it when settings remounts", a
     expect(restored).toBeChecked();
     await userEvent.setup().click(restored);
     expect(restored).not.toBeChecked();
-    expect(localStorage.getItem("buzz-edit-with-up-arrow.v1")).toBe("off");
+    expect(localStorage.getItem("colmenis-edit-with-up-arrow.v1")).toBe("off");
   } finally {
     await h.dispose();
   }
 });
 
 it.each([
-  ["Edit last message with Up Arrow", "buzz-edit-with-up-arrow.v1"],
-  ["Send with Ctrl+Enter", "buzz-send-with-mod-enter.v1"],
+  ["Edit last message with Up Arrow", "colmenis-edit-with-up-arrow.v1"],
+  ["Send with Ctrl+Enter", "colmenis-send-with-mod-enter.v1"],
 ])(
   "keeps %s active on a storage failure and retries saving",
   async (label, key) => {

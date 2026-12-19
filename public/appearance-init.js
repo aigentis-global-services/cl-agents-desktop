@@ -7,7 +7,7 @@
       ? "dark"
       : "light";
   try {
-    const preference = localStorage.getItem("buzz-appearance.v1");
+    const preference = localStorage.getItem("colmenis-appearance.v1");
     if (preference === "light" || preference === "dark") mode = preference;
   } catch {
     // Storage may be denied; the system palette still opens safely.
@@ -16,7 +16,7 @@
   let accent = "citrus";
   try {
     const accents = ["bee", "magenta", "iris", "cobalt", "citrus", "mono"];
-    let value = localStorage.getItem("buzz-accent.v1");
+    let value = localStorage.getItem("colmenis-accent.v1");
     if (value === null) {
       // The former bubble color carries over; its old "Default" does not.
       const legacy = {
@@ -30,7 +30,7 @@
         lilac: "iris",
         purple: "iris",
       };
-      value = legacy[localStorage.getItem("buzz-bubble-color.v1")] ?? null;
+      value = legacy[localStorage.getItem("colmenis-bubble-color.v1")] ?? null;
     }
     if (
       value === "chartreuse" ||
@@ -48,7 +48,7 @@
   document.documentElement.dataset.accent = accent;
   let contrast = "low";
   try {
-    const saved = localStorage.getItem("buzz-contrast.v1");
+    const saved = localStorage.getItem("colmenis-contrast.v1");
     if (saved === "high") contrast = saved;
   } catch {
     /* Low contrast remains usable without storage. */
@@ -57,18 +57,18 @@
     contrast === "low" ? "touch" : contrast;
   let messageWidth = "52rem";
   try {
-    if (localStorage.getItem("buzz-message-width.v1") === "wide")
+    if (localStorage.getItem("colmenis-message-width.v1") === "wide")
       messageWidth = "78rem";
   } catch {
     /* Narrow remains usable without storage. */
   }
   document.documentElement.style.setProperty(
-    "--buzz-message-width",
+    "--colmenis-message-width",
     messageWidth,
   );
   let density = "default";
   try {
-    if (localStorage.getItem("buzz-message-density.v1") === "compact")
+    if (localStorage.getItem("colmenis-message-density.v1") === "compact")
       density = "compact";
   } catch {
     /* Default spacing remains usable without storage. */
@@ -76,14 +76,14 @@
   document.documentElement.dataset.messageDensity = density;
   let scale = 1;
   try {
-    const value = Number(localStorage.getItem("buzz-font-scale.v1"));
+    const value = Number(localStorage.getItem("colmenis-font-scale.v1"));
     if (Number.isFinite(value) && value >= 0.8 && value <= 2)
       scale = Math.round(value * 10) / 10;
   } catch {
     /* Text remains readable when storage is unavailable. */
   }
   document.documentElement.style.setProperty(
-    "--buzz-text-scale",
+    "--colmenis-text-scale",
     String(scale),
   );
 })();

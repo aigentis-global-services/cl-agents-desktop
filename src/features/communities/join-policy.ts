@@ -24,7 +24,7 @@ const optionalText = (value: unknown): value is string | null | undefined =>
   value == null || typeof value === "string";
 
 /**
- * The relay's `/api/join-policy` body (buzz-relay api/invites.rs): `{ policy }`,
+ * The relay's `/api/join-policy` body (colmenis-relay api/invites.rs): `{ policy }`,
  * or `{}` / `{ policy: null }` when the deployment has none. Anything else is
  * an error, never "no policy": consent is not waived by a malformed answer.
  */

@@ -4,7 +4,7 @@ import { settleDialogMotion } from "./navigation.mjs";
 // Browser-only: CSS hit testing, native selection, wheel scrolling and focus reveal.
 const fixture = "/tests/fixtures/dialog-footer.html";
 const scroller = (dialog) =>
-  dialog.locator(".buzz-dialog-action-row").filter({ visible: true });
+  dialog.locator(".colmenis-dialog-action-row").filter({ visible: true });
 
 async function settledDialog(page, role = "dialog") {
   const dialog = page.getByRole(role);
@@ -18,8 +18,8 @@ async function headingGap(dialog, scale) {
   await expect
     .poll(() =>
       dialog.evaluate((popup) => {
-        const header = popup.querySelector(".buzz-dialog-header");
-        const body = popup.querySelector(".buzz-dialog-body");
+        const header = popup.querySelector(".colmenis-dialog-header");
+        const body = popup.querySelector(".colmenis-dialog-body");
         return (
           parseFloat(getComputedStyle(header).paddingBottom) +
           parseFloat(getComputedStyle(body).paddingTop)
@@ -30,8 +30,8 @@ async function headingGap(dialog, scale) {
   await expect
     .poll(() =>
       dialog.evaluate((popup) => {
-        const header = popup.querySelector(".buzz-dialog-header");
-        const body = popup.querySelector(".buzz-dialog-body");
+        const header = popup.querySelector(".colmenis-dialog-header");
+        const body = popup.querySelector(".colmenis-dialog-body");
         return (
           body.firstElementChild.getBoundingClientRect().top >=
           header.getBoundingClientRect().bottom
@@ -40,11 +40,11 @@ async function headingGap(dialog, scale) {
     )
     .toBe(true);
   if (await dialog.locator('[data-chrome-spacing="padded"]').count()) {
-    await expect(dialog.locator(".buzz-dialog-body")).toHaveCSS(
+    await expect(dialog.locator(".colmenis-dialog-body")).toHaveCSS(
       "padding-top",
       "0px",
     );
-    await expect(dialog.locator(".buzz-dialog-header")).toHaveCSS(
+    await expect(dialog.locator(".colmenis-dialog-header")).toHaveCSS(
       "padding-bottom",
       `${12 * scale}px`,
     );
@@ -66,7 +66,7 @@ for (const layout of ["flow", "padded", "compact", "wide"]) {
           `${fixture}?layout=${layout}&theme=${theme}&scale=${scale}`,
         );
         const dialog = await settledDialog(page);
-        const footer = dialog.locator(".buzz-dialog-actions");
+        const footer = dialog.locator(".colmenis-dialog-actions");
         const input = dialog.getByRole("textbox", {
           name: "Field 8",
           exact: true,
@@ -77,8 +77,8 @@ for (const layout of ["flow", "padded", "compact", "wide"]) {
         // Place a real body input beneath each part of the sticky footer.
         for (const region of ["gutter", "beside", "below"]) {
           const point = await input.evaluate((field, region) => {
-            const popup = field.closest(".buzz-dialog");
-            const footer = popup.querySelector(".buzz-dialog-actions");
+            const popup = field.closest(".colmenis-dialog");
+            const footer = popup.querySelector(".colmenis-dialog-actions");
             const bounds = footer.getBoundingClientRect();
             const style = getComputedStyle(footer);
             const save = [...footer.querySelectorAll("button")].find(
@@ -108,7 +108,7 @@ for (const layout of ["flow", "padded", "compact", "wide"]) {
                 const hit = document.elementFromPoint(p.x, p.y);
                 return {
                   input: hit === field,
-                  footer: !!hit?.closest(".buzz-dialog-actions"),
+                  footer: !!hit?.closest(".colmenis-dialog-actions"),
                 };
               }, point),
             )
@@ -120,7 +120,7 @@ for (const layout of ["flow", "padded", "compact", "wide"]) {
           if (region === "gutter") await expect(input).toBeFocused();
           else await expect(page.getByLabel("Saved count")).toHaveText("0");
         }
-        await expect(footer.locator(".buzz-dialog-bar-material")).toHaveCSS(
+        await expect(footer.locator(".colmenis-dialog-bar-material")).toHaveCSS(
           "pointer-events",
           "none",
         );
@@ -163,7 +163,7 @@ for (const layout of [
       );
       // Reuse these rendered layouts for body spacing and focus reveal too.
       // Real CSS geometry and browser focus scrolling cannot be proved in jsdom.
-      const body = dialog.locator(".buzz-dialog-body");
+      const body = dialog.locator(".colmenis-dialog-body");
       if (layout === "header-only") {
         await expect(body).toHaveCount(0);
       } else if (["alert", "navigation", "search"].includes(layout)) {
@@ -174,7 +174,7 @@ for (const layout of [
         );
         if (layout === "navigation") {
           await expect(
-            dialog.locator(".buzz-dialog-navigation-detail"),
+            dialog.locator(".colmenis-dialog-navigation-detail"),
           ).toHaveCSS("padding-top", `${inset}px`);
         }
       } else {
@@ -268,7 +268,7 @@ test("legacy compact gap and artwork use the default spacing recipe", async ({
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(`${fixture}?artwork&theme=light`);
   const dialog = await settledDialog(page);
-  await expect(dialog.locator(".buzz-dialog-artwork")).toBeVisible();
+  await expect(dialog.locator(".colmenis-dialog-artwork")).toBeVisible();
   await headingGap(dialog, 1);
 });
 
@@ -323,7 +323,7 @@ for (const feature of ["forced-colors", "prefers-reduced-transparency"]) {
         feature,
       ),
     ).toBe(true);
-    const footer = page.locator(".buzz-dialog-actions");
+    const footer = page.locator(".colmenis-dialog-actions");
     await expect(footer).toHaveCSS("pointer-events", "auto");
     const point = await footer.evaluate((node) => {
       const box = node.getBoundingClientRect();
@@ -337,7 +337,7 @@ for (const feature of ["forced-colors", "prefers-reduced-transparency"]) {
         (p) =>
           !!document
             .elementFromPoint(p.x, p.y)
-            ?.closest(".buzz-dialog-actions"),
+            ?.closest(".colmenis-dialog-actions"),
         point,
       ),
     ).toBe(true);
@@ -365,7 +365,7 @@ test("overflowing sticky footer accepts wheel input over gaps and reveals keyboa
       (p) =>
         document
           .elementFromPoint(p.x, p.y)
-          ?.classList.contains("buzz-dialog-action-row"),
+          ?.classList.contains("colmenis-dialog-action-row"),
       point,
     ),
   ).toBe(true);
@@ -389,7 +389,7 @@ test("overflowing sticky footer accepts wheel input over gaps and reveals keyboa
       save.evaluate((button) => {
         const box = button.getBoundingClientRect();
         const row = button
-          .closest(".buzz-dialog-action-row")
+          .closest(".colmenis-dialog-action-row")
           .getBoundingClientRect();
         return (
           box.right > row.left &&

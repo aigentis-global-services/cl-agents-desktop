@@ -415,18 +415,18 @@ fn only_a_hex_agent_key_may_be_tagged() {
 #[test]
 fn only_claude_and_goose_harness_processes_may_have_the_gateway() {
     assert_eq!(
-        harness("buzz.claude-code", "claude-sh"),
+        harness("colmenis.claude-code", "claude-sh"),
         Some(Harness::Claude)
     );
     assert_eq!(
-        harness("buzz.claude-code", "claude-protected-arm64"),
+        harness("colmenis.claude-code", "claude-protected-arm64"),
         Some(Harness::Claude)
     );
-    assert_eq!(harness("buzz.goose", "goose"), Some(Harness::Goose));
-    assert_eq!(harness("buzz.goose", "read-protected"), None);
-    assert_eq!(harness("buzz.claude-code", "read"), None);
-    assert_eq!(harness("buzz.codex", "codex"), None);
-    assert_eq!(harness("buzz.pi", "pi"), None);
+    assert_eq!(harness("colmenis.goose", "goose"), Some(Harness::Goose));
+    assert_eq!(harness("colmenis.goose", "read-protected"), None);
+    assert_eq!(harness("colmenis.claude-code", "read"), None);
+    assert_eq!(harness("colmenis.codex", "codex"), None);
+    assert_eq!(harness("colmenis.pi", "pi"), None);
     assert_eq!(harness("evil.plugin", "claude-sh"), None);
 }
 
@@ -499,7 +499,7 @@ mod spawn {
         let (_, host) = serve(vec![Ok(gateway())]);
         let env = printed(
             &["agent-env", "org-gateway"],
-            "buzz.claude-code",
+            "colmenis.claude-code",
             "claude-sh",
             Some(AGENT),
             &host,
@@ -521,7 +521,7 @@ mod spawn {
         let (_, host) = serve(vec![Err(State::Revoked)]);
         let error = printed(
             &["org-gateway"],
-            "buzz.claude-code",
+            "colmenis.claude-code",
             "claude-sh",
             Some(AGENT),
             &host,
@@ -535,8 +535,8 @@ mod spawn {
     async fn a_process_that_may_not_have_the_gateway_is_refused() {
         let (_, host) = serve(vec![Ok(gateway())]);
         for (plugin, process) in [
-            ("buzz.codex", "codex"),
-            ("buzz.claude-code", "read"),
+            ("colmenis.codex", "codex"),
+            ("colmenis.claude-code", "read"),
             ("x", "claude-sh"),
         ] {
             assert!(
@@ -547,7 +547,7 @@ mod spawn {
         }
         assert!(printed(
             &["org-gateway"],
-            "buzz.claude-code",
+            "colmenis.claude-code",
             "claude-sh",
             None,
             &host
@@ -561,7 +561,7 @@ mod spawn {
         let (server, host) = serve(vec![Ok(gateway())]);
         let env = printed(
             &["agent-env"],
-            "buzz.claude-code",
+            "colmenis.claude-code",
             "claude-sh",
             Some(AGENT),
             &host,

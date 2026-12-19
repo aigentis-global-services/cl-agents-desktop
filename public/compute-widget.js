@@ -1,4 +1,4 @@
-// Adapted from block/buzz mesh-buddy-window and the four-design native-integration study (Apache-2.0).
+// Adapted from aigentis-global-services/cl-agents-core mesh-buddy-window and the four-design native-integration study (Apache-2.0).
 
 const font = {
   " ": "000000000000000",

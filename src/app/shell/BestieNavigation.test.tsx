@@ -78,8 +78,8 @@ const portrait = (() => {
 const scope = `https://example.test:${viewer}`;
 const page: RegisteredPage = {
   id: "bestie",
-  key: "buzz.bestie/bestie",
-  pluginId: "buzz.bestie",
+  key: "colmenis.bestie/bestie",
+  pluginId: "colmenis.bestie",
   revision: "bundled",
   title: "Bestie",
   primary: true,
@@ -549,7 +549,7 @@ it("honors the promoted DM's mute and unread state through reads and Bestie repl
         target={{
           version: 1,
           kind: "page",
-          pluginId: "buzz.bestie",
+          pluginId: "colmenis.bestie",
           pageId: "bestie",
         }}
       >

@@ -133,7 +133,7 @@ it("completes browser sign-in through a loopback callback without exposing the c
     name: "A",
     expiresAt: "2030",
     capabilities: {
-      can_delete_buzz_communities: false,
+      can_delete_colmenis_communities: false,
       can_use_remote_agents: false,
       can_use_builderlab_decisions: false,
       can_use_hosted_transcription: false,
@@ -142,7 +142,7 @@ it("completes browser sign-in through a loopback callback without exposing the c
   });
   expect(JSON.stringify(auth)).not.toContain("secret");
   expect(h.opened().pathname).toBe("/api/goose/v1/auth/login");
-  expect(h.opened().searchParams.get("product")).toBe("buzz");
+  expect(h.opened().searchParams.get("product")).toBe("colmenis");
   const exchange = JSON.parse(h.requests[0].init.body);
   expect(exchange.code).toBe("one-time");
   const { createHash } = await import("node:crypto");
@@ -198,7 +198,7 @@ it("forwards the exact deletion tuple for both admission and same-UUID replay", 
   await signIn(h);
   const request = {
     community_id: "community",
-    host: "North.communities.buzz.xyz",
+    host: "North.relay.colmenis.ai",
     request_id: "11111111-1111-4111-8111-111111111111",
     acknowledgement_version: 1,
     owner_pubkey: "must-not-pass",
@@ -245,11 +245,11 @@ it.each([
         subject: "auth0|owner",
         email: "a@example.com",
         expires_at: "2030",
-        capabilities: { can_delete_buzz_communities: value },
+        capabilities: { can_delete_colmenis_communities: value },
       }),
   });
   expect((await signIn(h)).capabilities).toEqual({
-    can_delete_buzz_communities: expected,
+    can_delete_colmenis_communities: expected,
     can_use_remote_agents: false,
     can_use_builderlab_decisions: false,
     can_use_hosted_transcription: false,
@@ -300,7 +300,7 @@ it.each([
   await expect(
     h.builderlab.call("delete", {
       community_id: "community",
-      host: "north.communities.buzz.xyz",
+      host: "north.relay.colmenis.ai",
       request_id: "11111111-1111-4111-8111-111111111111",
       acknowledgement_version: 1,
     }),
@@ -754,7 +754,7 @@ it("forwards native-validated Decisions through the same server session and comm
       revision: h.builderlab.snapshot().revision,
       path: "/v3/builderlab/decisions",
       method: "POST",
-      community: "buzz.example.com",
+      community: "colmenis.example.com",
       body: "{}",
     },
     new AbortController().signal,
@@ -762,7 +762,7 @@ it("forwards native-validated Decisions through the same server session and comm
   );
   expect(h.requests.at(-1).init.headers).toMatchObject({
     "X-BB-Session-Credential": "secret",
-    "X-Buzz-Community": "buzz.example.com",
+    "X-Buzz-Community": "colmenis.example.com",
   });
   await expect(
     h.builderlab.request(
@@ -881,7 +881,7 @@ it.each(["sign-out", "account-switch", "disconnect"])(
   "preserves a dispatched Apps upload across %s while retaining disconnect cancellation",
   async (mode) => {
     const directory = await mkdtemp(
-      join(await realpath(homedir()), ".buzz-upload-test-"),
+      join(await realpath(homedir()), ".colmenis-upload-test-"),
     );
     const file = join(directory, "artifact.tar.gz");
     await writeFile(file, "fixture archive");
@@ -1049,7 +1049,7 @@ it("keeps the broker sign-in and account projection when a capability-only check
       can_use_remote_agents: true,
       can_use_builderlab_decisions: false,
       can_use_hosted_transcription: false,
-      can_delete_buzz_communities: false,
+      can_delete_colmenis_communities: false,
       can_administer_organization: false,
     },
   });

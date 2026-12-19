@@ -1,6 +1,6 @@
 import manifest from "./manifest.json";
 
-// Only this plugin's address grammar. General Buzz links belong to host Markdown.
+// Only this plugin's address grammar. General Colmenis links belong to host Markdown.
 export const PLUGIN_ID = manifest.id;
 export const LEGACY_PLUGIN_ID = "com.squareup.docs";
 export const PAGE_ID = "docs";
@@ -28,7 +28,7 @@ export function docLink(
 ) {
   if (!UUID.test(address.id) || !UUID.test(address.channel))
     throw new Error("Invalid doc address.");
-  const url = new URL("buzz://plugin");
+  const url = new URL("colmenis://plugin");
   url.searchParams.set("id", PLUGIN_ID);
   url.searchParams.set("page", PAGE_ID);
   url.searchParams.set("route.view", "doc");
@@ -69,8 +69,8 @@ export function parseDocLink(
   try {
     const url = new URL(value);
     if (
-      !/^buzz:\/\/plugin\/?\?/i.test(value) ||
-      url.protocol !== "buzz:" ||
+      !/^colmenis:\/\/plugin\/?\?/i.test(value) ||
+      url.protocol !== "colmenis:" ||
       url.hostname !== "plugin" ||
       url.username ||
       url.password ||

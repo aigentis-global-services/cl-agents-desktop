@@ -82,9 +82,9 @@ it("keeps the header cutout and menu status in sync with presence", () => {
   );
   const button = screen.getByRole("button", { name: "Your profile" });
   expect(button).toHaveAttribute("data-icon-variant", "avatar");
-  expect(button.querySelector(".buzz-avatar svg")).toBeInTheDocument();
-  expect(button.querySelector(".buzz-avatar")).not.toHaveTextContent("?");
-  expect(button.querySelector(".buzz-avatar-status")).toHaveAttribute(
+  expect(button.querySelector(".colmenis-avatar svg")).toBeInTheDocument();
+  expect(button.querySelector(".colmenis-avatar")).not.toHaveTextContent("?");
+  expect(button.querySelector(".colmenis-avatar-status")).toHaveAttribute(
     "data-status",
     "online",
   );
@@ -105,14 +105,14 @@ it("keeps the header cutout and menu status in sync with presence", () => {
       for (const listener of listeners) listener();
     });
     if (status === "unknown") {
-      expect(button.querySelector(".buzz-avatar-status")).not.toHaveAttribute(
-        "data-status",
-      );
+      expect(
+        button.querySelector(".colmenis-avatar-status"),
+      ).not.toHaveAttribute("data-status");
       expect(
         screen.getByRole("img", { name: "Your availability is unknown" }),
       ).toBeInTheDocument();
     } else
-      expect(button.querySelector(".buzz-avatar-status")).toHaveAttribute(
+      expect(button.querySelector(".colmenis-avatar-status")).toHaveAttribute(
         "data-status",
         status,
       );
@@ -595,7 +595,7 @@ it("names the status emoji on hover in the menu's status row", async () => {
   const user = userEvent.setup();
   const viewer = "a".repeat(64);
   const statuses = new Map([
-    [viewer, { userId: viewer, text: "Buzzin'", emoji: "🏠", updatedAt: 1 }],
+    [viewer, { userId: viewer, text: "Busy", emoji: "🏠", updatedAt: 1 }],
   ]);
   const connection = {
     scope: "https://status.test",
@@ -633,7 +633,7 @@ it("names the status emoji on hover in the menu's status row", async () => {
     await user.click(screen.getByRole("button", { name: "Your profile" }));
     await screen.findByRole("menu", { name: "Local" });
     const row = screen.getByRole("menuitem", {
-      name: "Set a status: 🏠 Buzzin'",
+      name: "Set a status: 🏠 Busy",
     });
     await user.hover(within(row).getByText("🏠"));
     expect(await screen.findByRole("tooltip")).toHaveTextContent(/^:house:$/);
@@ -701,7 +701,7 @@ it.each(["online", "offline"] as const)(
     const menu = await screen.findByRole("menu", { name: "Fixture" });
     expect(
       menu.querySelector(
-        `.buzz-avatar-status[data-status="${status}"] .buzz-avatar-status-dot[aria-hidden="true"]`,
+        `.colmenis-avatar-status[data-status="${status}"] .colmenis-avatar-status-dot[aria-hidden="true"]`,
       ),
     ).toBeVisible();
     expect(
@@ -1009,8 +1009,8 @@ it.each(["default", "before-settings"] as const)(
     }
     const entry = {
       placement,
-      key: "buzz.feedback/send",
-      pluginId: "buzz.feedback",
+      key: "colmenis.feedback/send",
+      pluginId: "colmenis.feedback",
       title: "Send feedback",
       component: Action,
     };
@@ -1154,7 +1154,7 @@ it("keeps confirmed indicators while pending, replaces attempts, times out, retr
     expect(
       screen
         .getByRole("button", { name: "Your profile" })
-        .querySelector(".buzz-avatar-status"),
+        .querySelector(".colmenis-avatar-status"),
     ).toHaveAttribute("data-status", "online");
     act(() => vi.advanceTimersByTime(10000));
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Offline" }));

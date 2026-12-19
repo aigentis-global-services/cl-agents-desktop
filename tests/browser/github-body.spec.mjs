@@ -5,7 +5,8 @@ import { openPage } from "./navigation.mjs";
 import { end, settle } from "./timeline.mjs";
 
 test.use({ historyCounts: { alpha: 1, beta: 0 } });
-const target = "https://github.com/block/buzz-app/pull/327";
+const target =
+  "https://github.com/aigentis-global-services/cl-agents-desktop/pull/327";
 const before =
   "https://github.com/user-attachments/assets/81e77cff-0e61-4694-9a88-add0c1f997e4";
 const after =
@@ -59,7 +60,7 @@ test("PR media plays under the packaged media policy in a narrow GitHub panel", 
     });
   });
   await page.route(
-    "https://api.github.com/repos/block/buzz-app/pulls/327",
+    "https://api.github.com/repos/aigentis-global-services/cl-agents-desktop/pulls/327",
     (route) => route.fulfill({ json: details }),
   );
   await page.route(
@@ -317,14 +318,15 @@ test.describe("private repository media", () => {
         },
       });
     });
-    const privateTarget = "https://github.com/block/buzz-app/pull/328";
+    const privateTarget =
+      "https://github.com/aigentis-global-services/cl-agents-desktop/pull/328";
     const id = (uuid) => `https://github.com/user-attachments/assets/${uuid}`;
     const signed = (uuid, file) =>
       `https://private-user-images.githubusercontent.com/1/2-${uuid}.${file}?jwt=fresh`;
     const imageId = "3f2a9c1e-7b4d-4e8a-9c61-2d5b8e0f4a17";
     const videoId = "6c1d0b7e-2f3a-4d5e-8b9c-0a1b2c3d4e5f";
     await page.route(
-      "https://api.github.com/repos/block/buzz-app/pulls/328",
+      "https://api.github.com/repos/aigentis-global-services/cl-agents-desktop/pulls/328",
       (route) =>
         route.fulfill({
           json: {

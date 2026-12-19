@@ -8,7 +8,7 @@ beforeEach(() => {
   vi.mocked(emojiAvatar).mockReset();
 });
 
-// The exact template produced by old Buzz's ProfileAvatarEditor.utils.ts.
+// The exact template produced by the classic app's ProfileAvatarEditor.utils.ts.
 const svg = (emoji = "🤙", color = "#c9d46a") =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="256" fill="${color}"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="258">${emoji}</text></svg>`;
 const data = (value: string) =>

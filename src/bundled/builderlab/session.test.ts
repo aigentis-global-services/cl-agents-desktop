@@ -143,7 +143,7 @@ it("keeps permissions at most a minute old as the session is read, without retir
   let now = Date.now();
   const clock = vi.spyOn(Date, "now").mockImplementation(() => now);
   const h = federatedFixture();
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   h.request.mockResolvedValueOnce({
     ...me("user"),
     body: JSON.stringify({
@@ -186,7 +186,7 @@ it("keeps permissions at most a minute old as the session is read, without retir
         capabilities: {
           can_use_remote_agents: false,
           can_use_builderlab_decisions: true,
-          can_delete_buzz_communities: true,
+          can_delete_colmenis_communities: true,
         },
       }),
     });
@@ -490,7 +490,7 @@ it("keeps a community pending, sending nothing, until its server is known", asyn
 });
 
 it("names the build's site, else the selected server's origin, for usage and billing", () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example/app/");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example/app/");
   const session = {} as BuilderlabSession;
   expect(sessionSite(session)).toBe("https://builderlab.example/app/");
   expect(sessionSite({ ...session, target: "https://peer.example/api" })).toBe(

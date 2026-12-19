@@ -53,7 +53,7 @@ let values: Map<string, string>;
 
 beforeEach(() => {
   vi.useFakeTimers();
-  vi.stubEnv("VITE_BUZZ_LIVE", "1");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "1");
   vi.stubGlobal("navigator", { platform: "MacIntel" });
   plugin.cleanup.mockReset();
   plugin.host = undefined;
@@ -189,40 +189,44 @@ it("provides the host command service to plugins", async () => {
 it.each([
   JSON.stringify({
     version: 3,
-    enabled: { "buzz.emoji": false, "buzz.mentions": false },
+    enabled: { "colmenis.emoji": false, "colmenis.mentions": false },
   }),
   "invalid saved plugin settings",
 ])(
   "keeps conversation features available independently of saved plugin settings: %s",
   async (saved) => {
     await services.dispose();
-    values.set("buzzodz.plugins.v1", saved);
+    values.set("colmenisodz.plugins.v1", saved);
     services = createServices();
     await vi.advanceTimersByTimeAsync(0);
     expect(
       services.conversation.tools.snapshot().map(({ key }) => key),
-    ).toEqual(["buzz.emoji/picker", "buzz.mentions/picker"]);
+    ).toEqual(["colmenis.emoji/picker", "colmenis.mentions/picker"]);
     expect(
       services.conversation.completions.snapshot().map(({ key }) => key),
     ).toEqual([
-      "buzz.emoji/typeahead",
-      "buzz.mentions/typeahead",
-      "buzz.mentions/folders",
-      "buzz.mentions/skills",
+      "colmenis.emoji/typeahead",
+      "colmenis.mentions/typeahead",
+      "colmenis.mentions/folders",
+      "colmenis.mentions/skills",
     ]);
     expect(
       services.conversation.inline.snapshot().map(({ key }) => key),
-    ).toEqual(["buzz.emoji/custom"]);
-    expect(services.settingsCards.has("buzz.emoji/custom-emoji")).toBe(true);
+    ).toEqual(["colmenis.emoji/custom"]);
+    expect(services.settingsCards.has("colmenis.emoji/custom-emoji")).toBe(
+      true,
+    );
     const tools = services.conversation.tools.snapshot();
-    await services.plugins.change("disable", "buzz.emoji");
-    await services.plugins.change("disable", "buzz.mentions");
+    await services.plugins.change("disable", "colmenis.emoji");
+    await services.plugins.change("disable", "colmenis.mentions");
     expect(services.conversation.tools.snapshot()).toBe(tools);
     await services.dispose();
     expect(services.conversation.tools.snapshot()).toEqual([]);
     expect(services.conversation.completions.snapshot()).toEqual([]);
     expect(services.conversation.inline.snapshot()).toEqual([]);
-    expect(services.settingsCards.has("buzz.emoji/custom-emoji")).toBe(false);
+    expect(services.settingsCards.has("colmenis.emoji/custom-emoji")).toBe(
+      false,
+    );
   },
 );
 
@@ -230,9 +234,9 @@ it("lists the host-owned features' real manifests on the plugin manager's snapsh
   expect(
     services.plugins.snapshot().hostOwned.map(({ id, name }) => [id, name]),
   ).toEqual([
-    ["buzz.emoji", "Emoji"],
-    ["buzz.mentions", "Mentions"],
-    ["buzz.plugin-requests", "Plugin requests"],
+    ["colmenis.emoji", "Emoji"],
+    ["colmenis.mentions", "Mentions"],
+    ["colmenis.plugin-requests", "Plugin requests"],
   ]);
 });
 
@@ -310,7 +314,7 @@ it("still cancels the host and reports an unexpected manager-disposal failure", 
 
 it("seeds and persists the configured relay through the real app composition", async () => {
   await services.dispose();
-  vi.stubEnv("VITE_BUZZ_OPEN_RELAY", "https://third.example");
+  vi.stubEnv("VITE_COLMENIS_OPEN_RELAY", "https://third.example");
   services = createServices();
   await vi.advanceTimersByTimeAsync(0);
   const membership = { id: "https://third.example", name: "third.example" };
@@ -322,7 +326,9 @@ it("seeds and persists the configured relay through the real app composition", a
   expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).toContain(
     "/api/relay/https%3A%2F%2Fthird.example/session",
   );
-  expect(JSON.parse(values.get(`buzz-client.v1:${viewer}`) ?? "null")).toEqual({
+  expect(
+    JSON.parse(values.get(`colmenis-client.v1:${viewer}`) ?? "null"),
+  ).toEqual({
     profile: { name: "", picture: "", about: "" },
     memberships: [membership],
     selected: membership.id,
@@ -356,7 +362,7 @@ it.each(["MacIntel", "Linux x86_64", "Win32"])(
   "composes the packaged %s connection without opening a community or contacting the broker",
   async (platform) => {
     await services.dispose();
-    vi.stubEnv("VITE_BUZZ_LIVE", "0");
+    vi.stubEnv("VITE_COLMENIS_LIVE", "0");
     vi.stubGlobal("navigator", { platform });
     vi.mocked(isTauri).mockReturnValue(true);
     vi.mocked(fetch).mockClear();
@@ -390,7 +396,7 @@ it.each(["Linux x86_64", "Win32"])(
   "keeps %s storage failures distinct from first-run onboarding without a broker fallback",
   async (platform) => {
     await services.dispose();
-    vi.stubEnv("VITE_BUZZ_LIVE", "0");
+    vi.stubEnv("VITE_COLMENIS_LIVE", "0");
     vi.stubGlobal("navigator", { platform });
     vi.mocked(isTauri).mockReturnValue(true);
     vi.mocked(fetch).mockClear();
@@ -429,14 +435,14 @@ it.each(["Linux x86_64", "Win32"])(
 );
 
 it("restores the selected native community and recovers discovery failure without a broker fallback", async () => {
-  vi.stubEnv("VITE_BUZZ_OPEN_RELAY", "https://ignored-default.test");
+  vi.stubEnv("VITE_COLMENIS_OPEN_RELAY", "https://ignored-default.test");
   await services.dispose();
-  vi.stubEnv("VITE_BUZZ_LIVE", "0");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "0");
   vi.mocked(isTauri).mockReturnValue(true);
   vi.mocked(fetch).mockClear();
   const community = "https://restored-native.test";
   values.set(
-    `buzz-client.v1:${viewer}`,
+    `colmenis-client.v1:${viewer}`,
     JSON.stringify({
       profile: { name: "Native", picture: "" },
       memberships: [
@@ -491,8 +497,8 @@ it("restores the selected native community and recovers discovery failure withou
 
 it("seeds a packaged native community after onboarding and preserves the user's selection on restart", async () => {
   await services.dispose();
-  vi.stubEnv("VITE_BUZZ_LIVE", "0");
-  vi.stubEnv("VITE_BUZZ_OPEN_RELAY", "https://packaged.example");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "0");
+  vi.stubEnv("VITE_COLMENIS_OPEN_RELAY", "https://packaged.example");
   vi.mocked(isTauri).mockReturnValue(true);
   vi.mocked(fetch).mockClear();
   let identified = false;
@@ -524,7 +530,7 @@ it("seeds a packaged native community after onboarding and preserves the user's 
   await vi.advanceTimersByTimeAsync(0);
   expect(services.identity?.snapshot().status).toBe("missing");
   expect(destinations).toEqual([]);
-  expect(values.has(`buzz-client.v1:${viewer}`)).toBe(false);
+  expect(values.has(`colmenis-client.v1:${viewer}`)).toBe(false);
   await services.identity?.importKey("fixture-key");
   await vi.advanceTimersByTimeAsync(0);
   const membership = {
@@ -547,7 +553,9 @@ it("seeds a packaged native community after onboarding and preserves the user's 
     viewer,
     scope: `${membership.id}:${viewer}`,
   });
-  expect(JSON.parse(values.get(`buzz-client.v1:${viewer}`) ?? "null")).toEqual({
+  expect(
+    JSON.parse(values.get(`colmenis-client.v1:${viewer}`) ?? "null"),
+  ).toEqual({
     profile: { name: "", picture: "", about: "" },
     memberships: [membership],
     selected: membership.id,
@@ -555,7 +563,7 @@ it("seeds a packaged native community after onboarding and preserves the user's 
   });
   // A later build's default cannot change the saved selection.
   await services.dispose();
-  vi.stubEnv("VITE_BUZZ_OPEN_RELAY", "https://new-default.example");
+  vi.stubEnv("VITE_COLMENIS_OPEN_RELAY", "https://new-default.example");
   services = createServices();
   await vi.advanceTimersByTimeAsync(0);
   expect(services.communities.snapshot().selected).toBe(membership.id);

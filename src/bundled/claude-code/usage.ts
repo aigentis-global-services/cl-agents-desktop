@@ -9,7 +9,7 @@ import type {
 } from "../../features/agents/service";
 import { limited, withRevision } from "../../features/agents/session-usage";
 import type { Host } from "../../features/host/service";
-import { READ_LIMIT, readFile } from "../../buzz-mcp/app-client";
+import { READ_LIMIT, readFile } from "../../colmenis-mcp/app-client";
 import type { Spawn } from "./claude";
 import { readProject } from "./history";
 import { type SessionsPlace, workspaceProject } from "./transcript";
@@ -54,9 +54,9 @@ const promptText = (content: unknown) =>
         .map((block) => str(object(block)?.text))
         .join("\n");
 
-/** Where the session started in Buzz and for which agent, from its first
- * prompt's context; undefined when Buzz did not start it. */
-export function buzzStart(entries: readonly Json[]) {
+/** Where the session started in Colmenis and for which agent, from its first
+ * prompt's context; undefined when Colmenis did not start it. */
+export function colmenisStart(entries: readonly Json[]) {
   const first = entries.find(
     (entry) => entry.type === "user" && !entry.isMeta && !entry.isSidechain,
   );
@@ -90,7 +90,7 @@ const COUNTS = {
  * Claude Code repeats a streamed response's usage on every content block's
  * line. */
 export type Digest = Readonly<{
-  start?: ReturnType<typeof buzzStart>;
+  start?: ReturnType<typeof colmenisStart>;
   title?: string;
   unreadable: number;
   /** Its earliest and latest entry times. */
@@ -183,7 +183,7 @@ function digester() {
     },
     digest(): Digest {
       return {
-        start: buzzStart(first ? [first] : []),
+        start: colmenisStart(first ? [first] : []),
         ...(title ? { title } : {}),
         unreadable,
         ...(times && { times }),
@@ -258,7 +258,7 @@ async function digestPages(spawn: Spawn, path: string) {
 }
 
 /** A session's usage from its file's digest and its subagents' by name
- * (undefined when one is gone), when Buzz started it for `agent`. A one-off
+ * (undefined when one is gone), when Colmenis started it for `agent`. A one-off
  * turn's `standalone` session opens with no context, so only the app's record
  * of it says it is the agent's, and it has no channel. */
 function combine(
@@ -306,7 +306,7 @@ function combine(
 }
 
 /** A session file's usage, with its subagents' files by name (undefined when
- * one is gone), when Buzz started it for `agent`. A subagent the session
+ * one is gone), when Colmenis started it for `agent`. A subagent the session
  * recorded spawning without a file is gone too. A saved session also counts
  * when its prompt does not name an agent, as prompts did before agents were
  * named; a `standalone` one counts whatever its prompt says. */
@@ -347,7 +347,7 @@ const gone = (error: unknown) => {
   throw error;
 };
 
-/** The agent's Buzz sessions in its workspace's Claude Code history, active
+/** The agent's Colmenis sessions in its workspace's Claude Code history, active
  * since `since`. `saved` are the session ids this app saved for it, and
  * `standalone` those it recorded for its one-off turns. */
 export async function readUsage(

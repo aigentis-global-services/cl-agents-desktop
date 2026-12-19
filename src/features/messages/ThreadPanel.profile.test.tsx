@@ -145,9 +145,9 @@ function provenance() {
 }
 
 it("profiles the unchanged mounted app thread over signed HTTP, cold then reopen", async () => {
-  const output = process.env.BUZZ_ENGINE_PROFILE_OUT;
+  const output = process.env.COLMENIS_ENGINE_PROFILE_OUT;
   const count = output
-    ? Number(process.env.BUZZ_ENGINE_PROFILE_SAMPLES ?? 7)
+    ? Number(process.env.COLMENIS_ENGINE_PROFILE_SAMPLES ?? 7)
     : 1;
   assert.ok(Number.isSafeInteger(count) && count >= 1 && count <= 50);
   if (output) assert.ok(!existsSync(output), "choose a new output path");
@@ -156,7 +156,9 @@ it("profiles the unchanged mounted app thread over signed HTTP, cold then reopen
   const data = threadData(); // signatures are setup, outside the timed work
   const warmups = output ? 2 : 0;
   for (let i = 0; i < warmups; i++) await threadSample(data, mount);
-  const profiler = process.env.BUZZ_ENGINE_CPU_OUT ? new Session() : undefined;
+  const profiler = process.env.COLMENIS_ENGINE_CPU_OUT
+    ? new Session()
+    : undefined;
   if (profiler) {
     profiler.connect();
     await profiler.post("Profiler.enable");
@@ -170,7 +172,7 @@ it("profiles the unchanged mounted app thread over signed HTTP, cold then reopen
     if (profiler) {
       const { profile } = await profiler.post("Profiler.stop");
       writeFileSync(
-        process.env.BUZZ_ENGINE_CPU_OUT as string,
+        process.env.COLMENIS_ENGINE_CPU_OUT as string,
         JSON.stringify(profile),
         { flag: "wx" },
       );

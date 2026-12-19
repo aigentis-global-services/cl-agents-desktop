@@ -212,7 +212,7 @@ function ActivityFeed({
             // An inline link wraps in a narrow pane at large text sizes.
             <p className="text-body-sm text-secondary">
               <BaseButton
-                data-buzz-ui=""
+                data-colmenis-ui=""
                 className={inlineStyles.link}
                 onClick={() => setEverywhere(!everywhere)}
               >

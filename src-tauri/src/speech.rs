@@ -65,7 +65,7 @@ const MIN_TIMEOUT: Duration = Duration::from_secs(1);
 pub(crate) struct ConnectRequest {
     /// The webview's WebRTC SDP offer.
     offer: String,
-    /// The Buzz community (its relay URL) the call bills.
+    /// The Colmenis community (its relay URL) the call bills.
     #[serde(default)]
     community: Option<String>,
     /// How long the caller waits, at most 20 seconds.

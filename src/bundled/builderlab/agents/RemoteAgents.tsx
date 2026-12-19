@@ -208,7 +208,7 @@ function AgentList({
   }, [client]);
   return (
     <section
-      data-buzz-ui=""
+      data-colmenis-ui=""
       className="flex flex-col gap-3"
       aria-label="Remote agents"
     >

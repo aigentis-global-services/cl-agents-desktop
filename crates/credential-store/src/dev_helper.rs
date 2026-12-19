@@ -48,7 +48,7 @@ fn store(
     {
         return Err(Error::Unavailable);
     }
-    let authorize = std::env::var_os("BUZZ_DEV_CREDENTIAL_HELPER_AUTHORIZE").as_deref()
+    let authorize = std::env::var_os("COLMENIS_DEV_CREDENTIAL_HELPER_AUTHORIZE").as_deref()
         == Some(OsStr::new("1"));
     let timeout = Duration::from_secs(if authorize { 120 } else { 5 });
     let deadline = Instant::now() + timeout;

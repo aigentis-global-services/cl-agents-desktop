@@ -4,18 +4,18 @@ import { Button } from "../../shared/design-system/ui/Button";
 import type { Identity } from "./service";
 
 /**
- * The offer to continue with installed old Buzz's identity, a dialog over
+ * The offer to continue with installed the classic app's identity, a dialog over
  * Welcome's Other options, the self-hosted route; Builderlab setup uses that
  * identity without asking. Called with the gate's hooks so the folder check (once
  * per entry into `missing`) and a dismissal outlive a visit to another page;
  * Welcome renders the result on the landing, and `open` holds it closed while
- * a sign-in is pending. Only the click reads old Buzz's secure storage, so any
+ * a sign-in is pending. Only the click reads the classic app's secure storage, so any
  * OS prompt follows it. A successful import lifts the gate with no setup.
  */
 export function useLegacyIdentityOffer(identity: Identity, open: boolean) {
   const state = useSyncExternalStore(identity.subscribe, identity.snapshot);
   const missing = state.status === "missing";
-  // Old Buzz's data folder is here, and the offer has not been dismissed.
+  // The classic app's data folder is here, and the offer has not been dismissed.
   const [offered, setOffered] = useState(false);
   // An identity error before the click belongs to setup's own pages.
   const [tried, setTried] = useState(false);

@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
 import type { DeviceSetting } from "../../shared/device-settings";
 
-const preferenceKey = "buzz-remember-mentioned-agents.v1";
-const changedEvent = "buzz-remember-mentioned-agents-changed";
+const preferenceKey = "colmenis-remember-mentioned-agents.v1";
+const changedEvent = "colmenis-remember-mentioned-agents-changed";
 let unsavedPreference: boolean | undefined;
 
 export function rememberAgentsPreference(): boolean {

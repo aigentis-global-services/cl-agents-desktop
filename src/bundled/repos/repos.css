@@ -46,15 +46,15 @@
 .repo-list small {
   color: var(--text-secondary);
 }
-.repo-content .buzz-button,
-.repo-list .buzz-button {
+.repo-content .colmenis-button,
+.repo-list .colmenis-button {
   max-width: 100%;
   height: auto;
   white-space: normal;
   text-align: start;
 }
-.repo-content .buzz-button-label,
-.repo-list .buzz-button-label {
+.repo-content .colmenis-button-label,
+.repo-list .colmenis-button-label {
   overflow-wrap: anywhere;
   min-width: 0;
 }

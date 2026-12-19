@@ -52,8 +52,8 @@ impl NavigationPolicy {
 }
 
 /// The Builderlab portal's tool-app approval page and account connections
-/// page. Both need the portal's own web login, which a Buzz guest never has
-/// (it only holds an app viewer cookie), so Buzz opens them in the system
+/// page. Both need the portal's own web login, which a Colmenis guest never has
+/// (it only holds an app viewer cookie), so Colmenis opens them in the system
 /// browser instead.
 #[derive(Clone)]
 pub(super) struct ApprovalGate {

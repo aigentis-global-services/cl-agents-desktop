@@ -18,8 +18,10 @@ import {
 
 const chat = "11111111-1111-4111-8111-111111111111";
 const other = "22222222-2222-4222-8222-222222222222";
-const pull = "https://github.com/block/buzz-app/pull/7";
-const second = "https://github.com/block/buzz/pull/9";
+const pull =
+  "https://github.com/aigentis-global-services/cl-agents-desktop/pull/7";
+const second =
+  "https://github.com/aigentis-global-services/cl-agents-core/pull/9";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -73,9 +75,14 @@ function session(heads: ReturnType<typeof revision>[] = []) {
 it("reads a link only from a Solo pull request revision", () => {
   expect(linkOf(revision(chat, pull))).toBe(pull);
   expect(linkOf(revision(chat, null))).toBeNull();
-  expect(linkOf(revision(chat, "https://github.com/block/buzz-app"))).toBe(
-    undefined,
-  );
+  expect(
+    linkOf(
+      revision(
+        chat,
+        "https://github.com/aigentis-global-services/cl-agents-desktop",
+      ),
+    ),
+  ).toBe(undefined);
   expect(
     linkOf({
       ...revision(chat, pull),
@@ -176,7 +183,11 @@ it("shows every shown chat's linked pull request from one shared read", async ()
   ]);
   // Two chats linking one pull request cost one read of it.
   expect(gh).toHaveBeenCalledOnce();
-  expect(gh.mock.calls[0]?.[1]).toEqual({ o0: "block", n0: "buzz-app", p0: 7 });
+  expect(gh.mock.calls[0]?.[1]).toEqual({
+    o0: "block",
+    n0: "colmenis-app",
+    p0: 7,
+  });
   expect(pulls.get(chat)).toEqual({
     url: pull,
     state: { state: "open", checks: "failure", conflicts: false },

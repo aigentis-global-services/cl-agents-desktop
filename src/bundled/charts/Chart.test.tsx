@@ -63,7 +63,7 @@ beforeEach(() => {
 afterEach(async () => {
   cleanup();
   for (const dispose of disposals.splice(0)) await dispose();
-  localStorage.removeItem("buzzodz.plugins.v1");
+  localStorage.removeItem("colmenisodz.plugins.v1");
   delete document.documentElement.dataset.colorMode;
   appearance.failing = false;
   vi.unstubAllGlobals();
@@ -93,9 +93,9 @@ const code = JSON.stringify(chart);
 const drawn = (container: HTMLElement) =>
   container.querySelector('[role="img"] svg');
 
-it("draws buzz-chart fences in messages while the bundled plugin is enabled", async () => {
+it("draws colmenis-chart fences in messages while the bundled plugin is enabled", async () => {
   expect(
-    bundledPlugins.find((plugin) => plugin.manifest.id === "buzz.charts")
+    bundledPlugins.find((plugin) => plugin.manifest.id === "colmenis.charts")
       ?.enabledByDefault,
   ).toBe(false);
   const ctx = new Context();
@@ -113,7 +113,7 @@ it("draws buzz-chart fences in messages while the bundled plugin is enabled", as
         id: "message",
         channelId: "channel",
         authorId: "author",
-        content: `Trend:\n\n\`\`\`buzz-chart\n${code}\n\`\`\``,
+        content: `Trend:\n\n\`\`\`colmenis-chart\n${code}\n\`\`\``,
         createdAt: 1,
         mentions: [],
         participants: [],
@@ -134,10 +134,10 @@ it("draws buzz-chart fences in messages while the bundled plugin is enabled", as
     screen.getAllByRole("button").map((button) => button.ariaLabel),
   ).toContain("Expand chart");
 
-  await act(() => plugins.change("disable", "buzz.charts"));
+  await act(() => plugins.change("disable", "colmenis.charts"));
   expect(drawn(view.container)).toBeNull();
   expect(view.container.querySelector("pre code")).toHaveClass(
-    "language-buzz-chart",
+    "language-colmenis-chart",
   );
 });
 

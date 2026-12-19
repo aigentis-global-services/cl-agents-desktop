@@ -3,7 +3,7 @@
 //! unsigned policy's entries arrive here already reduced to recommendations. Only
 //! content-pinned versions install: a URL entry's SHA-256 or a Git entry's full
 //! commit. An update that changes host access or publisher is left for the person's
-//! review, and a plugin Buzz installed or the person removed is never installed
+//! review, and a plugin Colmenis installed or the person removed is never installed
 //! automatically again.
 use crate::{
     atomic_write, effective_grants, err,

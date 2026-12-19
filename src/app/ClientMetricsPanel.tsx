@@ -107,7 +107,7 @@ export function ClientMetricsPanel() {
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download = `buzz-client-metrics-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
+    link.download = `colmenis-client-metrics-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
     link.click();
     // WebKit may still be reading the blob when click() returns.
     setTimeout(() => URL.revokeObjectURL(url), 1000);

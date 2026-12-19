@@ -25,20 +25,20 @@ import { executionSpawn } from "./execution";
 // own sessions; a delivery becomes a prompt in the harness format, sent to the
 // session for its conversation; a standalone turn, such as a watch's or a
 // timer's, runs as a one-off process. The run returns once the turn is handed over,
-// so one agent works in several conversations at once. Claude acts in Buzz with
-// the in-process Buzz tools, signed by the agent's native-held key; the runtime
+// so one agent works in several conversations at once. Claude acts in Colmenis with
+// the in-process Colmenis tools, signed by the agent's native-held key; the runtime
 // only reports a turn that fails.
-import type { Context } from "../../buzz-mcp/client";
+import type { Context } from "../../colmenis-mcp/client";
 import type { InvocationSubthread } from "../../features/agents/session-admission";
-import { RESUMED_PROMPT } from "../../buzz-mcp/prompt";
-import { type Listing, respond } from "../../buzz-mcp/rpc";
+import { RESUMED_PROMPT } from "../../colmenis-mcp/prompt";
+import { type Listing, respond } from "../../colmenis-mcp/rpc";
 import {
   type AddedTool,
   addedKey,
   sessionHint,
   turnNote,
   isFinalMessage,
-} from "../../buzz-mcp/session-tools";
+} from "../../colmenis-mcp/session-tools";
 import {
   unsupportedSynced,
   unverifiedSynced,
@@ -85,7 +85,7 @@ import type { ChannelLabel } from "../../features/channels/channel-icon";
 import { threadReference } from "../../features/relay/thread-reference";
 import { turnChannel, turnOf } from "../../features/agent-harness/plugin-wake";
 import type { ClaudeModel, Settled, Spawn, ToolServer } from "./claude";
-import { appClient, readFile, relayKeyOf } from "../../buzz-mcp/app-client";
+import { appClient, readFile, relayKeyOf } from "../../colmenis-mcp/app-client";
 import { GUEST_CWD, runGuestTurn } from "./guest";
 import {
   MemoryReads,
@@ -130,7 +130,7 @@ import { PROTECTED, refused } from "./attribution";
 import {
   bindSession,
   inferenceBundle,
-  isBuzzUuid,
+  isColmenisUuid,
   isHex64,
   type SessionEvent,
   type TurnContext,
@@ -185,7 +185,7 @@ export const DEFAULT_CONFIG: Config = Object.freeze({
   model: "",
   effort: "",
   instructions: "",
-  workspace: "~/.buzz",
+  workspace: "~/.colmenis",
   scope: "thread",
 });
 export const config = (value: unknown): Config => ({
@@ -429,7 +429,7 @@ export class ClaudeRuntime {
   private executionKey(agent: AgentKey, conversation: string) {
     const scope = this.reads(agent)?.scope;
     if (!scope) throw new Error("Colmenis is not connected");
-    return `buzz.claude-code.sessions.execution.v1:${JSON.stringify([scope, agent, conversation])}`;
+    return `colmenis.claude-code.sessions.execution.v1:${JSON.stringify([scope, agent, conversation])}`;
   }
   /** The folder a plugin gave the conversation, if any. Only the local
    * runtime keeps them; an execution target's conversations refuse one. */
@@ -496,7 +496,7 @@ export class ClaudeRuntime {
       this.storage,
       agent,
       this.targetKey
-        ? `buzz.claude-code.sessions.remote.v1:${this.targetKey}`
+        ? `colmenis.claude-code.sessions.remote.v1:${this.targetKey}`
         : undefined,
       !!this.target,
     );
@@ -554,7 +554,7 @@ export class ClaudeRuntime {
           key,
           JSON.stringify({ key: saved.key, intent: "existing" }),
         );
-        const savedKey = `buzz.claude-code.sessions.remote.v1:${saved.key}:${agent}`;
+        const savedKey = `colmenis.claude-code.sessions.remote.v1:${saved.key}:${agent}`;
         const savedText = await this.storage.read(savedKey);
         const storage = fileStore(
           new Map(savedText === null ? [] : [[savedKey, savedText]]),
@@ -858,18 +858,18 @@ export class ClaudeRuntime {
         ? this.storage
             .keys()
             .filter((key) =>
-              key.startsWith("buzz.claude-code.sessions.execution.v1:"),
+              key.startsWith("colmenis.claude-code.sessions.execution.v1:"),
             )
             .flatMap((key) => {
               const [scope, owner] = JSON.parse(
-                key.slice("buzz.claude-code.sessions.execution.v1:".length),
+                key.slice("colmenis.claude-code.sessions.execution.v1:".length),
               ) as string[];
               if (owner !== agent || scope !== reads?.scope) return [];
               const session = this.record(this.storage.get(key) ?? "null");
               return localSessions(
                 this.storage,
                 agent,
-                `buzz.claude-code.sessions.remote.v1:${session.key}`,
+                `colmenis.claude-code.sessions.remote.v1:${session.key}`,
               ).list();
             })
         : this.savedSessions(agent).list();
@@ -1211,7 +1211,7 @@ export class ClaudeRuntime {
           if (!stored) return;
           const saved = this.record(stored);
           const text = await this.storage.read(
-            `buzz.claude-code.sessions.remote.v1:${saved.key}:${agent.key}`,
+            `colmenis.claude-code.sessions.remote.v1:${saved.key}:${agent.key}`,
           );
           const session = JSON.parse(text ?? "{}")[key];
           if (!session?.id || session.pending) return;
@@ -1293,7 +1293,7 @@ export class ClaudeRuntime {
   }
 
   /** A non-owner's admitted mention, in its own restricted Claude: the
-   * agent's instructions and configured model, and only the Buzz tools held
+   * agent's instructions and configured model, and only the Colmenis tools held
    * to the channel it was admitted in. */
   private async guestTurn(delivery: Delivery, settings: Config) {
     const { trigger, agent, signal, current, accepted, acknowledged } =
@@ -2080,7 +2080,7 @@ export class ClaudeRuntime {
     return undefined;
   }
 
-  /** `text` with the notes plugins left for the turn and the Buzz tools'
+  /** `text` with the notes plugins left for the turn and the Colmenis tools'
    * end-of-turn note for its conversation, when there are any. */
   private review(
     entry: Entry,
@@ -2369,7 +2369,7 @@ export class ClaudeRuntime {
           appClient(handle, {
             // Each message it posts carries its session's context size.
             contextTokens: () => contextTokens,
-            // Its PreToolUse hook reviews every tool, Buzz's included.
+            // Its PreToolUse hook reviews every tool, Colmenis's included.
             ...(!this.target && check ? { nativeCall: check } : {}),
             nativeToolGate: true,
             // Execution-target reads come from somewhere other than this
@@ -2622,7 +2622,7 @@ export function modelName(model: string) {
  * thread's session; it carries no message. */
 const controlTurn = (place: SessionPlace, scope: string): TurnContext =>
   Object.freeze({
-    channel_id: isBuzzUuid(place.channelId) ? place.channelId : null,
+    channel_id: isColmenisUuid(place.channelId) ? place.channelId : null,
     message_id: null,
     thread_id: scope !== "channel" && isHex64(place.root) ? place.root : null,
   });

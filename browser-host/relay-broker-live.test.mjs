@@ -466,7 +466,7 @@ test("retry control is bounded, same-origin/community scoped and removed with it
     });
   try {
     const stream = await h.post(["a"]);
-    const streamId = stream.response.headers.get("x-buzz-live-id");
+    const streamId = stream.response.headers.get("x-colmenis-live-id");
     expect(streamId).toMatch(/^[0-9a-f]{32}$/);
     await until(() => h.requests.length === 3);
     for (const [body, status] of [
@@ -589,7 +589,7 @@ test("priority control cannot allocate interests or bypass owner, origin, commun
   const h = await harness();
   try {
     const opened = await h.post(["a"]);
-    const streamId = opened.response.headers.get("x-buzz-live-id");
+    const streamId = opened.response.headers.get("x-colmenis-live-id");
     const control = (
       body,
       path = "/api/relay/stream-priority",
@@ -1245,7 +1245,7 @@ test("socket publication retains broker signature, purpose, origin and relay-sco
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "X-Buzz-Live-ID": traffic.identity(),
+          "X-Colmenis-Live-ID": traffic.identity(),
           ...overrides,
         },
         body: JSON.stringify(body),
@@ -1271,7 +1271,7 @@ test("socket publication retains broker signature, purpose, origin and relay-sco
     expect(h.publications).toHaveLength(0);
     expect(h.upstream.some((url) => url.endsWith("/events"))).toBe(false);
     const wrongStream = await post("/api/relay/publish", event, {
-      "X-Buzz-Live-ID": "f".repeat(32),
+      "X-Colmenis-Live-ID": "f".repeat(32),
     });
     expect(await wrongStream.json()).toMatchObject({ sent: false });
   } finally {
@@ -1774,7 +1774,7 @@ test("a re-added pending route replaces its queued removal before drain", async 
         method: "POST",
         headers: { Origin: h.base, "Content-Type": "application/json" },
         body: JSON.stringify({
-          streamId: opened.response.headers.get("x-buzz-live-id"),
+          streamId: opened.response.headers.get("x-colmenis-live-id"),
           channels,
           interestRevision,
         }),
@@ -1840,7 +1840,7 @@ test.each(["disconnect", "close"])(
           method: "POST",
           headers: { Origin: h.base, "Content-Type": "application/json" },
           body: JSON.stringify({
-            streamId: opened.response.headers.get("x-buzz-live-id"),
+            streamId: opened.response.headers.get("x-colmenis-live-id"),
             ...body,
           }),
         });
@@ -1946,7 +1946,7 @@ test.each([
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "X-Buzz-Live-ID": traffic.identity(),
+          "X-Colmenis-Live-ID": traffic.identity(),
         },
         body: JSON.stringify(event),
       });
@@ -2036,7 +2036,7 @@ test.each([
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "X-Buzz-Live-ID": traffic.identity(),
+          "X-Colmenis-Live-ID": traffic.identity(),
         },
         body: JSON.stringify(event),
       });
@@ -2085,7 +2085,7 @@ test("publication diagnostics distinguish missing and mismatched live owner with
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "X-Buzz-Live-ID": liveId,
+          "X-Colmenis-Live-ID": liveId,
         },
         body: JSON.stringify(event),
       });
@@ -2135,7 +2135,7 @@ test("publication diagnostics separate local unsent duplicates from lost socket 
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "X-Buzz-Live-ID": traffic.identity(),
+          "X-Colmenis-Live-ID": traffic.identity(),
         },
         body: JSON.stringify(event),
       });
@@ -2330,9 +2330,9 @@ test("real broker delivers outside the first joined batch", async () => {
 
 // Asserts wall-clock time: about 20 s of single-threaded CPU inside the 30 s
 // budget. A shared Vitest shard's two workers timed it out under load, so CI
-// runs it alone in the Browser measurements lane with BUZZ_BROKER_SCALE set,
+// runs it alone in the Browser measurements lane with COLMENIS_BROKER_SCALE set,
 // selected by the `100,000` in its title; the shards skip it.
-test.skipIf(!process.env.BUZZ_BROKER_SCALE)(
+test.skipIf(!process.env.COLMENIS_BROKER_SCALE)(
   "real broker keeps 100,000 joined channels and delivers outside the first batch",
   async () => {
     const h = await joinedBeyondFirstBatch(100_000, 49, 30_000);
@@ -2421,7 +2421,7 @@ test("a sync close that overtakes its open keeps the late open from taking a hos
   };
   try {
     const stream = await h.post(["a"]);
-    const streamId = stream.response.headers.get("x-buzz-live-id");
+    const streamId = stream.response.headers.get("x-colmenis-live-id");
     await until(() => h.requests.length === 3);
     const close = await post("/api/relay/stream-artifact-sync-close", {
       streamId,
@@ -2468,7 +2468,7 @@ test("a stream admits as many syncs as the session does", async () => {
   };
   try {
     const stream = await h.post(["a"]);
-    const streamId = stream.response.headers.get("x-buzz-live-id");
+    const streamId = stream.response.headers.get("x-colmenis-live-id");
     await until(() => h.requests.length === 3);
     for (let i = 0; i < ARTIFACT_SYNC_MAX_VIEWS; i++)
       expect(await open(streamId, `s${i}`)).toBe(200);
@@ -2496,7 +2496,7 @@ test("a stream with too many unresolved sync closes ends instead of forgetting o
   };
   try {
     const stream = await h.post(["a"]);
-    const streamId = stream.response.headers.get("x-buzz-live-id");
+    const streamId = stream.response.headers.get("x-colmenis-live-id");
     await until(() => h.requests.length === 3);
     const closeSync = (id) =>
       post("/api/relay/stream-artifact-sync-close", { streamId, id });

@@ -110,7 +110,7 @@ const untouched: BackupIdentity = {
 };
 // The trailing slash checks that routes and Origin use the canonical origin.
 beforeEach(() => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://t.example/");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://t.example/");
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -227,7 +227,7 @@ describe("communityList", () => {
       answer(200, {
         communities: [
           { id: "1", normalized_host: "wss://Design.Example.com" },
-          { id: "2", normalized_host: "buzz.example.org:8443" },
+          { id: "2", normalized_host: "colmenis.example.org:8443" },
           {
             id: "3",
             normalized_host: "old.example.org",
@@ -242,7 +242,10 @@ describe("communityList", () => {
     const account = forwardedAccount(credential, request, untouched);
     expect((await account.communityList()).owned).toEqual([
       { host: "design.example.com", url: "https://design.example.com" },
-      { host: "buzz.example.org:8443", url: "https://buzz.example.org:8443" },
+      {
+        host: "colmenis.example.org:8443",
+        url: "https://colmenis.example.org:8443",
+      },
     ]);
     expect(sent[0]?.url).toBe(
       "https://t.example/api/goose/v1/buzz/communities/list",
@@ -311,14 +314,14 @@ describe("hosted community creation", () => {
       answer(200, {
         community: {
           id: "1",
-          normalized_host: "north-star.communities.buzz.xyz",
+          normalized_host: "north-star.relay.colmenis.ai",
         },
       }),
     );
     const account = forwardedAccount(credential, request, untouched);
     expect(await account.communityAvailable("north-star")).toBe(true);
     expect(await account.createCommunity("north-star")).toBe(
-      "https://north-star.communities.buzz.xyz",
+      "https://north-star.relay.colmenis.ai",
     );
     expect(sent.map(({ url, body }) => [url, body])).toEqual([
       [
@@ -375,7 +378,7 @@ describe("knownCommunities", () => {
       answer(200, {
         communities: [
           { community_url: "wss://Design.Example.com/" },
-          { community_url: "wss://buzz.example.org:8443" },
+          { community_url: "wss://colmenis.example.org:8443" },
           // Rows this device could never save are dropped, as the sync drops them.
           { community_url: "ws://plain.example" },
           { community_url: "wss://bad host" },
@@ -386,7 +389,7 @@ describe("knownCommunities", () => {
     const account = forwardedAccount(credential, request, untouched);
     expect(await account.knownCommunities()).toEqual([
       "wss://design.example.com",
-      "wss://buzz.example.org:8443",
+      "wss://colmenis.example.org:8443",
     ]);
     expect(sent).toEqual([
       {
@@ -414,7 +417,7 @@ describe("knownCommunities", () => {
     const urls = Array.from(
       { length: 1000 },
       (_, index) =>
-        `wss://community-${String(index).padStart(4, "0")}.buzz.block.builderlab.example.com`,
+        `wss://community-${String(index).padStart(4, "0")}.colmenis.block.builderlab.example.com`,
     );
     const reply = answer(200, {
       communities: urls.map((community_url) => ({ community_url })),
@@ -1316,7 +1319,7 @@ describe("backup", () => {
     );
     expect(await backupOfferedFor(refused.identity.backup)).toBe(false);
     // A build without a Builderlab URL offers no backup.
-    vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "");
+    vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "");
     expect(await offered(true)).toBe(false);
   });
 
@@ -1324,7 +1327,7 @@ describe("backup", () => {
     const other = "cd".repeat(32);
     /** An account where backup is offered: native backup is running. */
     const offeredWith = (...replies: Parameters<typeof kgoose>) => {
-      vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example/");
+      vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example/");
       const native = host(status(1, 0));
       const { request, sent } = kgoose(...replies);
       return {

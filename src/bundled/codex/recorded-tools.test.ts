@@ -6,7 +6,7 @@ const call = (id: string) => ({
   type: "custom_tool_call",
   call_id: id,
   name: "exec",
-  input: "text(await tools.buzz__read({limit: 2}));",
+  input: "text(await tools.colmenis__read({limit: 2}));",
 });
 const result = (id: string) => ({
   type: "custom_tool_call_output",
@@ -30,7 +30,7 @@ function turns(
   native: Record<string, unknown> = {
     type: "dynamicToolCall",
     id: "nested",
-    namespace: "buzz",
+    namespace: "colmenis",
     tool: "read",
     arguments: { limit: 2 },
     status: "completed",
@@ -90,7 +90,7 @@ it("restores the actual exec script and results around its recorded calls, witho
     children: [
       {
         id: "nested",
-        title: "buzz.read",
+        title: "colmenis.read",
         input: JSON.stringify({ limit: 2 }, null, 2),
       },
     ],

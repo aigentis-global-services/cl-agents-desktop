@@ -5,8 +5,8 @@ import type { DeviceSetting } from "../../shared/device-settings";
  * they were opened from instead of as tabs; main and side open them in a tab
  * in that pane. `placeOpening` is where that choice is made. */
 export type ThreadPlacement = "inline" | "main" | "side";
-const preferenceKey = "buzz-thread-placement.v1";
-const changedEvent = "buzz-thread-placement-changed";
+const preferenceKey = "colmenis-thread-placement.v1";
+const changedEvent = "colmenis-thread-placement-changed";
 let unsavedPreference: ThreadPlacement | undefined;
 
 /** Device-local default for new openings, never an instruction to move

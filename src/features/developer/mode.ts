@@ -8,4 +8,4 @@ export const developerMode =
 // Browser test builds are production bundles, so they opt in to drive the
 // refresh and timing controls their journeys use.
 export const diagnosticsAvailable =
-  developerMode || import.meta.env.VITE_BUZZ_TEST_DIAGNOSTICS === "1";
+  developerMode || import.meta.env.VITE_COLMENIS_TEST_DIAGNOSTICS === "1";

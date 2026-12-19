@@ -86,13 +86,13 @@ fn connection(url: &str, label: &str, session: bool) -> String {
 }
 
 fn helper(home: &Path, inherited: Option<&str>, args: &[&str]) -> Output {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_buzz-agent-command"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_colmenis-agent-command"));
     command
         .args(args)
         .env("HOME", home)
-        .env_remove("BUZZ_AGENT_CONNECTION");
+        .env_remove("COLMENIS_AGENT_CONNECTION");
     if let Some(connection) = inherited {
-        command.env("BUZZ_AGENT_CONNECTION", connection);
+        command.env("COLMENIS_AGENT_CONNECTION", connection);
     }
     command.output().unwrap()
 }
@@ -113,7 +113,7 @@ fn plant(path: &Path, connection: String, mode: u32) {
 }
 
 fn advertised(home: &Path) -> Vec<std::path::PathBuf> {
-    let directory = home.join(".buzz-foundation/agent-connections");
+    let directory = home.join(".colmenis-foundation/agent-connections");
     let mut files: Vec<_> = std::fs::read_dir(directory)
         .unwrap()
         .map(|entry| entry.unwrap().path())
@@ -131,7 +131,7 @@ fn fresh_agents_find_advertised_sessions_and_drop_stale_ones() {
     // The app's path: `host.spawn` runs the helper with `--launch`, which claims
     // the session and hands it to the bundled helper's `--advertise`.
     let old = server("old", &["solo_list", "solo_create"]);
-    let helper_path = env!("CARGO_BIN_EXE_buzz-agent-command");
+    let helper_path = env!("CARGO_BIN_EXE_colmenis-agent-command");
     stdout(&helper(
         home,
         Some(&connection(&old, "old", false)),
@@ -298,15 +298,15 @@ fn a_sandbox_denied_connection_keeps_the_advertisement() {
         .args([
             "-p",
             "(version 1)(allow default)(deny network-outbound)",
-            env!("CARGO_BIN_EXE_buzz-agent-command"),
+            env!("CARGO_BIN_EXE_colmenis-agent-command"),
             "tools",
         ])
         .env("HOME", home)
-        .env_remove("BUZZ_AGENT_CONNECTION")
+        .env_remove("COLMENIS_AGENT_CONNECTION")
         .output()
         .unwrap();
     assert!(!denied.status.success());
-    assert!(!String::from_utf8_lossy(&denied.stderr).contains("No running Buzz"));
+    assert!(!String::from_utf8_lossy(&denied.stderr).contains("No running Colmenis"));
     assert_eq!(advertised(home).len(), 1);
     assert!(stdout(&helper(home, None, &["tools"])).contains("solo_list"));
 }
@@ -315,11 +315,11 @@ fn a_sandbox_denied_connection_keeps_the_advertisement() {
 fn help_names_the_path_an_outside_agent_runs() {
     let home = tempfile::tempdir().unwrap();
     let usage = stdout(&helper(home.path(), None, &["--help"]));
-    let path = env!("CARGO_BIN_EXE_buzz-agent-command");
+    let path = env!("CARGO_BIN_EXE_colmenis-agent-command");
     assert!(usage.contains(&format!("{path} tools")), "{usage}");
 }
 
-// The shell stands in for Buzz's process owner. The helper is a group leader,
+// The shell stands in for Colmenis's process owner. The helper is a group leader,
 // exactly as the native host starts it, while the loop creates a descendant.
 struct RunningCommand {
     host: std::process::Child,
@@ -344,16 +344,16 @@ fn running_script(home: &Path, connection: &str, label: &str, script: &str) -> R
         .args([
             "-c",
             "set -m; \"$@\" & wait",
-            "buzz-host",
-            env!("CARGO_BIN_EXE_buzz-agent-command"),
+            "colmenis-host",
+            env!("CARGO_BIN_EXE_colmenis-agent-command"),
             "--launch",
             "/bin/sh",
             "-c",
             script,
         ])
         .env("HOME", home)
-        .env("BUZZ_AGENT_CONNECTION", connection)
-        .env("BUZZ_ATTENTION_COMMAND", label)
+        .env("COLMENIS_AGENT_CONNECTION", connection)
+        .env("COLMENIS_ATTENTION_COMMAND", label)
         .stdout(Stdio::piped())
         .spawn()
         .unwrap();
@@ -427,7 +427,7 @@ fn a_second_build_waits_then_takes_over_the_attention_source() {
     // A parallel test's fork can retain fs::copy's writable descriptor until exec,
     // causing ETXTBSY here. Keep the writer in a separate process and wait for exit.
     assert!(Command::new("cp")
-        .arg(env!("CARGO_BIN_EXE_buzz-agent-command"))
+        .arg(env!("CARGO_BIN_EXE_colmenis-agent-command"))
         .arg(&second_binary)
         .status()
         .unwrap()
@@ -436,8 +436,8 @@ fn a_second_build_waits_then_takes_over_the_attention_source() {
     let mut second = Command::new(&second_binary)
         .args(["--launch", "/usr/bin/touch", marker.to_str().unwrap()])
         .env("HOME", home.path())
-        .env("BUZZ_AGENT_CONNECTION", &connection)
-        .env("BUZZ_ATTENTION_COMMAND", "agent/watch")
+        .env("COLMENIS_AGENT_CONNECTION", &connection)
+        .env("COLMENIS_ATTENTION_COMMAND", "agent/watch")
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
         .process_group(0)
@@ -448,7 +448,7 @@ fn a_second_build_waits_then_takes_over_the_attention_source() {
         .read_line(&mut waiting)
         .unwrap();
     assert!(
-        waiting.contains("Waiting for another Buzz copy"),
+        waiting.contains("Waiting for another Colmenis copy"),
         "{waiting}"
     );
     assert!(
@@ -460,8 +460,8 @@ fn a_second_build_waits_then_takes_over_the_attention_source() {
     assert!(Command::new(&second_binary)
         .args(["--launch", "/usr/bin/true"])
         .env("HOME", home.path())
-        .env("BUZZ_AGENT_CONNECTION", &connection)
-        .env("BUZZ_ATTENTION_COMMAND", "agent/other-watch")
+        .env("COLMENIS_AGENT_CONNECTION", &connection)
+        .env("COLMENIS_ATTENTION_COMMAND", "agent/other-watch")
         .process_group(0)
         .status()
         .unwrap()
@@ -476,8 +476,8 @@ fn a_second_build_waits_then_takes_over_the_attention_source() {
     assert!(Command::new(&second_binary)
         .args(["--launch", "/usr/bin/true"])
         .env("HOME", home.path())
-        .env("BUZZ_AGENT_CONNECTION", &connection)
-        .env("BUZZ_ATTENTION_COMMAND", "agent/watch")
+        .env("COLMENIS_AGENT_CONNECTION", &connection)
+        .env("COLMENIS_ATTENTION_COMMAND", "agent/watch")
         .process_group(0)
         .status()
         .unwrap()
@@ -495,15 +495,15 @@ fn a_waiting_command_exits_when_its_host_dies() {
         .args([
             "-c",
             "set -m; \"$@\" & wait",
-            "buzz-host",
-            env!("CARGO_BIN_EXE_buzz-agent-command"),
+            "colmenis-host",
+            env!("CARGO_BIN_EXE_colmenis-agent-command"),
             "--launch",
             "/usr/bin/touch",
             marker.to_str().unwrap(),
         ])
         .env("HOME", home.path())
-        .env("BUZZ_AGENT_CONNECTION", &connection)
-        .env("BUZZ_ATTENTION_COMMAND", "agent/watch")
+        .env("COLMENIS_AGENT_CONNECTION", &connection)
+        .env("COLMENIS_ATTENTION_COMMAND", "agent/watch")
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
@@ -512,7 +512,7 @@ fn a_waiting_command_exits_when_its_host_dies() {
         .read_line(&mut waiting)
         .unwrap();
     assert!(
-        waiting.contains("Waiting for another Buzz copy"),
+        waiting.contains("Waiting for another Colmenis copy"),
         "{waiting}"
     );
     let output = Command::new("pgrep")
@@ -553,11 +553,11 @@ fn a_command_retains_the_lease_after_its_helper_is_terminated() {
     assert!(wait_until(|| !alive(first.group)));
     assert!(alive(first.child), "command did not resist termination");
     let marker = home.path().join("replacement-executed");
-    let mut second = Command::new(env!("CARGO_BIN_EXE_buzz-agent-command"))
+    let mut second = Command::new(env!("CARGO_BIN_EXE_colmenis-agent-command"))
         .args(["--launch", "/usr/bin/touch", marker.to_str().unwrap()])
         .env("HOME", home.path())
-        .env("BUZZ_AGENT_CONNECTION", &connection)
-        .env("BUZZ_ATTENTION_COMMAND", "agent/watch")
+        .env("COLMENIS_AGENT_CONNECTION", &connection)
+        .env("COLMENIS_ATTENTION_COMMAND", "agent/watch")
         .stderr(Stdio::piped())
         .process_group(0)
         .spawn()
@@ -567,7 +567,7 @@ fn a_command_retains_the_lease_after_its_helper_is_terminated() {
         .read_line(&mut waiting)
         .unwrap();
     assert!(
-        waiting.contains("Waiting for another Buzz copy"),
+        waiting.contains("Waiting for another Colmenis copy"),
         "replacement started while the previous command was alive: {waiting}"
     );
     assert!(!marker.exists());

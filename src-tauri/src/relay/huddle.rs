@@ -891,7 +891,7 @@ mod tests {
     /// Seats the agent `owner` holds in a community that would accept any dial,
     /// with `viewer` on the call: the refusal, and whether anything was dialed.
     async fn seated(owner: &str, viewer: Option<&str>) -> (String, bool) {
-        use buzz_agent_controller::{AppAgent, Secret};
+        use colmenis_agent_controller::{AppAgent, Secret};
         let community = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let address = community.local_addr().unwrap();
         let key = Secret::generate().unwrap();

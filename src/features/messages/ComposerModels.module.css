@@ -231,7 +231,7 @@ html[data-keyboard-navigation] .thumb:focus-within {
 html[data-keyboard-input] .slider,
 html[data-keyboard-input] .slider
 /* biome-ignore lint/correctness/noUnknownPseudoClass: CSS Modules preserves the shared Button class. */
-:where(.thumbFace, .tetherSway, :global(.buzz-button)) {
+:where(.thumbFace, .tetherSway, :global(.colmenis-button)) {
   transition: none;
 }
 @media (prefers-reduced-motion: reduce) {

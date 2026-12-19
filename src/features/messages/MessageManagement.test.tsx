@@ -120,7 +120,7 @@ async function fixture(
     own ? viewer : (agent ?? peer),
     "room",
     chatCard
-      ? "[Session: Saved work](buzz://channel/source)"
+      ? "[Session: Saved work](colmenis://channel/source)"
       : originalAttachment
         ? "Original message\n\n[original.pdf](https://fixture.test/media/original.pdf)"
         : originalMention
@@ -797,7 +797,7 @@ it("keeps editing and ordinary deletion hidden from a Guest who authored an earl
 
 const savedFollows = () =>
   Object.keys(localStorage)
-    .filter((key) => key.startsWith("buzz.thread-follows.v1:"))
+    .filter((key) => key.startsWith("colmenis.thread-follows.v1:"))
     .map((key) => localStorage.getItem(key));
 
 it.each([

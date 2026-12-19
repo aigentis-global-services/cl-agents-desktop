@@ -114,7 +114,7 @@ function isolated(
   settings: Record<string, string>,
   inherited: Record<string, string> = {},
 ): Spawn {
-  const home = mkdtempSync(join(tmpdir(), "buzz-attribution-"));
+  const home = mkdtempSync(join(tmpdir(), "colmenis-attribution-"));
   folders.push(home);
   writeFileSync(
     join(home, "settings.json"),
@@ -229,7 +229,7 @@ describe.skipIf(!BIN)("claude attribution", () => {
         true,
       );
       expect(second.map((headers) => headers[roles.message_id])).toContain(m2);
-      // Restored: the person's own value again, and no Buzz session.
+      // Restored: the person's own value again, and no Colmenis session.
       for (const headers of third) {
         expect(headers[roles.message_id]).toBe("user-config");
         expect(headers[roles.launcher_session]).toBeUndefined();
@@ -324,7 +324,7 @@ describe.skipIf(!BIN)("claude attribution", () => {
         expect(reached.get(headers)).toBe("gateway");
         expect(headers["x-keep-live"]).toBe("v2");
       }
-      // The new origin gets the person's own headers and none of Buzz's.
+      // The new origin gets the person's own headers and none of Colmenis's.
       expect(moved.length).toBeGreaterThan(0);
       for (const headers of moved) {
         expect(reached.get(headers)).toBe("other");
@@ -333,7 +333,7 @@ describe.skipIf(!BIN)("claude attribution", () => {
           Object.keys(headers).filter((name) => name.startsWith("x-gw-")),
         ).toEqual([]);
       }
-      // Removing Buzz's headers left the turn's effort as it was.
+      // Removing Colmenis's headers left the turn's effort as it was.
       for (const headers of [...rotated, ...moved])
         expect(effortOf(headers)).toBe(effortOf(first[0] ?? {}));
     } finally {

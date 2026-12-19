@@ -1,4 +1,4 @@
-// Create agent, filled in from a published agent card (`buzz://agent/new`).
+// Create agent, filled in from a published agent card (`colmenis://agent/new`).
 import { useEffect, useState } from "react";
 import {
   fetchAgentCard,

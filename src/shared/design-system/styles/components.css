@@ -2,21 +2,21 @@
 @import "./tab-drag.css";
 
 @layer components {
-  .buzz-loading-region {
+  .colmenis-loading-region {
     position: relative;
     min-width: 0;
   }
-  .buzz-loading-region-feedback {
+  .colmenis-loading-region-feedback {
     min-block-size: var(--size-row);
     padding-inline: var(--space-4);
   }
-  .buzz-loading-region-status {
+  .colmenis-loading-region-status {
     @apply text-body-sm;
     margin: 0;
     color: var(--text-subtle);
   }
 
-  .buzz-button {
+  .colmenis-button {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -38,13 +38,13 @@
       background-color var(--duration-state) var(--easing-state),
       color var(--duration-state) var(--easing-state);
   }
-  .buzz-button[data-button-shape="control"] {
+  .colmenis-button[data-button-shape="control"] {
     border-radius: var(--radius-control);
   }
-  .buzz-button[data-thread-summary] {
+  .colmenis-button[data-thread-summary] {
     border-radius: var(--radius-icon-button);
   }
-  .buzz-button-label {
+  .colmenis-button-label {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -52,198 +52,203 @@
     gap: var(--space-row-gap);
   }
   /* Profile choices need a full-width label with comfortable side insets. */
-  .buzz-button[data-size="row"] {
+  .colmenis-button[data-size="row"] {
     padding: var(--space-2) var(--space-4);
   }
-  .buzz-button[data-size="row"] > .buzz-button-label {
+  .colmenis-button[data-size="row"] > .colmenis-button-label {
     flex: 1;
     justify-content: flex-start;
     text-align: left;
   }
-  .buzz-button-label > svg,
-  .buzz-button-spinner {
+  .colmenis-button-label > svg,
+  .colmenis-button-spinner {
     width: var(--space-6);
     height: var(--space-6);
     flex-shrink: 0;
   }
-  .buzz-button-spinner {
+  .colmenis-button-spinner {
     position: absolute;
-    animation: buzz-button-spin 1s linear infinite;
+    animation: colmenis-button-spin 1s linear infinite;
   }
   /* Compact capsules sit beneath identity labels without adding a full row. */
-  .buzz-button[data-size="xs"] {
+  .colmenis-button[data-size="xs"] {
     @apply text-caption;
     min-height: var(--space-6);
     padding: var(--space-1) var(--space-3);
   }
   /* Activity-only message summaries share geometry in channels and threads. */
-  .buzz-button[data-size="xs"][data-activity-summary] {
+  .colmenis-button[data-size="xs"][data-activity-summary] {
     padding-inline: var(--space-1h) var(--space-2);
   }
-  .buzz-button[data-size="xs"] .buzz-button-label > svg,
-  .buzz-button[data-size="xs"] .buzz-button-spinner {
+  .colmenis-button[data-size="xs"] .colmenis-button-label > svg,
+  .colmenis-button[data-size="xs"] .colmenis-button-spinner {
     width: var(--space-4);
     height: var(--space-4);
   }
-  .buzz-button[data-size="caption"] {
+  .colmenis-button[data-size="caption"] {
     @apply text-caption;
     min-height: var(--size-control-sm);
     padding: var(--space-2) var(--space-3);
   }
   /* A leading icon sits as close to the leading edge as to the top and bottom. */
-  .buzz-button[data-size="xs"]:has(> .buzz-button-label > svg:first-child) {
+  .colmenis-button[data-size="xs"]:has(
+    > .colmenis-button-label > svg:first-child
+  ) {
     padding-inline-start: var(--space-1);
   }
   /* A small leading dot needs less inset than a text-only capsule. */
-  .buzz-button[data-size="xs"][data-leading-dot] {
+  .colmenis-button[data-size="xs"][data-leading-dot] {
     padding-inline-start: calc(var(--space-3) - var(--space-half));
   }
   /* Text links align with adjacent body copy, with the shared focus treatment. */
-  .buzz-button[data-size="text"] {
+  .colmenis-button[data-size="text"] {
     @apply text-label-sm;
     min-height: 0;
     padding: 0;
   }
-  .buzz-button[data-size="text"] .buzz-button-label > svg {
+  .colmenis-button[data-size="text"] .colmenis-button-label > svg {
     width: 1em;
     height: 1em;
   }
   /* Inline caption choices, such as the composer's model label. */
-  .buzz-button[data-size="inline"] {
+  .colmenis-button[data-size="inline"] {
     @apply text-caption;
     min-height: var(--space-6);
     padding: 0 var(--space-1);
   }
-  .buzz-button[data-size="inline"] .buzz-button-label {
+  .colmenis-button[data-size="inline"] .colmenis-button-label {
     gap: var(--space-1);
   }
-  .buzz-button[data-size="inline"] .buzz-button-label > svg,
-  .buzz-button[data-size="inline"] .buzz-button-spinner {
+  .colmenis-button[data-size="inline"] .colmenis-button-label > svg,
+  .colmenis-button[data-size="inline"] .colmenis-button-spinner {
     width: var(--space-3);
     height: var(--space-3);
   }
   /* Medium labelled actions with a leading icon use optical side insets. */
-  .buzz-button[data-size="md"]:not([data-icon-variant]):has(
-    > .buzz-button-label > svg:first-child
+  .colmenis-button[data-size="md"]:not([data-icon-variant]):has(
+    > .colmenis-button-label > svg:first-child
   ) {
     padding-inline-start: var(--space-3);
     padding-inline-end: var(--space-4);
   }
-  .buzz-button[data-size="sm"] {
+  .colmenis-button[data-size="sm"] {
     @apply text-label-sm;
     min-height: var(--size-control-sm);
     padding: var(--space-1h) var(--space-4);
   }
-  .buzz-button[data-size="sm"] .buzz-button-label > svg,
-  .buzz-button[data-size="sm"] .buzz-button-spinner {
+  .colmenis-button[data-size="sm"] .colmenis-button-label > svg,
+  .colmenis-button[data-size="sm"] .colmenis-button-spinner {
     width: var(--space-4);
     height: var(--space-4);
   }
   /* Small identity buttons: leading avatars sit as close to the leading
      edge as to the top and bottom, and a trailing icon tucks in to match. */
-  .buzz-button[data-size="sm"]:has(
-    > .buzz-button-label > [data-avatar-stack]:first-child
+  .colmenis-button[data-size="sm"]:has(
+    > .colmenis-button-label > [data-avatar-stack]:first-child
   ) {
     padding-inline: var(--space-1h) var(--space-3);
   }
-  .buzz-button[data-size="lg"] {
+  .colmenis-button[data-size="lg"] {
     min-height: var(--size-control-lg);
     padding-block: calc(var(--space-3) + var(--space-half));
   }
-  .buzz-button[data-variant="prominent"] {
+  .colmenis-button[data-variant="prominent"] {
     background: var(--affordance-prominent);
     color: var(--text-on-prominent);
   }
-  .buzz-button[data-variant="subtle"] {
+  .colmenis-button[data-variant="subtle"] {
     background: var(--interaction-fill);
   }
   /* Profile actions over artwork; the shared material supplies fill, rim and blur. */
-  .buzz-button[data-variant="glass"] {
+  .colmenis-button[data-variant="glass"] {
     @apply glass-secondary;
   }
   @media (hover: hover) and (pointer: fine) {
-    .buzz-button[data-variant="glass"]:hover:not([data-disabled]) {
+    .colmenis-button[data-variant="glass"]:hover:not([data-disabled]) {
       background: var(--bg-glass-secondary-hover);
     }
   }
-  .buzz-button[data-variant="glass"]:is(:active, [aria-expanded="true"]):not(
-    [data-disabled]
-  ) {
+  .colmenis-button[data-variant="glass"]:is(
+    :active,
+    [aria-expanded="true"]
+  ):not([data-disabled]) {
     background: var(--surface-panel);
   }
   @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-    .buzz-button[data-variant="glass"] {
+    .colmenis-button[data-variant="glass"] {
       background: var(--surface-panel);
       backdrop-filter: none;
     }
     @media (hover: hover) and (pointer: fine) {
-      .buzz-button[data-variant="glass"]:hover:not([data-disabled]) {
+      .colmenis-button[data-variant="glass"]:hover:not([data-disabled]) {
         background: var(--affordance-subtle-hover);
       }
     }
-    .buzz-button[data-variant="glass"]:is(:active, [aria-expanded="true"]):not(
-        [data-disabled]
-      ) {
+    .colmenis-button[data-variant="glass"]:is(
+        :active,
+        [aria-expanded="true"]
+      ):not([data-disabled]) {
       background: var(--affordance-subtle-pressed);
     }
   }
   @supports not (backdrop-filter: blur(1px)) {
-    .buzz-button[data-variant="glass"] {
+    .colmenis-button[data-variant="glass"] {
       background: var(--surface-panel);
     }
     @media (hover: hover) and (pointer: fine) {
-      .buzz-button[data-variant="glass"]:hover:not([data-disabled]) {
+      .colmenis-button[data-variant="glass"]:hover:not([data-disabled]) {
         background: var(--affordance-subtle-hover);
       }
     }
-    .buzz-button[data-variant="glass"]:is(:active, [aria-expanded="true"]):not(
-        [data-disabled]
-      ) {
+    .colmenis-button[data-variant="glass"]:is(
+        :active,
+        [aria-expanded="true"]
+      ):not([data-disabled]) {
       background: var(--affordance-subtle-pressed);
     }
   }
   /* Proposed clear glass: primary glass, the most translucent material, for a
      secondary action over a bright brand surface where the backdrop should stay
      visible through it. Interaction moves one step up the ramp. */
-  .buzz-button[data-variant="glass-clear"] {
+  .colmenis-button[data-variant="glass-clear"] {
     @apply glass-primary;
   }
   @media (hover: hover) and (pointer: fine) {
-    .buzz-button[data-variant="glass-clear"]:hover:not([data-disabled]) {
+    .colmenis-button[data-variant="glass-clear"]:hover:not([data-disabled]) {
       background: var(--bg-glass-primary-hover);
     }
   }
-  .buzz-button[data-variant="glass-clear"]:is(
+  .colmenis-button[data-variant="glass-clear"]:is(
     :active,
     [aria-expanded="true"]
   ):not([data-disabled]) {
     background: var(--bg-glass-primary-hover);
   }
   @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-    .buzz-button[data-variant="glass-clear"] {
+    .colmenis-button[data-variant="glass-clear"] {
       background: var(--surface-panel);
       backdrop-filter: none;
       box-shadow: inset 0 0 0 1px var(--border-standard);
     }
   }
   @supports not (backdrop-filter: blur(1px)) {
-    .buzz-button[data-variant="glass-clear"] {
+    .colmenis-button[data-variant="glass-clear"] {
       background: var(--surface-panel);
       box-shadow: inset 0 0 0 1px var(--border-standard);
     }
   }
   /* Proposed quiet artwork control. Blur stays fixed across interaction states. */
-  .buzz-button[data-variant="glass-ghost"] {
+  .colmenis-button[data-variant="glass-ghost"] {
     @apply glass-primary;
     background: transparent;
     box-shadow: none;
   }
   @media (hover: hover) and (pointer: fine) {
-    .buzz-button[data-variant="glass-ghost"]:hover:not([data-disabled]) {
+    .colmenis-button[data-variant="glass-ghost"]:hover:not([data-disabled]) {
       @apply glass-primary;
     }
   }
-  .buzz-button[data-variant="glass-ghost"]:is(
+  .colmenis-button[data-variant="glass-ghost"]:is(
     :active,
     [aria-expanded="true"]
   ):not([data-disabled]) {
@@ -251,10 +256,10 @@
     background: var(--bg-glass-primary-hover);
   }
   @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-    .buzz-button[data-variant="glass-ghost"] {
+    .colmenis-button[data-variant="glass-ghost"] {
       backdrop-filter: none;
     }
-    .buzz-button[data-variant="glass-ghost"]:is(
+    .colmenis-button[data-variant="glass-ghost"]:is(
         :hover,
         :active,
         [aria-expanded="true"]
@@ -265,7 +270,7 @@
     }
   }
   @media (forced-colors: active) {
-    .buzz-button[data-variant="glass-ghost"]:where(
+    .colmenis-button[data-variant="glass-ghost"]:where(
         :hover,
         :active,
         [aria-expanded="true"]
@@ -275,7 +280,7 @@
     }
   }
   @supports not (backdrop-filter: blur(1px)) {
-    .buzz-button[data-variant="glass-ghost"]:is(
+    .colmenis-button[data-variant="glass-ghost"]:is(
         :hover,
         :active,
         [aria-expanded="true"]
@@ -284,21 +289,21 @@
       box-shadow: inset 0 0 0 1px var(--border-standard);
     }
   }
-  .buzz-button[data-variant="inverted"] {
+  .colmenis-button[data-variant="inverted"] {
     background: var(--surface-panel);
   }
-  .buzz-button[data-variant="outline"] {
+  .colmenis-button[data-variant="outline"] {
     box-shadow: inset 0 0 0 1px var(--interaction-border);
   }
-  .buzz-button[data-outline-subtle] {
+  .colmenis-button[data-outline-subtle] {
     --interaction-border: var(--border-standard);
   }
 
   /* Only the dashes travel around the overdue outline; its geometry stays still. */
-  .buzz-button[data-variant="attention"] {
+  .colmenis-button[data-variant="attention"] {
     color: var(--text-danger);
   }
-  .buzz-button-attention {
+  .colmenis-button-attention {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -306,7 +311,7 @@
     pointer-events: none;
     opacity: 0.45;
   }
-  .buzz-button-attention rect {
+  .colmenis-button-attention rect {
     width: calc(100% - 1px);
     height: calc(100% - 1px);
     /* rx adopts ry's resolved height, keeping round capsule ends at any width. */
@@ -316,63 +321,65 @@
     stroke-width: 1px;
     stroke-dasharray: 4 4;
     stroke-linecap: round;
-    animation: buzz-button-attention 3s linear infinite;
+    animation: colmenis-button-attention 3s linear infinite;
   }
-  .buzz-button[data-button-shape="control"] .buzz-button-attention rect {
+  .colmenis-button[data-button-shape="control"]
+    .colmenis-button-attention
+    rect {
     ry: var(--radius-control);
   }
-  .buzz-button[data-icon-variant] .buzz-button-attention rect {
+  .colmenis-button[data-icon-variant] .colmenis-button-attention rect {
     ry: var(--radius-icon-button);
   }
-  .buzz-button[data-icon-shape="inset"] {
+  .colmenis-button[data-icon-shape="inset"] {
     border-radius: var(--control-inset-radius, var(--radius-icon-button));
   }
-  .buzz-button[data-icon-shape="round"] .buzz-button-attention rect {
+  .colmenis-button[data-icon-shape="round"] .colmenis-button-attention rect {
     ry: 50%;
   }
-  @keyframes buzz-button-attention {
+  @keyframes colmenis-button-attention {
     to {
       stroke-dashoffset: -8;
     }
   }
-  .buzz-button[data-disabled] .buzz-button-attention rect {
+  .colmenis-button[data-disabled] .colmenis-button-attention rect {
     animation: none;
   }
-  .buzz-button[data-variant="attention"][data-disabled]:is(
+  .colmenis-button[data-variant="attention"][data-disabled]:is(
       :not([data-loading]),
       [data-loading-appearance="disabled"]
     )
-    .buzz-button-attention {
+    .colmenis-button-attention {
     opacity: 1;
   }
-  .buzz-button[data-disabled]:is(
+  .colmenis-button[data-disabled]:is(
       :not([data-loading]),
       [data-loading-appearance="disabled"]
     )
-    .buzz-button-attention
+    .colmenis-button-attention
     rect {
     stroke: var(--border-standard);
   }
   @media (prefers-reduced-motion: reduce) {
-    .buzz-button-attention rect {
+    .colmenis-button-attention rect {
       animation: none;
     }
   }
-  .buzz-button[data-variant="destructive"] {
+  .colmenis-button[data-variant="destructive"] {
     background: var(--affordance-danger);
     color: var(--text-danger);
   }
-  .buzz-button[data-variant="link"] {
+  .colmenis-button[data-variant="link"] {
     text-underline-offset: var(--space-1);
   }
 
   /* Avatar controls keep the backdrop visible through their artwork cutouts.
      Only pointer devices get hover; keyboard focus remains the host's signal. */
   @media (hover: hover) and (pointer: fine) {
-    .buzz-button[data-variant="prominent"]:hover:not([data-disabled]) {
+    .colmenis-button[data-variant="prominent"]:hover:not([data-disabled]) {
       background: var(--affordance-prominent-hover);
     }
-    .buzz-button:is(
+    .colmenis-button:is(
         [data-variant="subtle"],
         [data-variant="outline"],
         [data-variant="ghost"],
@@ -386,23 +393,23 @@
       ) {
       background: var(--interaction-hover);
     }
-    .buzz-button:is(
+    .colmenis-button:is(
         [data-variant="destructive"],
         [data-variant="attention"]
       ):hover:not([data-disabled]) {
       background: var(--affordance-danger-hover);
     }
-    .buzz-button[data-variant="link"]:hover:not([data-disabled]) {
+    .colmenis-button[data-variant="link"]:hover:not([data-disabled]) {
       text-decoration: underline;
     }
   }
-  .buzz-button[data-variant="prominent"]:is(
+  .colmenis-button[data-variant="prominent"]:is(
     :active,
     [aria-expanded="true"]
   ):not([data-disabled]) {
     background: var(--affordance-prominent-pressed);
   }
-  .buzz-button:is(
+  .colmenis-button:is(
     [data-variant="subtle"],
     [data-variant="outline"],
     [data-variant="ghost"],
@@ -419,37 +426,37 @@
   ) {
     background: var(--interaction-pressed);
   }
-  .buzz-button:is([data-variant="destructive"], [data-variant="attention"]):is(
-    :active,
-    [aria-expanded="true"]
-  ):not([data-disabled]) {
+  .colmenis-button:is(
+    [data-variant="destructive"],
+    [data-variant="attention"]
+  ):is(:active, [aria-expanded="true"]):not([data-disabled]) {
     background: var(--affordance-danger-pressed);
   }
-  .buzz-button[data-variant="link"]:is(:active, [aria-expanded="true"]):not(
+  .colmenis-button[data-variant="link"]:is(:active, [aria-expanded="true"]):not(
     [data-disabled]
   ) {
     text-decoration: underline;
   }
 
-  .buzz-button[data-loading] {
+  .colmenis-button[data-loading] {
     cursor: progress;
   }
-  .buzz-button[data-loading] .buzz-button-label {
+  .colmenis-button[data-loading] .colmenis-button-label {
     opacity: 0;
   }
-  @keyframes buzz-button-spin {
+  @keyframes colmenis-button-spin {
     to {
       transform: rotate(360deg);
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .buzz-button-spinner {
+    .colmenis-button-spinner {
       animation: none;
     }
   }
 
   /* IconButton shares Button emphasis and sizing; only geometry differs. */
-  .buzz-button[data-icon-variant] {
+  .colmenis-button[data-icon-variant] {
     min-height: 0;
     width: var(--size-control);
     height: var(--size-control);
@@ -459,7 +466,7 @@
   }
   /* Message hover actions are quiet until an individual control is engaged. */
   [data-message-actions]
-  .buzz-button[data-icon-variant]:not(
+  .colmenis-button[data-icon-variant]:not(
     [data-disabled],
     :disabled,
     :hover,
@@ -468,127 +475,130 @@
   ) {
     color: var(--text-subtle);
   }
-  .buzz-button[data-icon-variant][data-size="sm"] {
+  .colmenis-button[data-icon-variant][data-size="sm"] {
     width: var(--size-control-sm);
     height: var(--size-control-sm);
   }
   /* Opt-in compact control group: one geometry for labelled and icon actions. */
-  .buzz-compact-controls {
+  .colmenis-compact-controls {
     --compact-control-size: calc(var(--space-6) + var(--space-half));
   }
-  .buzz-compact-controls .buzz-button:not([data-icon-variant]) {
+  .colmenis-compact-controls .colmenis-button:not([data-icon-variant]) {
     min-height: var(--compact-control-size);
     padding: calc(var(--space-1) + var(--space-half) / 2)
       calc(var(--space-1h) + var(--space-half) / 2);
   }
-  .buzz-compact-controls .buzz-button[data-icon-variant] {
+  .colmenis-compact-controls .colmenis-button[data-icon-variant] {
     width: var(--compact-control-size);
     height: var(--compact-control-size);
   }
   /* Compact icon actions: 20px control with 12px artwork. */
-  .buzz-button[data-icon-variant][data-icon-size="xs"] {
+  .colmenis-button[data-icon-variant][data-icon-size="xs"] {
     width: var(--space-5);
     height: var(--space-5);
     min-height: var(--space-5);
   }
-  .buzz-button[data-icon-size="xs"] .buzz-button-label svg {
+  .colmenis-button[data-icon-size="xs"] .colmenis-button-label svg {
     width: var(--space-3);
     height: var(--space-3);
   }
-  .buzz-button[data-icon-variant][data-size="lg"] {
+  .colmenis-button[data-icon-variant][data-size="lg"] {
     width: var(--size-control-lg);
     height: var(--size-control-lg);
   }
   /* A split button is one capsule: the action, then its menu. Filled halves
      part with a hairline; outlined halves share one stroke. */
-  .buzz-split-button {
+  .colmenis-split-button {
     display: inline-flex;
     max-width: 100%;
     gap: 1px;
   }
-  .buzz-split-button[data-variant="outline"] {
+  .colmenis-split-button[data-variant="outline"] {
     gap: 0;
   }
-  .buzz-split-button > .buzz-button {
+  .colmenis-split-button > .colmenis-button {
     border-radius: var(--radius-capsule);
   }
   /* Menu focus guards add spans around its trigger while open. Select the
      buttons by type so those siblings cannot detach the joined edges. */
-  .buzz-split-button > .buzz-button:first-of-type {
+  .colmenis-split-button > .colmenis-button:first-of-type {
     flex-shrink: 1;
     white-space: normal;
     overflow-wrap: anywhere;
     border-start-end-radius: 0;
     border-end-end-radius: 0;
   }
-  .buzz-split-button > .buzz-button:where(:first-of-type) .buzz-button-label {
+  .colmenis-split-button
+    > .colmenis-button:where(:first-of-type)
+    .colmenis-button-label {
     flex-wrap: wrap;
   }
-  .buzz-split-button > .buzz-button:last-of-type {
+  .colmenis-split-button > .colmenis-button:last-of-type {
     height: auto;
     border-start-start-radius: 0;
     border-end-start-radius: 0;
   }
   /* Compact icon-only menus keep equal insets rather than the leading-icon text inset. */
-  .buzz-split-button
-  > .buzz-button[data-icon-variant][data-icon-size="xs"][aria-haspopup="menu"] {
+  .colmenis-split-button
+  > .colmenis-button[data-icon-variant][data-icon-size="xs"][aria-haspopup="menu"] {
     width: auto;
     padding-inline: var(--space-2);
   }
-  .buzz-split-button[data-variant="outline"] > .buzz-button:last-of-type {
+  .colmenis-split-button[data-variant="outline"]
+    > .colmenis-button:last-of-type {
     margin-inline-start: -1px;
   }
   /* Ghost splits sit among icon buttons: same corners, one shared hover
      fill so the two halves read as one control, and a narrow caret half. */
-  .buzz-split-button[data-variant="ghost"] {
+  .colmenis-split-button[data-variant="ghost"] {
     gap: 0;
   }
-  .buzz-split-button[data-variant="ghost"] > :where(.buzz-button) {
+  .colmenis-split-button[data-variant="ghost"] > :where(.colmenis-button) {
     border-radius: var(--radius-icon-button);
   }
   /* Low specificity so the hovered or pressed half stays a step stronger. */
   :where(
-    .buzz-split-button[data-variant="ghost"]:is(
+    .colmenis-split-button[data-variant="ghost"]:is(
       :hover,
       :has([aria-expanded="true"])
     )
-  ) > .buzz-button:not([data-disabled]) {
+  ) > .colmenis-button:not([data-disabled]) {
     background: var(--interaction-fill);
   }
-  .buzz-split-button[data-variant="ghost"]
-    > .buzz-button[aria-haspopup="menu"] {
+  .colmenis-split-button[data-variant="ghost"]
+    > .colmenis-button[aria-haspopup="menu"] {
     width: auto;
     padding-inline: var(--space-half);
   }
   /* The focused half's ring stays above its neighbour. */
-  .buzz-split-button > .buzz-button:focus-visible,
-  :where(.buzz-dialog) .buzz-split-button > .buzz-button:focus {
+  .colmenis-split-button > .colmenis-button:focus-visible,
+  :where(.colmenis-dialog) .colmenis-split-button > .colmenis-button:focus {
     z-index: 1;
   }
   /* Preserve fill avatars and pointer-origin Tab traversal in WebKit. */
-  .buzz-button[data-icon-variant] .buzz-button-label {
+  .colmenis-button[data-icon-variant] .colmenis-button-label {
     width: 100%;
     height: 100%;
     border-radius: inherit;
     pointer-events: none;
   }
-  .buzz-button[data-icon-shape="round"] {
+  .colmenis-button[data-icon-shape="round"] {
     border-radius: var(--radius-pill);
   }
-  .buzz-icon-button-emoji {
+  .colmenis-icon-button-emoji {
     display: block;
     font-family: var(--font-emoji);
     font-size: var(--size-emoji-inline);
     line-height: 1;
   }
 
-  .buzz-button[data-color-swatch] .buzz-button-label {
+  .colmenis-button[data-color-swatch] .colmenis-button-label {
     color: var(--text-on-accent);
   }
   /* A transparent swatch shows a checkerboard in every state, with ink that
      reads on it. */
-  .buzz-button[data-color-swatch="transparent"],
-  .buzz-button[data-color-swatch="transparent"]:is(
+  .colmenis-button[data-color-swatch="transparent"],
+  .colmenis-button[data-color-swatch="transparent"]:is(
     :hover,
     :active,
     [aria-expanded="true"]
@@ -600,25 +610,25 @@
       )
       50% / 0.75rem 0.75rem;
   }
-  .buzz-button[data-color-swatch="transparent"] .buzz-button-label {
+  .colmenis-button[data-color-swatch="transparent"] .colmenis-button-label {
     color: var(--text-primary);
   }
 
-  .buzz-button[data-color-swatch] .buzz-button-label > svg {
+  .colmenis-button[data-color-swatch] .colmenis-button-label > svg {
     width: var(--space-6);
     height: var(--space-6);
   }
 
   /* Avatar edit badges reuse the artwork curve. Mask only the fill so the
      interactive wrapper's keyboard focus indicator remains visible. */
-  .buzz-button[data-icon-shape="squircle"][data-variant="prominent"],
-  .buzz-button[data-icon-shape="squircle"][data-variant="prominent"]:hover:not(
+  .colmenis-button[data-icon-shape="squircle"][data-variant="prominent"],
+  .colmenis-button[data-icon-shape="squircle"][data-variant="prominent"]:hover:not(
     [data-disabled]
   ) {
     isolation: isolate;
     background: transparent;
   }
-  .buzz-button[data-icon-shape="squircle"][data-variant="prominent"]::before {
+  .colmenis-button[data-icon-shape="squircle"][data-variant="prominent"]::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -629,7 +639,7 @@
     transition: background-color var(--duration-state) var(--easing-state);
   }
   @media (hover: hover) and (pointer: fine) {
-    .buzz-button[data-icon-shape="squircle"][data-variant="prominent"]:hover:not(
+    .colmenis-button[data-icon-shape="squircle"][data-variant="prominent"]:hover:not(
         [data-disabled]
       )::before {
       background: var(--affordance-prominent-hover);
@@ -637,7 +647,7 @@
   }
 
   /* Trailing row actions keep their size-selected width and fill the row height. */
-  .buzz-button[data-icon-variant][data-icon-shape="row-end"] {
+  .colmenis-button[data-icon-variant][data-icon-shape="row-end"] {
     --interaction-hover: var(--interaction-row-hover);
     align-self: stretch;
     height: auto;
@@ -646,8 +656,8 @@
 
   /* Extend the state fill around the preceding row's right-hand corners.
      These inverse corners are decorative; the adjacent profile keeps its hit area. */
-  .buzz-button[data-icon-shape="row-end"]::before,
-  .buzz-button[data-icon-shape="row-end"]::after {
+  .colmenis-button[data-icon-shape="row-end"]::before,
+  .colmenis-button[data-icon-shape="row-end"]::after {
     content: "";
     position: absolute;
     right: 100%;
@@ -656,7 +666,7 @@
     background: inherit;
     pointer-events: none;
   }
-  .buzz-button[data-icon-shape="row-end"]::before {
+  .colmenis-button[data-icon-shape="row-end"]::before {
     top: 0;
     mask: radial-gradient(
       circle at bottom left,
@@ -664,7 +674,7 @@
       black var(--radius-row)
     );
   }
-  .buzz-button[data-icon-shape="row-end"]::after {
+  .colmenis-button[data-icon-shape="row-end"]::after {
     bottom: 0;
     mask: radial-gradient(
       circle at top left,
@@ -673,11 +683,11 @@
     );
   }
 
-  .buzz-button[data-icon-variant="ghost"][data-selected]:not(
+  .colmenis-button[data-icon-variant="ghost"][data-selected]:not(
     [data-disabled],
     :disabled
   ),
-  .buzz-button[data-icon-variant="ghost"][data-selected]:hover:not(
+  .colmenis-button[data-icon-variant="ghost"][data-selected]:hover:not(
     [data-disabled]
   ) {
     background: var(--surface-navigation-selected);
@@ -686,61 +696,63 @@
 
   /* Bare controls stay unfilled. Glyph-state toggles keep their larger
      artwork; row actions retain the standard icon sizing. */
-  .buzz-button[data-icon-variant="bare"] {
+  .colmenis-button[data-icon-variant="bare"] {
     background: transparent;
   }
-  .buzz-button[data-icon-variant="bare"][aria-pressed]:where(
+  .colmenis-button[data-icon-variant="bare"][aria-pressed]:where(
       [data-icon-size="sm"]
     )
-    .buzz-button-label
+    .colmenis-button-label
     > svg {
     width: var(--space-5);
     height: var(--space-5);
   }
 
-  /* Buzz's existing composer and workspace treatments remain explicit. */
-  .buzz-button[data-icon-variant="tint"] {
+  /* Colmenis's existing composer and workspace treatments remain explicit. */
+  .colmenis-button[data-icon-variant="tint"] {
     background: var(--affordance-accent);
     color: var(--text-accent);
   }
-  .buzz-button[data-muted]:not([data-disabled]) {
+  .colmenis-button[data-muted]:not([data-disabled]) {
     color: var(--text-subtle);
   }
   @media (hover: hover) and (pointer: fine) {
-    .buzz-button[data-muted]:hover:not([data-disabled]) {
+    .colmenis-button[data-muted]:hover:not([data-disabled]) {
       background: var(--affordance-subtle-pressed);
       color: var(--text-standard);
     }
   }
-  .buzz-button[data-muted]:is(:active, :focus-visible):not([data-disabled]) {
+  .colmenis-button[data-muted]:is(:active, :focus-visible):not(
+    [data-disabled]
+  ) {
     color: var(--text-standard);
   }
-  .buzz-button[data-icon-variant="destructive-quiet"] {
+  .colmenis-button[data-icon-variant="destructive-quiet"] {
     background: transparent;
     color: var(--text-quiet-control);
   }
   @media (hover: hover) and (pointer: fine) {
-    .buzz-button[data-icon-variant="destructive-quiet"]:hover:not(
+    .colmenis-button[data-icon-variant="destructive-quiet"]:hover:not(
         [data-disabled]
       ) {
       background: var(--affordance-danger-hover);
       color: var(--text-danger);
     }
   }
-  .buzz-button[data-icon-variant="destructive-quiet"]:active:not(
+  .colmenis-button[data-icon-variant="destructive-quiet"]:active:not(
     [data-disabled]
   ) {
     background: var(--affordance-danger-pressed);
     color: var(--text-danger);
   }
-  .buzz-button[data-icon-variant="inset"] {
+  .colmenis-button[data-icon-variant="inset"] {
     --interaction-fill: var(--surface-inset);
   }
-  .buzz-button[data-icon-variant="chrome"] {
+  .colmenis-button[data-icon-variant="chrome"] {
     background: transparent;
   }
   @media (hover: hover) and (pointer: fine) {
-    .buzz-button[data-icon-variant="chrome"]:hover:not(
+    .colmenis-button[data-icon-variant="chrome"]:hover:not(
         [data-disabled],
         [aria-current="page"]
       ) {
@@ -749,28 +761,28 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .chrome-navigation
-      .buzz-button[data-icon-variant="chrome"]:hover:not(
+      .colmenis-button[data-icon-variant="chrome"]:hover:not(
         [data-disabled],
         [aria-current="page"]
       ) {
       background: var(--affordance-chrome-hover);
     }
   }
-  .buzz-button[data-icon-variant="chrome"]:is(
+  .colmenis-button[data-icon-variant="chrome"]:is(
     :active,
     [aria-expanded="true"]:not([data-highlight-expanded="false"])
   ):not([data-disabled], [aria-current="page"]) {
     background: var(--affordance-backdrop-pressed);
   }
-  .buzz-button[data-icon-variant="media"] {
+  .colmenis-button[data-icon-variant="media"] {
     @apply media-glass;
   }
   @media (hover: hover) and (pointer: fine) {
-    .buzz-button[data-icon-variant="tint"]:hover:not([data-disabled]) {
+    .colmenis-button[data-icon-variant="tint"]:hover:not([data-disabled]) {
       background: var(--affordance-accent-hover);
     }
   }
-  .buzz-button[data-icon-variant="tint"]:is(
+  .colmenis-button[data-icon-variant="tint"]:is(
     :active,
     [aria-expanded="true"]
   ):not([data-disabled]) {
@@ -778,7 +790,7 @@
   }
 
   /* Loading keeps its colors unless the caller requests disabled appearance. */
-  .buzz-button[data-disabled]:is(
+  .colmenis-button[data-disabled]:is(
     :not([data-loading]),
     [data-loading-appearance="disabled"]
   ) {
@@ -787,7 +799,7 @@
     cursor: not-allowed;
     box-shadow: none;
   }
-  .buzz-button:is(
+  .colmenis-button:is(
     [data-variant="ghost"],
     [data-variant="outline"],
     [data-variant="attention"],
@@ -798,11 +810,11 @@
   ):not([data-icon-variant="tint"], [data-icon-variant="chrome"]) {
     background: transparent;
   }
-  .buzz-button[data-variant="prominent"][data-disabled]:is(
+  .colmenis-button[data-variant="prominent"][data-disabled]:is(
     :not([data-loading]),
     [data-loading-appearance="disabled"]
   ),
-  .buzz-button[data-variant="outline"][data-disabled]:is(
+  .colmenis-button[data-variant="outline"][data-disabled]:is(
     :not([data-loading]),
     [data-loading-appearance="disabled"]
   ) {
@@ -811,7 +823,7 @@
 
   /* A preview is supplemental context; destination cards can also open it.
      It is portal-rendered by Base UI so a clipped parent cannot hide it. */
-  .buzz-preview-card-positioner[popover] {
+  .colmenis-preview-card-positioner[popover] {
     /* Only interactive popup content owns hit-testing, never its empty shell. */
     pointer-events: none;
     margin: 0;
@@ -822,7 +834,7 @@
     color: inherit;
   }
 
-  .buzz-preview-card {
+  .colmenis-preview-card {
     display: grid;
     width: max-content;
     max-width: min(18rem, 75vw, var(--available-width, 100vw));
@@ -838,19 +850,19 @@
       transform var(--duration-state) var(--easing-state);
   }
 
-  .buzz-preview-card[data-destination],
-  .buzz-preview-card[data-interactive] {
+  .colmenis-preview-card[data-destination],
+  .colmenis-preview-card[data-interactive] {
     pointer-events: auto;
   }
 
-  .buzz-preview-card[data-destination] {
+  .colmenis-preview-card[data-destination] {
     cursor: pointer;
     color: inherit;
     text-decoration: none;
   }
 
-  .buzz-preview-card[data-starting-style],
-  .buzz-preview-card[data-ending-style] {
+  .colmenis-preview-card[data-starting-style],
+  .colmenis-preview-card[data-ending-style] {
     opacity: 0;
     transform: scale(0.98);
   }
@@ -859,21 +871,21 @@
      from what it passes over. A keyboard-focused trigger keeps its preview
      through scrolling, hidden while the trigger is scrolled out of view unless
      that would hide the focused action. */
-  .buzz-preview-card[data-ending-style] {
+  .colmenis-preview-card[data-ending-style] {
     pointer-events: none;
   }
 
-  .buzz-preview-card-positioner[data-anchor-hidden]:not(:focus-within) {
+  .colmenis-preview-card-positioner[data-anchor-hidden]:not(:focus-within) {
     visibility: hidden;
   }
 
-  .buzz-preview-card-name {
+  .colmenis-preview-card-name {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .buzz-preview-card-example {
+  .colmenis-preview-card-example {
     border: 0;
     border-bottom: 1px solid var(--border-accent);
     padding: 0;
@@ -883,12 +895,12 @@
     cursor: pointer;
   }
 
-  html[data-keyboard-navigation] .buzz-preview-card-example:focus-visible {
+  html[data-keyboard-navigation] .colmenis-preview-card-example:focus-visible {
     outline: 2px solid var(--text-standard);
     outline-offset: 2px;
   }
 
-  .buzz-avatar {
+  .colmenis-avatar {
     position: relative;
     display: grid;
     width: 2rem;
@@ -907,46 +919,46 @@
      centring also stops the track stretching, and a percentage-sized artwork
      child (the packed video wrapper) would shrink to the video's intrinsic
      height until its poster or metadata arrives. */
-  .buzz-avatar:has(> [data-avatar-fallback]) {
+  .colmenis-avatar:has(> [data-avatar-fallback]) {
     place-content: center;
   }
 
-  .buzz-avatar[data-fallback-surface="panel"]:has([data-avatar-fallback]) {
+  .colmenis-avatar[data-fallback-surface="panel"]:has([data-avatar-fallback]) {
     background: var(--surface-panel);
     color: var(--text-standard);
   }
 
   /* Matches reply-stack artwork inside its 24px slot and 1.5px ring. */
-  .buzz-avatar[data-size="compact"] {
+  .colmenis-avatar[data-size="compact"] {
     @apply text-caption;
     width: 1.3125rem;
     height: 1.3125rem;
   }
 
-  .buzz-avatar[data-size="small"] {
+  .colmenis-avatar[data-size="small"] {
     @apply text-caption;
     width: 1.5rem;
     height: 1.5rem;
   }
 
-  .buzz-avatar[data-size="tiny"] {
+  .colmenis-avatar[data-size="tiny"] {
     @apply text-caption;
     width: var(--space-4);
     height: var(--space-4);
   }
 
-  .buzz-avatar[data-size="large"] {
+  .colmenis-avatar[data-size="large"] {
     width: 2.5rem;
     height: 2.5rem;
   }
 
-  .buzz-avatar[data-size="fill"] {
+  .colmenis-avatar[data-size="fill"] {
     width: 100%;
     height: 100%;
     border-radius: inherit;
   }
 
-  .buzz-avatar img {
+  .colmenis-avatar img {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -955,11 +967,11 @@
     opacity: 0;
   }
 
-  .buzz-avatar img[data-loaded="true"] {
+  .colmenis-avatar img[data-loaded="true"] {
     opacity: 1;
   }
 
-  .buzz-avatar-status {
+  .colmenis-avatar-status {
     position: relative;
     display: inline-grid;
     /* Artwork/fallback changes must not change the inline box's baseline. */
@@ -969,7 +981,7 @@
     height: max-content;
   }
 
-  .buzz-avatar-status[data-size="fill"] {
+  .colmenis-avatar-status[data-size="fill"] {
     width: 100%;
     height: 100%;
     /* The host sizes the artwork. Without containment a fallback's line box
@@ -978,7 +990,7 @@
     contain: size;
   }
 
-  .buzz-avatar-status-dot {
+  .colmenis-avatar-status-dot {
     position: absolute;
     top: 85%;
     left: 85%;
@@ -993,7 +1005,8 @@
 
   /* Online retains a same-hue outline while preserving the
      requested step-10 center. Inheriting the mask also outlines squircles. */
-  .buzz-avatar-status[data-status="online"] .buzz-avatar-status-dot::after {
+  .colmenis-avatar-status[data-status="online"]
+  .colmenis-avatar-status-dot::after {
     content: "";
     position: absolute;
     inset: 1px;
@@ -1002,11 +1015,11 @@
     background: var(--avatar-status-fill);
   }
 
-  .buzz-avatar-status[data-status="away"] .buzz-avatar-status-dot {
+  .colmenis-avatar-status[data-status="away"] .colmenis-avatar-status-dot {
     background: var(--status-away);
   }
 
-  .buzz-avatar-status[data-status="offline"] .buzz-avatar-status-dot {
+  .colmenis-avatar-status[data-status="offline"] .colmenis-avatar-status-dot {
     background: var(--status-offline);
   }
 
@@ -1078,15 +1091,18 @@
 
   /* --- Shared ------------------------------------------------ */
 
-  .buzz-tabs-item {
+  .colmenis-tabs-item {
     display: contents;
   }
   /* Match header artwork without changing compact tab-close hit areas. */
-  .buzz-tabs-item > .buzz-button[data-icon-size="xs"] .buzz-button-label svg {
+  .colmenis-tabs-item
+    > .colmenis-button[data-icon-size="xs"]
+    .colmenis-button-label
+    svg {
     width: var(--space-4);
     height: var(--space-4);
   }
-  .buzz-tabs-item[data-closable] {
+  .colmenis-tabs-item[data-closable] {
     position: relative;
     display: inline-flex;
     gap: var(--space-1);
@@ -1094,23 +1110,23 @@
     flex-shrink: 0;
   }
   /* A tab's name is edited in place, over the tab and its close button. */
-  .buzz-tabs-rename {
+  .colmenis-tabs-rename {
     position: absolute;
     inset: 0;
     display: flex;
     align-items: center;
   }
-  .buzz-tabs-rename > .buzz-input {
+  .colmenis-tabs-rename > .colmenis-input {
     width: 100%;
   }
   @media (hover: hover) {
-    .buzz-tabs-item:not(:hover, :focus-within)
+    .colmenis-tabs-item:not(:hover, :focus-within)
       > [role="tab"][aria-selected="false"]
-      + .buzz-button {
+      + .colmenis-button {
       opacity: 0;
     }
   }
-  .buzz-tabs-list {
+  .colmenis-tabs-list {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -1165,19 +1181,19 @@
   /* A scrolling strip fades out on each edge that has tabs past them, so a cut
      tab reads as "more this way" rather than as clipped. Only the panel and
      navigation lists scroll; the others never hide a tab to fade. */
-  .buzz-tabs-list {
+  .colmenis-tabs-list {
     --tabs-fade: var(--space-8);
   }
-  .buzz-tabs:is([data-variant="panel"], [data-variant="navigation"])
-    .buzz-tabs-list[data-overflow-start] {
+  .colmenis-tabs:is([data-variant="panel"], [data-variant="navigation"])
+    .colmenis-tabs-list[data-overflow-start] {
     mask-image: linear-gradient(to right, transparent, #000 var(--tabs-fade));
   }
-  .buzz-tabs:is([data-variant="panel"], [data-variant="navigation"])
-    .buzz-tabs-list[data-overflow-end] {
+  .colmenis-tabs:is([data-variant="panel"], [data-variant="navigation"])
+    .colmenis-tabs-list[data-overflow-end] {
     mask-image: linear-gradient(to left, transparent, #000 var(--tabs-fade));
   }
-  .buzz-tabs:is([data-variant="panel"], [data-variant="navigation"])
-    .buzz-tabs-list[data-overflow-start][data-overflow-end] {
+  .colmenis-tabs:is([data-variant="panel"], [data-variant="navigation"])
+    .colmenis-tabs-list[data-overflow-start][data-overflow-end] {
     mask-image: linear-gradient(
       to right,
       transparent,
@@ -1187,13 +1203,13 @@
     );
   }
   [dir="rtl"]
-    .buzz-tabs:is([data-variant="panel"], [data-variant="navigation"])
-    .buzz-tabs-list[data-overflow-start]:not([data-overflow-end]) {
+    .colmenis-tabs:is([data-variant="panel"], [data-variant="navigation"])
+    .colmenis-tabs-list[data-overflow-start]:not([data-overflow-end]) {
     mask-image: linear-gradient(to left, transparent, #000 var(--tabs-fade));
   }
   [dir="rtl"]
-    .buzz-tabs:is([data-variant="panel"], [data-variant="navigation"])
-    .buzz-tabs-list[data-overflow-end]:not([data-overflow-start]) {
+    .colmenis-tabs:is([data-variant="panel"], [data-variant="navigation"])
+    .colmenis-tabs-list[data-overflow-end]:not([data-overflow-start]) {
     mask-image: linear-gradient(to right, transparent, #000 var(--tabs-fade));
   }
 
@@ -1211,7 +1227,7 @@
      Each variant owning its own states means no two rules ever set the colour of
      the same tab, so there is nothing to resolve and no `:not()` exceptions to
      reason about. Read one variant block and you know every colour it uses. */
-  .buzz-tabs-tab {
+  .colmenis-tabs-tab {
     position: relative;
     z-index: 1;
     display: inline-flex;
@@ -1224,14 +1240,14 @@
     cursor: pointer;
   }
 
-  .buzz-tabs-tab[data-icon-only] {
+  .colmenis-tabs-tab[data-icon-only] {
     min-width: var(--space-8);
   }
-  :where(.buzz-tabs-tab[data-icon-only] .buzz-tabs-icon) > * {
+  :where(.colmenis-tabs-tab[data-icon-only] .colmenis-tabs-icon) > * {
     width: 100%;
     height: 100%;
   }
-  .buzz-tabs-tab[data-disabled] {
+  .colmenis-tabs-tab[data-disabled] {
     opacity: 0.5;
     cursor: default;
   }
@@ -1240,7 +1256,7 @@
      (`--active-tab-left`, `--active-tab-width`, and their siblings), so the
      travelling animation is one implementation and the two surfaces only
      differ in what travels. */
-  .buzz-tabs-indicator {
+  .colmenis-tabs-indicator {
     position: absolute;
     left: 0;
     width: var(--active-tab-width);
@@ -1252,12 +1268,12 @@
 
   /* --- chrome: grouped flat selection on the shell ---------- */
 
-  .buzz-tabs[data-variant="chrome"],
+  .colmenis-tabs[data-variant="chrome"],
   .chrome-navigation {
     background: var(--affordance-chrome);
   }
 
-  .buzz-tabs[data-variant="chrome"] {
+  .colmenis-tabs[data-variant="chrome"] {
     display: inline-flex;
     height: 2.5rem;
     align-items: center;
@@ -1266,12 +1282,12 @@
     border-radius: var(--radius-pill);
   }
 
-  .buzz-tabs[data-variant="chrome"] .buzz-tabs-list {
+  .colmenis-tabs[data-variant="chrome"] .colmenis-tabs-list {
     height: 2rem;
     gap: var(--space-1);
   }
 
-  .buzz-tabs[data-variant="chrome"] .buzz-tabs-tab {
+  .colmenis-tabs[data-variant="chrome"] .colmenis-tabs-tab {
     height: 2rem;
     border-radius: var(--radius-pill);
     padding: 0 var(--space-4);
@@ -1279,17 +1295,17 @@
   }
 
   /* Selection and hover occupy the same box; a selected tab does not hover. */
-  .buzz-tabs[data-variant="chrome"]
-  .buzz-tabs-tab:hover:not([data-selected], [data-disabled]) {
+  .colmenis-tabs[data-variant="chrome"]
+  .colmenis-tabs-tab:hover:not([data-selected], [data-disabled]) {
     background: var(--affordance-chrome-hover);
     color: var(--text-standard);
   }
 
-  .buzz-tabs[data-variant="chrome"] .buzz-tabs-tab[data-selected] {
+  .colmenis-tabs[data-variant="chrome"] .colmenis-tabs-tab[data-selected] {
     color: var(--text-navigation-selected);
   }
 
-  .buzz-tabs[data-variant="chrome"] .buzz-tabs-indicator {
+  .colmenis-tabs[data-variant="chrome"] .colmenis-tabs-indicator {
     top: 0;
     bottom: 0;
     border-radius: var(--radius-pill);
@@ -1298,13 +1314,13 @@
   }
 
   /* Dock destinations retain tab behavior, with independent icon tiles. */
-  .buzz-tabs[data-variant="dock"] {
+  .colmenis-tabs[data-variant="dock"] {
     display: inline-flex;
   }
-  .buzz-tabs[data-variant="dock"] .buzz-tabs-list {
+  .colmenis-tabs[data-variant="dock"] .colmenis-tabs-list {
     gap: var(--space-2);
   }
-  .buzz-tabs[data-variant="dock"] .buzz-tabs-tab {
+  .colmenis-tabs[data-variant="dock"] .colmenis-tabs-tab {
     flex: none;
     width: var(--size-control);
     height: var(--size-control);
@@ -1314,21 +1330,21 @@
     color: var(--text-chrome-subtle);
     background: transparent;
   }
-  .buzz-tabs[data-variant="dock"]
-    .buzz-tabs-tab:hover:not([data-selected], [data-disabled]) {
+  .colmenis-tabs[data-variant="dock"]
+    .colmenis-tabs-tab:hover:not([data-selected], [data-disabled]) {
     background: var(--affordance-backdrop-hover);
     color: var(--text-standard);
   }
-  .buzz-tabs[data-variant="dock"]
-    .buzz-tabs-tab:active:not([data-selected], [data-disabled]) {
+  .colmenis-tabs[data-variant="dock"]
+    .colmenis-tabs-tab:active:not([data-selected], [data-disabled]) {
     background: var(--affordance-backdrop-pressed);
     color: var(--text-standard);
   }
-  .buzz-tabs[data-variant="dock"] .buzz-tabs-tab[data-selected] {
+  .colmenis-tabs[data-variant="dock"] .colmenis-tabs-tab[data-selected] {
     background: var(--surface-sidebar-selected);
     color: var(--text-sidebar-selected);
   }
-  .buzz-tabs[data-variant="dock"] .buzz-tabs-badge {
+  .colmenis-tabs[data-variant="dock"] .colmenis-tabs-badge {
     position: absolute;
     inset-block-start: 0;
     inset-inline-end: 0;
@@ -1339,63 +1355,73 @@
   }
 
   /* Count labels straddle the corner; other contributed marks keep their slot. */
-  .buzz-tabs[data-variant="dock"] .buzz-tabs-badge:has(.buzz-count-badge) {
+  .colmenis-tabs[data-variant="dock"]
+  .colmenis-tabs-badge:has(.colmenis-count-badge) {
     inset-inline-end: calc(-1 * var(--space-1));
     transform: translateY(-50%);
     overflow: visible;
   }
 
-  .buzz-tabs[data-variant="dock"]:where([data-orientation="vertical"])
-    .buzz-tabs-list {
+  .colmenis-tabs[data-variant="dock"]:where([data-orientation="vertical"])
+    .colmenis-tabs-list {
     flex-direction: column;
     gap: var(--space-1);
   }
 
   /* Outlined filters with a trailing search. */
-  .buzz-tabs[data-variant="capsule"] {
+  .colmenis-tabs[data-variant="capsule"] {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
   }
-  .buzz-tabs[data-variant="capsule"] .buzz-tabs-list {
+  .colmenis-tabs[data-variant="capsule"] .colmenis-tabs-list {
     gap: var(--space-2);
   }
-  .buzz-tabs[data-variant="capsule"] .buzz-tabs-tab {
+  .colmenis-tabs[data-variant="capsule"] .colmenis-tabs-tab {
     min-height: var(--size-control-sm);
     padding: var(--space-1h) var(--space-3);
     border: 1px solid transparent;
     border-radius: var(--radius-pill);
     color: var(--text-subtle);
   }
-  .buzz-tabs[data-variant="capsule"]
-    .buzz-tabs-tab:hover:not([data-selected], [data-disabled]) {
+  .colmenis-tabs[data-variant="capsule"]
+    .colmenis-tabs-tab:hover:not([data-selected], [data-disabled]) {
     background: var(--interaction-hover);
     color: var(--text-standard);
   }
-  .buzz-tabs[data-variant="capsule"] .buzz-tabs-tab[data-selected] {
+  .colmenis-tabs[data-variant="capsule"] .colmenis-tabs-tab[data-selected] {
     border-color: var(--border-standard);
     color: var(--text-standard);
   }
-  .buzz-tabs[data-variant="capsule"] .buzz-tabs-indicator {
+  .colmenis-tabs[data-variant="capsule"] .colmenis-tabs-indicator {
     display: none;
   }
 
   /* Segmented filters on opaque surfaces, as used by sidebar scope. */
-  .buzz-tabs:is([data-variant="segmented"], [data-variant="segmented-icons"]) {
+  .colmenis-tabs:is(
+    [data-variant="segmented"],
+    [data-variant="segmented-icons"]
+  ) {
     display: flex;
     padding: var(--space-1);
     border-radius: var(--radius-pill);
     background: var(--surface-inset);
   }
-  .buzz-tabs:is([data-variant="segmented"], [data-variant="segmented-icons"])
-    .buzz-tabs-list {
+  .colmenis-tabs:is(
+      [data-variant="segmented"],
+      [data-variant="segmented-icons"]
+    )
+    .colmenis-tabs-list {
     width: 100%;
     gap: var(--space-1);
   }
-  .buzz-tabs:is([data-variant="segmented"], [data-variant="segmented-icons"])
-    .buzz-tabs-tab {
+  .colmenis-tabs:is(
+      [data-variant="segmented"],
+      [data-variant="segmented-icons"]
+    )
+    .colmenis-tabs-tab {
     flex: 1 1 0;
     min-width: 0;
     min-height: var(--space-8);
@@ -1403,33 +1429,44 @@
     border-radius: var(--radius-pill);
     color: var(--text-subtle);
   }
-  .buzz-tabs:is(
+  .colmenis-tabs:is(
       [data-variant="segmented"],
       [data-variant="segmented-icons"]
     ):where([data-size="sm"])
-    .buzz-tabs-tab {
+    .colmenis-tabs-tab {
     min-height: calc(var(--size-control-sm) - 2 * var(--space-1));
     padding-block: 0;
   }
-  .buzz-tabs:is([data-variant="segmented"], [data-variant="segmented-icons"])
-    .buzz-tabs-tab:hover:not([data-selected], [data-disabled]) {
+  .colmenis-tabs:is(
+      [data-variant="segmented"],
+      [data-variant="segmented-icons"]
+    )
+    .colmenis-tabs-tab:hover:not([data-selected], [data-disabled]) {
     background: var(--affordance-subtle-hover);
     color: var(--text-standard);
   }
-  .buzz-tabs:is([data-variant="segmented"], [data-variant="segmented-icons"])
-    .buzz-tabs-tab[data-selected] {
+  .colmenis-tabs:is(
+      [data-variant="segmented"],
+      [data-variant="segmented-icons"]
+    )
+    .colmenis-tabs-tab[data-selected] {
     color: var(--text-control-selected);
   }
-  .buzz-tabs:is([data-variant="segmented"], [data-variant="segmented-icons"])
-    .buzz-tabs-indicator {
+  .colmenis-tabs:is(
+      [data-variant="segmented"],
+      [data-variant="segmented-icons"]
+    )
+    .colmenis-tabs-indicator {
     inset-block: 0;
     border-radius: var(--radius-pill);
     background: var(--surface-control-selected);
     box-shadow: var(--shadow-xs);
   }
   /* Only a new selection travels; resizing the selected tab follows layout. */
-  .buzz-tabs:is([data-variant="segmented"], [data-variant="segmented-icons"])
-  .buzz-tabs-indicator:not([data-selection-change]) {
+  .colmenis-tabs:is(
+    [data-variant="segmented"],
+    [data-variant="segmented-icons"]
+  ) .colmenis-tabs-indicator:not([data-selection-change]) {
     transition: none;
   }
 
@@ -1438,7 +1475,7 @@
   /* No container fill and no border: on a panel the tabs are text, and the only
      drawn element is the bar. That is what keeps this legible where the chrome
      selection is not — there is no second surface to collide with the first. */
-  .buzz-tabs[data-variant="panel"] {
+  .colmenis-tabs[data-variant="panel"] {
     display: flex;
     min-width: 0;
     align-items: center;
@@ -1449,7 +1486,7 @@
      the focus ring's top and bottom edges and a focused tab reads as two
      vertical bars. The inset gives the ring its 4px, and the negative margin
      cancels it so the strip's footprint is unchanged. */
-  .buzz-tabs[data-variant="panel"] .buzz-tabs-list {
+  .colmenis-tabs[data-variant="panel"] .colmenis-tabs-list {
     min-width: 0;
     overflow-x: auto;
     padding-inline: var(--space-1);
@@ -1467,7 +1504,7 @@
      the tabs so a small step reads, but here the bar is the only mark and the
      text carries more of the work. Tertiary is a meta role at the Lc 45 target
      and measures 60.6 light / 52.5 dark on these surfaces. */
-  .buzz-tabs[data-variant="panel"] .buzz-tabs-tab {
+  .colmenis-tabs[data-variant="panel"] .colmenis-tabs-tab {
     flex-shrink: 0;
     height: 2.25rem;
     padding: 0;
@@ -1475,12 +1512,12 @@
   }
 
   /* Excluded for the same reason as the chrome variant above. */
-  .buzz-tabs[data-variant="panel"]
-  .buzz-tabs-tab:hover:not([data-selected], [data-disabled]) {
+  .colmenis-tabs[data-variant="panel"]
+  .colmenis-tabs-tab:hover:not([data-selected], [data-disabled]) {
     color: var(--text-standard);
   }
 
-  .buzz-tabs[data-variant="panel"] .buzz-tabs-tab[data-selected] {
+  .colmenis-tabs[data-variant="panel"] .colmenis-tabs-tab[data-selected] {
     color: var(--text-accent);
   }
 
@@ -1488,17 +1525,17 @@
      the hairline; the indicator inherits its horizontal travel from the shared
      rule above. The offset matches the list's block inset so the bar stays on
      the tab edge rather than on the ring's. */
-  .buzz-tabs[data-variant="panel"] .buzz-tabs-indicator {
+  .colmenis-tabs[data-variant="panel"] .colmenis-tabs-indicator {
     bottom: var(--space-1);
     height: 2px;
     border-radius: var(--radius-pill);
     background: var(--affordance-prominent-mark);
   }
 
-  .buzz-tabs-item[data-closable] .buzz-tabs-tab {
+  .colmenis-tabs-item[data-closable] .colmenis-tabs-tab {
     max-width: 12rem;
   }
-  .buzz-tabs-item[data-closable] .buzz-tabs-tab > span:last-child {
+  .colmenis-tabs-item[data-closable] .colmenis-tabs-tab > span:last-child {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1549,7 +1586,7 @@
   }
 
   .panel-header-actions
-    .buzz-button[data-icon-variant="ghost"]:not(
+    .colmenis-button[data-icon-variant="ghost"]:not(
       [data-disabled],
       [aria-pressed="true"],
       [aria-expanded="true"]
@@ -1884,7 +1921,7 @@
         var(--space-1)
       );
 
-      > :is([data-icon-variant], .buzz-split-button) {
+      > :is([data-icon-variant], .colmenis-split-button) {
         flex-shrink: 1;
         min-inline-size: 0;
       }
@@ -1900,7 +1937,7 @@
         .navigation-section-heading-actions[data-has-metadata]:hover,
         html[data-keyboard-navigation]
           .navigation-section-heading-actions[data-has-metadata]:focus-within,
-        .buzz-sidebar-navigation:not(:hover)
+        .colmenis-sidebar-navigation:not(:hover)
           .navigation-section-heading-actions[data-has-metadata]:focus-within,
         .navigation-section-heading-actions[data-has-metadata]:has(
           [aria-expanded="true"][aria-haspopup="menu"]
@@ -1927,7 +1964,7 @@
         .navigation-section-heading:has(
           > .navigation-section-heading-actions[data-navigation-reveal="true"]:focus-within
         ),
-        .buzz-sidebar-navigation:not(:hover)
+        .colmenis-sidebar-navigation:not(:hover)
           .navigation-section-heading:has(
             [data-navigation-reveal]:focus-within
           ),
@@ -1978,7 +2015,7 @@
   }
 
   /* NavigationItem owns its complete visual treatment, although it shares
-     Base UI Button's native button behavior. It does not compose Buzz Button:
+     Base UI Button's native button behavior. It does not compose Colmenis Button:
      a navigation destination is not an ordinary action button, and sharing the
      styling made the generic ghost hover compete with navigation's own states. */
   .navigation-card {
@@ -2018,7 +2055,7 @@
     padding: var(--space-1) var(--space-2);
   }
   .navigation-card-footer
-    .buzz-button[data-variant="plain"][data-size="inline"] {
+    .colmenis-button[data-variant="plain"][data-size="inline"] {
     color: var(--text-navigation);
   }
   .navigation-card:not([data-tone="tonal"], [data-tone="inset"]):is(
@@ -2165,7 +2202,7 @@
   }
   /* A hovered task card is the sidebar's only shaded card until hover leaves. */
   :where(
-    .buzz-sidebar-navigation:has(
+    .colmenis-sidebar-navigation:has(
       .navigation-card
         > :is(.navigation-card-row, .navigation-card-footer):hover
     )
@@ -2178,7 +2215,7 @@
   }
   /* Let pointer travel settle before restoring the selected task's surface. */
   @media (prefers-reduced-motion: no-preference) {
-    :where(html:not([data-keyboard-navigation]) .buzz-sidebar-navigation)
+    :where(html:not([data-keyboard-navigation]) .colmenis-sidebar-navigation)
       .navigation-card:is([data-tone="tonal"], [data-tone="inset"]):where(
         :has(> .navigation-card-row [aria-current="page"])
       ) {
@@ -2189,7 +2226,7 @@
         var(--duration-state);
     }
     :where(
-        .buzz-sidebar-navigation:has(
+        .colmenis-sidebar-navigation:has(
           .navigation-card
             > :is(.navigation-card-row, .navigation-card-footer):hover
         )
@@ -2199,7 +2236,7 @@
       ) {
       transition-delay: 0ms;
     }
-    .buzz-sidebar-navigation
+    .colmenis-sidebar-navigation
       .navigation-card:is([data-tone="tonal"], [data-tone="inset"]):where(
         :has(> :is(.navigation-card-row, .navigation-card-footer):hover),
         [data-drop-target]
@@ -2286,7 +2323,7 @@
     height: 2.5rem;
   }
   /* A shell action group supplies the single outer track around its tabs. */
-  .chrome-navigation .buzz-tabs[data-variant="chrome"] {
+  .chrome-navigation .colmenis-tabs[data-variant="chrome"] {
     background: transparent;
     padding: 0;
     height: auto;
@@ -2306,7 +2343,7 @@
     color: var(--text-standard);
   }
   .chrome-navigation .navigation-item[data-variant="pill"][data-selected],
-  .buzz-button[data-icon-variant="chrome"][aria-current="page"] {
+  .colmenis-button[data-icon-variant="chrome"][aria-current="page"] {
     background: var(--bg-chrome-selected);
     color: var(--text-navigation-selected);
     box-shadow: var(--shadow-xs);
@@ -2375,7 +2412,7 @@
     color: var(--text-metadata);
   }
 
-  .buzz-badge {
+  .colmenis-badge {
     @apply text-caption;
     display: inline-flex;
     flex: none;
@@ -2387,13 +2424,13 @@
     color: var(--text-subtle);
     white-space: nowrap;
   }
-  .buzz-badge[data-tone="success"] {
+  .colmenis-badge[data-tone="success"] {
     background: var(--surface-categorical-green);
     color: var(--text-categorical-green);
   }
 
   /* Quiet count: a circle for one digit, a pill for more. */
-  .buzz-count-badge {
+  .colmenis-count-badge {
     @apply text-caption;
     display: grid;
     place-items: center;
@@ -2406,19 +2443,19 @@
     color: var(--text-subtle);
     font-variant-numeric: tabular-nums;
   }
-  .buzz-tabs[data-variant="dock"] .buzz-count-badge {
+  .colmenis-tabs[data-variant="dock"] .colmenis-count-badge {
     background: var(--surface-dock-count);
     color: var(--text-dock-count);
     box-shadow: 0 0 0 1px var(--bg-app);
   }
-  .navigation-item[data-selected] .buzz-count-badge {
+  .navigation-item[data-selected] .colmenis-count-badge {
     background: var(--surface-row-selected-detail);
     color: var(--text-row-selected-detail);
   }
 
   /* SidebarNavigation copies main's compact sidebar appearance. Keep this global:
      applying nested shared selectors inside CSS Modules would rename their targets. */
-  .buzz-sidebar-navigation {
+  .colmenis-sidebar-navigation {
     display: contents;
     --affordance-navigation-quiet: var(--affordance-sidebar-hover);
     --affordance-navigation-selected: var(--surface-sidebar-selected);
@@ -2437,7 +2474,7 @@
     --affordance-panel-hover: var(--affordance-navigation-quiet);
     --interaction-row-hover: var(--affordance-navigation-quiet);
   }
-  .buzz-sidebar-navigation .navigation-item[data-variant="row"] {
+  .colmenis-sidebar-navigation .navigation-item[data-variant="row"] {
     --space-row-gap: calc(var(--space-1) + var(--space-half));
     --navigation-item-text: var(--text-navigation);
     @apply text-body-sm;
@@ -2447,14 +2484,15 @@
       var(--space-half) var(--space-2);
     border-radius: var(--radius-row);
   }
-  .buzz-sidebar-navigation .navigation-item[data-multiline] {
+  .colmenis-sidebar-navigation .navigation-item[data-multiline] {
     height: auto;
   }
-  .buzz-sidebar-navigation .navigation-item[data-variant="row"][data-selected] {
+  .colmenis-sidebar-navigation
+    .navigation-item[data-variant="row"][data-selected] {
     --navigation-item-text: var(--text-row-selected);
   }
   /* Pressing an unselected sidebar row keeps its quiet fill and matching ink. */
-  .buzz-sidebar-navigation
+  .colmenis-sidebar-navigation
   .navigation-item[data-variant="row"]:active:not(
     [data-selected],
     [data-disabled],
@@ -2463,44 +2501,46 @@
     --text-subtle: var(--text-sidebar-hover);
     --text-metadata: var(--text-sidebar-hover);
   }
-  .buzz-sidebar-navigation .navigation-item[data-variant="row"][data-inset] {
+  .colmenis-sidebar-navigation
+    .navigation-item[data-variant="row"][data-inset] {
     padding-inline-start: calc(var(--space-2) + var(--space-6));
   }
-  .buzz-sidebar-navigation
+  .colmenis-sidebar-navigation
     .navigation-item[data-variant="row"]:is([data-disabled], :disabled) {
     --navigation-item-text: var(--text-unavailable);
     cursor: default;
     background: transparent;
   }
-  .buzz-sidebar-navigation
+  .colmenis-sidebar-navigation
     .navigation-item[data-variant="row"]
     > :is(svg, img) {
     flex-shrink: 0;
   }
   /* Named static groups use main's disclosure-heading type and leading inset,
      and end their actions where disclosure headings do. */
-  .buzz-sidebar-navigation .navigation-section-heading:not([data-disclosure]) {
+  .colmenis-sidebar-navigation
+  .navigation-section-heading:not([data-disclosure]) {
     min-height: var(--size-control-sm);
     padding: var(--space-half) var(--space-1) var(--space-half) var(--space-2);
   }
-  .buzz-sidebar-navigation .navigation-section-label {
+  .colmenis-sidebar-navigation .navigation-section-label {
     @apply text-body-sm;
     color: var(--text-subtle);
   }
-  .buzz-sidebar-navigation .navigation-section + .navigation-section {
+  .colmenis-sidebar-navigation .navigation-section + .navigation-section {
     margin-top: var(--space-4);
   }
-  .buzz-sidebar-navigation .navigation-section-rows {
+  .colmenis-sidebar-navigation .navigation-section-rows {
     gap: var(--space-half);
   }
 
   @container (max-width: 36rem) {
-    .buzz-sidebar-navigation[data-wrap-sections] {
+    .colmenis-sidebar-navigation[data-wrap-sections] {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
       gap: var(--space-4);
     }
-    .buzz-sidebar-navigation[data-wrap-sections]
+    .colmenis-sidebar-navigation[data-wrap-sections]
       > .navigation-section
       + .navigation-section {
       margin-top: 0;
@@ -2509,13 +2549,13 @@
 
   /* Compose the sidebar's NavigationItem as a tab; the sibling close action
      overlays its reserved trailing space, so buttons are never nested. */
-  .buzz-tabs[data-variant="navigation"] {
+  .colmenis-tabs[data-variant="navigation"] {
     display: flex;
     min-width: 0;
     width: 100%;
     @apply text-body-sm;
   }
-  .buzz-tabs[data-variant="navigation"] .buzz-tabs-list {
+  .colmenis-tabs[data-variant="navigation"] .colmenis-tabs-list {
     min-width: 0;
     /* The shared header's bottom border is part of its total height. */
     height: calc(var(--size-panel-header) - 1px);
@@ -2527,25 +2567,25 @@
        The scrollbar track reserves that separator pixel in scrollbars.css. */
     padding-block: calc(var(--space-1) - 0.5px) 0;
   }
-  .buzz-tabs[data-variant="navigation"] .buzz-tabs-item {
+  .colmenis-tabs[data-variant="navigation"] .colmenis-tabs-item {
     display: flex;
     position: relative;
     flex: 0 0 auto;
     width: max-content;
     max-width: min(12rem, 100%);
   }
-  .buzz-tabs[data-variant="navigation"] .navigation-item {
+  .colmenis-tabs[data-variant="navigation"] .navigation-item {
     position: relative;
     isolation: isolate;
     border-radius: var(--radius-icon-button);
     padding-inline-start: var(--space-2);
     padding-inline-end: var(--space-2);
   }
-  .buzz-tabs[data-variant="navigation"] .navigation-item[data-selected] {
+  .colmenis-tabs[data-variant="navigation"] .navigation-item[data-selected] {
     background: var(--affordance-subtle);
   }
   /* Reopening an existing tab identifies it without changing selection or focus. */
-  .buzz-tabs-attention {
+  .colmenis-tabs-attention {
     position: absolute;
     inset: 0;
     z-index: -1;
@@ -2556,26 +2596,29 @@
       var(--easing-state) both;
   }
   @media (prefers-reduced-motion: reduce) {
-    .buzz-tabs-attention {
+    .colmenis-tabs-attention {
       animation-timing-function: steps(1, end);
     }
   }
-  .buzz-tabs[data-variant="navigation"][data-selection-hidden]
+  .colmenis-tabs[data-variant="navigation"][data-selection-hidden]
     .navigation-item {
     background: transparent;
     cursor: default;
   }
   /* A hidden-selection strip is a single title, not a row of tabs: it fills
      the header's title slot and truncates only when the header runs out of room. */
-  .buzz-tabs[data-variant="navigation"][data-selection-hidden] .buzz-tabs-item {
+  .colmenis-tabs[data-variant="navigation"][data-selection-hidden]
+  .colmenis-tabs-item {
     max-width: 100%;
   }
-  .buzz-tabs[data-variant="navigation"]
-    .buzz-tabs-item[data-closable]
+  .colmenis-tabs[data-variant="navigation"]
+    .colmenis-tabs-item[data-closable]
     .navigation-item {
     padding-inline-end: var(--space-8);
   }
-  .buzz-tabs[data-variant="navigation"] .buzz-tabs-item > .buzz-button {
+  .colmenis-tabs[data-variant="navigation"]
+    .colmenis-tabs-item
+    > .colmenis-button {
     position: absolute;
     inset-inline-end: var(--space-1);
     top: 50%;
@@ -2596,7 +2639,7 @@
     font: inherit;
   }
   .panel-header-label-icon,
-  .buzz-tabs-icon {
+  .colmenis-tabs-icon {
     display: inline-flex;
     flex: 0 0 1rem;
     width: 1rem;
@@ -2606,23 +2649,23 @@
     justify-content: center;
   }
 
-  .buzz-tabs[data-variant="dock"] .buzz-tabs-icon {
+  .colmenis-tabs[data-variant="dock"] .colmenis-tabs-icon {
     flex-basis: var(--space-5);
     width: var(--space-5);
     height: var(--space-5);
   }
 
-  html[data-keyboard-navigation] .buzz-surface-button:focus-visible,
+  html[data-keyboard-navigation] .colmenis-surface-button:focus-visible,
   html[data-keyboard-navigation] .navigation-item:focus-visible,
-  html[data-keyboard-navigation] .buzz-tabs-tab:focus-visible {
+  html[data-keyboard-navigation] .colmenis-tabs-tab:focus-visible {
     outline: 2px solid var(--text-standard);
     outline-offset: 2px;
   }
 
   /* Dialog autofocus identifies what Enter will press, even after pointer entry.
      Keep that focus indicator separate from the button's action hierarchy. */
-  html[data-keyboard-navigation] .buzz-button:focus-visible,
-  .buzz-dialog .buzz-button:focus {
+  html[data-keyboard-navigation] .colmenis-button:focus-visible,
+  .colmenis-dialog .colmenis-button:focus {
     outline: 2px solid var(--border-focus);
     /* Fit the existing 4px focus allowance in scrolling dialog footers. */
     outline-offset: 2px;
@@ -2632,15 +2675,15 @@
      the inline start edge and an offset ring loses that side. Draw this ring
      inside the tab, as the scrollable menu and popover lists already do. */
   html[data-keyboard-navigation]
-    .buzz-tabs[data-variant="navigation"]
+    .colmenis-tabs[data-variant="navigation"]
     .navigation-item:focus-visible {
     outline-offset: -2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .buzz-button,
+    .colmenis-button,
     .navigation-item,
-    .buzz-tabs-indicator {
+    .colmenis-tabs-indicator {
       transition-duration: 0ms;
     }
   }
@@ -2648,19 +2691,19 @@
 
 @layer components {
   /* The positioned portal owns the stacking context, not its popup child. */
-  .buzz-menu-positioner,
-  .buzz-popover-positioner,
-  .buzz-preview-card-positioner {
+  .colmenis-menu-positioner,
+  .colmenis-popover-positioner,
+  .colmenis-preview-card-positioner {
     z-index: var(--layer-popover);
   }
   /* One list inset and row recipe for choices and contextual actions. */
-  .buzz-menu-popup,
-  .buzz-select-popup,
-  .buzz-popover-popup[data-padding="list"] {
+  .colmenis-menu-popup,
+  .colmenis-select-popup,
+  .colmenis-popover-popup[data-padding="list"] {
     --floating-inset: var(--space-1);
     padding: var(--space-1);
   }
-  .buzz-menu-popup {
+  .colmenis-menu-popup {
     min-width: 11.5rem;
     max-width: min(20rem, var(--available-width), calc(100vw - var(--space-4)));
     /* No fixed cap: macOS hides overlay scrollbars until scrolled, so rows past one look
@@ -2670,11 +2713,11 @@
     @apply floating-surface;
     color: var(--text-standard);
   }
-  .buzz-menu-popup[data-size="wide"] {
+  .colmenis-menu-popup[data-size="wide"] {
     max-width: min(28rem, var(--available-width), calc(100vw - var(--space-4)));
   }
-  .buzz-menu-item,
-  .buzz-select-option {
+  .colmenis-menu-item,
+  .colmenis-select-option {
     display: flex;
     min-height: var(--size-row);
     align-items: center;
@@ -2685,43 +2728,43 @@
     outline: none;
     user-select: none;
   }
-  .buzz-menu-item {
+  .colmenis-menu-item {
     gap: var(--space-row-gap);
   }
-  html[data-keyboard-navigation] .buzz-menu-item:focus-visible {
+  html[data-keyboard-navigation] .colmenis-menu-item:focus-visible {
     outline: 2px solid var(--border-focus);
     /* Keep the ring inside the scrollable popup's clipping edge. */
     outline-offset: -2px;
   }
   /* Floating rows need more separation than controls on a darker panel.
      Supporting copy follows the brighter fill so it remains readable. */
-  .buzz-menu-item[data-highlighted]:not([data-disabled]),
-  .buzz-menu-item[data-popup-open]:not([data-disabled]),
-  .buzz-select-option[data-highlighted] {
+  .colmenis-menu-item[data-highlighted]:not([data-disabled]),
+  .colmenis-menu-item[data-popup-open]:not([data-disabled]),
+  .colmenis-select-option[data-highlighted] {
     --text-subtle: var(--text-standard);
     --text-metadata: var(--text-standard);
     background: var(--interaction-row-hover);
   }
-  .buzz-menu-item[data-selection="highlight"][data-checked] {
+  .colmenis-menu-item[data-selection="highlight"][data-checked] {
     background: var(--affordance-popover-selected);
   }
-  .buzz-menu-item[data-tone="danger"] {
+  .colmenis-menu-item[data-tone="danger"] {
     color: var(--text-danger);
   }
-  .buzz-menu-item[data-tone="danger"]:is(
+  .colmenis-menu-item[data-tone="danger"]:is(
     [data-highlighted],
     [data-popup-open]
   ):not([data-disabled]) {
     background: var(--affordance-danger-hover);
   }
-  .buzz-menu-item[data-tone="danger"]:active:not([data-disabled]) {
+  .colmenis-menu-item[data-tone="danger"]:active:not([data-disabled]) {
     background: var(--affordance-danger-pressed);
   }
-  .buzz-menu-item[data-disabled] {
+  .colmenis-menu-item[data-disabled] {
     color: var(--text-unavailable);
   }
-  .buzz-menu-icon,
-  .buzz-menu-item-indicator {
+  .colmenis-menu-icon,
+  .colmenis-menu-item-indicator {
     display: grid;
     width: 1rem;
     height: 1rem;
@@ -2729,10 +2772,11 @@
     place-items: center;
     color: var(--text-subtle);
   }
-  .buzz-menu-item:is([data-tone="danger"], [data-disabled]) .buzz-menu-icon {
+  .colmenis-menu-item:is([data-tone="danger"], [data-disabled])
+    .colmenis-menu-icon {
     color: inherit;
   }
-  .buzz-menu-choice-label {
+  .colmenis-menu-choice-label {
     display: flex;
     flex: 1;
     min-width: 0;
@@ -2740,35 +2784,35 @@
     gap: var(--space-row-gap);
     overflow-wrap: anywhere;
   }
-  .buzz-menu-item-indicator:not([data-checked]) {
+  .colmenis-menu-item-indicator:not([data-checked]) {
     visibility: hidden;
   }
-  .buzz-menu-submenu-arrow,
-  .buzz-menu-trailing {
+  .colmenis-menu-submenu-arrow,
+  .colmenis-menu-trailing {
     margin-inline-start: auto;
     flex: 0 0 auto;
     color: var(--text-subtle);
   }
-  .buzz-menu-group-label {
+  .colmenis-menu-group-label {
     padding: var(--space-2) var(--space-3) var(--space-1);
     color: var(--text-subtle);
   }
-  .buzz-menu-group-label[data-emphasis="quiet"] {
+  .colmenis-menu-group-label[data-emphasis="quiet"] {
     color: var(--text-metadata);
   }
-  .buzz-menu-separator,
-  .buzz-select-separator {
+  .colmenis-menu-separator,
+  .colmenis-select-separator {
     height: 1px;
     margin: var(--space-1) 0;
     background: var(--border-standard);
   }
-  .buzz-menu-note {
+  .colmenis-menu-note {
     margin: 0;
     padding: var(--space-2);
     color: var(--text-subtle);
     overflow-wrap: anywhere;
   }
-  .buzz-popover-popup {
+  .colmenis-popover-popup {
     @apply floating-surface;
     --floating-inset: var(--space-3);
     width: 20rem;
@@ -2778,55 +2822,55 @@
     padding: var(--space-3);
     color: var(--text-standard);
   }
-  .buzz-popover-popup[data-size="compact"] {
+  .colmenis-popover-popup[data-size="compact"] {
     width: 14rem;
   }
   /* Short action surfaces use 8px corners and concentric inner fills.
      Content surfaces keep 16px corners, regardless of viewport width. */
-  .buzz-menu-popup[data-size="compact"],
-  .buzz-popover-popup[data-size="compact"] {
+  .colmenis-menu-popup[data-size="compact"],
+  .colmenis-popover-popup[data-size="compact"] {
     --interaction-row-hover: var(--affordance-subtle-hover);
     --interaction-selected: var(--affordance-subtle-pressed);
     --floating-radius: var(--radius-row);
   }
-  .buzz-menu-popup[data-size="compact"],
-  .buzz-popover-popup[data-size="compact"][data-padding="list"] {
+  .colmenis-menu-popup[data-size="compact"],
+  .colmenis-popover-popup[data-size="compact"][data-padding="list"] {
     --floating-inset: var(--space-half);
     padding: var(--space-half);
   }
-  .buzz-menu-popup[data-size="compact"] .buzz-menu-group-label {
+  .colmenis-menu-popup[data-size="compact"] .colmenis-menu-group-label {
     padding-inline: var(--space-2);
   }
-  .buzz-menu-popup[data-size="compact"] .buzz-menu-item {
+  .colmenis-menu-popup[data-size="compact"] .colmenis-menu-item {
     padding: var(--space-1) var(--space-2);
   }
-  .buzz-menu-popup[data-size="compact"] .buzz-menu-item,
-  .buzz-popover-popup[data-size="compact"] .navigation-item {
+  .colmenis-menu-popup[data-size="compact"] .colmenis-menu-item,
+  .colmenis-popover-popup[data-size="compact"] .navigation-item {
     border-radius: var(--floating-inner-radius);
     transition: none;
   }
-  .buzz-popover-popup[data-size="compact"] .navigation-item:focus-visible {
+  .colmenis-popover-popup[data-size="compact"] .navigation-item:focus-visible {
     background: var(--interaction-row-hover);
     outline-offset: -2px;
   }
-  .buzz-popover-popup[data-size="wide"] {
+  .colmenis-popover-popup[data-size="wide"] {
     width: 24rem;
   }
-  .buzz-popover-popup[data-padding="list"] .navigation-item {
+  .colmenis-popover-popup[data-padding="list"] .navigation-item {
     border-radius: var(--floating-inner-radius);
   }
-  .buzz-popover-popup[data-padding="none"] {
+  .colmenis-popover-popup[data-padding="none"] {
     --floating-inset: 0px;
     padding: 0;
   }
-  .buzz-popover-title {
+  .colmenis-popover-title {
     margin: 0;
   }
-  .buzz-popover-description {
+  .colmenis-popover-description {
     margin: var(--space-2) 0 0;
     color: var(--text-subtle);
   }
-  .buzz-choice-row {
+  .colmenis-choice-row {
     display: flex;
     flex: 1;
     min-width: 0;
@@ -2834,39 +2878,39 @@
     gap: var(--space-row-gap);
     color: inherit;
   }
-  .buzz-choice-row-leading {
+  .colmenis-choice-row-leading {
     display: flex;
     flex: 0 0 auto;
   }
-  .buzz-choice-row-content {
+  .colmenis-choice-row-content {
     display: grid;
     flex: 1;
     min-width: 0;
     gap: var(--space-half);
     overflow-wrap: anywhere;
   }
-  .buzz-choice-row-description,
-  .buzz-choice-row-trailing {
+  .colmenis-choice-row-description,
+  .colmenis-choice-row-trailing {
     color: var(--text-subtle);
   }
-  .buzz-choice-row-trailing {
+  .colmenis-choice-row-trailing {
     flex: 0 0 auto;
   }
-  .buzz-menu-item[data-disabled]
+  .colmenis-menu-item[data-disabled]
     :is(
-      .buzz-choice-row-description,
-      .buzz-choice-row-trailing,
-      .buzz-menu-icon,
-      .buzz-menu-trailing,
-      .buzz-menu-item-indicator,
-      .buzz-menu-submenu-arrow
+      .colmenis-choice-row-description,
+      .colmenis-choice-row-trailing,
+      .colmenis-menu-icon,
+      .colmenis-menu-trailing,
+      .colmenis-menu-item-indicator,
+      .colmenis-menu-submenu-arrow
     ) {
     color: inherit;
   }
   /* Use the dropdown unblur and offset at half duration and distance. Move from
      the actual placement side, including flipped popovers and submenus. */
-  .buzz-menu-popup,
-  .buzz-popover-popup {
+  .colmenis-menu-popup,
+  .colmenis-popover-popup {
     opacity: 1;
     transform: none;
     filter: blur(0);
@@ -2876,7 +2920,7 @@
       transform calc(var(--duration-state) / 2) var(--easing-settle),
       filter calc(var(--duration-state) / 2) var(--easing-state);
   }
-  :is(.buzz-menu-popup, .buzz-popover-popup):where(
+  :is(.colmenis-menu-popup, .colmenis-popover-popup):where(
     [data-starting-style],
     [data-ending-style]
   ) {
@@ -2884,84 +2928,85 @@
     filter: blur(var(--space-half));
     transform: translateY(calc(-1 * var(--space-half)));
   }
-  :is(.buzz-menu-popup, .buzz-popover-popup):where([data-side="top"]):where(
-    [data-starting-style],
-    [data-ending-style]
-  ) {
+  :is(.colmenis-menu-popup, .colmenis-popover-popup):where(
+    [data-side="top"]
+  ):where([data-starting-style], [data-ending-style]) {
     transform: translateY(var(--space-half));
   }
-  :is(.buzz-menu-popup, .buzz-popover-popup):where([data-side="right"]):where(
-    [data-starting-style],
-    [data-ending-style]
-  ) {
+  :is(.colmenis-menu-popup, .colmenis-popover-popup):where(
+    [data-side="right"]
+  ):where([data-starting-style], [data-ending-style]) {
     transform: translateX(calc(-1 * var(--space-half)));
   }
-  :is(.buzz-menu-popup, .buzz-popover-popup):where([data-side="left"]):where(
-    [data-starting-style],
-    [data-ending-style]
-  ) {
+  :is(.colmenis-menu-popup, .colmenis-popover-popup):where(
+    [data-side="left"]
+  ):where([data-starting-style], [data-ending-style]) {
     transform: translateX(var(--space-half));
   }
-  :is(.buzz-menu-popup, .buzz-popover-popup):where([data-ending-style]) {
+  :is(.colmenis-menu-popup, .colmenis-popover-popup):where(
+    [data-ending-style]
+  ) {
     transition-duration: calc(var(--duration-fast) / 2);
   }
   /* Context actions appear at the pointer immediately; retain a quiet exit. */
-  .buzz-menu-popup[data-context-menu] {
+  .colmenis-menu-popup[data-context-menu] {
     filter: none;
     transform: none;
     transition-property: opacity;
   }
-  .buzz-menu-popup[data-context-menu]:not([data-ending-style]) {
+  .colmenis-menu-popup[data-context-menu]:not([data-ending-style]) {
     opacity: 1;
     transition: none;
   }
-  html[data-keyboard-navigation] :is(.buzz-menu-popup, .buzz-popover-popup) {
+  html[data-keyboard-navigation]
+    :is(.colmenis-menu-popup, .colmenis-popover-popup) {
     transition: none;
     transform: none;
     filter: none;
   }
   @media (prefers-reduced-motion: reduce) {
-    .buzz-menu-popup,
-    .buzz-popover-popup {
+    .colmenis-menu-popup,
+    .colmenis-popover-popup {
       transition: none;
       transform: none;
       filter: none;
     }
   }
-  .buzz-popover-popup[data-channel-activity] {
+  .colmenis-popover-popup[data-channel-activity] {
     filter: none;
     transition:
       opacity var(--duration-state) ease-out,
       transform var(--duration-state) cubic-bezier(0.23, 1, 0.32, 1);
   }
-  .buzz-popover-popup[data-channel-activity]:where(
+  .colmenis-popover-popup[data-channel-activity]:where(
     [data-starting-style],
     [data-ending-style]
   ) {
     filter: none;
   }
-  .buzz-popover-popup[data-channel-activity][data-ending-style] {
+  .colmenis-popover-popup[data-channel-activity][data-ending-style] {
     transition-duration: calc(var(--duration-fast) / 2);
   }
-  html[data-keyboard-navigation] .buzz-popover-popup[data-channel-activity] {
+  html[data-keyboard-navigation]
+    .colmenis-popover-popup[data-channel-activity] {
     transition: none;
   }
   @media (prefers-reduced-motion: reduce) {
-    .buzz-popover-popup[data-channel-activity] {
+    .colmenis-popover-popup[data-channel-activity] {
       transition: none;
     }
   }
 }
 
 @layer components {
-  .buzz-select {
+  .colmenis-select {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2);
     color: var(--text-subtle);
   }
-  .buzz-select-popup {
+  .colmenis-select-popup {
     min-width: var(--anchor-width);
     max-width: calc(100vw - var(--space-6));
     max-height: var(--available-height);
@@ -2979,70 +3024,70 @@
       transform var(--duration-state) var(--easing-settle),
       filter var(--duration-state) var(--easing-state);
   }
-  .buzz-select-popup:where([data-starting-style], [data-ending-style]) {
+  .colmenis-select-popup:where([data-starting-style], [data-ending-style]) {
     opacity: 0;
     transform: translateY(calc(-1 * var(--space-1)));
     filter: blur(var(--space-1));
   }
-  .buzz-select-popup:where([data-side="top"]):where(
+  .colmenis-select-popup:where([data-side="top"]):where(
     [data-starting-style],
     [data-ending-style]
   ) {
     transform: translateY(var(--space-1));
   }
-  .buzz-select-popup:where([data-ending-style]) {
+  .colmenis-select-popup:where([data-ending-style]) {
     transition-duration: var(--duration-fast);
   }
-  html[data-keyboard-navigation] .buzz-select-popup {
+  html[data-keyboard-navigation] .colmenis-select-popup {
     transition: none;
     transform: none;
     filter: none;
   }
   @media (prefers-reduced-motion: reduce) {
-    .buzz-select-popup {
+    .colmenis-select-popup {
       transition: none;
       transform: none;
       filter: none;
     }
   }
-  .buzz-select-group-label {
+  .colmenis-select-group-label {
     padding: var(--space-2) var(--space-3) var(--space-1);
   }
-  .buzz-select-option {
+  .colmenis-select-option {
     justify-content: space-between;
     gap: var(--space-4);
   }
-  .buzz-select-option-main {
+  .colmenis-select-option-main {
     display: flex;
     align-items: start;
     flex: 1;
     min-width: 0;
     gap: var(--space-row-gap);
   }
-  .buzz-select-option-content {
+  .colmenis-select-option-content {
     display: grid;
     flex: 1;
     min-width: 0;
     gap: var(--space-half);
     overflow-wrap: anywhere;
   }
-  .buzz-select-option[data-highlighted] {
+  .colmenis-select-option[data-highlighted] {
     outline: none;
   }
-  .buzz-select-option[data-selected] {
+  .colmenis-select-option[data-selected] {
     color: var(--text-standard);
   }
 }
 
 @layer components {
-  .buzz-accordion {
+  .colmenis-accordion {
     min-width: 0;
     margin-block: var(--space-4);
   }
-  .buzz-accordion-heading {
+  .colmenis-accordion-heading {
     margin: 0;
   }
-  .buzz-accordion-trigger {
+  .colmenis-accordion-trigger {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -3056,63 +3101,64 @@
     text-align: start;
     cursor: pointer;
   }
-  .buzz-accordion:not([data-variant="activity"]) .buzz-accordion-trigger:hover {
+  .colmenis-accordion:not([data-variant="activity"])
+    .colmenis-accordion-trigger:hover {
     background: var(--affordance-selected);
   }
-  .buzz-accordion-trigger:focus-visible {
+  .colmenis-accordion-trigger:focus-visible {
     outline: 2px solid var(--text-standard);
     outline-offset: 2px;
   }
-  .buzz-accordion-trigger[aria-expanded="true"] > svg {
+  .colmenis-accordion-trigger[aria-expanded="true"] > svg {
     transform: rotate(180deg);
   }
-  .buzz-accordion[data-variant="settings"] .buzz-accordion-item {
+  .colmenis-accordion[data-variant="settings"] .colmenis-accordion-item {
     border: 1px solid var(--border-standard);
     border-radius: var(--radius-container);
   }
-  .buzz-accordion[data-variant="settings"] .buzz-accordion-trigger {
+  .colmenis-accordion[data-variant="settings"] .colmenis-accordion-trigger {
     border-radius: var(--radius-container);
     padding: var(--space-3) var(--space-4);
     gap: var(--space-4);
   }
-  .buzz-accordion-panel {
+  .colmenis-accordion-panel {
     padding: var(--space-2);
   }
-  .buzz-accordion[data-animate] .buzz-accordion-panel {
+  .colmenis-accordion[data-animate] .colmenis-accordion-panel {
     padding: 0;
     height: var(--accordion-panel-height);
     overflow: clip;
     transition: height var(--duration-settle) var(--easing-settle);
   }
-  .buzz-accordion[data-animate] .buzz-accordion-content {
+  .colmenis-accordion[data-animate] .colmenis-accordion-content {
     padding: var(--space-2);
   }
-  .buzz-accordion[data-animate]
-    .buzz-accordion-panel:is([data-starting-style], [data-ending-style]) {
+  .colmenis-accordion[data-animate]
+    .colmenis-accordion-panel:is([data-starting-style], [data-ending-style]) {
     height: 0;
   }
   :where(html[data-keyboard-navigation])
-    .buzz-accordion[data-animate]
-    .buzz-accordion-panel {
+    .colmenis-accordion[data-animate]
+    .colmenis-accordion-panel {
     transition: none;
   }
   @media (prefers-reduced-motion: reduce) {
-    .buzz-accordion[data-animate] .buzz-accordion-panel {
+    .colmenis-accordion[data-animate] .colmenis-accordion-panel {
       transition: none;
     }
   }
-  .buzz-accordion[data-variant="settings"]
-    .buzz-accordion-trigger[aria-expanded="true"] {
+  .colmenis-accordion[data-variant="settings"]
+    .colmenis-accordion-trigger[aria-expanded="true"] {
     border-end-start-radius: 0;
     border-end-end-radius: 0;
   }
-  .buzz-accordion[data-variant="settings"] .buzz-accordion-content {
+  .colmenis-accordion[data-variant="settings"] .colmenis-accordion-content {
     border-block-start: 1px solid var(--border-standard);
     padding: var(--space-4);
   }
-  .buzz-accordion:is([data-variant="settings"], [data-variant="popout"])
-    > :where(.buzz-accordion-item) {
-    > :where(.buzz-accordion-heading) > .buzz-accordion-trigger {
+  .colmenis-accordion:is([data-variant="settings"], [data-variant="popout"])
+    > :where(.colmenis-accordion-item) {
+    > :where(.colmenis-accordion-heading) > .colmenis-accordion-trigger {
       > span {
         flex: 1;
         min-width: 0;
@@ -3124,30 +3170,32 @@
       }
     }
 
-    > .buzz-accordion-panel {
+    > .colmenis-accordion-panel {
       padding: 0;
       height: var(--accordion-panel-height);
       overflow: clip;
       transition: height var(--duration-settle) var(--easing-settle);
     }
 
-    > .buzz-accordion-panel:is([data-starting-style], [data-ending-style]) {
+    > .colmenis-accordion-panel:is([data-starting-style], [data-ending-style]) {
       height: 0;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      > .buzz-accordion-panel,
-      > :where(.buzz-accordion-heading) > .buzz-accordion-trigger > svg {
+      > .colmenis-accordion-panel,
+      > :where(.colmenis-accordion-heading)
+        > .colmenis-accordion-trigger
+        > svg {
         transition: none;
       }
     }
   }
-  .buzz-accordion[data-variant="settings"],
-  .buzz-accordion[data-variant="form"],
-  .buzz-accordion[data-variant="navigation"] {
+  .colmenis-accordion[data-variant="settings"],
+  .colmenis-accordion[data-variant="form"],
+  .colmenis-accordion[data-variant="navigation"] {
     margin: 0;
   }
-  .buzz-accordion[data-variant="popout"] {
+  .colmenis-accordion[data-variant="popout"] {
     --accordion-row-inset: var(--space-4);
     overflow-wrap: anywhere;
     margin: 0;
@@ -3162,14 +3210,14 @@
       var(--accordion-row-gutter)
     );
 
-    > .buzz-accordion-item {
+    > .colmenis-accordion-item {
       position: relative;
       isolation: isolate;
       margin-inline: var(--accordion-row-gutter);
       padding-block: var(--accordion-row-gutter);
     }
 
-    > .buzz-accordion-item + .buzz-accordion-item {
+    > .colmenis-accordion-item + .colmenis-accordion-item {
       border-block-start: 1px solid transparent;
 
       &::after {
@@ -3183,12 +3231,12 @@
     }
 
     /* A card supplies its own border along adjoining disclosure rows. */
-    > .buzz-accordion-item[data-open]::after,
-    > .buzz-accordion-item[data-open] + .buzz-accordion-item::after {
+    > .colmenis-accordion-item[data-open]::after,
+    > .colmenis-accordion-item[data-open] + .colmenis-accordion-item::after {
       content: none;
     }
 
-    > .buzz-accordion-item::before {
+    > .colmenis-accordion-item::before {
       content: "";
       position: absolute;
       z-index: -1;
@@ -3201,17 +3249,17 @@
       pointer-events: none;
     }
 
-    > .buzz-accordion-item[data-open]::before {
+    > .colmenis-accordion-item[data-open]::before {
       inset-inline: calc(0px - var(--accordion-popout-outset));
       opacity: 1;
     }
 
-    > :where(.buzz-accordion-item) > :where(.buzz-accordion-panel) {
+    > :where(.colmenis-accordion-item) > :where(.colmenis-accordion-panel) {
       /* The body uses the card width, including during its height transition. */
       margin-inline: calc(0px - var(--accordion-popout-outset));
 
-      > .buzz-accordion-content,
-      > div > .buzz-accordion-content {
+      > .colmenis-accordion-content,
+      > div > .colmenis-accordion-content {
         padding-inline: max(var(--accordion-row-padding), var(--space-2));
         padding-block-end: var(--space-4);
       }
@@ -3220,17 +3268,17 @@
     @media (prefers-reduced-motion: no-preference) {
       :where(html:not([data-keyboard-input], [data-keyboard-navigation]))
         &
-        > .buzz-accordion-item::before {
+        > .colmenis-accordion-item::before {
         transition:
           inset-inline var(--duration-settle) var(--easing-settle),
           opacity var(--duration-settle) var(--easing-settle);
       }
     }
   }
-  .buzz-accordion[data-variant="popout"]
-    > :where(.buzz-accordion-item)
-    > :where(.buzz-accordion-heading)
-    > .buzz-accordion-trigger {
+  .colmenis-accordion[data-variant="popout"]
+    > :where(.colmenis-accordion-item)
+    > :where(.colmenis-accordion-heading)
+    > .colmenis-accordion-trigger {
     padding: var(--space-3) var(--accordion-row-padding);
     gap: var(--space-4);
     border-radius: var(--radius-row);
@@ -3248,56 +3296,60 @@
       background: transparent;
     }
   }
-  .buzz-accordion[data-variant="navigation"] .buzz-accordion-trigger {
+  .colmenis-accordion[data-variant="navigation"] .colmenis-accordion-trigger {
     padding: var(--space-1) var(--space-2);
   }
-  .buzz-accordion[data-variant="navigation"] .buzz-accordion-panel {
+  .colmenis-accordion[data-variant="navigation"] .colmenis-accordion-panel {
     padding: var(--space-1) 0 var(--space-1) var(--space-4);
   }
   /* Section disclosures align their text and content with InlineHeader groups.
      The hit area extends around the heading without indenting its content. */
-  .buzz-accordion[data-variant="section"] {
+  .colmenis-accordion[data-variant="section"] {
     margin: 0;
   }
-  .buzz-accordion[data-variant="section"] .buzz-accordion-trigger {
+  .colmenis-accordion[data-variant="section"] .colmenis-accordion-trigger {
     width: calc(100% + var(--space-4));
     margin: calc(-1 * var(--space-2));
   }
-  .buzz-accordion[data-variant="section"] .buzz-accordion-trigger > svg {
+  .colmenis-accordion[data-variant="section"]
+    .colmenis-accordion-trigger
+    > svg {
     /* Match the center of a trailing small IconButton. */
     flex-shrink: 0;
     margin-inline-end: calc((var(--size-control-sm) - 14px) / 2);
   }
-  .buzz-accordion[data-variant="section"] .buzz-accordion-panel {
+  .colmenis-accordion[data-variant="section"] .colmenis-accordion-panel {
     padding: var(--space-4) 0 0;
   }
   :is(
-      html[data-keyboard-navigation] .buzz-accordion[data-variant="settings"],
-      html[data-keyboard-input] .buzz-accordion[data-variant="popout"]
+      html[data-keyboard-navigation]
+        .colmenis-accordion[data-variant="settings"],
+      html[data-keyboard-input] .colmenis-accordion[data-variant="popout"]
     )
-    > :where(.buzz-accordion-item)
-    > .buzz-accordion-panel,
+    > :where(.colmenis-accordion-item)
+    > .colmenis-accordion-panel,
   :is(
-      html[data-keyboard-navigation] .buzz-accordion[data-variant="settings"],
-      html[data-keyboard-input] .buzz-accordion[data-variant="popout"]
+      html[data-keyboard-navigation]
+        .colmenis-accordion[data-variant="settings"],
+      html[data-keyboard-input] .colmenis-accordion[data-variant="popout"]
     )
-    > :where(.buzz-accordion-item)
-    > :where(.buzz-accordion-heading)
-    > .buzz-accordion-trigger
+    > :where(.colmenis-accordion-item)
+    > :where(.colmenis-accordion-heading)
+    > .colmenis-accordion-trigger
     > svg {
     transition: none;
   }
 }
 
 @layer components {
-  .buzz-switch {
+  .colmenis-switch {
     display: inline-flex;
     align-items: center;
     gap: var(--space-3);
     color: var(--text-standard);
     cursor: pointer;
   }
-  .buzz-switch-control {
+  .colmenis-switch-control {
     display: inline-flex;
     width: 2.25rem;
     height: 1.25rem;
@@ -3311,11 +3363,11 @@
       background-color var(--duration-state) var(--easing-state),
       border-color var(--duration-state) var(--easing-state);
   }
-  .buzz-switch-control[data-checked] {
+  .colmenis-switch-control[data-checked] {
     border-color: var(--affordance-prominent);
     background: var(--affordance-prominent);
   }
-  .buzz-switch-thumb {
+  .colmenis-switch-thumb {
     display: block;
     width: 0.875rem;
     height: 0.875rem;
@@ -3325,27 +3377,27 @@
     transform: translateX(0);
     transition: transform var(--duration-settle) var(--easing-settle);
   }
-  .buzz-switch-control[data-checked] .buzz-switch-thumb {
+  .colmenis-switch-control[data-checked] .colmenis-switch-thumb {
     transform: translateX(1rem);
   }
-  .buzz-switch-control[data-disabled] {
+  .colmenis-switch-control[data-disabled] {
     cursor: not-allowed;
     background: var(--affordance-selected);
   }
-  .buzz-switch-control[data-disabled] .buzz-switch-thumb {
+  .colmenis-switch-control[data-disabled] .colmenis-switch-thumb {
     background: var(--affordance-subtle-pressed);
     box-shadow: none;
   }
-  .buzz-switch:has(.buzz-switch-control[data-disabled]) {
+  .colmenis-switch:has(.colmenis-switch-control[data-disabled]) {
     color: var(--text-unavailable);
     cursor: not-allowed;
   }
-  html[data-keyboard-navigation] .buzz-switch-control:focus-visible {
+  html[data-keyboard-navigation] .colmenis-switch-control:focus-visible {
     outline: 2px solid var(--text-standard);
     outline-offset: 2px;
   }
 
-  .buzz-preference-row {
+  .colmenis-preference-row {
     --preference-row-trailing: auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--preference-row-trailing);
@@ -3354,7 +3406,7 @@
     min-width: 0;
     padding: var(--space-3) 0;
   }
-  .buzz-preference-row[data-has-icon] {
+  .colmenis-preference-row[data-has-icon] {
     grid-template-columns: auto minmax(0, 1fr) var(--preference-row-trailing);
   }
   /* A compact choice ellipsizes its value, so a long one, such as a model
@@ -3362,17 +3414,18 @@
    * controls, such as pickers and swatches, and trailings that only contain
    * a choice beside other content keep their full width. A lone wrapper, such
    * as Create agent's model recovery, still holds just the choice. */
-  .buzz-preference-row:has(
-    > .buzz-preference-row-trailing > .buzz-select[data-variant="compact"]
+  .colmenis-preference-row:has(
+    > .colmenis-preference-row-trailing
+      > .colmenis-select[data-variant="compact"]
   ),
-  .buzz-preference-row:has(
-    > .buzz-preference-row-trailing
+  .colmenis-preference-row:has(
+    > .colmenis-preference-row-trailing
       > :only-child
-      .buzz-select[data-variant="compact"]
+      .colmenis-select[data-variant="compact"]
   ) {
     --preference-row-trailing: fit-content(60%);
   }
-  .buzz-preference-row-icon {
+  .colmenis-preference-row-icon {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3380,11 +3433,11 @@
     height: var(--space-5);
     color: var(--text-subtle);
   }
-  .buzz-preference-row-icon > svg {
+  .colmenis-preference-row-icon > svg {
     width: 100%;
     height: 100%;
   }
-  .buzz-preference-row-trailing {
+  .colmenis-preference-row-trailing {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -3393,48 +3446,48 @@
     min-width: 0;
     max-width: 100%;
   }
-  .buzz-preference-row-content {
+  .colmenis-preference-row-content {
     overflow-wrap: anywhere;
     display: grid;
     gap: var(--space-1);
     min-width: 0;
   }
-  .buzz-preference-row-label {
+  .colmenis-preference-row-label {
     @apply text-body-sm;
     color: var(--text-standard);
   }
-  label.buzz-preference-row-label {
+  label.colmenis-preference-row-label {
     cursor: pointer;
   }
   @container (max-width: 24rem) {
-    .buzz-preference-row-trailing:has(
+    .colmenis-preference-row-trailing:has(
         button:not([role="switch"]):not([role="checkbox"])
       ),
-    .buzz-preference-row-trailing:has([role="combobox"]),
-    .buzz-preference-row-trailing:has([role="radiogroup"]) {
+    .colmenis-preference-row-trailing:has([role="combobox"]),
+    .colmenis-preference-row-trailing:has([role="radiogroup"]) {
       grid-column: 1 / -1;
       justify-content: flex-start;
     }
-    .buzz-preference-row[data-has-icon]
-      > .buzz-preference-row-trailing:has(
+    .colmenis-preference-row[data-has-icon]
+      > .colmenis-preference-row-trailing:has(
         button:not([role="switch"]):not([role="checkbox"])
       ),
-    .buzz-preference-row[data-has-icon]
-      > .buzz-preference-row-trailing:has([role="combobox"]),
-    .buzz-preference-row[data-has-icon]
-      > .buzz-preference-row-trailing:has([role="radiogroup"]) {
+    .colmenis-preference-row[data-has-icon]
+      > .colmenis-preference-row-trailing:has([role="combobox"]),
+    .colmenis-preference-row[data-has-icon]
+      > .colmenis-preference-row-trailing:has([role="radiogroup"]) {
       grid-column: 2 / -1;
     }
   }
-  .buzz-preference-row-description {
+  .colmenis-preference-row-description {
     @apply text-body-sm;
     color: var(--text-subtle);
   }
-  .buzz-preference-row[data-disabled]
+  .colmenis-preference-row[data-disabled]
     :is(
-      .buzz-preference-row-label,
-      .buzz-preference-row-description,
-      .buzz-preference-row-icon
+      .colmenis-preference-row-label,
+      .colmenis-preference-row-description,
+      .colmenis-preference-row-icon
     ) {
     color: var(--text-unavailable);
     cursor: not-allowed;
@@ -3442,34 +3495,40 @@
 }
 
 @layer components {
-  .buzz-accordion[data-variant="activity"] {
+  .colmenis-accordion[data-variant="activity"] {
     margin: 0;
   }
-  .buzz-accordion[data-variant="activity"] .buzz-accordion-trigger {
+  .colmenis-accordion[data-variant="activity"] .colmenis-accordion-trigger {
     justify-content: flex-start;
     padding: var(--space-2) 0;
     color: var(--text-subtle);
     overflow-wrap: anywhere;
   }
-  .buzz-accordion[data-variant="activity"] .buzz-accordion-trigger > svg {
+  .colmenis-accordion[data-variant="activity"]
+    .colmenis-accordion-trigger
+    > svg {
     flex-shrink: 0;
   }
-  .buzz-accordion[data-variant="activity"] .buzz-accordion-panel {
+  .colmenis-accordion[data-variant="activity"] .colmenis-accordion-panel {
     padding: 0;
     height: var(--accordion-panel-height);
     overflow: clip;
     transition: height var(--duration-settle) var(--easing-settle);
   }
-  .buzz-accordion[data-variant="activity"]
-    .buzz-accordion-panel:is([data-starting-style], [data-ending-style]) {
+  .colmenis-accordion[data-variant="activity"]
+    .colmenis-accordion-panel:is([data-starting-style], [data-ending-style]) {
     height: 0;
   }
-  .buzz-accordion[data-variant="activity"] .buzz-accordion-trigger > svg {
+  .colmenis-accordion[data-variant="activity"]
+    .colmenis-accordion-trigger
+    > svg {
     transition: transform var(--duration-settle) var(--easing-settle);
   }
   @media (prefers-reduced-motion: reduce) {
-    .buzz-accordion[data-variant="activity"] .buzz-accordion-panel,
-    .buzz-accordion[data-variant="activity"] .buzz-accordion-trigger > svg {
+    .colmenis-accordion[data-variant="activity"] .colmenis-accordion-panel,
+    .colmenis-accordion[data-variant="activity"]
+      .colmenis-accordion-trigger
+      > svg {
       transition: none;
     }
   }
@@ -3477,36 +3536,36 @@
 
 @layer components {
   /* Quiet title tabs on a workspace panel, without a second header row. */
-  .buzz-tabs[data-variant="workspace"] {
+  .colmenis-tabs[data-variant="workspace"] {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     min-width: 0;
     gap: var(--space-2);
   }
-  .buzz-tabs[data-variant="workspace"] .buzz-tabs-list {
+  .colmenis-tabs[data-variant="workspace"] .colmenis-tabs-list {
     gap: var(--space-2);
     flex-wrap: wrap;
   }
-  .buzz-tabs[data-variant="workspace"] .buzz-tabs-tab {
+  .colmenis-tabs[data-variant="workspace"] .colmenis-tabs-tab {
     padding: var(--space-1) var(--space-3);
     border-radius: var(--radius-pill);
     color: var(--text-subtle);
     background: transparent;
   }
-  .buzz-tabs[data-variant="workspace"]
-    .buzz-tabs-tab:hover:not([data-preview]) {
+  .colmenis-tabs[data-variant="workspace"]
+    .colmenis-tabs-tab:hover:not([data-preview]) {
     background: var(--affordance-selected);
     color: var(--text-standard);
   }
-  .buzz-tabs[data-variant="workspace"] .buzz-tabs-tab[data-selected] {
+  .colmenis-tabs[data-variant="workspace"] .colmenis-tabs-tab[data-selected] {
     color: var(--text-standard);
   }
-  .buzz-tabs[data-variant="workspace"] .buzz-tabs-tab[data-preview] {
+  .colmenis-tabs[data-variant="workspace"] .colmenis-tabs-tab[data-preview] {
     background: var(--affordance-accent);
     color: var(--text-standard);
   }
-  .buzz-tabs[data-variant="workspace"] .buzz-tabs-indicator {
+  .colmenis-tabs[data-variant="workspace"] .colmenis-tabs-indicator {
     display: none;
   }
 }
@@ -3514,7 +3573,7 @@
 @layer components {
   /* A painted overlay, not a layout animation or a new selected state. The
      label and ordinary hover/focus styles remain unchanged underneath it. */
-  .buzz-tabs-arrival {
+  .colmenis-tabs-arrival {
     position: absolute;
     inset: 0;
     z-index: -1;
@@ -3534,7 +3593,7 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .buzz-tabs-arrival {
+    .colmenis-tabs-arrival {
       animation-timing-function: steps(1, end);
     }
   }
@@ -3542,25 +3601,26 @@
   /* Activity arrival: a quiet fade. data-arrive="grow" (standalone pills)
      also opens and closes its space with the same settle timing, so content
      below moves instead of jumping. */
-  .buzz-arrive {
-    animation: buzz-arrive var(--duration-state) var(--easing-enter) both;
+  .colmenis-arrive {
+    animation: colmenis-arrive var(--duration-state) var(--easing-enter) both;
   }
-  .buzz-arrive[data-arrive="grow"] {
+  .colmenis-arrive[data-arrive="grow"] {
     display: grid;
     grid-template-rows: 1fr;
-    animation: buzz-arrive-grow var(--duration-settle) var(--easing-settle) both;
+    animation: colmenis-arrive-grow var(--duration-settle) var(--easing-settle)
+      both;
   }
-  .buzz-arrive[data-arrive="grow"] > * {
+  .colmenis-arrive[data-arrive="grow"] > * {
     min-height: 0;
-    animation: buzz-arrive-reveal var(--duration-settle) var(--easing-settle)
-      backwards;
+    animation: colmenis-arrive-reveal var(--duration-settle)
+      var(--easing-settle) backwards;
   }
-  @keyframes buzz-arrive {
+  @keyframes colmenis-arrive {
     from {
       opacity: 0;
     }
   }
-  @keyframes buzz-arrive-grow {
+  @keyframes colmenis-arrive-grow {
     from {
       grid-template-rows: 0fr;
       margin-block: 0;
@@ -3572,22 +3632,23 @@
   }
   /* Clips only while the space animates (discrete, held for the duration), so
      hidden content never adds scroll height and focus rings are unclipped at rest. */
-  @keyframes buzz-arrive-reveal {
+  @keyframes colmenis-arrive-reveal {
     from,
     to {
       overflow: clip;
     }
   }
   /* Leaving: the owner keeps the element mounted until this finishes. */
-  .buzz-arrive[data-arrive="grow"][data-leaving] {
+  .colmenis-arrive[data-arrive="grow"][data-leaving] {
     pointer-events: none;
-    animation: buzz-leave var(--duration-settle) var(--easing-settle) forwards;
+    animation: colmenis-leave var(--duration-settle) var(--easing-settle)
+      forwards;
   }
-  .buzz-arrive[data-arrive="grow"][data-leaving] > * {
-    animation: buzz-arrive-reveal var(--duration-settle) var(--easing-settle)
-      reverse forwards;
+  .colmenis-arrive[data-arrive="grow"][data-leaving] > * {
+    animation: colmenis-arrive-reveal var(--duration-settle)
+      var(--easing-settle) reverse forwards;
   }
-  @keyframes buzz-leave {
+  @keyframes colmenis-leave {
     to {
       grid-template-rows: 0fr;
       margin-block: 0;
@@ -3595,31 +3656,36 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .buzz-arrive,
-    .buzz-arrive[data-leaving] {
+    .colmenis-arrive,
+    .colmenis-arrive[data-leaving] {
       animation: none;
     }
   }
 }
 
 @layer components {
-  .buzz-preference-row[data-variant="search"] {
+  .colmenis-preference-row[data-variant="search"] {
     padding: var(--space-3);
     gap: var(--space-row-gap);
   }
-  .buzz-preference-row[data-variant="search"] .buzz-preference-row-icon {
+  .colmenis-preference-row[data-variant="search"]
+    .colmenis-preference-row-icon {
     width: var(--space-6);
     height: var(--space-6);
     justify-content: flex-start;
   }
-  .buzz-preference-row[data-variant="search"] .buzz-preference-row-icon > svg {
+  .colmenis-preference-row[data-variant="search"]
+    .colmenis-preference-row-icon
+    > svg {
     width: calc(var(--space-5) + 1px);
     height: calc(var(--space-5) + 1px);
   }
-  .buzz-preference-row[data-variant="search"] .buzz-preference-row-content {
+  .colmenis-preference-row[data-variant="search"]
+    .colmenis-preference-row-content {
     gap: 0;
   }
-  .buzz-preference-row[data-variant="search"] .buzz-preference-row-description {
+  .colmenis-preference-row[data-variant="search"]
+    .colmenis-preference-row-description {
     @apply text-body-sm;
     color: var(--text-subtle);
   }

@@ -95,7 +95,7 @@ import { agentSections } from "../../features/agents/tabs";
 import type { ConversationExtensions } from "../../features/conversation/contracts";
 import { useAgentSettingsHost } from "../agents/AgentSettingsHost";
 import { conversationOpener } from "../agents/routes";
-import { buzzLinkTarget } from "../../features/navigation/buzz-links";
+import { colmenisLinkTarget } from "../../features/navigation/colmenis-links";
 import type { NavigationScope } from "../../features/navigation/targets";
 import { avatarMedia } from "../../shared/avatar-source";
 
@@ -310,7 +310,7 @@ function OwnedAgentProfile({
   if (!owned) return null;
   const address = navigation?.snapshot().entry.target;
   const conversationTarget = (link: string) => {
-    const target = scope && buzzLinkTarget(link, scope);
+    const target = scope && colmenisLinkTarget(link, scope);
     return target?.kind === "conversation" ? target : undefined;
   };
   const go = (link: string) => {
@@ -639,7 +639,7 @@ function ProfileDetails({
     agent: displayAgent,
     enabled: !!scoped,
     onOpened(link) {
-      const target = scoped && buzzLinkTarget(link, scoped.scope);
+      const target = scoped && colmenisLinkTarget(link, scoped.scope);
       if (target) void scoped.navigation.open(target);
     },
   });
@@ -662,7 +662,7 @@ function ProfileDetails({
   return (
     <section
       ref={region}
-      data-buzz-ui=""
+      data-colmenis-ui=""
       aria-label="Profile details"
       tabIndex={-1}
       className={styles.root}

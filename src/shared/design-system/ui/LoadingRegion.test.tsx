@@ -24,7 +24,7 @@ it("delays screen-reader status without a visible row and shows errors immediate
   const button = screen.getByRole("button");
   const region = button.parentElement;
   expect(region).toHaveAttribute("aria-busy", "true");
-  expect(region?.querySelector(".buzz-loading-region-feedback")).toBeNull();
+  expect(region?.querySelector(".colmenis-loading-region-feedback")).toBeNull();
   await act(async () => {
     await vi.advanceTimersByTimeAsync(999);
   });
@@ -37,7 +37,7 @@ it("delays screen-reader status without a visible row and shows errors immediate
   view.rerender(content(false));
   expect(region).toHaveAttribute("aria-busy", "false");
   expect(screen.queryByRole("status")).toBeNull();
-  expect(region?.querySelector(".buzz-loading-region-feedback")).toBeNull();
+  expect(region?.querySelector(".colmenis-loading-region-feedback")).toBeNull();
   view.rerender(content(true, true));
   expect(screen.getByRole("alert")).toHaveTextContent("Read failed. Retry.");
   expect(screen.getByRole("button")).toBe(button);

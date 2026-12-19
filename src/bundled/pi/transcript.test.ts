@@ -11,7 +11,7 @@ import {
 
 const PLACE = { conversation: 2, channelId: "chan", root: "root" };
 const event = (text: string) =>
-  `<buzz-event>\nFrom: Sal (npub1x)\nContent: ${text}\nTags: []\n</buzz-event>`;
+  `<colmenis-event>\nFrom: Sal (npub1x)\nContent: ${text}\nTags: []\n</colmenis-event>`;
 const user = (id: number, text: string, timestamp = id): PiEntry => ({
   id,
   kind: "pi.user",
@@ -68,16 +68,16 @@ it("shows a turn's prompt, thinking, tools, sends and answer, steers included", 
         {
           type: "toolCall",
           id: "c2",
-          name: "buzz_send",
+          name: "colmenis_send",
           arguments: { text: "On it" },
         },
         {
           type: "toolCall",
           id: "c3",
-          name: "buzz_send",
+          name: "colmenis_send",
           arguments: { text: "Lost" },
         },
-        { type: "toolCall", id: "c4", name: "buzz_read", arguments: {} },
+        { type: "toolCall", id: "c4", name: "colmenis_read", arguments: {} },
       ]),
       result(7, "c2", `sent ${"c".repeat(64)}`),
       result(8, "c3", "Not allowed", true),
@@ -122,7 +122,7 @@ it("shows a turn's prompt, thinking, tools, sends and answer, steers included", 
     ["prompt", "and read it", "Sal", true],
     ["message", "On it", true, "c".repeat(64)],
     ["message", "Lost", undefined, undefined],
-    ["tool", "buzz.read", "other", "completed", "messages", []],
+    ["tool", "colmenis.read", "other", "completed", "messages", []],
     ["status", "The message above was not posted: Not allowed"],
     ["message", "Done", undefined, undefined],
   ]);
@@ -132,7 +132,7 @@ it("shows a reply in a subthread as a message, posted or not", () => {
   const nested = (id: string) => ({
     type: "toolCall",
     id,
-    name: "buzz_reply_in_subthread",
+    name: "colmenis_reply_in_subthread",
     arguments: { parent: "root", text: id },
   });
   const [turn] = piTurns(
@@ -318,7 +318,7 @@ it("counts a noted turn that failed before Pi had its prompt as a turn when it r
     { length: TURN_LIMIT + 5 },
     (_, index) => ({
       id: index,
-      kind: "buzz.notice",
+      kind: "colmenis.notice",
       notice: "Ran without the agent gateway.",
       error: `failure ${index}`,
       at: index,
@@ -454,7 +454,7 @@ it("shows a noted turn that failed before Pi had its prompt, with its notice and
       assistant(2, [{ type: "text", text: "Fine" }], { stopReason: "stop" }),
       {
         id: 3,
-        kind: "buzz.notice",
+        kind: "colmenis.notice",
         notice: NOTICE,
         error: "This agent has no model.",
         at: 500,
@@ -493,7 +493,7 @@ it("keeps a run's answers, tools and steers on its own turn when a noted wake fa
           stopReason: "toolUse",
         },
       ),
-      { id: 3, kind: "buzz.notice", notice: NOTICE, error: ERROR, at: 3 },
+      { id: 3, kind: "colmenis.notice", notice: NOTICE, error: ERROR, at: 3 },
       result(4, "c1", "a b"),
       user(5, steerPrompt(event("and this"))),
       assistant(6, [{ type: "text", text: "first answer" }], {

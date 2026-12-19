@@ -14,7 +14,7 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
 const composer = (page, name) =>
   page.getByRole("textbox", { name: `Message #${name}`, exact: true });
 const entry = (page) =>
-  page.evaluate(() => history.state.buzzNavigationV1.entry);
+  page.evaluate(() => history.state.colmenisNavigationV1.entry);
 
 const providerTest = test.extend({ pluginFixtures: true });
 providerTest(
@@ -100,7 +100,7 @@ providerTest(
       route: { version: 1, params: { provider: "fixture.provider/sample" } },
     };
     await page.evaluate((target) => {
-      location.hash = `#buzz=${encodeURIComponent(JSON.stringify(target))}`;
+      location.hash = `#colmenis=${encodeURIComponent(JSON.stringify(target))}`;
     }, provider);
     const dialog = page.getByRole("dialog", {
       name: "Fixture provider",
@@ -274,7 +274,7 @@ test("channel visits, toolbar, browser traversal and Settings sections share one
   await expect(
     sections.getByRole("button", { name: "Appearance", exact: true }),
   ).toHaveAttribute("aria-current", "page");
-  // Option/Alt arrows are native editing controls, not Buzz history shortcuts.
+  // Option/Alt arrows are native editing controls, not Colmenis history shortcuts.
   await page.keyboard.press("Alt+ArrowLeft");
   await page.keyboard.press("Alt+ArrowRight");
   await expect(

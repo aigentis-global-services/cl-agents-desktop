@@ -33,8 +33,8 @@ afterEach(() => {
 const providers: Contribution<ComposerCompletion>[] = [
   {
     id: "channel-typeahead",
-    key: "buzz.channels/channel-typeahead",
-    pluginId: "buzz.channels",
+    key: "colmenis.channels/channel-typeahead",
+    pluginId: "colmenis.channels",
     revision: "1",
     title: "Channel",
     match: ({ text, start }) => channelQuery(text, start),
@@ -214,7 +214,7 @@ const peopleItems = [
   },
 ];
 it("marks and announces agents and shows their manager in mention completion", async () => {
-  mountPeople("buzz.mentions");
+  mountPeople("colmenis.mentions");
   expect(
     await screen.findByRole("option", {
       name: /^Honey\s*Agent\s*Managed by Wes$/,
@@ -233,7 +233,7 @@ it("draws identity marks after a mentioned person's name, containing a broken on
   });
   const seen: unknown[] = [];
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
-  mountPeople("buzz.mentions", {
+  mountPeople("colmenis.mentions", {
     items: [
       ...peopleItems,
       {
@@ -319,7 +319,7 @@ it.each([true, false])(
   "hands a chip edit to the composer only from a bundled provider (bundled: %s)",
   async (bundled) => {
     const replace = vi.fn(() => true);
-    mountPeople("buzz.mentions", {
+    mountPeople("colmenis.mentions", {
       bundled,
       replace,
       items: [
@@ -344,7 +344,7 @@ it.each([true, false])(
   },
 );
 it("opens no query at a trigger inside a resolved chip", () => {
-  mountPeople("buzz.mentions", { tokens: [{ start: 0, end: 2 }] });
+  mountPeople("colmenis.mentions", { tokens: [{ start: 0, end: 2 }] });
   expect(screen.queryByRole("listbox")).toBeNull();
   expect(screen.queryByRole("option")).toBeNull();
 });
@@ -381,7 +381,8 @@ function mountSources(
     const contribution = {
       id: source.id,
       key: `test.${source.id}/${source.id}`,
-      pluginId: source.id === "people" ? "buzz.mentions" : `test.${source.id}`,
+      pluginId:
+        source.id === "people" ? "colmenis.mentions" : `test.${source.id}`,
       revision: "1",
       title: source.title ?? source.id,
       ...(source.order !== undefined ? { order: source.order } : {}),

@@ -1,5 +1,5 @@
 /** Terminal-owned, device-local installed font preference. */
-export const TERMINAL_FONT_KEY = "buzz-terminal-font.v1";
+export const TERMINAL_FONT_KEY = "colmenis-terminal-font.v1";
 export const DEFAULT_FONT_SIZE = 12;
 export const MIN_FONT_SIZE = 8;
 export const MAX_FONT_SIZE = 32;

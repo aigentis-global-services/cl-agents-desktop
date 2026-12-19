@@ -19,7 +19,7 @@ function textOf(markup: string) {
 }
 
 const docHref =
-  "buzz://plugin?id=com.squareup.docs&page=docs&route.view=doc&route.community=https%3A%2F%2Fexample.com&route.channel=11111111-1111-4111-8111-111111111111&route.id=22222222-2222-4222-8222-222222222222";
+  "colmenis://plugin?id=com.squareup.docs&page=docs&route.view=doc&route.community=https%3A%2F%2Fexample.com&route.channel=11111111-1111-4111-8111-111111111111&route.id=22222222-2222-4222-8222-222222222222";
 
 it("claims recognised services and Colmenis entities by default and unknown websites as a catch-all", () => {
   let renderer: LinkRenderer | undefined;
@@ -29,43 +29,53 @@ it("claims recognised services and Colmenis entities by default and unknown webs
   const order = renderer?.order;
   if (typeof order !== "function")
     throw new Error("expected an order function");
-  expect(order("https://github.com/block/buzz")).toBe(0);
+  expect(
+    order("https://github.com/aigentis-global-services/cl-agents-core"),
+  ).toBe(0);
   expect(order("https://docs.google.com/document/d/1")).toBe(0);
-  expect(order("buzz://channel/general")).toBe(0);
+  expect(order("colmenis://channel/general")).toBe(0);
   expect(order("https://example.com/")).toBe(100);
 });
 
 it("identifies exact GitHub hosts, ordinary websites, and Colmenis entity links", () => {
-  expect(linkKind("https://github.com/block/buzz")).toBe("github");
-  expect(linkKind("https://github.com.example.com/block/buzz")).toBe("web");
+  expect(
+    linkKind("https://github.com/aigentis-global-services/cl-agents-core"),
+  ).toBe("github");
+  expect(
+    linkKind(
+      "https://github.com.example.com/aigentis-global-services/cl-agents-core",
+    ),
+  ).toBe("web");
   expect(linkKind("https://example.com/github.com")).toBe("web");
-  expect(linkKind(`buzz://repo?owner=${"a".repeat(64)}&d=buzz`)).toBe("buzz");
+  expect(linkKind(`colmenis://repo?owner=${"a".repeat(64)}&d=colmenis`)).toBe(
+    "colmenis",
+  );
 });
 
 it.each([
-  ["buzz://channel/general", "channel", "Channel", "hash"],
+  ["colmenis://channel/general", "channel", "Channel", "hash"],
   [
-    `buzz://message?channel=general&id=${"a".repeat(64)}`,
+    `colmenis://message?channel=general&id=${"a".repeat(64)}`,
     "message",
     "Message",
     "message-2",
   ],
   [
-    `buzz://message?channel=general&id=${"a".repeat(64)}&thread=${"b".repeat(64)}`,
+    `colmenis://message?channel=general&id=${"a".repeat(64)}&thread=${"b".repeat(64)}`,
     "thread",
     "Thread",
     "message-2",
   ],
   [
-    "buzz://plugin-install?repository=example-org%2Fexample-plugin&ref=main",
+    "colmenis://plugin-install?repository=example-org%2Fexample-plugin&ref=main",
     "plugin",
     "Plugin",
     "layout-grid",
   ],
   [docHref, "doc", "Docs", "note"],
   [
-    "buzz://plugin?id=com.example.catalog&page=detail",
-    "buzz",
+    "colmenis://plugin?id=com.example.catalog&page=detail",
+    "colmenis",
     "Colmenis",
     "message-circle",
   ],
@@ -76,13 +86,13 @@ it.each([
     expect(html).toContain(`data-link-kind="${kind}"`);
     expect(html).toContain(`tabler-icon-${icon}`);
     expect(textOf(html)).toBe(label);
-    expect(html).toContain('href="buzz://');
+    expect(html).toContain('href="colmenis://');
   },
 );
 
 it.each([
   [
-    "buzz://plugin-install?repository=example-org%2Fexample-plugin&ref=main",
+    "colmenis://plugin-install?repository=example-org%2Fexample-plugin&ref=main",
     "Click to install",
     "layout-grid",
   ],
@@ -98,7 +108,7 @@ it.each([
 it("renders private channel links with the design-system lock icon", () => {
   const markup = renderToStaticMarkup(
     <LinkChannelKindContext value="private">
-      <InlineLink href="buzz://channel/private">#private</InlineLink>
+      <InlineLink href="colmenis://channel/private">#private</InlineLink>
     </LinkChannelKindContext>,
   );
   expect(markup).toContain("tabler-icon-lock");
@@ -108,7 +118,7 @@ it("renders private channel links with the design-system lock icon", () => {
 it("uses the Solo bubble and keeps the full authored chat title", () => {
   const markup = renderToStaticMarkup(
     <LinkChannelKindContext value="chat">
-      <InlineLink href="buzz://channel/solo">#Design notes</InlineLink>
+      <InlineLink href="colmenis://channel/solo">#Design notes</InlineLink>
     </LinkChannelKindContext>,
   );
   expect(markup).toContain('data-link-kind="chat"');
@@ -118,14 +128,15 @@ it("uses the Solo bubble and keeps the full authored chat title", () => {
 
 it("renders public channel links with the hash icon", () => {
   const markup = renderToStaticMarkup(
-    <InlineLink href="buzz://channel/public">#public</InlineLink>,
+    <InlineLink href="colmenis://channel/public">#public</InlineLink>,
   );
   expect(markup).toContain("tabler-icon-hash");
   expect(textOf(markup)).toBe("public");
 });
 
 it("shows a supplied icon in place of the service's, with the label intact", () => {
-  const href = "https://github.com/block/buzz/pull/1234";
+  const href =
+    "https://github.com/aigentis-global-services/cl-agents-core/pull/1234";
   const icon = <TableIcon data-supplied="" className={styles.icon} />;
   const markup = renderToStaticMarkup(
     <LinkLabel href={href} label="Fix the lab" icon={icon} />,
@@ -148,8 +159,8 @@ it.each([
   "JaVaScRiPt:alert(1)",
   "java\tscript:alert(1)",
   "data:text/html,hello",
-  "//github.com/block/buzz",
-  "buzz://unknown",
+  "//github.com/aigentis-global-services/cl-agents-core",
+  "colmenis://unknown",
   "not a URL",
 ])("leaves unsupported destinations as plain text: %s", (href) => {
   expect(linkKind(href)).toBeNull();
@@ -159,7 +170,8 @@ it.each([
 });
 
 it("preserves the destination and readable full label", () => {
-  const href = "https://github.com/block/buzz/issues/1234";
+  const href =
+    "https://github.com/aigentis-global-services/cl-agents-core/issues/1234";
   const markup = renderToStaticMarkup(
     <InlineLink href={href} target="_blank" rel="noreferrer" />,
   );
@@ -302,7 +314,7 @@ it.each([false, true])(
 it("keeps the icon with the whole first character of a label", () => {
   const markup = renderToStaticMarkup(
     <LinkLabelContext value="👩🏽‍💻-builders">
-      <LinkLabel href="buzz://channel/builders" />
+      <LinkLabel href="colmenis://channel/builders" />
     </LinkLabelContext>,
   );
   const container = document.createElement("div");

@@ -333,7 +333,7 @@ function Fixture() {
   useKeyboardFocusVisibility();
   const [mounted, setMounted] = useState(true);
   return (
-    <main data-buzz-ui="" className="text-body">
+    <main data-colmenis-ui="" className="text-body">
       <p>
         Offline production-session fixture — ephemeral keys; no network or
         writes.

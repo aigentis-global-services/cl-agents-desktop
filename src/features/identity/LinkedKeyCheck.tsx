@@ -27,7 +27,7 @@ const noSession = () => () => {};
  * What a Not now or OK was given for: `linked:viewer:restorable`, so the
  * no-backup OK asks again, with Replace, once the account's key is backed up.
  */
-const DISMISSED = "buzz.linked-key-dismissed.v1";
+const DISMISSED = "colmenis.linked-key-dismissed.v1";
 const asked = (linked: string, viewer: string, restorable: boolean) =>
   `${linked}:${viewer}:${restorable}`;
 function dismissedPair() {

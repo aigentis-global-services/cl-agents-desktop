@@ -3,12 +3,12 @@ use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fs, path::PathBuf, sync::Mutex};
 use zeroize::{Zeroize, Zeroizing};
 
-/// Not keyed by app identifier: like the human key, every Buzz copy of this
-/// flavour shares each server's session per profile, and Sign out of Buzz
+/// Not keyed by app identifier: like the human key, every Colmenis copy of this
+/// flavour shares each server's session per profile, and Sign out of Colmenis
 /// erases them all.
-pub(crate) const SERVICE: &str = buzz_credential_store::keychain::this_build(
-    buzz_credential_store::keychain::FEDERATED_SESSION,
-    buzz_credential_store::keychain::FEDERATED_SESSION_DEBUG,
+pub(crate) const SERVICE: &str = colmenis_credential_store::keychain::this_build(
+    colmenis_credential_store::keychain::FEDERATED_SESSION,
+    colmenis_credential_store::keychain::FEDERATED_SESSION_DEBUG,
 );
 const MAX_BUNDLE: usize = 1024 * 1024;
 
@@ -80,7 +80,7 @@ fn text(raw: &[u8]) -> Result<String, &'static str> {
 }
 
 // Session and grant transactions share one item. Serialize them within this
-// process, so only another Buzz instance can find the account lock busy.
+// process, so only another Colmenis instance can find the account lock busy.
 static TRANSACTIONS: Mutex<()> = Mutex::new(());
 
 // Releasing the transaction must not wait for inherited/duplicated handles.
@@ -97,8 +97,8 @@ impl Drop for Transaction {
 }
 
 #[cfg(not(test))]
-fn error(error: buzz_credential_store::Error) -> &'static str {
-    use buzz_credential_store::Error;
+fn error(error: colmenis_credential_store::Error) -> &'static str {
+    use colmenis_credential_store::Error;
     match error {
         Error::Denied => "storage-denied",
         Error::Corrupt | Error::Ambiguous => "storage-corrupt",
@@ -118,15 +118,15 @@ mod items {
         _: &Path,
         account: &str,
     ) -> Result<Option<Zeroizing<Vec<u8>>>, &'static str> {
-        match buzz_credential_store::read_session(SERVICE, account) {
+        match colmenis_credential_store::read_session(SERVICE, account) {
             Ok(value) => Ok(Some(value)),
-            Err(buzz_credential_store::Error::Absent) => Ok(None),
+            Err(colmenis_credential_store::Error::Absent) => Ok(None),
             Err(value) => Err(error(value)),
         }
     }
     pub(super) fn helper_selected(_: &Path) -> bool {
         cfg!(all(target_os = "macos", debug_assertions))
-            && std::env::var_os("BUZZ_DEV_CREDENTIAL_HELPER").is_some()
+            && std::env::var_os("COLMENIS_DEV_CREDENTIAL_HELPER").is_some()
     }
     pub(super) fn compare(
         _: &Path,
@@ -134,12 +134,12 @@ mod items {
         expected: Option<&[u8]>,
         replacement: Option<&[u8]>,
     ) -> Result<(), &'static str> {
-        buzz_credential_store::compare_session(SERVICE, account, expected, replacement)
+        colmenis_credential_store::compare_session(SERVICE, account, expected, replacement)
             .map_err(error)
     }
     pub(super) fn delete(_: &Path, account: &str) -> Result<(), &'static str> {
-        match buzz_credential_store::delete_session(SERVICE, account) {
-            Ok(()) | Err(buzz_credential_store::Error::Absent) => Ok(()),
+        match colmenis_credential_store::delete_session(SERVICE, account) {
+            Ok(()) | Err(colmenis_credential_store::Error::Absent) => Ok(()),
             Err(value) => Err(error(value)),
         }
     }
@@ -289,7 +289,7 @@ impl SecureStore {
     /// empty, and returns what it wrote. Session replacements through a helper
     /// remain refused until their write succeeds.
     fn save(&self, current: Option<&[u8]>, bundle: &mut Bundle) -> Result<Item, &'static str> {
-        // Register before writing any secret. Buzz identity deletion walks these
+        // Register before writing any secret. Colmenis identity deletion walks these
         // public account keys even after configuration or profile changes.
         fs::create_dir_all(&self.root).map_err(|_| "storage-unavailable")?;
         fs::write(self.index(), b"1").map_err(|_| "storage-unavailable")?;
@@ -394,7 +394,7 @@ impl SecureStore {
             let Some(value) = value else {
                 return self.forget_item(key);
             };
-            // Registered before the write, so a full Buzz sign-out erases it.
+            // Registered before the write, so a full Colmenis sign-out erases it.
             fs::write(item.index(), b"1").map_err(|_| "storage-unavailable")?;
             let current = items::read(&self.root, key)?;
             return items::compare(
@@ -478,7 +478,7 @@ impl Store for SecureStore {
         Ok((raw, refusal))
     }
     fn remove(&self, expected: &[u8], revision: &str) -> Result<(), &'static str> {
-        // Refusal must also survive contention with another Buzz instance.
+        // Refusal must also survive contention with another Colmenis instance.
         // Revision-scoped files cannot overwrite a newer record's refusal.
         self.refuse(revision)?;
         let _transaction = self.lock()?;
@@ -549,7 +549,7 @@ pub(crate) fn remove_all(root: PathBuf) -> Result<(), String> {
 mod tests {
     use super::*;
 
-    /// The account lock as another Buzz instance holds it.
+    /// The account lock as another Colmenis instance holds it.
     fn elsewhere(store: &SecureStore) -> fs::File {
         fs::create_dir_all(&store.root).unwrap();
         let path = store.root.join(format!("{}.lock", store.account));
@@ -851,7 +851,7 @@ mod tests {
     #[test]
     fn a_stale_copys_removal_keeps_its_refusal_and_the_newer_session() {
         let root = tempfile::tempdir().unwrap();
-        // Two Buzz copies on one item: B replaces the session A still holds.
+        // Two Colmenis copies on one item: B replaces the session A still holds.
         let (a, b) = (secure(&root), secure(&root));
         let (old, newer) = (super::super::tests::record(), super::super::tests::record());
         a.compare(None, Some(&old.raw)).unwrap();

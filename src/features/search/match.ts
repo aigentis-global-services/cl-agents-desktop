@@ -13,8 +13,8 @@ export const MatchRank = {
   /** Each letter continues a run that began at a word start ("tlp" in
    * "team-launch-planning"). */
   wordRuns: 4,
-  /** Each typed word appears in the name, in any order ("team buzz" in
-   * "buzz-hive-team"). Words split on spaces and punctuation. */
+  /** Each typed word appears in the name, in any order ("team colmenis" in
+   * "colmenis-hive-team"). Words split on spaces and punctuation. */
   words: 5,
 } as const;
 export type MatchRank = (typeof MatchRank)[keyof typeof MatchRank];

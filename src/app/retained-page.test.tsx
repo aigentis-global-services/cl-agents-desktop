@@ -122,7 +122,7 @@ function start(
   window.history.replaceState(
     null,
     "",
-    `/#buzz=${encodeURIComponent(JSON.stringify(target))}`,
+    `/#colmenis=${encodeURIComponent(JSON.stringify(target))}`,
   );
   const current = createServices();
   services = current;

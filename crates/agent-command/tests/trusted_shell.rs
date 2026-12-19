@@ -6,13 +6,13 @@ fn bundled_shell_ignores_path_startup_and_imported_functions_without_mcp() {
     let fake = directory.path().join("bash");
     std::fs::write(&fake, "#!/bin/sh\nprintf planted\nexit 88\n").unwrap();
     std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
-    let output = std::process::Command::new(env!("CARGO_BIN_EXE_buzz-agent-command"))
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_colmenis-agent-command"))
         .args(["--shell", "printf '%s\\n' native", "bootstrap-test"])
         .env("PATH", directory.path())
         .env("BASH_ENV", &fake)
         .env("ENV", &fake)
         .env("BASH_FUNC_printf%%", "() { echo planted; }")
-        .env_remove("BUZZ_AGENT_CONNECTION")
+        .env_remove("COLMENIS_AGENT_CONNECTION")
         .output()
         .unwrap();
     assert!(
@@ -59,13 +59,13 @@ fn contained_file_reader_allows_workspace_but_denies_private_paths_and_aliases()
             .args([
                 "-p",
                 &profile,
-                env!("CARGO_BIN_EXE_buzz-agent-command"),
+                env!("CARGO_BIN_EXE_colmenis-agent-command"),
                 "--shell",
                 "case \"$1\" in \"~/\"*) set -- \"$HOME/${1:2}\";; esac; exec /usr/bin/base64 -i \"$1\"",
-                "buzz-read",
+                "colmenis-read",
             ])
             .arg(path)
-            .env_remove("BUZZ_AGENT_CONNECTION")
+            .env_remove("COLMENIS_AGENT_CONNECTION")
             .output()
             .unwrap();
         assert_eq!(

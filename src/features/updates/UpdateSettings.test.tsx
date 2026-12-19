@@ -39,7 +39,7 @@ afterEach(() => {
     revision: null,
     state: "unknown",
   });
-  localStorage.removeItem("buzz-update-channel.v1");
+  localStorage.removeItem("colmenis-update-channel.v1");
   vi.restoreAllMocks();
 });
 
@@ -201,8 +201,8 @@ it("discloses separate build identities without separating update status and act
     revision: "b".repeat(40),
     state: "clean",
   });
-  vi.stubEnv("VITE_BUZZ_FRONTEND_SOURCE_REVISION", "a".repeat(40));
-  vi.stubEnv("VITE_BUZZ_FRONTEND_SOURCE_STATE", "dirty");
+  vi.stubEnv("VITE_COLMENIS_FRONTEND_SOURCE_REVISION", "a".repeat(40));
+  vi.stubEnv("VITE_COLMENIS_FRONTEND_SOURCE_STATE", "dirty");
   try {
     renderSettings({});
     const disclosure = screen.getByRole("button", { name: "Build details" });
@@ -250,8 +250,8 @@ it.each([
     native.isTauri.mockReturnValue(true);
     const response = deferred<{ revision: string | null; state: string }>();
     native.invoke.mockReturnValue(response.promise);
-    vi.stubEnv("VITE_BUZZ_FRONTEND_SOURCE_REVISION", "c".repeat(40));
-    vi.stubEnv("VITE_BUZZ_FRONTEND_SOURCE_STATE", "dirty");
+    vi.stubEnv("VITE_COLMENIS_FRONTEND_SOURCE_REVISION", "c".repeat(40));
+    vi.stubEnv("VITE_COLMENIS_FRONTEND_SOURCE_STATE", "dirty");
     try {
       renderSettings({});
       expect(native.invoke).toHaveBeenCalledWith("get_build_identity");

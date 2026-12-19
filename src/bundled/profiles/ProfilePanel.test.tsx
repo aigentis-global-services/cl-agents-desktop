@@ -115,7 +115,7 @@ it("updates a mounted profile from the shared name view without replacing its id
     expect(
       screen.getAllByRole("img", { name: `${name} avatar, online` }),
     ).toHaveLength(1);
-    expect(document.querySelector(".buzz-avatar-status")).toHaveAttribute(
+    expect(document.querySelector(".colmenis-avatar-status")).toHaveAttribute(
       "data-status",
       "online",
     );
@@ -159,9 +159,9 @@ it("updates a mounted profile from the shared name view without replacing its id
     });
     expect(screen.getByRole("img", { name: `${name} avatar` })).toBeTruthy();
     expect(screen.queryByRole("img", { name: /^Presence:/ })).toBeNull();
-    expect(document.querySelector(".buzz-avatar-status")).not.toHaveAttribute(
-      "data-status",
-    );
+    expect(
+      document.querySelector(".colmenis-avatar-status"),
+    ).not.toHaveAttribute("data-status");
     expect(screen.queryByText(/^(Online|Away|Offline)$/)).toBeNull();
     expect(owner.session.profiles.snapshot().size).toBe(0);
   } finally {
@@ -967,8 +967,8 @@ it.each([
   async ({ dirty, saving }) => {
     const channelId = "11111111-1111-4111-8111-111111111111";
     const messageId = "e".repeat(64);
-    const messageLink = `buzz://message?channel=${channelId}&id=${messageId}`;
-    const panelLink = `buzz://repo?owner=${key}&d=example`;
+    const messageLink = `colmenis://message?channel=${channelId}&id=${messageId}`;
+    const panelLink = `colmenis://repo?owner=${key}&d=example`;
     const navigate = vi.fn(async () => ({ status: "opened" as const }));
     const push = vi.fn((_target: string) => true);
     const panels: RegisteredPanel[] = [
@@ -1378,7 +1378,7 @@ it("leaves an agent-hinted profile outside person Info composition", () => {
     render(
       <ProfilePanel
         relay={relay}
-        target={`buzz:agent-profile:${key}`}
+        target={`colmenis:agent-profile:${key}`}
         close={() => {}}
         renderPersonInfo={renderPersonInfo}
       />,
@@ -1409,7 +1409,7 @@ it("marks an agent's name with the robot icon, and not a person's", () => {
     const { rerender } = render(
       <ProfilePanel
         relay={relay}
-        target={`buzz:agent-profile:${key}`}
+        target={`colmenis:agent-profile:${key}`}
         close={() => {}}
       />,
     );

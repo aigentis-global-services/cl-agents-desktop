@@ -724,7 +724,7 @@ it("Copy alone neither saves selections nor grants access", async () => {
     .mockResolvedValue();
   await findDestination(user, dialog);
   await user.click(within(dialog).getByRole("button", { name: "Copy link" }));
-  expect(clipboard).toHaveBeenCalledWith(`buzz://channel/${source}`);
+  expect(clipboard).toHaveBeenCalledWith(`colmenis://channel/${source}`);
   const copied = within(dialog).getByRole("button", { name: "Link copied" });
   expect(copied).toHaveFocus();
   expect(within(dialog).getAllByText("Link copied")).toHaveLength(1);
@@ -798,7 +798,7 @@ it.each(["member", "guest"] as const)(
     expect(t.published[0]?.tags).toContainEqual(["visibility", "open"]);
     if (joinRole === "member")
       expect(t.published[0]?.tags).toContainEqual(["join_role", "guest"]);
-    expect(t.published[1]?.content).toContain(`buzz://channel/${source}`);
+    expect(t.published[1]?.content).toContain(`colmenis://channel/${source}`);
     expect(t.published[1]?.tags).toContainEqual(["h", destination]);
     expect(t.published[1]?.tags.some(([name]) => name === "p")).toBe(false);
     expect(t.members.get(source)).toEqual(before);
@@ -1567,7 +1567,7 @@ it("Back never walks history behind a pending Share, and the dialog still closes
     );
     fireEvent.keyDown(dialog, { key: "[", ctrlKey: true });
     // The history-request.js route for mouse back.
-    window.dispatchEvent(new Event("buzz:history-back"));
+    window.dispatchEvent(new Event("colmenis:history-back"));
     await act(async () => {});
     expect(controller.navigation.snapshot().attempt.entry.target).toEqual(
       behind,

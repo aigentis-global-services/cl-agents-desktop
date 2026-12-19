@@ -14,8 +14,8 @@ function fixture() {
   const snapshot = {
     status: "ready" as const,
     data: {
-      sections: [{ id: "buzz", name: "Colmenis App", order: 0 }],
-      assignments: { chat: "buzz" },
+      sections: [{ id: "colmenis", name: "Colmenis App", order: 0 }],
+      assignments: { chat: "colmenis" },
       starred: [],
       muted: [],
     },
@@ -53,7 +53,7 @@ it("changes a new-chat project locally instead of moving a saved channel", async
   await user.click(
     await screen.findByRole("menuitemradio", { name: "Colmenis App" }),
   );
-  expect(change).toHaveBeenCalledWith("buzz");
+  expect(change).toHaveBeenCalledWith("colmenis");
   expect(assign).not.toHaveBeenCalled();
 });
 
@@ -83,7 +83,7 @@ it("shows a region chat's workspace and files it through its region", async () =
     Object.assign(h.session, {
       sidebarPreferences: session.sidebarPreferences,
     });
-    let id: string | undefined = "buzz";
+    let id: string | undefined = "colmenis";
     let revision = 1;
     const region = await h.register({
       workspace: (_binding, channelId) =>
@@ -133,7 +133,7 @@ it("keeps focus on the control while a keyboard choice saves, and ignores it unt
     );
     await h.register({
       workspace: (_binding, channelId) =>
-        channelId === "owned" ? { id: "buzz", file } : undefined,
+        channelId === "owned" ? { id: "colmenis", file } : undefined,
     });
     const user = userEvent.setup();
     const relay = h.session as unknown as RelaySession;

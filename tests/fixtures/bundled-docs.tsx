@@ -26,7 +26,7 @@ import type {
   RelaySnapshot,
 } from "../../src/features/relay/service";
 import { message } from "../../src/features/relay/testing";
-import type { AddedTool } from "../../src/buzz-mcp/session-tools";
+import type { AddedTool } from "../../src/colmenis-mcp/session-tools";
 import type { PageNavigation } from "../../src/features/navigation/service";
 import type { PageProps } from "../../src/features/pages/service";
 import type { ComponentType } from "react";
@@ -71,7 +71,7 @@ f.channels.set(general, {
 });
 const planLink = docMarkdownLink(plan, f.origin);
 const sharedLink = new URLSearchParams(location.search).has("old-link")
-  ? planLink.replace("id=buzz.docs", "id=com.squareup.docs")
+  ? planLink.replace("id=colmenis.docs", "id=com.squareup.docs")
   : planLink;
 f.accepted.push(
   message(
@@ -139,11 +139,11 @@ ctx.provide("agents", {
   subscribe: () => () => {},
 });
 const scope = ctx
-  .extend({ pluginOwner: { id: "buzz.docs", revision: "fixture" } })
+  .extend({ pluginOwner: { id: "colmenis.docs", revision: "fixture" } })
   .plugin(docs);
 await scope;
 await ctx
-  .extend({ pluginOwner: { id: "buzz.links", revision: "fixture" } })
+  .extend({ pluginOwner: { id: "colmenis.links", revision: "fixture" } })
   .plugin(links);
 const tool = (name: string) => {
   const found = tools.get(name);
@@ -195,7 +195,7 @@ Object.assign(window, {
 const docsTarget = {
   version: 1,
   kind: "page",
-  pluginId: "buzz.docs",
+  pluginId: "colmenis.docs",
   pageId: "docs",
   scope: { viewer: f.viewer.pubkey, communityOrigin: f.origin },
 } as const;
@@ -208,7 +208,7 @@ function RoutedDocs({ Entry }: { Entry: ComponentType<PageProps> }) {
   useLayoutEffect(() => {
     if (
       state.entry.target.kind !== "page" ||
-      state.entry.target.pluginId !== "buzz.docs"
+      state.entry.target.pluginId !== "colmenis.docs"
     )
       return;
     const binding = host.request(state.attempt, {

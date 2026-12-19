@@ -12,14 +12,14 @@ export function profileTarget(
 ): string | undefined {
   return /^[a-f0-9]{64}$/i.test(pubkey)
     ? hint?.agent
-      ? `buzz:agent-profile:${pubkey.toLowerCase()}`
+      ? `colmenis:agent-profile:${pubkey.toLowerCase()}`
       : `nostr:${npubEncode(pubkey.toLowerCase())}`
     : undefined;
 }
 
 /** App-local avatar presentation only; never evidence of ownership or control. */
 export function profileAgentHint(target: string): boolean {
-  return /^buzz:agent-profile:[a-f0-9]{64}$/.test(target);
+  return /^colmenis:agent-profile:[a-f0-9]{64}$/.test(target);
 }
 
 export function profilePanelKey(target: string): string | undefined {
@@ -28,7 +28,7 @@ export function profilePanelKey(target: string): string | undefined {
     return profilePanelKey(base) ?? profileActivityViewKey(base);
   }
   return profileAgentHint(target)
-    ? target.slice("buzz:agent-profile:".length)
+    ? target.slice("colmenis:agent-profile:".length)
     : profileKey(target);
 }
 
@@ -50,7 +50,7 @@ export function profileKey(target: string): string | undefined {
  * `openProfileTranscript`. */
 export function profileActivityViewTarget(pubkey: string): string | undefined {
   return profileTarget(pubkey)
-    ? `buzz:profile?agent=${pubkey.toLowerCase()}&tab=activity`
+    ? `colmenis:profile?agent=${pubkey.toLowerCase()}&tab=activity`
     : undefined;
 }
 export function profileActivityViewKey(target: string): string | undefined {
@@ -68,7 +68,7 @@ export function profileActivityViewKey(target: string): string | undefined {
  * profile shown for them. Each opening is numbered, so a profile can tell a
  * new one from one it already has. */
 const transcriptRequests = new Map<string, number>();
-/** The Buzz events an opening asks its transcript to show, by opening. */
+/** The Colmenis events an opening asks its transcript to show, by opening. */
 const transcriptFocus = new Map<number, readonly string[]>();
 const transcriptListeners = new Set<() => void>();
 let transcriptOpenings = 0;
@@ -82,7 +82,7 @@ export function subscribeProfileTranscripts(listener: () => void) {
 /** Opens an Activity `target` through `open`, asking the profile it opens
  * to show its conversation's transcript once. A target that is only shown
  * again, as when its retained tab remounts on returning to the channel, asks
- * for nothing. `focus` names the Buzz events whose turn the transcript shows
+ * for nothing. `focus` names the Colmenis events whose turn the transcript shows
  * first: a message, and the message it answers. */
 export function openProfileTranscript(
   target: string,

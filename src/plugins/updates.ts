@@ -33,9 +33,9 @@ const MISMATCH =
 const MISSING = "The saved repository has no plugin at its installed path.";
 
 /**
- * Returns a hint only when Buzz recognizes an update-check failure. This is not
+ * Returns a hint only when Colmenis recognizes an update-check failure. This is not
  * a verdict: repository-not-found and missing-username errors can also reflect
- * access that Buzz could not verify.
+ * access that Colmenis could not verify.
  */
 export function updateFailure({
   error = "",

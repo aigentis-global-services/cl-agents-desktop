@@ -70,7 +70,7 @@ const MAX_QUOTA_RETRIES = 3;
 const BASE_RECONNECT_DELAY = 500;
 const MAX_RECONNECT_DELAY = 30_000;
 /** The relay rejects an event whose created_at is further than this from its own
- * clock (block/buzz `crates/buzz-relay/src/handlers/ingest.rs`,
+ * clock (aigentis-global-services/cl-agents-core `crates/colmenis-relay/src/handlers/ingest.rs`,
  * `MAX_TIMESTAMP_DRIFT_SECS`), so an event stored at time T can carry any
  * created_at in [T - 900, T + 900]. */
 export const RELAY_TIMESTAMP_DRIFT_SECS = 900;

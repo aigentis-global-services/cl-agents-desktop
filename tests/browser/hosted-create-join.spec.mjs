@@ -20,7 +20,7 @@ test("creating a hosted community joins it and lists it in the picker", async ({
   await page.addInitScript((viewer) => {
     if (sessionStorage.getItem("test.seeded-primary-only")) return;
     sessionStorage.setItem("test.seeded-primary-only", "1");
-    const key = `buzz-client.v1:${viewer}`;
+    const key = `colmenis-client.v1:${viewer}`;
     const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
     localStorage.setItem(
       key,

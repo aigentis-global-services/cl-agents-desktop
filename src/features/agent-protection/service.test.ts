@@ -31,7 +31,7 @@ async function fixture(config: unknown = {}) {
     owner,
     pubkey,
     name: "Worker",
-    type: "buzz.claude-code/claude",
+    type: "colmenis.claude-code/claude",
     relay: "wss://example.test",
     place: "here",
     config,
@@ -104,7 +104,7 @@ it("binds the runtime process and containment to the protection provider and kil
   const f = await fixture();
   const p = processFixture(f.ctx);
   const paths = { readOnlyPaths: ["/immutable"], hiddenPaths: ["/private"] };
-  const runtimeProcesses = { "buzz.claude-code": "protected-engine" };
+  const runtimeProcesses = { "colmenis.claude-code": "protected-engine" };
   const lease = registerChecker(f, {
     processProtection: paths,
     runtimeProcesses,
@@ -115,7 +115,7 @@ it("binds the runtime process and containment to the protection provider and kil
     protection: { provider: "security.test", policy: {} },
   });
   if (!gate) throw new Error("Expected protected handle");
-  runtimeProcesses["buzz.claude-code"] = "changed";
+  runtimeProcesses["colmenis.claude-code"] = "changed";
   paths.readOnlyPaths.push("/changed");
   await gate.spawn({
     cwd: "/workspace",
@@ -146,7 +146,7 @@ it("kills a supplied runtime whose launch completes after its provider was revok
   });
   const lease = registerChecker(f, {
     processProtection,
-    runtimeProcesses: { "buzz.claude-code": "engine" },
+    runtimeProcesses: { "colmenis.claude-code": "engine" },
     check: async () => true,
   });
   const gate = f.security.bind({
@@ -168,14 +168,14 @@ it("uses only the calling protection plugin's review runtime and keeps it until 
   const p = processFixture(f.ctx);
   const lease = registerChecker(f, {
     processProtection,
-    runtimeProcesses: { "buzz.claude-code": "own-engine" },
+    runtimeProcesses: { "colmenis.claude-code": "own-engine" },
     check: async () => true,
   });
   f.ctx
     .extend({ pluginOwner: { id: "other.security", revision: "one" } })
     .agentProtection.register({
       processProtection,
-      runtimeProcesses: { "buzz.claude-code": "other-engine" },
+      runtimeProcesses: { "colmenis.claude-code": "other-engine" },
       checkEvidence: async (_metadata, evidence) => {
         for await (const _part of evidence.read()) {
         }
@@ -183,7 +183,7 @@ it("uses only the calling protection plugin's review runtime and keeps it until 
       },
     });
   f.ctx
-    .extend({ pluginOwner: { id: "buzz.claude-code", revision: "one" } })
+    .extend({ pluginOwner: { id: "colmenis.claude-code", revision: "one" } })
     .agentProtection.registerModels({
       label: "Review",
       models: async () => [],
@@ -198,7 +198,7 @@ it("uses only the calling protection plugin's review runtime and keeps it until 
   const review = async () => {
     const stopped = new AbortController();
     await f.plugin.agentProtection.complete(
-      { runtime: "buzz.claude-code", id: "custom" },
+      { runtime: "colmenis.claude-code", id: "custom" },
       { system: "Plugin prompt", input: "Evidence" },
       stopped.signal,
     );
@@ -289,7 +289,7 @@ it("resolves a requesting agent's configured model in its runtime and records th
     model: "configured-model",
   });
   const runtime = f.ctx.extend({
-    pluginOwner: { id: "buzz.claude-code", revision: "runtime" },
+    pluginOwner: { id: "colmenis.claude-code", revision: "runtime" },
   });
   const complete = vi.fn<ReviewModelProvider["complete"]>(async () => ({
     text: '{"blocked":true,"reason":"User authorized only reads"}',
@@ -317,7 +317,7 @@ it("resolves a requesting agent's configured model in its runtime and records th
   ).toEqual({
     text: '{"blocked":true,"reason":"User authorized only reads"}',
     model: {
-      runtime: "buzz.claude-code",
+      runtime: "colmenis.claude-code",
       provider: "configured-provider",
       id: "resolved-model",
     },
@@ -327,7 +327,7 @@ it("resolves a requesting agent's configured model in its runtime and records th
     id: "configured-model",
   });
   expect((await f.plugin.agentProtection.modelChoices())[0]).toMatchObject({
-    runtime: "buzz.claude-code",
+    runtime: "colmenis.claude-code",
     models: [{ id: "custom" }],
   });
 });
@@ -731,7 +731,7 @@ it("denies an early allow and a partial-stream failure", async () => {
 it("every model runtime accepts replayable review text", async () => {
   const f = await fixture();
   const runtime = f.ctx.extend({
-    pluginOwner: { id: "buzz.test", revision: "one" },
+    pluginOwner: { id: "colmenis.test", revision: "one" },
   });
   const input = {
     read: async function* () {
@@ -756,7 +756,7 @@ it("every model runtime accepts replayable review text", async () => {
   });
   const ask = () =>
     f.plugin.agentProtection.complete(
-      { runtime: "buzz.test", id: "selected" },
+      { runtime: "colmenis.test", id: "selected" },
       { system: "Review", input },
       new AbortController().signal,
     );

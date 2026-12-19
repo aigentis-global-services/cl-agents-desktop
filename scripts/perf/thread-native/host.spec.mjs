@@ -59,7 +59,7 @@ function inCheckout(checkout, command, args) {
   );
 }
 async function buildRevision(revision, options, outDir) {
-  const checkout = await mkdtemp(join(tmpdir(), "buzz-thread-native-"));
+  const checkout = await mkdtemp(join(tmpdir(), "colmenis-thread-native-"));
   // No hooks: a checkout for one build needs no hook setup.
   const git = (...args) =>
     execFileSync("git", ["-c", "core.hooksPath=/dev/null", ...args], {

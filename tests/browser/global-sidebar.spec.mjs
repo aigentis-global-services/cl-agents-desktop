@@ -18,7 +18,7 @@ test("a replacement sidebar unmounts Messages and returning restores its view", 
 }, info) => {
   await page.addInitScript(() => {
     localStorage.setItem(
-      "buzzodz.plugins.v1",
+      "colmenisodz.plugins.v1",
       JSON.stringify({
         version: 3,
         enabled: { "fixture.page-placement": true },
@@ -71,7 +71,7 @@ test("a replacement sidebar unmounts Messages and returning restores its view", 
     page.locator('[data-sidebar-slot="fixture.page-placement/sidebar"]'),
   ).toHaveCount(1);
   await expect(
-    page.locator('[data-buzz-launch-pending="required"]'),
+    page.locator('[data-colmenis-launch-pending="required"]'),
   ).toHaveCount(0);
   // The Messages owner saves the view on unmount.
   await expect

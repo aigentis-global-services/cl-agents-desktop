@@ -30,7 +30,7 @@ export function LoadingRegion({
       className={
         statusVisibility === "screen-reader"
           ? "sr-only"
-          : "buzz-loading-region-status"
+          : "colmenis-loading-region-status"
       }
       role={pending && announced ? "status" : undefined}
     >
@@ -38,11 +38,17 @@ export function LoadingRegion({
     </p>
   );
   return (
-    <div data-buzz-ui="" className="buzz-loading-region" aria-busy={pending}>
+    <div
+      data-colmenis-ui=""
+      className="colmenis-loading-region"
+      aria-busy={pending}
+    >
       {statusVisibility === "screen-reader" && feedback == null ? (
         status
       ) : (
-        <div className="buzz-loading-region-feedback">{feedback ?? status}</div>
+        <div className="colmenis-loading-region-feedback">
+          {feedback ?? status}
+        </div>
       )}
       {children}
     </div>

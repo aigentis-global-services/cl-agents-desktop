@@ -485,7 +485,7 @@ test.describe("trailing card", () => {
     // The setting changes the measure without resizing the history.
     await page.evaluate(() =>
       document.documentElement.style.setProperty(
-        "--buzz-message-width",
+        "--colmenis-message-width",
         "30rem",
       ),
     );

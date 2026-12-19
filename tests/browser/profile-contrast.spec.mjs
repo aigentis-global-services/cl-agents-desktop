@@ -15,7 +15,7 @@ test("profile avatar and Availability stay readable through hover and press in b
     exact: true,
     includeHidden: true,
   });
-  await expect(control.locator(".buzz-avatar-status")).toHaveAttribute(
+  await expect(control.locator(".colmenis-avatar-status")).toHaveAttribute(
     "data-status",
     "online",
   );
@@ -64,7 +64,7 @@ test("profile avatar and Availability stay readable through hover and press in b
         `${mode}: profile foreground/fill contrast`,
       ).toBeGreaterThanOrEqual(4.5);
     };
-    await readable(control.locator(".buzz-avatar"));
+    await readable(control.locator(".colmenis-avatar"));
     await control.press("Enter");
     const availability = page.getByRole("button", {
       name: "Availability: Online",

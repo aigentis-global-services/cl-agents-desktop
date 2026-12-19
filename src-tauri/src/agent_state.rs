@@ -1,7 +1,7 @@
 //! Agent state shared by every program that runs this machine's agents: each
 //! agent's settings, the owner's teams, unfinished setups, and the agent types'
 //! saved sessions. It lives in `agents/state/`, next to `identities.json`, so
-//! the app and the standalone `buzz-agent-host` read and write the same state.
+//! the app and the standalone `colmenis-agent-host` read and write the same state.
 //!
 //! One file per key, each replaced whole through a rename, so a crash leaves
 //! the last complete copy, and two programs that write different keys never
@@ -282,8 +282,8 @@ mod tests {
     #[test]
     fn names_round_trip() {
         for key in [
-            "buzz.agents.v1",
-            "buzz.codex.sessions.v4:wss://relay.example/a:ab",
+            "colmenis.agents.v1",
+            "colmenis.codex.sessions.v4:wss://relay.example/a:ab",
             "a/b c%d",
         ] {
             let name = encode(key);
@@ -371,7 +371,7 @@ mod tests {
         // 251 bytes, as Codex names it for a community on a 95-character host;
         // `encode` makes it 263.
         let key = format!(
-            "buzz.codex.sessions.v4:https://agents.production.us-west-2.buzz-workspace.platform.engineering.internal.tools.example.com:{}:{}",
+            "colmenis.codex.sessions.v4:https://agents.production.us-west-2.colmenis-workspace.platform.engineering.internal.tools.example.com:{}:{}",
             "a".repeat(64),
             "b".repeat(64),
         );
@@ -404,7 +404,7 @@ mod tests {
         let state = AgentState::new(Ok(root.path().join("state")));
         // 202 bytes, as Codex names it for a community on a 47-character host.
         let key = format!(
-            "buzz.codex.sessions.v4:https://agents.production.engineering.example.com:{}:{}",
+            "colmenis.codex.sessions.v4:https://agents.production.engineering.example.com:{}:{}",
             "a".repeat(64),
             "b".repeat(64),
         );

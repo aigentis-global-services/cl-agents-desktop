@@ -10,7 +10,7 @@
   line-height: var(--text-body-sm--line-height);
   letter-spacing: var(--text-body-sm--letter-spacing);
 }
-.root button:not(:where([data-buzz-ui], [data-buzz-ui] *)) {
+.root button:not(:where([data-colmenis-ui], [data-colmenis-ui] *)) {
   color: inherit;
 }
 .board {
@@ -195,10 +195,10 @@
   }
 }
 
-.unreadEdge > [class~="buzz-button"] {
+.unreadEdge > [class~="colmenis-button"] {
   padding-inline: var(--space-2);
 }
-.unreadEdge [class~="buzz-button-label"] {
+.unreadEdge [class~="colmenis-button-label"] {
   gap: var(--space-1);
   min-width: 0;
 }
@@ -242,7 +242,7 @@
 .unreadEdge[data-preview-limit="2"] .unreadDmAvatar:nth-child(n + 3) {
   display: none;
 }
-.unreadEdge[data-edge="below"] [class~="buzz-button-label"] {
+.unreadEdge[data-edge="below"] [class~="colmenis-button-label"] {
   flex-wrap: wrap;
 }
 .unreadEdge[data-edge][data-beside-action] {
@@ -271,7 +271,7 @@
     var(--space-1)
   );
 }
-.unreadEdge[data-beside-action] > [class~="buzz-button"] {
+.unreadEdge[data-beside-action] > [class~="colmenis-button"] {
   padding-inline: var(--space-1);
 }
 .unreadEdge[data-edge="above"][data-share-action-row="stacked"] {
@@ -281,11 +281,11 @@
 .unreadEdge[data-edge="below"][data-share-action-row="stacked"] {
   bottom: var(--space-half);
 }
-.unreadEdge[data-share-action-row="stacked"] > [class~="buzz-button"] {
+.unreadEdge[data-share-action-row="stacked"] > [class~="colmenis-button"] {
   min-block-size: var(--sidebar-stacked-cue-height);
   padding-block: var(--space-half);
 }
-.unreadEdge[data-beside-action] [class~="buzz-button-label"] {
+.unreadEdge[data-beside-action] [class~="colmenis-button-label"] {
   flex-wrap: nowrap;
 }
 .unreadEdge[data-beside-action] :is(.unreadDmPreviews, .unreadEdgeSuffix) {
@@ -1061,16 +1061,16 @@ html[data-keyboard-navigation]
 
 /* Small status/count badges on a selected sidebar destination use a quieter
    paired surface so working never resembles the overflow glyph. */
-[class~="buzz-sidebar-navigation"]
+[class~="colmenis-sidebar-navigation"]
   [data-selected]
   :is(.dmCount, .typing, .thinkingBadge) {
   background: var(--surface-row-selected-detail);
   color: var(--text-row-selected-detail);
 }
-[class~="buzz-sidebar-navigation"] [data-selected] .typing > span {
+[class~="colmenis-sidebar-navigation"] [data-selected] .typing > span {
   background: currentColor;
 }
-[class~="buzz-sidebar-navigation"]
+[class~="colmenis-sidebar-navigation"]
   [data-selected]
   :is(.priorityDot, .threadActivityDot) {
   background: var(--text-row-selected);

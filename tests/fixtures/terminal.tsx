@@ -59,7 +59,7 @@ function Fixture() {
         type="button"
         onClick={() => {
           document.documentElement.style.setProperty(
-            "--buzz-text-scale",
+            "--colmenis-text-scale",
             "1.5",
           );
         }}
@@ -74,7 +74,7 @@ function Fixture() {
         onClick={() =>
           void screen.output(
             new TextEncoder().encode(
-              "\x1b[2J\x1b[HBUZZ_RENDERER_READY\r\n" +
+              "\x1b[2J\x1b[HCOLMENIS_RENDERER_READY\r\n" +
                 "\x1b[97;40mANSI_WHITE_ON_BLACK\x1b[0m\r\n" +
                 "\x1b[37;100mANSI_WHITE_ON_GRAY\x1b[0m\r\n" +
                 "\x1b[97mANSI_WHITE_ON_DEFAULT\x1b[0m\r\n" +

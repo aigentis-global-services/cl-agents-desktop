@@ -1,4 +1,4 @@
-// Buzz messages in a turn's prompt as exact JSON records, the same for every
+// Colmenis messages in a turn's prompt as exact JSON records, the same for every
 // runtime. A protection plugin re-encodes them exactly, which is how it finds
 // each message to check, and remember, on its own.
 import { CONTEXT_TAG } from "../relay/context-size";

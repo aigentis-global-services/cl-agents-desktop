@@ -12,8 +12,8 @@ const ask = (id: number, text: string, json = false): PiEntry => ({
     {
       role: "user",
       content: json
-        ? `<context>\nChannel: general (#chan)\n</context>\n\n<buzz-event type="@mention">\n${JSON.stringify({ id: "e".repeat(64), pubkey: "a".repeat(64), author: "Sal", content: text, tags: [] })}\n</buzz-event>`
-        : `<context>\nChannel: general (#chan)\n</context>\n\n<buzz-event type="@mention">\nFrom: Sal (npub1x)\nContent: ${text}\nTags: []\n</buzz-event>`,
+        ? `<context>\nChannel: general (#chan)\n</context>\n\n<colmenis-event type="@mention">\n${JSON.stringify({ id: "e".repeat(64), pubkey: "a".repeat(64), author: "Sal", content: text, tags: [] })}\n</colmenis-event>`
+        : `<context>\nChannel: general (#chan)\n</context>\n\n<colmenis-event type="@mention">\nFrom: Sal (npub1x)\nContent: ${text}\nTags: []\n</colmenis-event>`,
       timestamp: id * 1000,
     },
   ],

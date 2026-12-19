@@ -8,7 +8,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     id: "links",
     title: "Links",
     matches: (url) => linkKind(url) !== null,
-    // Specific for recognised services and Buzz entities; a catch-all for the
+    // Specific for recognised services and Colmenis entities; a catch-all for the
     // globe case, so a dedicated renderer wins unknown hosts at the default band.
     // Skill identity takes precedence over generic Markdown file presentation.
     order: (url) =>

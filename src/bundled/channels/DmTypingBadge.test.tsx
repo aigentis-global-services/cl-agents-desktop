@@ -261,7 +261,7 @@ it("labels human typing only; known agents keep their DM avatar", async () => {
   expect(
     screen
       .getByTestId("agent")
-      .querySelector("[data-dm-identity] .buzz-avatar"),
+      .querySelector("[data-dm-identity] .colmenis-avatar"),
   ).toBeInTheDocument();
 
   // Mixed group: the label names humans only.

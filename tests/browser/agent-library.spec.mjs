@@ -54,8 +54,8 @@ test("create-time Thinking uses each provider control in the Agents shell", asyn
         await expect(thinking).toBeFocused();
         const clearsStickyFooter = await thinking.evaluate((element) => {
           const footer = element
-            .closest(".buzz-dialog")
-            ?.querySelector(".buzz-dialog-actions");
+            .closest(".colmenis-dialog")
+            ?.querySelector(".colmenis-dialog-actions");
           return (
             footer != null &&
             element.getBoundingClientRect().bottom <=
@@ -437,10 +437,12 @@ test("card model and effort labels do not overlap", async ({ page }) => {
             { theme, fontSize },
           );
           const geometry = await trigger.evaluate((button) => {
-            const model = button.querySelector(".buzz-select-value");
+            const model = button.querySelector(".colmenis-select-value");
             const effort = button.querySelector(".text-body-sm");
             const content = model.parentElement;
-            const source = button.querySelector(".buzz-select-value-suffix");
+            const source = button.querySelector(
+              ".colmenis-select-value-suffix",
+            );
             const caret = [...button.querySelectorAll("svg")].at(-1);
             return {
               effortAfterModel:
@@ -585,7 +587,7 @@ test("agent cards expose selection and creation preserves focus and avatar choic
         .not.toBe("rgba(0, 0, 0, 0)");
       await expect(name).toBeInViewport();
       const label = dialog
-        .locator(".buzz-preference-row-label")
+        .locator(".colmenis-preference-row-label")
         .filter({ hasText: /^Model$/ });
       await expect
         .poll(() =>
@@ -607,7 +609,7 @@ test("agent cards expose selection and creation preserves focus and avatar choic
         "rgba(0, 0, 0, 0)",
       );
       await expect(instructions.locator("..")).not.toHaveClass(
-        /buzz-settings-group/,
+        /colmenis-settings-group/,
       );
       await instructions.focus();
       await expect(instructions).toHaveCSS(
@@ -630,7 +632,7 @@ test("agent cards expose selection and creation preserves focus and avatar choic
   await page.setViewportSize({ width: 390, height: 700 });
   await name.evaluate((field) => {
     const popup = field.closest('[role="dialog"]');
-    const header = popup.querySelector(".buzz-dialog-header");
+    const header = popup.querySelector(".colmenis-dialog-header");
     popup.scrollTop +=
       field.getBoundingClientRect().top - header.getBoundingClientRect().top;
   });
@@ -639,7 +641,7 @@ test("agent cards expose selection and creation preserves focus and avatar choic
       name.evaluate((field) => {
         const header = field
           .closest('[role="dialog"]')
-          .querySelector(".buzz-dialog-header");
+          .querySelector(".colmenis-dialog-header");
         return (
           field.getBoundingClientRect().top <
           header.getBoundingClientRect().bottom
@@ -662,7 +664,7 @@ test("agent cards expose selection and creation preserves focus and avatar choic
       name.evaluate((field) => {
         const header = field
           .closest('[role="dialog"]')
-          .querySelector(".buzz-dialog-header");
+          .querySelector(".colmenis-dialog-header");
         return (
           field.getBoundingClientRect().top >=
           header.getBoundingClientRect().bottom
@@ -802,7 +804,9 @@ test("scaled import controls keep pointer actions on their own agent", async ({
   page,
 }) => {
   await page.goto("/tests/fixtures/agent-library.html?import");
-  await page.evaluate(() => localStorage.setItem("buzz-font-scale.v1", "1.1"));
+  await page.evaluate(() =>
+    localStorage.setItem("colmenis-font-scale.v1", "1.1"),
+  );
   for (const colorScheme of ["light", "dark"]) {
     await page.emulateMedia({ colorScheme });
     for (const width of [361, 800]) {
@@ -874,7 +878,7 @@ test("team imports explain scope before running and restore the trigger on cance
   page,
 }) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-font-scale.v1", "1.25"),
+    localStorage.setItem("colmenis-font-scale.v1", "1.25"),
   );
   for (const [colorScheme, width] of [
     ["light", 361],

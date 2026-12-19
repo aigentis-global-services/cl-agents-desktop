@@ -1,4 +1,4 @@
-/** Old Buzz relay defaults. The relay may enforce a lower deployment policy. */
+/** The classic app relay defaults. The relay may enforce a lower deployment policy. */
 export const MIB = 1024 * 1024;
 export const UPLOAD_MAX_BYTES = 500 * MIB;
 export const UPLOAD_TIMEOUT_MS = 600_000;
@@ -19,8 +19,8 @@ export function imageType(bytes: Uint8Array): string | undefined {
   if (text(0, 4) === "RIFF" && text(8, 12) === "WEBP") return "image/webp";
   return undefined;
 }
-// Relay content rejections carry only error text (block/buzz
-// crates/buzz-media/src/error.rs); name the rule instead of a generic failure.
+// Relay content rejections carry only error text (aigentis-global-services/cl-agents-core
+// crates/colmenis-media/src/error.rs); name the rule instead of a generic failure.
 const RELAY_REJECTIONS = [
   // The relay sniffs the bytes and refuses the type it finds.
   [/(unknown|disallowed) content type|unsupported container/i, "type"],
