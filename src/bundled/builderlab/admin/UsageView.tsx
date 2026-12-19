@@ -5,6 +5,7 @@ import { LoadingRegion } from "../../../shared/design-system/ui/LoadingRegion";
 import { ChartBarIcon } from "../../../shared/design-system/icons";
 import type { AdminClient } from "./client";
 import { count, date, dateTime, spendMoney } from "./format";
+import { LocalAgents } from "./LocalAgents";
 import { LoadFailure, Meter } from "./parts";
 import type { AgentSpend, SpendSummary, Tokens } from "./schema";
 import { useLoad } from "./use-load";
@@ -45,7 +46,12 @@ export function UsageView({
       ) : state.kind === "failed" ? (
         <LoadFailure error={state.error} onRetry={reload} what="usage" />
       ) : (
-        <Summary client={client} orgId={orgId} summary={state.value} />
+        <Summary
+          client={client}
+          orgId={orgId}
+          summary={state.value}
+          onChanged={reload}
+        />
       )}
     </div>
   );
@@ -55,10 +61,12 @@ function Summary({
   client,
   orgId,
   summary,
+  onChanged,
 }: {
   client: AdminClient;
   orgId: string;
   summary: SpendSummary;
+  onChanged(): void;
 }) {
   const workspaces = byDescendingSpend(summary.workspaces);
   const agents = byDescendingSpend(summary.agents);
@@ -67,9 +75,16 @@ function Summary({
   const ownerName = useOwnerNames(
     client,
     orgId,
-    agents.map((agent) => agent.workspaceId),
+    // People of every workspace can have a gateway key, not only agent owners.
+    [
+      ...agents.map((agent) => agent.workspaceId),
+      ...(summary.people ? workspaces.map((w) => w.workspaceId) : []),
+    ],
   );
-  const empty = summary.totalUsd === 0 && agents.length === 0;
+  const empty =
+    summary.totalUsd === 0 &&
+    agents.length === 0 &&
+    (summary.people?.length ?? 0) === 0;
   return (
     <div className="grid gap-6">
       <section aria-label="This month" className="grid gap-2">
@@ -213,6 +228,16 @@ function Summary({
           </section>
         </>
       )}
+      {summary.people && (
+        <LocalAgents
+          client={client}
+          orgId={orgId}
+          people={summary.people}
+          truncated={summary.peopleTruncated === true}
+          ownerName={ownerName}
+          onChanged={onChanged}
+        />
+      )}
       <div className="grid gap-1">
         <p className="m-0 text-body-sm">
           Not attributed to an agent: {spendMoney(summary.unattributedUsd)}.
@@ -220,9 +245,10 @@ function Summary({
           model connection.
         </p>
         <p className="m-0 text-caption text-subtle">
-          Only calls through the Colmenis model gateway are counted. Agents
-          running on someone’s own computer with their own account aren’t
-          included, so this isn’t a bill.
+          Only calls through the Colmenis model gateway are counted. Agents on
+          someone’s own computer count when they use that person’s gateway key;
+          one run with a personal provider account isn’t included, so this isn’t
+          a bill.
         </p>
       </div>
     </div>

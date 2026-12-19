@@ -16,9 +16,17 @@ import { ApiKeyForm } from "../../features/settings/ApiKeyForm";
 import inlineStyles from "../../shared/InlineReference.module.css";
 import { deviceEnvNames, ownEnvNames } from "../agents/agent-env";
 import { ENV, type Spawn } from "./claude";
+import {
+  ORG_GATEWAY_SECRET,
+  orgGatewayStatus,
+  refusal,
+} from "../../features/agent-harness/org-gateway";
 import { PROCESS_LIMIT } from "./sessions";
 import type { ClaudeSetup } from "./setup";
 
+/** Claude's own model aliases, which `ANTHROPIC_DEFAULT_*_MODEL` maps onto
+ * the organization gateway's models. */
+const ALIAS = /^(default|best|opus|sonnet|haiku|opusplan)(\[1m\])?$/;
 const NO_KEY =
   "Claude needs an Anthropic API key. Add one in Settings → Claude.";
 /** What setup says while Claude has no working setup: either way works. */
@@ -348,6 +356,10 @@ export class ClaudeAuth {
       // Buzz's copy, and the protected release (`claude-protected-*`).
       if (id !== "claude" && !id.startsWith("claude-protected-"))
         return spawn(id, options);
+      // An organization agent runs on its organization's gateway: never the
+      // person's own setup or a saved key, which native removes from it.
+      if (options?.secrets?.includes(ORG_GATEWAY_SECRET))
+        return spawn(id, await this.organization(options));
       const args = options?.args ?? [];
       // The person's own setup is in `~/.claude`, so a Claude given a folder
       // of its own, a security review's, runs with the key. A protected
@@ -368,6 +380,27 @@ export class ClaudeAuth {
         secrets: [...(options?.secrets ?? []), "anthropic-api-key"],
       });
     };
+  }
+
+  /** An organization agent's launch, once its gateway is ready, on a model
+   * the gateway offers: Claude's own aliases pass, as native maps them to
+   * the gateway's models; any other model is dropped for the default. */
+  private async organization(options: NonNullable<Parameters<Spawn>[1]>) {
+    const status = await orgGatewayStatus();
+    const why = refusal(status);
+    if (why) throw new Error(why);
+    const args = [...(options.args ?? [])];
+    const at = args.indexOf("--model");
+    const model = args[at + 1];
+    if (
+      at >= 0 &&
+      !(
+        model !== undefined &&
+        (status.models?.includes(model) || ALIAS.test(model))
+      )
+    )
+      args.splice(at, 2);
+    return options.args ? { ...options, args } : options;
   }
 
   /** Security reviews' own Claude folder (absolute), which contained agents

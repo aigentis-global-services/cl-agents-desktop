@@ -5,6 +5,10 @@ import { communityDestination } from "../../features/communities/destination";
 import { relayPartition } from "../../features/relay/partition";
 import { isTauri } from "@tauri-apps/api/core";
 import { pubkeyOf } from "../../features/agents/membership";
+import {
+  organizationAgents,
+  organizationBuild,
+} from "../../features/agent-harness/org-gateway";
 import { ownerReads, readyOwnerReads } from "../../features/agents/reads";
 import type { PluginModule } from "../../plugins/api";
 import { CodexLogoIcon } from "../../shared/design-system/icons";
@@ -26,7 +30,14 @@ import { AppServer, listModels } from "./rpc";
 import { CODEX_ROUTES, HARNESS } from "./gateway";
 /** How often Buzz's copy of Codex looks for a new release. */
 const UPDATE_MS = 6 * 60 * 60_000;
-export const inject = ["agents", "host", "agentProtection"];
+export const inject = [
+  "agents",
+  "host",
+  "agentProtection",
+  // Agents of the organization's communities are refused: they run on goose
+  // or Claude Code through the organization's AI gateway.
+  ...(organizationBuild() ? ["federatedIdentity"] : []),
+];
 export const apply: PluginModule["apply"] = (ctx) => {
   // Only the desktop app can start `codex`, and setup and file uploads run
   // `bash` and `base64`, which stock Windows lacks; no unusable type elsewhere.
@@ -100,6 +111,11 @@ export const apply: PluginModule["apply"] = (ctx) => {
       ),
     CODEX_ROUTES,
   );
+  const organization = organizationAgents(
+    organizationBuild() ? ctx.federatedIdentity : undefined,
+  );
+  runtime.organization = (key) =>
+    organization(ctx.agents.relay(key)?.snapshot().origin);
   // Failed turns' notices link to where Codex signs in.
   runtime.explain = (notice) =>
     explainTurn(

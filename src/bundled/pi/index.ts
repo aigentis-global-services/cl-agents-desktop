@@ -6,6 +6,10 @@ import { usageOn } from "../../features/agents/standalone-sessions";
 // conversation. Pi answers with the in-process Buzz tools.
 import { isTauri } from "@tauri-apps/api/core";
 import { pubkeyOf } from "../../features/agents/membership";
+import {
+  organizationAgents,
+  organizationBuild,
+} from "../../features/agent-harness/org-gateway";
 import { ownerReads, readyOwnerReads } from "../../features/agents/reads";
 import { repositoriesContext } from "../../features/communities/repositories";
 import type { PluginModule } from "../../plugins/api";
@@ -21,7 +25,15 @@ export const TYPE_ID = "pi";
  * which includes the first install of Pi's packages. */
 const HANDOVER_MS = 2 * 60_000;
 
-export const inject = ["agents", "host", "agentProtection", "settingsCards"];
+export const inject = [
+  "agents",
+  "host",
+  "agentProtection",
+  "settingsCards",
+  // Agents of the organization's communities are refused: they run on goose
+  // or Claude Code through the organization's AI gateway.
+  ...(organizationBuild() ? ["federatedIdentity"] : []),
+];
 export const apply: PluginModule["apply"] = (ctx) => {
   // Only the desktop app can start the Pi host; no unusable type elsewhere.
   if (!isTauri()) return;
@@ -69,6 +81,11 @@ export const apply: PluginModule["apply"] = (ctx) => {
     (key) => agents.relay(key)?.snapshot().scope,
   );
   runtime.usageOn = usageOn(ctx.settingsCards);
+  const organization = organizationAgents(
+    organizationBuild() ? ctx.federatedIdentity : undefined,
+  );
+  runtime.organization = (key) =>
+    organization(agents.relay(key)?.snapshot().origin);
   ctx.agentProtection.registerModels({
     label: "Pi",
     models: async () => {

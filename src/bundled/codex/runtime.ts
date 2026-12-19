@@ -44,6 +44,7 @@ import {
   type StartedSections,
 } from "../../features/agent-harness/sections/compose";
 import { type Facts, LAYOUT } from "../../features/agent-harness/sections";
+import { ORGANIZATION_HARNESS } from "../../features/agent-harness/org-gateway";
 import { pubkeyOf, type AgentKey } from "../../features/agents/membership";
 import { hasOwnEnv } from "../agents/agent-env";
 import { type AgentReads, workflowMarked } from "../../features/agents/reads";
@@ -1504,7 +1505,12 @@ export class CodexRuntime {
     if (this.closingSharedServer === server)
       this.closingSharedServer = undefined;
   }
+  /** Whether the agent is an organization agent: its model calls go through
+   * the organization's AI gateway, which Codex is not pointed at yet. */
+  organization: (agent: AgentKey) => boolean = () => false;
   private open(agent?: Pick<AgentHandle, "key" | "pubkey" | "protection">) {
+    if (agent && this.organization(agent.key))
+      throw new Error(ORGANIZATION_HARNESS);
     if (agent?.protection) {
       const protection = agent.protection;
       this.assertRetired(agent.key, true);
@@ -2462,6 +2468,7 @@ export class CodexRuntime {
     if (this.disposed) throw new Error("Codex runtime is disposed");
     delivery.signal.throwIfAborted();
     const { trigger, agent } = delivery;
+    if (this.organization(agent.key)) throw new Error(ORGANIZATION_HARNESS);
     // Unaddressed watches and timers come as standalone turns (`runOnce`).
     if (
       trigger.type !== "mention" &&

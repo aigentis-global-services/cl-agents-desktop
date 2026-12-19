@@ -42,6 +42,16 @@ vi.mock("./voice", async (actual) => ({
   ...(await actual<typeof import("./voice")>()),
   openVoice: vi.fn(),
 }));
+vi.mock("../../features/agent-harness/org-gateway", async (actual) => ({
+  ...(await actual<
+    typeof import("../../features/agent-harness/org-gateway")
+  >()),
+  orgGatewayStatus: vi.fn(async () => ({
+    state: "ready",
+    models: ["claude-sonnet-5", "claude-opus-5-5"],
+    defaultModel: "claude-sonnet-5",
+  })),
+}));
 import { GATEWAY_TOKEN } from "./forwarded";
 import { AcpSession } from "../../features/agent-harness/acp/session";
 import { AgentProcess, AgentSessions, localSessions } from "./sessions";
@@ -123,6 +133,8 @@ function setup(
     canvas?: string;
     repositories?: (scope: string | undefined) => string;
     resolveDirectory?: Host["resolveDirectory"];
+    /** Every agent is an organization agent. */
+    organization?: boolean;
     protection?: AgentProtection;
     /** The owner session's native memory read. */
     memoryRead?: (
@@ -283,6 +295,7 @@ function setup(
     options.forwarding,
     options.defaultProvider,
   );
+  if (options.organization) runtime.organization = () => true;
   const published: { kind: number; content: string; tags: string[][] }[] = [];
   const agent = {
     key: self,
@@ -5448,6 +5461,24 @@ describe("goose turns through the agent gateway", () => {
       // Its goose and Buzz tools' server are gone with it.
       await expect(call()).rejects.toThrow("No Colmenis MCP server");
       expect(write).toHaveBeenCalledTimes(1);
+    } finally {
+      f.runtime.dispose();
+    }
+  });
+
+  it("runs an organization agent on the organization gateway, never through the upstream gateway or a provider of its own", async () => {
+    const g = gateway();
+    const f = setup({
+      forwarding: g.forwarding,
+      provider: "databricks",
+      organization: true,
+    });
+    try {
+      await f.deliver(root, dispatched());
+      await vi.waitFor(() => expect(f.fake.geese.length).toBeGreaterThan(0));
+      expect(g.opens).toEqual([]);
+      for (const goose of f.fake.geese)
+        expect(goose.options.secrets).toEqual(["agent-env", "org-gateway"]);
     } finally {
       f.runtime.dispose();
     }

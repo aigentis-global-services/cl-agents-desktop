@@ -7,6 +7,7 @@ import { Header } from "../../shared/design-system/ui/Header";
 import { LoadingRegion } from "../../shared/design-system/ui/LoadingRegion";
 import { PreferenceRow } from "../../shared/design-system/ui/PreferenceRow";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
+import { OrganizationGatewayRow } from "../../features/agent-harness/OrganizationGatewayRow";
 import { SignIn } from "./auth";
 import { SavedApiKey } from "../../features/settings/SavedApiKey";
 import type { ClaudeSetup } from "./setup";
@@ -213,6 +214,7 @@ export function ClaudeSettings({
             </SettingsGroup>
           )}
         </LoadingRegion>
+        <OrganizationGatewayRow />
       </div>
       {configured === false && (
         <SignIn

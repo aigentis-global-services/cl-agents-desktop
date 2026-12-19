@@ -139,6 +139,8 @@ function setup(
   thread: readonly EventData[] = [],
   options: Readonly<{
     hold?: boolean;
+    /** Every agent is an organization agent. */
+    organization?: boolean;
     starting?: Promise<void>;
     workflowAuthority?: string;
     signal?: AbortSignal;
@@ -336,6 +338,7 @@ function setup(
     undefined,
     options.gatewayRoute,
   );
+  if (options.organization) runtime.organization = () => true;
   const published: { kind: number; content: string; tags: string[][] }[] = [];
   const publish = vi.fn(async (template: (typeof published)[number]) => {
     published.push(template);
@@ -526,6 +529,55 @@ it("hands a mention to its thread's session", async () => {
   // It runs the agent, so it asks for the agent environment variables.
   expect(claude?.options.secrets).toEqual(["agent-env"]);
   expect(published).toEqual([]);
+});
+
+it("starts an organization agent's claude on the organization gateway, and no other process", async () => {
+  const mention = message("2", "@Claude hi", {
+    tags: [
+      ["h", channel],
+      ["p", self],
+    ],
+  });
+  const { deliver, claudes, spawns } = setup([], { organization: true });
+  await deliver({ type: "mention", event: mention });
+  await flush(10);
+  const claude = claudes().find((process) => process.prompts.length);
+  expect(claude?.options.secrets).toEqual(["agent-env", "org-gateway"]);
+  expect(claude?.options.envAgent).toBe(self);
+  // Only the agent's turns use the gateway: the header check does not.
+  const check = spawns.find(([id]) => id === "inherited-headers")?.[1];
+  expect(check?.secrets ?? []).not.toContain("org-gateway");
+});
+
+it("runs an organization's protected agent on the organization's gateway", async () => {
+  const f = setup([], { hold: true, organization: true });
+  const protection = {
+    key: "policy",
+    stateKey: "revision",
+    processProtection: { readOnlyPaths: [], hiddenPaths: [] },
+    assertAvailable() {},
+    check: vi.fn<AgentProtection["check"]>().mockResolvedValue(),
+    spawn: async () => {
+      throw new Error("Unused protected runtime");
+    },
+  };
+  await f.deliver(
+    { type: "mention", event: message("1", "Howzit") },
+    { agent: { ...f.agent, protection } as unknown as Delivery["agent"] },
+  );
+  await vi.waitFor(() =>
+    expect(f.claudes().some((worker) => worker.prompts.length)).toBe(true),
+  );
+  const worker = f.claudes().find((candidate) => candidate.prompts.length);
+  try {
+    expect(worker?.id).toMatch(/^claude-protected-/);
+    // The pinned copy gets the gateway, never the person's variables.
+    expect(worker?.options.secrets).toEqual(["org-gateway"]);
+    expect(worker?.options.envAgent).toBe(self);
+  } finally {
+    worker?.finish();
+    await f.runtime.retire(self);
+  }
 });
 
 const threadMention = (id: string, created_at: number) => {

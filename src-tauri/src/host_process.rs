@@ -575,6 +575,20 @@ pub(crate) async fn plugin_host_process_spawn<R: tauri::Runtime>(
         &app.state(),
     )
     .await?;
+    // Last, so the organization's gateway outranks every list and the plugin.
+    if secrets.iter().any(|s| s == crate::org_gateway::SECRET) {
+        crate::org_gateway::apply(
+            &mut command,
+            &secrets,
+            &plugin,
+            &declared.id,
+            &revision,
+            env_agent.as_deref(),
+            &environment,
+            &app.state::<std::sync::Arc<crate::org_gateway::OrgGateway>>(),
+        )
+        .await?;
+    }
     if let Some(mcp) = mcp {
         command.env(
             "BUZZ_AGENT_CONNECTION",
@@ -685,7 +699,7 @@ pub(crate) async fn grant_secrets(
     shared: &crate::claude_key::ClaudeKey,
 ) -> Result<(), String> {
     for secret in secrets {
-        if secret == crate::agent_env::SECRET {
+        if secret == crate::agent_env::SECRET || secret == crate::org_gateway::SECRET {
             continue;
         }
         if secret != crate::claude_key::SECRET || !crate::claude_key::may_have(plugin, process_id) {

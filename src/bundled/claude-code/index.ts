@@ -7,6 +7,10 @@ import { repositoriesContext } from "../../features/communities/repositories";
 import { isTauri } from "@tauri-apps/api/core";
 import { type ComponentType, createElement } from "react";
 import { pubkeyOf } from "../../features/agents/membership";
+import {
+  organizationAgents,
+  organizationBuild,
+} from "../../features/agent-harness/org-gateway";
 import { ownerReads, readyOwnerReads } from "../../features/agents/reads";
 import { withProviderWords } from "../../features/agents/failure-words";
 import { PROTECTED_NEEDS, refusedByBuzz } from "./auth";
@@ -41,6 +45,8 @@ export const inject = [
   "agentProtection",
   "navigation",
   "settingsCards",
+  // Agents of the organization's communities run on its AI gateway.
+  ...(organizationBuild() ? ["federatedIdentity"] : []),
 ];
 export const apply: PluginModule["apply"] = (ctx) => {
   // Only the desktop app can start `claude`, and setup and file uploads run
@@ -172,6 +178,11 @@ export const apply: PluginModule["apply"] = (ctx) => {
     },
   );
   runtime.usageOn = usageOn(ctx.settingsCards);
+  const organization = organizationAgents(
+    organizationBuild() ? ctx.federatedIdentity : undefined,
+  );
+  runtime.organization = (key) =>
+    organization(agents.relay(key)?.snapshot().origin);
   /** A Claude agent is running, so Buzz's copy is needed; unknown until the
    * agents have loaded. */
   let needed: boolean | undefined;

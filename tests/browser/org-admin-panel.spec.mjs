@@ -210,7 +210,11 @@ test("an admin reviews the agents and acts on them, then reads this month's usag
   await expect(
     page.getByRole("table", { name: "Spend by agent" }),
   ).toContainText("Old importer");
-  await expect(page.getByText(/own computer/)).toBeVisible();
+  const local = page.getByRole("region", { name: "Local agents" });
+  await expect(local.getByText("Gateway access on")).toBeVisible();
+  await expect(
+    local.getByRole("button", { name: /^Revoke gateway access for/ }),
+  ).toBeVisible();
   await shot(page, "15-usage");
   expect(errors).toEqual([]);
 });

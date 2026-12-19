@@ -664,11 +664,74 @@ export type SpendSummary = Readonly<{
   /** More agents spent than the summary lists. */
   agentsTruncated: boolean;
   unattributedUsd: number;
+  /** Who spent through a gateway key this month, with their local agents.
+   * Absent on a runtime that does not report them. */
+  people?: readonly PersonSpend[];
+  /** More people than the summary lists. */
+  peopleTruncated?: boolean;
+}>;
+/** What a local agent, run on a person's computer, spent through their key. */
+export type LocalAgentSpend = Readonly<{
+  /** The agent's Nostr key (hex), as its calls tagged themselves: reported by
+   * the desktop, so attribution rather than proof. */
+  agentPubkey: string;
+  spendUsd: number;
+  tokens: Tokens;
+}>;
+export const GATEWAY_ACCESS = ["enabled", "revoked"] as const;
+export type GatewayAccess = (typeof GATEWAY_ACCESS)[number] | "unknown";
+export type PersonSpend = Readonly<{
+  subject: string;
+  spendUsd: number;
+  tokens: Tokens;
+  /** The monthly budget of the person's key. */
+  budgetUsd: number | null;
+  gatewayAccess: GatewayAccess;
+  /** The live key's expiry; null without one. */
+  keyExpiresAt: string | null;
+  localAgents: readonly LocalAgentSpend[];
+  /** Spend of the person's key that names no local agent. */
+  untaggedUsd: number;
+}>;
+export type GatewayAccessChange = Readonly<{
+  subject: string;
+  gatewayAccess: GatewayAccess;
+  revokedAt: string | null;
 }>;
 
 function parseTokens(raw: Raw): Tokens {
   const tokens = record(raw.tokens, "tokens");
   return { input: number(tokens, "input"), output: number(tokens, "output") };
+}
+
+function parsePersonSpend(item: unknown): PersonSpend {
+  const row = record(item, "person spend");
+  return {
+    subject: text(row, "subject"),
+    spendUsd: number(row, "spend_usd"),
+    tokens: parseTokens(row),
+    budgetUsd: nullableNumber(row, "budget_usd"),
+    gatewayAccess: oneOf(GATEWAY_ACCESS, row.gateway_access),
+    keyExpiresAt: nullableText(row, "key_expires_at"),
+    localAgents: list(row, "local_agents", (agent) => {
+      const local = record(agent, "local agent spend");
+      return {
+        agentPubkey: text(local, "agent_pubkey"),
+        spendUsd: number(local, "spend_usd"),
+        tokens: parseTokens(local),
+      };
+    }),
+    untaggedUsd: nullableNumber(row, "untagged_usd") ?? 0,
+  };
+}
+
+export function parseGatewayAccess(value: unknown): GatewayAccessChange {
+  const raw = record(value, "gateway access");
+  return {
+    subject: text(raw, "subject"),
+    gatewayAccess: oneOf(GATEWAY_ACCESS, raw.gateway_access),
+    revokedAt: nullableText(raw, "revoked_at"),
+  };
 }
 
 export function parseSpendSummary(value: unknown): SpendSummary {
@@ -711,6 +774,12 @@ export function parseSpendSummary(value: unknown): SpendSummary {
     }),
     agentsTruncated: raw.agents_truncated,
     unattributedUsd: number(raw, "unattributed_usd"),
+    ...(Array.isArray(raw.people)
+      ? {
+          people: list(raw, "people", parsePersonSpend),
+          peopleTruncated: raw.people_truncated === true,
+        }
+      : {}),
   };
 }
 

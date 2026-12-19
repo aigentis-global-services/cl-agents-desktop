@@ -126,8 +126,12 @@ export type HostProcessOptions = Readonly<{
    * only for the processes it belongs to: `anthropic-api-key`
    * (`ANTHROPIC_API_KEY`) for Buzz's Claude, set after `env`, and `agent-env`,
    * the environment variables saved for every local agent, then those of the
-   * local agent `envAgent`, set before `env` so the harness's own win. */
-  secrets?: readonly ("anthropic-api-key" | "agent-env")[];
+   * local agent `envAgent`, set before `env` so the harness's own win.
+   * `org-gateway` points an organization agent's Claude or goose at the
+   * organization's AI gateway with its person's key, tagged with `envAgent`;
+   * it is set last, wins over every other source, removes personal
+   * credentials, and fails the launch when no gateway is ready. */
+  secrets?: readonly ("anthropic-api-key" | "agent-env" | "org-gateway")[];
   /** The local agent (pubkey) whose own environment variables `agent-env`
    * adds. Native checks it is a local, unprotected agent here. */
   envAgent?: string;

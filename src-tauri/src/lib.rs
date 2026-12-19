@@ -81,6 +81,7 @@ mod media_context_menu;
 mod microphone;
 #[cfg(target_os = "macos")]
 mod mouse_nav;
+mod org_gateway;
 #[cfg(target_os = "macos")]
 mod reshow;
 #[cfg(any(target_os = "macos", test))]
@@ -951,6 +952,7 @@ fn commands<R: tauri::Runtime>() -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Sen
         claude_key::claude_api_key_status,
         claude_key::claude_api_key_set,
         claude_key::claude_api_key_clear,
+        org_gateway::org_gateway_status,
         jev::jev_classifier_status,
         jev::jev_classifier_set_key,
         jev::jev_classifier_clear_key,
@@ -1040,6 +1042,7 @@ pub fn run() {
     });
     let federated_identity = federated_identity::FederatedIdentity::new()
         .unwrap_or_else(|message| sign_out::exit_with(&message));
+    let org_gateway = std::sync::Arc::new(org_gateway::OrgGateway::new(federated_identity.clone()));
     let identity = IdentityHost::default();
     let identifier = context.config().identifier.clone();
     let builder = tauri::Builder::default();
@@ -1068,6 +1071,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(app_navigation::init())
         .manage(federated_identity.clone())
+        .manage(org_gateway.clone())
         .manage(federated_identity::access::Registrations::default())
         .manage(federated_identity::socket::Sockets::default())
         .setup(move |app| {
@@ -1098,6 +1102,10 @@ pub fn run() {
             relay::watch_refusals(app.handle().clone());
             app.state::<federated_identity::FederatedIdentity>()
                 .watch(app.handle().clone());
+            org_gateway::watch(
+                &app.state::<federated_identity::FederatedIdentity>(),
+                org_gateway.clone(),
+            );
             if let Some(window) = app.get_webview_window("main") {
                 if let Err(error) = window_state::restore(&window.as_ref().window()) {
                     eprintln!("Could not restore Buzz window: {error}");

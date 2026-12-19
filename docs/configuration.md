@@ -260,6 +260,27 @@ BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG='{"version":1,"id":"colmenis-dev","identity
 The dev server becomes the build's Builderlab, with production after it. Hosted
 communities show `BUZZ_COMMUNITY_HOST_SUFFIX` (default `relay.colmenis.ai`).
 
+### Organization agents and the AI gateway
+
+No input: in a build with a federated-identity descriptor, a local agent whose
+community is one of the descriptor's `communityHosts` is an organization agent.
+Its Claude Code or goose runs on the organization's AI gateway with the signed-in
+person's key (`POST {apiBasePath}v3/beekeeper/get-gateway-key`, called by native
+code with the session). Native code sets, for that process only:
+
+- Claude Code: `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`,
+  `ANTHROPIC_CUSTOM_HEADERS` (`x-litellm-tags: colmenis-agent:<agent pubkey>`),
+  `ANTHROPIC_MODEL`, `ANTHROPIC_DEFAULT_{OPUS,SONNET,HAIKU}_MODEL`,
+  `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`.
+- goose: its LiteLLM provider (`GOOSE_PROVIDER=litellm`, `LITELLM_HOST`,
+  `LITELLM_API_KEY`, `LITELLM_CUSTOM_HEADERS`, `GOOSE_MODEL`).
+
+It removes `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and every other personal
+credential or provider choice, including those from the agent environment
+lists, and the launch fails when no gateway is ready: it never falls back to a
+personal key. Agents of other communities keep the person's own setup. Codex and
+Pi do not run organization agents yet.
+
 ## Builderlab
 
 The build's Builderlab is its first sign-in server. With no server added,
