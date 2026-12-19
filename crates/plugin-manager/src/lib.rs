@@ -3237,7 +3237,7 @@ mod tests {
     /// to a fixed path, and the whole list still fits one grant.
     #[test]
     fn builderlab_routes_include_the_organization_admin_api_within_one_grant() {
-        const ADMIN_ROUTES: [&str; 36] = [
+        const ADMIN_ROUTES: [&str; 37] = [
             "orgs/list",
             "orgs/get",
             "orgs/update",
