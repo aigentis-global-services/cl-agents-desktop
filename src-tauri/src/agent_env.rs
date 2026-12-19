@@ -184,6 +184,11 @@ const PATHS: &[&str] = &[
     "APPDATA",
 ];
 
+/// Variables that choose a model, provider or endpoint; users cannot set them.
+pub(crate) fn blocked() -> &'static [&'static str] {
+    BLOCKED
+}
+
 /// The `secrets` name an agent launch asks for the list by.
 pub(crate) const SECRET: &str = "agent-env";
 
