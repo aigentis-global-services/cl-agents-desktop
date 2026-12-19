@@ -10,6 +10,8 @@ use rustls::crypto::{
 use secp256k1::{PublicKey, Secp256k1, SecretKey, XOnlyPublicKey};
 use uuid::Uuid;
 
+// Wire format, kept for compatibility with stored backups: both labels are
+// sealed into every backup.
 const INFO: &[u8] = b"buzz/nsec-backup/v1";
 const AAD_DOMAIN: &[u8] = b"buzz/nsec-backup/aad/v1";
 const INVALID: &str = "Backup enrollment could not be verified";

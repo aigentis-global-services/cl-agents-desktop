@@ -65,7 +65,7 @@ fn details(event: &EventTemplate) -> bool {
             .trim_end_matches(char::is_whitespace)
             == name
         && about.chars().count() <= 1000
-        && !about.contains("Colmenis Huddle (")
+        && !about.contains(super::huddle::HUDDLE_MARKER)
 }
 
 fn details_labels(labels: &[Vec<String>]) -> bool {

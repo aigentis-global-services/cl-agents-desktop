@@ -133,7 +133,10 @@ impl Paths {
         others.retain(|path| *path != app_data);
         others.dedup();
         Some(Self {
-            marker: data.join(marker_name(identifier, colmenis_credential_store::HUMAN_STORE)),
+            marker: data.join(marker_name(
+                identifier,
+                colmenis_credential_store::HUMAN_STORE,
+            )),
             finished: data.join(finished_name(colmenis_credential_store::HUMAN_STORE)),
             lock: data.join(LOCK),
             key_lock: data.join(key_lock_name(colmenis_credential_store::HUMAN_STORE)),
@@ -327,8 +330,9 @@ pub(crate) fn remove_local_agents(
     }
     // The pending erase runs before the temporary startup migration.
     for folder in [AGENTS, migrate_agents::LEGACY] {
-        let agents =
-            colmenis_agent_controller::AppAgents::open(app_data.join(folder).join("identities.json"));
+        let agents = colmenis_agent_controller::AppAgents::open(
+            app_data.join(folder).join("identities.json"),
+        );
         crate::agent_env::forget_registry(&agents, env)?;
         agents.delete_keys(credentials)?;
     }

@@ -1,5 +1,6 @@
 //! Links `~/.local/bin/colmenis` to the CLI bundled in the running app, so `colmenis`
-//! works in a terminal. Startup relinks a dangling link or one to a Colmenis app's
+//! works in a terminal, and `~/.local/bin/buzz` too, for scripts written before
+//! the Colmenis rename. Startup relinks a dangling link or one to a Colmenis app's
 //! CLI, so that link follows updates and moves; a link to another CLI stays.
 //! Agents don't need it: `colmenis-agent-command` puts its own `colmenis` first.
 use std::path::{Component, Path};
@@ -24,22 +25,41 @@ pub(crate) fn owns(development: bool, identifier: &str, appimage: bool, cli: &Pa
         && identifier == crate::sign_out::legacy_identifier::CURRENT
 }
 
-/// Points `local_bin/colmenis` at `cli`. Replaces a symlink that dangles or points
-/// at a Colmenis app's CLI, and leaves any other link, file or directory alone.
+/// The links this app keeps in `~/.local/bin`.
+// TODO(rename-cleanup): drop `buzz` once scripts call `colmenis`.
+const LINKS: [&str; 2] = ["colmenis", "buzz"];
+/// Where a Colmenis app's CLI is, by the end of its path: this app's, and the
+/// ones apps from before the Colmenis rename bundled.
+const BUNDLED_CLIS: [&str; 3] = [
+    "Contents/Resources/bin/colmenis",
+    // TODO(rename-cleanup): the CLI apps from before the rename bundled.
+    "Contents/Resources/bin/buzz",
+    // TODO(rename-cleanup): the classic app's CLI (`legacy_cli_shortcut`).
+    "Buzz.app/Contents/MacOS/buzz",
+];
+
+/// Points each of `LINKS` in `local_bin` at `cli`. Replaces a symlink that
+/// dangles or points at a Colmenis app's CLI, and leaves any other link, file
+/// or directory alone. Every link is tried; the first error is returned.
 pub(crate) fn ensure(local_bin: &Path, cli: &Path) -> std::io::Result<()> {
-    let link = local_bin.join("colmenis");
+    LINKS
+        .iter()
+        .map(|name| ensure_link(&local_bin.join(name), local_bin, cli))
+        .fold(Ok(()), Result::and)
+}
+
+fn ensure_link(link: &Path, local_bin: &Path, cli: &Path) -> std::io::Result<()> {
     match link.symlink_metadata() {
         Ok(meta) if meta.file_type().is_symlink() => {
-            let target = std::fs::read_link(&link)?;
+            let target = std::fs::read_link(link)?;
             if target == cli {
                 return Ok(());
             }
-            let colmenis = target.ends_with("Contents/Resources/bin/colmenis")
-                || target.ends_with("Buzz.app/Contents/MacOS/colmenis");
+            let colmenis = BUNDLED_CLIS.iter().any(|end| target.ends_with(end));
             if link.exists() && !colmenis {
                 return Ok(());
             }
-            std::fs::remove_file(&link)?;
+            std::fs::remove_file(link)?;
         }
         Ok(_) => return Ok(()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
@@ -66,14 +86,14 @@ mod tests {
             cfg!(debug_assertions) && development(false),
             "a debug build is development"
         );
-        let cli = Path::new("/Applications/Buzz.app/Contents/Resources/bin/colmenis");
+        let cli = Path::new("/Applications/Colmenis.app/Contents/Resources/bin/colmenis");
         assert!(!owns(development(false), CURRENT, false, cli));
         assert!(owns(false, CURRENT, false, cli));
         assert!(!owns(false, CURRENT, true, cli));
         assert!(!owns(false, "com.colmenis.desktop.dev", false, cli));
         for temporary in [
-            "/Volumes/Colmenis/Buzz.app/Contents/Resources/bin/colmenis",
-            "/private/var/folders/x/AppTranslocation/1/d/Buzz.app/Contents/Resources/bin/colmenis",
+            "/Volumes/Colmenis/Colmenis.app/Contents/Resources/bin/colmenis",
+            "/private/var/folders/x/AppTranslocation/1/d/Colmenis.app/Contents/Resources/bin/colmenis",
         ] {
             assert!(!owns(false, CURRENT, false, Path::new(temporary)));
         }
@@ -81,11 +101,36 @@ mod tests {
 
     #[test]
     fn links_replaces_colmenis_links_and_leaves_others() {
+        for name in ["colmenis", "buzz"] {
+            replaces_colmenis_links_and_leaves_others(name);
+        }
+    }
+
+    #[test]
+    fn links_both_names_and_relinks_the_ones_from_before_the_rename() {
+        let root = tempfile::tempdir().unwrap();
+        let root = root.path();
+        let cli = root.join("Colmenis.app/Contents/Resources/bin/colmenis");
+        let local_bin = root.join(".local/bin");
+        fs::create_dir_all(&local_bin).unwrap();
+        for (name, old) in [
+            ("buzz", "Old.app/Contents/Resources/bin/buzz"),
+            ("colmenis", "Buzz.app/Contents/MacOS/buzz"),
+        ] {
+            symlink(root.join(old), local_bin.join(name)).unwrap();
+        }
+        ensure(&local_bin, &cli).unwrap();
+        for name in ["colmenis", "buzz"] {
+            assert_eq!(fs::read_link(local_bin.join(name)).unwrap(), cli, "{name}");
+        }
+    }
+
+    fn replaces_colmenis_links_and_leaves_others(name: &str) {
         let root = tempfile::tempdir().unwrap();
         let root = root.path();
         let (cli, other) = (root.join("cli"), root.join("other"));
         let local_bin = root.join(".local/bin");
-        let link = local_bin.join("colmenis");
+        let link = local_bin.join(name);
         ensure(&local_bin, &cli).unwrap();
         assert_eq!(
             fs::read_link(&link).unwrap(),
@@ -104,7 +149,7 @@ mod tests {
         symlink(&bundled, &link).unwrap();
         ensure(&local_bin, &cli).unwrap();
         assert_eq!(fs::read_link(&link).unwrap(), cli, "another Colmenis's CLI");
-        let custom = root.join("src/colmenis/target/release/colmenis");
+        let custom = root.join("src/colmenis/target/release").join(name);
         fs::create_dir_all(custom.parent().unwrap()).unwrap();
         fs::write(&custom, "").unwrap();
         fs::remove_file(&link).unwrap();

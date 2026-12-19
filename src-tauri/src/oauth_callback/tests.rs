@@ -17,8 +17,8 @@ fn inline_csp_hash_matches_html_newline_normalization() {
 
 fn options(path: &str) -> OAuthRequest {
     OAuthRequest {
-        authorization_url: "https://provider.example/authorize?client_id=colmenis&scope=a%20b&scope=c"
-            .into(),
+        authorization_url:
+            "https://provider.example/authorize?client_id=colmenis&scope=a%20b&scope=c".into(),
         callback_path: path.into(),
         use_state: true,
     }

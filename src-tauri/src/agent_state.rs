@@ -371,7 +371,7 @@ mod tests {
         // 251 bytes, as Codex names it for a community on a 95-character host;
         // `encode` makes it 263.
         let key = format!(
-            "colmenis.codex.sessions.v4:https://agents.production.us-west-2.colmenis-workspace.platform.engineering.internal.tools.example.com:{}:{}",
+            "colmenis.codex.sessions.v4:https://agents.production.us-west-2.hive-workspace.platform.engineering.internal.tools.acme.io:{}:{}",
             "a".repeat(64),
             "b".repeat(64),
         );
@@ -404,7 +404,7 @@ mod tests {
         let state = AgentState::new(Ok(root.path().join("state")));
         // 202 bytes, as Codex names it for a community on a 47-character host.
         let key = format!(
-            "colmenis.codex.sessions.v4:https://agents.production.engineering.example.com:{}:{}",
+            "colmenis.codex.sessions.v4:https://agents.production.engineering.acme.io:{}:{}",
             "a".repeat(64),
             "b".repeat(64),
         );

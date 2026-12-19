@@ -33,9 +33,9 @@ it("signs the kind 24243 binding challenge with the desktop tag set", () => {
     ["challenge_id", challenge.challenge_id],
     ["nonce", challenge.nonce],
     ["verification_code", "123456"],
-    ["audience", "buzz:nostr-identity"],
+    ["audience", "colmenis:nostr-identity"],
     ["action", "bind_nostr_identity"],
-    ["protocol", "buzz-nostr-identity"],
+    ["protocol", "colmenis-nostr-identity"],
     ["version", "1"],
     ["origin", BUILDERLAB_ORIGIN],
     ["expires_at", challenge.expires_at],
@@ -178,7 +178,7 @@ it("forwards only allowlisted fields and ignores unknown actions", async () => {
     transfereeNpub: "npub1x",
     extra: "dropped",
   });
-  expect(h.requests.at(-1).path).toBe("/v1/buzz/communities/transfer");
+  expect(h.requests.at(-1).path).toBe("/v1/colmenis/communities/transfer");
   expect(JSON.parse(h.requests.at(-1).init.body)).toEqual({
     communityId: "c1",
     transfereeNpub: "npub1x",
@@ -192,7 +192,7 @@ it("forwards only allowlisted fields and ignores unknown actions", async () => {
 
 it("forwards the exact deletion tuple for both admission and same-UUID replay", async () => {
   const h = account({
-    "/v1/buzz/communities/delete": () =>
+    "/v1/colmenis/communities/delete": () =>
       Response.json({ status: "submitted" }, { status: 202 }),
   });
   await signIn(h);
@@ -206,7 +206,7 @@ it("forwards the exact deletion tuple for both admission and same-UUID replay", 
   };
   const admitted = await h.builderlab.call("delete", request);
   expect(builderlabResponseStatus(admitted)).toBe(202);
-  expect(h.requests.at(-1).path).toBe("/v1/buzz/communities/delete");
+  expect(h.requests.at(-1).path).toBe("/v1/colmenis/communities/delete");
   expect(JSON.parse(h.requests.at(-1).init.body)).toEqual({
     community_id: request.community_id,
     host: request.host,
@@ -215,7 +215,7 @@ it("forwards the exact deletion tuple for both admission and same-UUID replay", 
   });
   const replay = await h.builderlab.call("delete", request);
   expect(builderlabResponseStatus(replay)).toBe(202);
-  expect(h.requests.at(-1).path).toBe("/v1/buzz/communities/delete");
+  expect(h.requests.at(-1).path).toBe("/v1/colmenis/communities/delete");
   expect(JSON.parse(h.requests.at(-1).init.body)).toEqual({
     community_id: request.community_id,
     host: request.host,
@@ -223,7 +223,9 @@ it("forwards the exact deletion tuple for both admission and same-UUID replay", 
     acknowledgement_version: 1,
   });
   expect(
-    h.requests.filter((item) => item.path === "/v1/buzz/communities/delete"),
+    h.requests.filter(
+      (item) => item.path === "/v1/colmenis/communities/delete",
+    ),
   ).toHaveLength(2);
 });
 
@@ -290,7 +292,7 @@ it.each([
   ["oversize", JSON.stringify({ value: "x".repeat(70_000) })],
 ])("rejects a %s downstream response after dispatch", async (_label, body) => {
   const h = account({
-    "/v1/buzz/communities/delete": () =>
+    "/v1/colmenis/communities/delete": () =>
       new Response(body, {
         status: 202,
         headers: { "Content-Type": "application/json" },
@@ -309,11 +311,11 @@ it.each([
 
 it("binds the local key by verifying a signed challenge and passes structured errors through", async () => {
   const h = account({
-    "/v1/buzz/nostr-identities/challenge": () =>
+    "/v1/colmenis/nostr-identities/challenge": () =>
       Response.json({ ...challenge, expires_at: "2099-01-01T00:00:00Z" }),
-    "/v1/buzz/nostr-identities/verify": () =>
+    "/v1/colmenis/nostr-identities/verify": () =>
       Response.json({ identity: { pubkey_hex: "ok" } }),
-    "/v1/buzz/communities": () =>
+    "/v1/colmenis/communities": () =>
       Response.json({ error: { code: "taken" } }, { status: 409 }),
   });
   await signIn(h);
@@ -478,7 +480,7 @@ it.each(["sign-out", "new-login"])(
     const started = deferred();
     const release = deferred();
     const h = account({
-      "/v1/buzz/nostr-identities/challenge": async () => {
+      "/v1/colmenis/nostr-identities/challenge": async () => {
         started.resolve();
         await release.promise;
         return Response.json({
@@ -497,7 +499,7 @@ it.each(["sign-out", "new-login"])(
     expect(h.signs()).toBe(0);
     expect(
       h.requests.some(
-        ({ path }) => path === "/v1/buzz/nostr-identities/verify",
+        ({ path }) => path === "/v1/colmenis/nostr-identities/verify",
       ),
     ).toBe(false);
     h.builderlab.signOut();
@@ -695,8 +697,8 @@ it.each([
 it.each([
   "/v1/auth/login/exchange",
   "/v1/auth/me",
-  "/v1/buzz/communities/list",
-  "/v1/buzz/nostr-identities/current",
+  "/v1/colmenis/communities/list",
+  "/v1/colmenis/nostr-identities/current",
   "//evil.example/",
   "/v3/beekeeper/../auth/me",
   "/v3/beekeeper/%2e%2e/auth/me",
@@ -762,7 +764,7 @@ it("forwards native-validated Decisions through the same server session and comm
   );
   expect(h.requests.at(-1).init.headers).toMatchObject({
     "X-BB-Session-Credential": "secret",
-    "X-Buzz-Community": "colmenis.example.com",
+    "X-Colmenis-Community": "colmenis.example.com",
   });
   await expect(
     h.builderlab.request(
@@ -827,7 +829,7 @@ it("settles the sign-in identity binding before dispatching remote-agent operati
   const release = deferred();
   let released = false;
   const h = account({
-    "/v1/buzz/nostr-identities/challenge": async () => {
+    "/v1/colmenis/nostr-identities/challenge": async () => {
       started.resolve();
       await release.promise;
       return Response.json({

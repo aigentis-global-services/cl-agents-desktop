@@ -1,26 +1,27 @@
-// Build the `colmenis` CLI from the aigentis-global-services/cl-agents-core revision this app already depends on
-// and stage it beside the other bundled helpers. Tauri ships src-tauri/resources/bin.
+// Build the `colmenis` CLI from a pinned aigentis-global-services/cl-agents-core
+// revision and stage it beside the other bundled helpers. Tauri ships
+// src-tauri/resources/bin.
 import { spawnSync } from "node:child_process";
-import {
-  chmodSync,
-  copyFileSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-} from "node:fs";
+import { chmodSync, copyFileSync, mkdirSync, renameSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const pin =
-  /colmenis-audio-client\s*=\s*\{[^}]*\bgit\s*=\s*"(https:\/\/github\.com\/block\/colmenis\.git)"[^}]*\brev\s*=\s*"([0-9a-f]{40})"/;
+// The desktop app no longer depends on the core fork's crates, so the CLI's
+// revision is pinned here: the revision the app built its CLI from before the
+// Colmenis rename. Move it forward deliberately, with the CLI contract test
+// (scripts/test-colmenis-cli.mjs).
+export const cliSource = {
+  git: "https://github.com/aigentis-global-services/cl-agents-core.git",
+  rev: "e21606bf968b561106d6ca7272d1c6be4031366d",
+  // TODO(rename-cleanup): colmenis-cli once the core fork renames its CLI.
+  package: "buzz-cli",
+};
 
-export function colmenisPin(manifest) {
-  const match = pin.exec(manifest);
-  if (!match)
-    throw new Error(
-      "src-tauri/Cargo.toml has no colmenis-audio-client git revision to build colmenis from",
-    );
-  return { git: match[1], rev: match[2] };
+// The file the core fork's package builds, and the name it ships under.
+export function cliBinary(windows) {
+  const exe = windows ? ".exe" : "";
+  // TODO(rename-cleanup): the core fork's CLI still builds as `buzz`.
+  return { built: `buzz${exe}`, staged: `colmenis${exe}` };
 }
 
 // The build depends only on the pinned revision, never on worktree sources, so
@@ -45,15 +46,13 @@ export function cliBuildDir(target, rev) {
 
 if (import.meta.main) {
   const root = fileURLToPath(new URL("../", import.meta.url));
-  const { git, rev } = colmenisPin(
-    readFileSync(join(root, "src-tauri/Cargo.toml"), "utf8"),
-  );
+  const { git, rev, package: crate } = cliSource;
   const triple = process.env.TAURI_ENV_TARGET_TRIPLE;
   const dev = process.argv.includes("--dev");
   const windows = triple
     ? triple.includes("windows")
     : process.platform === "win32";
-  const name = windows ? "colmenis.exe" : "colmenis";
+  const { built, staged } = cliBinary(windows);
   const target = cliTarget(root);
   // A separate prefix per revision, target and profile lets Cargo skip an
   // install that is already current without --force.
@@ -79,7 +78,7 @@ if (import.meta.main) {
       cliBuildDir(target, rev),
       ...(dev ? ["--debug"] : ["--config", "profile.release.strip=true"]),
       ...(triple ? ["--target", triple] : []),
-      "colmenis-cli",
+      crate,
     ],
     { cwd: root, stdio: "inherit" },
   );
@@ -87,8 +86,8 @@ if (import.meta.main) {
   if (result.status !== 0) process.exit(result.status ?? 1);
   const destination = join(root, "src-tauri/resources/bin");
   mkdirSync(destination, { recursive: true });
-  const binary = join(destination, name);
-  copyFileSync(join(prefix, "bin", name), `${binary}.new`);
+  const binary = join(destination, staged);
+  copyFileSync(join(prefix, "bin", built), `${binary}.new`);
   chmodSync(`${binary}.new`, 0o755);
   renameSync(`${binary}.new`, binary);
   console.log(`colmenis ${rev.slice(0, 12)} staged at ${binary}`);

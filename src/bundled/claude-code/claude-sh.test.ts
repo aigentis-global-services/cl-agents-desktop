@@ -16,6 +16,7 @@ import {
   mkdtemp,
   readdir,
   readFile,
+  rename,
   rm,
   symlink,
   writeFile,
@@ -98,6 +99,23 @@ async function disk(releases: readonly string[], current?: string) {
         .sort(),
   };
 }
+
+// TODO(rename-cleanup): drop with the move in claude.sh.
+it("moves the download from before the Colmenis rename into place once", async () => {
+  const previous = await disk(["0.1.0"], "0.1.0");
+  const old = previous.dir.replace(
+    process.platform === "darwin" ? "/Colmenis/" : "/colmenis/",
+    process.platform === "darwin" ? "/Buzz/" : "/buzz/",
+  );
+  await mkdir(dirname(old), { recursive: true });
+  await rename(previous.dir, old);
+  expect(await previous.selected()).toBe("0.1.0");
+  await expect(readFile(join(old, "current"), "utf8")).rejects.toThrow();
+  // An existing folder is never replaced by an older one.
+  await mkdir(join(old, "0.9.0"), { recursive: true });
+  expect(await previous.selected()).toBe("0.1.0");
+  expect(await previous.folders()).toEqual(["0.1.0"]);
+});
 
 // Builds that fetched 0.2.0 and 0.3.0 switch in either order, or at once;
 // none prunes what another made current.

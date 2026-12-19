@@ -122,7 +122,12 @@ mod macos {
                 .unwrap();
             let args = [OsString::from("--flag"), OsString::from("two words")];
 
-            let mut command = relauncher(&open, old.id(), "/Applications/Colmenis.app".as_ref(), &args);
+            let mut command = relauncher(
+                &open,
+                old.id(),
+                "/Applications/Colmenis.app".as_ref(),
+                &args,
+            );
             let mut waiter = command.env("OLD", old.id().to_string()).spawn().unwrap();
             // Exit the old process only once the relauncher is polling it (its
             // `sleep` child is running) or has already finished without waiting.

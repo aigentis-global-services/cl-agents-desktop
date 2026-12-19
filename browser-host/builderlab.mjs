@@ -70,20 +70,20 @@ function callbackPage(status) {
 
 /** Account routes forwarded with allowlisted string fields only. */
 const ROUTES = {
-  identity: ["/v1/buzz/nostr-identities/current", []],
-  unbind: ["/v1/buzz/nostr-identities/delete", []],
-  list: ["/v1/buzz/communities/list", []],
-  availability: ["/v1/buzz/communities/availability", ["name"]],
-  create: ["/v1/buzz/communities", ["name"]],
-  archive: ["/v1/buzz/communities/archive", ["community_id"]],
-  unarchive: ["/v1/buzz/communities/unarchive", ["community_id"]],
+  identity: ["/v1/colmenis/nostr-identities/current", []],
+  unbind: ["/v1/colmenis/nostr-identities/delete", []],
+  list: ["/v1/colmenis/communities/list", []],
+  availability: ["/v1/colmenis/communities/availability", ["name"]],
+  create: ["/v1/colmenis/communities", ["name"]],
+  archive: ["/v1/colmenis/communities/archive", ["community_id"]],
+  unarchive: ["/v1/colmenis/communities/unarchive", ["community_id"]],
   delete: [
-    "/v1/buzz/communities/delete",
+    "/v1/colmenis/communities/delete",
     ["community_id", "host", "request_id", "acknowledgement_version"],
   ],
   // Builderlab's transfer endpoint takes camelCase keys.
   transfer: [
-    "/v1/buzz/communities/transfer",
+    "/v1/colmenis/communities/transfer",
     ["communityId", "transfereeNpub"],
   ],
 };
@@ -124,9 +124,9 @@ export function bindingEvent(
         ["challenge_id", challenge_id],
         ["nonce", nonce],
         ["verification_code", verification_code],
-        ["audience", "buzz:nostr-identity"],
+        ["audience", "colmenis:nostr-identity"],
         ["action", "bind_nostr_identity"],
-        ["protocol", "buzz-nostr-identity"],
+        ["protocol", "colmenis-nostr-identity"],
         ["version", "1"],
         ["origin", origin],
         ["expires_at", expires_at],
@@ -583,7 +583,7 @@ export function createBuilderlab({
           input.community.length > 253
         )
           throw new Error("Invalid decision community");
-        headers["X-Buzz-Community"] = input.community;
+        headers["X-Colmenis-Community"] = input.community;
       }
       let body = input.body;
       if (input.file) {
@@ -648,7 +648,7 @@ export function createBuilderlab({
         const session = credential;
         const started = generation;
         const challenge = await request(
-          "/v1/buzz/nostr-identities/challenge",
+          "/v1/colmenis/nostr-identities/challenge",
           { origin: new URL(api).origin },
           session,
         );
@@ -664,7 +664,7 @@ export function createBuilderlab({
           new URL(api).origin,
         );
         return request(
-          "/v1/buzz/nostr-identities/verify",
+          "/v1/colmenis/nostr-identities/verify",
           {
             challenge_id: challenge.challenge_id,
             nonce: challenge.nonce,

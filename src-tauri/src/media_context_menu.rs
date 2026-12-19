@@ -663,7 +663,11 @@ mod tests {
                 Some(format!("{hash}.mp4"))
             );
             assert_eq!(
-                media_name(&format!("colmenis-media://localhost/{image}"), Some(base), dev),
+                media_name(
+                    &format!("colmenis-media://localhost/{image}"),
+                    Some(base),
+                    dev
+                ),
                 Some(format!("{hash}.png"))
             );
             for source in [
@@ -684,7 +688,8 @@ mod tests {
         let base = "http://127.0.0.1:4321/token/";
         let hash = "a".repeat(64);
         let image = encode(&format!("https://relay.test/media/{hash}.png"));
-        let loopback = loopback_source(&format!("colmenis-media://localhost/{image}"), base).unwrap();
+        let loopback =
+            loopback_source(&format!("colmenis-media://localhost/{image}"), base).unwrap();
         assert_eq!(loopback, format!("{base}{image}"));
         // The restarted download is named as the image's own URL was.
         assert_eq!(
@@ -726,7 +731,9 @@ mod tests {
             format!("colmenis-media://localhost/other/../{image}"),
             format!("colmenis-media://localhost/../../{page}"),
             // `\` separates segments only in the loopback URL.
-            format!("colmenis-media://localhost/https:\\\\relay.test\\..\\..\\..\\media\\{hash}.png"),
+            format!(
+                "colmenis-media://localhost/https:\\\\relay.test\\..\\..\\..\\media\\{hash}.png"
+            ),
             // Characters a URL drops or escapes.
             format!("colmenis-media://localhost/{image} "),
             format!("colmenis-media://localhost/\t{image}"),
@@ -747,7 +754,10 @@ mod tests {
                 "colmenis-media://localhost/{}",
                 encode(&format!("https://relay.test/media/{hash}.png?x=1"))
             ),
-            format!("colmenis-media://localhost/{}", encode("file:///etc/passwd")),
+            format!(
+                "colmenis-media://localhost/{}",
+                encode("file:///etc/passwd")
+            ),
             "colmenis-media://localhost/".to_owned(),
             // Another scheme: a loopback download is never restarted.
             format!("{base}{image}"),

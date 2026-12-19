@@ -282,7 +282,10 @@ mod tests {
         tokio::task::JoinHandle<()>,
     ) {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
-        let url = format!("http://{}/colmenis/authorize", listener.local_addr().unwrap());
+        let url = format!(
+            "http://{}/colmenis/authorize",
+            listener.local_addr().unwrap()
+        );
         let (sent, received) = oneshot::channel();
         let sent = Arc::new(Mutex::new(Some(sent)));
         let task = tokio::spawn(async move {

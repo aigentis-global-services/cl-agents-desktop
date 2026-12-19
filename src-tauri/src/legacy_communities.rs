@@ -5,7 +5,8 @@ use rusqlite::{Connection, OpenFlags, OptionalExtension};
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 
-const COMMUNITIES_KEY: &str = "colmenis-communities";
+// The classic app's own localStorage key, read as it saved it.
+const COMMUNITIES_KEY: &str = "buzz-communities";
 
 /// One saved community: its relay and the identity it was saved for, when
 /// the classic app recorded one.

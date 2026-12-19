@@ -1,5 +1,11 @@
 //! Client-side Huddle owner. Uses the existing relay's ephemeral channels and v2 audio.
 //! No key, arbitrary signer, or arbitrary WebSocket endpoint is exposed to plugins.
+/// Wire format, kept for compatibility with stored events: a Huddle room's
+/// channel description starts with this marker.
+pub(crate) const HUDDLE_MARKER: &str = "Buzz Huddle (";
+/// A Huddle room's description before its parent channel id.
+const HUDDLE_DESCRIPTION: &str = "Buzz Huddle (buzz.huddles/v1)\nparent:";
+
 mod audio;
 
 use super::{origin, request_url, send, verify_signature, Result};
@@ -149,10 +155,7 @@ fn create(room: &str, parent: &str) -> EventTemplate {
             vec!["name".into(), "Huddle".into()],
             vec!["visibility".into(), "private".into()],
             vec!["channel_type".into(), "stream".into()],
-            vec![
-                "about".into(),
-                format!("Buzz Huddle (buzz.huddles/v1)\nparent:{parent}"),
-            ],
+            vec!["about".into(), format!("{HUDDLE_DESCRIPTION}{parent}")],
             vec!["ttl".into(), "3600".into()],
         ],
         String::new(),
@@ -842,10 +845,7 @@ mod tests {
         assert_eq!(e.tags[5], ["ttl", "3600"]);
         assert_eq!(
             e.tags[4],
-            [
-                "about",
-                &format!("Buzz Huddle (buzz.huddles/v1)\nparent:{parent}")
-            ]
+            ["about", &format!("{HUDDLE_DESCRIPTION}{parent}")]
         );
         assert_eq!(e.tags[2], ["visibility", "private"]);
         let e = lifecycle(48100, &parent, &room);

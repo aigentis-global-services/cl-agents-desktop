@@ -237,15 +237,15 @@ async fn serve(
         match path.as_str() {
             "/v1/auth/login/exchange" => (200, serde_json::json!({"session_credential":"synthetic-cli-credential"})),
             "/v1/auth/me" => (state.me_status, serde_json::json!({"subject":state.subject,"expires_at":state.expires_at})),
-            "/v1/buzz/nostr-identities/current" => (state.mapping_status,state.mapping_body.clone().unwrap_or_else(||serde_json::json!({"correlation_id":"synthetic-correlation","identity":state.mapping.as_ref().map(|key|serde_json::json!({"pubkey_hex":key}))}))),
-            "/v1/buzz/nsec-backups/enrollment" => {
+            "/v1/colmenis/nostr-identities/current" => (state.mapping_status,state.mapping_body.clone().unwrap_or_else(||serde_json::json!({"correlation_id":"synthetic-correlation","identity":state.mapping.as_ref().map(|key|serde_json::json!({"pubkey_hex":key}))}))),
+            "/v1/colmenis/nsec-backups/enrollment" => {
                 let fixture: serde_json::Value = serde_json::from_str(include_str!("fixtures/hpke_nsec_backup_v1.json")).unwrap();
                 (state.enrollment_status, serde_json::json!({"version":1,"suite":{"kem_id":16,"kdf_id":1,"aead_id":2},
                     "recipient_key_id":state.recipient_id,"service_namespace":state.namespace,"owner_id":state.owner,
                     "backup_id":uuid::Uuid::new_v4().to_string(),"nostr_pubkey":state.mapping,
                     "recipient_public_key":state.recipient_key.clone().unwrap_or_else(||URL_SAFE_NO_PAD.encode(hex::decode(fixture["recipient_public_key_sec1_hex"].as_str().unwrap()).unwrap()))}))
             },
-            "/v1/buzz/nsec-backups" => {
+            "/v1/colmenis/nsec-backups" => {
                 let envelope: serde_json::Value = serde_json::from_slice(&body).unwrap();
                 let id = envelope["backup_id"].as_str().unwrap().to_owned();
                 if let Some(previous) = state.rows.get(&id) { assert_eq!(previous, &body); }
@@ -253,13 +253,13 @@ async fn serve(
                 state.uploads.push(body);
                 (state.upload_status,serde_json::json!({"backup_id":if state.receipt_matches { id } else { uuid::Uuid::new_v4().to_string() },"stored":state.receipt_stored}))
             },
-            "/v1/buzz/nsec-backups/recovery" => (state.recovery_status,state.recovery.clone()),
+            "/v1/colmenis/nsec-backups/recovery" => (state.recovery_status,state.recovery.clone()),
             _ => panic!("unexpected synthetic route {path}"),
         }
     };
-    if (path == "/v1/buzz/nsec-backups" || path == "/v1/buzz/nsec-backups/recovery")
+    if (path == "/v1/colmenis/nsec-backups" || path == "/v1/colmenis/nsec-backups/recovery")
         && pause.load(Ordering::SeqCst)
-        || path == "/v1/buzz/nostr-identities/current" && pause_current.load(Ordering::SeqCst)
+        || path == "/v1/colmenis/nostr-identities/current" && pause_current.load(Ordering::SeqCst)
         || shared.lock().unwrap().pause_path == Some(path.as_str())
     {
         started.notify_one();
@@ -291,7 +291,7 @@ async fn overlapping_binding_triggers_back_up_after_a_stale_missing_mapping_resp
     service.release_upload.add_permits(1);
     finish_background(&host).await;
     let state = service.state.lock().unwrap();
-    assert_eq!(state.requests["/v1/buzz/nostr-identities/current"], 2);
+    assert_eq!(state.requests["/v1/colmenis/nostr-identities/current"], 2);
     assert_eq!(state.uploads.len(), 1);
     assert_eq!(state.rows.len(), 1);
     drop(state);
@@ -351,7 +351,7 @@ async fn retirement_cancels_a_queued_binding_pass_without_recreating_erased_reco
         finish_background(&host).await;
         assert!(!root.exists());
         let state = service.state.lock().unwrap();
-        assert_eq!(state.requests["/v1/buzz/nostr-identities/current"], 1);
+        assert_eq!(state.requests["/v1/colmenis/nostr-identities/current"], 1);
         assert!(state.uploads.is_empty());
     }
 }
@@ -396,7 +396,7 @@ async fn restart_retry_reuses_persisted_ciphertext_and_completion_prevents_more_
     let state = service.state.lock().unwrap();
     assert_eq!(state.uploads, vec![first.clone(), first]);
     assert_eq!(state.rows.len(), 1);
-    assert_eq!(state.requests["/v1/buzz/nsec-backups/enrollment"], 2);
+    assert_eq!(state.requests["/v1/colmenis/nsec-backups/enrollment"], 2);
 }
 
 #[tokio::test]
@@ -708,7 +708,7 @@ async fn mapping_failure_never_becomes_a_missing_binding() {
             .lock()
             .unwrap()
             .requests
-            .contains_key("/v1/buzz/nsec-backups/recovery"));
+            .contains_key("/v1/colmenis/nsec-backups/recovery"));
     }
 }
 
@@ -1155,7 +1155,7 @@ async fn explicit_current_and_historical_install_commit_selected_key_and_durable
         assert!(state.uploads.is_empty());
         assert!(!state
             .requests
-            .contains_key("/v1/buzz/nsec-backups/enrollment"));
+            .contains_key("/v1/colmenis/nsec-backups/enrollment"));
         assert_eq!(state.mapping, Some(pubkey([1; 32])));
         drop(state);
         assert_eq!(
@@ -1193,7 +1193,7 @@ async fn a_restored_key_stays_backed_up_and_its_next_pass_completes_without_uplo
     assert!(state.uploads.is_empty());
     assert!(!state
         .requests
-        .contains_key("/v1/buzz/nsec-backups/enrollment"));
+        .contains_key("/v1/colmenis/nsec-backups/enrollment"));
 }
 
 #[tokio::test]
@@ -1393,7 +1393,7 @@ async fn pending_backup_reseals_when_the_authenticated_recipient_rotates() {
         assert_eq!(new["recipient_key_id"], state.recipient_id);
         assert_eq!(new["owner_id"], old["owner_id"]);
         assert_eq!(new["nostr_pubkey"], old["nostr_pubkey"]);
-        assert_eq!(state.requests["/v1/buzz/nsec-backups/enrollment"], 2);
+        assert_eq!(state.requests["/v1/colmenis/nsec-backups/enrollment"], 2);
     }
 }
 
@@ -1924,9 +1924,9 @@ async fn a_federated_session_sends_the_current_fi_token_as_bearer_only() {
     let requests = service.state.lock().unwrap().requests.clone();
     for path in [
         "/v1/auth/me",
-        "/v1/buzz/nostr-identities/current",
-        "/v1/buzz/nsec-backups/enrollment",
-        "/v1/buzz/nsec-backups",
+        "/v1/colmenis/nostr-identities/current",
+        "/v1/colmenis/nsec-backups/enrollment",
+        "/v1/colmenis/nsec-backups",
     ] {
         assert_eq!(requests[path], 1, "{path}");
     }
@@ -1966,8 +1966,11 @@ async fn a_federated_session_is_signed_out_once_its_revision_is_not_current() {
 #[tokio::test]
 async fn a_native_sign_out_mid_pass_stops_the_next_federated_request() {
     for (paused, next) in [
-        ("/v1/auth/me", "/v1/buzz/nostr-identities/current"),
-        ("/v1/buzz/nsec-backups/enrollment", "/v1/buzz/nsec-backups"),
+        ("/v1/auth/me", "/v1/colmenis/nostr-identities/current"),
+        (
+            "/v1/colmenis/nsec-backups/enrollment",
+            "/v1/colmenis/nsec-backups",
+        ),
     ] {
         let service = Service::new().await;
         let directory = tempfile::tempdir().unwrap();

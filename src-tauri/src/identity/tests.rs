@@ -396,7 +396,7 @@ fn development_and_release_items_are_separate() {
         }
     );
     assert_eq!(credentials::HUMAN_ACCOUNT, "human");
-    assert!(!credentials::HUMAN_SERVICE.starts_with("colmenis-desktop"));
+    assert!(!credentials::HUMAN_SERVICE.starts_with("buzz-desktop"));
 }
 
 #[test]
@@ -530,9 +530,9 @@ fn builderlab_binding_signs_the_reference_kind_24243_shape() {
         ["challenge_id", "550e8400-e29b-41d4-a716-446655440000"],
         ["nonce", "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghi01234_-7"],
         ["verification_code", "123456"],
-        ["audience", "buzz:nostr-identity"],
+        ["audience", "colmenis:nostr-identity"],
         ["action", "bind_nostr_identity"],
-        ["protocol", "buzz-nostr-identity"],
+        ["protocol", "colmenis-nostr-identity"],
         ["version", "1"],
         ["origin", "https://builderlab.colmenis.ai"],
         ["expires_at", "2999-01-01T00:00:00Z"],

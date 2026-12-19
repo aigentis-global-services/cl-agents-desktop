@@ -404,8 +404,9 @@ it.skipIf(!["darwin", "linux"].includes(process.platform))(
         identities: [],
       });
       expect(await readFile(legacy, "utf8")).toBe(JSON.stringify(rows));
-      // Until the updated desktop moves it, the pre-1.0 folder is read.
-      const foundation = join(appData, "dev.local.buzz.foundation/agents");
+      // Until the updated desktop moves it, the folder from before the
+      // Colmenis rename is read.
+      const foundation = join(appData, "com.colmenis.buzz.desktop/agents");
       await mkdir(foundation, { recursive: true });
       await writeFile(
         join(foundation, "identities.json"),

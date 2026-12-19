@@ -1678,35 +1678,47 @@ fn a_linked_legacy_folder_moves_as_the_link() {
 }
 
 #[test]
-fn only_the_current_identifier_takes_every_folder_the_legacy_one_used() {
-    use legacy_identifier::{moves, CURRENT, LEGACY};
+fn each_identifier_takes_every_folder_its_pre_rename_one_used() {
+    use legacy_identifier::{moves, CURRENT, DEV, LEGACY, PILOT};
     let config: serde_json::Value =
         serde_json::from_str(include_str!("../../tauri.conf.json")).unwrap();
     assert_eq!(config["identifier"], CURRENT);
+    let pilot: serde_json::Value =
+        serde_json::from_str(include_str!("../../../config/colmenis/pilot.tauri.json")).unwrap();
+    assert_eq!(pilot["identifier"], PILOT);
     assert_eq!(
         moves("dev.local.buzz.foundation.nexus-test-012345abcdef"),
         Some(Vec::new())
     );
-    let (legacy, current) = (
-        Paths::resolve(LEGACY).unwrap(),
-        Paths::resolve(CURRENT).unwrap(),
-    );
-    // Older builds take the same all-Colmenis lock, so the move waits for them.
-    assert_eq!(legacy.lock, current.lock);
-    let moves = current.moves;
-    assert!(moves.contains(&(legacy.marker, current.marker)));
-    for path in std::iter::once(current.app_data).chain(current.others) {
-        for path in [trash(&path), path] {
-            let old = path.with_file_name(
-                path.file_name()
-                    .unwrap()
-                    .to_str()
-                    .unwrap()
-                    .replace(CURRENT, LEGACY),
-            );
-            assert!(moves.contains(&(old, path)));
+    for identifier in [CURRENT, DEV, PILOT] {
+        let previous = identifier.replacen(CURRENT, LEGACY, 1);
+        let (legacy, current) = (
+            Paths::resolve(&previous).unwrap(),
+            Paths::resolve(identifier).unwrap(),
+        );
+        // Older builds take the same all-Colmenis lock, so the move waits for them.
+        assert_eq!(legacy.lock, current.lock);
+        let moves = moves(identifier).unwrap();
+        assert!(
+            moves.contains(&(legacy.marker, current.marker)),
+            "{identifier}"
+        );
+        for path in std::iter::once(current.app_data).chain(current.others) {
+            for path in [trash(&path), path] {
+                let old = path.with_file_name(
+                    path.file_name()
+                        .unwrap()
+                        .to_str()
+                        .unwrap()
+                        .replace(identifier, &previous),
+                );
+                assert!(moves.contains(&(old, path)), "{identifier}");
+            }
         }
     }
+    // A development build never takes the installed app's pending sign-out.
+    let release = Paths::resolve(LEGACY).unwrap().marker;
+    assert!(!moves(DEV).unwrap().iter().any(|(old, _)| *old == release));
 }
 
 /// Development seed bases under `root`, app data last, with the installed
@@ -1785,7 +1797,14 @@ fn development_launches_copy_the_installed_storage_and_take_only_their_sign_out(
         Paths::resolve(LEGACY).unwrap(),
         Paths::resolve(DEV).unwrap(),
     );
-    assert_eq!(moves(DEV), Some(vec![(legacy.marker, dev.marker)]));
+    assert!(moves(DEV).unwrap().contains(&(
+        Paths::resolve(&format!("{LEGACY}.dev")).unwrap().marker,
+        dev.marker
+    )));
+    assert!(!moves(DEV)
+        .unwrap()
+        .iter()
+        .any(|(old, _)| *old == legacy.marker));
     assert_eq!(dev.seeds.last(), dirs::data_dir().as_ref());
     // Each folder copied is one the release build moves; caches aren't copied.
     let release = moves(CURRENT).unwrap();

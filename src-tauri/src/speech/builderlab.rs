@@ -121,7 +121,7 @@ pub(super) async fn connect(
     };
     let call = async {
         let response = post
-            .header("x-buzz-community", community)
+            .header("x-colmenis-community", community)
             .header("content-type", "application/json")
             .header("accept", "application/json")
             .body(body)

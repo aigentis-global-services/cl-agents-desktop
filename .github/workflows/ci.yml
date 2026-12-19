@@ -340,7 +340,7 @@ jobs:
     runs-on: &linux_8core_or_standard >-
       ${{ fromJSON(
         matrix.runner_class == 'large' &&
-        '{"group":"buzz-runners","labels":"colmenis-ubuntu-x64-8core"}' ||
+        '{"group":"buzz-runners","labels":"buzz-ubuntu-x64-8core"}' ||
         '"ubuntu-24.04"'
       ) }}
     timeout-minutes: 15

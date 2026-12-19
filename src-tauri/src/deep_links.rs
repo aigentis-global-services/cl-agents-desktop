@@ -9,6 +9,10 @@ use tauri::{ipc::Channel, Manager};
 
 /// All desktop builds use the same scheme as in-app links and Copy link.
 const SCHEME: &str = "colmenis";
+/// The scheme links used before the Colmenis rename. They still open the app,
+/// and the webview parses them like new ones; nothing emits it.
+// TODO(rename-cleanup): drop once old links no longer need to open the app.
+const LEGACY_SCHEME: &str = "buzz";
 
 /// A cold start can receive links before the webview exists. The newest are kept so
 /// a late reader still sees the user's latest intent. The OS bounds each URL's size.
@@ -36,7 +40,7 @@ fn scheme(raw: &str) -> Option<&str> {
 impl DeepLinks {
     /// Hold one OS-delivered URL for the webview.
     fn push(&self, raw: &str) -> Result<(), String> {
-        if scheme(raw) != Some(SCHEME) {
+        if !matches!(scheme(raw), Some(SCHEME | LEGACY_SCHEME)) {
             return Err("Not a colmenis deep-link scheme".to_owned());
         }
         let mut queue = self.0.lock().map_err(|_| "Deep link state unavailable")?;
@@ -179,13 +183,29 @@ mod tests {
     }
 
     #[test]
-    fn the_committed_config_declares_colmenis_and_nothing_else() {
+    fn the_committed_config_declares_colmenis_and_the_legacy_scheme_only() {
         let config: serde_json::Value =
             serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
         assert_eq!(
             config["plugins"]["deep-link"]["desktop"]["schemes"],
-            serde_json::json!([SCHEME])
+            serde_json::json!([SCHEME, LEGACY_SCHEME])
         );
+    }
+
+    #[test]
+    fn legacy_scheme_links_reach_the_webview_unchanged() {
+        let links = DeepLinks::default();
+        for raw in [
+            "buzz://channel/general".to_owned(),
+            format!("buzz://message?channel=general&id={}", "a".repeat(64)),
+            "buzz:agent-activity?agent=x".to_owned(),
+        ] {
+            links.push(&raw).unwrap();
+            assert_eq!(links.drain().unwrap(), vec![raw]);
+        }
+        for raw in ["BUZZ://channel/general", "buzzx://channel/general"] {
+            assert!(links.push(raw).is_err(), "{raw}");
+        }
     }
 
     #[test]

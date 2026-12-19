@@ -18,8 +18,10 @@ pub mod access;
 pub mod automatic;
 pub mod gateway;
 pub mod imports;
+pub mod legacy_ids;
 pub mod managed;
 mod migrate_agent_flag;
+mod migrate_legacy_ids;
 pub mod trust;
 
 pub type Result<T> = std::result::Result<T, String>;
@@ -442,21 +444,21 @@ const BUILDERLAB_FI_ROUTES: &[&str] = &[
     "v3/beekeeper/list-agent-sessions",
     "v3/beekeeper/get-agent-session-messages",
     "GET v1/auth/me",
-    "v1/buzz/nostr-identities/current",
-    "v1/buzz/nostr-identities/delete",
-    "v1/buzz/nostr-identities/challenge",
-    "v1/buzz/nostr-identities/verify",
-    "v1/buzz/nsec-backups/status",
-    "v1/buzz/communities/list",
-    "v1/buzz/communities/availability",
-    "v1/buzz/communities",
-    "v1/buzz/communities/archive",
-    "v1/buzz/communities/unarchive",
-    "v1/buzz/communities/delete",
-    "v1/buzz/communities/transfer",
-    "v1/buzz/known-communities/list",
-    "v1/buzz/known-communities/add",
-    "v1/buzz/known-communities/remove",
+    "v1/colmenis/nostr-identities/current",
+    "v1/colmenis/nostr-identities/delete",
+    "v1/colmenis/nostr-identities/challenge",
+    "v1/colmenis/nostr-identities/verify",
+    "v1/colmenis/nsec-backups/status",
+    "v1/colmenis/communities/list",
+    "v1/colmenis/communities/availability",
+    "v1/colmenis/communities",
+    "v1/colmenis/communities/archive",
+    "v1/colmenis/communities/unarchive",
+    "v1/colmenis/communities/delete",
+    "v1/colmenis/communities/transfer",
+    "v1/colmenis/known-communities/list",
+    "v1/colmenis/known-communities/add",
+    "v1/colmenis/known-communities/remove",
     // Organization admin API served by the agent runtime under the same origin.
     "v1/colmenis/admin/orgs/list",
     "v1/colmenis/admin/orgs/get",
@@ -718,12 +720,23 @@ fn enabled_by_default(id: &str) -> bool {
 /// Bundled ids that older profiles may still hold as installed plugins.
 const FORMERLY_INSTALLED: &[&str] = &["colmenis.claude-code", "colmenis.codex"];
 /// Host-owned features stay reserved even though they have no catalog entries.
-const BUILT_IN: &[&str] = &["colmenis.emoji", "colmenis.mentions", "colmenis.plugin-requests"];
+const BUILT_IN: &[&str] = &[
+    "colmenis.emoji",
+    "colmenis.mentions",
+    "colmenis.plugin-requests",
+];
 fn is_bundled(id: &str) -> bool {
     bundled_manifests().iter().any(|manifest| manifest.id == id)
 }
 fn is_reserved(id: &str) -> bool {
-    BUILT_IN.contains(&id) || is_bundled(id)
+    // TODO(rename-cleanup): a bundled plugin's id from before the rename stays
+    // reserved, since saved data with it now names the bundled plugin.
+    BUILT_IN.contains(&id)
+        || is_bundled(id)
+        || matches!(
+            legacy_ids::canonical_plugin_id(id),
+            std::borrow::Cow::Owned(_)
+        )
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -831,7 +844,10 @@ fn pin_bundled_defaults(registry: &mut Registry, existing_profile: bool) -> bool
                 } else {
                     enabled_by_default(&manifest.id)
                         || (existing_profile
-                            && matches!(manifest.id.as_str(), "colmenis.reminders" | "colmenis.workflows"))
+                            && matches!(
+                                manifest.id.as_str(),
+                                "colmenis.reminders" | "colmenis.workflows"
+                            ))
                 }
             });
     }
@@ -869,7 +885,8 @@ struct Release {
     bytes: Vec<u8>,
     signature: Option<Event>,
 }
-const RELEASE_MARKER: &str = "colmenis-plugin-release-v1";
+// Wire format, kept for compatibility with releases already signed (NIP-PS).
+const RELEASE_MARKER: &str = "buzz-plugin-release-v1";
 const RELEASE_KIND: Kind = Kind::Custom(1064);
 const UNSIGNED_PLUGIN_ERROR: &str =
     "External plugins require a signed release (plugin.artifact.json and plugin.signature.json)";
@@ -938,11 +955,12 @@ pub fn sign_release(directory: &Path, key_text: &str) -> Result<String> {
     Ok(publisher)
 }
 
-const POLICY_MARKER: &str = "colmenis-managed-plugins-v2";
+// Wire format, kept for compatibility with policies already signed.
+const POLICY_MARKER: &str = "buzz-managed-plugins-v2";
 
 /// The hex public key that signed the managed plugin policy `bytes`, given its
 /// detached signature: a signed kind 1064 event with empty content whose `x` tag is
-/// the policy's SHA-256 and whose `t` tag is `colmenis-managed-plugins-v2`.
+/// the policy's SHA-256 and whose `t` tag is `buzz-managed-plugins-v2`.
 pub fn policy_signer(bytes: &[u8], signature: &str) -> Result<String> {
     let event: Event = serde_json::from_str(signature)
         .map_err(|_| "Managed plugin policy signature is not a signed event")?;
@@ -1091,19 +1109,25 @@ pub enum InstallationResult {
 /// app has yet to fill that folder from the installed app's older one: creating
 /// it would stop the development copy, or leave both and stop the release move.
 fn default_home() -> Result<PathBuf> {
-    let data =
-        dirs::data_dir().ok_or("Cannot determine application data directory; set COLMENISODZ_HOME")?;
+    let data = dirs::data_dir()
+        .ok_or("Cannot determine application data directory; set COLMENISODZ_HOME")?;
     let (home, older, open): (_, &[_], _) = if cfg!(debug_assertions) {
         (
             "com.colmenis.desktop.dev",
-            &["com.colmenis.desktop", "dev.local.buzz.foundation"],
+            // TODO(rename-cleanup): the folders from before the Colmenis rename.
+            &[
+                "com.colmenis.desktop",
+                "com.colmenis.buzz.desktop",
+                "com.colmenis.buzz.desktop.dev",
+            ],
             "Development Colmenis has not copied the installed app's storage yet. Run `just desktop` once",
         )
     } else {
         (
             "com.colmenis.desktop",
-            &["dev.local.buzz.foundation"],
-            "Colmenis has not moved its storage to its 1.0 folder yet. Open Colmenis once",
+            // TODO(rename-cleanup): the folder from before the Colmenis rename.
+            &["com.colmenis.buzz.desktop"],
+            "Colmenis has not moved its storage to its renamed folder yet. Open Colmenis once",
         )
     };
     let home = data.join(home);
@@ -1159,7 +1183,9 @@ impl Manager {
     /// Opens the environment's plugin home, else `home`: the desktop passes its own app data folder.
     pub fn from_env(home: Option<PathBuf>) -> Result<Self> {
         Self::open(
-            std::env::var_os("COLMENISODZ_HOME").map(PathBuf::from).or(home),
+            std::env::var_os("COLMENISODZ_HOME")
+                .map(PathBuf::from)
+                .or(home),
             &std::env::var("COLMENISODZ_PROFILE").unwrap_or_else(|_| "default".into()),
             std::env::var("COLMENISODZ_SAFE_MODE").as_deref() == Ok("1"),
         )
@@ -1277,6 +1303,8 @@ impl Manager {
                     .into(),
             );
         }
+        // TODO(rename-cleanup): choices saved under the ids from before the rename.
+        let legacy = migrate_legacy_ids::migrate(&mut r);
         // These shipped as installable plugins before being bundled. The bundled copy
         // replaces the installed one; a disabled install keeps the bundled copy off.
         for id in FORMERLY_INSTALLED {
@@ -1305,7 +1333,7 @@ impl Manager {
                 .or_insert(enabled);
         }
         let pinned = pin_bundled_defaults(&mut r, self.existing_profile);
-        if renamed {
+        if renamed || legacy {
             self.save(&r)?;
         } else if pinned || docs_enabled.is_some() {
             // Readable settings must remain usable when the default snapshot
@@ -2144,6 +2172,8 @@ mod tests {
         assert_eq!(native, expected);
 
         let storage = fs::read_to_string(format!("{root}/../plugins/storage.ts")).unwrap();
+        // The formatter may wrap the condition.
+        let storage = storage.split_whitespace().collect::<Vec<_>>().join(" ");
         let mut browser_legacy_on: Vec<_> = storage
             .split("(existing && (")
             .nth(1)
@@ -2207,7 +2237,11 @@ mod tests {
 
     #[test]
     fn prebuilt_artifacts_cannot_claim_built_in_conversation_ids() {
-        for id in ["colmenis.emoji", "colmenis.mentions", "colmenis.plugin-requests"] {
+        for id in [
+            "colmenis.emoji",
+            "colmenis.mentions",
+            "colmenis.plugin-requests",
+        ] {
             let release = Release {
                 bytes: serde_json::to_vec(&serde_json::json!({
                     "manifest": { "id": id, "name": "Reserved feature", "apiVersion": 1 },
@@ -3314,7 +3348,7 @@ mod tests {
             assert!(operations.contains(&format!(
                 "POST {base}v3/beekeeper/get-agent-session-messages"
             )));
-            assert!(operations.contains(&format!("POST {base}v1/buzz/nsec-backups/status")));
+            assert!(operations.contains(&format!("POST {base}v1/colmenis/nsec-backups/status")));
             assert_eq!(operations.len(), super::BUILDERLAB_FI_ROUTES.len());
         }
         assert!(grants.commands.is_empty());
@@ -3495,6 +3529,60 @@ mod tests {
     }
 
     #[test]
+    fn settings_saved_before_the_rename_keep_their_bundled_choices() {
+        let manifest: serde_json::Value =
+            serde_json::from_str(include_str!("../../../src/bundled/codex/manifest.json")).unwrap();
+        let mut old_codex = manifest.clone();
+        old_codex["id"] = "buzz.codex".into();
+        let temp = tempfile::tempdir().unwrap();
+        let profile = temp.path().join("profiles").join("renamed");
+        fs::create_dir_all(&profile).unwrap();
+        let registry = serde_json::json!({
+            "version": 2,
+            "bundledEnabled": true,
+            "bundledOverrides": {
+                "buzz.github": false,
+                "buzz.terminal": false,
+                "colmenis.terminal": true,
+            },
+            "installed": {
+                "buzz.codex": {
+                    "manifest": old_codex,
+                    "current": "0".repeat(64),
+                    "previous": null,
+                    "enabled": false,
+                },
+            },
+        });
+        fs::write(profile.join("registry.json"), registry.to_string()).unwrap();
+        let manager = Manager::open(Some(temp.path().into()), "renamed", false).unwrap();
+        let enabled = |id: &str| {
+            manager
+                .catalog()
+                .unwrap()
+                .plugins
+                .into_iter()
+                .find(|plugin| plugin.manifest.id == id)
+                .unwrap()
+                .enabled
+        };
+        assert!(!enabled("colmenis.github"), "the old switch carries over");
+        assert!(enabled("colmenis.terminal"), "a newer choice wins");
+        assert!(
+            !enabled("colmenis.codex"),
+            "a disabled old install stays off"
+        );
+        let saved: serde_json::Value = serde_json::from_slice(
+            &fs::read(manager.storage_root().join("registry.json")).unwrap(),
+        )
+        .unwrap();
+        assert!(saved["bundledOverrides"].get("buzz.github").is_none());
+        assert!(saved["installed"].get("buzz.codex").is_none());
+        assert!(super::is_reserved("buzz.channels"), "old ids stay reserved");
+        assert!(!super::is_reserved("buzz.someone-elses"));
+    }
+
+    #[test]
     fn formerly_installed_agent_plugins_upgrade_to_the_bundled_copy() {
         let manifest: serde_json::Value = serde_json::from_str(include_str!(
             "../../../src/bundled/claude-code/manifest.json"
@@ -3542,7 +3630,10 @@ mod tests {
                 let (_temp, manager) =
                     open(serde_json::json!({ (*id): installed(id, was_enabled) }));
                 assert_eq!(enabled(&manager, id), was_enabled);
-                assert!(enabled(&manager, "colmenis.usage"), "other overrides survive");
+                assert!(
+                    enabled(&manager, "colmenis.usage"),
+                    "other overrides survive"
+                );
                 manager.change("enable", id).unwrap();
                 assert!(enabled(&manager, id));
                 manager.change("disable", id).unwrap();

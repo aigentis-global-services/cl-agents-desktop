@@ -181,7 +181,7 @@ test.each([
             email: "fixture@example.com",
             expires_at: "2030",
           });
-        if (path.endsWith("/v1/buzz/communities/delete")) {
+        if (path.endsWith("/v1/colmenis/communities/delete")) {
           upstream.push(JSON.parse(init.body));
           return Response.json({ ...request, ...result }, { status });
         }
@@ -4667,7 +4667,10 @@ test("Builderlab HTTP accepts full agent instructions and isolates the fixed nat
       });
       const forwarded = await fetch(`${h.base}/api/builderlab/${action}`, {
         method: "POST",
-        headers: { [header]: revision, "X-Buzz-Community": "colmenis.example" },
+        headers: {
+          [header]: revision,
+          "X-Colmenis-Community": "colmenis.example",
+        },
         body: JSON.stringify({ fixture: action }),
       });
       expect(forwarded.status).toBe(200);
@@ -4679,8 +4682,12 @@ test("Builderlab HTTP accepts full agent instructions and isolates the fixed nat
       });
     }
     expect(nativeCalls).toHaveLength(3);
-    expect(nativeCalls[0].headers["X-Buzz-Community"]).toBe("colmenis.example");
-    expect(nativeCalls[2].headers["X-Buzz-Community"]).toBe("colmenis.example");
+    expect(nativeCalls[0].headers["X-Colmenis-Community"]).toBe(
+      "colmenis.example",
+    );
+    expect(nativeCalls[2].headers["X-Colmenis-Community"]).toBe(
+      "colmenis.example",
+    );
   } finally {
     await h.close();
   }

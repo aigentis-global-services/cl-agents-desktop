@@ -233,10 +233,7 @@ esac
 "##,
     )
     .unwrap();
-    let (claude, key) = (
-        "com.colmenis.desktop.claude-api-key.debug",
-        "anthropic",
-    );
+    let (claude, key) = ("com.colmenis.desktop.claude-api-key.debug", "anthropic");
     add(claude, key, b"first").unwrap();
     assert_eq!(add(claude, key, b"second"), Err(Error::Occupied));
     assert_eq!(
@@ -249,7 +246,10 @@ esac
         b"second"
     );
     delete(claude, key).unwrap();
-    assert_eq!(colmenis_credential_store::read(claude, key), Err(Error::Absent));
+    assert_eq!(
+        colmenis_credential_store::read(claude, key),
+        Err(Error::Absent)
+    );
     assert_eq!(delete(claude, key), Err(Error::Absent));
 
     std::env::set_var("COLMENIS_DEV_CREDENTIAL_HELPER", "helper");

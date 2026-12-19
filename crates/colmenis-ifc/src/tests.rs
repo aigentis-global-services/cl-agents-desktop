@@ -99,7 +99,8 @@ fn capability_intersection_keeps_the_most_restrictive_effect() {
         ("colmenis.post", OperationEffect::Publication),
         ("email.read", OperationEffect::NonEgressing),
     ]);
-    let requester = CapabilitySet::from_operations([("colmenis.post", OperationEffect::Publication)]);
+    let requester =
+        CapabilitySet::from_operations([("colmenis.post", OperationEffect::Publication)]);
     let domain = CapabilitySet::from_operations([
         ("colmenis.post", OperationEffect::NonEgressing),
         ("drive.read", OperationEffect::NonEgressing),
@@ -370,7 +371,10 @@ fn derivation_grants_personal_capabilities_only_to_owner_private_work() {
         &DomainContext::CommunityPublic(community())
     );
     assert!(public.audience.is_public());
-    assert_eq!(public.capabilities, non_egressing(["colmenis.read.current"]));
+    assert_eq!(
+        public.capabilities,
+        non_egressing(["colmenis.read.current"])
+    );
 }
 
 /// Reject a private-channel invocation with no requester, a missing agent, or

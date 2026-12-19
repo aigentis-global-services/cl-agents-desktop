@@ -14,9 +14,28 @@ pub(crate) fn expand(path: &str, home: Option<&Path>) -> PathBuf {
         })
     };
     match (relative, home) {
-        (Some(rest), Some(home)) => home.join(rest.trim_start_matches(std::path::is_separator)),
+        (Some(rest), Some(home)) => previous_home_folder(
+            home.join(rest.trim_start_matches(std::path::is_separator)),
+            home,
+        ),
         _ => PathBuf::from(path),
     }
+}
+
+/// `~/.colmenis` and paths under it name `~/.buzz` instead while only that
+/// folder from before the Colmenis rename exists, so workspaces, repositories
+/// and worktrees already there keep being used.
+// TODO(rename-cleanup): drop once installs have moved to `~/.colmenis`.
+pub(crate) fn previous_home_folder(path: PathBuf, home: &Path) -> PathBuf {
+    let current = home.join(".colmenis");
+    let Ok(rest) = path.strip_prefix(&current) else {
+        return path;
+    };
+    let previous = home.join(".buzz");
+    if current.symlink_metadata().is_err() && previous.is_dir() {
+        return previous.join(rest);
+    }
+    path
 }
 
 /// Never return a different path by replacing bytes the text field cannot hold.
@@ -44,6 +63,33 @@ pub(crate) fn display(path: &Path, home: Option<&Path>) -> Result<String, String
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_colmenis_home_folder_falls_back_to_the_one_from_before_the_rename() {
+        let home = tempfile::tempdir().unwrap();
+        let home = home.path();
+        // Neither folder: the new one, created later by whoever writes it.
+        assert_eq!(
+            expand("~/.colmenis/REPOS", Some(home)),
+            home.join(".colmenis/REPOS")
+        );
+        std::fs::create_dir(home.join(".buzz")).unwrap();
+        for (path, kept) in [
+            ("~/.colmenis", ".buzz"),
+            ("~/.colmenis/REPOS", ".buzz/REPOS"),
+            ("~/.colmenis/worktrees/a", ".buzz/worktrees/a"),
+            ("~/.colmenisx", ".colmenisx"),
+            ("~/repo", "repo"),
+        ] {
+            assert_eq!(expand(path, Some(home)), home.join(kept), "{path}");
+        }
+        // Once the new folder exists it wins.
+        std::fs::create_dir(home.join(".colmenis")).unwrap();
+        assert_eq!(
+            expand("~/.colmenis/REPOS", Some(home)),
+            home.join(".colmenis/REPOS")
+        );
+    }
 
     #[test]
     fn home_paths_round_trip_without_reinterpreting_names() {

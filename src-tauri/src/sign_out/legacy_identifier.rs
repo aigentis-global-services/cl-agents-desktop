@@ -1,41 +1,45 @@
-//! Colmenis was `dev.local.buzz.foundation` before 1.0. Its first launch as
-//! `com.colmenis.desktop` renames what Tauri and the WebView keep under the
-//! old identifier, with any sign-out trash and pending sign-out marker, so an
-//! update keeps its data and still finishes a sign-out the old build committed.
-//! Development builds shared that storage until they became `.dev`; the first
-//! development launch copies the installed app's, leaving it in place. They
-//! still share its Agents folder (`agents`).
+//! Colmenis was `com.colmenis.buzz.desktop` before the Colmenis rename. Its
+//! first launch as `com.colmenis.desktop` renames what Tauri and the WebView
+//! keep under the old identifier, with any sign-out trash and pending sign-out
+//! marker, so an update keeps its data and still finishes a sign-out the old
+//! build committed. The development (`.dev`) and pilot (`.pilot`) builds move
+//! their own folders the same way. A development launch with no storage of its
+//! own then copies the installed app's, leaving it in place. Development builds
+//! share the installed app's Agents folder (`agents`).
+// TODO(rename-cleanup): drop the moves once every install has launched as
+// `com.colmenis.desktop`.
 use super::{agents_stopped, marker_name, trash, wait_for, AGENTS};
 use std::fs::{self, File};
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
-pub(crate) const LEGACY: &str = "dev.local.buzz.foundation";
+/// The release identifier before the Colmenis rename.
+pub(crate) const LEGACY: &str = "com.colmenis.buzz.desktop";
 pub(crate) const CURRENT: &str = "com.colmenis.desktop";
 /// What `just desktop` and debug bundles run as (`scripts/desktop-config.mjs`).
 pub(crate) const DEV: &str = "com.colmenis.desktop.dev";
+/// The internal pilot build (`config/colmenis/pilot.tauri.json`).
+pub(crate) const PILOT: &str = "com.colmenis.desktop.pilot";
 const BUSY: &str = "Quit every other Colmenis window, then open Colmenis again to finish moving its storage. Nothing was moved.";
 const AGENT_STOPPING: &str =
     "An agent is still stopping. Open Colmenis again in a moment to finish moving its storage.";
 const FAILED: &str = "Colmenis couldn't finish moving its storage. Open Colmenis again to retry.";
 const SIGN_OUT_PENDING: &str = "Open the installed Colmenis to finish signing out, then open this build again. Nothing was copied.";
 
-/// Each path the legacy identifier names, with its new name. The release
-/// identifier takes them all; development (`.dev`) only its own pending sign-out,
-/// copying the rest (`seeds`); test identifiers none.
+/// Each path an identifier had before the Colmenis rename, with its new name:
+/// the release, development and pilot identifiers each take their own, with
+/// their own pending sign-out; test identifiers none.
 pub(super) fn moves(identifier: &str) -> Option<Vec<(PathBuf, PathBuf)>> {
-    if identifier != CURRENT && identifier != DEV {
+    if ![CURRENT, DEV, PILOT].contains(&identifier) {
         return Some(Vec::new());
     }
+    let previous = identifier.replacen(CURRENT, LEGACY, 1);
     let data = dirs::data_dir()?;
     let service = colmenis_credential_store::HUMAN_STORE;
     let marker = (
-        data.join(marker_name(LEGACY, service)),
+        data.join(marker_name(&previous, service)),
         data.join(marker_name(identifier, service)),
     );
-    if identifier == DEV {
-        return Some(vec![marker]);
-    }
     // Where Tauri resolves app data, config, local data (the Windows and Linux
     // WebView) and cache, and macOS keeps WebKit storage.
     let mut bases = vec![
@@ -51,7 +55,7 @@ pub(super) fn moves(identifier: &str) -> Option<Vec<(PathBuf, PathBuf)>> {
     let mut moves: Vec<_> = bases
         .iter()
         .flat_map(|base| {
-            let (old, new) = (base.join(LEGACY), base.join(CURRENT));
+            let (old, new) = (base.join(&previous), base.join(identifier));
             [(trash(&old), trash(&new)), (old, new)]
         })
         .collect();
@@ -163,7 +167,7 @@ fn due(moves: &[(PathBuf, PathBuf)]) -> Result<Vec<&(PathBuf, PathBuf)>, String>
     }
     if !conflicts.is_empty() {
         return Err(format!(
-            "Colmenis found storage from before 1.0 beside this version's:{conflicts}\nMove one of each pair elsewhere, then open Colmenis again. Nothing was moved."
+            "Colmenis found storage from before its rename beside this version's:{conflicts}\nMove one of each pair elsewhere, then open Colmenis again. Nothing was moved."
         ));
     }
     Ok(due)

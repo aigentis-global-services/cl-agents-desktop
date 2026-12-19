@@ -129,7 +129,8 @@ impl Session {
             while !serves_this_user(port, client).await? {
                 if Instant::now() >= deadline {
                     return Err(
-                        "Could not confirm that this user's Colmenis serves an advertised port".into(),
+                        "Could not confirm that this user's Colmenis serves an advertised port"
+                            .into(),
                     );
                 }
                 tokio::time::sleep(Duration::from_millis(10)).await;
@@ -169,10 +170,14 @@ impl Session {
         // The copy is this small CLI, never the GUI or another installed `colmenis`.
         // Its directory lives until the whole command exits.
         let directory = tempfile::tempdir()?;
-        let colmenis = directory
-            .path()
-            .join(if cfg!(windows) { "colmenis.exe" } else { "colmenis" });
-        std::fs::copy(std::env::current_exe()?, &colmenis)?;
+        for name in CLI_NAMES {
+            let cli = directory.path().join(if cfg!(windows) {
+                format!("{name}.exe")
+            } else {
+                name.to_owned()
+            });
+            std::fs::copy(std::env::current_exe()?, &cli)?;
+        }
         let paths = std::iter::once(directory.path().to_path_buf()).chain(
             std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default())
                 .collect::<Vec<_>>(),
@@ -192,6 +197,9 @@ impl Session {
         run(vec![(self, tools)], args).await
     }
 }
+/// The names a command finds this CLI by.
+// TODO(rename-cleanup): drop `buzz`, kept for scripts written before the Colmenis rename.
+const CLI_NAMES: [&str; 2] = ["colmenis", "buzz"];
 /// Lists or calls the tools of `live` sessions, newest first; a name the newest
 /// offers wins over the same name in another Colmenis window.
 async fn run(mut live: Vec<(Session, Value)>, args: &[String]) -> Result<i32> {
@@ -342,7 +350,9 @@ async fn discovered(wanted: Option<&str>) -> Result<Vec<(Session, Value)>> {
     }
     if live.is_empty() {
         return Err(unreachable
-            .unwrap_or_else(|| "No running Colmenis offers agent tools to this user's agents".into())
+            .unwrap_or_else(|| {
+                "No running Colmenis offers agent tools to this user's agents".into()
+            })
             .into());
     }
     Ok(live)
@@ -495,6 +505,8 @@ fn arguments(args: &[String], catalog: &Value) -> Result<(String, Value)> {
     Ok((name.clone(), arguments))
 }
 fn main() {
+    // TODO(rename-cleanup): settings named before the Colmenis rename.
+    colmenis_legacy_env::adopt();
     let result = (|| -> Result<i32> {
         let args: Vec<_> = std::env::args().collect();
         #[cfg(unix)]
@@ -524,7 +536,10 @@ fn main() {
                 .as_deref()
                 .ok_or("An app-held agent connection is required")
         };
-        let colmenis = Path::new(&args[0]).file_stem().and_then(|s| s.to_str()) == Some("colmenis");
+        let colmenis = Path::new(&args[0])
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .is_some_and(|stem| CLI_NAMES.contains(&stem));
         match args.get(1).map(String::as_str) {
             Some("--launch") if !colmenis => runtime
                 .block_on(Session::open(serde_json::from_str(required()?)?)?.launch(&args[2..])),

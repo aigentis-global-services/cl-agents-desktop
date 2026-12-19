@@ -8,7 +8,7 @@ The crate name is retained to keep native consumers stable.
 
 - `AppAgents` owns the saved identity list, with file-locked atomic updates,
   verified owner attestations and create-only credential custody.
-- `OldStores` reads v1 and Colmenis 0.X identities without changing their records.
+- `OldStores` reads v1 and classic app (0.X) identities without changing their records.
   The selected source binds the exact library and credential service. Imports
   verify the public key and preserve shared credentials on failed saves.
 - `PlatformCredentials` stores keys in the OS credential store. Its macOS bundle

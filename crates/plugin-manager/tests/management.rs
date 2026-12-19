@@ -1352,7 +1352,9 @@ fn retired_notes_reader_can_be_installed_with_old_bundled_settings() {
 #[test]
 fn feedback_is_in_native_catalog() {
     let (root, manager, _source) = fixture();
-    assert!(bundled_manifests().iter().any(|m| m.id == "colmenis.feedback"));
+    assert!(bundled_manifests()
+        .iter()
+        .any(|m| m.id == "colmenis.feedback"));
     assert!(manager
         .catalog()
         .unwrap()
@@ -1632,7 +1634,11 @@ fn legacy_plugin_settings_preserve_choices_while_missing_flags_keep_old_defaults
         fs::create_dir_all(&root).unwrap();
         let mut flags = serde_json::json!({ "colmenis.github": false });
         if let Some(enabled) = saved {
-            for id in ["colmenis.bestie", "colmenis.reminders", "colmenis.workflows"] {
+            for id in [
+                "colmenis.bestie",
+                "colmenis.reminders",
+                "colmenis.workflows",
+            ] {
                 flags[id] = enabled.into();
             }
         }
@@ -1648,7 +1654,11 @@ fn legacy_plugin_settings_preserve_choices_while_missing_flags_keep_old_defaults
         for _launch in 0..2 {
             let manager = Manager::open(Some(home.path().into()), "test", false).unwrap();
             let catalog = manager.catalog().unwrap();
-            for id in ["colmenis.bestie", "colmenis.reminders", "colmenis.workflows"] {
+            for id in [
+                "colmenis.bestie",
+                "colmenis.reminders",
+                "colmenis.workflows",
+            ] {
                 assert_eq!(
                     catalog
                         .plugins

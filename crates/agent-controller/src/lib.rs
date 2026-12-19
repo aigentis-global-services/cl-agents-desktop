@@ -8,6 +8,9 @@ mod create;
 mod credentials;
 mod import;
 mod legacy;
+#[path = "../../plugin-manager/src/legacy_ids.rs"]
+#[allow(dead_code)]
+mod legacy_ids;
 mod port;
 mod profile;
 mod secret;

@@ -266,7 +266,10 @@ impl DecisionsHost {
                         }
                         SignIn::Bearer(token) => post.bearer_auth(token.as_str()),
                     }
-                    .header("x-buzz-community", community.as_deref().unwrap_or_default())
+                    .header(
+                        "x-colmenis-community",
+                        community.as_deref().unwrap_or_default(),
+                    )
                 }
             };
             let response = post

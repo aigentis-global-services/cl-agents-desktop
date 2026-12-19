@@ -622,7 +622,8 @@ async fn a_bundled_harness_child_sees_its_list() {
     let (_dir, host) = host_with(&[agent_row(ADA)]);
     let (_root, manager, _) = manager_with_claimant();
     let declared =
-        crate::host_process::declared_process(&manager, "colmenis.goose", "bundled", "goose").unwrap();
+        crate::host_process::declared_process(&manager, "colmenis.goose", "bundled", "goose")
+            .unwrap();
     let list = for_spawn(
         &envs,
         &host,

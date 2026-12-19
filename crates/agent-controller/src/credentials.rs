@@ -14,8 +14,10 @@ mod platform;
 mod tests;
 
 const SERVICE: &str = colmenis_credential_store::keychain::AGENTS;
-/// The service before 1.0. Reads copy a key found only there; deletes remove it too.
-const PREVIOUS_SERVICE: &str = colmenis_credential_store::keychain::LEGACY_AGENTS;
+/// The service before the Colmenis rename. Reads copy a key found only there;
+/// deletes remove it too.
+// TODO(rename-cleanup): drop once every install has copied its agent keys.
+const PREVIOUS_SERVICE: &str = colmenis_credential_store::keychain::PREVIOUS_AGENTS;
 const MAX_BLOB: usize = 2 * 1024 * 1024;
 /// Another operation, in this app or another, holds the store; it may be retried.
 pub const BUSY: &str = "Credentials are busy; retry after the current operation finishes";

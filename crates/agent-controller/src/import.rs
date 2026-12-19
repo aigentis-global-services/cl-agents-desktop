@@ -13,10 +13,11 @@ pub enum LegacySource {
     Development,
 }
 impl LegacySource {
+    /// The classic app's own keychain service, read as it saved it.
     pub fn keyring_service(self) -> &'static str {
         match self {
-            Self::Installed => "colmenis-desktop",
-            Self::Development => "colmenis-desktop-dev",
+            Self::Installed => "buzz-desktop",
+            Self::Development => "buzz-desktop-dev",
         }
     }
     pub fn app_directory(self) -> &'static str {

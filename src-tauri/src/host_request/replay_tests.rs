@@ -60,7 +60,8 @@ impl App {
     fn with_host(host: serde_json::Value) -> Self {
         let root = tempfile::tempdir().unwrap();
         let manager =
-            colmenisodz_plugins::Manager::open(Some(root.path().join("data")), "test", false).unwrap();
+            colmenisodz_plugins::Manager::open(Some(root.path().join("data")), "test", false)
+                .unwrap();
         let source = root.path().join("plugin");
         std::fs::create_dir(&source).unwrap();
         std::fs::write(source.join("plugin.js"), "export function apply() {}").unwrap();
@@ -73,8 +74,11 @@ impl App {
             .unwrap(),
         )
         .unwrap();
-        colmenisodz_plugins::sign_release(&source, &nostr::key::SecretKey::generate().to_secret_hex())
-            .unwrap();
+        colmenisodz_plugins::sign_release(
+            &source,
+            &nostr::key::SecretKey::generate().to_secret_hex(),
+        )
+        .unwrap();
         let installed = manager.install(&source).unwrap();
         let revision = installed
             .plugins

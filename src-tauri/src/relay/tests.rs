@@ -602,9 +602,15 @@ fn isolated_agent_ipc_probe() {
         },
     )
     .unwrap();
-    headers.insert("x-buzz-community", "https://relay.test".parse().unwrap());
+    headers.insert(
+        "x-colmenis-community",
+        "https://relay.test".parse().unwrap(),
+    );
     // Fixed-mode rejection proves finalization/cleanup without an external server.
-    headers.insert("x-colmenis-preparation", "video:not-allowed".parse().unwrap());
+    headers.insert(
+        "x-colmenis-preparation",
+        "video:not-allowed".parse().unwrap(),
+    );
     let response = get_ipc_response(
         &view,
         tauri::webview::InvokeRequest {
@@ -2484,9 +2490,10 @@ fn media_requests_name_the_channel_that_shows_them() {
     let url = format!("https://relay.test/media/{}.thumb.webp", "a".repeat(64));
     let encoded = percent_encoding::utf8_percent_encode(&url, percent_encoding::NON_ALPHANUMERIC);
     let channel = |query: &str| {
-        let request = tauri::http::Request::get(format!("colmenis-media://localhost/{encoded}{query}"))
-            .body(Vec::new())
-            .unwrap();
+        let request =
+            tauri::http::Request::get(format!("colmenis-media://localhost/{encoded}{query}"))
+                .body(Vec::new())
+                .unwrap();
         media_request(&request).ok().unwrap().channel
     };
     assert_eq!(channel("?channel=a%2Fb").as_deref(), Some("a/b"));
@@ -4013,7 +4020,10 @@ fn canvas_limits_mirror_the_shared_policy() {
     let model = include_str!("../../../src/features/channel-templates/model.ts");
     assert!(model.contains("export const TEMPLATE_CANVAS_BYTES = 24 * 1024;"));
     // The agent signer keeps its own copy.
-    assert_eq!(colmenis_agent_controller::LIVE_CANVAS_BYTES, LIVE_CANVAS_BYTES);
+    assert_eq!(
+        colmenis_agent_controller::LIVE_CANVAS_BYTES,
+        LIVE_CANVAS_BYTES
+    );
     assert_eq!(
         colmenis_agent_controller::CANVAS_MAX_EVENT_BYTES,
         CANVAS_MAX_EVENT_BYTES

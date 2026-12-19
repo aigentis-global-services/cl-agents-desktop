@@ -467,7 +467,7 @@ async fn builderlab_sends_the_sign_in_and_community_and_reads_system_one_answers
     // The relay host, as Builderlab's community allowlist names it.
     assert!(
         head.lines()
-            .any(|line| line == "x-buzz-community: colmenis.example.org"),
+            .any(|line| line == "x-colmenis-community: colmenis.example.org"),
         "{head}"
     );
     // The TypeSafe key is neither read nor sent.
@@ -496,10 +496,16 @@ fn the_community_is_sent_as_its_relay_host() {
             " wss://Colmenis.Example.org:443/path ",
             Some("colmenis.example.org"),
         ),
-        ("https://colmenis.example.org.", Some("colmenis.example.org")),
+        (
+            "https://colmenis.example.org.",
+            Some("colmenis.example.org"),
+        ),
         ("ws://localhost:80", Some("localhost")),
         ("ws://127.0.0.1:3000", Some("127.0.0.1:3000")),
-        ("wss://colmenis.example.org:8443", Some("colmenis.example.org:8443")),
+        (
+            "wss://colmenis.example.org:8443",
+            Some("colmenis.example.org:8443"),
+        ),
         ("colmenis.example.org", None),
         ("", None),
         ("file:///tmp/relay", None),
@@ -543,7 +549,7 @@ async fn builderlab_without_a_community_sends_nothing_and_typesafe_sends_none() 
         Decided::Answered { .. }
     ));
     let (head, body) = seen.lock().unwrap()[0].clone();
-    assert!(!head.contains("x-buzz-community"), "{head}");
+    assert!(!head.contains("x-colmenis-community"), "{head}");
     assert!(body.get("community").is_none(), "{body}");
 }
 
@@ -664,7 +670,7 @@ async fn an_fi_build_sends_its_native_session_as_bearer_to_its_identity_origin()
     assert!(!head.contains("x-bb-session-credential"), "{head}");
     assert!(
         head.lines()
-            .any(|line| line == "x-buzz-community: colmenis.example.org"),
+            .any(|line| line == "x-colmenis-community: colmenis.example.org"),
         "{head}"
     );
     assert_eq!(*store.reads.lock().unwrap(), 0);

@@ -160,8 +160,9 @@ export async function readAgentLibrary(path, scope) {
   path ??= await (async () => {
     const dir = installedColmenisDataDir();
     if (!dir) return undefined;
-    // Until the updated desktop moves its pre-1.0 folder, read that one.
-    const legacy = join(dirname(dir), "dev.local.buzz.foundation");
+    // Until the updated desktop moves its folder from before the Colmenis
+    // rename, read that one. TODO(rename-cleanup): drop the fallback.
+    const legacy = join(dirname(dir), "com.colmenis.buzz.desktop");
     const base = !(await exists(dir)) && (await exists(legacy)) ? legacy : dir;
     return join(base, "agents/identities.json");
   })();

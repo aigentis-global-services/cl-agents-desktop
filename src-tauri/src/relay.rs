@@ -1582,7 +1582,7 @@ pub(crate) async fn relay_upload<R: tauri::Runtime>(
                     .map_err(|_| "Invalid upload progress channel".to_string())
             })
             .transpose()?;
-        let url = origin(header("x-buzz-community").unwrap_or_default())?
+        let url = origin(header("x-colmenis-community").unwrap_or_default())?
             .join("/upload")
             .map_err(|_| "Invalid relay path")?;
         let (spool, mut cancelled) = spools.take(id)?;
@@ -1591,7 +1591,10 @@ pub(crate) async fn relay_upload<R: tauri::Runtime>(
             Some(fi.inner()),
             url,
             spool,
-            (header("x-colmenis-content-type"), header("x-colmenis-preparation")),
+            (
+                header("x-colmenis-content-type"),
+                header("x-colmenis-preparation"),
+            ),
             progress,
             &mut cancelled,
         )

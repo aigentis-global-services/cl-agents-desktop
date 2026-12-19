@@ -11,6 +11,9 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const script = join(root, "scripts/pilot-keychain-guard.sh");
 const PREFIX = "com.colmenis.desktop.pilot";
+// The pilot's own names before the Colmenis rename, which it copies from and
+// keeps its files under.
+const PREVIOUS = "com.colmenis.buzz.desktop.pilot";
 // Every service the app names, release and debug, as rodata would hold them:
 // string literals packed with no separator.
 const SERVICES = [
@@ -29,17 +32,12 @@ const SERVICES = [
   "jev-key.debug",
   "external-app-pairing.v1",
 ];
-const LEGACY = [
-  "identity",
-  "identity.debug",
-  "agents",
-  "jev-key",
-  "jev-key.debug",
-];
+const LEGACY = ["identity", "identity.debug"];
 const pilot = [
   ...SERVICES.map((name) => `${PREFIX}.${name}`),
-  ...LEGACY.map((name) => `${PREFIX}.legacy.${name}`),
-  `.${PREFIX}.legacy.instance.lock`,
+  ...SERVICES.map((name) => `${PREVIOUS}.${name}`),
+  ...LEGACY.map((name) => `${PREVIOUS}.legacy.${name}`),
+  `.${PREVIOUS}.legacy.instance.lock`,
 ];
 
 function guard(...contents) {
@@ -63,7 +61,7 @@ test("allows the development identifier, which is not a Keychain item", () => {
     `${pilot.join("")}\x00com.colmenis.desktop.dev\x00`,
   );
   assert.equal(status, 0, stdout + stderr);
-  assert.match(stdout, /allowed: com\.colmenis\.colmenis\.desktop\.dev/);
+  assert.match(stdout, /allowed: com\.colmenis\.desktop\.dev/);
 });
 
 // Release binaries pack literals with no separator: the dev identifier and the
@@ -109,7 +107,7 @@ test("names the blocked service whatever follows it", () => {
     assert.match(
       stderr,
       new RegExp(
-        `blocked: com\\.colmenis\\.colmenis\\.desktop\\.${name.replace(/\./g, "\\.")}`,
+        `blocked: com\\.colmenis\\.desktop\\.${name.replace(/\./g, "\\.")}`,
       ),
       name,
     );
@@ -138,6 +136,22 @@ test("refuses any pre-1.0 store name", () => {
     const { status } = guard(`${pilot.join("")}\x00${leaked}\x00`);
     assert.notEqual(status, 0, leaked);
   }
+});
+
+test("refuses every installed-app service from before the rename", () => {
+  for (const name of SERVICES) {
+    const leaked = `com.colmenis.buzz.desktop.${name}`;
+    const { status, stderr } = guard(`${pilot.join("")}${leaked}`);
+    assert.notEqual(status, 0, leaked);
+    assert.match(stderr, /installed app/, leaked);
+  }
+});
+
+test("allows the development identifier from before the rename", () => {
+  const { status, stdout, stderr } = guard(
+    `${pilot.join("")}\x00com.colmenis.buzz.desktop.dev\x00`,
+  );
+  assert.equal(status, 0, stdout + stderr);
 });
 
 test("refuses an unknown name under the release prefix", () => {

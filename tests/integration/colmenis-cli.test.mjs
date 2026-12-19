@@ -5,8 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import {
-  colmenisPin,
+  cliBinary,
   cliBuildDir,
+  cliSource,
   cliTarget,
 } from "../../scripts/build-colmenis-cli.mjs";
 
@@ -14,31 +15,22 @@ const read = (path) =>
   readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const rev = "7e6461242aa7d98f132919dd672f7cc5f4abbba6";
 
-test("the bundled colmenis CLI builds from the revision of the aigentis-global-services/cl-agents-core dependency", () => {
-  const { git, rev: pinned } = colmenisPin(read("src-tauri/Cargo.toml"));
+test("the bundled colmenis CLI builds from a pinned aigentis-global-services/cl-agents-core revision", () => {
   assert.equal(
-    git,
+    cliSource.git,
     "https://github.com/aigentis-global-services/cl-agents-core.git",
   );
-  assert.ok(
-    read("Cargo.lock").includes(
-      `source = "git+${git}?rev=${pinned}#${pinned}"`,
-    ),
-    "Cargo.lock locks a different aigentis-global-services/cl-agents-core revision than Cargo.toml",
-  );
+  assert.match(cliSource.rev, /^[0-9a-f]{40}$/);
+  // TODO(rename-cleanup): colmenis-cli once the core fork renames its CLI.
+  assert.equal(cliSource.package, "buzz-cli");
 });
 
-test("a manifest without a pinned revision is rejected", () => {
-  for (const manifest of [
-    "",
-    'colmenis-audio-client = { git = "https://github.com/aigentis-global-services/cl-agents-core.git" }',
-    `colmenis-audio-client = { git = "https://example.com/colmenis.git", rev = "${rev}" }`,
-    'colmenis-audio-client = { git = "https://github.com/aigentis-global-services/cl-agents-core.git", rev = "main" }',
-  ])
-    assert.throws(
-      () => colmenisPin(manifest),
-      /no colmenis-audio-client git revision/,
-    );
+test("the CLI the core fork builds is staged as colmenis", () => {
+  assert.deepEqual(cliBinary(false), { built: "buzz", staged: "colmenis" });
+  assert.deepEqual(cliBinary(true), {
+    built: "buzz.exe",
+    staged: "colmenis.exe",
+  });
 });
 
 test("linked worktrees share the main checkout's colmenis CLI build", (t) => {

@@ -20,8 +20,19 @@ review=""
 if [ "$(uname)" = Darwin ]; then
   dir="$HOME/Library/Application Support/Colmenis/claude-code"
   review="$HOME/Library/Application Support/Colmenis/claude-code-review-home"
+  previous="$HOME/Library/Application Support/Buzz/claude-code"
 else
   dir="${XDG_DATA_HOME:-$HOME/.local/share}/colmenis/claude-code"
+  previous="${XDG_DATA_HOME:-$HOME/.local/share}/buzz/claude-code"
+fi
+
+# TODO(rename-cleanup): drop once installs have moved their download.
+# Builds from before the Colmenis rename downloaded Claude under `Buzz`; the
+# first step here moves that folder into place rather than downloading again.
+# A link, or a folder already here, is left alone.
+if [ ! -e "$dir" ] && [ ! -h "$dir" ] && [ -d "$previous" ] && [ ! -h "$previous" ]; then
+  mkdir -p "${dir%/*}"
+  mv "$previous" "$dir" 2>/dev/null || :
 fi
 
 # Refuses a review folder that is a link or not a folder.

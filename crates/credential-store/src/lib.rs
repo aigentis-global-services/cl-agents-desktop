@@ -28,8 +28,9 @@ pub fn dev_item(
 pub mod keychain_prefix;
 
 /// Every Keychain service name, under the build's prefix (`COLMENIS_KEYCHAIN_PREFIX`,
-/// see `build.rs`); unset, they are the installed app's names. `LEGACY_*` are
-/// the names from before 1.0, which reads copy from.
+/// see `build.rs`); unset, they are the installed app's names. `PREVIOUS_*` are
+/// the names from before the Colmenis rename, which reads copy from; `LEGACY_*`
+/// name the human key store's files and the shared instance lock.
 pub mod keychain {
     macro_rules! current {
         ($name:literal) => {
@@ -41,7 +42,18 @@ pub mod keychain {
             concat!(env!("COLMENIS_KEYCHAIN_LEGACY_PREFIX_RESOLVED"), ".", $name)
         };
     }
+    // TODO(rename-cleanup): drop the previous names once every install has copied its items.
+    macro_rules! previous {
+        ($name:literal) => {
+            concat!(
+                env!("COLMENIS_KEYCHAIN_PREVIOUS_PREFIX_RESOLVED"),
+                ".",
+                $name
+            )
+        };
+    }
     pub const PREFIX: &str = env!("COLMENIS_KEYCHAIN_PREFIX_RESOLVED");
+    pub const PREVIOUS_PREFIX: &str = env!("COLMENIS_KEYCHAIN_PREVIOUS_PREFIX_RESOLVED");
     pub const LEGACY_PREFIX: &str = env!("COLMENIS_KEYCHAIN_LEGACY_PREFIX_RESOLVED");
 
     pub const IDENTITY: &str = current!("identity");
@@ -59,11 +71,24 @@ pub mod keychain {
     pub const JEV_KEY_DEBUG: &str = current!("jev-key.debug");
     pub const EXTERNAL_APP_PAIRING: &str = current!("external-app-pairing.v1");
 
+    pub const PREVIOUS_IDENTITY: &str = previous!("identity");
+    pub const PREVIOUS_IDENTITY_DEBUG: &str = previous!("identity.debug");
+    pub const PREVIOUS_AGENTS: &str = previous!("agents");
+    pub const PREVIOUS_FEDERATED_SESSION: &str = previous!("federated-session");
+    pub const PREVIOUS_FEDERATED_SESSION_DEBUG: &str = previous!("federated-session.debug");
+    pub const PREVIOUS_AGENT_ENV: &str = previous!("agent-env");
+    pub const PREVIOUS_AGENT_ENV_DEBUG: &str = previous!("agent-env.debug");
+    pub const PREVIOUS_AGENT_ENV_AGENT: &str = previous!("agent-env.agent");
+    pub const PREVIOUS_AGENT_ENV_AGENT_DEBUG: &str = previous!("agent-env.agent.debug");
+    pub const PREVIOUS_CLAUDE_API_KEY: &str = previous!("claude-api-key");
+    pub const PREVIOUS_CLAUDE_API_KEY_DEBUG: &str = previous!("claude-api-key.debug");
+    pub const PREVIOUS_JEV_KEY: &str = previous!("jev-key");
+    pub const PREVIOUS_JEV_KEY_DEBUG: &str = previous!("jev-key.debug");
+    pub const PREVIOUS_EXTERNAL_APP_PAIRING: &str = previous!("external-app-pairing.v1");
+
+    /// File names only: the human key store's records and backups.
     pub const LEGACY_IDENTITY: &str = legacy!("identity");
     pub const LEGACY_IDENTITY_DEBUG: &str = legacy!("identity.debug");
-    pub const LEGACY_AGENTS: &str = legacy!("agents");
-    pub const LEGACY_JEV_KEY: &str = legacy!("jev-key");
-    pub const LEGACY_JEV_KEY_DEBUG: &str = legacy!("jev-key.debug");
     /// The app data lock every build sharing these items holds (see `sign_out`).
     pub const LEGACY_INSTANCE_LOCK: &str = concat!(
         ".",
@@ -83,11 +108,12 @@ pub mod keychain {
 
 pub const HUMAN_ACCOUNT: &str = "human";
 pub const HUMAN_SERVICE: &str = human_service(cfg!(debug_assertions));
-/// The human key's service before 1.0, which reads copy from.
-pub const PREVIOUS_HUMAN_SERVICE: &str = human_store(cfg!(debug_assertions));
+/// The human key's service before the Colmenis rename, which reads copy from.
+// TODO(rename-cleanup): drop once every install has copied its key.
+pub const PREVIOUS_HUMAN_SERVICE: &str = previous_human_service(cfg!(debug_assertions));
 /// Names the files kept for the human key store: sign-out records and locks,
-/// backups. It stays the service from before 1.0, so files older builds wrote
-/// are still found.
+/// backups. It stays the name older builds used, so files they wrote are still
+/// found.
 pub const HUMAN_STORE: &str = human_store(cfg!(debug_assertions));
 
 pub const fn human_service(debug: bool) -> &'static str {
@@ -95,6 +121,14 @@ pub const fn human_service(debug: bool) -> &'static str {
         keychain::IDENTITY_DEBUG
     } else {
         keychain::IDENTITY
+    }
+}
+
+pub const fn previous_human_service(debug: bool) -> &'static str {
+    if debug {
+        keychain::PREVIOUS_IDENTITY_DEBUG
+    } else {
+        keychain::PREVIOUS_IDENTITY
     }
 }
 
@@ -309,6 +343,101 @@ pub fn read_or_copy<T, E>(
     }
 }
 
+/// Delete each service's item in order, previous names first, so a read never
+/// copies back an item whose current copy is already gone. Absent items are
+/// fine; the first other failure stops.
+pub fn delete_each(services: &[&str], mut delete: impl FnMut(&str) -> Result<()>) -> Result<()> {
+    for service in services {
+        match delete(service) {
+            Ok(()) | Err(Error::Absent) => {}
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(())
+}
+
+/// Move the folder an older build named `previous` to `current`, unless
+/// `current` already exists or `previous` does not.
+// TODO(rename-cleanup): drop once every install has moved its folders.
+pub fn adopt_previous(previous: &Path, current: &Path) -> std::io::Result<()> {
+    if current.symlink_metadata().is_ok() || !previous.is_dir() {
+        return Ok(());
+    }
+    if let Some(parent) = current.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    match fs::rename(previous, current) {
+        // Another process adopted it first.
+        Err(_) if current.is_dir() => Ok(()),
+        result => result,
+    }
+}
+
+/// Copy the folder an older build named `previous` to `current`, leaving the
+/// original for that build, unless `current` already exists or `previous` does
+/// not. Links and special files are left out. The copy is staged beside
+/// `current` and renamed into place, so an interrupted copy is redone.
+// TODO(rename-cleanup): drop once every install has copied its folders.
+pub fn copy_previous(previous: &Path, current: &Path) -> std::io::Result<()> {
+    if current.symlink_metadata().is_ok() || !previous.is_dir() {
+        return Ok(());
+    }
+    let mut staged = current.as_os_str().to_owned();
+    staged.push(".copying");
+    let staged = std::path::PathBuf::from(staged);
+    match fs::remove_dir_all(&staged) {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error),
+        _ => {}
+    }
+    if let Some(parent) = current.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    copy_tree(previous, &staged)?;
+    match fs::rename(&staged, current) {
+        Err(_) if current.is_dir() => {
+            let _ = fs::remove_dir_all(&staged);
+            Ok(())
+        }
+        result => result,
+    }
+}
+
+fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
+    fs::create_dir(to)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(to, fs::Permissions::from_mode(0o700))?;
+    }
+    for entry in fs::read_dir(from)? {
+        let entry = entry?;
+        let kind = entry.file_type()?;
+        let target = to.join(entry.file_name());
+        if kind.is_dir() {
+            copy_tree(&entry.path(), &target)?;
+        } else if kind.is_file() {
+            fs::copy(entry.path(), target)?;
+        }
+    }
+    Ok(())
+}
+
+/// Read `service`/`account`, first copying an item saved only under `previous`.
+#[cfg(all(
+    not(test),
+    any(target_os = "macos", target_os = "windows", target_os = "linux")
+))]
+pub fn read_copying(
+    previous: &str,
+    service: &str,
+    account: &str,
+) -> Result<Option<Zeroizing<Vec<u8>>>> {
+    read_or_copy(
+        || optional(read(service, account)),
+        || copy(previous, service, account),
+    )
+}
+
 /// Copy the item saved under `previous` to `service`, create-only. It holds the
 /// previous item's lock, which deleting that item takes too, so no delete falls
 /// between the read and the write to have the copy bring a deleted key back. An
@@ -360,7 +489,8 @@ fn optional(result: Result<Zeroizing<Vec<u8>>>) -> Result<Option<Zeroizing<Vec<u
 /// the release build's human key. Only that launcher sets the variable.
 pub fn reads_release_human() -> bool {
     cfg!(debug_assertions)
-        && std::env::var_os("COLMENIS_DEV_RELEASE_KEY").as_deref() == Some(std::ffi::OsStr::new("1"))
+        && std::env::var_os("COLMENIS_DEV_RELEASE_KEY").as_deref()
+            == Some(std::ffi::OsStr::new("1"))
 }
 
 /// The human identity the desktop app signs with. A `just desktop me` build reads
@@ -376,7 +506,7 @@ pub fn read_human() -> Result<Zeroizing<Vec<u8>>> {
     )
 }
 
-/// The release key, under its current service or the one from before 1.0, else
+/// The release key, under its current service or the one from before the rename, else
 /// this build's own. Only absence falls through: a denied or broken read of the
 /// release key never swaps in another key.
 fn release_or_own(
@@ -385,7 +515,7 @@ fn release_or_own(
     own: impl FnOnce() -> Result<Zeroizing<Vec<u8>>>,
 ) -> Result<Zeroizing<Vec<u8>>> {
     if release {
-        for service in [human_service(false), human_store(false)] {
+        for service in [human_service(false), previous_human_service(false)] {
             match read(service) {
                 Err(Error::Absent) => {}
                 result => return result,
@@ -396,7 +526,7 @@ fn release_or_own(
 }
 
 /// Read only this build's own human identity; never create or select another
-/// key. One saved before 1.0 is copied to the current service first.
+/// key. One saved before the Colmenis rename is copied to the current service first.
 #[cfg(not(test))]
 pub fn read_own_human() -> Result<Zeroizing<Vec<u8>>> {
     read_or_copy(
@@ -407,7 +537,7 @@ pub fn read_own_human() -> Result<Zeroizing<Vec<u8>>> {
 }
 
 /// Read the human identity without copying it: under the current service, else
-/// the one from before 1.0. For tools other than the desktop app, since a
+/// the one from before the Colmenis rename. For tools other than the desktop app, since a
 /// Keychain item trusts only the binary that created it.
 #[cfg(not(test))]
 pub fn find_human() -> Result<Zeroizing<Vec<u8>>> {
@@ -417,7 +547,7 @@ pub fn find_human() -> Result<Zeroizing<Vec<u8>>> {
     }
 }
 
-/// Read the human identity saved under its service from before 1.0.
+/// Read the human identity saved under its service from before the Colmenis rename.
 #[cfg(not(test))]
 pub fn read_previous_human() -> Result<Zeroizing<Vec<u8>>> {
     read(PREVIOUS_HUMAN_SERVICE, HUMAN_ACCOUNT)
@@ -569,7 +699,8 @@ pub fn compare_session(
     }
     let result = session_write(service, account, replacement);
     #[cfg(all(target_os = "macos", debug_assertions))]
-    if result == Err(Error::Unavailable) && std::env::var_os("COLMENIS_DEV_CREDENTIAL_HELPER").is_some()
+    if result == Err(Error::Unavailable)
+        && std::env::var_os("COLMENIS_DEV_CREDENTIAL_HELPER").is_some()
     {
         let stored = match read_session(service, account) {
             Ok(value) => Some(value),

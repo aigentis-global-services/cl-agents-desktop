@@ -203,7 +203,7 @@ async fn enrollment_upload_retry_and_list_recovery_use_the_native_session_and_ap
     assert_eq!(requests.len(), 4);
     for (request, suffix) in requests.iter().zip(["/enrollment", "", "", "/recovery"]) {
         assert!(request.headers.starts_with(&format!(
-            "POST /api/v1/buzz/nsec-backups{suffix} HTTP/1.1\r\n"
+            "POST /api/v1/colmenis/nsec-backups{suffix} HTTP/1.1\r\n"
         )));
         let headers = request.headers.to_ascii_lowercase();
         assert!(headers.contains("\r\nx-bb-session-credential: fixture-session\r\n"));
@@ -254,7 +254,7 @@ async fn http_errors_preserve_status_including_no_backups_and_hide_response_bodi
         assert_eq!(requests.len(), 1);
         assert!(requests[0]
             .headers
-            .starts_with("POST /api/v1/buzz/nsec-backups/recovery "));
+            .starts_with("POST /api/v1/colmenis/nsec-backups/recovery "));
     }
 }
 

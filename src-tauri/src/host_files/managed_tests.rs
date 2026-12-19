@@ -49,8 +49,11 @@ impl Fixture {
             "host":{"managedFiles":managed,"files":files,"networkOrigins":["https://example.test"],
                 "processes":[{"id":"read","program":"cat"},{"id":"read-protected","program":"cat"}]}
         })).unwrap()).unwrap();
-        colmenisodz_plugins::sign_release(&source, &nostr::key::SecretKey::generate().to_secret_hex())
-            .unwrap();
+        colmenisodz_plugins::sign_release(
+            &source,
+            &nostr::key::SecretKey::generate().to_secret_hex(),
+        )
+        .unwrap();
         let catalog = manager.install(&source).unwrap();
         let revision = catalog
             .plugins

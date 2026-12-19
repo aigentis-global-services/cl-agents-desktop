@@ -10,6 +10,13 @@ pub(crate) const SERVICE: &str = colmenis_credential_store::keychain::this_build
     colmenis_credential_store::keychain::FEDERATED_SESSION,
     colmenis_credential_store::keychain::FEDERATED_SESSION_DEBUG,
 );
+/// The item and index folder before the Colmenis rename. Reads copy a record
+/// found only there, deletes remove it too, and the index folder moves.
+// TODO(rename-cleanup): drop once every install has copied its sessions.
+pub(crate) const PREVIOUS_SERVICE: &str = colmenis_credential_store::keychain::this_build(
+    colmenis_credential_store::keychain::PREVIOUS_FEDERATED_SESSION,
+    colmenis_credential_store::keychain::PREVIOUS_FEDERATED_SESSION_DEBUG,
+);
 const MAX_BUNDLE: usize = 1024 * 1024;
 
 pub(crate) type LoadedRecord = (Option<Zeroizing<Vec<u8>>>, Option<String>);
@@ -111,18 +118,22 @@ fn error(error: colmenis_credential_store::Error) -> &'static str {
 /// The OS secure items under `SERVICE`.
 #[cfg(not(test))]
 mod items {
-    use super::{error, SERVICE};
+    use super::{error, PREVIOUS_SERVICE, SERVICE};
     use std::path::Path;
     use zeroize::Zeroizing;
     pub(super) fn read(
         _: &Path,
         account: &str,
     ) -> Result<Option<Zeroizing<Vec<u8>>>, &'static str> {
-        match colmenis_credential_store::read_session(SERVICE, account) {
+        let read = || match colmenis_credential_store::read_session(SERVICE, account) {
             Ok(value) => Ok(Some(value)),
             Err(colmenis_credential_store::Error::Absent) => Ok(None),
-            Err(value) => Err(error(value)),
-        }
+            Err(value) => Err(value),
+        };
+        colmenis_credential_store::read_or_copy(read, || {
+            colmenis_credential_store::copy(PREVIOUS_SERVICE, SERVICE, account)
+        })
+        .map_err(error)
     }
     pub(super) fn helper_selected(_: &Path) -> bool {
         cfg!(all(target_os = "macos", debug_assertions))
@@ -138,6 +149,11 @@ mod items {
             .map_err(error)
     }
     pub(super) fn delete(_: &Path, account: &str) -> Result<(), &'static str> {
+        // The previous item first, so a read never copies it back.
+        colmenis_credential_store::delete_each(&[PREVIOUS_SERVICE], |service| {
+            colmenis_credential_store::delete(service, account)
+        })
+        .map_err(error)?;
         match colmenis_credential_store::delete_session(SERVICE, account) {
             Ok(()) | Err(colmenis_credential_store::Error::Absent) => Ok(()),
             Err(value) => Err(error(value)),
@@ -498,9 +514,12 @@ pub(crate) fn agent_grant_key(account: &str, owner: &str, agent: &str) -> String
 }
 
 pub(crate) fn root() -> Result<PathBuf, &'static str> {
-    dirs::data_dir()
-        .map(|path| path.join(format!(".{SERVICE}")))
-        .ok_or("storage-unavailable")
+    let data = dirs::data_dir().ok_or("storage-unavailable")?;
+    let root = data.join(format!(".{SERVICE}"));
+    // TODO(rename-cleanup): the index folder before the Colmenis rename.
+    colmenis_credential_store::adopt_previous(&data.join(format!(".{PREVIOUS_SERVICE}")), &root)
+        .map_err(|_| "storage-unavailable")?;
+    Ok(root)
 }
 
 /// Called before the existing boot owner deletes the human key or opens a WebView.

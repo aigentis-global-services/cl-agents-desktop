@@ -70,7 +70,7 @@ function selected(
   job,
   inputs = {},
   ref = "refs/heads/main",
-  repository = "aigentis-global-services/cl-agents-desktop",
+  repository = "block/buzz-app",
   needs = { source: { result: "success" } },
 ) {
   return new Function(
@@ -151,7 +151,7 @@ test("all-platform releases preserve candidate isolation and read-only installer
   const upstream = parse(read(".github/workflows/release.yml"));
   for (const name of ["source", "desktop", "promote_preview"]) {
     const job = upstream.jobs[name];
-    assert.match(job.if, /github\.repository == 'block\/colmenis-app'/, name);
+    assert.match(job.if, /github\.repository == 'block\/buzz-app'/, name);
     assert.equal(
       selected(job, {}, "refs/heads/main", colmenis, {
         source: { result: "success" },
@@ -202,19 +202,8 @@ test("all-platform releases preserve candidate isolation and read-only installer
       ours(job, { release_version: "1.0.0" }, "refs/tags/colmenis-v1.0.0"),
       true,
     );
-    assert.equal(
-      selected(
-        job,
-        {},
-        "refs/heads/main",
-        "aigentis-global-services/cl-agents-desktop",
-      ),
-      false,
-    );
-    assert.equal(
-      selected(job, {}, "refs/heads/main", "fork/colmenis-app"),
-      false,
-    );
+    assert.equal(selected(job, {}, "refs/heads/main", "block/buzz-app"), false);
+    assert.equal(selected(job, {}, "refs/heads/main", "fork/buzz-app"), false);
   }
   // The only job holding the updater key signs only the release's own tag.
   const signer = jobs.updater_signatures;
@@ -241,7 +230,7 @@ test("all-platform releases preserve candidate isolation and read-only installer
     [
       { release_version: "1.0.0" },
       "refs/tags/colmenis-v1.0.0",
-      "aigentis-global-services/cl-agents-desktop",
+      "block/buzz-app",
     ],
   ])
     assert.equal(selected(signer, inputs, ref, repository), false);

@@ -5,7 +5,16 @@ use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 use tauri::Manager;
 
+// Wire format, kept for compatibility with paired apps: the labels of the
+// resume proofs both sides compute.
+const RESUME_REQUEST: &str = "buzz-resume-request-v1";
+const RESUME_RESPONSE: &str = "buzz-resume-response-v1";
+
 const SERVICE: &str = colmenis_credential_store::keychain::EXTERNAL_APP_PAIRING;
+/// The item before the Colmenis rename. Loads copy a grant found only there;
+/// clearing removes it too.
+// TODO(rename-cleanup): drop once every install has copied its pairings.
+const PREVIOUS_SERVICE: &str = colmenis_credential_store::keychain::PREVIOUS_EXTERNAL_APP_PAIRING;
 const LIFETIME: u64 = 30 * 24 * 60 * 60;
 static LOCK: Mutex<()> = Mutex::new(());
 static REVISION: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -152,7 +161,7 @@ impl Grant {
             return Err("Colmenis approval is revoked or expired".into());
         }
         self.mac(serde_json::json!([
-            "buzz-resume-request-v1",
+            RESUME_REQUEST,
             self.id,
             resume.counter,
             request.callback,
@@ -170,7 +179,7 @@ impl Grant {
     ) -> Result<String, String> {
         Ok(URL_SAFE_NO_PAD.encode(
             self.mac(serde_json::json!([
-                "buzz-resume-response-v1",
+                RESUME_RESPONSE,
                 self.id,
                 self.counter,
                 request.state,
@@ -228,8 +237,8 @@ pub(crate) fn revoke(path: &Path) -> Result<(), String> {
 }
 
 fn load(account: &Path) -> Result<Option<Grant>, String> {
-    match colmenis_credential_store::read(SERVICE, &account_id(account)) {
-        Ok(bytes) => {
+    match colmenis_credential_store::read_copying(PREVIOUS_SERVICE, SERVICE, &account_id(account)) {
+        Ok(Some(bytes)) => {
             let mut grant: Grant =
                 serde_json::from_slice(&bytes).map_err(|_| "Invalid saved pairing")?;
             let opaque = |value: &str| {
@@ -247,7 +256,7 @@ fn load(account: &Path) -> Result<Option<Grant>, String> {
             grant.account = account.into();
             Ok(Some(grant))
         }
-        Err(colmenis_credential_store::Error::Absent) => Ok(None),
+        Ok(None) => Ok(None),
         Err(_) => Err("Cannot read the saved Colmenis approval".into()),
     }
 }
@@ -258,10 +267,11 @@ fn save(account: &Path, grant: &Grant) -> Result<(), String> {
         .map_err(|_| "Cannot save the Colmenis approval".into())
 }
 fn clear(account: &Path) -> Result<(), String> {
-    match colmenis_credential_store::delete(SERVICE, &account_id(account)) {
-        Ok(()) | Err(colmenis_credential_store::Error::Absent) => Ok(()),
-        Err(_) => Err("Cannot revoke the saved Colmenis approval".into()),
-    }
+    let account = account_id(account);
+    colmenis_credential_store::delete_each(&[PREVIOUS_SERVICE, SERVICE], |service| {
+        colmenis_credential_store::delete(service, &account)
+    })
+    .map_err(|_| "Cannot revoke the saved Colmenis approval".into())
 }
 
 pub(super) fn authorize<R: tauri::Runtime>(
@@ -446,7 +456,7 @@ mod tests {
         }
     }
     fn request() -> Authorization {
-        Authorization {
+        let mut request = Authorization {
             callback: "http://127.0.0.1:1234/colmenis/authorize".into(),
             state: "A".repeat(43),
             code_challenge: format!("{}A", "B".repeat(42)),
@@ -454,9 +464,24 @@ mod tests {
             resume: Some(Resume {
                 id: grant().id,
                 counter: 1,
-                proof: "qH9judhRwAJ50VJGXgDjDqeicXa4Lo7qUERD1PNzOnM".into(),
+                proof: String::new(),
             }),
-        }
+        };
+        // Signed here, so the fixture follows its fields.
+        let proof = grant()
+            .mac(serde_json::json!([
+                RESUME_REQUEST,
+                grant().id,
+                1,
+                request.callback,
+                request.state,
+                request.code_challenge
+            ]))
+            .unwrap()
+            .finalize()
+            .into_bytes();
+        request.resume.as_mut().unwrap().proof = URL_SAFE_NO_PAD.encode(proof);
+        request
     }
 
     fn renewal_request(saved: &Grant, counter: u64) -> Authorization {
@@ -464,7 +489,7 @@ mod tests {
         request.approval = Some(saved.approval.clone());
         let proof = saved
             .mac(serde_json::json!([
-                "buzz-resume-request-v1",
+                RESUME_REQUEST,
                 saved.id,
                 counter,
                 request.callback,
@@ -635,7 +660,7 @@ mod tests {
         next.resume.as_mut().unwrap().counter = 3;
         let proof = saved
             .mac(serde_json::json!([
-                "buzz-resume-request-v1",
+                RESUME_REQUEST,
                 saved.id,
                 3,
                 next.callback,

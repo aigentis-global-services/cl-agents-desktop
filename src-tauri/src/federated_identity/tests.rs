@@ -230,7 +230,10 @@ fn a_builderlab_customer_gets_its_own_server_unless_a_compiled_one_covers_it() {
     };
     // A compiled server wins for its own host.
     assert_eq!(id("wss://colmenis.acme.builderlab.colmenis.ai"), "bb-acme");
-    assert_eq!(id("wss://colmenis.other.builderlab.colmenis.ai"), "bb-other");
+    assert_eq!(
+        id("wss://colmenis.other.builderlab.colmenis.ai"),
+        "bb-other"
+    );
     let other = first
         .server_for("wss://colmenis.other.builderlab.colmenis.ai")
         .unwrap();

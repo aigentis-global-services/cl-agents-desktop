@@ -1375,8 +1375,24 @@ fn parse_rows(mut rows: Vec<serde_json::Value>) -> Result<Vec<AppAgent>> {
             }
         }
     }
-    let agents: Vec<AppAgent> =
+    let mut agents: Vec<AppAgent> =
         serde_json::from_value(serde_json::Value::Array(rows)).map_err(|_| malformed())?;
+    // TODO(rename-cleanup): rows saved before the Colmenis rename name bundled
+    // plugins by their `buzz.` ids.
+    for agent in &mut agents {
+        if let std::borrow::Cow::Owned(current) =
+            crate::legacy_ids::canonical_plugin_ref(&agent.agent_type)
+        {
+            agent.agent_type = current;
+        }
+        if let Some(binding) = &mut agent.protection {
+            if let std::borrow::Cow::Owned(current) =
+                crate::legacy_ids::canonical_plugin_id(&binding.provider)
+            {
+                binding.provider = current;
+            }
+        }
+    }
     validate_protection(&agents)?;
     Ok(agents)
 }

@@ -108,7 +108,9 @@ impl CredentialService {
         // The human key, lent to one purpose-bound operation.
         async fn with_secret<T: Send + 'static>(
             identity: &crate::identity::IdentityHost,
-            action: impl FnOnce(&colmenis_agent_controller::Secret) -> Result<T, String> + Send + 'static,
+            action: impl FnOnce(&colmenis_agent_controller::Secret) -> Result<T, String>
+                + Send
+                + 'static,
         ) -> Result<T, Failure> {
             identity
                 .with_key(move |key, viewer| {

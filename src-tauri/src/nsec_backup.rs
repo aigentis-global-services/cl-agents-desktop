@@ -308,7 +308,8 @@ impl Default for NsecBackupHost {
 /// Whether this build was compiled with `COLMENIS_NSEC_BACKUP_CONSENT=managed`.
 /// build.rs rejects managed consent without configured backup.
 fn managed_build() -> bool {
-    crate::nsec_backup_config::managed(option_env!("COLMENIS_NSEC_BACKUP_CONSENT"), true) == Ok(true)
+    crate::nsec_backup_config::managed(option_env!("COLMENIS_NSEC_BACKUP_CONSENT"), true)
+        == Ok(true)
 }
 
 impl NsecBackupHost {
@@ -1308,7 +1309,7 @@ impl Api {
     async fn current(&self) -> std::result::Result<Option<String>, ReadError> {
         let value: serde_json::Value = serde_json::from_slice(
             &self
-                .request("/v1/buzz/nostr-identities/current", true)
+                .request("/v1/colmenis/nostr-identities/current", true)
                 .await?,
         )
         .map_err(|_| RETRY)?;

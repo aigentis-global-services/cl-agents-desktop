@@ -46,9 +46,23 @@ fn an_opt_out_holds_under_any_service_and_an_opt_in_only_where_it_was_saved() {
             false,
             None,
         ),
-        ("key", "https://other.example", "colmenis-test", 1, true, None),
+        (
+            "key",
+            "https://other.example",
+            "colmenis-test",
+            1,
+            true,
+            None,
+        ),
         ("key", "https://backup.example", "other", 1, true, None),
-        ("key", "https://backup.example", "colmenis-test", 2, true, None),
+        (
+            "key",
+            "https://backup.example",
+            "colmenis-test",
+            2,
+            true,
+            None,
+        ),
         (
             "key",
             "https://other.example",
@@ -307,4 +321,26 @@ async fn directory_sync_failure_does_not_report_a_durable_revocation() {
     set(&identity, &path, &config, &pubkey, false, false, false)
         .await
         .unwrap();
+}
+
+#[test]
+fn backup_records_from_before_the_rename_are_copied_once() {
+    let home = tempfile::tempdir().unwrap();
+    let store = colmenis_credential_store::HUMAN_STORE;
+    let previous = home
+        .path()
+        .join(".buzz-foundation/nsec-backups")
+        .join(store);
+    std::fs::create_dir_all(&previous).unwrap();
+    std::fs::write(previous.join("choice.json"), b"{}").unwrap();
+    let root = super::root_in(home.path());
+    assert_eq!(
+        root,
+        home.path()
+            .join(".colmenis-foundation/nsec-backups")
+            .join(store)
+    );
+    assert_eq!(std::fs::read(root.join("choice.json")).unwrap(), b"{}");
+    // The previous records stay for older builds.
+    assert!(previous.join("choice.json").exists());
 }

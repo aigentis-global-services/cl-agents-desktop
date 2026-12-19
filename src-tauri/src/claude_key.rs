@@ -27,6 +27,14 @@ const SERVICE: &str = colmenis_credential_store::keychain::this_build(
     colmenis_credential_store::keychain::CLAUDE_API_KEY,
     colmenis_credential_store::keychain::CLAUDE_API_KEY_DEBUG,
 );
+/// The item before the Colmenis rename. Reads copy a key found only there;
+/// deleting removes it too.
+// TODO(rename-cleanup): drop once every install has copied its key.
+#[cfg_attr(test, allow(dead_code))]
+const PREVIOUS_SERVICE: &str = colmenis_credential_store::keychain::this_build(
+    colmenis_credential_store::keychain::PREVIOUS_CLAUDE_API_KEY,
+    colmenis_credential_store::keychain::PREVIOUS_CLAUDE_API_KEY_DEBUG,
+);
 #[cfg_attr(test, allow(dead_code))]
 const ACCOUNT: &str = "anthropic";
 const KEY_LIMIT: usize = 512;
@@ -149,14 +157,14 @@ struct OsKeyStore;
 ))]
 impl KeyStore for OsKeyStore {
     fn read(&self) -> Result<Option<Zeroizing<String>>, String> {
-        match colmenis_credential_store::read(SERVICE, ACCOUNT) {
-            Ok(bytes) => {
+        match colmenis_credential_store::read_copying(PREVIOUS_SERVICE, SERVICE, ACCOUNT) {
+            Ok(Some(bytes)) => {
                 let text = std::str::from_utf8(&bytes)
                     .map_err(|_| "The saved key is damaged".to_string())?;
                 let key = text.trim();
                 Ok((!key.is_empty()).then(|| Zeroizing::new(key.to_owned())))
             }
-            Err(colmenis_credential_store::Error::Absent) => Ok(None),
+            Ok(None) => Ok(None),
             Err(error) => Err(stored(error)),
         }
     }
@@ -164,10 +172,10 @@ impl KeyStore for OsKeyStore {
         colmenis_credential_store::replace(SERVICE, ACCOUNT, key.as_bytes()).map_err(stored)
     }
     fn delete(&self) -> Result<(), String> {
-        match colmenis_credential_store::delete(SERVICE, ACCOUNT) {
-            Ok(()) | Err(colmenis_credential_store::Error::Absent) => Ok(()),
-            Err(error) => Err(stored(error)),
-        }
+        colmenis_credential_store::delete_each(&[PREVIOUS_SERVICE, SERVICE], |service| {
+            colmenis_credential_store::delete(service, ACCOUNT)
+        })
+        .map_err(stored)
     }
 }
 

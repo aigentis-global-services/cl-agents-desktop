@@ -53,7 +53,9 @@ fn legacy_cli_commands_fail_without_echoing_payloads() {
         let stderr = String::from_utf8(output.stderr).unwrap();
         assert!(stderr.contains("Colmenis desktop app"));
         assert!(stderr.contains("no CLI command was executed"));
-        assert!(stderr.contains("Buzz.app/Contents/Resources/bin/colmenis"));
+        assert!(stderr.contains("Colmenis CLI"));
+        assert!(stderr.contains("Colmenis.app/Contents/Resources/bin/colmenis"));
+        assert!(!stderr.contains("Buzz.app"));
         assert!(!stderr.contains("private-message-payload"));
         assert!(!stderr.contains("private-gif-query"));
         assert!(!stderr.contains("private-auth-payload"));

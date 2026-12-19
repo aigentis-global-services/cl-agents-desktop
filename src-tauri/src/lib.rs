@@ -651,7 +651,9 @@ fn ready(manager: &Manager, catalog: Catalog) -> InstallationResult {
 struct PluginManager(Result<Manager, String>);
 
 /// Read per import so an edited rules file applies without restarting Colmenis.
-fn repository_access(manager: &Result<Manager, String>) -> colmenisodz_plugins::access::AccessRules {
+fn repository_access(
+    manager: &Result<Manager, String>,
+) -> colmenisodz_plugins::access::AccessRules {
     use colmenisodz_plugins::access::{built_in, Status};
     let Ok(manager) = manager else {
         return built_in();

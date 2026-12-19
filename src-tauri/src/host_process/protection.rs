@@ -132,7 +132,8 @@ mod tests {
         };
         assert!(protection.profile(&[]).is_err());
         // A missing read-only leaf needs an existing parent other than `/`.
-        protection.read_only_paths = vec![PathBuf::from("/path-that-does-not-exist-colmenis-security")];
+        protection.read_only_paths =
+            vec![PathBuf::from("/path-that-does-not-exist-colmenis-security")];
         assert!(protection.profile(&[]).is_err());
         let dir = tempfile::tempdir().unwrap();
         protection.read_only_paths = vec![dir.path().join("missing").join("leaf")];

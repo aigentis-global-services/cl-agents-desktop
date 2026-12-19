@@ -2,10 +2,11 @@
 # Modified by aiGentis - Gentis Global Services, 2026.
 # Refuses a pilot build that could touch the installed app's Keychain items or
 # shared stores (REQ-005), in two checks: (1) no installed-app service
-# (com.colmenis.desktop.<service>) and no pre-1.0 name
-# (dev.local.buzz.foundation.) appears anywhere, even packed into another
-# literal; (2) every other name under com.colmenis.desktop. starts with
-# PREFIX's label or an entry of the allowlist below. PREFIX's identity service
+# (com.colmenis.desktop.<service>, or com.colmenis.buzz.desktop.<service> from
+# before the Colmenis rename) and no pre-1.0 name (dev.local.buzz.foundation.)
+# appears anywhere, even packed into another literal; (2) every other name
+# under either release prefix starts with PREFIX's label or an entry of the
+# allowlist below. PREFIX's identity service
 # must be present, which shows COLMENIS_KEYCHAIN_PREFIX reached the build.
 # It reads literals only: a name built at run time from the bare release prefix
 # (format!("{}.x", "com.colmenis.desktop")) would pass unseen. No such name
@@ -21,6 +22,8 @@ command -v perl > /dev/null || { echo '::error::pilot-keychain-guard.sh needs pe
 prefix=$1
 shift
 release=com.colmenis.desktop
+# TODO(rename-cleanup): drop once no build copies items from before the rename.
+previous=com.colmenis.buzz.desktop
 label=${prefix#"$release".}
 label=${label%%.*}
 [[ "$prefix" == "$release".* && -n "$label" ]] ||
@@ -44,10 +47,12 @@ for file in "$@"; do
   # 1. Blocklist: any installed-app service or pre-1.0 name anywhere in the
   # file, as a plain substring, whatever comes before or after it.
   for service in "${services[@]}"; do
-    if LC_ALL=C grep -aqF "$release.$service" "$file"; then
-      echo "::error::$file blocked: $release.$service, an installed app Keychain item" >&2
-      failed=1
-    fi
+    for base in "$release" "$previous"; do
+      if LC_ALL=C grep -aqF "$base.$service" "$file"; then
+        echo "::error::$file blocked: $base.$service, an installed app Keychain item" >&2
+        failed=1
+      fi
+    done
   done
   if LC_ALL=C grep -aqF dev.local.buzz.foundation. "$file"; then
     echo "::error::$file blocked: dev.local.buzz.foundation., a pre-1.0 Keychain item or store" >&2
@@ -70,15 +75,15 @@ for file in "$@"; do
     ok=
     for entry in "${allowed[@]}"; do
       if [[ "$tail" == "$entry"* && "$tail" != "$entry."* ]]; then
-        echo "allowed: $release.$entry ($file)"
+        echo "allowed: $base.$entry ($file)"
         ok=1
       fi
     done
     if [[ -z "$ok" ]]; then
-      echo "::error::$file names $release.${tail:0:40}, an installed app Keychain item or store" >&2
+      echo "::error::$file names $base.${tail:0:40}, an installed app Keychain item or store" >&2
       failed=1
     fi
-  done < <(LC_ALL=C perl -0777 -ne 'while (/(com\.colmenis\.colmenis\.desktop|dev\.local\.colmenis\.foundation)\.(?=([A-Za-z0-9._-]{0,48}))/g) { print "$1 $2\n" }' "$file" | sort -u)
+  done < <(LC_ALL=C perl -0777 -ne 'while (/(com\.colmenis\.desktop|com\.colmenis\.buzz\.desktop|dev\.local\.buzz\.foundation)\.(?=([A-Za-z0-9._-]{0,48}))/g) { print "$1 $2\n" }' "$file" | sort -u)
 done
 
 if ! LC_ALL=C grep -aqF "$prefix.identity" "$@"; then

@@ -576,3 +576,31 @@ fn a_command_retains_the_lease_after_its_helper_is_terminated() {
     assert!(second.wait().unwrap().success());
     assert!(marker.exists());
 }
+
+/// A command finds this CLI as `colmenis`, and as `buzz` for scripts written
+/// before the Colmenis rename.
+// TODO(rename-cleanup): drop the `buzz` half with the alias.
+#[test]
+fn a_command_runs_the_cli_as_colmenis_and_as_buzz() {
+    let home = tempfile::tempdir().unwrap();
+    let connection = connection(&server("alias", &[]), "alias", false);
+    let output = helper(
+        home.path(),
+        Some(&connection),
+        &[
+            "--launch",
+            "/bin/sh",
+            "-c",
+            // The alias is the agent CLI, never the launcher.
+            "colmenis --help && buzz --help && \
+             if buzz --launch /usr/bin/true 2>/dev/null; then echo launched; else echo refused; fi",
+        ],
+    );
+    let stdout = stdout(&output);
+    let lines: Vec<_> = stdout.lines().collect();
+    assert_eq!(lines.len(), 3, "{lines:?}");
+    for line in &lines[..2] {
+        assert!(line.starts_with("Usage: colmenis tools"), "{line}");
+    }
+    assert_eq!(lines[2], "refused");
+}

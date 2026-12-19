@@ -432,7 +432,7 @@ fn text_waits_for_a_split_character() {
 fn directories_are_absolute_or_under_home() {
     let home = home().unwrap();
     assert_eq!(expand_home("~").unwrap(), home);
-    assert_eq!(expand_home("~/.colmenis").unwrap(), home.join(".colmenis"));
+    assert_eq!(expand_home("~/repo").unwrap(), home.join("repo"));
     assert!(expand_home("relative/dir").is_err());
     assert!(expand_home("~other/dir").is_err());
 }

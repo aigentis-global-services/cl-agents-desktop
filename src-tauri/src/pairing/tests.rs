@@ -14,10 +14,13 @@ fn raw(keys: &Keys, source: &PairingSession, value: serde_json::Value) -> Event 
         nostr::nips::nip44::Version::V2,
     )
     .unwrap();
-    EventBuilder::new(Kind::Custom(colmenis_pairing::session::KIND_PAIRING), content)
-        .tags([Tag::public_key(source.pubkey())])
-        .finalize(keys)
-        .unwrap()
+    EventBuilder::new(
+        Kind::Custom(colmenis_pairing::session::KIND_PAIRING),
+        content,
+    )
+    .tags([Tag::public_key(source.pubkey())])
+    .finalize(keys)
+    .unwrap()
 }
 // Current phones still request the removed desktop-code-v1 confirmation and
 // fall back to checking entered digits against their SAS when desktop ignores it.

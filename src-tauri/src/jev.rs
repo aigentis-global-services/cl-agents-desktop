@@ -13,11 +13,13 @@ pub(crate) const KEY_SERVICE: &str = colmenis_credential_store::keychain::this_b
     colmenis_credential_store::keychain::JEV_KEY,
     colmenis_credential_store::keychain::JEV_KEY_DEBUG,
 );
-/// The service before 1.0. Reads copy a key found only there; clearing removes it too.
+/// The service before the Colmenis rename. Reads copy a key found only there;
+/// clearing removes it too.
+// TODO(rename-cleanup): drop once every install has copied its key.
 #[cfg_attr(test, allow(dead_code))]
 const PREVIOUS_KEY_SERVICE: &str = colmenis_credential_store::keychain::this_build(
-    colmenis_credential_store::keychain::LEGACY_JEV_KEY,
-    colmenis_credential_store::keychain::LEGACY_JEV_KEY_DEBUG,
+    colmenis_credential_store::keychain::PREVIOUS_JEV_KEY,
+    colmenis_credential_store::keychain::PREVIOUS_JEV_KEY_DEBUG,
 );
 #[cfg_attr(test, allow(dead_code))]
 pub(crate) const KEY_ACCOUNT: &str = "typesafe";
