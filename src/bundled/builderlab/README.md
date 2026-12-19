@@ -343,8 +343,13 @@ workspace) authorizes every call. Nothing is read until the section is opened.
 - `Usage` shows `spend/summary`: this month's total against the budget,
   tokens, then workspaces and agents highest first (deleted agents marked,
   `agents_truncated`, the unattributed amount, `as_of`) in plain tables with a
-  native `<meter>`. Agents on someone's own computer with their own account
-  never reach the gateway and are not counted. Each section reads its own
+  native `<meter>`. Agents on someone's own computer count when they use the
+  person's gateway key; one run with a personal account never reaches the
+  gateway and is not counted. A "Local agents" part lists `people` (absent on
+  an older runtime, then not shown): per person their spend against their
+  monthly budget, tokens, access and key expiry, their local agents by short
+  npub with spend, and Revoke / Restore gateway access (`users/gateway-access`;
+  revoking asks first). Each section reads its own
   routes: a runtime without them (404) says "Not available yet" there and
   leaves the other sections working.
 - `Users` (read-only) lists `users/list`, paginated and searched on the
@@ -354,6 +359,22 @@ workspace) authorizes every call. Nothing is read until the section is opened.
   spend. Roles and rights are a snapshot of the last sign-in and the section
   says so; they are changed in Keycloak, never here. Without spend (`spend:
   null`) the people are still listed; without a directory the error says so.
+
+## Organization agents on the AI gateway
+
+In a federated-identity build, local Claude Code and goose agents of the
+signed-in organization's communities (`communityHosts`) run on the
+organization's AI gateway with their person's key, never a personal key or
+login. Native code (`src-tauri/src/org_gateway.rs`) fetches the key with
+`POST v3/beekeeper/get-gateway-key` using the session (not through the webview
+or the plugin allow-list), keeps it in memory, refetches at `refresh_after`,
+drops it at sign-out, and gives it only to those harness processes through the
+`org-gateway` spawn secret, with every call tagged
+`x-litellm-tags: colmenis-agent:<agent pubkey>`. The webview reads only the
+status (`org_gateway_status`). Codex and Pi refuse organization agents
+("Organization agents run on Claude Code or goose through the organization's AI
+gateway"). Decision: `docs/architecture/local-agent-gateway-adr.md` in the
+workspace repository; contract: `docs/server-contract.md`.
 - Secrets are write-only. A connection's key is sent once in
   `connections/create|update`, the form field is emptied at submit, and
   replies only carry `has_secret` and `secret_updated_at`. Nothing is cached.
