@@ -85,6 +85,12 @@ import type {
   SessionUsage,
 } from "../../features/agents/service";
 import { type AgentKey, pubkeyOf } from "../../features/agents/membership";
+import {
+  gatewayModel,
+  type OrgGatewayStatus,
+  orgGatewayStatus,
+  refusal,
+} from "../../features/agent-harness/org-gateway";
 import { sessionPrompts } from "../../features/agents/session-prompts";
 import { withWakes } from "../../features/agents/session-usage";
 import { standaloneSessions } from "../../features/agents/standalone-sessions";
@@ -1442,6 +1448,8 @@ export class GooseRuntime {
   ): Promise<ForwardingSettings | undefined> {
     if (entry.protected || entry.handle?.protection || agent?.protection)
       return undefined;
+    // Its model calls go to the organization's gateway, not the upstream one.
+    if (this.isOrganization(entry)) return undefined;
     const choice = this.choice(entry);
     const provider =
       choice.provider || (await this.defaultProvider().catch(() => undefined));
@@ -1959,6 +1967,7 @@ export class GooseRuntime {
         () => entry.handle,
         () => compactAt(entry.config.compactAt),
         () => this.voiceSettings.enabled,
+        () => this.organizationLaunch(entry),
       ),
       tools: undefined as unknown as ToolServer,
       retiring: new Set(),
@@ -2044,7 +2053,7 @@ export class GooseRuntime {
       return respond(client, context, message, this.added());
     };
     entry.tools = tools;
-    const get = (
+    const open = (
       drained?: (process: GooseProcess) => boolean,
     ): Promise<GooseProcess> => {
       const protection = entry.handle?.protection;
@@ -2071,6 +2080,7 @@ export class GooseRuntime {
         () => entry.handle,
         () => compactAt(entry.config.compactAt),
         () => this.voiceSettings.enabled,
+        () => this.organizationLaunch(entry),
       );
       const worker = entry.worker;
       const { stopping } = entry;
@@ -2081,6 +2091,13 @@ export class GooseRuntime {
           )
         : worker.get(drained);
     };
+    // An organization agent's goose starts on what its gateway offers now.
+    const get = (
+      drained?: (process: GooseProcess) => boolean,
+    ): Promise<GooseProcess> =>
+      this.isOrganization(entry)
+        ? this.refreshGateway().then(() => open(drained))
+        : open(drained);
     entry.sessions = new AgentSessions({
       resolveDirectory: (path) => this.desktop.resolveDirectory(path),
       tools,
@@ -2125,7 +2142,36 @@ export class GooseRuntime {
     return entry;
   }
 
+  /** Whether the agent is an organization agent, asked as each of its
+   * processes starts: those run on the organization's AI gateway. */
+  organization: (agent: AgentKey) => boolean = () => false;
+  /** The gateway as native last reported it, for the models it offers. */
+  private gateway: OrgGatewayStatus | undefined;
+  /** Reads the gateway again, failing with why it cannot serve the agent. */
+  private async refreshGateway() {
+    const status = await orgGatewayStatus();
+    this.gateway = status;
+    const why = refusal(status);
+    if (why) throw new Error(why);
+  }
+  private isOrganization(entry: Entry) {
+    return !!entry.handle && this.organization(entry.handle.key);
+  }
+  /** What its goose starts with when `entry`'s agent is an organization
+   * agent: the model it chose, if the gateway offers it. */
+  private organizationLaunch(entry: Entry) {
+    return this.isOrganization(entry)
+      ? {
+          model: gatewayModel(this.gateway, entry.config.model.trim()) ?? "",
+        }
+      : undefined;
+  }
+
   private choice(entry: Entry) {
+    // The organization's goose is pointed at its gateway when it starts
+    // (provider and model), and goose prefers that to a session's choice.
+    if (this.isOrganization(entry))
+      return { provider: "", model: "", effort: entry.config.effort };
     return {
       provider: entry.config.provider.trim(),
       // A saved model route picks per turn; the process starts on the default.

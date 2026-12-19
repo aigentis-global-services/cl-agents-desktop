@@ -14639,3 +14639,12 @@ it("keeps the first observation of an item batched with the native start reply",
     await f.runtime.dispose();
   }
 });
+
+it("refuses to run an organization agent, whose model calls go through the organization's gateway", async () => {
+  const f = fixture();
+  f.runtime.organization = () => true;
+  await expect(f.runtime.run(f.delivery("@Codex hello"))).rejects.toThrow(
+    "Organization agents run on Claude Code or goose through the organization's AI gateway.",
+  );
+  expect(f.starts()).toHaveLength(0);
+});

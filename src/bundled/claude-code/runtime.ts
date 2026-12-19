@@ -78,6 +78,7 @@ import type {
 } from "../../features/agents/service";
 import { pubkeyOf, type AgentKey } from "../../features/agents/membership";
 import { hasOwnEnv } from "../agents/agent-env";
+import { ORG_GATEWAY_SECRET } from "../../features/agent-harness/org-gateway";
 import type { Host } from "../../features/host/service";
 import type { EventData } from "../../features/relay/events";
 import type { ChannelLabel } from "../../features/channels/channel-icon";
@@ -213,11 +214,19 @@ const agentEnv = (
   id: string,
   options: Parameters<Spawn>[1],
   agent?: AgentKey,
+  organization = false,
 ) =>
   id === "claude" || id === "inherited-headers"
     ? {
         ...options,
-        secrets: [...(options?.secrets ?? []), "agent-env" as const],
+        secrets: [
+          ...(options?.secrets ?? []),
+          "agent-env" as const,
+          // An organization agent's turns run on the organization's gateway.
+          ...(organization && id === "claude" && agent
+            ? [ORG_GATEWAY_SECRET]
+            : []),
+        ],
         ...(agent && { envAgent: pubkeyOf(agent) }),
       }
     : options;
@@ -402,6 +411,9 @@ export class ClaudeRuntime {
   /** A failed turn's error as its report says it, such as where to fix
    * Claude's credentials. */
   explain: (error: string) => string = (error) => error;
+  /** Whether the agent is an organization agent, asked as each of its
+   * processes starts: those run on the organization's AI gateway. */
+  organization: (agent: AgentKey) => boolean = () => false;
   /** Whether the Usage plugin is on, asked as each one-off turn starts: only
    * then is the turn's key kept with its session, for Usage. */
   usageOn: () => boolean = () => false;
@@ -2408,7 +2420,8 @@ export class ClaudeRuntime {
       };
     const saved = this.savedSessions(agent);
     entry.sessions = new AgentSessions({
-      spawn: (id, options) => this.spawn(id, agentEnv(id, options, agent)),
+      spawn: (id, options) =>
+        this.spawn(id, agentEnv(id, options, agent, this.organization(agent))),
       room: () => this.room(),
       // The spare has no agent's own variables: an agent with its own, or
       // whose list can't be read, starts fresh. Checked at each handover.
@@ -2416,7 +2429,9 @@ export class ClaudeRuntime {
         ? {
             spare: {
               take: async (where: Parameters<Spare["take"]>[0]) =>
-                (await hasOwnEnv(agent)) === false
+                // The spare has no gateway key: an organization agent starts
+                // its own.
+                !this.organization(agent) && (await hasOwnEnv(agent)) === false
                   ? this.spare.take(where)
                   : undefined,
             },

@@ -16,10 +16,17 @@ const state = vi.hoisted(() => ({
   refusals: [] as string[],
   /** Each local agent's own variable names (`agent_env.rs`). */
   agentEnv: new Map<string, string[]>(),
+  /** Native's organization gateway status (`org_gateway.rs`). */
+  gateway: {
+    state: "ready",
+    models: ["claude-sonnet-5", "claude-opus-5-5"],
+    defaultModel: "claude-sonnet-5",
+  } as Record<string, unknown>,
 }));
 vi.mock("@tauri-apps/api/core", () => ({
   isTauri: () => true,
   invoke: async (command: string, args?: { value: string; agent?: string }) => {
+    if (command === "org_gateway_status") return state.gateway;
     if (command === "agent_env_status")
       return { names: state.agentEnv.get(args?.agent ?? "") ?? [] };
     if (command === "claude_api_key_status") {
@@ -49,6 +56,11 @@ function store(saved = true) {
     saves: [],
     clears: 0,
     refusals: [],
+    gateway: {
+      state: "ready",
+      models: ["claude-sonnet-5", "claude-opus-5-5"],
+      defaultModel: "claude-sonnet-5",
+    },
   });
   state.agentEnv.clear();
 }
@@ -579,4 +591,51 @@ it("never admits a protected agent on a probe a newer, failed check replaced", a
   (answers[0] as (status: unknown) => void)({ loggedIn: true });
   await expect(admitted).rejects.toThrow();
   expect(auth.protectedEligible).toBeUndefined();
+});
+
+const organization = (args: readonly string[] = []) => ({
+  args,
+  env: ENV,
+  envAgent: "a".repeat(64),
+  secrets: ["agent-env", "org-gateway"] as ("agent-env" | "org-gateway")[],
+});
+
+it("starts an organization agent's claude on the organization gateway alone", async () => {
+  const { spawn, started, status } = host({ loggedIn: true });
+  store(false);
+  await new ClaudeAuth(spawn).authorize(spawn, true)("claude", organization());
+  // Neither the person's own setup nor a key is asked for or given.
+  expect(status.asked).toBe(0);
+  expect(started.at(-1)?.options?.secrets).toEqual([
+    "agent-env",
+    "org-gateway",
+  ]);
+  expect(started.at(-1)?.options?.envAgent).toBe("a".repeat(64));
+  expect(JSON.stringify(started)).not.toContain("anthropic-api-key");
+});
+
+it("refuses an organization agent's claude while the gateway cannot serve it", async () => {
+  const { spawn, started } = host({ loggedIn: true });
+  state.gateway = { state: "revoked" };
+  await expect(
+    new ClaudeAuth(spawn).authorize(spawn, true)("claude", organization()),
+  ).rejects.toThrow(/revoked/);
+  expect(started).toEqual([]);
+});
+
+it("keeps an organization agent on models its gateway offers", async () => {
+  const { spawn, started } = host();
+  const authorized = new ClaudeAuth(spawn).authorize(spawn, true);
+  for (const [model, kept] of [
+    ["claude-opus-5-5", "claude-opus-5-5"],
+    ["opus", "opus"],
+    ["sonnet[1m]", "sonnet[1m]"],
+    ["claude-opus-4-1-20250805", undefined],
+    ["gpt-9", undefined],
+  ] as const) {
+    await authorized("claude", organization(["--model", model, "--verbose"]));
+    expect(started.at(-1)?.options?.args).toEqual(
+      kept ? ["--model", kept, "--verbose"] : ["--verbose"],
+    );
+  }
 });

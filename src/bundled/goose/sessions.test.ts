@@ -2025,3 +2025,71 @@ it("asks for the variables of the local agent it runs, and none for no agent", a
   await own.shutdown();
   await none.shutdown();
 });
+
+describe("an organization agent's goose", () => {
+  const agent = { pubkey: "a".repeat(64), relay: "wss://acme.relay.test" };
+  const organization = (model: string) => () => ({ model });
+  const start = (
+    fake: ReturnType<typeof fakeSpawn>,
+    choose: () => { model: string } | undefined,
+  ) =>
+    new AgentProcess(
+      fake,
+      fake.serve,
+      undefined,
+      () => agent,
+      undefined,
+      undefined,
+      choose,
+    );
+
+  it("asks for the organization gateway with its agent's key, on the model it chose", async () => {
+    const fake = fakeSpawn();
+    const process = start(fake, organization("claude-opus-5-5"));
+    await process.get();
+    const goose = fake.geese[0];
+    expect(goose?.options.secrets).toEqual(["agent-env", "org-gateway"]);
+    expect(goose?.options.envAgent).toBe(agent.pubkey);
+    expect(goose?.env).toMatchObject({ GOOSE_MODEL: "claude-opus-5-5" });
+    await process.shutdown();
+  });
+
+  it("leaves the model to the gateway's default when none was chosen", async () => {
+    const fake = fakeSpawn();
+    const process = start(fake, organization(""));
+    await process.get();
+    expect(fake.geese[0]?.options.secrets).toContain("org-gateway");
+    expect(fake.geese[0]?.env).not.toHaveProperty("GOOSE_MODEL", "");
+    await process.shutdown();
+  });
+
+  it("starts again on another model once the agent's choice changes", async () => {
+    const fake = fakeSpawn();
+    let model = "claude-sonnet-5";
+    const process = start(fake, () => ({ model }));
+    await process.get();
+    await process.get();
+    expect(fake.geese).toHaveLength(1);
+    model = "claude-opus-5-5";
+    await process.get();
+    expect(fake.geese).toHaveLength(2);
+    expect(fake.geese[1]?.env).toMatchObject({ GOOSE_MODEL: model });
+    await process.shutdown();
+  });
+
+  it("is never started for another agent", async () => {
+    const fake = fakeSpawn();
+    const process = new AgentProcess(
+      fake,
+      fake.serve,
+      undefined,
+      () => undefined,
+      undefined,
+      undefined,
+      organization(""),
+    );
+    await process.get();
+    expect(fake.geese[0]?.options.secrets).toBeUndefined();
+    await process.shutdown();
+  });
+});

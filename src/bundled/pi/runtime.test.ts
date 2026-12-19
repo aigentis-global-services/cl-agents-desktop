@@ -270,6 +270,21 @@ const assign = (store: AgentStore, conversation = `${channel}/${root.id}`) =>
     "/repos/worktree",
   );
 
+it("refuses to run an organization agent, whose model calls go through the organization's gateway", async () => {
+  const f = setup();
+  try {
+    f.runtime.organization = () => true;
+    await expect(
+      f.deliver({ type: "mention", event: reply("2", "@Pi look") }).run,
+    ).rejects.toThrow(
+      "Organization agents run on Claude Code or goose through the organization's AI gateway.",
+    );
+    expect(f.published).toEqual([]);
+  } finally {
+    f.runtime.dispose();
+  }
+});
+
 it("stamps a message with the context size its Pi conversation reported", async () => {
   const f = setup();
   try {

@@ -1,5 +1,9 @@
 import { repositoriesContext } from "../../features/communities/repositories";
 import { usageOn } from "../../features/agents/standalone-sessions";
+import {
+  organizationAgents,
+  organizationBuild,
+} from "../../features/agent-harness/org-gateway";
 // goose agents: an agent type whose agents are goose on this computer, all in
 // one `goose-acp` process. Each conversation an agent is in is one ACP session
 // in it; goose answers with the in-process Buzz tools, served to it over
@@ -34,7 +38,14 @@ import { readUsage } from "./usage";
 export const TYPE_ID = "goose";
 /** The harness goose declares to the gateway, its descriptor upstream key. */
 export const HARNESS = "goose";
-export const inject = ["agents", "host", "agentProtection", "settingsCards"];
+export const inject = [
+  "agents",
+  "host",
+  "agentProtection",
+  "settingsCards",
+  // Agents of the organization's communities run on its AI gateway.
+  ...(organizationBuild() ? ["federatedIdentity"] : []),
+];
 export const apply: PluginModule["apply"] = (ctx) => {
   // Only the desktop app can start `goose-acp`; no unusable type elsewhere.
   if (!isTauri()) return;
@@ -72,6 +83,11 @@ export const apply: PluginModule["apply"] = (ctx) => {
     agents.conversationReads,
   );
   runtime.usageOn = usageOn(ctx.settingsCards);
+  const organization = organizationAgents(
+    organizationBuild() ? ctx.federatedIdentity : undefined,
+  );
+  runtime.organization = (key) =>
+    organization(agents.relay(key)?.snapshot().origin);
   const desktop =
     host.spawn && host.resolveDirectory
       ? {

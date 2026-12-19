@@ -58,6 +58,7 @@ import {
 } from "../../features/agents/owner-attestation";
 import { compactAt } from "../../features/agents/compact-at";
 import { type AgentKey, pubkeyOf } from "../../features/agents/membership";
+import { ORGANIZATION_HARNESS } from "../../features/agent-harness/org-gateway";
 import {
   conversationFolder,
   existingFolder,
@@ -268,6 +269,9 @@ export class PiRuntime {
   /** Whether the Usage plugin is on, asked as each one-off turn starts: only
    * then is the turn's key kept with its conversation, for Usage. */
   usageOn: () => boolean = () => false;
+  /** Whether the agent is an organization agent: its model calls go through
+   * the organization's AI gateway, which Pi is not pointed at yet. */
+  organization: (agent: AgentKey) => boolean = () => false;
   /** The agents of this type that run here now. */
   private running = new Set<AgentKey>();
   /** Agents with a protection binding, which never use the shared host. */
@@ -723,6 +727,7 @@ export class PiRuntime {
       gateway,
       gatewayFallback,
     } = delivery;
+    if (this.organization(agent.key)) throw new Error(ORGANIZATION_HARNESS);
     // Unaddressed watches and timers come as standalone turns (`runOnce`).
     if (
       trigger.type !== "mention" &&
@@ -1160,6 +1165,8 @@ export class PiRuntime {
     reserved = false,
     published = () => {},
   ): Promise<TurnResult> {
+    if (this.organization(delivery.agent.key))
+      throw new Error(ORGANIZATION_HARNESS);
     const settings = config(delivery.config);
     if (settings.scope === "community" && !community && !reserved)
       return this.controls.wake(
