@@ -13,7 +13,10 @@ import {
 import type { RelaySession } from "../relay/session";
 import type { ComposerSession } from "./composer-session";
 import { MessageLink } from "../conversation/MessageLink";
-import { parseColmenisLink } from "../navigation/colmenis-links";
+import {
+  canonicalAppLink,
+  parseColmenisLink,
+} from "../navigation/colmenis-links";
 import { bareHostParts, messageLinkParts } from "./message-link-parts";
 import { labelText } from "./label-text";
 import { placeholder } from "./placeholder-characters";
@@ -708,7 +711,8 @@ function PreparedMessageMarkdown({
         data-single-emoji={largeEmoji || undefined}
       />
     ),
-    a: ({ href: target, children }) => {
+    a: ({ href: written, children }) => {
+      const target = written && canonicalAppLink(written);
       const href =
         target &&
         (parseColmenisLink(target) ||

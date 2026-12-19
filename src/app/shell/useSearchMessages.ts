@@ -38,6 +38,7 @@ import {
   parseSearchOperators,
   searchTextSyntax,
 } from "./parseSearchOperators";
+import { WORKFLOW_MENTION_TAG } from "../../shared/wire-format";
 
 const noAgentNames: ReadonlyMap<string, string> = new Map();
 export const PAGE_SIZE = 20;
@@ -169,7 +170,7 @@ export function searchMessageFromEvent(
     // As unread counts mentions: the relay also tags a workflow's owner,
     // whose own workflow mentions them only through its explicit targets.
     ...(tagged("p") &&
-    (owner !== session.viewer || tagged("buzz:workflow-mention"))
+    (owner !== session.viewer || tagged(WORKFLOW_MENTION_TAG))
       ? { mentionsViewer: true as const }
       : {}),
     ...(event.kind === 40002 ? { agentEnvelope: true as const } : {}),

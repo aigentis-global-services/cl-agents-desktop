@@ -1,3 +1,4 @@
+// Wire format, kept for compatibility with stored events.
 /** The tag an agent's message carries with the posting session's context
  * size: the tokens of its last model call, as a decimal count. Signed once
  * with the message and never edited, it stays out of the message text. */

@@ -407,6 +407,17 @@ it("drains the shell at startup and opens a held link only once the client is re
   expect(t.log).toEqual([channelOpen]);
   t.stop();
 });
+it("opens links that use the scheme from before the Colmenis rename", async () => {
+  const t = harness(loading, ["buzz://channel/general"]);
+  await settle();
+  t.become({ status: "ready", viewer, selected: origin });
+  expect(t.log).toEqual([channelOpen]);
+  t.stop();
+  const signIn = harness(loading, ["buzz://sign-in"]);
+  await settle();
+  expect(takeSignInRequest()).toBe(true);
+  signIn.stop();
+});
 it("hands the sign-in link to first-run without holding, binding or rejecting it", async () => {
   const t = harness(loading, ["colmenis://sign-in"]);
   await settle();

@@ -116,6 +116,7 @@ export type Attachment = Readonly<{
   /** Signed video poster or media thumbnail URL. */
   previewUrl?: string;
 }>;
+// Wire format, kept for compatibility with stored events.
 /** Signed URL binding a timecoded reply to one attachment in a media gallery. */
 export const MEDIA_TARGET_TAG = "buzz:media";
 export const INVOCATION_INTENT_TAG = "buzz:invocation-intent";

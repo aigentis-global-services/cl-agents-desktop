@@ -278,7 +278,7 @@ export function createAgentClient(
     let response: HostResponse;
     try {
       response = await session.request(credential, {
-        path: `/v1/buzz/nostr-identities/${path}`,
+        path: `/v1/colmenis/nostr-identities/${path}`,
         method: "POST",
         headers: {
           Accept: "application/json",

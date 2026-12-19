@@ -1,8 +1,10 @@
 import { viewerMember } from "../relay/membership.ts";
 import type { ChannelSummary } from "../relay/contracts.ts";
 
+// Wire format, kept for compatibility with stored events.
 /** Presentation provenance in the relay's existing NIP-CL labels, never access. */
 export const SOLO_NAMED_LABEL = "buzz.session.named";
+// Wire format, kept for compatibility with stored events.
 /** NIP-CL label marking a Solo chat: a channel whose owner talks with
  * their agents at top level. Every member and agent reads it from channel
  * metadata. Presentation and composition only; ordinary channel permissions

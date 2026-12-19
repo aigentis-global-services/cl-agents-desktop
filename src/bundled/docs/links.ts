@@ -1,4 +1,5 @@
 import manifest from "./manifest.json";
+import { canonicalAppLink } from "../../features/navigation/colmenis-links";
 
 // Only this plugin's address grammar. General Colmenis links belong to host Markdown.
 export const PLUGIN_ID = manifest.id;
@@ -64,8 +65,9 @@ export function docLinkAddress(params: Readonly<Record<string, string>>) {
 }
 
 export function parseDocLink(
-  value: string,
+  written: string,
 ): { id: string; channel: string; community: string } | undefined {
+  const value = canonicalAppLink(written);
   try {
     const url = new URL(value);
     if (

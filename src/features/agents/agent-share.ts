@@ -11,6 +11,10 @@ import { delivered } from "./relay-removal";
 import { sharedModel, sharedRoute } from "./synced-route";
 import type { Agent, RegisteredAgentType } from "./service";
 import type { SharedAgent } from "./shared-agents";
+import {
+  AGENT_SNAPSHOT_CHUNK,
+  AGENT_SNAPSHOT_FORMAT,
+} from "../../shared/wire-format";
 
 /** A shared agent apart from who shared it. */
 export type SharedDefinition = Omit<SharedAgent, "id" | "owner">;
@@ -18,7 +22,7 @@ export type SharedDefinition = Omit<SharedAgent, "id" | "owner">;
 const MAX_JSON_BYTES = 5 * 1024 * 1024;
 export const MAX_PNG_BYTES = 10 * 1024 * 1024;
 const PNG = [137, 80, 78, 71, 13, 10, 26, 10];
-const KEYWORD = new TextEncoder().encode("buzz_agent_snapshot\0");
+const KEYWORD = new TextEncoder().encode(`${AGENT_SNAPSHOT_CHUNK}\0`);
 const decoder = new TextDecoder("utf-8", { fatal: true });
 
 /** Heuristic only; free text can still hold what it misses. */
@@ -250,7 +254,7 @@ export function snapshotJson(definition: SharedDefinition): string {
   const { model, route } = sharedRoute(definition.model);
   return JSON.stringify(
     {
-      format: "buzz-agent-snapshot",
+      format: AGENT_SNAPSHOT_FORMAT,
       version: 1,
       definition: {
         name,
@@ -295,7 +299,9 @@ export function snapshotPng(
     Array.from(manifest, (byte) => String.fromCharCode(byte)).join(""),
   );
   // Length, type and data, then the CRC of the type and data.
-  const typed = new TextEncoder().encode(`tEXtbuzz_agent_snapshot\0${base64}`);
+  const typed = new TextEncoder().encode(
+    `tEXt${AGENT_SNAPSHOT_CHUNK}\0${base64}`,
+  );
   const chunk = new Uint8Array(typed.length + 8);
   const view = new DataView(chunk.buffer);
   view.setUint32(0, typed.length - 4);
@@ -320,7 +326,9 @@ function pngManifest(bytes: Uint8Array): Uint8Array {
       kind === "tEXt" && KEYWORD.every((byte, i) => payload[i] === byte),
   );
   if (!chunk)
-    throw new Error("PNG does not contain a buzz_agent_snapshot tEXt chunk.");
+    throw new Error(
+      `PNG does not contain a ${AGENT_SNAPSHOT_CHUNK} tEXt chunk.`,
+    );
   try {
     const encoded = decoder.decode(chunk.payload.subarray(KEYWORD.length));
     return bytesOf(atob(encoded));
@@ -344,7 +352,7 @@ export async function readSnapshot(file: Blob): Promise<SharedDefinition> {
     snapshot = object(decoder.decode(manifest));
   } catch {}
   if (!snapshot) throw new Error("Invalid snapshot JSON.");
-  if (snapshot.format !== "buzz-agent-snapshot")
+  if (snapshot.format !== AGENT_SNAPSHOT_FORMAT)
     throw new Error("Unsupported snapshot format.");
   if (snapshot.version !== 1) throw new Error("Unsupported snapshot version.");
   const definition = record(snapshot.definition);

@@ -146,3 +146,11 @@ it.each(["not a relay", "v2.relay.example/x", `wss://${code}/x`])(
     expect(pastedInviteError(input, "fallback")).toBe("fallback");
   },
 );
+
+it("parses invites written with the scheme from before the Colmenis rename", () => {
+  expect(
+    parseInviteLink(
+      "buzz://join?relay=wss%3A%2F%2Frelay.example%2F&code=v2.invite&policy_receipt=receipt",
+    ),
+  ).toEqual({ community: "https://relay.example", code: "v2.invite" });
+});

@@ -13,8 +13,7 @@ import {
 } from "./watch";
 import type { PullState } from "./pull-states";
 
-const url =
-  "https://github.com/aigentis-global-services/cl-agents-desktop/pull/7";
+const url = "https://github.com/block/colmenis-app/pull/7";
 const watch: Watch = { agent: "a".repeat(64), url, channel: "c", wakes: 0 };
 const comment = (
   id: string,

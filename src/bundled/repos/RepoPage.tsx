@@ -64,6 +64,7 @@ import {
 import type { MarkdownProfile } from "../../features/markdown/profiles";
 import "./repos.css";
 import { writeClipboardText } from "../../shared/clipboard";
+import { CHANNEL_TAG } from "../../shared/wire-format";
 
 type Open = Navigation["open"];
 const labels = {
@@ -253,7 +254,7 @@ function Destination({
       const repository = detail.entity;
       try {
         if (!session.projectGit) throw new EntityFailure("unavailable");
-        const gitChannel = value(repository.event, "buzz-channel");
+        const gitChannel = value(repository.event, CHANNEL_TAG);
         if (gitChannel) {
           await session.channels.resolve?.([gitChannel], { signal });
           if (!session.channels.get?.(gitChannel))

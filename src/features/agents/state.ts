@@ -10,6 +10,10 @@
 // writes reach this copy only when the app starts again. `read` reads saved
 // state without changing this copy.
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import {
+  renamedStorageKey,
+  rewriteLegacyPluginIds,
+} from "../../plugins/legacy-ids";
 import { CONFIG_STORAGE_KEY } from "./agent-config";
 import { CATCH_UP_KEY, CATCH_UP_PREFIX } from "./catch-up";
 import { INTERRUPTED_PREFIX } from "./interrupted";
@@ -134,8 +138,22 @@ export async function loadAgentStorage(
   if (!files) return localStore(local);
   let late = false;
   const move = async () => {
+    const saved = await files.load();
+    // TODO(rename-cleanup): agent storage saved before the Colmenis rename is
+    // under `buzz` keys. Copy each to its new key once; the old files stay
+    // for an older build.
+    const renamed: [string, string][] = [];
+    for (const [key, value] of Object.entries(saved)) {
+      const next = renamedStorageKey(key);
+      if (next === undefined || next in saved) continue;
+      renamed.push([next, rewriteLegacyPluginIds(value)]);
+    }
+    for (const [key, value] of renamed) {
+      await files.set(key, value);
+      saved[key] = value;
+    }
     const storage = fileStore(
-      new Map(Object.entries(await files.load())),
+      new Map(Object.entries(saved)),
       files.set,
       files.add,
       async (key) => (await files.load(key))[key] ?? null,

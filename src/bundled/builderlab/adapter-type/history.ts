@@ -233,7 +233,7 @@ export function sessionTurns(
         try {
           args = object(JSON.parse(input));
         } catch {}
-        const posted = /^(?:mcp__)?colmenis__(\w+)$/.exec(title)?.[1];
+        const posted = /^(?:mcp__)?(?:colmenis|buzz)__(\w+)$/.exec(title)?.[1];
         if (posted && isMessageTool(posted) && str(args?.text).trim()) {
           const message: TranscriptItem & { posted?: boolean } = {
             id: key,

@@ -387,7 +387,7 @@ test("edge controls follow scroll and reveal the nearest unread without selectio
     await page.evaluate(
       () =>
         new Promise((resolve) => {
-          const request = indexedDB.open("colmenis-read-state-v1", 1);
+          const request = indexedDB.open("buzz-read-state-v1", 1);
           request.onsuccess = () => {
             const db = request.result;
             const tx = db.transaction("partitions", "readonly");

@@ -75,6 +75,7 @@ import type {
   Upload,
   Template,
 } from "./client";
+import { CHANNEL_TAG, PROTECT_TAG, REQUEST_TAG } from "../shared/wire-format";
 
 const ROLES = ["owner", "admin", "member", "guest", "bot"];
 const str = { type: "string" } as const;
@@ -2033,7 +2034,7 @@ function requestOf(args: Args): string[][] {
   if (args.request === undefined) return [];
   const id = text(args.request)?.toLowerCase();
   if (!id || !HEX.test(id)) throw new Error(`Not an event id: ${args.request}`);
-  return [["buzz:request", id]];
+  return [[REQUEST_TAG, id]];
 }
 
 /** The tags for a message's required audience. */
@@ -3529,14 +3530,14 @@ async function repos(tools: Tools, channel: string, strong: boolean) {
     const events = await tools.client.query([
       {
         kinds: [30617],
-        "#buzz-channel": [channel],
+        [`#${CHANNEL_TAG}`]: [channel],
         limit: 100,
         ...(strong ? { consistency: "strong" } : {}),
         ...cursor,
       },
     ]);
     bound.push(
-      ...events.filter((event) => tag(event, "buzz-channel") === channel),
+      ...events.filter((event) => tag(event, CHANNEL_TAG) === channel),
     );
     complete = events.length < 100;
     // The relay's cursor: at or before `until`, after `before_id` at a tie.
@@ -3583,8 +3584,8 @@ async function start(tools: Tools, channel: string, name: string) {
     tags: [
       ["d", name],
       ["name", name],
-      ["buzz-channel", channel],
-      ["buzz-protect", "refs/heads/**", "no-force-push", "no-delete"],
+      [CHANNEL_TAG, channel],
+      [PROTECT_TAG, "refs/heads/**", "no-force-push", "no-delete"],
     ],
   });
   let current: ColmenisEvent | undefined;
@@ -3593,7 +3594,7 @@ async function start(tools: Tools, channel: string, name: string) {
   } catch (error) {
     throw new Error(`${name} was announced, but ${unread(error).message}`);
   }
-  if (current?.id !== created.id || tag(current, "buzz-channel") !== channel)
+  if (current?.id !== created.id || tag(current, CHANNEL_TAG) !== channel)
     throw new Error(`${name} was announced, but the relay binds it elsewhere.`);
   return created;
 }

@@ -31,6 +31,7 @@ import {
   settingsDiff,
 } from "./agent-config-history";
 import styles from "./AgentConfigHistory.module.css";
+import { AGENT_SETTINGS_TYPE } from "../../shared/wire-format";
 
 const GAP_TEXT: Record<Gap, string> = {
   unloaded: "Older revisions aren't loaded yet.",
@@ -194,7 +195,7 @@ export function AgentConfigHistory({
           The previous revision isn't loaded, so changes can't be shown.
         </p>
       );
-    if (expected.type === "buzz.agent.settings") {
+    if (expected.type === AGENT_SETTINGS_TYPE) {
       const fields = settingsDiff(before?.content ?? "", event.content);
       return fields.length ? (
         <ul className={styles.diff} aria-label="Changes">

@@ -17,9 +17,15 @@ export function profileTarget(
     : undefined;
 }
 
+// TODO(rename-cleanup): app-local targets saved before the Colmenis rename
+// start with `buzz:`; read them as their new form.
+const LEGACY_TARGET = /^buzz:(?=agent-profile:|profile\?)/;
+const currentTarget = (target: string) =>
+  target.replace(LEGACY_TARGET, "colmenis:");
+
 /** App-local avatar presentation only; never evidence of ownership or control. */
 export function profileAgentHint(target: string): boolean {
-  return /^colmenis:agent-profile:[a-f0-9]{64}$/.test(target);
+  return /^colmenis:agent-profile:[a-f0-9]{64}$/.test(currentTarget(target));
 }
 
 export function profilePanelKey(target: string): string | undefined {
@@ -28,7 +34,7 @@ export function profilePanelKey(target: string): string | undefined {
     return profilePanelKey(base) ?? profileActivityViewKey(base);
   }
   return profileAgentHint(target)
-    ? target.slice("colmenis:agent-profile:".length)
+    ? currentTarget(target).slice("colmenis:agent-profile:".length)
     : profileKey(target);
 }
 
@@ -54,7 +60,7 @@ export function profileActivityViewTarget(pubkey: string): string | undefined {
     : undefined;
 }
 export function profileActivityViewKey(target: string): string | undefined {
-  target = profileHistoryBase(target);
+  target = currentTarget(profileHistoryBase(target));
   try {
     const agent = new URL(target).searchParams.get("agent");
     return agent && target === profileActivityViewTarget(agent)

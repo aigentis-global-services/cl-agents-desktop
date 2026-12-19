@@ -2,6 +2,7 @@
 // current head fresh, signs one revision on it and sends it once. Nothing is
 // stored to resend later; a send whose outcome is unknown is reported as
 // unknown, never retried and never treated as refused.
+import { canonicalPluginRef } from "../../plugins/legacy-ids";
 import type { RelayEvent } from "../relay/events";
 import type { RelayWriter } from "../relay/transport";
 import type { AgentConfigStore, Subject } from "./agent-config";
@@ -60,8 +61,14 @@ const OFFLINE: Saved = {
 export function headFields(head: RelayEvent | undefined) {
   try {
     const value: unknown = head && JSON.parse(head.content);
-    if (value && typeof value === "object" && !Array.isArray(value))
-      return value as Readonly<Record<string, unknown>>;
+    if (value && typeof value === "object" && !Array.isArray(value)) {
+      const fields = value as Record<string, unknown>;
+      // TODO(rename-cleanup): heads synced before the Colmenis rename name
+      // bundled types by their `buzz.` ids; edits write the new one.
+      if (typeof fields.agentType === "string")
+        fields.agentType = canonicalPluginRef(fields.agentType);
+      return fields as Readonly<Record<string, unknown>>;
+    }
   } catch {
     /* An unreadable head has no fields to keep. */
   }

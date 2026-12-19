@@ -64,6 +64,23 @@ it("moves agent state from localStorage, which replaces what agent storage has",
   expect(local.getItem("colmenis.theme")).toBe("dark");
 });
 
+it("copies agent storage saved before the rename to its new keys", async () => {
+  const native = files({
+    "buzz.agents.v1": '{"type":"buzz.claude-code/claude-code"}',
+    "buzz.agents.state-moved.v1": "1",
+    "colmenis.agent.v1:aa": "newer",
+    "buzz.agent.v1:aa": "older",
+  });
+  const storage = await loadAgentStorage(memoryStorage(), native);
+  expect(storage.get("colmenis.agents.v1")).toBe(
+    '{"type":"colmenis.claude-code/claude-code"}',
+  );
+  expect(storage.get("colmenis.agent.v1:aa")).toBe("newer");
+  expect(native.saved.get(MOVED_KEY)).toBe("1");
+  // The old files stay for an older build.
+  expect(native.saved.get("buzz.agent.v1:aa")).toBe("older");
+});
+
 it("uses localStorage for a start where a copy fails, and keeps its state through a later move", async () => {
   const local = memoryStorage();
   local.setItem("colmenis.agents.v1", "records");

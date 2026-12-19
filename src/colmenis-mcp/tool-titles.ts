@@ -95,12 +95,26 @@ export const toolTitle = (name: string): string | undefined =>
  * `colmenis.read` (Codex and the local transcripts). The qualifier is required: a
  * bare `read` may be any server's tool. Another server's prefix never
  * matches. */
+// TODO(rename-cleanup): `buzz` is the server's name before the Colmenis rename,
+// which remote harnesses and saved transcripts still use.
 const COLMENIS_TOOL =
-  /^(?:(?:mcp__)?colmenis__|colmenis\.|colmenis: )([a-z_]+)$/;
+  /^(?:(?:mcp__)?(?:colmenis|buzz)__|(?:colmenis|buzz)\.|(?:colmenis|buzz): )([a-z_]+)$/;
 
 /** The title of the Colmenis tool a harness's tool title names; nothing for any
  * title that does not name the Colmenis server and one of its tools exactly. */
 export const namedToolTitle = (title: string): string | undefined => {
   const name = COLMENIS_TOOL.exec(title.trim())?.[1];
   return name ? toolTitle(name) : undefined;
+};
+
+/** The tool name in `<prefix>colmenis__<tool>`, or in the name saved
+ * transcripts used before the Colmenis rename, `<prefix>buzz__<tool>`; empty
+ * for any other server's tool. */
+// TODO(rename-cleanup): drop the `buzz` server name.
+export const appTool = (name: string, prefix: string): string => {
+  for (const server of ["colmenis", "buzz"]) {
+    const qualified = `${prefix}${server}__`;
+    if (name.startsWith(qualified)) return name.slice(qualified.length);
+  }
+  return "";
 };

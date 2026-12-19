@@ -1033,7 +1033,7 @@ it("rejects the Huddle marker before signing an ordinary channel edit", async ()
       ...draft,
       description: `Buzz Huddle (buzz.huddles/v1)\nparent:${id}`,
     }),
-  ).rejects.toThrow("Colmenis Huddle (");
+  ).rejects.toThrow("Buzz Huddle (");
   expect(h.sign).not.toHaveBeenCalled();
   expect(h.publish).not.toHaveBeenCalled();
 });

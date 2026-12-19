@@ -11,7 +11,7 @@ afterEach(() => {
 });
 const url = "wss://primary.example";
 const route = (path: string) =>
-  `https://builderlab.example/api/goose/v1/buzz/known-communities/${path}`;
+  `https://builderlab.example/api/goose/v1/colmenis/known-communities/${path}`;
 const response = (body: unknown, status = 200): HostResponse => ({
   status,
   headers: {},

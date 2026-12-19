@@ -15,6 +15,7 @@ export type Workspace = {
   worktree?: { location: string; baseBranch: string } | undefined;
   canvas: string;
 };
+// Wire format, kept for compatibility with stored events.
 const prefix = "<!-- buzz-session-workspace:v1 ";
 const end = "<!-- /buzz-session-workspace -->";
 /** In both workspace block delimiters. */

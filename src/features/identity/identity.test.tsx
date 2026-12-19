@@ -7998,8 +7998,8 @@ it("an FI build's Sign in with Builderlab signs in through the native session an
   expect(fi.request.mock.calls.map(([{ path }]) => path)).toEqual(
     expect.arrayContaining([
       "/api/goose/v1/auth/me",
-      "/api/goose/v1/buzz/known-communities/list",
-      "/api/goose/v1/buzz/nostr-identities/current",
+      "/api/goose/v1/colmenis/known-communities/list",
+      "/api/goose/v1/colmenis/nostr-identities/current",
     ]),
   );
   identity.dispose();
@@ -8319,7 +8319,7 @@ it("a relaunch with a key opens straight to the app, without waiting on the acco
   await waitFor(() =>
     expect(fi.request).toHaveBeenCalledWith(
       expect.objectContaining({
-        path: "/api/goose/v1/buzz/nostr-identities/current",
+        path: "/api/goose/v1/colmenis/nostr-identities/current",
       }),
     ),
   );

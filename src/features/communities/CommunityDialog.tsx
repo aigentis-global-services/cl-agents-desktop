@@ -27,6 +27,7 @@ import type { FederatedIdentity } from "../federated-identity/service";
 import { OnboardingBack } from "../identity/OnboardingBack";
 import { OnboardingScreen } from "../identity/OnboardingScreen";
 import styles from "./Communities.module.css";
+import { isDefaultRelayName } from "./relay-identity";
 
 /** What the join dialog reports to the app that owns its visit. */
 export type JoinReports = {
@@ -387,7 +388,7 @@ export function CommunityDialog({
             membership: {
               id,
               name:
-                info?.name && info.name !== "Colmenis Relay"
+                info?.name && !isDefaultRelayName(info.name)
                   ? info.name
                   : destination.name,
               ...(info?.icon?.startsWith("https://")

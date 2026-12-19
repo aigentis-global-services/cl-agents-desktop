@@ -412,9 +412,7 @@ it("leads a joined channel's name with the icon its conversation link shows", ()
     ["message-2", "Beta"],
   ]);
   // Readers hear each "#" once: no icon is read out.
-  expect(view).toHaveTextContent(
-    "#Beta #Vault Plan Pat Beta colmenis://channel/gone",
-  );
+  expect(view).toHaveTextContent("#Beta #Vault Plan Pat Beta colmenis://cha…");
   expect(view.querySelector("svg:not([aria-hidden=true])")).toBeNull();
   expect(view.querySelector("a, button")).toBeNull();
 });

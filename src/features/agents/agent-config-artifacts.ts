@@ -6,11 +6,15 @@ import { notesOf, noteTags } from "./plugin-notes";
 import { PublishRejected } from "../relay/outbox";
 import type { RelayWriter } from "../relay/transport";
 import type { EventData, ReadFilter, RelayEvent } from "../relay/events";
+import {
+  AGENT_INSTRUCTIONS_TYPE,
+  AGENT_SETTINGS_TYPE,
+} from "../../shared/wire-format";
 
 export const ARTIFACT_KIND = 45010;
 export type ArtifactType =
-  | "buzz.agent.settings"
-  | "buzz.agent.instructions"
+  | typeof AGENT_SETTINGS_TYPE
+  | typeof AGENT_INSTRUCTIONS_TYPE
   | "colmenis.team";
 export const ARTIFACT_MAX_CONTENT_BYTES = 131_072;
 export const SETTINGS_MAX_CONTENT_BYTES = 65_535;
@@ -99,7 +103,7 @@ export function artifactProblem(event: EventData, expected: Expected) {
   if (!["create", "update", "restore", "move"].includes(op ?? ""))
     return "Unknown artifact operation";
   const limit =
-    expected.type === "buzz.agent.settings"
+    expected.type === AGENT_SETTINGS_TYPE
       ? SETTINGS_MAX_CONTENT_BYTES
       : ARTIFACT_MAX_CONTENT_BYTES;
   if (bytes(event.content) > limit) return "Artifact content is too large";
@@ -115,13 +119,13 @@ export function artifactProblem(event: EventData, expected: Expected) {
     return "Artifact content is not an object";
   const value = body as Record<string, unknown>;
   if (value.version !== 1) return "Unknown artifact version";
-  if (expected.type === "buzz.agent.instructions")
+  if (expected.type === AGENT_INSTRUCTIONS_TYPE)
     return typeof value.text !== "string"
       ? "Instructions text missing"
       : value.text.includes("\u0000")
         ? "Instructions contain U+0000"
         : undefined;
-  if (expected.type === "buzz.agent.settings")
+  if (expected.type === AGENT_SETTINGS_TYPE)
     return value.settings &&
       typeof value.settings === "object" &&
       !Array.isArray(value.settings)
@@ -157,7 +161,7 @@ export const checkedHead = (event: RelayEvent, expected: Expected) => {
 /** The preset an agent settings snapshot names, such as "recommended", and
  * its plugin notes' tags. */
 function settingsMarks(type: string, content: string) {
-  if (type !== "buzz.agent.settings") return { tags: [] };
+  if (type !== AGENT_SETTINGS_TYPE) return { tags: [] };
   try {
     const body = JSON.parse(content) as { preset?: unknown };
     const { preset } = body;
@@ -205,7 +209,7 @@ export function artifactTemplate(
         .filter(
           ([name]) =>
             name !== "preset" &&
-            (name !== "note" || input.type !== "buzz.agent.settings"),
+            (name !== "note" || input.type !== AGENT_SETTINGS_TYPE),
         )
         .map((t) => [...t]),
     ],

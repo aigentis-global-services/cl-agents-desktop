@@ -33,6 +33,11 @@ import {
 } from "./membership";
 import { reactionTarget } from "./reaction-target";
 import { compareMessages, eventMs } from "./message-order";
+import {
+  NOTICE_TAG,
+  REQUEST_TAG,
+  SENT_FROM_THREAD_TAG,
+} from "../../shared/wire-format";
 const HEX64 = /^[0-9a-f]{64}$/;
 
 function isLegacyVoiceNote(mime: string | undefined, name: string | undefined) {
@@ -450,7 +455,7 @@ export function foldMessages(
         sentFromThread: (() => {
           const tag = event.tags.find(
             ([name, id]) =>
-              name === "buzz:sent-from-thread" && id && HEX64.test(id),
+              name === SENT_FROM_THREAD_TAG && id && HEX64.test(id),
           );
           return tag?.[1]
             ? {
@@ -491,7 +496,7 @@ export function foldMessages(
           // One exact id, or none: conflicting claims bind no request.
           const ids = new Set(
             event.tags
-              .filter(([name]) => name === "buzz:request")
+              .filter(([name]) => name === REQUEST_TAG)
               .map(([, id]) => id),
           );
           const [request] = ids;
@@ -503,7 +508,7 @@ export function foldMessages(
         event.tags.some(
           (tag) =>
             tag.length === 2 &&
-            tag[0] === "buzz:notice" &&
+            tag[0] === NOTICE_TAG &&
             tag[1] === "execution-failure",
         )
           ? { notice: "execution-failure" as const }

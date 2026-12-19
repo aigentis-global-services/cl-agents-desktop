@@ -1,3 +1,4 @@
+import { BESTIE_FEATURE_MARKER } from "../../shared/wire-format";
 /** What a local Bestie can have on. A feature is either a marked, versioned
  * section of the agent's instructions, which its state follows and a later
  * version can replace, or a timer with an Interest, or both. A check-in is a
@@ -157,7 +158,8 @@ export const LEGACY: readonly Feature[] = [
 export const FEATURES: readonly Feature[] = [memory, notes, dream];
 
 const ESCAPE = /[.*+?^${}()|[\]\\]/g;
-const nameOf = ({ id }: Feature) => `buzz:bestie/${id}`.replace(ESCAPE, "\\$&");
+const nameOf = ({ id }: Feature) =>
+  `${BESTIE_FEATURE_MARKER}${id}`.replace(ESCAPE, "\\$&");
 /** Each of the feature's sections, in any version: an opening and a closing
  * marker with no other opening between them. Text before the opening or
  * after the closing, even on the marker's line, is the owner's. */
@@ -193,7 +195,7 @@ export function hasFeature(instructions: string, feature: Feature) {
 }
 
 const block = ({ id, version, text }: Feature) =>
-  `<!-- buzz:bestie/${id} v${version} -->\n${text ?? ""}\n<!-- /buzz:bestie/${id} -->`;
+  `<!-- ${BESTIE_FEATURE_MARKER}${id} v${version} -->\n${text ?? ""}\n<!-- /${BESTIE_FEATURE_MARKER}${id} -->`;
 
 /** `instructions` with the feature's section added at the end, or with each
  * of its whole sections removed along with the blank lines that set it
@@ -280,7 +282,7 @@ export function restoredFeature(instructions: string, feature: Feature) {
     !last[2] ||
     rest
       .slice(first.index + first[0].length, last.index)
-      .includes("buzz:bestie/")
+      .includes(BESTIE_FEATURE_MARKER)
   )
     return undefined;
   const end = last.index + last[0].length;

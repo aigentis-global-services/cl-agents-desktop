@@ -1,3 +1,9 @@
+// TODO(rename-cleanup): targets saved or linked before the Colmenis rename
+// name bundled plugins by their `buzz.` ids.
+import {
+  canonicalPluginId,
+  canonicalPluginRef,
+} from "../../plugins/legacy-ids";
 import {
   docLinkAddress,
   LEGACY_PLUGIN_ID,
@@ -417,7 +423,7 @@ export function parseOpenTarget(input: unknown): OpenTarget {
             ? { route: parseRoute(value.route) }
             : {}),
           ...(value.provider !== undefined
-            ? { provider: text(value.provider, provider) }
+            ? { provider: canonicalPluginRef(text(value.provider, provider)) }
             : {}),
           ...(value.part === "organization-sign-in"
             ? { part: value.part }
@@ -429,7 +435,7 @@ export function parseOpenTarget(input: unknown): OpenTarget {
             ? { pluginImport: parsePluginLinkSource(value.pluginImport) }
             : {}),
           ...(value.pluginId !== undefined
-            ? { pluginId: text(value.pluginId) }
+            ? { pluginId: canonicalPluginId(text(value.pluginId)) }
             : {}),
         };
         break;
@@ -445,7 +451,7 @@ export function parseOpenTarget(input: unknown): OpenTarget {
         target = {
           version: 1,
           kind: "page",
-          pluginId: text(value.pluginId),
+          pluginId: canonicalPluginId(text(value.pluginId)),
           pageId: text(value.pageId),
           ...(value.scope !== undefined
             ? { scope: value.scope === null ? null : boundScope(value.scope) }
@@ -468,7 +474,7 @@ export function parseOpenTarget(input: unknown): OpenTarget {
         target = {
           version: 1,
           kind: "plugin",
-          pluginId: text(value.pluginId),
+          pluginId: canonicalPluginId(text(value.pluginId)),
           ...(value.pageId !== undefined ? { pageId: text(value.pageId) } : {}),
           ...(value.params !== undefined
             ? { params: stringParams(value.params) }

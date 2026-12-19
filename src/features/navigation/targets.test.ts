@@ -647,3 +647,28 @@ it("restores routed bundled Docs visits alongside the external Docs page", () =>
   expect(parseOpenTarget(marketplace)).toEqual(marketplace);
   expect(parseOpenTarget(unqualified)).toEqual(unqualified);
 });
+
+it("reads targets saved before the rename under the bundled plugins' new ids", () => {
+  expect(
+    parseOpenTarget({ version: 1, kind: "plugin", pluginId: "buzz.github" }),
+  ).toMatchObject({ pluginId: "colmenis.github" });
+  expect(
+    parseOpenTarget({
+      version: 1,
+      kind: "page",
+      pluginId: "buzz.inbox",
+      pageId: "inbox",
+    }),
+  ).toMatchObject({ pluginId: "colmenis.inbox" });
+  expect(
+    parseOpenTarget({
+      version: 1,
+      kind: "settings",
+      section: "agents",
+      provider: "buzz.codex/codex",
+    }),
+  ).toMatchObject({ provider: "colmenis.codex/codex" });
+  expect(
+    parseOpenTarget({ version: 1, kind: "plugin", pluginId: "buzz.other" }),
+  ).toMatchObject({ pluginId: "buzz.other" });
+});

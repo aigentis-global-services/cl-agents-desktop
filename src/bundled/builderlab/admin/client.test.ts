@@ -806,7 +806,7 @@ it("reads the organization's people with their roles, agents and spend, and send
     subject: "8c1e0000-subject-ana",
     email: "ana@acme.example",
     name: "Ana",
-    roles: ["buzz-agents", "buzz-remote-agents", "buzz-user"],
+    roles: ["colmenis-agents", "colmenis-remote-agents", "colmenis-user"],
     orgAdmin: false,
     lastSignInAt: "2026-12-14T16:20:00Z",
     accessRevokedAt: null,
@@ -827,7 +827,7 @@ it("reads people without spend while spend cannot be read, and refuses a person 
   expect(page.spend).toBeNull();
   expect(page.items[0]?.spendUsd).toBeNull();
   for (const bad of [
-    { roles: "buzz-user" },
+    { roles: "colmenis-user" },
     { org_admin: "no" },
     { agents: 1.5 },
     { last_sign_in_at: null },

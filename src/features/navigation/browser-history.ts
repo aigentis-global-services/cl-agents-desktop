@@ -11,6 +11,8 @@ import { parseOpenTarget, targetKey, type OpenTarget } from "./targets";
 
 const KEY = "colmenisNavigationV1";
 const PREFIX = "#colmenis=";
+// TODO(rename-cleanup): addresses copied before the Colmenis rename.
+const LEGACY_PREFIX = "#buzz=";
 type Stamp = {
   chain: string;
   index: number;
@@ -56,10 +58,12 @@ export function createBrowserHistory(host: Window): NavigationHistory {
     }
   };
   function urlTarget(): OpenTarget | null | undefined {
-    if (!host.location.hash.startsWith(PREFIX)) return;
+    const { hash } = host.location;
+    const prefix = [PREFIX, LEGACY_PREFIX].find((p) => hash.startsWith(p));
+    if (!prefix) return;
     try {
       return parseOpenTarget(
-        JSON.parse(decodeURIComponent(host.location.hash.slice(PREFIX.length))),
+        JSON.parse(decodeURIComponent(hash.slice(prefix.length))),
       );
     } catch {
       return null;

@@ -26,7 +26,7 @@ test("cached heads preserve the budget through an aborted save and version 2 cle
     const scopes = viewers.map((viewer) => `${viewer}:${relay}`);
     const openV2 = () =>
       new Promise((resolve, reject) => {
-        const request = indexedDB.open("colmenis-channel-heads-v1", 2);
+        const request = indexedDB.open("buzz-channel-heads-v1", 2);
         request.onupgradeneeded = () => {
           request.result.createObjectStore("heads", { keyPath: "key" });
           request.result.createObjectStore("startup", { keyPath: "key" });

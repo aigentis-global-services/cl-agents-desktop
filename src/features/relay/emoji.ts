@@ -1,6 +1,7 @@
 import type { EventData } from "./events.ts";
 
 export type CustomEmoji = Readonly<{ shortcode: string; url: string }>;
+// Wire format, kept for compatibility with stored events.
 export const EMOJI_SET = "buzz:custom-emoji";
 export const EMOJI_SET_KIND = 30030;
 export const CUSTOM_REACTION = /^:([a-z0-9_-]{1,64}):$/i;

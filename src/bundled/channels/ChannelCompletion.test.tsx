@@ -428,7 +428,7 @@ it("completes open channels by word runs, without scattered letters", async () =
   vi.useFakeTimers();
   try {
     const runs = channel("runs", {
-      name: "colmenis-community",
+      name: "bee-community",
       members: [],
       readOnly: true,
     });

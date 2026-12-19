@@ -720,3 +720,14 @@ it("full storage drops saved targets so a close survives reload", () => {
   expect(driver.snapshot().current.target).toEqual(beta);
   driver.dispose();
 });
+it("opens addresses copied before the rename, under the bundled plugins' new ids", () => {
+  const old = `#buzz=${encodeURIComponent(
+    JSON.stringify({ version: 1, kind: "plugin", pluginId: "buzz.github" }),
+  )}`;
+  const driver = createBrowserHistory(browser(old).host);
+  expect(driver.snapshot().current.target).toMatchObject({
+    kind: "plugin",
+    pluginId: "colmenis.github",
+  });
+  driver.dispose();
+});

@@ -42,7 +42,8 @@ export interface HeadPersistence {
   usage?(): Promise<number>;
   close(): void;
 }
-const DB = "colmenis-channel-heads-v1";
+// Storage name, kept so saved data stays readable.
+const DB = "buzz-channel-heads-v1";
 const STORE = "heads";
 const STARTUP = "startup";
 const MIRROR = ":profiles";

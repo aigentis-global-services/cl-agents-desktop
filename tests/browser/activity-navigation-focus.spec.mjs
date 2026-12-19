@@ -59,7 +59,7 @@ test("mark-read retains focus through a gated storage failure, working transitio
       // Background channel receipts also write this store. Gate the actual
       // thread mark, so aborting it exercises the action's recovery contract.
       if (
-        tx.db.name === "colmenis-read-state-v1" &&
+        tx.db.name === "buzz-read-state-v1" &&
         value?.state?.frontiers?.[`thread:${rootId}`]
       ) {
         IDBObjectStore.prototype.put = put;

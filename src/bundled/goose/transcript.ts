@@ -2,6 +2,7 @@
 // and shown in the host's turn-transcript model. goose keeps the sessions in
 // its own database; nothing here writes or keeps them.
 import { isMessageTool } from "../../colmenis-mcp/session-tools";
+import { appTool } from "../../colmenis-mcp/tool-titles";
 import { readEventBody } from "../../features/agent-harness/turn-records";
 import {
   postedAs,
@@ -273,11 +274,7 @@ export function gooseTurns(
         const name = str(value.name);
         const input = object(value.arguments) ?? {};
         const callId = str(block.id);
-        if (
-          name.startsWith("colmenis__") &&
-          isMessageTool(name.slice("colmenis__".length)) &&
-          str(input.text).trim()
-        ) {
+        if (isMessageTool(appTool(name, "")) && str(input.text).trim()) {
           const message: TranscriptItem & { posted?: boolean } = {
             id: key,
             at,

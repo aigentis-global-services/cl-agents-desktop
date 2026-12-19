@@ -1,3 +1,7 @@
+import {
+  AGENT_SNAPSHOT_CHUNK,
+  TEAM_SNAPSHOT_CHUNK,
+} from "../../shared/wire-format";
 // Structural sanitizers mirror the classic app's media_gif/media_animated helpers.
 // Pixel/frame bytes are copied, never flattened. Relay validation remains final.
 const text = (b: Uint8Array, a: number, z: number) =>
@@ -28,7 +32,7 @@ export function snapshotChunk(chunks: Chunk[]): Uint8Array | undefined {
   return chunks.find(
     ({ kind, payload }) =>
       kind === "tEXt" &&
-      ["buzz_agent_snapshot\0", "buzz_team_snapshot\0"].some(
+      [`${AGENT_SNAPSHOT_CHUNK}\0`, `${TEAM_SNAPSHOT_CHUNK}\0`].some(
         (key) => text(payload, 0, key.length) === key,
       ),
   )?.raw;

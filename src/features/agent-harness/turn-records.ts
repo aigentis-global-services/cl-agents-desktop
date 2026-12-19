@@ -3,6 +3,7 @@
 // each message to check, and remember, on its own.
 import { CONTEXT_TAG } from "../relay/context-size";
 import type { EventData } from "../relay/events";
+import { REQUEST_TAG, SENT_FROM_THREAD_TAG } from "../../shared/wire-format";
 
 /** JSON with `<` and `>` escaped, so no text in it opens or closes a section. */
 export const quoted = (value: unknown) =>
@@ -45,9 +46,9 @@ const READABLE = new Set([
   "p",
   "q",
   "e",
-  "buzz:request",
+  REQUEST_TAG,
   CONTEXT_TAG,
-  "buzz:sent-from-thread",
+  SENT_FROM_THREAD_TAG,
   "imeta",
   "t",
   "emoji",

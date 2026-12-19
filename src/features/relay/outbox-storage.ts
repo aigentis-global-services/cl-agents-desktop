@@ -1,10 +1,12 @@
 import type { OutboxStorage, OutgoingEvent } from "./outbox";
+// Storage name, kept so saved data stays readable.
+const DATABASE = "buzz-outbox-v2";
 
 type Row = { operation: OutgoingEvent };
 
 function openDatabase() {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open("colmenis-outbox-v2", 2);
+    const request = indexedDB.open(DATABASE, 2);
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains("partitions"))

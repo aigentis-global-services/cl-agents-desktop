@@ -4,6 +4,11 @@ import { ReadError, readErrorKind } from "../relay/errors";
 import type { OpenFailure } from "../navigation/controller";
 import { entityHex, gitHash, type EntityRoute } from "./routes";
 import { ByteLru } from "../relay/budget";
+import {
+  CHANNEL_TAG,
+  RELATED_CHANNEL_TAG,
+  VISIBILITY_TAG,
+} from "../../shared/wire-format";
 
 export class EntityFailure extends Error {
   constructor(readonly reason: OpenFailure) {
@@ -173,7 +178,7 @@ export function repoDestinations(read: Read) {
       attempts.set(channelId, attemptsForChannel);
       try {
         const events = await read(
-          [{ kinds: [30617], "#buzz-channel": [channelId], limit: 100 }],
+          [{ kinds: [30617], [`#${CHANNEL_TAG}`]: [channelId], limit: 100 }],
           signal,
         );
         if (events.length >= 100) throw new EntityFailure("unavailable");
@@ -187,8 +192,8 @@ export function repoDestinations(read: Read) {
           [...heads.values()].flatMap((event) => {
             const entity = entityFromEvent(event);
             return entity &&
-              value(event, "buzz-channel") === channelId &&
-              !values(event, "buzz-visibility").includes("unlisted")
+              value(event, CHANNEL_TAG) === channelId &&
+              !values(event, VISIBILITY_TAG).includes("unlisted")
               ? [entity]
               : [];
           }),
@@ -227,8 +232,8 @@ export function repoDestinations(read: Read) {
       const entity = await coordinate(route, signal);
       const channels = [
         ...new Set([
-          ...values(entity.event, "buzz-channel"),
-          ...values(entity.event, "buzz-related-channel"),
+          ...values(entity.event, CHANNEL_TAG),
+          ...values(entity.event, RELATED_CHANNEL_TAG),
         ]),
       ];
       const result: EntityDetail = {

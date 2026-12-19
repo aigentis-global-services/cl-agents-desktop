@@ -10,8 +10,10 @@ import {
   type TeamManifest,
 } from "./team-payload.ts";
 
+// Wire format, kept for compatibility with stored events.
 /** Private, community-scoped recipes. Never an OG channel-sections writer. */
 export const KIT_TAG = "buzz-channel-kit-v1";
+// Wire format, kept for compatibility with stored events.
 /** Separate discovery prevents older clients from rejecting the whole catalog. */
 export const ME_KIT_TAG = "buzz-me-kit-v1";
 export const KIT_RECORD_BYTES = 16 * 1024;
@@ -47,6 +49,7 @@ export type PayloadRecord = {
   deleted: false;
   value: TeamPayload & { type: "team-payload"; id: string };
 };
+// Wire format, kept for compatibility with stored events.
 /** A team's shared instructions, kept apart from its v1/v2 team record so
  * older builds that only read team records never see it. */
 export const TEAM_TEXT_TAG = "buzz-team-text-v1";

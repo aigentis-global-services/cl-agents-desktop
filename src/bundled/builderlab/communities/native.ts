@@ -16,20 +16,20 @@ const MAX_RESPONSE_BYTES = 64 * 1024;
 
 /** Account routes forwarded with allowlisted string fields only. */
 const ROUTES: Record<string, readonly [string, readonly string[]]> = {
-  identity: ["/v1/buzz/nostr-identities/current", []],
-  unbind: ["/v1/buzz/nostr-identities/delete", []],
-  list: ["/v1/buzz/communities/list", []],
-  availability: ["/v1/buzz/communities/availability", ["name"]],
-  create: ["/v1/buzz/communities", ["name"]],
-  archive: ["/v1/buzz/communities/archive", ["community_id"]],
-  unarchive: ["/v1/buzz/communities/unarchive", ["community_id"]],
+  identity: ["/v1/colmenis/nostr-identities/current", []],
+  unbind: ["/v1/colmenis/nostr-identities/delete", []],
+  list: ["/v1/colmenis/communities/list", []],
+  availability: ["/v1/colmenis/communities/availability", ["name"]],
+  create: ["/v1/colmenis/communities", ["name"]],
+  archive: ["/v1/colmenis/communities/archive", ["community_id"]],
+  unarchive: ["/v1/colmenis/communities/unarchive", ["community_id"]],
   delete: [
-    "/v1/buzz/communities/delete",
+    "/v1/colmenis/communities/delete",
     ["community_id", "host", "request_id", "acknowledgement_version"],
   ],
   // Builderlab's transfer endpoint takes camelCase keys.
   transfer: [
-    "/v1/buzz/communities/transfer",
+    "/v1/colmenis/communities/transfer",
     ["communityId", "transfereeNpub"],
   ],
 };
@@ -148,7 +148,7 @@ export function createNativeBackend(
     // pending must not let the old credential claim this device's key.
     const credential = session.credential();
     const challenge = await request(
-      "/v1/buzz/nostr-identities/challenge",
+      "/v1/colmenis/nostr-identities/challenge",
       { origin },
       credential,
     );
@@ -175,7 +175,7 @@ export function createNativeBackend(
     );
     ensureCurrent(credential);
     const verified = await request(
-      "/v1/buzz/nostr-identities/verify",
+      "/v1/colmenis/nostr-identities/verify",
       { challenge_id, nonce, signed_payload: JSON.stringify(event) },
       credential,
     );

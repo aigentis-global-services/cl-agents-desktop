@@ -102,7 +102,8 @@ const str = (value: unknown) => (typeof value === "string" ? value : "");
 /** Whether a tool title names a Colmenis message tool, as goose (and so kgoose)
  * names it, `colmenis__send`, or as Claude Code does, `mcp__colmenis__send`. */
 const postsMessage = (title: string) => {
-  const name = /^(?:mcp__)?colmenis__(\w+)$/.exec(title.trim())?.[1];
+  // TODO(rename-cleanup): remote harnesses still name the server `buzz`.
+  const name = /^(?:mcp__)?(?:colmenis|buzz)__(\w+)$/.exec(title.trim())?.[1];
   return !!name && isMessageTool(name);
 };
 /** The title of the Colmenis tool a call's title names, for a call whose `kind`

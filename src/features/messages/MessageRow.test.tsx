@@ -527,8 +527,7 @@ it("keeps plain agent presence without avatar activity, and omits human presence
 it.each(["bare", "angle", "markdown", "escaped"] as const)(
   "renders link contributions inside message prose, preserving punctuation and plain-link fallback (%s)",
   (format) => {
-    const url =
-      "https://github.com/aigentis-global-services/cl-agents-core/issues/1234";
+    const url = "https://github.com/acme/hive/issues/1234";
     const label =
       format === "markdown" || format === "escaped" ? "Repository" : url;
     const content = {

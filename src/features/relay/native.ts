@@ -85,6 +85,7 @@ import {
 } from "./transport";
 import { nativeSidebar } from "./native-sidebar";
 import { readApiFailure, type CommunityRefusal } from "./http-admission";
+import { SOLO_MEMBER_ROLE_EXTENSION } from "../../shared/wire-format";
 
 async function nativeReadInvoke<T>(
   command: string,
@@ -279,7 +280,7 @@ async function nativeUpload(
         {
           headers: {
             "x-colmenis-upload-id": id,
-            "x-buzz-community": origin,
+            "x-colmenis-community": origin,
             "x-colmenis-content-type": file.type || "application/octet-stream",
             ...(preparation ? { "x-colmenis-preparation": preparation } : {}),
             ...(progress && {
@@ -498,7 +499,7 @@ export async function connectNativeTransport(
     info.supported_extensions.includes("nip-cl");
   const soloMemberRoleUpdates =
     Array.isArray(info.supported_extensions) &&
-    info.supported_extensions.includes("buzz-solo-member-role");
+    info.supported_extensions.includes(SOLO_MEMBER_ROLE_EXTENSION);
   const artifactSupport =
     Array.isArray(info.supported_extensions) &&
     info.supported_extensions.includes("nip-ar");

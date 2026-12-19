@@ -40,7 +40,7 @@ export function stepLabel(
       const colmenis =
         typeof call?.extensionName === "string"
           ? call.extensionName === "colmenis"
-          : /^(?:(?:mcp__)?colmenis__|colmenis: )/.test(full);
+          : /^(?:(?:mcp__)?(?:colmenis|buzz)__|(?:colmenis|buzz): )/.test(full);
       const origin = colmenis ? { origin: "colmenis" as const } : {};
       const input = (update.rawInput ?? {}) as Record<string, unknown>;
       const target = STEP_KEYS.map((key) => input[key]).find(

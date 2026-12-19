@@ -1,4 +1,5 @@
 import { communityDestination, enteredRelayOrigin } from "./destination";
+import { canonicalAppLink } from "../navigation/colmenis-links";
 
 export type InviteLink = Readonly<{
   community: string;
@@ -8,7 +9,8 @@ export type InviteLink = Readonly<{
 /** Parse a relay invite (`colmenis://join`) or a code-less community link
  * (`colmenis://connect`, `colmenis://add-community`) without treating its URL as
  * authority to join. */
-export function parseInviteLink(input: string): InviteLink | null {
+export function parseInviteLink(written: string): InviteLink | null {
+  const input = canonicalAppLink(written);
   if (input.length > 4096) return null;
   // Windows can supply an explicit root path before the query.
   const form = /^colmenis:\/\/(join|connect|add-community)\/?\?/.exec(

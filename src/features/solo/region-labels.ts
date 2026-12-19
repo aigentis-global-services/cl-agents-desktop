@@ -1,5 +1,6 @@
 import { validChannelLabel } from "../relay/channel-labels";
 
+// Wire format, kept for compatibility with stored events.
 export const REGION_PREFIX = "buzz.region:";
 export const regionLabels = (labels: readonly string[] = []) =>
   labels.filter(

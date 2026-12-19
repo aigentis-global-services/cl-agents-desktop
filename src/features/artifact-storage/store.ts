@@ -15,7 +15,8 @@ import type {
   SavedArtifact,
 } from "./types";
 
-const DB = "colmenis-artifacts-v1";
+// Storage name, kept so saved data stays readable.
+const DB = "buzz-artifacts-v1";
 const STORES = ["records", "preferences", "entries", "metadata"];
 type Row = {
   record: SavedArtifact;

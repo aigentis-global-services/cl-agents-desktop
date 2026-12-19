@@ -124,13 +124,13 @@ it("signs in through the shared session and keeps its credential out of results"
 it("forwards only allowlisted fields to the configured Builderlab", async () => {
   const { backend, signIn, requests } = setup({
     ...signedIn,
-    "/v1/buzz/communities/archive": { body: { community: { id: "c" } } },
+    "/v1/colmenis/communities/archive": { body: { community: { id: "c" } } },
   });
   await signIn();
   expect(backend.origin).toBe("https://app.builderlab.xyz");
   await backend.send("archive", { community_id: "c", extra: "dropped" });
   expect(requests.at(-1)).toEqual({
-    url: `${API}/v1/buzz/communities/archive`,
+    url: `${API}/v1/colmenis/communities/archive`,
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -153,7 +153,7 @@ it("passes structured errors through with their status and rejects others", asyn
   };
   const { backend, signIn } = setup({
     ...signedIn,
-    "/v1/buzz/communities/list": () => reply,
+    "/v1/colmenis/communities/list": () => reply,
   });
   await signIn();
   await expect(backend.send("list")).resolves.toEqual({
@@ -204,7 +204,7 @@ it("reads no account when Builderlab rejects the session, and keeps it", async (
 it("refuses only the call when a community route returns 401", async () => {
   let answer: (reply: Reply) => void = () => {};
   const { backend, session, signIn, requests } = setup({
-    "/v1/buzz/communities/list": () =>
+    "/v1/colmenis/communities/list": () =>
       new Promise<Reply>((resolve) => {
         answer = resolve;
       }),
@@ -263,7 +263,7 @@ it("returns a challenge error without signing", async () => {
   const { backend, signIn } = setup(
     {
       ...signedIn,
-      "/v1/buzz/nostr-identities/challenge": {
+      "/v1/colmenis/nostr-identities/challenge": {
         status: 403,
         body: { error: { code: "unauthorized" } },
       },
@@ -283,7 +283,7 @@ it("does not sign a challenge issued to a session that has since ended", async (
   const { backend, session, signIn, requests } = setup(
     {
       ...signedIn,
-      "/v1/buzz/nostr-identities/challenge": () =>
+      "/v1/colmenis/nostr-identities/challenge": () =>
         new Promise<Reply>((resolve) => {
           issue = resolve;
         }),
@@ -294,7 +294,7 @@ it("does not sign a challenge issued to a session that has since ended", async (
   const binding = backend.send("bind");
   await vi.waitFor(() =>
     expect(requests.at(-1)?.url).toBe(
-      `${API}/v1/buzz/nostr-identities/challenge`,
+      `${API}/v1/colmenis/nostr-identities/challenge`,
     ),
   );
   session.signOut();
@@ -307,7 +307,7 @@ it("forwards a native signing refusal as an error", async () => {
   const { backend, signIn, requests } = setup(
     {
       ...signedIn,
-      "/v1/buzz/nostr-identities/challenge": {
+      "/v1/colmenis/nostr-identities/challenge": {
         body: { challenge_id: "x", origin: "https://example.com" },
       },
     },
@@ -357,8 +357,8 @@ function bindingWithHeldSignature() {
   const native = setup(
     {
       ...signedIn,
-      "/v1/buzz/nostr-identities/challenge": { body: challenge },
-      "/v1/buzz/nostr-identities/verify": { body: { identity: {} } },
+      "/v1/colmenis/nostr-identities/challenge": { body: challenge },
+      "/v1/colmenis/nostr-identities/verify": { body: { identity: {} } },
     },
     {
       identity_sign_builderlab_binding: () =>

@@ -1,7 +1,8 @@
 import type { EventData } from "../relay/events";
+import { HUDDLE_PREFIX } from "./marker";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const prefix = "Buzz Huddle (buzz.huddles/v1)\nparent:";
+const prefix = HUDDLE_PREFIX;
 export const huddleDescription = (parent: string) => `${prefix}${parent}`;
 export function huddleParent(description: string | undefined) {
   if (!description?.startsWith(prefix)) return;

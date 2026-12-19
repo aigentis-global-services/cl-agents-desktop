@@ -36,12 +36,21 @@ type ColmenisLink =
       threadRootId?: string;
     };
 
+/** Links written before the Colmenis rename use the `buzz:` scheme. They parse
+ * as `colmenis:` links, in messages and at OS ingress; nothing emits them. */
+// TODO(rename-cleanup): drop once stored messages and old links no longer matter.
+const LEGACY_SCHEME = /^buzz:/i;
+
+/** `href` with a legacy `buzz:` scheme replaced by `colmenis:`; others unchanged. */
+export const canonicalAppLink = (href: string) =>
+  href.replace(LEGACY_SCHEME, "colmenis:");
+
 /** True for any `colmenis:` scheme link, regardless of case. Classification must
  * match `parseColmenisLink`, which normalizes the scheme via `URL`; a lowercase-only
  * `startsWith` check would misroute `COLMENIS://…` to external handling. */
 export function isColmenisLink(href: string): boolean {
   try {
-    return new URL(href).protocol === "colmenis:";
+    return new URL(canonicalAppLink(href)).protocol === "colmenis:";
   } catch {
     return false;
   }
@@ -131,7 +140,8 @@ export const agentCardTarget = (card: string, scope: NavigationScope) =>
   }) as const;
 
 /** Legacy links are relative to the receiving conversation's community, never an access grant. */
-export function parseColmenisLink(href: string): ColmenisLink | null {
+export function parseColmenisLink(raw: string): ColmenisLink | null {
+  const href = canonicalAppLink(raw);
   try {
     if (href.length > 32768) return null;
     const url = new URL(href);

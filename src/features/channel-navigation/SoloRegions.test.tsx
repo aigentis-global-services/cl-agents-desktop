@@ -1521,7 +1521,7 @@ it("keeps recovery chats reachable while distinguishing installed, unknown and n
     screen.getByText("The plugin for these chats is not installed."),
   ).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Owned" })).toBeInTheDocument();
-  expect(screen.queryByText(/colmenis\.region:/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/buzz\.region:/)).not.toBeInTheDocument();
 });
 
 it.each([

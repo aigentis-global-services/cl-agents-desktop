@@ -34,7 +34,10 @@ import {
   LinkChannelKindContext,
   LinkAccessibleNameContext,
 } from "../../features/conversation/LinkLabelContext";
-import { colmenisLinkKind } from "../../features/navigation/colmenis-links";
+import {
+  canonicalAppLink,
+  colmenisLinkKind,
+} from "../../features/navigation/colmenis-links";
 import styles from "../../shared/InlineReference.module.css";
 import { channelIconClass } from "../../shared/inline-reference";
 import { parseDocLink } from "../docs/links";
@@ -100,7 +103,8 @@ export function githubSkillLabel(href: string): string | undefined {
   }
 }
 
-export function linkKind(href: string) {
+export function linkKind(written: string) {
+  const href = canonicalAppLink(written);
   try {
     const url = new URL(href);
     if (url.protocol === "colmenis:") {

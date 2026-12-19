@@ -4,16 +4,16 @@ import { communityName } from "./community-name";
 
 describe("communityName", () => {
   it("shortens a <name>.communities.<domain> host on any domain", () => {
-    expect(communityName(undefined, "foo.relay.colmenis.ai")).toBe("foo");
+    expect(communityName(undefined, "foo.communities.colmenis.ai")).toBe("foo");
     expect(communityName(undefined, "foo.communities.example.org")).toBe("foo");
   });
 
   it("shows other hosts in full", () => {
-    expect(communityName(undefined, "relay.colmenis.ai")).toBe(
-      "relay.colmenis.ai",
+    expect(communityName(undefined, "communities.colmenis.ai")).toBe(
+      "communities.colmenis.ai",
     );
-    expect(communityName(undefined, "a.b.relay.colmenis.ai")).toBe(
-      "a.b.relay.colmenis.ai",
+    expect(communityName(undefined, "a.b.communities.colmenis.ai")).toBe(
+      "a.b.communities.colmenis.ai",
     );
   });
 
@@ -24,4 +24,10 @@ describe("communityName", () => {
     expect(communityName(host, host)).toBe("foo");
     expect(communityName("  ", host)).toBe("foo");
   });
+});
+
+it("shortens a host whose relay still serves the name from before the Colmenis rename", () => {
+  expect(communityName("Buzz Relay", "foo.communities.colmenis.ai")).toBe(
+    "foo",
+  );
 });

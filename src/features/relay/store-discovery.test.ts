@@ -1356,23 +1356,23 @@ it("finds public channels by the joined-channel name rule, not only by substring
     `11000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
   const open = (n: number, name: string) =>
     metadata(relay, id(n), name, 1_700_000_000, [["public"], ["t", "stream"]]);
-  const page = [open(0, "colmenis-community"), open(1, "release-notes")];
-  const done = h.channels.searchPublic?.("colmenis community");
+  const page = [open(0, "bee-community"), open(1, "release-notes")];
+  const done = h.channels.searchPublic?.("bee community");
   assert.exists(done);
   (await h.next(39000)).respond(page);
   const resolve = await h.next(39000);
   expect(resolve.filters[0]?.["#d"]).toEqual([id(0)]);
   resolve.respond(page.slice(0, 1));
   expect((await done)?.channels.map(({ name }) => name)).toEqual([
-    "colmenis-community",
+    "bee-community",
   ]);
   expect(
-    h.channels.matchPublic?.("colmenis community").map(({ name }) => name),
-  ).toEqual(["colmenis-community"]);
+    h.channels.matchPublic?.("bee community").map(({ name }) => name),
+  ).toEqual(["bee-community"]);
   // An exact lookup still names one channel exactly.
-  expect(
-    h.channels.matchPublic?.("colmenis community", { exact: true }),
-  ).toEqual([]);
+  expect(h.channels.matchPublic?.("bee community", { exact: true })).toEqual(
+    [],
+  );
   expect(h.pending).toHaveLength(0);
 });
 
@@ -1387,7 +1387,7 @@ it("orders public matches by the shared ranks, best first", async () => {
     metadata(relay, id(n), name, 1_700_000_000, [["public"], ["t", "stream"]]);
   const page = [
     open(0, "lobster-cat"),
-    open(1, "colmenis-community"),
+    open(1, "bee-community"),
     open(2, "abc-x"),
     open(3, "bc-thing"),
     open(4, "release-notes"),
@@ -1400,7 +1400,7 @@ it("orders public matches by the shared ranks, best first", async () => {
   resolve.respond(page.filter((event) => ids.includes(tag(event, "d") ?? "")));
   // Prefix, substring, then word runs. Letters merely in order
   // (lobster-cat) do not match.
-  const order = ["bc-thing", "abc-x", "colmenis-community"];
+  const order = ["bc-thing", "abc-x", "bee-community"];
   expect((await done)?.channels.map(({ name }) => name)).toEqual(order);
   expect(h.channels.matchPublic?.("bc").map(({ name }) => name)).toEqual(order);
   expect(h.pending).toHaveLength(0);
@@ -1647,9 +1647,9 @@ it("reads every public metadata page, and a keystroke that gives up leaves the r
   const recent = Array.from({ length: 500 }, (_, n) =>
     open(n, `recent-${n}`, 1_700_000_100),
   ).sort((a, b) => a.id.localeCompare(b.id));
-  const older = open(500, "colmenis-community", 1_700_000_000);
+  const older = open(500, "bee-community", 1_700_000_000);
   const gaveUp = new AbortController();
-  const first = h.channels.searchPublic?.("colmenis-c", {
+  const first = h.channels.searchPublic?.("bee-c", {
     signal: gaveUp.signal,
   });
   assert.exists(first);
@@ -1662,7 +1662,7 @@ it("reads every public metadata page, and a keystroke that gives up leaves the r
   expect(page.signal?.aborted).toBe(false);
   // A read still running is reused however long it takes.
   clock += 60_000;
-  const second = h.channels.searchPublic?.("colmenis-com");
+  const second = h.channels.searchPublic?.("bee-com");
   assert.exists(second);
   page.respond(recent);
   const last = recent.at(-1);
@@ -1683,7 +1683,7 @@ it("reads every public metadata page, and a keystroke that gives up leaves the r
   resolve.respond([older]);
   const result = await second;
   expect(result.channels.map((channel) => channel.name)).toEqual([
-    "colmenis-community",
+    "bee-community",
   ]);
   expect(result.partial).toBe(false);
   expect(h.pending).toHaveLength(0);

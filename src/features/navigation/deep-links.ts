@@ -8,6 +8,7 @@ import { communityDestination } from "../communities/destination";
 import type { ClientSnapshot } from "../communities/service";
 import {
   agentCardTarget,
+  canonicalAppLink,
   parseColmenisLink,
   settingsTarget,
 } from "./colmenis-links";
@@ -55,7 +56,7 @@ type Client = Pick<ClientSnapshot, "status" | "viewer" | "selected">;
 // OS ingress (`bindDeepLinks`); they parse to null too, so content keeps them as
 // plain text.
 const colmenisLink = (url: unknown) =>
-  typeof url === "string" && url.startsWith("colmenis:")
+  typeof url === "string" && canonicalAppLink(url).startsWith("colmenis:")
     ? parseColmenisLink(url)
     : null;
 
@@ -291,7 +292,11 @@ export function bindDeepLinks(
         const launch = !running;
         let urls: readonly string[];
         try {
-          urls = await shell.take();
+          // Legacy `buzz:` links open the app too; everything below reads
+          // them as `colmenis:` links.
+          urls = (await shell.take()).map((url) =>
+            typeof url === "string" ? canonicalAppLink(url) : url,
+          );
         } catch (error) {
           if (!closed)
             console.error("Could not read pending deep links", error);

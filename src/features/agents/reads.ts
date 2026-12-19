@@ -15,6 +15,7 @@ import type { ChannelLabel } from "../channels/channel-icon";
 import { soloChat } from "./solo-chat";
 import { communityDestination } from "../communities/destination";
 import { relayPartition } from "../relay/partition";
+import { WORKFLOW_TAG } from "../../shared/wire-format";
 
 /** The agent's memory entries, deleted entries' tombstones, and whether
  * some may be missing. */
@@ -161,7 +162,7 @@ export function workflowMarked(event: RelayEvent, owner: string) {
   return (
     event.pubkey !== owner &&
     event.tags.some(
-      ([name, value]) => name === "buzz:workflow" && value === "true",
+      ([name, value]) => name === WORKFLOW_TAG && value === "true",
     )
   );
 }

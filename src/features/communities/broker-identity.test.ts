@@ -22,7 +22,7 @@ const { readCredential, readers } = vi.hoisted(() => ({
       args: [
         "find-generic-password",
         "-s",
-        "colmenis-desktop",
+        "buzz-desktop",
         "-a",
         "secrets",
         "-w",
@@ -31,7 +31,7 @@ const { readCredential, readers } = vi.hoisted(() => ({
     },
     linux: {
       command: "secret-tool",
-      args: ["lookup", "service", "colmenis-desktop", "username", "secrets"],
+      args: ["lookup", "service", "buzz-desktop", "username", "secrets"],
       failure: "Secret service read unavailable",
     },
   } as const,

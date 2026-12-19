@@ -51,9 +51,9 @@ it("reads each native session's account once and fences requests and viewers to 
   expect(viewer).toMatchObject({ federated: "user:1" });
   expect(viewer.storage).toMatch(/^builderlab-[0-9a-f]{32}$/);
   h.request.mockResolvedValueOnce({ status: 200, headers: {}, body: "{}" });
-  await session.request(first, { path: "/v1/buzz/communities/list" });
+  await session.request(first, { path: "/v1/colmenis/communities/list" });
   expect(h.request).toHaveBeenLastCalledWith({
-    path: "/api/goose/v1/buzz/communities/list",
+    path: "/api/goose/v1/colmenis/communities/list",
   });
 
   h.request.mockResolvedValueOnce(me("second"));

@@ -12,6 +12,7 @@ import {
   channelLabelTags,
   validChannelLabel,
 } from "./channel-labels.ts";
+import { HUDDLE_MARKER } from "../huddle/marker.ts";
 
 export type ChannelDetailsDraft = Readonly<{
   name: string;
@@ -99,8 +100,8 @@ export function detailsDraftErrors(draft: ChannelDetailsDraft) {
       typeof draft.description !== "string" ||
       [...draft.description].length > 1000
         ? "Use a description of at most 1,000 characters."
-        : draft.description.includes("Colmenis Huddle (")
-          ? 'Remove "Colmenis Huddle (" from the description; that text is used by Colmenis for Huddles.'
+        : draft.description.includes(HUDDLE_MARKER)
+          ? `Remove "${HUDDLE_MARKER}" from the description; that text is used by Colmenis for Huddles.`
           : undefined,
     lifetime:
       draft?.ttlSeconds !== undefined &&

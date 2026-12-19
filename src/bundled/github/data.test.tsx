@@ -5,12 +5,8 @@ import { loadGitHubObject } from "./object";
 import { parseGitHubReference } from "./references";
 
 afterEach(() => vi.unstubAllGlobals());
-const reference = parseGitHubReference(
-  "https://github.com/aigentis-global-services/cl-agents-core/pull/23",
-);
-const issue = parseGitHubReference(
-  "https://github.com/aigentis-global-services/cl-agents-core/issues/23",
-);
+const reference = parseGitHubReference("https://github.com/acme/hive/pull/23");
+const issue = parseGitHubReference("https://github.com/acme/hive/issues/23");
 assert.exists(reference);
 assert.exists(issue);
 it("loads PR details and preserves merged state, branches, and change counts", async () => {
@@ -25,8 +21,8 @@ it("loads PR details and preserves merged state, branches, and change counts", a
         merged_at: "2026-10-02T12:00:00Z",
         merged_by: { login: "maintainer" },
         user: { login: "author" },
-        head: { label: "block:panels", sha: "head-sha" },
-        base: { label: "block:main" },
+        head: { label: "acme:panels", sha: "head-sha" },
+        base: { label: "acme:main" },
         changed_files: 3,
         comments: 5,
         additions: 10,
@@ -38,7 +34,7 @@ it("loads PR details and preserves merged state, branches, and change counts", a
   const signal = new AbortController().signal;
   const data = await loadGitHubDetails(reference, signal);
   expect(fetch).toHaveBeenCalledWith(
-    "https://api.github.com/repos/aigentis-global-services/cl-agents-core/pulls/23",
+    "https://api.github.com/repos/acme/hive/pulls/23",
     expect.objectContaining({
       signal,
       credentials: "omit",
@@ -124,28 +120,12 @@ it("does not expose check head plumbing on non-PR objects", async () => {
 });
 
 it.each([
-  [
-    "aigentis-global-services/cl-agents-core",
-    "tho/small-improvement",
-    "tho/small-improvement",
-  ],
-  ["BLOCK/Colmenis", "tho/small-improvement", "tho/small-improvement"],
-  [
-    "contributor/colmenis",
-    "tho/small-improvement",
-    "block:tho/small-improvement",
-  ],
-  [
-    "block/another-repo",
-    "tho/small-improvement",
-    "block:tho/small-improvement",
-  ],
-  [null, "tho/small-improvement", "block:tho/small-improvement"],
-  [
-    "aigentis-global-services/cl-agents-core",
-    undefined,
-    "block:tho/small-improvement",
-  ],
+  ["acme/hive", "tho/small-improvement", "tho/small-improvement"],
+  ["ACME/Hive", "tho/small-improvement", "tho/small-improvement"],
+  ["contributor/hive", "tho/small-improvement", "acme:tho/small-improvement"],
+  ["acme/another-repo", "tho/small-improvement", "acme:tho/small-improvement"],
+  [null, "tho/small-improvement", "acme:tho/small-improvement"],
+  ["acme/hive", undefined, "acme:tho/small-improvement"],
 ])(
   "shortens branches only for a known matching repository: %s, %s",
   async (repository, ref, label) => {
@@ -155,14 +135,14 @@ it.each([
         new Response(
           JSON.stringify({
             head: {
-              label: "block:tho/small-improvement",
+              label: "acme:tho/small-improvement",
               ref,
               repo: repository ? { full_name: repository } : null,
             },
             base: {
-              label: "block:main",
+              label: "acme:main",
               ref: "main",
-              repo: { full_name: "aigentis-global-services/cl-agents-core" },
+              repo: { full_name: "acme/hive" },
             },
           }),
         ),
@@ -182,10 +162,7 @@ it.each([
               ? `https://github.com/${repository}/tree/${ref}`
               : undefined,
         },
-        base: {
-          label: "main",
-          url: "https://github.com/aigentis-global-services/cl-agents-core/tree/main",
-        },
+        base: { label: "main", url: "https://github.com/acme/hive/tree/main" },
       },
     ]);
   },

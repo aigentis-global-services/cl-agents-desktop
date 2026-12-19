@@ -361,7 +361,7 @@ test("profiles primary actions through production broker and built app", async (
     .poll(async () => {
       app.report.readJournals = await page.evaluate(async () => {
         const db = await new Promise((resolve, reject) => {
-          const request = indexedDB.open("colmenis-read-state-v1");
+          const request = indexedDB.open("buzz-read-state-v1");
           request.onsuccess = () => resolve(request.result);
           request.onerror = () => reject(request.error);
         });

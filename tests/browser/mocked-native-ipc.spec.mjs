@@ -135,7 +135,7 @@ test("mocked native IPC admission and uncertain delivery survive page reload wit
       .poll(() =>
         page.evaluate(async () => {
           const db = await new Promise((resolve, reject) => {
-            const request = indexedDB.open("colmenis-outbox-v2", 2);
+            const request = indexedDB.open("buzz-outbox-v2", 2);
             request.onsuccess = () => resolve(request.result);
             request.onerror = () => reject(request.error);
           });

@@ -14,31 +14,11 @@ const marked = (label: string, needle: string) => {
 
 describe("matchName", () => {
   it.each([
-    ["colmenis-team", "colmenis-team", MatchRank.exact, "[colmenis-team]"],
-    [
-      "colmenis-team-notes",
-      "colmenis-team",
-      MatchRank.prefix,
-      "[colmenis-team]-notes",
-    ],
-    [
-      "old colmenis-team",
-      "colmenis-team",
-      MatchRank.wordStart,
-      "old [colmenis-team]",
-    ],
-    [
-      "mycolmenis-team",
-      "colmenis-team",
-      MatchRank.substring,
-      "my[colmenis-team]",
-    ],
-    [
-      "colmenis-hive-team",
-      "colmenis-team",
-      MatchRank.wordRuns,
-      "[colmenis-]hive-[team]",
-    ],
+    ["fizz-team", "fizz-team", MatchRank.exact, "[fizz-team]"],
+    ["fizz-team-notes", "fizz-team", MatchRank.prefix, "[fizz-team]-notes"],
+    ["old fizz-team", "fizz-team", MatchRank.wordStart, "old [fizz-team]"],
+    ["myfizz-team", "fizz-team", MatchRank.substring, "my[fizz-team]"],
+    ["fizz-hive-team", "fizz-team", MatchRank.wordRuns, "[fizz-]hive-[team]"],
     [
       "team-launch-planning",
       "tlp",
@@ -46,24 +26,14 @@ describe("matchName", () => {
       "[t]eam-[l]aunch-[p]lanning",
     ],
     [
-      "colmenis-community",
-      "colmenis community",
+      "fizz-community",
+      "fizz community",
       MatchRank.wordRuns,
-      "[colmenis]-[community]",
+      "[fizz]-[community]",
     ],
-    [
-      "colmenis-hive-team",
-      "team colmenis",
-      MatchRank.words,
-      "[colmenis]-hive-[team]",
-    ],
-    ["colmenis-steam-team", "zz-team", MatchRank.words, "bu[zz]-steam-[team]"],
-    [
-      "mycolmenis-steam",
-      "colmenis-team",
-      MatchRank.words,
-      "my[colmenis]-s[team]",
-    ],
+    ["fizz-hive-team", "team fizz", MatchRank.words, "[fizz]-hive-[team]"],
+    ["fizz-steam-team", "zz-team", MatchRank.words, "fi[zz]-steam-[team]"],
+    ["myfizz-steam", "fizz-team", MatchRank.words, "my[fizz]-s[team]"],
     ["q-and-a", "a q", MatchRank.words, "[q]-and-[a]"],
     ["काम-की", "की काम", MatchRank.words, "[काम]-[की]"],
   ])("%s for %s", (label, needle, rank, underlined) => {
@@ -72,9 +42,9 @@ describe("matchName", () => {
   });
 
   it.each([
-    ["colmenis-internal-investments", "colmenis-team"],
-    ["Colmenis-alerts monitor false alarm tuning", "colmenis-team"],
-    ["https://github.com/example-org/colmenis-app/pulls", "colmenis-team"],
+    ["fizz-internal-investments", "fizz-team"],
+    ["Colmenis-alerts monitor false alarm tuning", "fizz-team"],
+    ["https://github.com/example-org/fizz-app/pulls", "fizz-team"],
     ["general", "gnrl"],
     ["general", "-"],
     ["quality", "q&a"],

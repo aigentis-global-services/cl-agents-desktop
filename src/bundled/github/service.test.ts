@@ -7,10 +7,8 @@ import { addPullStateTool } from "./pull-state-tool";
 import { createPullStates } from "./pull-states";
 import { gitHubPulls } from "./service";
 
-const pull =
-  "https://github.com/aigentis-global-services/cl-agents-desktop/pull/7";
-const second =
-  "https://github.com/aigentis-global-services/cl-agents-core/pull/9";
+const pull = "https://github.com/acme/hive-app/pull/7";
+const second = "https://github.com/acme/hive/pull/9";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -39,9 +37,7 @@ it("gives other plugins the states links read, and never reads GitHub itself", a
   // Asking about a pull request nobody shows reads nothing.
   expect(github.prState(pull)).toBeUndefined();
   expect(
-    github.prState(
-      "https://github.com/aigentis-global-services/cl-agents-desktop/issues/7",
-    ),
+    github.prState("https://github.com/acme/hive-app/issues/7"),
   ).toBeUndefined();
   await new Promise((resolve) => setTimeout(resolve, 20));
   expect(gh).not.toHaveBeenCalled();
@@ -57,7 +53,7 @@ it("gives other plugins the states links read, and never reads GitHub itself", a
   expect(github.prState(pull)?.state).toBe("merged");
   // The same pull request, however its link is written.
   expect(
-    github.prState("https://github.com/Block/Colmenis-App/pull/7/files")?.state,
+    github.prState("https://github.com/Acme/Hive-App/pull/7/files")?.state,
   ).toBe("merged");
   expect(github.prState(second)?.state).toBe("draft");
 
@@ -67,8 +63,7 @@ it("gives other plugins the states links read, and never reads GitHub itself", a
 });
 
 it("gives nothing for an issue the links hold, though its read is announced", async () => {
-  const issue =
-    "https://github.com/aigentis-global-services/cl-agents-desktop/issues/8";
+  const issue = "https://github.com/acme/hive-app/issues/8";
   const gh = vi.fn(async () => ({
     r0: { issue: { state: "CLOSED", stateReason: "COMPLETED", title: "Done" } },
   })) as unknown as GitHubCli & ReturnType<typeof vi.fn>;
@@ -285,13 +280,9 @@ it("gives each plugin its own copy of the details' lists and objects", async () 
         baseRefName: "main",
         headRefName: "fix",
         headRefOid: "abc123",
-        headRepository: {
-          nameWithOwner: "aigentis-global-services/cl-agents-desktop",
-        },
-        headRepositoryOwner: { login: "block" },
-        baseRepository: {
-          nameWithOwner: "aigentis-global-services/cl-agents-desktop",
-        },
+        headRepository: { nameWithOwner: "acme/hive-app" },
+        headRepositoryOwner: { login: "acme" },
+        baseRepository: { nameWithOwner: "acme/hive-app" },
         additions: 3,
         deletions: 1,
         changedFiles: 2,

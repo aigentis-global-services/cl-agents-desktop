@@ -529,7 +529,7 @@ function kgooseAccount(
   const linkedKey = () =>
     call(
       "account check",
-      "/v1/buzz/nostr-identities/current",
+      "/v1/colmenis/nostr-identities/current",
       "Could not check this Builderlab account.",
       (reply, response) => {
         // kgoose answers 200 with `identity` null or absent when no key is
@@ -559,7 +559,7 @@ function kgooseAccount(
     // or 429 `too_many_attempts`.
     const challenge = await call(
       step,
-      "/v1/buzz/nostr-identities/challenge",
+      "/v1/colmenis/nostr-identities/challenge",
       fallback,
       (reply, response) => {
         if (!reply) throw failure(step, response);
@@ -594,7 +594,7 @@ function kgooseAccount(
     // `identity_already_bound`.
     await call(
       step,
-      "/v1/buzz/nostr-identities/verify",
+      "/v1/colmenis/nostr-identities/verify",
       fallback,
       (reply, response) => {
         if (boundKey(reply?.identity) !== signer)
@@ -635,7 +635,7 @@ function kgooseAccount(
       if (before !== old) throw new Error(OTHER_KEY);
       const removed = await call(
         "account unlink",
-        "/v1/buzz/nostr-identities/delete",
+        "/v1/colmenis/nostr-identities/delete",
         "Could not unlink your old key from this Builderlab account.",
         (reply) => boundKey(reply?.identity),
       );
@@ -653,7 +653,7 @@ function kgooseAccount(
     communityList: () =>
       call(
         "community list",
-        "/v1/buzz/communities/list",
+        "/v1/colmenis/communities/list",
         "Could not load the communities this account owns.",
         (reply) => {
           const readable = reply && quota(reply);
@@ -667,7 +667,7 @@ function kgooseAccount(
     communityAvailable: (name) =>
       call(
         "community availability",
-        "/v1/buzz/communities/availability",
+        "/v1/colmenis/communities/availability",
         "Could not check that address.",
         (reply) =>
           Boolean(notBound(reply, "Could not check that address.").available),
@@ -676,7 +676,7 @@ function kgooseAccount(
     createCommunity: (name, quotaLimit) =>
       call(
         "community create",
-        "/v1/buzz/communities",
+        "/v1/colmenis/communities",
         "Could not create the community.",
         (reply, response) => {
           const { community } = notBound(
@@ -696,7 +696,7 @@ function kgooseAccount(
     knownCommunities: () =>
       call(
         "known communities",
-        "/v1/buzz/known-communities/list",
+        "/v1/colmenis/known-communities/list",
         "Could not load the communities saved to this account.",
         (reply, response) => {
           // Protobuf JSON can omit an empty repeated field.
@@ -717,7 +717,7 @@ function kgooseAccount(
     async saveCommunity(url) {
       await call(
         "community save",
-        "/v1/buzz/known-communities/add",
+        "/v1/colmenis/known-communities/add",
         "Could not save this community to your Builderlab account.",
         () => undefined,
         { community_url: relayAddress(url) },
@@ -728,7 +728,7 @@ function kgooseAccount(
     // the status and a 2xx body are read.
     async backupStatus() {
       if (!(await backupOfferedFor(identity.backup))) return "unavailable";
-      const path = "/v1/buzz/nsec-backups/status";
+      const path = "/v1/colmenis/nsec-backups/status";
       const response = await post(path).catch(() => {
         throw new BackupError("unreachable");
       });

@@ -93,7 +93,7 @@ export function createKnownCommunitiesClient(session: BuilderlabSession) {
     let response: HostResponse;
     try {
       response = await session.request(credential, {
-        path: `/v1/buzz/known-communities/${path}`,
+        path: `/v1/colmenis/known-communities/${path}`,
         method: "POST",
         headers: {
           Accept: "application/json",

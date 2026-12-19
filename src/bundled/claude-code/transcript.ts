@@ -2,6 +2,7 @@
 // keeps on this computer and shown in the host's turn-transcript model. Claude
 // Code owns the file; nothing here writes or keeps it.
 import { isMessageTool } from "../../colmenis-mcp/session-tools";
+import { appTool } from "../../colmenis-mcp/tool-titles";
 import { readEventBody } from "../../features/agent-harness/turn-records";
 import { readFile } from "../../colmenis-mcp/app-client";
 import {
@@ -245,11 +246,7 @@ export function claudeTurns(
       else if (block.type === "tool_use") {
         const name = str(block.name);
         const input = object(block.input) ?? {};
-        if (
-          name.startsWith("mcp__colmenis__") &&
-          isMessageTool(name.slice("mcp__colmenis__".length)) &&
-          str(input.text).trim()
-        ) {
+        if (isMessageTool(appTool(name, "mcp__")) && str(input.text).trim()) {
           const message: TranscriptItem & { posted?: boolean } = {
             id: key,
             at,

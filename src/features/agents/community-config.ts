@@ -42,6 +42,10 @@ import {
 import { publishedRoute } from "./synced-route";
 import { discoverTeams, type SyncedTeams } from "./team-config";
 import { type TeamEdit, teamOps } from "./team-ops";
+import {
+  AGENT_INSTRUCTIONS_TYPE,
+  AGENT_SETTINGS_TYPE,
+} from "../../shared/wire-format";
 
 /** One agent this device runs. Hosted agents never get a config channel. */
 export type ConfigAgent = Readonly<{
@@ -56,8 +60,8 @@ export type ConfigAgent = Readonly<{
 export type Side = "settings" | "instructions";
 export const SIDES: readonly Side[] = ["settings", "instructions"];
 export const SIDE_TYPE: Record<Side, ArtifactType> = {
-  settings: "buzz.agent.settings",
-  instructions: "buzz.agent.instructions",
+  settings: AGENT_SETTINGS_TYPE,
+  instructions: AGENT_INSTRUCTIONS_TYPE,
 };
 const TITLE: Record<Side, string> = {
   settings: "Agent settings",
@@ -679,7 +683,7 @@ export function agentConfigs(
         signal,
       );
       if (!channel || channel.archived) return undefined;
-      const type = "buzz.agent.instructions";
+      const type = AGENT_INSTRUCTIONS_TYPE;
       const expected = {
         channel: channel.id,
         type,

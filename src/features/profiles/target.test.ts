@@ -171,3 +171,13 @@ it("restores version addresses only for a recognized underlying profile", () => 
     ),
   ).toBeUndefined();
 });
+
+it("reads profile targets saved before the rename", () => {
+  const pubkey = "a".repeat(64);
+  expect(profileAgentHint(`buzz:agent-profile:${pubkey}`)).toBe(true);
+  expect(profilePanelKey(`buzz:agent-profile:${pubkey}`)).toBe(pubkey);
+  expect(
+    profileActivityViewKey(`buzz:profile?agent=${pubkey}&tab=activity`),
+  ).toBe(pubkey);
+  expect(profileAgentHint(`buzz:agent-profile:${pubkey}x`)).toBe(false);
+});

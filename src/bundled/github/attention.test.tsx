@@ -21,12 +21,12 @@ it("names the pull request and opens whose feedback wakes agents", async () => {
     watch(
       "https://github.com/aigentis-global-services/cl-agents-desktop/pull/1578",
     ),
-    "colmenis-app#1578 Release checks",
+    "cl-agents-desktop#1578 Release checks",
   );
   expect(shown).toMatchObject({
     type: "GitHub PR",
     icon: GitPullRequestIcon,
-    target: "colmenis-app#1578",
+    target: "cl-agents-desktop#1578",
     subtitle: "Release checks",
     link: {
       href: "https://github.com/aigentis-global-services/cl-agents-desktop/pull/1578",

@@ -1020,7 +1020,7 @@ it("matches channel names by substring, then word-start letter runs, not scatter
   const wire = scriptedTransport(viewer.pubkey, relay.pubkey);
   const names = [
     "big-grape",
-    "colmenis-github-prs",
+    "bee-github-prs",
     "debug-pr",
     "general",
     "ops-bgp",
@@ -1053,14 +1053,14 @@ it("matches channel names by substring, then word-start letter runs, not scatter
       />,
     );
     const channels = await screen.findByRole("group", { name: "Channels" });
-    // The substring match leads, then initials ("b"uzz-"g"ithub-"p"rs). Names
+    // The substring match leads, then initials ("b"ee-"g"ithub-"p"rs). Names
     // that merely hold the letters in order (big-grape, debug-pr) do not match.
     await waitFor(() =>
       expect(
         within(channels)
           .getAllByRole("option")
           .map((option) => option.textContent?.split(/[A-Z]/)[0]),
-      ).toEqual(["ops-bgp", "colmenis-github-prs"]),
+      ).toEqual(["ops-bgp", "bee-github-prs"]),
     );
     // The matched letters are underlined, and only those letters.
     const marks = (name: string) =>
@@ -1070,7 +1070,7 @@ it("matches channel names by substring, then word-start letter runs, not scatter
           .querySelectorAll("mark"),
       ].map((mark) => mark.textContent);
     expect(marks("ops-bgp")).toEqual(["bgp"]);
-    expect(marks("colmenis-github-prs")).toEqual(["b", "g", "p"]);
+    expect(marks("bee-github-prs")).toEqual(["b", "g", "p"]);
     const input = screen.getByRole("combobox", { name: "Search Colmenis" });
     fireEvent.keyDown(input, { key: "Enter" });
     expect(open).toHaveBeenCalledExactlyOnceWith("ops-bgp");

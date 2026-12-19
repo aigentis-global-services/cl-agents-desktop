@@ -1,6 +1,7 @@
 import { lockSoloModelPicks } from "./solo-model-picks-lock";
 
-const databaseName = "colmenis-solo-model-picks-v1";
+// Storage name, kept so saved data stays readable.
+const databaseName = "buzz-solo-model-picks-v1";
 const listeners = new Map<string, Set<() => void>>();
 
 function openDatabase() {

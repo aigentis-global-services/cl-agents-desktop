@@ -320,7 +320,7 @@ export function PreviewText({
     if (!shown.near) return [{ text }];
     const parsed: Labels = edited ? [] : JSON.parse(labels);
     const named = parsed.length > 0 && mayName(text, parsed);
-    if (!named && !/colmenis:\/\//i.test(text)) return [{ text }];
+    if (!named && !/(?:colmenis|buzz):\/\//i.test(text)) return [{ text }];
     const bound = named ? parsed : [];
     const key = JSON.stringify([bound, seams, content, full, text, start]);
     return recentParts(key, () => {

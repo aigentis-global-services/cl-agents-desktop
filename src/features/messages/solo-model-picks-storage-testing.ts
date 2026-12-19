@@ -6,6 +6,7 @@ import {
   writeView,
 } from "../../shared/view-state";
 import type { ModelPicksTransaction } from "./solo-model-picks-storage";
+import { VIEW_STATE_PREFIX } from "../../shared/wire-format";
 
 const versions = new Map<
   string,
@@ -56,8 +57,8 @@ export function subscribeModelPicks(scope: string, listener: () => void) {
       return JSON.stringify(
         Object.keys(localStorage)
           .filter((key) => {
-            if (!key.startsWith("buzz-view.v1:")) return false;
-            const pair = JSON.parse(key.slice("buzz-view.v1:".length));
+            if (!key.startsWith(VIEW_STATE_PREFIX)) return false;
+            const pair = JSON.parse(key.slice(VIEW_STATE_PREFIX.length));
             return pair[0] === scope && pair[1].startsWith("solo:model-picks:");
           })
           .sort()

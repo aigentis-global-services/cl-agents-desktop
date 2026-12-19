@@ -264,6 +264,10 @@ mod tests {
     }
 }
 
+/// Wire format, kept for compatibility with mesh nodes already running: the
+/// prefix of a community's mesh name.
+const MESH_NAME_PREFIX: &str = "buzz-community-";
+
 /// Legacy community name derivation: hash the relay URL origin, preserving its scheme.
 pub fn mesh_name_for_relay(relay_url: &str) -> String {
     use sha2::{Digest, Sha256};
@@ -271,7 +275,7 @@ pub fn mesh_name_for_relay(relay_url: &str) -> String {
         .map(|url| url.origin().ascii_serialization())
         .unwrap_or_else(|_| relay_url.trim().trim_end_matches('/').to_ascii_lowercase());
     let digest = hex::encode(Sha256::digest(normalized.as_bytes()));
-    format!("colmenis-community-{}", &digest[..32])
+    format!("{MESH_NAME_PREFIX}{}", &digest[..32])
 }
 
 #[cfg(test)]
@@ -279,8 +283,8 @@ mod mesh_name_tests {
     #[test]
     fn matches_legacy_fixture_origin_hash() {
         assert_eq!(
-            super::mesh_name_for_relay("wss://meshllm.relay.colmenis.ai/"),
-            "colmenis-community-d91dbf16b4343b6383e4ff067f7d9ecc"
+            super::mesh_name_for_relay("wss://meshllm.communities.buzz.xyz/"),
+            "buzz-community-d91dbf16b4343b6383e4ff067f7d9ecc"
         );
         assert_eq!(
             super::mesh_name_for_relay("wss://meshllm.relay.colmenis.ai/path"),

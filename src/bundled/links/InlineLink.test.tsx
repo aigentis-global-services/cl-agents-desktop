@@ -29,23 +29,15 @@ it("claims recognised services and Colmenis entities by default and unknown webs
   const order = renderer?.order;
   if (typeof order !== "function")
     throw new Error("expected an order function");
-  expect(
-    order("https://github.com/aigentis-global-services/cl-agents-core"),
-  ).toBe(0);
+  expect(order("https://github.com/acme/hive")).toBe(0);
   expect(order("https://docs.google.com/document/d/1")).toBe(0);
   expect(order("colmenis://channel/general")).toBe(0);
   expect(order("https://example.com/")).toBe(100);
 });
 
 it("identifies exact GitHub hosts, ordinary websites, and Colmenis entity links", () => {
-  expect(
-    linkKind("https://github.com/aigentis-global-services/cl-agents-core"),
-  ).toBe("github");
-  expect(
-    linkKind(
-      "https://github.com.example.com/aigentis-global-services/cl-agents-core",
-    ),
-  ).toBe("web");
+  expect(linkKind("https://github.com/acme/hive")).toBe("github");
+  expect(linkKind("https://github.com.example.com/acme/hive")).toBe("web");
   expect(linkKind("https://example.com/github.com")).toBe("web");
   expect(linkKind(`colmenis://repo?owner=${"a".repeat(64)}&d=colmenis`)).toBe(
     "colmenis",
@@ -135,8 +127,7 @@ it("renders public channel links with the hash icon", () => {
 });
 
 it("shows a supplied icon in place of the service's, with the label intact", () => {
-  const href =
-    "https://github.com/aigentis-global-services/cl-agents-core/pull/1234";
+  const href = "https://github.com/acme/hive/pull/1234";
   const icon = <TableIcon data-supplied="" className={styles.icon} />;
   const markup = renderToStaticMarkup(
     <LinkLabel href={href} label="Fix the lab" icon={icon} />,
@@ -159,7 +150,7 @@ it.each([
   "JaVaScRiPt:alert(1)",
   "java\tscript:alert(1)",
   "data:text/html,hello",
-  "//github.com/aigentis-global-services/cl-agents-core",
+  "//github.com/acme/hive",
   "colmenis://unknown",
   "not a URL",
 ])("leaves unsupported destinations as plain text: %s", (href) => {
@@ -170,8 +161,7 @@ it.each([
 });
 
 it("preserves the destination and readable full label", () => {
-  const href =
-    "https://github.com/aigentis-global-services/cl-agents-core/issues/1234";
+  const href = "https://github.com/acme/hive/issues/1234";
   const markup = renderToStaticMarkup(
     <InlineLink href={href} target="_blank" rel="noreferrer" />,
   );

@@ -1642,7 +1642,7 @@ it("uploads exact bytes natively and validates the relay descriptor", async () =
       bytes: new Uint8Array([1, 2, 3]),
       headers: {
         "x-colmenis-upload-id": expect.stringMatching(/^[0-9a-f-]{36}$/),
-        "x-buzz-community": community,
+        "x-colmenis-community": community,
         "x-colmenis-content-type": "image/png",
       },
     },
@@ -2084,7 +2084,7 @@ it("prepares HEIC and video in the native upload without dev-broker fetches", as
   });
   expect(uploads.at(-1)?.headers).toMatchObject({
     "x-colmenis-preparation": "image:mov",
-    "x-buzz-community": community,
+    "x-colmenis-community": community,
   });
   preparedResponse = () => ({
     body: {

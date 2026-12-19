@@ -11,6 +11,7 @@ import type { PullState, PullStates } from "./pull-states";
 import { parseGitHubReference } from "./references";
 import { ownSolo } from "../../features/solo/labels";
 
+// Wire format, kept for compatibility with stored events.
 export const SOLO_PULL_TYPE = "buzz.solo.pr";
 /** How soon shown chats whose links could not be read try again. */
 export const SOLO_REFRESH_MS = 60_000;

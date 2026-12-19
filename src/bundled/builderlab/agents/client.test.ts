@@ -912,9 +912,9 @@ it("links an unbound Colmenis key to the account before attesting", async () => 
   await h.client.activate(row.agent_pubkey, proof, undefined, h.signal);
   const calls = vi.mocked(h.host.request).mock.calls.map(([input]) => input);
   expect(calls.map((input) => input.url)).toEqual([
-    "https://builderlab.example/api/goose/v1/buzz/nostr-identities/current",
-    "https://builderlab.example/api/goose/v1/buzz/nostr-identities/challenge",
-    "https://builderlab.example/api/goose/v1/buzz/nostr-identities/verify",
+    "https://builderlab.example/api/goose/v1/colmenis/nostr-identities/current",
+    "https://builderlab.example/api/goose/v1/colmenis/nostr-identities/challenge",
+    "https://builderlab.example/api/goose/v1/colmenis/nostr-identities/verify",
     "https://builderlab.example/api/goose/v3/beekeeper/attest-agent",
   ]);
   expect(calls[1]?.headers).toEqual({

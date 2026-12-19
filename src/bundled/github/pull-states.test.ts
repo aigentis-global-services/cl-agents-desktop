@@ -14,11 +14,9 @@ import {
   PULLS_PER_READ,
 } from "./pull-states";
 
-const pull =
-  "https://github.com/aigentis-global-services/cl-agents-desktop/pull/7";
-const second =
-  "https://github.com/aigentis-global-services/cl-agents-core/pull/9";
-const third = "https://github.com/block/goose/pull/3";
+const pull = "https://github.com/acme/hive-app/pull/7";
+const second = "https://github.com/acme/hive/pull/9";
+const third = "https://github.com/acme/goose/pull/3";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -64,11 +62,11 @@ it("reads every watched pull request together, once, then again each minute whil
   // Two links to one pull request cost one read, and both hear of it.
   expect(gh).toHaveBeenCalledOnce();
   expect(gh.mock.calls[0]?.[1]).toEqual({
-    o0: "block",
-    n0: "colmenis-app",
+    o0: "acme",
+    n0: "hive-app",
     p0: 7,
-    o1: "block",
-    n1: "colmenis",
+    o1: "acme",
+    n1: "hive",
     p1: 9,
   });
   for (const listener of changed) expect(listener).toHaveBeenCalledOnce();
@@ -85,11 +83,7 @@ it("reads every watched pull request together, once, then again each minute whil
   checks = "SUCCESS";
   await vi.advanceTimersByTimeAsync(PULL_REFRESH_MS);
   expect(gh).toHaveBeenCalledTimes(2);
-  expect(gh.mock.calls[1]?.[1]).toEqual({
-    o0: "block",
-    n0: "colmenis-app",
-    p0: 7,
-  });
+  expect(gh.mock.calls[1]?.[1]).toEqual({ o0: "acme", n0: "hive-app", p0: 7 });
   expect(changed[0]).toHaveBeenCalledTimes(2);
   expect(changed[1]).toHaveBeenCalledTimes(2);
   expect(changed[2]).toHaveBeenCalledOnce();
@@ -107,8 +101,7 @@ it("reads many pull requests in requests of a few, keeping what one GitHub faile
   vi.stubGlobal("fetch", fetch);
   const urls = Array.from(
     { length: PULLS_PER_READ + 2 },
-    (_, i) =>
-      `https://github.com/aigentis-global-services/cl-agents-desktop/pull/${i + 1}`,
+    (_, i) => `https://github.com/acme/hive-app/pull/${i + 1}`,
   );
   const [first = "", last = ""] = [urls[0], urls.at(-1)];
   let failing = false;
@@ -236,8 +229,7 @@ it("reads the title with the state, so a poll renames a renamed pull request in 
   expect(fetch).toHaveBeenCalledTimes(2);
 });
 
-const issue =
-  "https://github.com/aigentis-global-services/cl-agents-desktop/issues/5";
+const issue = "https://github.com/acme/hive-app/issues/5";
 /** GitHub's answer to one query, by the number each alias asks for. */
 const answers =
   (byNumber: (number: number) => unknown) =>
@@ -275,11 +267,11 @@ it("reads an issue's state and title in the query it reads pull requests in, so 
     "r1:repository(owner:$o1,name:$n1){issue(number:$p1){state stateReason title}}",
   );
   expect(gh.mock.calls[0]?.[1]).toEqual({
-    o0: "block",
-    n0: "colmenis-app",
+    o0: "acme",
+    n0: "hive-app",
     p0: 7,
-    o1: "block",
-    n1: "colmenis-app",
+    o1: "acme",
+    n1: "hive-app",
     p1: 5,
   });
   expect(states.get(issue)).toEqual({ state: "open", title: "Crash on start" });
@@ -312,11 +304,7 @@ it("reads an issue's state and title in the query it reads pull requests in, so 
   found = { ...found, stateReason: "COMPLETED" };
   await vi.advanceTimersByTimeAsync(PULL_REFRESH_MS);
   expect(gh).toHaveBeenCalledTimes(4);
-  expect(gh.mock.calls[3]?.[1]).toEqual({
-    o0: "block",
-    n0: "colmenis-app",
-    p0: 5,
-  });
+  expect(gh.mock.calls[3]?.[1]).toEqual({ o0: "acme", n0: "hive-app", p0: 5 });
   expect(states.get(issue)).toMatchObject({ reason: "completed" });
   expect(changed).toHaveBeenCalledTimes(4);
 });
@@ -343,7 +331,7 @@ it("reads an issue's state and title from the public API in the one read of the 
   );
   expect(fetch).toHaveBeenCalledOnce();
   expect(fetch).toHaveBeenCalledWith(
-    "https://api.github.com/repos/aigentis-global-services/cl-agents-desktop/issues/5",
+    "https://api.github.com/repos/acme/hive-app/issues/5",
     expect.anything(),
   );
   body = {
@@ -412,23 +400,18 @@ it("keys an issue by its canonical URL, so pasted variants share one entry and r
   const variants = [
     `${issue}?notification_referrer_id=abc`,
     `${issue}/`,
-    "https://github.com/Block/Colmenis-App/issues/5",
+    "https://github.com/Acme/Hive-App/issues/5",
   ];
   const stop = [issue, ...variants].map((url) => states.watch(url, () => {}));
   await vi.waitFor(() => expect(states.get(issue)).toBeDefined());
   expect(gh).toHaveBeenCalledOnce();
-  expect(gh.mock.calls[0]?.[1]).toEqual({
-    o0: "block",
-    n0: "colmenis-app",
-    p0: 5,
-  });
+  expect(gh.mock.calls[0]?.[1]).toEqual({ o0: "acme", n0: "hive-app", p0: 5 });
   for (const url of variants) expect(states.get(url)).toBe(states.get(issue));
   for (const unwatch of stop) unwatch();
 });
 
 it("keeps an issue's URL apart from the pull request's with its number, and reads neither as the other", async () => {
-  const numbered =
-    "https://github.com/aigentis-global-services/cl-agents-desktop/issues/7";
+  const numbered = "https://github.com/acme/hive-app/issues/7";
   // GitHub's public issues answer for a pull request too, and say so.
   const fetch = vi.fn(
     async (url: string) =>
@@ -438,7 +421,7 @@ it("keeps an issue's URL apart from the pull request's with its number, and read
           state: "open",
           ...(url.includes("/issues/") && {
             pull_request: {
-              url: "https://api.github.com/repos/aigentis-global-services/cl-agents-desktop/pulls/7",
+              url: "https://api.github.com/repos/acme/hive-app/pulls/7",
             },
           }),
         }),
@@ -453,8 +436,8 @@ it("keeps an issue's URL apart from the pull request's with its number, and read
   await vi.waitFor(() => expect(publicly.get(numbered)).toBe("failed"));
   expect(publicly.get(pull)).toEqual({ state: "open", title: "Fix the lab" });
   expect(fetch.mock.calls.map(([url]) => url).sort()).toEqual([
-    "https://api.github.com/repos/aigentis-global-services/cl-agents-desktop/issues/7",
-    "https://api.github.com/repos/aigentis-global-services/cl-agents-desktop/pulls/7",
+    "https://api.github.com/repos/acme/hive-app/issues/7",
+    "https://api.github.com/repos/acme/hive-app/pulls/7",
   ]);
   expect(publicly.readAt(numbered)?.error?.message).toBe(
     "GitHub has a pull request, not an issue, at this number.",
@@ -494,7 +477,7 @@ it("keys a pull request by its canonical URL, so pasted variants share one entry
   // casing, and plain, as a watch gives it.
   const query = `${pull}?notification_referrer_id=abc&diff=split`;
   const slash = `${pull}/`;
-  const cased = "https://github.com/Block/Colmenis-App/pull/7";
+  const cased = "https://github.com/Acme/Hive-App/pull/7";
   const stop = [
     states.watch(query, changed[0]),
     states.watch(slash, changed[1]),
@@ -506,11 +489,11 @@ it("keys a pull request by its canonical URL, so pasted variants share one entry
   // variants, which would fail the whole batch.
   expect(gh).toHaveBeenCalledOnce();
   expect(gh.mock.calls[0]?.[1]).toEqual({
-    o0: "block",
-    n0: "colmenis-app",
+    o0: "acme",
+    n0: "hive-app",
     p0: 7,
-    o1: "block",
-    n1: "colmenis",
+    o1: "acme",
+    n1: "hive",
     p1: 9,
   });
   for (const listener of changed) expect(listener).toHaveBeenCalledOnce();
@@ -526,14 +509,11 @@ it("keys a pull request by its canonical URL, so pasted variants share one entry
 it("neither watches nor throws for a URL that is not a pull request's or issue's, and reads the rest", async () => {
   const gh = mockGh(async () => ({ r0: rollup("OPEN") }));
   const states = createPullStates(gh);
-  const commit =
-    "https://github.com/aigentis-global-services/cl-agents-desktop/commit/abcdef1";
-  const issue =
-    "https://github.com/aigentis-global-services/cl-agents-desktop/issues/7";
+  const commit = "https://github.com/acme/hive-app/commit/abcdef1";
+  const issue = "https://github.com/acme/hive-app/issues/7";
   // A number GraphQL's Int cannot hold would fail the whole query, and with
   // it every pull request shown alongside.
-  const beyond =
-    "https://github.com/aigentis-global-services/cl-agents-desktop/pull/2147483648";
+  const beyond = "https://github.com/acme/hive-app/pull/2147483648";
   const stop = [commit, beyond, pull].map((url) => states.watch(url, () => {}));
   // An issue has only its state: an agent's watch or the panel can't have it.
   stop.push(
@@ -543,11 +523,7 @@ it("neither watches nor throws for a URL that is not a pull request's or issue's
   states.watch("not a url", () => {})();
   await vi.waitFor(() => expect(states.get(pull)).toBeDefined());
   expect(gh).toHaveBeenCalledOnce();
-  expect(gh.mock.calls[0]?.[1]).toEqual({
-    o0: "block",
-    n0: "colmenis-app",
-    p0: 7,
-  });
+  expect(gh.mock.calls[0]?.[1]).toEqual({ o0: "acme", n0: "hive-app", p0: 7 });
   expect(states.get(pull)).toMatchObject({ state: "open" });
   for (const url of [commit, beyond, "not a url"])
     expect(states.get(url)).toBe("failed");
@@ -585,7 +561,7 @@ it("tries unreadable pull requests again every 5 minutes, in the one query with 
       const data: Record<string, unknown> = {};
       let missing = false;
       for (let i = 0; `n${i}` in variables; i++)
-        if (variables[`n${i}`] === "colmenis-app")
+        if (variables[`n${i}`] === "hive-app")
           data[`r${i}`] = rollup("OPEN", { isDraft: true }, "PENDING");
         else {
           data[`r${i}`] = null;
@@ -614,14 +590,12 @@ it("tries unreadable pull requests again every 5 minutes, in the one query with 
   // Four minutes of polls: only the readable one, once a minute.
   await vi.advanceTimersByTimeAsync(4 * PULL_REFRESH_MS);
   expect(repositories().slice(1)).toEqual(
-    Array.from({ length: 4 }, () => ["colmenis-app"]),
+    Array.from({ length: 4 }, () => ["hive-app"]),
   );
   // The fifth also tries both missing ones, longest unread first, in the
   // same query: one gh run.
   await vi.advanceTimersByTimeAsync(PULL_REFRESH_MS);
-  expect(repositories().slice(5)).toEqual([
-    ["colmenis", "goose", "colmenis-app"],
-  ]);
+  expect(repositories().slice(5)).toEqual([["hive", "goose", "hive-app"]]);
   expect(states.get(second)).toBe("failed");
 });
 
@@ -657,7 +631,7 @@ it("leaves a read in flight alone when another pull request is watched, reading 
       signal?: AbortSignal,
     ) => {
       signals.push(signal);
-      if ("p1" in variables || variables.n0 === "colmenis")
+      if ("p1" in variables || variables.n0 === "hive")
         return Promise.resolve({ r0: rollup("MERGED") });
       return new Promise((resolve) => {
         answer = resolve;
@@ -677,7 +651,7 @@ it("leaves a read in flight alone when another pull request is watched, reading 
   expect(states.get(pull)).toMatchObject({ checks: "success" });
   expect(states.get(second)).toMatchObject({ state: "merged" });
   expect(gh).toHaveBeenCalledTimes(2);
-  expect(gh.mock.calls[1]?.[1]).toEqual({ o0: "block", n0: "colmenis", p0: 9 });
+  expect(gh.mock.calls[1]?.[1]).toEqual({ o0: "acme", n0: "hive", p0: 9 });
 });
 
 it("reads a link once but does not poll it while the window is hidden", async () => {
@@ -774,7 +748,7 @@ it("reads public data without gh every few minutes until it is merged", async ()
     expect(states.get(pull)).toEqual({ state: "open", title: "A" }),
   );
   expect(fetch).toHaveBeenCalledWith(
-    "https://api.github.com/repos/aigentis-global-services/cl-agents-desktop/pulls/7",
+    "https://api.github.com/repos/acme/hive-app/pulls/7",
     expect.anything(),
   );
   await vi.advanceTimersByTimeAsync(PULL_SLOW_REFRESH_MS - PULL_REFRESH_MS);
@@ -814,7 +788,7 @@ it("tries a public read that failed again every few minutes", async () => {
 
 const pulls = Array.from(
   { length: PUBLIC_READS_PER_POLL + 2 },
-  (_, i) => `https://github.com/block/repo-${i}/pull/1`,
+  (_, i) => `https://github.com/acme/repo-${i}/pull/1`,
 );
 const limited = (resetAt?: number) =>
   new Response(null, {
@@ -904,7 +878,7 @@ it("reads a public pull request never read before those that keep failing", asyn
   // still unread when the first come round again, wanting every read there is.
   const failing = Array.from(
     { length: PUBLIC_READS_PER_POLL + 3 },
-    (_, i) => `https://github.com/block/private-${i}/pull/1`,
+    (_, i) => `https://github.com/acme/private-${i}/pull/1`,
   );
   const fetch = vi.fn(async (url: string) =>
     url.includes("/private-")
@@ -1071,7 +1045,7 @@ it("keeps what a timed-out refresh read, and marks what it could not", async () 
     "fetch",
     vi.fn(async (input: string, init?: RequestInit) => {
       started++;
-      if (input.includes("/colmenis-app/"))
+      if (input.includes("/hive-app/"))
         return new Response(JSON.stringify({ title: "A", state: "open" }));
       // The other never answers before the deadline.
       return new Promise<Response>((_, reject) =>
@@ -1435,12 +1409,7 @@ it("follows a pull request's feedback while the window is hidden, but not one on
   expect(listings(gh)).toHaveLength(1);
   await vi.advanceTimersByTimeAsync(3 * PULL_REFRESH_MS);
   const read = listings(gh).map(([, variables]) => (variables as Variables).n0);
-  expect(read).toEqual([
-    "colmenis-app",
-    "colmenis-app",
-    "colmenis-app",
-    "colmenis-app",
-  ]);
+  expect(read).toEqual(["hive-app", "hive-app", "hive-app", "hive-app"]);
   expect(
     listings(gh)
       .slice(1)
@@ -1508,21 +1477,15 @@ it("answers a reader from what it holds within the age asked, and reads otherwis
   expect(listings(gh)).toHaveLength(3);
   expect(a.readAt).toBe(b.readAt);
   await expect(
-    states.read(
-      "https://github.com/aigentis-global-services/cl-agents-desktop/commit/abcdef1",
-      {
-        maxAge: 0,
-      },
-    ),
+    states.read("https://github.com/acme/hive-app/commit/abcdef1", {
+      maxAge: 0,
+    }),
   ).rejects.toThrow("Not a GitHub pull request URL");
   await expect(
-    states.read(
-      "https://github.com/aigentis-global-services/cl-agents-desktop/issues/7",
-      {
-        maxAge: 0,
-        level: "details",
-      },
-    ),
+    states.read("https://github.com/acme/hive-app/issues/7", {
+      maxAge: 0,
+      level: "details",
+    }),
   ).rejects.toThrow("Not a GitHub pull request URL");
   expect(listings(gh)).toHaveLength(3);
 });
@@ -1662,13 +1625,10 @@ it("spends only the links' share on an agent's lookups of many pull requests wit
   // head, every minute for an hour.
   for (let minute = 0; minute < 60; minute++) {
     await states
-      .read(
-        `https://github.com/aigentis-global-services/cl-agents-desktop/pull/${100 + minute}`,
-        {
-          maxAge: 0,
-          level: "details",
-        },
-      )
+      .read(`https://github.com/acme/hive-app/pull/${100 + minute}`, {
+        maxAge: 0,
+        level: "details",
+      })
       .catch(() => {});
     await vi.advanceTimersByTimeAsync(PULL_REFRESH_MS);
   }
@@ -1846,27 +1806,17 @@ it("reads each pull request as often as its most eager reader wants, all that ar
   // A second reader of the first wanting it less often changes nothing.
   states.watch(pull, () => {}, "state", { polling: every(60_000) });
   await vi.advanceTimersByTimeAsync(0);
-  expect(readPerCall(gh)).toEqual([
-    [
-      "aigentis-global-services/cl-agents-core",
-      "aigentis-global-services/cl-agents-desktop",
-    ],
-  ]);
+  expect(readPerCall(gh)).toEqual([["acme/hive", "acme/hive-app"]]);
   await vi.advanceTimersByTimeAsync(20_000);
   await vi.advanceTimersByTimeAsync(20_000);
   expect(readPerCall(gh).slice(1)).toEqual([
-    ["aigentis-global-services/cl-agents-desktop"],
-    [
-      "aigentis-global-services/cl-agents-core",
-      "aigentis-global-services/cl-agents-desktop",
-    ],
+    ["acme/hive-app"],
+    ["acme/hive", "acme/hive-app"],
   ]);
   // A reader wanting the second more often brings its next read forward.
   states.watch(second, () => {}, "state", { polling: every(10_000) });
   await vi.advanceTimersByTimeAsync(10_000);
-  expect(readPerCall(gh).at(-1)).toEqual([
-    "aigentis-global-services/cl-agents-core",
-  ]);
+  expect(readPerCall(gh).at(-1)).toEqual(["acme/hive"]);
 });
 
 it("keeps each reader's own pace: the panel stops at a closed pull request, links slow down", async () => {

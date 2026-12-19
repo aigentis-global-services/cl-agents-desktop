@@ -116,6 +116,8 @@ export type ToolServer = (
    * model call; undefined when unknown. */
   contextTokens?: number,
 ) => Promise<unknown>;
+/** Hook callbacks this app registers are `<prefix><hook event>`. */
+const HOOK_CALLBACK_PREFIX = "colmenis:";
 /** Its tools are `mcp__colmenis__<name>`. */
 export const TOOL_SERVER = "colmenis";
 /** The tools that take `final`, as a hook matcher pattern. */
@@ -614,7 +616,13 @@ export class ClaudeProcess {
                     : Object.fromEntries(
                         CLAUDE_HOOK_EVENTS.map((event) => [
                           event,
-                          [{ hookCallbackIds: [`colmenis:${event}`] }],
+                          [
+                            {
+                              hookCallbackIds: [
+                                `${HOOK_CALLBACK_PREFIX}${event}`,
+                              ],
+                            },
+                          ],
                         ]),
                       )),
                   PostToolUse: [
@@ -625,7 +633,13 @@ export class ClaudeProcess {
                             timeout: 600,
                           },
                         ]
-                      : [{ hookCallbackIds: ["colmenis:PostToolUse"] }]),
+                      : [
+                          {
+                            hookCallbackIds: [
+                              `${HOOK_CALLBACK_PREFIX}PostToolUse`,
+                            ],
+                          },
+                        ]),
                     ...(launch.tools
                       ? [{ matcher: FINAL_TOOL, hookCallbackIds: ["final"] }]
                       : []),
@@ -1442,8 +1456,8 @@ export class ClaudeProcess {
     else if (request.subtype === "hook_callback") {
       const event =
         typeof request.callback_id === "string" &&
-        request.callback_id.startsWith("colmenis:")
-          ? request.callback_id.slice(5)
+        request.callback_id.startsWith(HOOK_CALLBACK_PREFIX)
+          ? request.callback_id.slice(HOOK_CALLBACK_PREFIX.length)
           : undefined;
       try {
         response = success(

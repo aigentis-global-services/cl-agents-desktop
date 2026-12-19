@@ -346,7 +346,9 @@ it.each([
           expect(
             identity
               .forwarded()
-              .some((call) => call.url.endsWith("/v1/buzz/communities/list")),
+              .some((call) =>
+                call.url.endsWith("/v1/colmenis/communities/list"),
+              ),
           ).toBe(true),
         );
         expect(
@@ -583,9 +585,9 @@ it.each([true, false])(
           capabilities: { can_use_remote_agents: canUseRemoteAgents },
         };
       else if (url.endsWith("/list-agents")) result = { status: 1, agents: [] };
-      else if (url.endsWith("/v1/buzz/communities/list"))
+      else if (url.endsWith("/v1/colmenis/communities/list"))
         result = { communities: [], can_create: true };
-      else if (url.endsWith("/v1/buzz/known-communities/list"))
+      else if (url.endsWith("/v1/colmenis/known-communities/list"))
         result = { communities: [] };
       else if (url.endsWith("/nostr-identities/current")) {
         result = { identity: { pubkey_hex: viewer } };
@@ -806,7 +808,7 @@ it("signs in through the native NIP-FI session in an FI build, with no OAuth or 
           },
         ],
       };
-    else if (path.endsWith("/v1/buzz/communities/list"))
+    else if (path.endsWith("/v1/colmenis/communities/list"))
       result = { communities: [], can_create: true };
     else if (path.endsWith("/nostr-identities/current"))
       result = { identity: { pubkey_hex: viewer } };
@@ -1068,7 +1070,7 @@ it.for([
       result = { status: 1 };
     } else if (url.endsWith("/known-communities/list")) {
       result = { communities: [] };
-    } else if (url.endsWith("/v1/buzz/communities/list")) {
+    } else if (url.endsWith("/v1/colmenis/communities/list")) {
       result = { communities: [], can_create: true };
     } else {
       throw new Error(`Unexpected Builderlab request ${url}`);
@@ -1211,9 +1213,9 @@ it.for([
       );
       const sync = identity
         .forwarded()
-        .filter(({ url }) => url.includes("/v1/buzz/known-communities/"));
+        .filter(({ url }) => url.includes("/v1/colmenis/known-communities/"));
       expect(sync.map(({ url }) => url)).toEqual([
-        "https://builderlab.example/api/goose/v1/buzz/known-communities/list",
+        "https://builderlab.example/api/goose/v1/colmenis/known-communities/list",
       ]);
       expect(sync[0]?.body).toBe("{}");
       // Both writes happen after Beekeeper has returned the identity. Neither

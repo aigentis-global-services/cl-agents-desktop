@@ -171,7 +171,10 @@ export function gooseTurns(
         const name = str(value.name);
         const input = object(value.arguments) ?? {};
         const callId = str(block.id);
-        if (name === "colmenis__send" && str(input.text).trim()) {
+        if (
+          (name === "colmenis__send" || name === "buzz__send") &&
+          str(input.text).trim()
+        ) {
           const message: TranscriptItem & { posted?: boolean } = {
             id: key,
             at,

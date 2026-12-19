@@ -12,6 +12,7 @@ import {
 import type { MentionPicks } from "../relay/messages";
 import type { ComposerToken } from "./composer-token";
 import { messageTokenTags } from "./message-tokens";
+import { VIEW_STATE_PREFIX } from "../../shared/wire-format";
 
 export type FollowUpMessage = {
   channelId: string;
@@ -78,10 +79,10 @@ export function followUpStorage(scope: string) {
       const records: SavedFollowUp[] = [];
       for (let i = 0; i < localStorage.length; i++) {
         const storageKey = localStorage.key(i);
-        if (!storageKey?.startsWith("buzz-view.v1:")) continue;
+        if (!storageKey?.startsWith(VIEW_STATE_PREFIX)) continue;
         let pair: unknown;
         try {
-          pair = JSON.parse(storageKey.slice("buzz-view.v1:".length));
+          pair = JSON.parse(storageKey.slice(VIEW_STATE_PREFIX.length));
         } catch {
           continue;
         }

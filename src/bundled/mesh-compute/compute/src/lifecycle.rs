@@ -858,7 +858,10 @@ mod embedded_join_test {
     #[ignore = "isolated real SDK test; requires COLMENIS_MESH_JOIN_TEST=1 and sanitized environment"]
     async fn real_embedded_unreachable_join_keeps_status_and_stops() {
         assert_eq!(std::env::var("COLMENIS_MESH_JOIN_TEST").as_deref(), Ok("1"));
-        assert_eq!(std::env::var("COLMENIS_MESH_IROH_RELAYS").as_deref(), Ok("0"));
+        assert_eq!(
+            std::env::var("COLMENIS_MESH_IROH_RELAYS").as_deref(),
+            Ok("0")
+        );
         let temp = tempfile::tempdir().unwrap();
         let path = temp.path().join("owner.json");
         let owner = crate::identity::ensure_owner_at(&path).unwrap();

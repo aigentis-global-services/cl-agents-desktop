@@ -1,6 +1,7 @@
 import { nativeRelayRequest, relaySelf } from "../relay/native";
 import { communityIcon } from "./community-icon";
 import { joinPolicy, type JoinPolicy } from "./join-policy";
+import { isColmenisRelaySoftware, isDefaultRelayName } from "./relay-identity";
 
 /** Public relay metadata available before admission; no owner or member count. */
 export type FoundCommunity = {
@@ -31,9 +32,6 @@ export type RelayFetch = (
 /** Unauthenticated `relay_http` GETs: the reads the host allows before a key exists. */
 export const nativeRelayFetch: RelayFetch = (origin, path, signal) =>
   nativeRelayRequest(origin, path, undefined, signal);
-
-const COLMENIS_SOFTWARE =
-  "https://github.com/aigentis-global-services/cl-agents-core";
 
 /**
  * NIP-11 and the join policy in parallel; the NIP-11 verdict is reported first.
@@ -94,14 +92,8 @@ async function relayInfo(response: Response) {
   if (!body || typeof body !== "object" || Array.isArray(body))
     throw new FindCommunityError("not-colmenis");
   const info = body as Record<string, unknown>;
-  // colmenis-relay nip11.rs hard-codes both; either identifies the software.
-  if (
-    info.name !== "Colmenis Relay" &&
-    !(
-      typeof info.software === "string" &&
-      info.software.startsWith(COLMENIS_SOFTWARE)
-    )
-  )
+  // The relay's nip11.rs hard-codes both; either identifies the software.
+  if (!isDefaultRelayName(info.name) && !isColmenisRelaySoftware(info.software))
     throw new FindCommunityError("not-colmenis");
   return info;
 }

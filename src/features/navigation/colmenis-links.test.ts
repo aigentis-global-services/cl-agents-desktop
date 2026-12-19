@@ -517,3 +517,25 @@ it("opens an agent card's link as Create agent on the Agents page in the receivi
   ])
     expect(parseColmenisLink(invalid), invalid).toBeNull();
 });
+
+it("parses links written with the scheme used before the Colmenis rename", () => {
+  const legacy = example.replace("colmenis:", "buzz:");
+  expect(isColmenisLink(legacy)).toBe(true);
+  expect(isColmenisLink("BUZZ://channel/general")).toBe(true);
+  expect(colmenisLinkKind(legacy)).toBe("message");
+  expect(colmenisLinkTarget(legacy, scope)).toEqual(
+    colmenisLinkTarget(example, scope),
+  );
+  expect(
+    deepLinkStep("buzz://channel/general", {
+      viewer: scope.viewer,
+      selected: scope.communityOrigin,
+    } as never),
+  ).toEqual(
+    deepLinkStep("colmenis://channel/general", {
+      viewer: scope.viewer,
+      selected: scope.communityOrigin,
+    } as never),
+  );
+  expect(isColmenisLink("buzzx://channel/general")).toBe(false);
+});

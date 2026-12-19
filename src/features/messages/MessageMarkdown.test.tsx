@@ -484,6 +484,23 @@ describe("mounted Markdown preparation", () => {
     expect(screen.getByText(":party_parrot:")).toBeInTheDocument();
   });
 
+  it("opens links written before the Colmenis rename as app links", () => {
+    renderDom(
+      <MessageMarkdown
+        {...props("<buzz://channel/design> and [here](buzz://channel/design)", {
+          directory: {
+            profiles: new Map(),
+            agents: [],
+            named: [],
+            channels: [{ id: "design", name: "first", channelType: "forum" }],
+          },
+        })}
+      />,
+    );
+    for (const link of screen.getAllByRole("link"))
+      expect(link).toHaveAttribute("href", "colmenis://channel/design");
+  });
+
   it("reuses a remounted body's parse while each row reads its own inputs", () => {
     const directory = (name: string) => ({
       profiles: new Map(),

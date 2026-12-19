@@ -728,7 +728,7 @@ it("shows a Colmenis message a remote tool posted as the agent's reply", () => {
           "acp_read",
           update("tool_call", {
             toolCallId: "send",
-            title: "colmenis__send",
+            title: "buzz__send",
             kind: "other",
             status: "in_progress",
           }),
@@ -739,7 +739,7 @@ it("shows a Colmenis message a remote tool posted as the agent's reply", () => {
           "acp_read",
           update("tool_call_update", {
             toolCallId: "send",
-            title: "colmenis__send",
+            title: "buzz__send",
             kind: "other",
             status: "completed",
             rawInput: { text: "Done", audience: "everyone" },
@@ -768,7 +768,7 @@ it("shows a Colmenis message a remote tool posted as the agent's reply", () => {
         event(
           "remote",
           "acp_read",
-          call("failed", "colmenis__send", "failed", "Lost"),
+          call("failed", "buzz__send", "failed", "Lost"),
         ),
       ]),
       record([
@@ -785,7 +785,7 @@ it("shows a Colmenis message a remote tool posted as the agent's reply", () => {
           "acp_read",
           update("tool_call", {
             toolCallId: "rejected",
-            title: "colmenis__send",
+            title: "buzz__send",
             status: "in_progress",
             rawInput: { text: "Rejected" },
           }),
@@ -812,9 +812,9 @@ it("shows a Colmenis message a remote tool posted as the agent's reply", () => {
   ).toEqual([
     ["message", "Done", true, "d".repeat(64)],
     ["message", "Nested", true, undefined],
-    ["tool", "colmenis__send"],
+    ["tool", "buzz__send"],
     ["tool", "colmenis__read"],
-    ["tool", "colmenis__send"],
+    ["tool", "buzz__send"],
   ]);
 });
 

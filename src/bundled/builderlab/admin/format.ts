@@ -198,16 +198,19 @@ export function accessText(access: {
 }
 
 const ROLE_LABELS: Record<string, string> = {
-  "buzz-user": "Colmenis access",
-  "buzz-agents": "Agent enrollment",
-  "buzz-remote-agents": "Remote agents",
-  "buzz-decisions": "Decisions",
-  "buzz-transcription": "Transcription",
-  "buzz-community-admin": "Community administrator",
+  "colmenis-user": "Colmenis access",
+  "colmenis-agents": "Agent enrollment",
+  "colmenis-remote-agents": "Remote agents",
+  "colmenis-decisions": "Decisions",
+  "colmenis-transcription": "Transcription",
+  "colmenis-community-admin": "Community administrator",
   "colmenis-org-admin": "Organization admin role",
 };
-/** A Keycloak role this client has no name for is shown as the server sent it. */
-export const keycloakRoleLabel = (role: string) => ROLE_LABELS[role] ?? role;
+/** A Keycloak role this client has no name for is shown as the server sent it.
+ * TODO(rename-cleanup): realms not yet migrated still send the `buzz-` names
+ * from before the Colmenis rename. */
+export const keycloakRoleLabel = (role: string) =>
+  ROLE_LABELS[role.replace(/^buzz-/, "colmenis-")] ?? role;
 
 export const agentCount = (n: number) =>
   n === 0 ? "No agents" : plural(n, "agent", "agents");

@@ -297,7 +297,7 @@ async function readStateSettled(page) {
       page.evaluate(
         () =>
           new Promise((resolve, reject) => {
-            const request = indexedDB.open("colmenis-read-state-v1", 1);
+            const request = indexedDB.open("buzz-read-state-v1", 1);
             request.onerror = () => reject(request.error);
             request.onsuccess = () => {
               const db = request.result;
