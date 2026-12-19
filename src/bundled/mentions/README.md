@@ -28,10 +28,10 @@ The relay message writer and message fold implement the tags. This directory
 owns the spec and the [portable fixtures](mention-rules.fixtures.json).
 
 This is an extraction of the behavior in
-[colmenis-app #257](https://github.com/aigentis-global-services/cl-agents-desktop/pull/257) and
-[colmenis-app #258](https://github.com/aigentis-global-services/cl-agents-desktop/pull/258), with the archive
-rule from [#256](https://github.com/aigentis-global-services/cl-agents-desktop/pull/256) and the prose rule
-from [#303](https://github.com/aigentis-global-services/cl-agents-desktop/pull/303). It adds no event
+[upstream #257](https://github.com/block/buzz-app/pull/257) and
+[upstream #258](https://github.com/block/buzz-app/pull/258), with the archive
+rule from [#256](https://github.com/block/buzz-app/pull/256) and the prose rule
+from [#303](https://github.com/block/buzz-app/pull/303). It adds no event
 kind. It uses `p` tags and the two-field `mention` tag that other Colmenis clients
 already write. Labels come from the
 [contextual identity names](../identity-naming/README.md) contract.
@@ -392,7 +392,7 @@ These rules keep a row from moving under the user's pointer or keyboard.
 
 When a draft addresses an outside key in a stream, untyped channel or forum,
 the client MUST ask before it sends. The prompt names the outside people. It
-offers these actions, like aigentis-global-services/cl-agents-core desktop:
+offers these actions, like the core repository's legacy desktop client:
 
 | Action | Shown | Result |
 | --- | --- | --- |

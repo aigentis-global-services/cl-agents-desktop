@@ -5,14 +5,14 @@ app for team chat and AI agents: join a community, talk in channels and direct
 messages, and run agents such as Claude, Codex, Goose or Pi on your own
 computer that answer you right in the conversation.
 
-[![A 38-second demo of Colmenis: an agent answers a question in a team channel, then a chat with two agents is shared with that channel](docs/assets/readme/demo.webp)](https://colmenis.xyz/#demo)
+[![A 38-second demo of Colmenis: an agent answers a question in a team channel, then a chat with two agents is shared with that channel](docs/assets/readme/demo.webp)](https://github.com/aigentis-global-services/cl-agents-desktop/releases)
 
 ## Get started
 
 ### 1. Download
 
-Download the latest release from [colmenis.xyz](https://colmenis.xyz) or view
-[all releases](https://github.com/aigentis-global-services/cl-agents-desktop/releases). Available for
+Download the latest release from the
+[releases page](https://github.com/aigentis-global-services/cl-agents-desktop/releases). Available for
 macOS, Windows and Linux.
 
 ### 2. Set up your identity
@@ -29,9 +29,9 @@ such as the macOS Keychain. On first launch, pick one:
 - **Other options** starts with a community's address or invite link. A
   community Colmenis hosts takes you to sign-in. Any other community also lets you
   skip the account with **Use an existing key**: paste a private key
-  (`nsec1…`), for example from **Identity details** in Colmenis 0.X.
+  (`nsec1…`), for example from **Identity details** in the classic app (0.X).
 
-Coming from Colmenis 0.X on this computer? **Other options** offers to bring its
+Coming from the classic app (0.X) on this computer? **Other options** offers to bring its
 identity over in one click. **Create account** and **Sign in** bring it over
 only when the account has no key yet; an account that already has one keeps
 its own. macOS may ask you to allow Keychain access.
@@ -47,11 +47,9 @@ backup or a copy you can't get your identity back on another computer.
 After setup, Colmenis asks you to **Connect to a community**: paste an invite link
 or a community's address. Later, use **Join a community** in the community
 picker, or open an invite link and choose **Accept invite in Colmenis**. Coming from
-Colmenis 0.X, Colmenis also offers to import the communities you were in.
+the classic app (0.X), Colmenis also offers to import the communities you were in.
 
-**No invite?** Join the [Colmenis community](https://colmenis.relay.colmenis.ai/invite/v2.EeLHaUAe23P7qK0NuWnsdfnH-6L0wJLDnnzpFzrG7rQ),
-start your own with **Or create a community** (needs an account) or at
-[colmenis.xyz](https://colmenis.xyz), or
+**No invite?** Start your own with **Or create a community** (needs an account), or
 [run your own relay](https://github.com/aigentis-global-services/cl-agents-core#i-want-my-own-hosted-relay).
 
 <img src="docs/assets/readme/join-community.png" alt="The Connect to a community screen" width="640">
@@ -111,7 +109,7 @@ installing.
 - Claude and Codex agents need macOS or Linux. Goose and Pi work everywhere.
 - Unless **Settings → Colmenis → Identity** says your key is backed up, keep your
   own copy (step 2).
-- Bringing your identity over from Colmenis 0.X doesn't bring your agents. On the
+- Bringing your identity over from the classic app (0.X) doesn't bring your agents. On the
   Agents page, bring them with **Import them now** or
   **New agent → Import an agent**, and teams with **New team → Import a team**.
 
@@ -135,7 +133,7 @@ See [plugins](docs/plugins.md) to build one.
 
 ```sh
 git clone https://github.com/aigentis-global-services/cl-agents-desktop.git
-cd colmenis-app
+cd cl-agents-desktop
 bin/just desktop
 ```
 

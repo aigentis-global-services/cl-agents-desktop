@@ -2,7 +2,7 @@
 
 Use this to see what an agent running in Colmenis was given, what it did and where
 its time went. Run every command on the machine that runs the agent, from a
-colmenis-app checkout. None of them resume the agent, run tools or send anything to
+cl-agents-desktop checkout. None of them resume the agent, run tools or send anything to
 a relay.
 
 ## Live viewer (Codex and Claude)

@@ -25,7 +25,7 @@ one of each required tag, each with exactly two elements:
 | Tag | Value |
 | --- | --- |
 | `x` | Lowercase hex SHA-256 of the exact artifact file bytes |
-| `t` | `colmenis-plugin-release-v1` |
+| `t` | `buzz-plugin-release-v1` |
 
 For example, with placeholder IDs and hashes:
 
@@ -37,7 +37,7 @@ For example, with placeholder IDs and hashes:
   "kind": 1064,
   "tags": [
     ["x", "<64 lowercase hex characters>"],
-    ["t", "colmenis-plugin-release-v1"]
+    ["t", "buzz-plugin-release-v1"]
   ],
   "content": "",
   "sig": "<NIP-01 signature>"

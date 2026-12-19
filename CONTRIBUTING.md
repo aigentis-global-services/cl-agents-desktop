@@ -67,7 +67,7 @@ key, in the same communities.
 - Sign off every commit with `git commit --signoff`. The DCO check fails
   without it.
 - If a new feature fits the [plugin API](docs/plugin-authoring-guide.md),
-  build it as a plugin in [colmenis-plugins](https://github.com/block/colmenis-plugins)
+  build it as a plugin in a separate plugin repository
   first. Adding a plugin to this repository needs a core maintainer's agreement.
 - This repository is public, and every feature must work for any community.
   Don't commit anything specific to one company, such as internal hosts, links

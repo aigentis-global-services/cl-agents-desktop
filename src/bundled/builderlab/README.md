@@ -94,7 +94,7 @@ disabling the plugin or closing Colmenis also cancels it. Sign-out lives in
 Identity → Organization sign-in, because community sign-in shares the session.
 Beekeeper accepts an owner proof only from the Colmenis key bound to the signed-in
 Builderlab account. After sign-in, and again before each activation, the plugin
-checks `/v1/buzz/nostr-identities/current` and binds an unbound account to this
+checks `/v1/colmenis/nostr-identities/current` and binds an unbound account to this
 device's key through the native kind 24243 signer, which accepts only
 production Builderlab or this build's Builderlab origin. An account
 bound to another key is reported and never unbound.
@@ -248,7 +248,7 @@ agents are not migrated into this type.
 - `known-communities/` keeps the account's community list in step with this
   device through the `knownCommunities` capability while signed in, in native
   builds with a configured service. The list is an account-scoped set behind
-  three idempotent JSON routes under `/v1/buzz/known-communities/`: `list`
+  three idempotent JSON routes under `/v1/colmenis/known-communities/`: `list`
   (`{}` → `{ communities: [{ community_url }] }`), `add` and `remove` (each
   `{ community_url }`; adding a saved destination or removing an absent one
   succeeds, and adds past about 1,000 saved destinations are refused with
@@ -302,7 +302,7 @@ community: a Builderlab customer's community (`colmenis.{name}.builderlab.xyz`)
 transcribes at `{name}.builderlab.xyz`, not the build's server. Native
 `speech_connect` routes the call by its community to that server's NIP-FI
 session, posts the host's WebRTC offer to `v3/builderlab/transcription/calls`
-with the community in `x-buzz-community`, and returns Builderlab's SDP answer.
+with the community in `x-colmenis-community`, and returns Builderlab's SDP answer.
 In live development the broker forwards it to `COLMENIS_BUILDERLAB_URL` with its
 own sign-in, as it does decisions; it names no model, so Builderlab chooses one. Audio
 then goes peer to peer, and the host commits it at each pause and at the end so

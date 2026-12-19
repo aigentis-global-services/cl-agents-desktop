@@ -1,5 +1,7 @@
 # Source attribution
 
+Derived from Block, Inc.'s Buzz (Apache-2.0); renamed and modified by aiGentis.
+
 The agent-card foil texture in `src/features/agents/assets/card-foil.webp`,
 portrait palette sampling, and reveal/hover treatment are adapted from
 [Block Buzz PR #5790](https://github.com/block/buzz/pull/5790), revision

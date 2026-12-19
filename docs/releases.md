@@ -10,9 +10,9 @@ Public builds use one compiled updater feed. Distributors can also supply
 the installed build decides which feed Colmenis uses.
 
 Colmenis builds trust only the Colmenis updater key and the feeds below.
-Builds of upstream Colmenis verify a different key, so they can never update to
-Colmenis and Colmenis can never update to them; see
-[moving from Colmenis](migrating-from-colmenis.md).
+Builds of the upstream app this fork derives from verify a different key, so
+they can never update to Colmenis and Colmenis can never update to them; see
+[moving from the upstream app](migrating-from-buzz.md).
 
 | What | URL |
 | --- | --- |
@@ -99,7 +99,7 @@ ignore any saved choice.
    versions go to the stable feed and betas to the preview feed:
 
    ```sh
-   gh workflow run desktop-stable-feed.yml --repo aigentis-global-services/colmenis-app --ref main \
+   gh workflow run desktop-stable-feed.yml --repo aigentis-global-services/cl-agents-desktop --ref main \
      -f version=1.2.0
    ```
 
@@ -209,8 +209,7 @@ pinned bytes.
 
 **colmenis CLI.** Every package ships `colmenis` at
 `Colmenis.app/Contents/Resources/bin/colmenis` (`bin\colmenis.exe` on Windows). It's built
-from the `colmenis-audio-client` revision in `src-tauri/Cargo.toml`, so bumping that
-pin updates both. On macOS and Linux (except the AppImage), the app links it to
+from the `cl-agents-core` revision pinned in `scripts/build-colmenis-cli.mjs`. On macOS and Linux (except the AppImage), the app links it to
 `~/.local/bin/colmenis` each time it starts; the Windows installer adds it to
 `PATH`.
 
@@ -222,7 +221,7 @@ bundled CLI doesn't know.
 To build installers from a branch without signing or publishing:
 
 ```sh
-gh workflow run release.yml --repo aigentis-global-services/colmenis-app \
+gh workflow run release.yml --repo aigentis-global-services/cl-agents-desktop \
   --ref <branch> -f candidates=true
 ```
 

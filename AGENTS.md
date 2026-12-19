@@ -30,7 +30,7 @@ Never use `git stash`; worktrees share one stash list.
 ## Product rules
 
 - **Plugins first.** A new public feature that fits the plugin API starts as a
-  plugin in [colmenis-plugins](https://github.com/block/colmenis-plugins). Bundling a
+  plugin in a separate plugin repository. Bundling a
   plugin here needs a core maintainer's agreement each time. When turning a
   shipped plugin off by default, follow [plugin defaults](docs/plugin-defaults.md).
 - **Help guide.** When a change makes a significant product change, update

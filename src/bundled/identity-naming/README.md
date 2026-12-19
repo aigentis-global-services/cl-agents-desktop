@@ -24,7 +24,7 @@ identity-names service. This directory owns the spec and portable fixtures;
 the resolver currently lives in `src/features/identity-names/policy.ts`.
 
 This is an extraction of the behavior merged in
-[colmenis-app #167](https://github.com/aigentis-global-services/cl-agents-desktop/pull/167), at
+[upstream #167](https://github.com/block/buzz-app/pull/167), at
 `82bb3a6`. It is not a new Nostr event kind, ownership protocol, or claim that
 other clients already implement these rules. The normative resolver below and
 [portable fixtures](identity-names.fixtures.json) are independent of React,
