@@ -324,7 +324,7 @@ impl Manifest {
                     return Err("Invalid authenticated authority".into());
                 }
                 if grant.operations.is_empty()
-                    || grant.operations.len() > 64
+                    || grant.operations.len() > MAX_GRANT_OPERATIONS
                     || grant.operations.iter().any(|op| {
                         !matches!(
                             op.method.as_str(),
@@ -425,6 +425,9 @@ pub fn apps_control_plane(origin: &str) -> Option<&'static str> {
         _ => None,
     }
 }
+/// The most operations one authenticated grant may hold. Raised from 64 with the
+/// local agent gateway (`users/gateway-access`).
+const MAX_GRANT_OPERATIONS: usize = 128;
 /// The Builderlab routes an FI build forwards with the native session.
 const BUILDERLAB_FI_ROUTES: &[&str] = &[
     "v3/beekeeper/register-agent",
@@ -491,6 +494,7 @@ const BUILDERLAB_FI_ROUTES: &[&str] = &[
     "v1/colmenis/admin/agents/local-access",
     "v1/colmenis/admin/spend/summary",
     "v1/colmenis/admin/users/list",
+    "v1/colmenis/admin/users/gateway-access",
 ];
 /// The matching Builderlab API base path, or empty when unconfigured.
 pub const BUILDERLAB_API_BASE_PATH: &str = env!("BUZZ_BUILDERLAB_API_BASE_PATH");
@@ -3270,6 +3274,7 @@ mod tests {
             "agents/local-access",
             "spend/summary",
             "users/list",
+            "users/gateway-access",
         ];
         for route in ADMIN_ROUTES {
             let path = format!("v1/colmenis/admin/{route}");
@@ -3280,7 +3285,7 @@ mod tests {
         }
         let unique: std::collections::HashSet<_> = super::BUILDERLAB_FI_ROUTES.iter().collect();
         assert_eq!(unique.len(), super::BUILDERLAB_FI_ROUTES.len());
-        assert!(super::BUILDERLAB_FI_ROUTES.len() <= 64);
+        assert!(super::BUILDERLAB_FI_ROUTES.len() <= 128);
     }
 
     #[test]
@@ -3636,6 +3641,21 @@ mod tests {
         assert!(!serde_json::to_string(&manifest)
             .unwrap()
             .contains("agentPromptSections"));
+    }
+    /// A grant holds at most 128 operations (64 before the local agent gateway).
+    #[test]
+    fn a_federated_identity_grant_holds_at_most_128_operations() {
+        for (count, valid) in [(64, true), (65, true), (128, true), (129, false)] {
+            let operations: Vec<_> = (0..count)
+                .map(|n| serde_json::json!({"method": "POST", "path": format!("/api/goose/v1/r{n}")}))
+                .collect();
+            let manifest: super::Manifest = serde_json::from_value(serde_json::json!({
+                "id": "policy", "name": "Policy", "apiVersion": 1,
+                "host": { "federatedIdentity": { "authority": "test", "operations": operations } },
+            }))
+            .unwrap();
+            assert_eq!(manifest.validate().is_ok(), valid, "{count}");
+        }
     }
     #[test]
     fn validates_agent_type_grants() {
