@@ -549,6 +549,37 @@ it("starts an organization agent's claude on the organization gateway, and no ot
   expect(check?.secrets ?? []).not.toContain("org-gateway");
 });
 
+it("runs an organization's protected agent on the organization's gateway", async () => {
+  const f = setup([], { hold: true, organization: true });
+  const protection = {
+    key: "policy",
+    stateKey: "revision",
+    processProtection: { readOnlyPaths: [], hiddenPaths: [] },
+    assertAvailable() {},
+    check: vi.fn<AgentProtection["check"]>().mockResolvedValue(),
+    spawn: async () => {
+      throw new Error("Unused protected runtime");
+    },
+  };
+  await f.deliver(
+    { type: "mention", event: message("1", "Howzit") },
+    { agent: { ...f.agent, protection } as unknown as Delivery["agent"] },
+  );
+  await vi.waitFor(() =>
+    expect(f.claudes().some((worker) => worker.prompts.length)).toBe(true),
+  );
+  const worker = f.claudes().find((candidate) => candidate.prompts.length);
+  try {
+    expect(worker?.id).toMatch(/^claude-protected-/);
+    // The pinned copy gets the gateway, never the person's variables.
+    expect(worker?.options.secrets).toEqual(["org-gateway"]);
+    expect(worker?.options.envAgent).toBe(self);
+  } finally {
+    worker?.finish();
+    await f.runtime.retire(self);
+  }
+});
+
 const threadMention = (id: string, created_at: number) => {
   const root = message(`root-${id}`, `Topic ${id}`);
   return [

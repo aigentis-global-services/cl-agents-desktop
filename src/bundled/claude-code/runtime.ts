@@ -209,27 +209,35 @@ const STOP_WAIT_MS = 5_000;
 /** An agent's own `claude`, and the check of which custom headers it starts
  * with, ask for the device's environment variables and that agent's; its
  * pinned protected copy and other setup steps never do. A spare, started for
- * no agent yet, asks with none named and gets the device's alone. */
+ * no agent yet, asks with none named and gets the device's alone. An
+ * organization agent's pinned protected copy asks for the organization's
+ * gateway alone, so it never runs on the person's own sign-in. */
 const agentEnv = (
   id: string,
   options: Parameters<Spawn>[1],
   agent?: AgentKey,
   organization = false,
 ) =>
-  id === "claude" || id === "inherited-headers"
+  organization && agent && id.startsWith("claude-protected-")
     ? {
         ...options,
-        secrets: [
-          ...(options?.secrets ?? []),
-          "agent-env" as const,
-          // An organization agent's turns run on the organization's gateway.
-          ...(organization && id === "claude" && agent
-            ? [ORG_GATEWAY_SECRET]
-            : []),
-        ],
-        ...(agent && { envAgent: pubkeyOf(agent) }),
+        secrets: [...(options?.secrets ?? []), ORG_GATEWAY_SECRET],
+        envAgent: pubkeyOf(agent),
       }
-    : options;
+    : id === "claude" || id === "inherited-headers"
+      ? {
+          ...options,
+          secrets: [
+            ...(options?.secrets ?? []),
+            "agent-env" as const,
+            // An organization agent's turns run on the organization's gateway.
+            ...(organization && id === "claude" && agent
+              ? [ORG_GATEWAY_SECRET]
+              : []),
+          ],
+          ...(agent && { envAgent: pubkeyOf(agent) }),
+        }
+      : options;
 const CONVERSATION_READ_TIMEOUT_MS = 4_000;
 const CHAT = [9, 40002];
 
