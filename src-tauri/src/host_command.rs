@@ -516,15 +516,13 @@ async fn run_command(
     input: Option<&str>,
     deadline: Duration,
 ) -> Option<String> {
-    if command
-        .max_input_bytes
-        .is_some_and(|limit| !(1..=colmenisodz_plugins::MAX_HOST_COMMAND_INPUT_BYTES).contains(&limit))
-        || input.is_some_and(|value| {
-            command
-                .max_input_bytes
-                .is_none_or(|limit| value.len() as u64 > limit)
-        })
-    {
+    if command.max_input_bytes.is_some_and(|limit| {
+        !(1..=colmenisodz_plugins::MAX_HOST_COMMAND_INPUT_BYTES).contains(&limit)
+    }) || input.is_some_and(|value| {
+        command
+            .max_input_bytes
+            .is_none_or(|limit| value.len() as u64 > limit)
+    }) {
         return None;
     }
     let path = effective_path();
@@ -547,7 +545,10 @@ async fn run_command(
         .iter()
         .filter(|(name, _)| {
             let name = name.as_encoded_bytes();
-            !name.starts_with(b"COLMENIS_") && !name.starts_with(b"NOSTR_")
+            // TODO(rename-cleanup): `BUZZ_` is the prefix from before the rename.
+            !name.starts_with(b"COLMENIS_")
+                && !name.starts_with(b"BUZZ_")
+                && !name.starts_with(b"NOSTR_")
         })
         .cloned()
         // After the filter, so a login shell cannot supply it: the command learns which
@@ -1074,10 +1075,11 @@ mod tests {
     async fn undeclared_and_oversized_input_do_not_launch_the_command() {
         let directory = tempfile::tempdir().unwrap();
         let marker = directory.path().join("executed");
-        let mut command: colmenisodz_plugins::HostCommand = serde_json::from_value(serde_json::json!({
-            "id": "review", "program": "touch", "args": [marker]
-        }))
-        .unwrap();
+        let mut command: colmenisodz_plugins::HostCommand =
+            serde_json::from_value(serde_json::json!({
+                "id": "review", "program": "touch", "args": [marker]
+            }))
+            .unwrap();
         assert_eq!(
             super::run_command(
                 &command,

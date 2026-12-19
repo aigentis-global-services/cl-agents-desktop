@@ -253,6 +253,9 @@ describe("starting a harness", () => {
       COLMENIS_PRIVATE_KEY: null,
       COLMENIS_AUTH_TAG: null,
       COLMENIS_RELAY_URL: null,
+      BUZZ_PRIVATE_KEY: null,
+      BUZZ_AUTH_TAG: null,
+      BUZZ_RELAY_URL: null,
     });
   });
 

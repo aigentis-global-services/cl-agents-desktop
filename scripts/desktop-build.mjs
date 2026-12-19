@@ -1,11 +1,15 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadEnv } from "vite";
+import { adoptLegacyEnv, loadCurrentEnv } from "./legacy-env.mjs";
 import {
   desktopOverlay,
   launchEnvironment,
   options,
 } from "./desktop-config.mjs";
+
+// TODO(rename-cleanup): see legacy-env.mjs.
+adoptLegacyEnv(process.env);
 
 // A debug bundle for the one thing `just desktop` cannot do: macOS routes a URL
 // scheme only to a bundled application, so testing OS deep links there needs a
@@ -69,7 +73,8 @@ const defaults = chose ? ["--debug"] : ["--debug", "--bundles", "app"];
 // overlay gives the bundle the development identifier and any worktree icon.
 const config = desktopOverlay(root);
 if (process.platform === "darwin") {
-  const signingIdentity = loadEnv(
+  const signingIdentity = loadCurrentEnv(
+    loadEnv,
     "development",
     root,
     "COLMENIS_DEV_SIGNING_IDENTITY",

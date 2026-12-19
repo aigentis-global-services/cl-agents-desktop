@@ -25,3 +25,6 @@ tempfile = "3"
 
 [target.'cfg(unix)'.dependencies]
 nix = { version = "0.31", features = ["user", "poll"] }
+
+[build-dependencies]
+colmenis-legacy-env = { path = "../legacy-env" }

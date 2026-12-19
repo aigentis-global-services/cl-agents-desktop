@@ -34,6 +34,19 @@ const AGENT_SERVICE: &str = colmenis_credential_store::keychain::this_build(
     colmenis_credential_store::keychain::AGENT_ENV_AGENT,
     colmenis_credential_store::keychain::AGENT_ENV_AGENT_DEBUG,
 );
+/// The lists' items before the Colmenis rename. Reads copy a list found only
+/// there; deleting removes it too.
+// TODO(rename-cleanup): drop once every install has copied its lists.
+#[cfg_attr(test, allow(dead_code))]
+const PREVIOUS_DEVICE_SERVICE: &str = colmenis_credential_store::keychain::this_build(
+    colmenis_credential_store::keychain::PREVIOUS_AGENT_ENV,
+    colmenis_credential_store::keychain::PREVIOUS_AGENT_ENV_DEBUG,
+);
+#[cfg_attr(test, allow(dead_code))]
+const PREVIOUS_AGENT_SERVICE: &str = colmenis_credential_store::keychain::this_build(
+    colmenis_credential_store::keychain::PREVIOUS_AGENT_ENV_AGENT,
+    colmenis_credential_store::keychain::PREVIOUS_AGENT_ENV_AGENT_DEBUG,
+);
 /// The Windows Credential Manager's limit on a stored password: its UTF-16
 /// bytes. Applied everywhere, so a list saved on one platform fits on all.
 const SIZE_LIMIT: usize = 2560;
@@ -357,7 +370,8 @@ fn check(name: &str, windows: bool) -> Result<(), String> {
     if windows && upper == crate::claude_key::ENV && name != crate::claude_key::ENV {
         return Err(format!("Write {name} as {}", crate::claude_key::ENV));
     }
-    if upper.starts_with("COLMENIS_") || upper.starts_with("NOSTR_") {
+    // TODO(rename-cleanup): `BUZZ_` is the prefix from before the Colmenis rename.
+    if upper.starts_with("COLMENIS_") || upper.starts_with("BUZZ_") || upper.starts_with("NOSTR_") {
         return Err(format!("{name} is reserved by Colmenis"));
     }
     if upper == "PATH" {
@@ -380,6 +394,7 @@ fn check(name: &str, windows: bool) -> Result<(), String> {
 #[cfg_attr(test, allow(dead_code))]
 struct OsStore {
     service: &'static str,
+    previous: &'static str,
     account: String,
 }
 
@@ -389,11 +404,11 @@ struct OsStore {
 ))]
 impl KeyStore for OsStore {
     fn read(&self) -> Result<Option<Zeroizing<String>>, String> {
-        match colmenis_credential_store::read(self.service, &self.account) {
-            Ok(bytes) => String::from_utf8(bytes.to_vec())
+        match colmenis_credential_store::read_copying(self.previous, self.service, &self.account) {
+            Ok(Some(bytes)) => String::from_utf8(bytes.to_vec())
                 .map(|text| Some(Zeroizing::new(text)))
                 .map_err(|_| "The saved environment variables are damaged".into()),
-            Err(colmenis_credential_store::Error::Absent) => Ok(None),
+            Ok(None) => Ok(None),
             Err(error) => Err(crate::claude_key::stored(error)),
         }
     }
@@ -403,10 +418,10 @@ impl KeyStore for OsStore {
     }
     /// Gone already is gone.
     fn delete(&self) -> Result<(), String> {
-        match colmenis_credential_store::delete(self.service, &self.account) {
-            Ok(()) | Err(colmenis_credential_store::Error::Absent) => Ok(()),
-            Err(error) => Err(crate::claude_key::stored(error)),
-        }
+        colmenis_credential_store::delete_each(&[self.previous, self.service], |service| {
+            colmenis_credential_store::delete(service, &self.account)
+        })
+        .map_err(crate::claude_key::stored)
     }
 }
 
@@ -570,12 +585,14 @@ pub(crate) fn forget_registry(
 /// under its pubkey.
 #[cfg_attr(test, allow(dead_code))]
 pub(crate) fn os_store(key: &str) -> Box<dyn KeyStore> {
+    let (service, previous) = if key == DEVICE {
+        (DEVICE_SERVICE, PREVIOUS_DEVICE_SERVICE)
+    } else {
+        (AGENT_SERVICE, PREVIOUS_AGENT_SERVICE)
+    };
     Box::new(OsStore {
-        service: if key == DEVICE {
-            DEVICE_SERVICE
-        } else {
-            AGENT_SERVICE
-        },
+        service,
+        previous,
         account: key.to_owned(),
     })
 }

@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadEnv } from "vite";
+import { adoptLegacyEnv, loadCurrentEnv } from "./legacy-env.mjs";
 import {
   desktopOverlay,
   launchEnvironment,
@@ -8,6 +9,9 @@ import {
 } from "./desktop-config.mjs";
 import { prepareCredentialHelper } from "./dev-credential-helper.mjs";
 import { worktreePort } from "./worktree-port.mjs";
+
+// TODO(rename-cleanup): see legacy-env.mjs.
+adoptLegacyEnv(process.env);
 
 // `me` (from `just desktop me`) signs in with the release build's key, read-only.
 // Only this argument sets the variable: .env.local is copied into every
@@ -71,7 +75,8 @@ if (me && !help && process.platform === "darwin") {
 // explicit empty override), so native agent starts select the signer the
 // frontend actually uses.
 env.COLMENIS_DEV_VIEWER =
-  loadEnv("development", root, "COLMENIS_DEV_VIEWER").COLMENIS_DEV_VIEWER ?? "";
+  loadCurrentEnv(loadEnv, "development", root, "COLMENIS_DEV_VIEWER")
+    .COLMENIS_DEV_VIEWER ?? "";
 // Stage the bundled helpers before Tauri compiles, outside its dev-server timeout.
 if (!help) {
   // Stage for the target Tauri is given, as Tauri tells beforeBuildCommand.

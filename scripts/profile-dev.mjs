@@ -181,7 +181,13 @@ async function recordManifest(directory, target, profileArgs, extra = {}) {
 // origin. A rejected value may carry a credential, so it is never recorded.
 export async function configuredRelay(mode, directory = root) {
   const { loadEnv } = await import("vite");
-  const value = loadEnv(mode, directory, "COLMENIS_").COLMENIS_RELAY_URL;
+  const { loadCurrentEnv } = await import("./legacy-env.mjs");
+  const value = loadCurrentEnv(
+    loadEnv,
+    mode,
+    directory,
+    "COLMENIS_",
+  ).COLMENIS_RELAY_URL;
   if (!value?.trim()) return null;
   try {
     return relayOrigin(value);

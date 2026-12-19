@@ -19,6 +19,7 @@ name = "colmenis_foundation_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
+colmenis-legacy-env = { path = "../crates/legacy-env" }
 dotenvy = "0.15"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -26,6 +27,7 @@ url = "2"
 tauri-build = { version = "2.7.2", features = [] }
 
 [dependencies]
+colmenis-legacy-env = { path = "../crates/legacy-env" }
 colmenis-mesh-compute = { path = "../src/bundled/mesh-compute/compute" }
 colmenis-nsec-backup = { path = "../crates/nsec-backup" }
 colmenis-pairing = { path = "../crates/pairing" }

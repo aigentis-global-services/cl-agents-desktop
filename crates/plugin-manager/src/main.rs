@@ -48,6 +48,8 @@ signed plugins. Enforcement is off by default; supplied signatures are always ve
 Launch the desktop with COLMENISODZ_SAFE_MODE=1 to skip external pages.";
 
 fn main() {
+    // TODO(rename-cleanup): settings named before the Colmenis rename.
+    colmenis_legacy_env::adopt();
     if let Err(message) = run() {
         eprintln!("Error: {message}");
         std::process::exit(1);

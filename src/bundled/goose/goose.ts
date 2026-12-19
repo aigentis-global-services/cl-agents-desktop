@@ -67,6 +67,10 @@ export const ENV: Readonly<Record<string, string | null>> = {
   COLMENIS_PRIVATE_KEY: null,
   COLMENIS_AUTH_TAG: null,
   COLMENIS_RELAY_URL: null,
+  // TODO(rename-cleanup): the names from before the Colmenis rename.
+  BUZZ_PRIVATE_KEY: null,
+  BUZZ_AUTH_TAG: null,
+  BUZZ_RELAY_URL: null,
   GOOSE_PROVIDER: null,
   GOOSE_MODEL: null,
   GOOSE_LIVE_VOICE_ENABLED: "false",

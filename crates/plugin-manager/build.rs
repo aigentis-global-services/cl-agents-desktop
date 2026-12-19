@@ -85,7 +85,8 @@ fn packaged_managed_plugins_url(
     if raw.is_empty() {
         return Ok(String::new());
     }
-    let url = url::Url::parse(raw).map_err(|_| "COLMENIS_BUILD_MANAGED_PLUGINS_URL is not a URL")?;
+    let url =
+        url::Url::parse(raw).map_err(|_| "COLMENIS_BUILD_MANAGED_PLUGINS_URL is not a URL")?;
     if url.scheme() != "https"
         || url.host_str().is_none_or(str::is_empty)
         || !url.username().is_empty()
@@ -220,6 +221,20 @@ fn federated_identity(
 
 #[cfg_attr(test, allow(dead_code))]
 fn main() {
+    // TODO(rename-cleanup): build settings named before the Colmenis rename.
+    colmenis_legacy_env::adopt_for_build(&[
+        "COLMENIS_AGENT_GATEWAY",
+        "COLMENIS_BUILDERLAB_API_BASE_PATH",
+        "COLMENIS_BUILDERLAB_APPS_CONTROL_PLANE",
+        "COLMENIS_BUILDERLAB_APPS_DOMAIN",
+        "COLMENIS_BUILDERLAB_URL",
+        "COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG",
+        "COLMENIS_BUILD_MANAGED_PLUGINS_SIGNER",
+        "COLMENIS_BUILD_MANAGED_PLUGINS_URL",
+        "COLMENIS_BUILD_REPOSITORY_ACCESS",
+        "COLMENIS_DEFAULT_COMMUNITY_URL",
+        "COLMENIS_DEV_VIEWER",
+    ]);
     let root = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../..");
     let local = root.join(".env.local");
     println!("cargo:rerun-if-changed={}", local.display());

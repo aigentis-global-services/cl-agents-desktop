@@ -56,6 +56,10 @@ export const PROTECTED_ENV: Readonly<Record<string, null>> = {
   COLMENIS_PRIVATE_KEY: null,
   COLMENIS_AUTH_TAG: null,
   COLMENIS_RELAY_URL: null,
+  // TODO(rename-cleanup): the names from before the Colmenis rename.
+  BUZZ_PRIVATE_KEY: null,
+  BUZZ_AUTH_TAG: null,
+  BUZZ_RELAY_URL: null,
 };
 
 /** Exit codes for a program that cannot be found or run, as `env` reports

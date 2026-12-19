@@ -6,6 +6,9 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { build } from "rolldown";
 import { JSDOM } from "jsdom";
+
+// Wire format, kept for compatibility with stored events.
+const REQUEST_TAG = "buzz:request";
 globalThis.document = new JSDOM("").window.document;
 
 const workspace = await mkdtemp(join(tmpdir(), "colmenis-codex-agents-"));
@@ -91,7 +94,8 @@ const nativeSpawn = async (_id, options = {}) => {
       detached: true,
       env: Object.fromEntries(
         Object.entries(process.env).filter(
-          ([key]) => !key.startsWith("COLMENIS_") && !key.startsWith("NOSTR_"),
+          // TODO(rename-cleanup): BUZZ_ is the prefix from before the rename.
+          ([key]) => !/^(?:COLMENIS|BUZZ|NOSTR)_/.test(key),
         ),
       ),
       stdio: ["pipe", "pipe", "pipe"],
@@ -407,7 +411,7 @@ try {
       const quick = published.find((event) => event.content === "SOLO_NOW");
       assert.deepEqual(quick.tags, [
         ["h", "solo"],
-        ["buzz:request", solo.trigger.event.id],
+        [REQUEST_TAG, solo.trigger.event.id],
       ]);
       assert.equal(await exists("community-release"), false);
     } finally {
@@ -425,7 +429,7 @@ try {
     assert.deepEqual(original.tags, [
       ["h", "test-channel"],
       ["e", root, "", "reply"],
-      ["buzz:request", first.trigger.event.id],
+      [REQUEST_TAG, first.trigger.event.id],
     ]);
     console.log(
       "PASS Community Solo steering and explicit replies during a live channel turn",

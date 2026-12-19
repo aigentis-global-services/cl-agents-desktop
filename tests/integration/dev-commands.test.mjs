@@ -35,6 +35,7 @@ function recipe(name, ...args) {
       "desktop-build.mjs",
       "desktop-config.mjs",
       "desktop-dev.mjs",
+      "legacy-env.mjs",
       "worktree-icon.mjs",
       "worktree-port.mjs",
     ])
@@ -694,10 +695,7 @@ test("dev-sign-run.sh signs the app and drops its runner settings", {
     const signed = spawnSync("/usr/bin/codesign", ["-dv", binary], {
       encoding: "utf8",
     });
-    assert.match(
-      signed.stderr,
-      /Identifier=com\.colmenis\.colmenis\.desktop\.dev/,
-    );
+    assert.match(signed.stderr, /Identifier=com\.colmenis\.desktop\.dev/);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

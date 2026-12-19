@@ -1,8 +1,41 @@
 use std::{collections::BTreeMap, path::Path};
 
+/// `load_exact` for `keys`, also reading each `COLMENIS_X` key under its name
+/// from before the Colmenis rename, `BUZZ_X`, when only that is set.
+// TODO(rename-cleanup): drop the old names once no .env.local uses them.
+pub fn load(
+    path: &Path,
+    keys: &[&str],
+    process: impl Fn(&str) -> Option<String>,
+) -> Result<BTreeMap<String, String>, &'static str> {
+    let legacy: Vec<Option<String>> = keys
+        .iter()
+        .map(|key| {
+            key.strip_prefix("COLMENIS_")
+                .map(|rest| format!("BUZZ_{rest}"))
+        })
+        .collect();
+    let mut all = keys.to_vec();
+    all.extend(legacy.iter().flatten().map(String::as_str));
+    let mut values = load_exact(path, &all, &process)?;
+    for (key, old) in keys.iter().zip(&legacy) {
+        let Some(value) = old.as_deref().and_then(|old| values.remove(old)) else {
+            continue;
+        };
+        if !values.contains_key(*key) {
+            println!(
+                "cargo:warning=Deprecated {} in .env.local; rename it to {key}.",
+                old.as_deref().unwrap_or_default()
+            );
+            values.insert((*key).to_owned(), value);
+        }
+    }
+    Ok(values)
+}
+
 // Parse without mutating the process environment. Never propagate dotenv errors:
 // they can contain complete lines, including unrelated local credentials.
-pub fn load(
+pub fn load_exact(
     path: &Path,
     keys: &[&str],
     process: impl Fn(&str) -> Option<String>,
