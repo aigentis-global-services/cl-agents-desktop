@@ -330,6 +330,15 @@ workspace) authorizes every call. Nothing is read until the section is opened.
   `available` (granted by aiGentis, documents live in AWS) and edits or
   removes it. A server without the routes (404) says the section is not
   available yet; the other sections keep working.
+- `Integrations` connects Odoo (`integrations/*`, `docs/admin-api-contract.md`
+  section 4.10 and 5.11 in the workspace repository): the API key of a
+  dedicated Odoo user, the areas (contacts, sales, inventory, read only) and the
+  workspaces whose agents may read it. The key is verified by the server before
+  it is stored, and a refusal comes back as a code that this client turns into
+  words. A changed URL or database needs a new key. Disconnecting destroys the
+  stored key; deleting the key in Odoo is the emergency stop. A 503
+  `integrations_unavailable` or a 404 says this section is not available yet;
+  the other sections keep working.
 - `Agents` lists every agent of the organization (`agents/list`, paginated,
   filtered by workspace and status on the server): owner, workspace, harness,
   model, status, observed state and who may instruct it (only the counts of

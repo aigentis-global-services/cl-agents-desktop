@@ -20,6 +20,7 @@ import {
   AGENT_RESEARCH,
   CHANNEL_DESIGN,
   CHANNEL_GENERAL,
+  INTEGRATION_ODOO,
   PUBKEY_LOCAL,
   PUBKEY_LOCAL_2,
   LOCAL_AGENT_PUBKEY,
@@ -346,7 +347,7 @@ it("creates a connection with a write-only key and never shows or keeps it", asy
     within(form).getByRole("textbox", { name: "Name" }),
     "Anthropic",
   );
-  const key = within(form).getByLabelText("API key");
+  const key = within(form).getByLabelText(/^API key/);
   expect(key).toHaveAttribute("type", "password");
   await h.user.type(key, secret);
   await h.user.type(
@@ -370,8 +371,8 @@ it("creates a connection with a write-only key and never shows or keeps it", asy
   );
   // Cleared on submit, even though this attempt failed.
   await within(form).findByRole("alert");
-  expect(within(form).getByLabelText("API key")).toHaveValue("");
-  await h.user.type(within(form).getByLabelText("API key"), secret);
+  expect(within(form).getByLabelText(/^API key/)).toHaveValue("");
+  await h.user.type(within(form).getByLabelText(/^API key/), secret);
   await h.user.click(
     within(form).getByRole("button", { name: "Create connection" }),
   );
@@ -1499,4 +1500,309 @@ it("names the owner of a local agent from a workspace when the people list is no
   await openLocal(h.user);
   const row = await rowOf("Researcher");
   expect(await row.findByText("Ana (ana@acme.example)")).toBeVisible();
+});
+
+// ---- Integrations: Odoo ---------------------------------------------------
+
+const API_KEY = "odoo-api-key-1234567890";
+const DAY = 86_400_000;
+const daysFromNow = (days: number) =>
+  new Date(Date.now() + days * DAY).toISOString().replace(/\.\d+Z$/, "Z");
+
+async function openForm(h: FakeMount, name: string) {
+  await openTab(h.user, "Integrations");
+  await h.user.click(await screen.findByRole("button", { name }));
+}
+const typeKey = (form: ReturnType<typeof within>, user: User, key = API_KEY) =>
+  user.type(form.getByLabelText(/^API key/), key);
+
+it("lists an integration with its status, last check, areas, key age and the catalog", async () => {
+  const h = mount({
+    integrations: [
+      {
+        name: "Acme Odoo",
+        workspace_ids: [WS_RESEARCH],
+        secret_updated_at: daysFromNow(-40),
+      },
+    ],
+  });
+  await openTab(h.user, "Integrations");
+  const row = await rowOf("Acme Odoo");
+  expect(row.getByText(/acme\.odoo\.com/)).toBeVisible();
+  expect(row.getByText(/Production/)).toBeVisible();
+  expect(row.getByText("Active")).toBeVisible();
+  expect(row.getByText("Enabled")).toBeVisible();
+  expect(row.getByText(/Workspaces: Research/)).toBeVisible();
+  expect(row.getByText(/Odoo 19\.0/)).toBeVisible();
+  expect(row.getByText(/Colmenis API/)).toBeVisible();
+  expect(row.getByText(/Acme S\.A\. de C\.V\./)).toBeVisible();
+  expect(row.getByText(/Contacts: readable/i)).toBeVisible();
+  expect(row.getByText(/Sales: readable.*can also write/i)).toBeVisible();
+  expect(row.getByText(/Inventory: .*can’t read/i)).toBeVisible();
+  expect(row.getByText(/Key changed 40 days ago/)).toBeVisible();
+  const catalog = screen.getByRole("region", { name: "What agents can read" });
+  expect(within(catalog).getByText(/search_contacts/)).toBeVisible();
+  expect(within(catalog).getByText(/quantity on hand/)).toBeVisible();
+  expect(within(catalog).getByText(/names of linked records/i)).toBeVisible();
+  expect(document.body).not.toHaveTextContent(API_KEY);
+});
+
+it("warns 14 and 3 days before a key expires, and when it has", async () => {
+  const h = mount({
+    integrations: [
+      { name: "Far", secret_expires_at: daysFromNow(60) },
+      { name: "Soon", secret_expires_at: daysFromNow(10) },
+      { name: "Urgent", secret_expires_at: daysFromNow(2) },
+      { name: "Gone", secret_expires_at: daysFromNow(-1) },
+    ],
+  });
+  await openTab(h.user, "Integrations");
+  expect((await rowOf("Far")).queryByText(/Rotate it/)).toBeNull();
+  expect(
+    (await rowOf("Soon")).getByText(/expires in 10 days.*soon/i),
+  ).toBeVisible();
+  expect(
+    (await rowOf("Urgent")).getByText(/expires in 2 days.*now/i),
+  ).toBeVisible();
+  expect((await rowOf("Gone")).getByText(/has expired.*now/i)).toBeVisible();
+});
+
+it("connects Odoo with a write-only key, once even after a lost reply, and says what it grants", async () => {
+  const h = mount();
+  await openForm(h, "Connect Odoo");
+  const form = await dialog("Connect Odoo");
+  const f = within(form);
+  expect(
+    f.getByText(/dedicated Odoo user without Settings rights/i),
+  ).toBeVisible();
+  expect(f.getByText(/read-only API key is recommended/i)).toBeVisible();
+  expect(
+    f.getByText(/staging databases hold a copy of production data/i),
+  ).toBeVisible();
+  expect(f.getByText(/everybody who can instruct the agents/i)).toBeVisible();
+  expect(f.getByText(/restarts the agents/i)).toBeVisible();
+  expect(f.getByLabelText(/^API key/)).toHaveAttribute("type", "password");
+  await h.user.type(f.getByRole("textbox", { name: "Name" }), "Acme Odoo");
+  await h.user.type(
+    f.getByRole("textbox", { name: "Odoo URL" }),
+    "https://acme.odoo.com",
+  );
+  await choose(h.user, "Contacts", "Read");
+  await h.user.click(f.getByRole("checkbox", { name: "Research" }));
+  await typeKey(f, h.user);
+  h.fake.state.lostReplies.add("integrations/create");
+  await h.user.click(f.getByRole("button", { name: "Connect" }));
+  await f.findByRole("alert");
+  // The key was cleared when it was sent; a retry needs it again, and keeps the idempotency key.
+  expect(f.getByLabelText(/^API key/)).toHaveValue("");
+  await typeKey(f, h.user);
+  await h.user.click(f.getByRole("button", { name: "Connect" }));
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
+  const sent = calls(h, "integrations/create");
+  expect(sent).toHaveLength(2);
+  expect(sent[0]?.body.idempotency_key).toBe(sent[1]?.body.idempotency_key);
+  expect(sent[1]?.body).toMatchObject({
+    kind: "odoo",
+    name: "Acme Odoo",
+    settings: { url: "https://acme.odoo.com", environment: "production" },
+    secret: { api_key: API_KEY },
+    areas: { contacts: "read", sales: "none", inventory: "none" },
+    workspace_ids: [WS_RESEARCH],
+  });
+  expect(sent[1]?.body.settings).not.toHaveProperty("database");
+  expect(h.fake.state.integrations).toHaveLength(1);
+  expect(await screen.findByText("Acme Odoo")).toBeVisible();
+  expect(document.body).not.toHaveTextContent(API_KEY);
+});
+
+it("refuses an address that isn't an Odoo.com one before sending anything", async () => {
+  const h = mount();
+  await openForm(h, "Connect Odoo");
+  const f = within(await dialog("Connect Odoo"));
+  await h.user.type(f.getByRole("textbox", { name: "Name" }), "Acme Odoo");
+  await h.user.type(
+    f.getByRole("textbox", { name: "Odoo URL" }),
+    "https://odoo.acme.example",
+  );
+  await typeKey(f, h.user);
+  expect(f.getByText(/Custom domains and self-hosted Odoo/)).toBeVisible();
+  expect(f.getByRole("button", { name: "Connect" })).toBeDisabled();
+  expect(calls(h, "integrations/create")).toHaveLength(0);
+});
+
+it("explains why Odoo refused a key, and never shows the key", async () => {
+  const h = mount();
+  h.fake.state.odooFailure = "administrator_user";
+  await openForm(h, "Connect Odoo");
+  const f = within(await dialog("Connect Odoo"));
+  await h.user.type(f.getByRole("textbox", { name: "Name" }), "Acme Odoo");
+  await h.user.type(
+    f.getByRole("textbox", { name: "Odoo URL" }),
+    "https://acme.dev.odoo.com",
+  );
+  await h.user.type(f.getByRole("textbox", { name: /^Database/ }), "acme-dev");
+  await choose(h.user, "Environment", "Staging");
+  await typeKey(f, h.user);
+  await h.user.click(f.getByRole("button", { name: "Connect" }));
+  const alert = await f.findByRole("alert");
+  expect(alert).toHaveTextContent(/has the Settings right/i);
+  expect(alert).not.toHaveTextContent(API_KEY);
+  expect(h.fake.state.integrations).toHaveLength(0);
+  expect(calls(h, "integrations/create")[0]?.body.settings).toEqual({
+    url: "https://acme.dev.odoo.com",
+    database: "acme-dev",
+    environment: "staging",
+  });
+});
+
+it("explains a workspace that already has an Odoo integration and the limit of ten", async () => {
+  const h = mount({
+    integrations: [{ name: "Other", workspace_ids: [WS_RESEARCH] }],
+  });
+  await openForm(h, "Connect Odoo");
+  const f = within(await dialog("Connect Odoo"));
+  await h.user.type(f.getByRole("textbox", { name: "Name" }), "Acme Odoo");
+  await h.user.type(
+    f.getByRole("textbox", { name: "Odoo URL" }),
+    "https://acme.odoo.com",
+  );
+  await h.user.click(f.getByRole("checkbox", { name: "Research" }));
+  await typeKey(f, h.user);
+  await h.user.click(f.getByRole("button", { name: "Connect" }));
+  expect(await f.findByRole("alert")).toHaveTextContent(
+    /already has an Odoo integration/i,
+  );
+  h.fake.state.failures.set(
+    "integrations/create",
+    apiError(422, "quota_exceeded"),
+  );
+  await typeKey(f, h.user);
+  await h.user.click(f.getByRole("button", { name: "Connect" }));
+  expect(await f.findByRole("alert")).toHaveTextContent(/at most 10/i);
+});
+
+it("needs a new key to change the address, rotates a key, and sends the revision it read", async () => {
+  const h = mount({ integrations: [{ name: "Acme Odoo" }] });
+  await openForm(h, "Edit Acme Odoo");
+  const f = within(await dialog("Edit Acme Odoo"));
+  expect(f.getByLabelText(/^API key/)).toHaveValue("");
+  await h.user.clear(f.getByRole("textbox", { name: "Odoo URL" }));
+  await h.user.type(
+    f.getByRole("textbox", { name: "Odoo URL" }),
+    "https://acme.dev.odoo.com",
+  );
+  expect(f.getByText(/needs a new API key/i)).toBeVisible();
+  expect(f.getByRole("button", { name: "Save changes" })).toBeDisabled();
+  await typeKey(f, h.user);
+  await h.user.click(f.getByRole("button", { name: "Save changes" }));
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
+  const body = calls(h, "integrations/update").at(-1)?.body;
+  expect(body).toMatchObject({
+    expected_revision: 1,
+    settings: {
+      url: "https://acme.dev.odoo.com",
+      database: "acme-main-1234567",
+      environment: "production",
+    },
+    secret: { api_key: API_KEY },
+  });
+  expect(body).not.toHaveProperty("enabled");
+  expect(h.fake.state.integrations[0]?.settings.url).toBe(
+    "https://acme.dev.odoo.com",
+  );
+  expect(document.body).not.toHaveTextContent(API_KEY);
+});
+
+it("switches an integration off and changes its areas without a key", async () => {
+  const h = mount({ integrations: [{ name: "Acme Odoo" }] });
+  await openForm(h, "Edit Acme Odoo");
+  const f = within(await dialog("Edit Acme Odoo"));
+  await h.user.click(f.getByRole("checkbox", { name: "Enabled" }));
+  await choose(h.user, "Inventory", "Read");
+  await h.user.click(f.getByRole("button", { name: "Save changes" }));
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
+  expect(calls(h, "integrations/update").at(-1)?.body).toEqual({
+    org_id: expect.any(String),
+    integration_id: INTEGRATION_ODOO,
+    expected_revision: 1,
+    enabled: false,
+    areas: { contacts: "read", sales: "read", inventory: "read" },
+  });
+  expect(h.fake.state.integrations[0]?.enabled).toBe(false);
+});
+
+it("does not overwrite another admin's change to an integration", async () => {
+  const h = mount({ integrations: [{ name: "Acme Odoo" }] });
+  await openForm(h, "Edit Acme Odoo");
+  const f = within(await dialog("Edit Acme Odoo"));
+  const stored = h.fake.state.integrations[0];
+  if (!stored) throw new Error("fixture");
+  stored.name = "Renamed elsewhere";
+  stored.revision = 2;
+  await h.user.click(f.getByRole("checkbox", { name: "Enabled" }));
+  await h.user.click(f.getByRole("button", { name: "Save changes" }));
+  expect(await f.findByText(/someone else changed this/i)).toBeVisible();
+  await h.user.click(
+    f.getByRole("button", { name: "Load the latest changes" }),
+  );
+  const latest = await dialog("Edit Renamed elsewhere");
+  expect(within(latest).getByRole("textbox", { name: "Name" })).toHaveValue(
+    "Renamed elsewhere",
+  );
+  expect(stored.enabled).toBe(true);
+});
+
+it("tests the connection and shows what Odoo said, without a key in the request", async () => {
+  const h = mount({ integrations: [{ name: "Acme Odoo" }] });
+  await openTab(h.user, "Integrations");
+  h.fake.state.odooFailure = "invalid_credentials";
+  await h.user.click(
+    await screen.findByRole("button", { name: "Test connection Acme Odoo" }),
+  );
+  const row = await rowOf("Acme Odoo");
+  expect(await row.findByText(/Odoo refused the API key/i)).toBeVisible();
+  expect(row.getByText("Failed")).toBeVisible();
+  expect(calls(h, "integrations/verify")[0]?.body).toEqual({
+    org_id: expect.any(String),
+    integration_id: INTEGRATION_ODOO,
+  });
+});
+
+it("disconnects after confirming, and says deleting the key in Odoo is the emergency stop", async () => {
+  const h = mount({ integrations: [{ name: "Acme Odoo" }] });
+  await openTab(h.user, "Integrations");
+  await h.user.click(
+    await screen.findByRole("button", { name: "Disconnect Acme Odoo" }),
+  );
+  const confirm = await screen.findByRole("alertdialog");
+  expect(confirm).toHaveTextContent(/emergency stop/i);
+  expect(confirm).toHaveTextContent(/delete the key in Odoo/i);
+  expect(calls(h, "integrations/delete")).toHaveLength(0);
+  await h.user.click(
+    within(confirm).getByRole("button", { name: "Disconnect" }),
+  );
+  await waitFor(() =>
+    expect(screen.queryByText("Acme Odoo")).not.toBeInTheDocument(),
+  );
+  expect(calls(h, "integrations/delete")).toHaveLength(1);
+});
+
+it("says the section is not available yet when integrations aren't configured or served, and leaves the rest working", async () => {
+  for (const options of [
+    { integrationsConfigured: false },
+    { integrationsServed: false },
+  ]) {
+    cleanup();
+    const h = mount(options);
+    await openTab(h.user, "Integrations");
+    expect(await screen.findByText("Not available yet")).toBeVisible();
+    await openTab(h.user, "Workspaces");
+    expect(await screen.findByText("Research")).toBeVisible();
+  }
 });

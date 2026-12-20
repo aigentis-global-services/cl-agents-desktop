@@ -17,6 +17,8 @@ import {
   wireLocalAgent,
   wireBedrockConnection,
   wireConnection,
+  wireIntegration,
+  wireIntegrationCatalog,
   wireKnowledge,
   wireMember,
   wireOrganization,
@@ -74,6 +76,12 @@ export function createFakeAdmin(
     users?: Json[];
     /** The period of `users/list`; `null` as when spend cannot be read. */
     usersSpend?: Json | null;
+    /** `false` answers the integrations routes as a server without them does (404). */
+    integrationsServed?: boolean;
+    /** `false` answers them 503 `integrations_unavailable`: no key custody configured. */
+    integrationsConfigured?: boolean;
+    /** Registered integrations, as patches of the wire fixture. */
+    integrations?: Json[];
     /** Granted bases nobody registered. */
     available?: string[];
     /** Registered bases, as patches of the wire fixture. */
@@ -102,6 +110,19 @@ export function createFakeAdmin(
           }),
         ]) as Json[],
     knowledgeServed: options.knowledgeServed ?? true,
+    integrationsServed: options.integrationsServed ?? true,
+    integrationsConfigured: options.integrationsConfigured ?? true,
+    integrations: (options.integrations ?? []).map((patch, index) =>
+      wireIntegration({
+        integration_id: `01930000-0000-7000-8000-0000000000e${index + 1}`,
+        name: `Odoo ${index + 1}`,
+        workspace_ids: [],
+        ...patch,
+      }),
+    ) as Json[],
+    catalog: wireIntegrationCatalog() as Json[],
+    /** The `error_code` Odoo's check fails with next; `null` when the key is accepted. */
+    odooFailure: null as string | null,
     agentsServed: options.agentsServed ?? true,
     spendServed: options.spendServed ?? true,
     agents: (
@@ -249,6 +270,7 @@ export function createFakeAdmin(
     if (
       !state.served ||
       (route.startsWith("knowledge/") && !state.knowledgeServed) ||
+      (route.startsWith("integrations/") && !state.integrationsServed) ||
       (route.startsWith("agents/") && !state.agentsServed) ||
       (route === "spend/summary" && !state.spendServed) ||
       (route === "users/list" && !state.usersServed)
@@ -259,6 +281,8 @@ export function createFakeAdmin(
       state.failures.delete(route);
       return failure;
     }
+    if (route.startsWith("integrations/") && !state.integrationsConfigured)
+      return apiError(503, "integrations_unavailable");
     if (route === "orgs/list")
       return json({
         organizations: state.orgs.map((org) => ({
@@ -300,7 +324,8 @@ export function createFakeAdmin(
     if (
       route === "workspaces/create" ||
       route === "connections/create" ||
-      route === "knowledge/create"
+      route === "knowledge/create" ||
+      route === "integrations/create"
     ) {
       const key = `${route}:${body.idempotency_key}`;
       const known = state.idempotent.get(key);
@@ -341,6 +366,7 @@ export function createFakeAdmin(
       return page(state.connections, body, "connections");
     if (route.startsWith("connections/")) return connectionRoute(route, body);
     if (route.startsWith("knowledge/")) return knowledgeRoute(route, body);
+    if (route.startsWith("integrations/")) return integrationRoute(route, body);
     if (route.startsWith("agents/")) return agentRoute(route, body);
     if (route === "spend/summary") {
       const spend = wireSpend(state.spend as Record<string, unknown>);
@@ -400,6 +426,27 @@ export function createFakeAdmin(
   }
 
   function create(route: string, body: Json): HostResponse {
+    if (route === "integrations/create") {
+      if (state.integrations.length >= 10)
+        return apiError(422, "quota_exceeded");
+      const refused = integrationProblem(body, undefined);
+      if (refused) return refused;
+      const created = wireIntegration({
+        integration_id: `01930000-0000-7000-8000-${String(state.nextId++).padStart(12, "0")}`,
+        name: body.name,
+        enabled: true,
+        status: "active",
+        settings: settingsOf(body.settings),
+        secret_updated_at: at(),
+        secret_expires_at: body.secret_expires_at ?? null,
+        areas: areasOf(body.areas),
+        workspace_ids: body.workspace_ids ?? [],
+        last_verification: verification(),
+        revision: 1,
+      });
+      state.integrations.push(created);
+      return json({ integration: created }, 201);
+    }
     if (route === "knowledge/create") {
       if (taken(state.knowledge, body.name)) return apiError(409, "name_taken");
       if (!state.available.includes(body.knowledge_base_id))
@@ -656,6 +703,157 @@ export function createFakeAdmin(
     }
     // `agents/update` and `agents/move` are not served by the runtime yet.
     return { status: 404, headers: {}, body: "404 page not found" };
+  }
+
+  const settingsOf = (settings: Json) => ({
+    url: settings.url,
+    ...(settings.database ? { database: settings.database } : {}),
+    environment: settings.environment ?? "production",
+  });
+  const areasOf = (areas: Json | undefined) => ({
+    contacts: "none",
+    sales: "none",
+    inventory: "none",
+    ...(areas ?? {}),
+  });
+  const verification = (): Json =>
+    state.odooFailure
+      ? {
+          result: "failed",
+          error_code: state.odooFailure,
+          at: at(),
+          odoo_version: null,
+          user_name: null,
+          companies: [],
+          areas: {},
+        }
+      : {
+          result: "succeeded",
+          error_code: null,
+          at: at(),
+          odoo_version: "19.0",
+          user_name: "Colmenis API",
+          companies: ["Acme S.A. de C.V."],
+          areas: {
+            contacts: "ok",
+            sales: "can_write",
+            inventory: "not_permitted",
+          },
+        };
+
+  /** The rules of contract section 4.10 that a client can trip over. */
+  function integrationProblem(
+    body: Json,
+    current: Json | undefined,
+  ): HostResponse | undefined {
+    const url = body.settings?.url;
+    if (body.settings) {
+      if (
+        typeof url !== "string" ||
+        !/^https:\/\/[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.dev)?\.odoo\.com\/?$/.test(
+          url,
+        )
+      )
+        return apiError(400, "invalid_request");
+      if (
+        body.settings.database &&
+        !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,62}$/.test(body.settings.database)
+      )
+        return apiError(400, "invalid_request");
+    }
+    if (
+      Object.values(body.areas ?? {}).some(
+        (access) => access !== "none" && access !== "read",
+      )
+    )
+      return apiError(400, "invalid_request");
+    if (body.secret !== undefined) {
+      const key = body.secret?.api_key;
+      if (typeof key !== "string" || key.length < 16 || key.length > 128)
+        return apiError(400, "invalid_request");
+    }
+    if (
+      current &&
+      body.settings &&
+      (body.settings.url !== current.settings.url ||
+        (body.settings.database ?? null) !==
+          (current.settings.database ?? null)) &&
+      body.secret === undefined
+    )
+      return apiError(400, "invalid_request");
+    if (!current && body.secret === undefined)
+      return apiError(400, "invalid_request");
+    if (
+      body.name !== undefined &&
+      taken(state.integrations, body.name, current)
+    )
+      return apiError(409, "name_taken");
+    for (const id of body.workspace_ids ?? []) {
+      const workspace = find(state.workspaces, "workspace_id", id);
+      if (!workspace) return apiError(404, "not_found");
+      if (workspace.status === "deleting")
+        return apiError(409, "workspace_deleting");
+      if (
+        state.integrations.some(
+          (other) => other !== current && other.workspace_ids.includes(id),
+        )
+      )
+        return apiError(409, "integration_in_use");
+    }
+    if (body.secret !== undefined && state.odooFailure)
+      return {
+        status: 422,
+        headers: {},
+        body: JSON.stringify({
+          error: {
+            code: "integration_verification_failed",
+            message: state.odooFailure,
+          },
+          correlation_id: "corr-fixture",
+        }),
+      };
+    return undefined;
+  }
+
+  function integrationRoute(route: string, body: Json): HostResponse {
+    if (route === "integrations/list")
+      return json({
+        integrations: state.integrations,
+        catalog: state.catalog,
+      });
+    const integration = find(
+      state.integrations,
+      "integration_id",
+      body.integration_id,
+    );
+    if (!integration) return apiError(404, "not_found");
+    if (route === "integrations/delete") {
+      state.integrations.splice(state.integrations.indexOf(integration), 1);
+      return json({});
+    }
+    if (route === "integrations/verify") {
+      integration.last_verification = verification();
+      integration.status = state.odooFailure ? "failed" : "active";
+      bump(integration);
+      return json({ integration });
+    }
+    if (conflict(integration, body)) return apiError(409, "revision_conflict");
+    const refused = integrationProblem(body, integration);
+    if (refused) return refused;
+    if (body.name !== undefined) integration.name = body.name;
+    if (body.enabled !== undefined) integration.enabled = body.enabled;
+    if (body.settings) integration.settings = settingsOf(body.settings);
+    if (body.areas) integration.areas = areasOf(body.areas);
+    if (body.workspace_ids) integration.workspace_ids = body.workspace_ids;
+    if ("secret_expires_at" in body)
+      integration.secret_expires_at = body.secret_expires_at;
+    if (body.secret) {
+      integration.secret_updated_at = at();
+      integration.status = "active";
+      integration.last_verification = verification();
+    }
+    bump(integration);
+    return json({ integration });
   }
 
   function knowledgeRoute(route: string, body: Json): HostResponse {

@@ -843,6 +843,139 @@ export function parseUsersPage(value: unknown): UsersPage {
   };
 }
 
+// ---- Integrations ------------------------------------------------------
+
+export const INTEGRATION_AREAS = ["contacts", "sales", "inventory"] as const;
+export type IntegrationArea = (typeof INTEGRATION_AREAS)[number];
+export type AreaAccess = "none" | "read";
+export type AreaCheck =
+  | "ok"
+  | "can_write"
+  | "not_permitted"
+  | "unavailable"
+  | "unknown";
+const AREA_CHECKS = [
+  "ok",
+  "can_write",
+  "not_permitted",
+  "unavailable",
+] as const;
+const INTEGRATION_STATUSES = ["active", "failed"] as const;
+const ENVIRONMENTS = ["production", "staging"] as const;
+
+export type IntegrationVerification = Readonly<{
+  result: "succeeded" | "failed" | "unknown";
+  /** An open set; shown through `integrationFailureText`. */
+  errorCode: string | null;
+  at: string | null;
+  odooVersion: string | null;
+  userName: string | null;
+  companies: readonly string[];
+  /** Only the areas that were granted. */
+  areas: Readonly<Partial<Record<IntegrationArea, AreaCheck>>>;
+}>;
+/** The key is write-only: only whether one is stored, when, and its expiry. */
+export type Integration = Readonly<{
+  integrationId: string;
+  orgId: string;
+  name: string;
+  enabled: boolean;
+  status: "active" | "failed" | "unknown";
+  url: string;
+  database: string | null;
+  environment: "production" | "staging" | "unknown";
+  hasSecret: boolean;
+  secretUpdatedAt: string | null;
+  secretExpiresAt: string | null;
+  areas: Readonly<Record<IntegrationArea, AreaAccess>>;
+  workspaceIds: readonly string[];
+  lastVerification: IntegrationVerification | null;
+  createdAt: string;
+  updatedAt: string;
+  revision: number;
+}>;
+export type IntegrationCatalogEntry = Readonly<{
+  area: string;
+  tools: readonly string[];
+  fields: readonly string[];
+}>;
+export type IntegrationList = Readonly<{
+  integrations: Integration[];
+  catalog: IntegrationCatalogEntry[];
+}>;
+
+function parseVerification(value: unknown): IntegrationVerification {
+  const raw = record(value, "last_verification");
+  const checks = raw.areas;
+  const areas: Partial<Record<IntegrationArea, AreaCheck>> = {};
+  if (checks && typeof checks === "object" && !Array.isArray(checks))
+    for (const area of INTEGRATION_AREAS) {
+      const check = (checks as Raw)[area];
+      if (check !== undefined) areas[area] = oneOf(AREA_CHECKS, check);
+    }
+  const companies = raw.companies;
+  return {
+    result: oneOf(VERIFICATION_RESULTS, raw.result),
+    errorCode: nullableText(raw, "error_code"),
+    at: nullableText(raw, "at"),
+    odooVersion: nullableText(raw, "odoo_version"),
+    userName: nullableText(raw, "user_name"),
+    companies: Array.isArray(companies)
+      ? companies.filter((c): c is string => typeof c === "string")
+      : [],
+    areas,
+  };
+}
+
+export function parseIntegration(value: unknown): Integration {
+  const raw = record(value, "integration");
+  const settings = record(raw.settings, "settings");
+  const areas = record(raw.areas ?? {}, "areas");
+  const access = (area: IntegrationArea): AreaAccess =>
+    areas[area] === "read" ? "read" : "none";
+  return {
+    integrationId: text(raw, "integration_id"),
+    orgId: text(raw, "org_id"),
+    name: text(raw, "name"),
+    enabled: raw.enabled === true,
+    status: oneOf(INTEGRATION_STATUSES, raw.status),
+    url: text(settings, "url"),
+    database: nullableText(settings, "database"),
+    environment: oneOf(ENVIRONMENTS, settings.environment),
+    hasSecret: raw.has_secret === true,
+    secretUpdatedAt: nullableText(raw, "secret_updated_at"),
+    secretExpiresAt: nullableText(raw, "secret_expires_at"),
+    areas: {
+      contacts: access("contacts"),
+      sales: access("sales"),
+      inventory: access("inventory"),
+    },
+    workspaceIds: strings(raw, "workspace_ids"),
+    lastVerification:
+      raw.last_verification === null || raw.last_verification === undefined
+        ? null
+        : parseVerification(raw.last_verification),
+    createdAt: text(raw, "created_at"),
+    updatedAt: text(raw, "updated_at"),
+    revision: integer(raw, "revision"),
+  };
+}
+
+export function parseIntegrationList(value: unknown): IntegrationList {
+  const raw = record(value, "reply");
+  return {
+    integrations: list(raw, "integrations", parseIntegration),
+    catalog: list(raw, "catalog", (item) => {
+      const entry = record(item, "catalog entry");
+      return {
+        area: text(entry, "area"),
+        tools: strings(entry, "tools"),
+        fields: strings(entry, "fields"),
+      };
+    }),
+  };
+}
+
 // ---- Envelopes ---------------------------------------------------------
 
 export type Page<T> = Readonly<{ items: T[]; nextCursor?: string }>;
