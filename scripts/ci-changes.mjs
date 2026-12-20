@@ -36,7 +36,10 @@ function isProtection(file) {
   );
 }
 
-export function classifyChanges(files, event) {
+export function classifyChanges(files, event, { idle = false } = {}) {
+  // The nightly run re-verifies main only when main has moved since the last one.
+  if (event === "schedule" && idle)
+    return { code: false, rust: false, protection: false, full: false };
   if (FULL_EVENTS.has(event) || files.length === 0)
     return {
       code: true,
@@ -64,7 +67,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     // A failed diff selects everything.
     if (diff.status === 0) files = diff.stdout.split("\n").filter(Boolean);
   }
-  const result = classifyChanges(files, event);
+  const result = classifyChanges(files, event, {
+    idle: process.env.MAIN_IDLE === "true",
+  });
   const lines = Object.entries(result).map(([key, value]) => `${key}=${value}`);
   console.log(lines.join("\n"));
   if (process.env.GITHUB_OUTPUT)
