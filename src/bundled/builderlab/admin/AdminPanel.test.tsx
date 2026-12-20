@@ -1617,6 +1617,43 @@ it("connects Odoo with a write-only key, once even after a lost reply, and says 
   expect(document.body).not.toHaveTextContent(API_KEY);
 });
 
+it("saves a key whose Odoo user has the Settings right only after the admin accepts the risk", async () => {
+  const h = mount();
+  h.fake.state.odooAdminUser = true;
+  await openForm(h, "Connect Odoo");
+  const f = within(await dialog("Connect Odoo"));
+  await h.user.type(f.getByRole("textbox", { name: "Name" }), "Aigentis Odoo");
+  await h.user.type(
+    f.getByRole("textbox", { name: "Odoo URL" }),
+    "https://odoo.aigentis.com.mx",
+  );
+  await typeKey(f, h.user);
+  await h.user.click(f.getByRole("button", { name: "Connect" }));
+  const warning = await f.findByRole("alert");
+  expect(warning).toHaveTextContent(/has the Settings right/i);
+  expect(warning).toHaveTextContent(
+    /read and change everything in Odoo, including users and configuration/i,
+  );
+  expect(warning).toHaveTextContent(/dedicated Odoo user without Settings/i);
+  const accept = f.getByRole("checkbox", {
+    name: "I understand the risk and want to use this key anyway",
+  });
+  expect(accept).not.toBeChecked();
+  await typeKey(f, h.user);
+  expect(f.getByRole("button", { name: "Connect" })).toBeDisabled();
+  await h.user.click(accept);
+  await h.user.click(f.getByRole("button", { name: "Connect" }));
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
+  const sent = calls(h, "integrations/create");
+  expect(sent).toHaveLength(2);
+  expect(sent[0]?.body).not.toHaveProperty("accept_admin_user_risk");
+  expect(sent[1]?.body.accept_admin_user_risk).toBe(true);
+  expect(await screen.findByText("Key has admin rights")).toBeVisible();
+  expect(document.body).not.toHaveTextContent(API_KEY);
+});
+
 it("connects a custom-domain Odoo by its origin, from the web client's address", async () => {
   const h = mount();
   await openForm(h, "Connect Odoo");

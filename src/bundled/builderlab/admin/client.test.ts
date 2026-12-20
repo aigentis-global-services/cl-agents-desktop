@@ -1139,8 +1139,77 @@ it.each([
     expect((error as Error).message).toMatch(words);
     expect((error as Error).message).not.toContain(API_KEY);
     expect((error as Error).message).not.toContain("server words");
+    expect(error).toMatchObject({ reason: code });
   },
 );
+
+it("reads a key with admin rights as a warning, and sends the admin's acceptance only when given", async () => {
+  const accepted = {
+    accepted_by: "kc-admin",
+    accepted_at: "2026-12-19T10:04:06Z",
+  };
+  const h = await fixture(() =>
+    reply({
+      integration: wireIntegration({
+        last_verification: {
+          ...wireIntegration().last_verification,
+          warnings: ["administrator_user"],
+        },
+        admin_user_risk_acceptance: accepted,
+      }),
+    }),
+  );
+  const input = {
+    name: "Acme Odoo",
+    url: "https://acme.odoo.com",
+    environment: "production" as const,
+    apiKey: API_KEY,
+    areas: { contacts: "read", sales: "none", inventory: "none" } as const,
+    workspaceIds: [],
+  };
+  const created = await h.client.createIntegration(
+    ORG_ID,
+    "key-1",
+    { ...input, acceptAdminUserRisk: true },
+    h.signal,
+  );
+  expect(created.lastVerification?.warnings).toEqual(["administrator_user"]);
+  expect(created.adminUserRiskAcceptance).toEqual({
+    acceptedBy: "kc-admin",
+    acceptedAt: "2026-12-19T10:04:06Z",
+  });
+  await h.client.createIntegration(ORG_ID, "key-2", input, h.signal);
+  await h.client.updateIntegration(
+    ORG_ID,
+    INTEGRATION_ODOO,
+    { apiKey: API_KEY, acceptAdminUserRisk: true },
+    1,
+    h.signal,
+  );
+  const bodies = vi
+    .mocked(h.host.request)
+    .mock.calls.map(([call]) => JSON.parse(call.body ?? "null"));
+  expect(bodies[0].accept_admin_user_risk).toBe(true);
+  expect(bodies[1]).not.toHaveProperty("accept_admin_user_risk");
+  expect(bodies[2].accept_admin_user_risk).toBe(true);
+  // Rows without the fields read as no warnings and no acceptance.
+  const { warnings: _dropped, ...older } = wireIntegration().last_verification;
+  const plain = await fixture(() =>
+    reply({
+      integration: wireIntegration({
+        last_verification: older,
+        admin_user_risk_acceptance: undefined,
+      }),
+    }),
+  );
+  const old = await plain.client.verifyIntegration(
+    ORG_ID,
+    INTEGRATION_ODOO,
+    plain.signal,
+  );
+  expect(old.lastVerification?.warnings).toEqual([]);
+  expect(old.adminUserRiskAcceptance).toBeNull();
+});
 
 it("reads the integrations routes not being configured or served as unavailable", async () => {
   const off = await fixture(failure(503, "integrations_unavailable"));

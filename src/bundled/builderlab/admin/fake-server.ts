@@ -124,6 +124,8 @@ export function createFakeAdmin(
     catalog: wireIntegrationCatalog() as Json[],
     /** The `error_code` Odoo's check fails with next; `null` when the key is accepted. */
     odooFailure: null as string | null,
+    /** The key's Odoo user has the Settings right: refused unless accepted. */
+    odooAdminUser: false,
     agentsServed: options.agentsServed ?? true,
     spendServed: options.spendServed ?? true,
     agents: (
@@ -443,6 +445,7 @@ export function createFakeAdmin(
         areas: areasOf(body.areas),
         workspace_ids: body.workspace_ids ?? [],
         last_verification: verification(),
+        ...acceptance(body),
         revision: 1,
       });
       state.integrations.push(created);
@@ -740,7 +743,16 @@ export function createFakeAdmin(
             sales: "can_write",
             inventory: "not_permitted",
           },
+          warnings: state.odooAdminUser ? ["administrator_user"] : [],
         };
+
+  /** What a saved key records about the Settings right (contract §4.10). */
+  const acceptance = (body: Json) => ({
+    admin_user_risk_acceptance:
+      state.odooAdminUser && body.accept_admin_user_risk === true
+        ? { accepted_by: "kc-admin", accepted_at: at() }
+        : null,
+  });
 
   /** The rules of contract section 4.10 that a client can trip over. */
   function integrationProblem(
@@ -796,6 +808,22 @@ export function createFakeAdmin(
       )
         return apiError(409, "integration_in_use");
     }
+    if (
+      body.secret !== undefined &&
+      state.odooAdminUser &&
+      body.accept_admin_user_risk !== true
+    )
+      return {
+        status: 422,
+        headers: {},
+        body: JSON.stringify({
+          error: {
+            code: "integration_verification_failed",
+            message: "administrator_user",
+          },
+          correlation_id: "corr-fixture",
+        }),
+      };
     if (body.secret !== undefined && state.odooFailure)
       return {
         status: 422,
@@ -847,6 +875,7 @@ export function createFakeAdmin(
       integration.secret_updated_at = at();
       integration.status = "active";
       integration.last_verification = verification();
+      Object.assign(integration, acceptance(body));
     }
     bump(integration);
     return json({ integration });

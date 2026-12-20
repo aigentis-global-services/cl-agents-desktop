@@ -266,7 +266,19 @@ function IntegrationFacts({
               : "Status unknown"}
         </Badge>
         <Badge>{integration.enabled ? "Enabled" : "Disabled"}</Badge>
+        {check?.warnings.includes("administrator_user") && (
+          <Badge>Key has admin rights</Badge>
+        )}
       </span>
+      {integration.adminUserRiskAcceptance && (
+        <span className="block">
+          The Settings-right risk was accepted
+          {managementDate(integration.adminUserRiskAcceptance.acceptedAt)
+            ? ` on ${managementDate(integration.adminUserRiskAcceptance.acceptedAt)}`
+            : ""}
+          .
+        </span>
+      )}
       <span className="block break-words">
         {integration.url} ·{" "}
         {integration.environment === "staging"
