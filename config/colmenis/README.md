@@ -54,6 +54,11 @@ notes.
 | `COLMENIS_NSEC_BACKUP_NAMESPACE` | `colmenis` (must equal the dev BuilderLab's `NSEC_BACKUP_NAMESPACE`) |
 | `COLMENIS_NSEC_BACKUP_CONSENT` | `managed` (dev only; production stays on explicit consent) |
 
+Every push to `main` also builds this profile with the same inputs plus the
+dev updater (`.github/workflows/desktop-dev-channel.yml`): installs then update
+themselves from `https://updates.colmenis.ai/desktop/dev/latest.json`. See
+[dev builds](../../docs/releases.md#dev-builds).
+
 The service URL must share the descriptor's `identityOrigin` and `apiBasePath`.
 Changing the namespace makes existing backups unopenable. For a local dev build,
 export the same three variables before `pnpm tauri build`.

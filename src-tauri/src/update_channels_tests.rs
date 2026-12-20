@@ -60,10 +60,13 @@ async fn selected_update_feed_returns_only_newer_releases_with_downloadable_reso
                 let mut response = Response::builder();
                 let body = match path {
                     "/artifact" => Bytes::from_static(b"test"),
-                    "/stable" | "/equal" | "/beta" => {
+                    "/stable" | "/equal" | "/next" | "/beta" => {
+                        // Pre-release numbers compare numerically: dev.10 is
+                        // newer than dev.9, which is not the order as text.
                         let version = match path {
-                            "/stable" => "0.9.0",
-                            "/equal" => "1.0.0",
+                            "/stable" => "1.0.0-dev.8",
+                            "/equal" => "1.0.0-dev.9",
+                            "/next" => "1.0.0-dev.10",
                             _ => "2.0.0",
                         };
                         response = response.header("content-type", "application/json");
@@ -91,11 +94,12 @@ async fn selected_update_feed_returns_only_newer_releases_with_downloadable_reso
     let channels = json!([
         { "id": "stable", "label": "Stable", "endpoint": stable },
         { "id": "equal", "label": "Equal", "endpoint": format!("{origin}/equal") },
+        { "id": "next", "label": "Next", "endpoint": format!("{origin}/next") },
         { "id": "beta", "label": "Beta", "endpoint": format!("{origin}/beta") },
     ]);
     let config = super::parse(Some(&channels.to_string()), Some(&stable), true).unwrap();
     let mut context = crate::app_context();
-    context.package_info_mut().version = "1.0.0".parse().unwrap();
+    context.package_info_mut().version = "1.0.0-dev.9".parse().unwrap();
     context.config_mut().plugins.0.insert(
         "updater".into(),
         json!({
@@ -141,8 +145,9 @@ async fn selected_update_feed_returns_only_newer_releases_with_downloadable_reso
     assert!(check(&artifact).is_err());
     assert_eq!(check("stable").unwrap(), Value::Null);
     assert_eq!(check("equal").unwrap(), Value::Null);
+    assert_eq!(check("next").unwrap()["version"], "1.0.0-dev.10");
     let update = check("beta").unwrap();
-    assert_eq!(update["currentVersion"], "1.0.0");
+    assert_eq!(update["currentVersion"], "1.0.0-dev.9");
     assert_eq!(update["version"], "2.0.0");
 
     let rid = update["rid"].as_u64().unwrap();
@@ -159,6 +164,6 @@ async fn selected_update_feed_returns_only_newer_releases_with_downloadable_reso
     assert!(download().is_err());
     assert_eq!(
         *requests.lock().unwrap(),
-        ["/stable", "/equal", "/beta", "/artifact"]
+        ["/stable", "/equal", "/next", "/beta", "/artifact"]
     );
 }

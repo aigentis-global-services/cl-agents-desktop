@@ -100,6 +100,26 @@ it("keeps the active channel visible after a failed save and lets the user retry
   expect(check).toHaveBeenCalledOnce();
 });
 
+it("names the only channel a build updates from without offering a choice", async () => {
+  // A channel saved by another build of the app is not offered here.
+  localStorage.setItem("colmenis-update-channel.v1", "stable");
+  const check = vi.fn(async () => null);
+  renderSettings({
+    check,
+    channels: async () => ({
+      default: "dev",
+      channels: [{ id: "dev", label: "Dev" }],
+    }),
+  });
+  await afterBackgroundCheck(check);
+  expect(check).toHaveBeenCalledWith("dev");
+  expect(
+    screen.queryByRole("combobox", { name: "Update channel" }),
+  ).not.toBeInTheDocument();
+  expect(screen.getByText("Update channel")).toBeInTheDocument();
+  expect(screen.getByText("Dev")).toBeInTheDocument();
+});
+
 it("checks on request and checks again from the latest version", async () => {
   const check = vi.fn(async () => null);
   renderSettings({ check });

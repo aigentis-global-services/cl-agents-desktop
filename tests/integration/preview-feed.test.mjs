@@ -79,6 +79,9 @@ function fixture(dir, version = "0.0.0-beta.22", embedded = endpoint) {
   }
   writeFileSync(binary, `compiled: ${embedded} ${encodedKey}`);
   const sign = (...options) => signFile(archive, ...options);
+  const signAll = (...options) => {
+    for (const installer of installers) signFile(installer, ...options);
+  };
   const args = (action, current) => [
     script,
     action,
@@ -108,6 +111,7 @@ function fixture(dir, version = "0.0.0-beta.22", embedded = endpoint) {
     sig,
     manifest,
     sign,
+    signAll,
     execute,
   };
 }
@@ -343,6 +347,56 @@ test("the release job's feed and asset locations must match the version's channe
         "https://github.com/aigentis-global-services/cl-agents-desktop/releases/download/colmenis-v0.0.0-beta.22",
     }).stderr,
     /COLMENIS_UPDATER_ASSET_BASE_URL/,
+  );
+});
+
+test("dev builds get their own feed and prefix, signed for their version, without Linux", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "dev-feed-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const version = "1.0.1-dev.12";
+  const assets = `https://updates.colmenis.ai/desktop/dev/releases/${version}`;
+  const { manifest, execute, signAll } = fixture(dir, version, feedUrl("dev"));
+  const env = { COLMENIS_UPDATER_ASSET_BASE_URL: assets };
+  // Dev signatures must be bound to the announced version.
+  assert.match(execute("generate", undefined, env).stderr, /not signed for/);
+  signAll("1.0.1-dev.11");
+  assert.match(execute("generate", undefined, env).stderr, /not signed for/);
+  signAll(version);
+  const generated = execute("generate", undefined, env);
+  assert.equal(generated.status, 0, generated.stderr);
+  const data = JSON.parse(readFileSync(manifest, "utf8"));
+  assert.deepEqual(
+    Object.fromEntries(
+      Object.entries(data.platforms).map(([target, { url }]) => [target, url]),
+    ),
+    {
+      "darwin-aarch64": `${assets}/Colmenis_${version}_aarch64.app.tar.gz`,
+      "darwin-x86_64": `${assets}/Colmenis_${version}_x64.app.tar.gz`,
+      "windows-x86_64": `${assets}/Colmenis_${version}_x64_unsigned.exe`,
+    },
+  );
+  // Run numbers compare numerically: dev.12 replaces dev.9, never the reverse.
+  const current = join(dir, "current.json");
+  writeFileSync(current, JSON.stringify({ ...data, version: "1.0.1-dev.9" }));
+  assert.equal(execute("verify", current, env).status, 0);
+  writeFileSync(current, JSON.stringify({ ...data, version: "1.0.1-dev.13" }));
+  assert.match(
+    execute("verify", current, env).stderr,
+    /Refusing dev feed rollback/,
+  );
+  // A dev build never goes to the release prefix or another feed.
+  assert.match(
+    execute("generate", undefined, {
+      COLMENIS_UPDATER_ASSET_BASE_URL: `https://updates.colmenis.ai/desktop/releases/${version}`,
+    }).stderr,
+    /COLMENIS_UPDATER_ASSET_BASE_URL/,
+  );
+  assert.match(
+    execute("generate", undefined, {
+      ...env,
+      COLMENIS_UPDATER_ENDPOINT: feedUrl("preview"),
+    }).stderr,
+    /COLMENIS_UPDATER_ENDPOINT/,
   );
 });
 
