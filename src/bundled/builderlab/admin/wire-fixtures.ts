@@ -378,3 +378,55 @@ export const wireUsers = (patch: Record<string, unknown> = {}) => ({
   },
   ...patch,
 });
+
+export const INTEGRATION_ODOO = "01930000-0000-7000-8000-0000000000e1";
+
+export const wireIntegration = (patch: Record<string, unknown> = {}) => ({
+  integration_id: INTEGRATION_ODOO,
+  org_id: ORG_ID,
+  kind: "odoo",
+  name: "Acme Odoo",
+  enabled: true,
+  status: "active",
+  settings: {
+    url: "https://acme.odoo.com",
+    database: "acme-main-1234567",
+    environment: "production",
+  },
+  has_secret: true,
+  secret_updated_at: at,
+  secret_expires_at: null,
+  areas: { contacts: "read", sales: "read", inventory: "none" },
+  workspace_ids: [WS_RESEARCH],
+  last_verification: {
+    result: "succeeded",
+    error_code: null,
+    at,
+    odoo_version: "19.0",
+    user_name: "Colmenis API",
+    companies: ["Acme S.A. de C.V."],
+    areas: { contacts: "ok", sales: "can_write", inventory: "not_permitted" },
+  },
+  created_at: at,
+  updated_at: at,
+  revision: 1,
+  ...patch,
+});
+
+export const wireIntegrationCatalog = () => [
+  {
+    area: "contacts",
+    tools: ["search_contacts"],
+    fields: ["name", "company", "email", "phone"],
+  },
+  {
+    area: "sales",
+    tools: ["search_sales_orders"],
+    fields: ["order number", "state", "total"],
+  },
+  {
+    area: "inventory",
+    tools: ["search_products", "get_stock"],
+    fields: ["product name", "reference", "quantity on hand"],
+  },
+];

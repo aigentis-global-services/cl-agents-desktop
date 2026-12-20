@@ -10,6 +10,7 @@ import {
   BuildingIcon,
   ChartBarIcon,
   FolderSimpleIcon,
+  LinkIcon,
   PlugIcon,
   RobotIcon,
   ShieldIcon,
@@ -20,6 +21,7 @@ import { AgentsView } from "./AgentsView";
 import type { AdminClient } from "./client";
 import { ConnectionsView } from "./ConnectionsView";
 import { OrganizationView } from "./OrganizationView";
+import { IntegrationsView } from "./IntegrationsView";
 import { KnowledgeView } from "./KnowledgeView";
 import { LoadFailure } from "./parts";
 import { useLoad } from "./use-load";
@@ -34,7 +36,8 @@ type Tab =
   | "agents"
   | "usage"
   | "connections"
-  | "knowledge";
+  | "knowledge"
+  | "integrations";
 
 /**
  * The organization admin panel. Offered only to an account whose capability
@@ -175,6 +178,11 @@ export function AdminPanel({
               label: "Knowledge",
               icon: <BookIcon size={16} />,
             },
+            {
+              value: "integrations",
+              label: "Integrations",
+              icon: <LinkIcon size={16} />,
+            },
           ]}
           renderPanel={(value) =>
             // Only the shown tab reads, and it reads again each time it is shown.
@@ -197,6 +205,12 @@ export function AdminPanel({
                 <AgentsView key={org.orgId} client={client} orgId={org.orgId} />
               ) : value === "usage" ? (
                 <UsageView key={org.orgId} client={client} orgId={org.orgId} />
+              ) : value === "integrations" ? (
+                <IntegrationsView
+                  key={org.orgId}
+                  client={client}
+                  orgId={org.orgId}
+                />
               ) : value === "knowledge" ? (
                 <KnowledgeView
                   key={org.orgId}
