@@ -119,6 +119,34 @@ test("an admin walks the organization, workspaces, members and connections", asy
   await shot(page, "11-remove-knowledge");
   await confirm.getByRole("button", { name: "Remove base" }).click();
   await expect(page.getByText("hr-policies")).toHaveCount(0);
+
+  await page.getByRole("tab", { name: "Integrations" }).click();
+  await expect(page.getByText("No Odoo integrations yet")).toBeVisible();
+  await page.getByRole("button", { name: "Connect Odoo" }).click();
+  const odoo = page.getByRole("dialog", { name: "Connect Odoo" });
+  await odoo.getByRole("textbox", { name: "Name" }).fill("Acme Odoo");
+  await odoo
+    .getByRole("textbox", { name: "Odoo URL" })
+    .fill("https://acme.odoo.com");
+  const key = odoo.getByLabel(/^API key/);
+  await key.fill("odoo-api-key-1234567890");
+  await expect(key).toHaveAttribute("type", "password");
+  await odoo.getByRole("checkbox", { name: "Research" }).click();
+  await expect(
+    odoo.getByText(/read-only API key is recommended/),
+  ).toBeVisible();
+  await shot(page, "12-connect-odoo");
+  await odoo.getByRole("button", { name: "Connect" }).click();
+  await expect(page.getByText("Acme Odoo")).toBeVisible();
+  await expect(page.getByText(/Workspaces: Research/)).toBeVisible();
+  await expect(page.getByText(/Odoo 19\.0/)).toBeVisible();
+  await expect(page.getByText("odoo-api-key-1234567890")).toHaveCount(0);
+  await shot(page, "13-odoo-integration");
+  await page.getByRole("button", { name: "Disconnect Acme Odoo" }).click();
+  const stop = page.getByRole("alertdialog");
+  await expect(stop.getByText(/emergency stop/)).toBeVisible();
+  await stop.getByRole("button", { name: "Disconnect" }).click();
+  await expect(page.getByText("Acme Odoo")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -345,5 +373,18 @@ test("the user list fits a narrow window, and a server without it says so", asyn
   await expect(page.getByText("Not available yet")).toBeVisible();
   await page.getByRole("tab", { name: "Agents" }).click();
   await expect(page.getByText("Ops helper")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("a server without integration key custody says so and the rest still works", async ({
+  page,
+}) => {
+  const { errors } = watchPageErrors(page);
+  await page.setViewportSize({ width: 900, height: 600 });
+  await page.goto(`${url}?integrations=0`);
+  await page.getByRole("tab", { name: "Integrations" }).click();
+  await expect(page.getByText("Not available yet")).toBeVisible();
+  await page.getByRole("tab", { name: "Workspaces" }).click();
+  await expect(page.getByText("Research")).toBeVisible();
   expect(errors).toEqual([]);
 });

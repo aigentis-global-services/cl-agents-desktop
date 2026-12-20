@@ -57,7 +57,8 @@ export function LoadFailure({
       <EmptyState
         icon={<CloudOffIcon size={24} aria-hidden="true" />}
         title={
-          error instanceof AdminApiError && error.code === "api_unavailable"
+          error instanceof AdminApiError &&
+          ["api_unavailable", "integrations_unavailable"].includes(error.code)
             ? "Not available yet"
             : `Couldn’t load ${what}`
         }

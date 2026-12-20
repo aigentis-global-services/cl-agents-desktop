@@ -4,12 +4,15 @@ import {
   type BuilderlabSession,
   type Credential,
 } from "../session";
+import { integrationFailureText } from "./integration-text";
 import {
   InvalidReply,
   parseAgent,
   parseLocalAgent,
   parseConnection,
   parseFlag,
+  parseIntegration,
+  parseIntegrationList,
   parseKnowledge,
   parseKnowledgeList,
   parseList,
@@ -25,7 +28,9 @@ import {
   parseUsersPage,
   parseWorkspace,
   type AgentStatus,
+  type AreaAccess,
   type ConnectionKind,
+  type IntegrationArea,
   type MemberRole,
   type ModelChoice,
   type QuotaInput,
@@ -77,6 +82,11 @@ const MESSAGES: Record<string, string> = {
   effort_unsupported: "That model doesn’t support the chosen reasoning effort.",
   knowledge_base_not_granted:
     "This base can’t be registered. It may already be registered, or aiGentis hasn’t granted it to your organization yet. Ask aiGentis to grant it.",
+  integration_in_use:
+    "One of the chosen workspaces already has an Odoo integration. A workspace can use only one.",
+  integrations_unavailable:
+    "Integrations aren’t set up on this server yet. Try again later.",
+  integration_verification_failed: "The key couldn’t be checked against Odoo.",
   connection_exists:
     "This organization already has an aiGentis Bedrock connection.",
   temporarily_unavailable:
@@ -105,6 +115,8 @@ export class AdminApiError extends Error {
     details: {
       correlationId?: string | undefined;
       retryAfterSeconds?: number | undefined;
+      /** For `integration_verification_failed`: the system's own error code. */
+      reason?: string | undefined;
     } = {},
   ) {
     const retry =
@@ -113,7 +125,13 @@ export class AdminApiError extends Error {
           ? `Too many requests. Wait ${details.retryAfterSeconds} seconds and try again.`
           : "Too many requests. Wait a moment and try again."
         : undefined;
-    super(retry ?? MESSAGES[code] ?? NEUTRAL);
+    super(
+      retry ??
+        (code === "integration_verification_failed"
+          ? integrationFailureText(details.reason)
+          : MESSAGES[code]) ??
+        NEUTRAL,
+    );
     this.name = "AdminApiError";
     this.code = code;
     this.status = status;
@@ -130,9 +148,12 @@ export function adminErrorMessage(error: unknown): string {
 export function isUnavailable(error: unknown): boolean {
   return (
     error instanceof AdminApiError &&
-    ["api_unavailable", "temporarily_unavailable", "network"].includes(
-      error.code,
-    )
+    [
+      "api_unavailable",
+      "integrations_unavailable",
+      "temporarily_unavailable",
+      "network",
+    ].includes(error.code)
   );
 }
 
@@ -181,6 +202,40 @@ export type KnowledgeCreate = Readonly<{
   knowledgeBaseId: string;
   workspaceIds: readonly string[];
 }>;
+export type IntegrationSettingsInput = Readonly<{
+  url: string;
+  database?: string;
+  environment: "production" | "staging";
+}>;
+export type IntegrationCreate = Readonly<{
+  name: string;
+  url: string;
+  database?: string;
+  environment: "production" | "staging";
+  /** Write-only: sent once, never kept. */
+  apiKey: string;
+  /** RFC 3339. */
+  secretExpiresAt?: string;
+  areas: Readonly<Record<IntegrationArea, AreaAccess>>;
+  workspaceIds: readonly string[];
+}>;
+export type IntegrationUpdate = Readonly<{
+  name?: string;
+  enabled?: boolean;
+  /** Replaces the settings as a whole. */
+  settings?: IntegrationSettingsInput;
+  /** A new key; required with a new URL or database. */
+  apiKey?: string;
+  /** `null` clears the expiry. */
+  secretExpiresAt?: string | null;
+  areas?: Readonly<Record<IntegrationArea, AreaAccess>>;
+  workspaceIds?: readonly string[];
+}>;
+const settingsWire = (settings: IntegrationSettingsInput) => ({
+  url: settings.url,
+  ...(settings.database ? { database: settings.database } : {}),
+  environment: settings.environment,
+});
 export type KnowledgeUpdate = Readonly<{
   name?: string;
   description?: string;
@@ -307,7 +362,14 @@ export function createAdminClient(session: BuilderlabSession) {
         ? envelope.error.code
         : undefined;
     const retry = Number(header(response, "retry-after"));
+    const reason = (envelope?.error as { message?: unknown } | undefined)
+      ?.message;
     const details = {
+      reason:
+        named === "integration_verification_failed" &&
+        typeof reason === "string"
+          ? reason
+          : undefined,
       correlationId:
         typeof envelope?.correlation_id === "string"
           ? envelope.correlation_id
@@ -330,6 +392,7 @@ export function createAdminClient(session: BuilderlabSession) {
         !resource ||
         ([
           "knowledge/list",
+          "integrations/list",
           "agents/list",
           "spend/summary",
           "users/list",
@@ -386,6 +449,12 @@ export function createAdminClient(session: BuilderlabSession) {
     agent_id: agentId,
   });
   const oneAgent = (value: unknown) => parseOne(value, "agent", parseAgent);
+  const integrationIn = (orgId: string, integrationId: string) => ({
+    org_id: orgId,
+    integration_id: integrationId,
+  });
+  const oneIntegration = (value: unknown) =>
+    parseOne(value, "integration", parseIntegration);
   const oneKnowledge = (value: unknown) =>
     parseOne(value, "knowledge", parseKnowledge);
   const oneWorkspace = (value: unknown) =>
@@ -739,6 +808,96 @@ export function createAdminClient(session: BuilderlabSession) {
         { org_id: orgId, subject, enabled },
         signal,
         parseGatewayAccess,
+      ),
+
+    listIntegrations: (orgId: string, signal: AbortSignal) =>
+      read(
+        "integrations/list",
+        { org_id: orgId },
+        signal,
+        parseIntegrationList,
+      ),
+    /** Verifies the key first; the same idempotency key replays the first reply. */
+    createIntegration: (
+      orgId: string,
+      idempotencyKey: string,
+      input: IntegrationCreate,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "integrations/create",
+        {
+          org_id: orgId,
+          idempotency_key: idempotencyKey,
+          kind: "odoo",
+          name: input.name,
+          settings: settingsWire({
+            url: input.url,
+            ...(input.database ? { database: input.database } : {}),
+            environment: input.environment,
+          }),
+          secret: { api_key: input.apiKey },
+          ...drop({ secret_expires_at: input.secretExpiresAt }),
+          areas: input.areas,
+          workspace_ids: input.workspaceIds,
+        },
+        signal,
+        oneIntegration,
+      ),
+    updateIntegration: (
+      orgId: string,
+      integrationId: string,
+      patch: IntegrationUpdate,
+      expectedRevision: number,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "integrations/update",
+        {
+          ...integrationIn(orgId, integrationId),
+          expected_revision: expectedRevision,
+          ...drop({
+            name: patch.name,
+            enabled: patch.enabled,
+            settings: patch.settings && settingsWire(patch.settings),
+            secret:
+              patch.apiKey === undefined
+                ? undefined
+                : { api_key: patch.apiKey },
+            areas: patch.areas,
+            workspace_ids: patch.workspaceIds,
+          }),
+          // `null` is a value here: it clears the expiry.
+          ...(patch.secretExpiresAt === undefined
+            ? {}
+            : { secret_expires_at: patch.secretExpiresAt }),
+        },
+        signal,
+        oneIntegration,
+      ),
+    /** Checks the stored key against Odoo; a failed check is still a reply. */
+    verifyIntegration: (
+      orgId: string,
+      integrationId: string,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "integrations/verify",
+        integrationIn(orgId, integrationId),
+        signal,
+        oneIntegration,
+      ),
+    /** Destroys the stored key. Deleting the key in Odoo is the emergency stop. */
+    deleteIntegration: (
+      orgId: string,
+      integrationId: string,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "integrations/delete",
+        integrationIn(orgId, integrationId),
+        signal,
+        () => undefined,
       ),
 
     listKnowledge: (orgId: string, signal: AbortSignal) =>

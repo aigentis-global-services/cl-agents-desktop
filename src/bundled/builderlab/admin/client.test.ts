@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Host, HostResponse } from "../../../features/host/service";
 import { createTestSession } from "../test-helpers";
-import { AdminApiError, createAdminClient } from "./client";
+import { AdminApiError, createAdminClient, isUnavailable } from "./client";
 import {
   AGENT_OPS,
   CHANNEL_DESIGN,
   CONN_BEDROCK,
+  INTEGRATION_ODOO,
   PUBKEY_LOCAL,
   LOCAL_AGENT_PUBKEY,
   SUBJECT_ANA,
@@ -14,6 +15,8 @@ import {
   wireAgent,
   wireBedrockConnection,
   wireConnection,
+  wireIntegration,
+  wireIntegrationCatalog,
   wireKnowledge,
   wireLocalAgent,
   wireMember,
@@ -985,4 +988,170 @@ it("says in words that the relay could not be reached", async () => {
     code: "relay_unavailable",
     message: expect.stringMatching(/relay/i),
   });
+});
+
+const API_KEY = "odoo-api-key-1234567890";
+
+it("reads integrations and the catalog, and sends the writes as the contract says", async () => {
+  let h: Awaited<ReturnType<typeof fixture>>;
+  h = await fixture(() => {
+    const path = sent(h).url?.split("/colmenis/admin/")[1];
+    if (path === "integrations/list")
+      return reply({
+        integrations: [wireIntegration()],
+        catalog: wireIntegrationCatalog(),
+      });
+    if (path === "integrations/delete") return reply({});
+    return reply({ integration: wireIntegration({ revision: 2 }) });
+  });
+  const listed = await h.client.listIntegrations(ORG_ID, h.signal);
+  expect(listed.integrations[0]).toMatchObject({
+    integrationId: INTEGRATION_ODOO,
+    name: "Acme Odoo",
+    url: "https://acme.odoo.com",
+    database: "acme-main-1234567",
+    environment: "production",
+    status: "active",
+    enabled: true,
+    hasSecret: true,
+    areas: { contacts: "read", sales: "read", inventory: "none" },
+    workspaceIds: [WS_RESEARCH],
+    revision: 1,
+    lastVerification: {
+      result: "succeeded",
+      odooVersion: "19.0",
+      userName: "Colmenis API",
+      companies: ["Acme S.A. de C.V."],
+      areas: { contacts: "ok", sales: "can_write", inventory: "not_permitted" },
+    },
+  });
+  expect(listed.catalog[0]).toEqual({
+    area: "contacts",
+    tools: ["search_contacts"],
+    fields: ["name", "company", "email", "phone"],
+  });
+  await h.client.createIntegration(
+    ORG_ID,
+    "key-1",
+    {
+      name: "Acme Odoo",
+      url: "https://acme.odoo.com",
+      environment: "production",
+      apiKey: API_KEY,
+      areas: { contacts: "read", sales: "none", inventory: "none" },
+      workspaceIds: [WS_RESEARCH],
+    },
+    h.signal,
+  );
+  await h.client.updateIntegration(
+    ORG_ID,
+    INTEGRATION_ODOO,
+    {
+      enabled: false,
+      settings: {
+        url: "https://acme.dev.odoo.com",
+        database: "acme-dev",
+        environment: "staging",
+      },
+      apiKey: API_KEY,
+      secretExpiresAt: null,
+    },
+    1,
+    h.signal,
+  );
+  await h.client.verifyIntegration(ORG_ID, INTEGRATION_ODOO, h.signal);
+  await h.client.deleteIntegration(ORG_ID, INTEGRATION_ODOO, h.signal);
+  expect(sent(h).url).toBe(route("integrations/delete"));
+  const bodies = vi
+    .mocked(h.host.request)
+    .mock.calls.map(([call]) => JSON.parse(call.body ?? "null"));
+  expect(bodies).toEqual([
+    { org_id: ORG_ID },
+    {
+      org_id: ORG_ID,
+      idempotency_key: "key-1",
+      kind: "odoo",
+      name: "Acme Odoo",
+      settings: { url: "https://acme.odoo.com", environment: "production" },
+      secret: { api_key: API_KEY },
+      areas: { contacts: "read", sales: "none", inventory: "none" },
+      workspace_ids: [WS_RESEARCH],
+    },
+    {
+      org_id: ORG_ID,
+      integration_id: INTEGRATION_ODOO,
+      expected_revision: 1,
+      enabled: false,
+      settings: {
+        url: "https://acme.dev.odoo.com",
+        database: "acme-dev",
+        environment: "staging",
+      },
+      secret: { api_key: API_KEY },
+      secret_expires_at: null,
+    },
+    { org_id: ORG_ID, integration_id: INTEGRATION_ODOO },
+    { org_id: ORG_ID, integration_id: INTEGRATION_ODOO },
+  ]);
+});
+
+it.each([
+  ["invalid_credentials", /refused the API key/i],
+  ["unsupported_version", /19 and 20/i],
+  ["administrator_user", /Settings/i],
+  ["not_found", /no Odoo/i],
+  ["odoo_unavailable", /slow or down/i],
+  ["invalid_response", /unexpected reply/i],
+])(
+  "explains a refused key (%s) in plain words, never the server's text or the key",
+  async (code, words) => {
+    const h = await fixture(
+      reply(
+        {
+          error: { code: "integration_verification_failed", message: code },
+          correlation_id: "corr-1",
+        },
+        422,
+      ),
+    );
+    const error = await h.client
+      .createIntegration(
+        ORG_ID,
+        "key-1",
+        {
+          name: "Acme Odoo",
+          url: "https://acme.odoo.com",
+          environment: "production",
+          apiKey: API_KEY,
+          areas: { contacts: "none", sales: "none", inventory: "none" },
+          workspaceIds: [],
+        },
+        h.signal,
+      )
+      .catch((failure: unknown) => failure);
+    expect(error).toBeInstanceOf(AdminApiError);
+    expect(error).toMatchObject({
+      code: "integration_verification_failed",
+      status: 422,
+    });
+    expect((error as Error).message).toMatch(words);
+    expect((error as Error).message).not.toContain(API_KEY);
+    expect((error as Error).message).not.toContain("server words");
+  },
+);
+
+it("reads the integrations routes not being configured or served as unavailable", async () => {
+  const off = await fixture(failure(503, "integrations_unavailable"));
+  const error = await off.client
+    .listIntegrations(ORG_ID, off.signal)
+    .catch((failed: unknown) => failed);
+  expect(error).toMatchObject({
+    code: "integrations_unavailable",
+    status: 503,
+  });
+  expect(isUnavailable(error)).toBe(true);
+  const missing = await fixture(failure(404, "not_found"));
+  await expect(
+    missing.client.listIntegrations(ORG_ID, missing.signal),
+  ).rejects.toMatchObject({ code: "api_unavailable" });
 });
