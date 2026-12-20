@@ -289,7 +289,7 @@ test("classic-scrollbar cases run exactly once, after the measurements, without 
     assert.ok(!spec.tags.includes("classic-scrollbars"), spec.title);
 });
 
-test("required gate executes its real shell and rejects every unsuccessful lane", () => {
+test("required gate executes its real shell: selected lanes succeed, only filtered lanes may skip", () => {
   const required = job("required");
   const { jobs } = parse(workflow);
   assert.equal(
@@ -303,25 +303,26 @@ test("required gate executes its real shell and rejects every unsuccessful lane"
   assert.doesNotMatch(required, /^ {8}if:/m);
   assert.match(
     required,
-    /^ {4}needs: \[javascript_checks, javascript, native, measurements, perf_smoke, browser_fixture, browser, media_recorder, agent_protection\]$/m,
+    /^ {4}needs: \[changes, javascript_checks, javascript, native, measurements, perf_smoke, browser_fixture, browser, browser_smoke, media_recorder, agent_protection\]$/m,
   );
   assert.doesNotMatch(required, /continue-on-error/);
-  const lanes = [
-    "JAVASCRIPT_CHECKS",
-    "JAVASCRIPT",
-    "NATIVE",
-    "MEASUREMENTS",
-    "PERF_SMOKE",
-    "FIXTURE",
-    "BROWSER",
-    "MEDIA_RECORDER",
-    "AGENT_PROTECTION",
-  ];
-  for (const lane of lanes)
+  const lanes = {
+    JAVASCRIPT_CHECKS: "javascript_checks",
+    JAVASCRIPT: "javascript",
+    NATIVE: "native",
+    MEASUREMENTS: "measurements",
+    PERF_SMOKE: "perf_smoke",
+    FIXTURE: "browser_fixture",
+    BROWSER: "browser",
+    BROWSER_SMOKE: "browser_smoke",
+    MEDIA_RECORDER: "media_recorder",
+    AGENT_PROTECTION: "agent_protection",
+    CHANGES: "changes",
+  };
+  for (const [lane, jobName] of Object.entries(lanes))
     assert.ok(
-      required.includes(
-        `${lane}: \${{ needs.${lane === "FIXTURE" ? "browser_fixture" : lane.toLowerCase()}.result }}`,
-      ),
+      required.includes(`${lane}: \${{ needs.${jobName}.result }}`),
+      lane,
     );
   const script = required.match(/^ {8}run: \|\n((?: {10}.+\n?)+)/m)?.[1];
   assert.ok(script, "required shell must exist");
@@ -331,15 +332,62 @@ test("required gate executes its real shell and rejects every unsuccessful lane"
       encoding: "utf8",
       timeout: 5000,
     });
-  const success = Object.fromEntries(lanes.map((lane) => [lane, "success"]));
-  assert.equal(execute(success).status, 0);
-  for (const lane of lanes) {
-    for (const result of ["failure", "skipped", "cancelled", "", undefined]) {
-      const results = { ...success, [lane]: result };
-      if (result === undefined) delete results[lane];
-      assert.equal(execute(results).status, 1, `${lane}=${result} must fail`);
+  const scenario = (flags, selected) => {
+    const env = { CHANGES: "success", ...flags };
+    for (const lane of Object.keys(lanes))
+      if (lane !== "CHANGES")
+        env[lane] = selected.includes(lane) ? "success" : "skipped";
+    return env;
+  };
+  const pullRequest = scenario(
+    { CODE: "true", RUST: "true", PROTECTION: "true", FULL: "false" },
+    [
+      "JAVASCRIPT_CHECKS",
+      "JAVASCRIPT",
+      "FIXTURE",
+      "BROWSER_SMOKE",
+      "NATIVE",
+      "AGENT_PROTECTION",
+    ],
+  );
+  const full = scenario(
+    { CODE: "true", RUST: "true", PROTECTION: "true", FULL: "true" },
+    [
+      "JAVASCRIPT_CHECKS",
+      "JAVASCRIPT",
+      "FIXTURE",
+      "BROWSER",
+      "NATIVE",
+      "MEASUREMENTS",
+      "PERF_SMOKE",
+      "MEDIA_RECORDER",
+      "AGENT_PROTECTION",
+    ],
+  );
+  const frontend = scenario(
+    { CODE: "true", RUST: "false", PROTECTION: "false", FULL: "false" },
+    ["JAVASCRIPT_CHECKS", "JAVASCRIPT", "FIXTURE", "BROWSER_SMOKE"],
+  );
+  const docs = scenario(
+    { CODE: "false", RUST: "false", PROTECTION: "false", FULL: "false" },
+    [],
+  );
+  for (const accepted of [pullRequest, full, frontend, docs])
+    assert.equal(execute(accepted).status, 0, JSON.stringify(accepted));
+  // Every lane a scenario selected must fail on any non-success result.
+  for (const base of [pullRequest, full, frontend]) {
+    for (const [lane, value] of Object.entries(base)) {
+      if (value !== "success" || !(lane in lanes)) continue;
+      for (const result of ["failure", "skipped", "cancelled", "", undefined]) {
+        const results = { ...base, [lane]: result };
+        if (result === undefined) delete results[lane];
+        assert.equal(execute(results).status, 1, `${lane}=${result} must fail`);
+      }
     }
   }
+  // A lane the filter turned off cannot count as a pass by running oddly.
+  assert.equal(execute({ ...frontend, NATIVE: "failure" }).status, 1);
+  assert.equal(execute({ ...docs, CHANGES: "failure" }).status, 1);
 });
 
 test("image verification rejects version/image mismatch and never silently omits an engine", () => {

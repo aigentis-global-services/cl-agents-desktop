@@ -33,7 +33,8 @@ blocks the whole release; nothing publishes partially.
 
 ## Dev builds
 
-Every push to `main` also builds the dev profile (`config/colmenis/dev.conf`,
+Once a day (07:17 UTC, only when `main` received a commit in the last 26 hours)
+and on demand (`workflow_dispatch`), `main` also builds the dev profile (`config/colmenis/dev.conf`,
 signing in to `builderlab.dev.colmenis.ai`) as `X.Y.Z-dev.N`, where `X.Y.Z` is
 `tauri.conf.json`'s version and `N` the run number of
 `desktop-dev-channel.yml`, and serves it on the dev feed. Dev builds install as
