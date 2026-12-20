@@ -51,27 +51,21 @@ modules that own them). Never add new `buzz` names.
 ## Compatibility fallbacks (`TODO(rename-cleanup)`)
 
 - `buzz://` links: parsed as `colmenis://`; the app also registers `buzz`.
-- `BUZZ_*` environment variables and `.env.local` keys: read when the
-  `COLMENIS_*` one is unset, with a deprecation warning
-  (`crates/legacy-env`, `crates/build_env.rs`, `scripts/legacy-env.mjs`).
-  Programs the app starts also get the `BUZZ_*` copies of the values it sets,
-  and `BUZZ_*` identity variables are scrubbed like `COLMENIS_*` ones.
 - Bundled plugin ids `buzz.<name>` in saved settings, registry, agent types
   and navigation targets; local storage keys copied once.
 - The `#buzz=` web address, `buzz:` profile targets, the MCP server name
   `buzz` in saved transcripts.
 - Data folders and keychain items of `com.colmenis.buzz.desktop` (moved or
-  copied on first use), `~/.buzz` workspaces, `~/.buzz-foundation` backups
-  and provider advertisements, the Claude Code download under `Buzz/`.
+  copied on first use), `~/.buzz` workspaces, `~/.buzz-foundation` backups,
+  the Claude Code download under `Buzz/`.
 - The `buzz` CLI link and agent-command alias.
-- Keycloak role names `buzz-*` (labels) and the relay's default NIP-11 name
-  `Buzz Relay` and software URL, for servers and relays not yet updated.
+- Keycloak role names `buzz-*` (labels), for realms not yet updated.
 
 ## Other programs' names
 
 - Programs and tools named by the core fork or the server: `buzz-acp`,
   `buzz-agent`, `buzz-pi-acp`, `buzz-dev-mcp`, the
-  `buzz-protection-v2` user agent, the `buzz-agent` harness id.
+  `buzz-protection-v2` user agent, the `buzz-agent` program names.
 - The classic app this app imports from: `xyz.block.buzz.app`, its
   `buzz-desktop` keychain service, its `buzz-communities` storage key, its
   `BUZZ_AGENT_*` and `BUZZ_ACP_MODEL` settings, `Buzz.app` paths, and the
@@ -79,6 +73,16 @@ modules that own them). Never add new `buzz` names.
 - The avatar catalog collection `buzzies` (ids and CDN paths).
 - Upstream-only CI guards (`github.repository == 'block/buzz-app'`, the
   `buzz-runners` group): never true in this repository.
+
+## Removed
+
+- `BUZZ_*` / `VITE_BUZZ_*` environment variables and `.env.local` keys are no
+  longer read, copied to child processes or reserved; only `COLMENIS_*` names
+  work.
+- Provider advertisements are written under `~/.colmenis-foundation` only.
+- The relay's pre-rename NIP-11 name and software URL are no longer recognized
+  (every Colmenis relay reports `Colmenis Relay`).
+- The organization admin panel uses the harness id `colmenis-agent`.
 
 ## Tests
 

@@ -6,8 +6,6 @@
 mod keychain_prefix;
 
 fn main() {
-    // TODO(rename-cleanup): build settings named before the Colmenis rename.
-    colmenis_legacy_env::adopt_for_build(&["COLMENIS_KEYCHAIN_PREFIX"]);
     println!("cargo:rerun-if-env-changed=COLMENIS_KEYCHAIN_PREFIX");
     // Naming a rerun trigger stops Cargo watching the package; keep the validation watched.
     println!("cargo:rerun-if-changed=src/keychain_prefix.rs");

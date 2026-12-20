@@ -91,7 +91,6 @@ function fixture(t) {
       "desktop-build.mjs",
       "desktop-config.mjs",
       "desktop-dev.mjs",
-      "legacy-env.mjs",
       // Imported at startup; helper setup runs only for explicit `me`, never here.
       "dev-credential-helper.mjs",
       "worktree-icon.mjs",

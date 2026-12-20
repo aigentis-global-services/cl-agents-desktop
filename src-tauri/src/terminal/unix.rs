@@ -2,7 +2,6 @@
 use super::{ReadResult, TerminalContext, MAX_BYTES, MAX_PENDING_INPUT};
 use portable_pty::{native_pty_system, Child, CommandBuilder, MasterPty, PtySize};
 use std::collections::VecDeque;
-use std::ffi::OsStr;
 use std::ffi::{CStr, CString};
 use std::io;
 use std::os::unix::ffi::OsStrExt;
@@ -45,17 +44,7 @@ pub(super) fn command(context: &TerminalContext, id: &str) -> Result<CommandBuil
     if let Some(thread) = &context.thread_id {
         session.push(("COLMENIS_THREAD_ID", thread.clone()));
     }
-    // TODO(rename-cleanup): shell scripts may still read the names from before
-    // the Colmenis rename.
-    let legacy = colmenis_legacy_env::legacy_copies(
-        session
-            .iter()
-            .map(|(name, value)| (OsStr::new(*name), Some(OsStr::new(value)))),
-    );
     for (name, value) in &session {
-        cmd.env(name, value);
-    }
-    for (name, value) in legacy {
         cmd.env(name, value);
     }
     Ok(cmd)

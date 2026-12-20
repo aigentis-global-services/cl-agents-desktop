@@ -25,22 +25,6 @@ mod update_channel_config;
 
 #[cfg_attr(test, allow(dead_code))]
 fn main() {
-    // TODO(rename-cleanup): build settings named before the Colmenis rename.
-    colmenis_legacy_env::adopt_for_build(&[
-        "COLMENIS_BUILDERLAB_URL",
-        "COLMENIS_BUILD_ENTERPRISE_AUTH_ADAPTER_BASE_URL",
-        "COLMENIS_BUILD_ENTERPRISE_AUTH_RELAYS",
-        "COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG",
-        "COLMENIS_DEV_VIEWER",
-        "COLMENIS_NATIVE_SOURCE_REVISION",
-        "COLMENIS_NATIVE_SOURCE_STATE",
-        "COLMENIS_NSEC_BACKUP_CONSENT",
-        "COLMENIS_NSEC_BACKUP_NAMESPACE",
-        "COLMENIS_NSEC_BACKUP_SERVICE_URL",
-        "COLMENIS_UPDATER_CHANNELS",
-        "COLMENIS_UPDATER_ENDPOINT",
-        "COLMENIS_UPDATER_PUBLIC_KEY",
-    ]);
     let root = std::path::PathBuf::from(
         std::env::var_os("CARGO_MANIFEST_DIR").expect("Cargo manifest directory"),
     );

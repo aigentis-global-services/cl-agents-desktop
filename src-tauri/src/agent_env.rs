@@ -370,8 +370,7 @@ fn check(name: &str, windows: bool) -> Result<(), String> {
     if windows && upper == crate::claude_key::ENV && name != crate::claude_key::ENV {
         return Err(format!("Write {name} as {}", crate::claude_key::ENV));
     }
-    // TODO(rename-cleanup): `BUZZ_` is the prefix from before the Colmenis rename.
-    if upper.starts_with("COLMENIS_") || upper.starts_with("BUZZ_") || upper.starts_with("NOSTR_") {
+    if upper.starts_with("COLMENIS_") || upper.starts_with("NOSTR_") {
         return Err(format!("{name} is reserved by Colmenis"));
     }
     if upper == "PATH" {

@@ -309,7 +309,6 @@ async function webFixture(t, scenario) {
   ])
     await mkdir(path.join(directory, name), { recursive: true });
   for (const file of [
-    "scripts/legacy-env.mjs",
     "scripts/profile-dev.mjs",
     "src/features/communities/destination.ts",
   ])

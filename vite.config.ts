@@ -6,7 +6,6 @@ import { defineConfig, loadEnv, type PluginOption } from "vite";
 import react from "@vitejs/plugin-react";
 import { diffHighlighterAliases } from "./scripts/diff-highlighter-aliases.mjs";
 import { worktreePort } from "./scripts/worktree-port.mjs";
-import { adoptLegacyEnv, loadCurrentEnv } from "./scripts/legacy-env.mjs";
 import { captureBuildIdentity } from "./scripts/build-identity.mjs";
 import {
   parseCommunityAliases,
@@ -17,8 +16,6 @@ import { isBuiltInBuilderlab } from "./src/features/federated-identity/community
 import { selectGatewayDescriptor } from "./src/features/agents/gateway/descriptor.ts";
 import { parseInstallOnlyRecommendations } from "./src/plugins/managed-config.ts";
 import { parseRecommended } from "./src/features/agents/recommended.ts";
-
-adoptLegacyEnv(process.env);
 
 /** A value native builds also read: process first, then repository-root
  * .env.local, never Vite mode files; undefined when unset. */
@@ -37,9 +34,7 @@ function sharedBuildValue(key: string) {
       return undefined;
     throw new Error("Could not read shared Builderlab build configuration.");
   }
-  return adoptLegacyEnv(parseEnv(local.replace(/^\uFEFF/, "")), ".env.local")[
-    key
-  ];
+  return parseEnv(local.replace(/^\uFEFF/, ""))[key];
 }
 
 /** The Apps control plane for the build's login origin, checked as native's
@@ -99,7 +94,7 @@ function federatedBuilderlabUrl(legacy: string | undefined, live: boolean) {
 }
 
 export default defineConfig(async ({ command, mode }) => {
-  const env = loadCurrentEnv(loadEnv, mode, ".", "COLMENIS_");
+  const env = loadEnv(mode, ".", "COLMENIS_");
   const frontendIdentity = captureBuildIdentity(
     fileURLToPath(new URL(".", import.meta.url)),
     {

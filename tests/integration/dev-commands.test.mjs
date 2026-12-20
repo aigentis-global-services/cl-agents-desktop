@@ -35,7 +35,6 @@ function recipe(name, ...args) {
       "desktop-build.mjs",
       "desktop-config.mjs",
       "desktop-dev.mjs",
-      "legacy-env.mjs",
       "worktree-icon.mjs",
       "worktree-port.mjs",
     ])
