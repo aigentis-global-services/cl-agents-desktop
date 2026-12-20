@@ -1100,6 +1100,8 @@ it.each([
   ["unsupported_version", /19 and 20/i],
   ["administrator_user", /Settings/i],
   ["not_found", /no Odoo/i],
+  ["not_odoo", /doesn’t answer like Odoo/i],
+  ["odoo_blocked", /firewall/i],
   ["odoo_unavailable", /slow or down/i],
   ["invalid_response", /unexpected reply/i],
 ])(
