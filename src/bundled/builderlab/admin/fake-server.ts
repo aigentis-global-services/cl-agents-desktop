@@ -2,6 +2,7 @@
 // from docs/admin-api-contract.md. Only tests and the browser fixture import
 // it: the shipped panel never shows made-up data.
 import type { HostRequest, HostResponse } from "../../../features/host/service";
+import { odooOrigin } from "./integration-text";
 import {
   AGENT_NIGHT,
   AGENT_OPS,
@@ -748,12 +749,7 @@ export function createFakeAdmin(
   ): HostResponse | undefined {
     const url = body.settings?.url;
     if (body.settings) {
-      if (
-        typeof url !== "string" ||
-        !/^https:\/\/[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.dev)?\.odoo\.com\/?$/.test(
-          url,
-        )
-      )
+      if (typeof url !== "string" || odooOrigin(url) === undefined)
         return apiError(400, "invalid_request");
       if (
         body.settings.database &&

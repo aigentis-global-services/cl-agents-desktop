@@ -10,6 +10,7 @@ import {
   type AdminClient,
   type IntegrationUpdate,
 } from "./client";
+import { odooOrigin } from "./integration-text";
 import { ErrorLine } from "./parts";
 import {
   type AreaAccess,
@@ -20,8 +21,6 @@ import {
 } from "./schema";
 import { useIdempotencyKey, useSubmit } from "./use-submit";
 
-const URL_PATTERN =
-  /^https:\/\/[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.dev)?\.odoo\.com\/?$/;
 const DATABASE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,62}$/;
 const KEY_LENGTH = { min: 16, max: 128 };
 const MAX_EXPIRY_DAYS = 400;
@@ -40,7 +39,6 @@ const printable = (value: string) =>
   [...value].every((ch) => ch.charCodeAt(0) >= 33 && ch.charCodeAt(0) <= 126);
 const sameSet = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((value) => b.includes(value));
-const normalUrl = (value: string) => value.trim().replace(/\/$/, "");
 const dateOf = (iso: string | null) => (iso ? iso.slice(0, 10) : "");
 
 /** Words for a failure where the general ones don't fit this section. */
@@ -102,7 +100,8 @@ export function IntegrationForm({
   const formId = useId();
 
   const trimmedName = name.trim();
-  const address = normalUrl(url);
+  // "" when the address isn't one Odoo can be reached at; `problem` says so.
+  const address = odooOrigin(url) ?? "";
   const db = database.trim();
   const rows = [
     ...workspaces
@@ -123,8 +122,8 @@ export function IntegrationForm({
   const problem =
     !trimmedName || trimmedName.length > 64 || hasControl(trimmedName)
       ? "Enter a name of 1 to 64 characters."
-      : !URL_PATTERN.test(address)
-        ? "Enter the address as https://<name>.odoo.com or https://<name>.dev.odoo.com. Custom domains and self-hosted Odoo aren’t supported yet."
+      : !address
+        ? "Enter the https address of your Odoo, such as https://<name>.odoo.com or https://odoo.example.com, without a port."
         : db && !DATABASE.test(db)
           ? "The database name uses letters, digits, dots, hyphens and underscores, up to 63 characters."
           : !editing && !apiKey
@@ -283,7 +282,7 @@ export function IntegrationForm({
         </Field>
         <Field
           label="Odoo URL"
-          description="https://<name>.odoo.com or https://<name>.dev.odoo.com"
+          description="The address you open Odoo at, such as https://<name>.odoo.com or https://odoo.example.com. A path such as /odoo is dropped."
         >
           <Input
             autoComplete="off"

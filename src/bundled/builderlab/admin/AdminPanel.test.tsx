@@ -1617,17 +1617,40 @@ it("connects Odoo with a write-only key, once even after a lost reply, and says 
   expect(document.body).not.toHaveTextContent(API_KEY);
 });
 
-it("refuses an address that isn't an Odoo.com one before sending anything", async () => {
+it("connects a custom-domain Odoo by its origin, from the web client's address", async () => {
+  const h = mount();
+  await openForm(h, "Connect Odoo");
+  const f = within(await dialog("Connect Odoo"));
+  await h.user.type(f.getByRole("textbox", { name: "Name" }), "Aigentis Odoo");
+  await h.user.type(
+    f.getByRole("textbox", { name: "Odoo URL" }),
+    "https://Odoo.Aigentis.com.mx/odoo",
+  );
+  await choose(h.user, "Contacts", "Read");
+  await typeKey(f, h.user);
+  await h.user.click(f.getByRole("button", { name: "Connect" }));
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
+  expect(calls(h, "integrations/create")[0]?.body.settings).toEqual({
+    url: "https://odoo.aigentis.com.mx",
+    environment: "production",
+  });
+});
+
+it.each([
+  "http://odoo.acme.example",
+  "https://odoo.acme.example:8069",
+  "https://10.0.0.1",
+  "https://odoo.acme.example/erp",
+])("refuses %s before sending anything", async (address) => {
   const h = mount();
   await openForm(h, "Connect Odoo");
   const f = within(await dialog("Connect Odoo"));
   await h.user.type(f.getByRole("textbox", { name: "Name" }), "Acme Odoo");
-  await h.user.type(
-    f.getByRole("textbox", { name: "Odoo URL" }),
-    "https://odoo.acme.example",
-  );
+  await h.user.type(f.getByRole("textbox", { name: "Odoo URL" }), address);
   await typeKey(f, h.user);
-  expect(f.getByText(/Custom domains and self-hosted Odoo/)).toBeVisible();
+  expect(f.getByText(/Enter the https address of your Odoo/)).toBeVisible();
   expect(f.getByRole("button", { name: "Connect" })).toBeDisabled();
   expect(calls(h, "integrations/create")).toHaveLength(0);
 });
