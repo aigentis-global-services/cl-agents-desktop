@@ -12,7 +12,7 @@ const FAILURES: ReadonlyMap<string, string> = new Map([
   ],
   [
     "administrator_user",
-    "The key’s Odoo user has the Settings right, which is too much. Use a dedicated Odoo user without Settings rights.",
+    "The key’s Odoo user has the Settings right, so the stored key could read and change everything in Odoo. Use a dedicated Odoo user without Settings rights, or enter the key again under Edit and accept the risk.",
   ],
   [
     "not_found",
@@ -36,6 +36,12 @@ const FAILURES: ReadonlyMap<string, string> = new Map([
   ],
 ]);
 const GENERIC = "The key couldn’t be checked against Odoo.";
+
+/** Shown before an admin may accept a key whose Odoo user has the Settings right. */
+export const ADMIN_USER_RISK =
+  "This key’s Odoo user has the Settings right, so the stored key can read and change everything in Odoo, including users and configuration. Agents still only read the areas you choose, but if the key leaked, all of Odoo would be exposed. We recommend a dedicated Odoo user without Settings rights, with only the groups of the chosen areas.";
+export const ADMIN_USER_RISK_ACCEPT =
+  "I understand the risk and want to use this key anyway";
 
 const LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
 const LOCAL_SUFFIXES = ["localhost", "local", "internal", "arpa"];

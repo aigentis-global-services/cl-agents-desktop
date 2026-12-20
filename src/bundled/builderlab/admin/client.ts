@@ -109,6 +109,9 @@ export class AdminApiError extends Error {
   /** For support: the request's id in the runtime's log. */
   readonly correlationId: string | undefined;
   readonly retryAfterSeconds: number | undefined;
+  /** For `integration_verification_failed`: the check's code, such as
+   * `administrator_user`. Never the server's own text. */
+  readonly reason: string | undefined;
   constructor(
     code: string,
     status?: number,
@@ -137,6 +140,8 @@ export class AdminApiError extends Error {
     this.status = status;
     this.correlationId = details.correlationId;
     this.retryAfterSeconds = details.retryAfterSeconds;
+    this.reason =
+      code === "integration_verification_failed" ? details.reason : undefined;
   }
 }
 
@@ -218,6 +223,8 @@ export type IntegrationCreate = Readonly<{
   secretExpiresAt?: string;
   areas: Readonly<Record<IntegrationArea, AreaAccess>>;
   workspaceIds: readonly string[];
+  /** The admin accepts that the key's Odoo user has the Settings right. */
+  acceptAdminUserRisk?: boolean;
 }>;
 export type IntegrationUpdate = Readonly<{
   name?: string;
@@ -230,6 +237,8 @@ export type IntegrationUpdate = Readonly<{
   secretExpiresAt?: string | null;
   areas?: Readonly<Record<IntegrationArea, AreaAccess>>;
   workspaceIds?: readonly string[];
+  /** With a new key: the admin accepts that its Odoo user has the Settings right. */
+  acceptAdminUserRisk?: boolean;
 }>;
 const settingsWire = (settings: IntegrationSettingsInput) => ({
   url: settings.url,
@@ -840,6 +849,9 @@ export function createAdminClient(session: BuilderlabSession) {
           ...drop({ secret_expires_at: input.secretExpiresAt }),
           areas: input.areas,
           workspace_ids: input.workspaceIds,
+          ...(input.acceptAdminUserRisk
+            ? { accept_admin_user_risk: true }
+            : {}),
         },
         signal,
         oneIntegration,
@@ -867,6 +879,9 @@ export function createAdminClient(session: BuilderlabSession) {
             areas: patch.areas,
             workspace_ids: patch.workspaceIds,
           }),
+          ...(patch.acceptAdminUserRisk
+            ? { accept_admin_user_risk: true }
+            : {}),
           // `null` is a value here: it clears the expiry.
           ...(patch.secretExpiresAt === undefined
             ? {}

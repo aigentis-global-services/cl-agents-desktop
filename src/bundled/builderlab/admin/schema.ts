@@ -873,6 +873,13 @@ export type IntegrationVerification = Readonly<{
   companies: readonly string[];
   /** Only the areas that were granted. */
   areas: Readonly<Partial<Record<IntegrationArea, AreaCheck>>>;
+  /** Codes that don't fail the check, such as `administrator_user`. */
+  warnings: readonly string[];
+}>;
+/** Who accepted that the stored key's Odoo user has the Settings right. */
+export type AdminUserRiskAcceptance = Readonly<{
+  acceptedBy: string;
+  acceptedAt: string;
 }>;
 /** The key is write-only: only whether one is stored, when, and its expiry. */
 export type Integration = Readonly<{
@@ -890,6 +897,7 @@ export type Integration = Readonly<{
   areas: Readonly<Record<IntegrationArea, AreaAccess>>;
   workspaceIds: readonly string[];
   lastVerification: IntegrationVerification | null;
+  adminUserRiskAcceptance: AdminUserRiskAcceptance | null;
   createdAt: string;
   updatedAt: string;
   revision: number;
@@ -924,6 +932,18 @@ function parseVerification(value: unknown): IntegrationVerification {
       ? companies.filter((c): c is string => typeof c === "string")
       : [],
     areas,
+    warnings: Array.isArray(raw.warnings)
+      ? raw.warnings.filter((w): w is string => typeof w === "string")
+      : [],
+  };
+}
+
+function parseAcceptance(value: unknown): AdminUserRiskAcceptance | null {
+  if (value === null || value === undefined) return null;
+  const raw = record(value, "admin_user_risk_acceptance");
+  return {
+    acceptedBy: text(raw, "accepted_by"),
+    acceptedAt: text(raw, "accepted_at"),
   };
 }
 
@@ -955,6 +975,7 @@ export function parseIntegration(value: unknown): Integration {
       raw.last_verification === null || raw.last_verification === undefined
         ? null
         : parseVerification(raw.last_verification),
+    adminUserRiskAcceptance: parseAcceptance(raw.admin_user_risk_acceptance),
     createdAt: text(raw, "created_at"),
     updatedAt: text(raw, "updated_at"),
     revision: integer(raw, "revision"),

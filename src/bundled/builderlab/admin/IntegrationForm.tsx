@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Button } from "../../../shared/design-system/ui/Button";
 import { Checkbox } from "../../../shared/design-system/ui/Checkbox";
 import { Dialog } from "../../../shared/design-system/ui/Dialog";
@@ -10,7 +10,11 @@ import {
   type AdminClient,
   type IntegrationUpdate,
 } from "./client";
-import { odooOrigin } from "./integration-text";
+import {
+  ADMIN_USER_RISK,
+  ADMIN_USER_RISK_ACCEPT,
+  odooOrigin,
+} from "./integration-text";
 import { ErrorLine } from "./parts";
 import {
   type AreaAccess,
@@ -95,6 +99,16 @@ export function IntegrationForm({
     ...(integration?.workspaceIds ?? []),
   ]);
   const { pending, error, run } = useSubmit();
+  // Odoo found that the key's user has the Settings right. The admin may accept
+  // that risk for this key (contract §4.10); the warning stays once seen.
+  const refusedAdmin =
+    error instanceof AdminApiError && error.reason === "administrator_user";
+  const [adminRiskSeen, setAdminRiskSeen] = useState(false);
+  const [acceptRisk, setAcceptRisk] = useState(false);
+  useEffect(() => {
+    if (refusedAdmin) setAdminRiskSeen(true);
+  }, [refusedAdmin]);
+  const adminRisk = adminRiskSeen || refusedAdmin;
   const idempotency = useIdempotencyKey();
   const [reloading, setReloading] = useState(false);
   const formId = useId();
@@ -141,7 +155,9 @@ export function IntegrationForm({
                       expiryTime <= Date.now() ||
                       expiryTime > Date.now() + MAX_EXPIRY_DAYS * DAY)
                   ? "The key’s expiry must be in the future and within 400 days."
-                  : undefined;
+                  : adminRisk && apiKey && !acceptRisk
+                    ? `Tick “${ADMIN_USER_RISK_ACCEPT}” to use a key whose Odoo user has the Settings right.`
+                    : undefined;
 
   const toggle = (id: string, on: boolean) =>
     setChosen((now) => (on ? [...now, id] : now.filter((w) => w !== id)));
@@ -158,6 +174,7 @@ export function IntegrationForm({
   const submit = async () => {
     if (problem) return;
     const key = apiKey;
+    const accepting = adminRisk && acceptRisk;
     setApiKey("");
     const saved = await run(async (signal) => {
       const expiresAt = expiry ? `${expiry}T00:00:00Z` : undefined;
@@ -170,6 +187,7 @@ export function IntegrationForm({
         if (addressChanged || environment !== integration.environment)
           patch.settings = settings();
         if (key) patch.apiKey = key;
+        if (key && accepting) patch.acceptAdminUserRisk = true;
         if (expiryChanged) patch.secretExpiresAt = expiresAt ?? null;
         if (INTEGRATION_AREAS.some((a) => areas[a] !== integration.areas[a]))
           patch.areas = areas;
@@ -194,6 +212,7 @@ export function IntegrationForm({
         ...(expiresAt ? { secretExpiresAt: expiresAt } : {}),
         areas,
         workspaceIds: [...chosen].sort(),
+        ...(accepting ? { acceptAdminUserRisk: true } : {}),
       };
       // The same request retried keeps its key; an edited one gets a new key.
       // Only a hash of the body is kept, in memory.
@@ -401,7 +420,20 @@ export function IntegrationForm({
             interrupts what they are doing.
           </p>
         </div>
-        {error !== undefined && (
+        {adminRisk && (
+          <div
+            role="alert"
+            className="grid gap-2 rounded-lg border border-default p-3"
+          >
+            <p className="m-0 text-body-sm">{ADMIN_USER_RISK}</p>
+            <Checkbox
+              label={ADMIN_USER_RISK_ACCEPT}
+              checked={acceptRisk}
+              onCheckedChange={setAcceptRisk}
+            />
+          </div>
+        )}
+        {error !== undefined && !refusedAdmin && (
           <div className="grid gap-2">
             <ErrorLine error={error} message={failureMessage(error)} />
             {conflict && (
