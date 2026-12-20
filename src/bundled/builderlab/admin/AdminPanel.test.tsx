@@ -1654,6 +1654,41 @@ it("saves a key whose Odoo user has the Settings right only after the admin acce
   expect(document.body).not.toHaveTextContent(API_KEY);
 });
 
+it("after an admin-rights refusal, says why Connect is disabled until the key is pasted again", async () => {
+  const h = mount();
+  h.fake.state.odooAdminUser = true;
+  await openForm(h, "Connect Odoo");
+  const f = within(await dialog("Connect Odoo"));
+  await h.user.type(f.getByRole("textbox", { name: "Name" }), "Aigentis Odoo");
+  await h.user.type(
+    f.getByRole("textbox", { name: "Odoo URL" }),
+    "https://odoo.aigentis.com.mx",
+  );
+  await typeKey(f, h.user);
+  await h.user.click(f.getByRole("button", { name: "Connect" }));
+  const warning = await f.findByRole("alert");
+  expect(warning).toHaveTextContent(
+    /Paste the API key again and tick the box to continue/i,
+  );
+  // Ticking first: still disabled, and the reason is visible.
+  await h.user.click(
+    f.getByRole("checkbox", {
+      name: "I understand the risk and want to use this key anyway",
+    }),
+  );
+  expect(f.getByRole("button", { name: "Connect" })).toBeDisabled();
+  expect(f.getByText("Enter the API key of the Odoo user.")).toBeVisible();
+  await typeKey(f, h.user);
+  expect(f.getByRole("button", { name: "Connect" })).toBeEnabled();
+  await h.user.click(f.getByRole("button", { name: "Connect" }));
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
+  const sent = calls(h, "integrations/create");
+  expect(sent).toHaveLength(2);
+  expect(sent[1]?.body.accept_admin_user_risk).toBe(true);
+});
+
 it("connects a custom-domain Odoo by its origin, from the web client's address", async () => {
   const h = mount();
   await openForm(h, "Connect Odoo");
