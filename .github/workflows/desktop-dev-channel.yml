@@ -27,10 +27,13 @@ on:
 permissions:
   contents: read
 
-# Only the newest main matters: a newer push replaces a build in progress.
+# A build takes longer than main usually goes without a push, so a newer push
+# never cancels a build in progress (none would ever publish). GitHub keeps one
+# pending run per group and replaces it with each newer push, so builds still
+# coalesce to the newest main.
 concurrency:
   group: desktop-dev-channel
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   # As desktop-dev-build.yml: the dev backup service, read from the process
