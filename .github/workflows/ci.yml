@@ -13,6 +13,12 @@ on:
   pull_request:
   push:
     branches: [main]
+  # The merge queue and the nightly run are the only places the full browser
+  # matrix, measurements, perf and macOS lanes run (see "changes"). Pull
+  # requests and pushes run the lanes their diff needs plus a Chromium smoke.
+  merge_group:
+  schedule:
+    - cron: "23 5 * * *"
 
 permissions:
   contents: read
@@ -26,8 +32,34 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  javascript_checks:
+  # Decides which lanes this change needs (scripts/ci-changes.mjs). Lanes it
+  # turns off report "skipped", which CI required accepts only for that reason.
+  changes:
     if: github.event_name != 'workflow_dispatch'
+    name: Select CI lanes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.lanes.outputs.code }}
+      rust: ${{ steps.lanes.outputs.rust }}
+      protection: ${{ steps.lanes.outputs.protection }}
+      full: ${{ steps.lanes.outputs.full }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          # The merge commit's first parent is the base branch tip (pull
+          # requests) or the previous main commit (squash merges).
+          fetch-depth: 2
+      - name: Classify the change
+        id: lanes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: node scripts/ci-changes.mjs HEAD^1 HEAD
+
+  javascript_checks:
+    needs: [changes]
+    if: github.event_name != 'workflow_dispatch' && needs.changes.outputs.code == 'true'
     name: JavaScript checks
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -43,7 +75,8 @@ jobs:
         run: ./bin/pnpm exec vite build
 
   javascript:
-    if: github.event_name != 'workflow_dispatch'
+    needs: [changes]
+    if: github.event_name != 'workflow_dispatch' && needs.changes.outputs.code == 'true'
     name: JavaScript (${{ matrix.shard }}/8)
     runs-on: ubuntu-24.04
     # Vitest shards by path hash and equal file count, not duration, so slow
@@ -74,11 +107,12 @@ jobs:
           retention-days: 7
 
   agent_protection:
-    if: github.event_name != 'workflow_dispatch'
+    needs: [changes]
+    if: github.event_name != 'workflow_dispatch' && needs.changes.outputs.protection == 'true'
     name: Protected agents (macOS)
     runs-on: macos-15
     # Native pinned runtime builds add cold compilation to the kernel fixtures.
-    timeout-minutes: 45
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -118,7 +152,8 @@ jobs:
           retention-days: 7
 
   native:
-    if: github.event_name != 'workflow_dispatch'
+    needs: [changes]
+    if: github.event_name != 'workflow_dispatch' && needs.changes.outputs.rust == 'true'
     name: Rust and tool integration
     # Select one runner class, shared by native and browser jobs below.
     # Use the PR author so rerunning a bot PR keeps standard runners.
@@ -236,7 +271,8 @@ jobs:
         run: cargo test -p Colmenis -p colmenis-agent-controller -p colmenis-credential-store -p colmenis-mesh-compute --locked --no-fail-fast
 
   measurements:
-    if: github.event_name != 'workflow_dispatch'
+    needs: [changes]
+    if: github.event_name != 'workflow_dispatch' && needs.changes.outputs.full == 'true'
     name: Browser measurements
     runs-on: ubuntu-24.04
     # Match package.json's Playwright version and pin immutable browser/OS layers.
@@ -248,7 +284,7 @@ jobs:
         shell: bash
     env:
       HOME: /root
-    timeout-minutes: 15
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -297,7 +333,8 @@ jobs:
           retention-days: 7
 
   perf_smoke:
-    if: github.event_name != 'workflow_dispatch'
+    needs: [changes]
+    if: github.event_name != 'workflow_dispatch' && needs.changes.outputs.full == 'true'
     name: Perf suite smoke check
     runs-on: ubuntu-24.04
     # Keep the perf harness isolated from browser measurements and other work.
@@ -309,7 +346,7 @@ jobs:
         shell: bash
     env:
       HOME: /root
-    timeout-minutes: 15
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -332,7 +369,8 @@ jobs:
           retention-days: 7
 
   browser_fixture:
-    if: github.event_name != 'workflow_dispatch'
+    needs: [changes]
+    if: github.event_name != 'workflow_dispatch' && needs.changes.outputs.code == 'true'
     name: Native browser fixture
     strategy:
       matrix:
@@ -377,11 +415,13 @@ jobs:
           retention-days: 7
 
   browser:
-    if: github.event_name != 'workflow_dispatch'
+    if: github.event_name != 'workflow_dispatch' && needs.changes.outputs.full == 'true'
     name: Browser journeys (${{ matrix.engine }}, ${{ matrix.shard }}/${{ matrix.shards }})
+    # The full matrix: merge queue and nightly only. Pull requests and pushes
+    # run browser_smoke instead.
     # Measurements stay isolated on their own runner, not on our critical path.
     # CI required still requires their success independently of these jobs.
-    needs: [browser_fixture]
+    needs: [changes, browser_fixture]
     runs-on: *linux_8core_or_standard
     # Match package.json's Playwright version and pin immutable browser/OS layers.
     container:
@@ -480,94 +520,15 @@ jobs:
           path: test-results/browser
           retention-days: 7
 
-  media_recorder:
-    if: github.event_name != 'workflow_dispatch'
-    name: WebKit recording (macOS)
-    # Playwright disables ENABLE_MEDIA_RECORDER in its GTK/WPE builds.
-    # Keep the real recorder and every assertion on the supported WebKit host.
-    runs-on: macos-15
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - name: Install pinned WebKit
-        run: ./bin/pnpm exec playwright install webkit
-      - name: Recording journeys
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/browser/ci-report.json
-        run: ./bin/node scripts/ci-test-report.mjs kind=playwright report=test-results/browser/ci-report.json evidence=test-results/browser/ci-timing.json title="WebKit recording (macOS)" -- ./bin/pnpm test:browser --project webkit --grep @media-recorder --no-deps --reporter=list,json
-      - name: Recording evidence
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: browser-media-recorder-webkit
-          path: test-results/browser
-          retention-days: 7
-
-  # Advisory flake check: repeat the tests a pull request changes. These lanes
-  # skip when no test changed, so they stay out of CI required (which rejects
-  # skipped lanes); their own statuses and step summaries carry the result.
-  flake_select:
-    if: github.event_name == 'pull_request'
-    name: Flake check selection
+  # Pull requests and pushes: a Chromium subset of the critical journeys,
+  # listed in tests/browser/smoke-specs.txt, instead of the full two-engine
+  # matrix, which runs in the merge queue and nightly. Add a spec to the list
+  # when a journey must block a pull request.
+  browser_smoke:
+    needs: [changes, browser_fixture]
+    if: github.event_name != 'workflow_dispatch' && needs.changes.outputs.code == 'true' && needs.changes.outputs.full != 'true'
+    name: Browser smoke (chromium, ${{ matrix.shard }}/2)
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    outputs:
-      vitest: ${{ steps.select.outputs.vitest }}
-      browser: ${{ steps.select.outputs.browser }}
-      browser_shards: ${{ steps.select.outputs.browser_shards }}
-      browser_shard_total: ${{ steps.select.outputs.browser_shard_total }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-          # The merge commit's first parent is the base branch tip, so this
-          # diff is exactly the pull request's change without a full clone.
-          fetch-depth: 2
-      - uses: ./.github/actions/setup
-      - name: Map changed hunks to tests
-        id: select
-        run: ./bin/node scripts/flake-check.mjs select HEAD^1 HEAD
-
-  flake_vitest:
-    name: Flake check (Vitest, ${{ matrix.batch }}/2)
-    needs: [flake_select]
-    if: needs.flake_select.outputs.vitest != ''
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        batch: [1, 2]
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - name: Repeat changed Vitest tests
-        env:
-          # Match the JavaScript lane's worker contention.
-          COLMENIS_TEST_WORKERS: "2"
-          SELECTED: ${{ needs.flake_select.outputs.vitest }}
-        # Keep ten independent repetitions without serial setup consuming
-        # the job budget; each batch retains two-worker contention.
-        run: ./bin/node scripts/flake-check.mjs vitest --iterations=5 $SELECTED
-      - name: Vitest iteration reports
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: flake-vitest-${{ matrix.batch }}
-          path: test-results/flake
-          retention-days: 7
-
-  flake_browser:
-    name: Flake check (${{ matrix.engine }}, ${{ matrix.shard }}/${{ needs.flake_select.outputs.browser_shard_total }})
-    needs: [flake_select, browser_fixture]
-    if: needs.flake_select.outputs.browser != ''
-    runs-on: ubuntu-24.04
-    # Match package.json's Playwright version and pin immutable browser/OS layers.
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
       options: --init --ipc=host
@@ -577,13 +538,11 @@ jobs:
     env:
       HOME: /root
       COLMENIS_BROWSER_FIXTURE_DIR: target/ci-browser-fixture
-    timeout-minutes: 30
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, webkit]
-        # flake-check.mjs sizes this so a whole-file selection fits the timeout.
-        shard: ${{ fromJSON(needs.flake_select.outputs.browser_shards) }}
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -593,11 +552,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           browsers: "true"
-          browser-engine: ${{ matrix.engine }}
-      # A failed request can leave a socket alive after a successful retry.
-      # https://github.com/actions/toolkit/issues/2575
-      # download-path is emitted only after download and digest checks succeed.
-      # The next step requires that signal even when this step times out.
+          browser-engine: chromium
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         id: fixture-download
         timeout-minutes: 1
@@ -617,29 +572,63 @@ jobs:
           sha256sum --check SHA256SUMS
           test -x fixture-bridge
           test -x colmenisodz
-      # retries stay 0, so every failed repetition reports as unexpected.
-      - name: Repeat changed journeys
+      - name: Smoke journeys
         env:
+          COLMENIS_BROWSER_WORKERS: "2"
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/browser/ci-report.json
-          SELECTED: ${{ needs.flake_select.outputs.browser }}
-        run: ./bin/node scripts/ci-test-report.mjs kind=playwright report=test-results/browser/ci-report.json evidence=test-results/browser/ci-timing.json title="Flake check (${{ matrix.engine }}, ${{ matrix.shard }}/${{ needs.flake_select.outputs.browser_shard_total }})" -- ./bin/pnpm test:browser:ci --project ${{ matrix.engine }} --no-deps --repeat-each=10 --shard=${{ matrix.shard }}/${{ needs.flake_select.outputs.browser_shard_total }} --reporter=list,json $SELECTED
-      - name: Browser repetition evidence
+        run: ./bin/node scripts/ci-test-report.mjs kind=playwright report=test-results/browser/ci-report.json evidence=test-results/browser/ci-timing.json title="Browser smoke (chromium, ${{ matrix.shard }}/2)" -- ./bin/pnpm test:browser:ci --project chromium --no-deps --shard=${{ matrix.shard }}/2 --reporter=list,json $(cat tests/browser/smoke-specs.txt)
+      - name: Browser evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: flake-browser-${{ matrix.engine }}-${{ matrix.shard }}
+          name: browser-smoke-${{ matrix.shard }}
+          path: test-results/browser
+          retention-days: 7
+
+  media_recorder:
+    needs: [changes]
+    if: github.event_name != 'workflow_dispatch' && needs.changes.outputs.full == 'true'
+    name: WebKit recording (macOS)
+    # Playwright disables ENABLE_MEDIA_RECORDER in its GTK/WPE builds.
+    # Keep the real recorder and every assertion on the supported WebKit host.
+    runs-on: macos-15
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Install pinned WebKit
+        run: ./bin/pnpm exec playwright install webkit
+      - name: Recording journeys
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/browser/ci-report.json
+        run: ./bin/node scripts/ci-test-report.mjs kind=playwright report=test-results/browser/ci-report.json evidence=test-results/browser/ci-timing.json title="WebKit recording (macOS)" -- ./bin/pnpm test:browser --project webkit --grep @media-recorder --no-deps --reporter=list,json
+      - name: Recording evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-media-recorder-webkit
           path: test-results/browser
           retention-days: 7
 
   required:
     name: ${{ github.event_name == 'workflow_dispatch' && 'Automatic CI (not requested)' || 'CI required' }}
     if: always() && github.event_name != 'workflow_dispatch'
-    needs: [javascript_checks, javascript, native, measurements, perf_smoke, browser_fixture, browser, media_recorder, agent_protection]
+    needs: [changes, javascript_checks, javascript, native, measurements, perf_smoke, browser_fixture, browser, browser_smoke, media_recorder, agent_protection]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - name: Require every lane and every shard
+      # A lane must succeed when its change filter turned it on. It may be
+      # skipped only when the filter turned it off, so a lane that was skipped
+      # because an earlier job failed still fails this check.
+      - name: Require every lane the change selected
         env:
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          RUST: ${{ needs.changes.outputs.rust }}
+          PROTECTION: ${{ needs.changes.outputs.protection }}
+          FULL: ${{ needs.changes.outputs.full }}
           JAVASCRIPT_CHECKS: ${{ needs.javascript_checks.result }}
           JAVASCRIPT: ${{ needs.javascript.result }}
           NATIVE: ${{ needs.native.result }}
@@ -647,9 +636,24 @@ jobs:
           PERF_SMOKE: ${{ needs.perf_smoke.result }}
           FIXTURE: ${{ needs.browser_fixture.result }}
           BROWSER: ${{ needs.browser.result }}
+          BROWSER_SMOKE: ${{ needs.browser_smoke.result }}
           MEDIA_RECORDER: ${{ needs.media_recorder.result }}
           AGENT_PROTECTION: ${{ needs.agent_protection.result }}
         run: |
-          for result in "$JAVASCRIPT_CHECKS" "$JAVASCRIPT" "$NATIVE" "$MEASUREMENTS" "$PERF_SMOKE" "$FIXTURE" "$BROWSER" "$MEDIA_RECORDER" "$AGENT_PROTECTION"; do
-            test "$result" = success || exit 1
-          done
+          test "$CHANGES" = success || exit 1
+          # lane RESULT SELECTED: success when selected, else skipped.
+          lane() {
+            if [ "$2" = true ]; then test "$1" = success; else test "$1" = skipped; fi
+          }
+          smoke=false
+          if [ "$CODE" = true ] && [ "$FULL" != true ]; then smoke=true; fi
+          lane "$JAVASCRIPT_CHECKS" "$CODE" || exit 1
+          lane "$JAVASCRIPT" "$CODE" || exit 1
+          lane "$FIXTURE" "$CODE" || exit 1
+          lane "$BROWSER_SMOKE" "$smoke" || exit 1
+          lane "$NATIVE" "$RUST" || exit 1
+          lane "$AGENT_PROTECTION" "$PROTECTION" || exit 1
+          lane "$BROWSER" "$FULL" || exit 1
+          lane "$MEASUREMENTS" "$FULL" || exit 1
+          lane "$PERF_SMOKE" "$FULL" || exit 1
+          lane "$MEDIA_RECORDER" "$FULL" || exit 1

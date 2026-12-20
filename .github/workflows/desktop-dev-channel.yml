@@ -2,7 +2,7 @@
 name: Desktop dev channel
 run-name: Dev channel build of ${{ github.sha }}
 
-# Every push to main builds the dev profile (config/colmenis/dev.conf, signing in
+# Once a day (and on demand), main builds the dev profile (config/colmenis/dev.conf, signing in
 # to builderlab.dev.colmenis.ai) as X.Y.Z-dev.N (tauri.conf.json's version and
 # this workflow's run number) and serves it on
 # https://updates.colmenis.ai/desktop/dev/latest.json, so installed dev builds
@@ -15,22 +15,23 @@ run-name: Dev channel build of ${{ github.sha }}
 #
 # The dev key's private half and password live in AWS Secrets Manager and are
 # read only by sign_and_publish, through GitHub OIDC, in the colmenis-desktop-dev
-# environment (deployments only from main). Repository variables:
+# environment (deployments only from main). The daily run builds only when main
+# received a commit in the last 26 hours; workflow_dispatch always builds. A
+# per-push build cost about an hour of macOS and Windows time each. Repository variables:
 # COLMENIS_DEV_UPDATER_PUBLIC_KEY (without it nothing runs), COLMENIS_DEV_ROLE_ARN,
 # COLMENIS_DEV_UPDATER_KEY_SECRET_ID, COLMENIS_DEV_UPDATER_PASSWORD_SECRET_ID,
 # COLMENIS_FEED_BUCKET and, once the CDN exists, COLMENIS_FEED_DISTRIBUTION_ID.
 on:
-  push:
-    branches: [main]
+  schedule:
+    - cron: "17 7 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# A build takes longer than main usually goes without a push, so a newer push
-# never cancels a build in progress (none would ever publish). GitHub keeps one
-# pending run per group and replaces it with each newer push, so builds still
-# coalesce to the newest main.
+# A build takes about an hour, so a newer trigger never cancels a build in
+# progress (none would ever publish). GitHub keeps one pending run per group and
+# replaces it with each newer trigger, so builds still coalesce to the newest main.
 concurrency:
   group: desktop-dev-channel
   cancel-in-progress: false
@@ -59,12 +60,29 @@ jobs:
     timeout-minutes: 5
     outputs:
       version: ${{ steps.version.outputs.version }}
+      build: ${{ steps.fresh.outputs.build }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: src-tauri/tauri.conf.json
           sparse-checkout-cone-mode: false
+      # The scheduled run skips the expensive builds when main has not moved.
+      - name: Check for new commits on main
+        id: fresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          build=true
+          if [[ "$EVENT_NAME" == schedule ]]; then
+            since=$(date -u -d '26 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+            count=$(gh api "repos/$GH_REPO/commits?sha=main&since=$since&per_page=1" --jq length)
+            [[ "$count" -gt 0 ]] || build=false
+          fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
       # SemVer orders X.Y.Z-dev.N by N numerically and below X.Y.Z, and the run
       # number only grows, so each build is newer than the last one served.
       - name: Derive X.Y.Z-dev.N
@@ -80,8 +98,9 @@ jobs:
   macos:
     name: Build dev channel (macOS aarch64 + x64)
     needs: version
+    if: needs.version.outputs.build == 'true'
     runs-on: macos-latest
-    timeout-minutes: 180
+    timeout-minutes: 90
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
@@ -167,8 +186,9 @@ jobs:
   windows:
     name: Build dev channel (Windows x64)
     needs: version
+    if: needs.version.outputs.build == 'true'
     runs-on: windows-2025
-    timeout-minutes: 120
+    timeout-minutes: 90
     defaults:
       run:
         shell: bash
