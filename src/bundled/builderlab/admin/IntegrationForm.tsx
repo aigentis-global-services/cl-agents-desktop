@@ -426,6 +426,10 @@ export function IntegrationForm({
             className="grid gap-2 rounded-lg border border-default p-3"
           >
             <p className="m-0 text-body-sm">{ADMIN_USER_RISK}</p>
+            <p className="m-0 text-body-sm">
+              The key isn’t kept after a refusal. Paste the API key again and
+              tick the box to continue.
+            </p>
             <Checkbox
               label={ADMIN_USER_RISK_ACCEPT}
               checked={acceptRisk}
@@ -445,7 +449,9 @@ export function IntegrationForm({
             )}
           </div>
         )}
-        {problem && error === undefined && (
+        {/* The refusal itself is explained above, so what still blocks saving
+            (such as the key to paste again) must stay visible. */}
+        {problem && (error === undefined || refusedAdmin) && (
           <p className="m-0 text-caption text-subtle">{problem}</p>
         )}
       </form>
