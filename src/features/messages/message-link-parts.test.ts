@@ -3,9 +3,9 @@ import { bareHostParts, messageLinkParts } from "./message-link-parts";
 
 it("recognizes bare and wrapped Colmenis channel, message and thread links", () => {
   const urls = [
-    "buzz://channel/general",
-    `buzz://message?channel=general&id=${"a".repeat(64)}`,
-    `buzz://message?channel=general&id=${"a".repeat(64)}&thread=${"b".repeat(64)}`,
+    "colmenis://channel/general",
+    `colmenis://message?channel=general&id=${"a".repeat(64)}`,
+    `colmenis://message?channel=general&id=${"a".repeat(64)}&thread=${"b".repeat(64)}`,
   ];
   for (const url of urls) {
     for (const text of [url, `<${url}>`]) {
@@ -15,9 +15,9 @@ it("recognizes bare and wrapped Colmenis channel, message and thread links", () 
     }
   }
 });
-it("leaves the retired buzz://open locator as plain text, bare or wrapped", () => {
+it("leaves the retired colmenis://open locator as plain text, bare or wrapped", () => {
   const locator =
-    "buzz://open?target=%7B%22version%22%3A1%2C%22kind%22%3A%22home%22%7D";
+    "colmenis://open?target=%7B%22version%22%3A1%2C%22kind%22%3A%22home%22%7D";
   for (const content of [
     `See ${locator}.`,
     `See <${locator}>.`,
@@ -29,7 +29,7 @@ it("leaves the retired buzz://open locator as plain text, bare or wrapped", () =
   }
 });
 it("keeps Colmenis links with unknown query parameters as links rather than plain text", () => {
-  const url = `buzz://message?channel=general&id=${"a".repeat(64)}&foo=bar`;
+  const url = `colmenis://message?channel=general&id=${"a".repeat(64)}&foo=bar`;
   for (const text of [url, `<${url}>`, `[Reply](${url})`]) {
     const parts = messageLinkParts(`See ${text}.`);
     expect(parts.filter((part) => part.url).map((part) => part.url)).toEqual([
@@ -37,18 +37,18 @@ it("keeps Colmenis links with unknown query parameters as links rather than plai
     ]);
   }
   expect(
-    messageLinkParts("See buzz://channel/general?relay=evil.").filter(
+    messageLinkParts("See colmenis://channel/general?relay=evil.").filter(
       (part) => part.url,
     ),
   ).toEqual([
     {
-      text: "buzz://channel/general?relay=evil",
-      url: "buzz://channel/general?relay=evil",
+      text: "colmenis://channel/general?relay=evil",
+      url: "colmenis://channel/general?relay=evil",
     },
   ]);
 });
 it("does not turn malformed Colmenis addresses into links", () => {
-  const content = "<buzz://message?channel=general&id=bad>";
+  const content = "<colmenis://message?channel=general&id=bad>";
   expect(messageLinkParts(content).some((part) => part.url)).toBe(false);
   expect(
     messageLinkParts(content)
@@ -58,7 +58,7 @@ it("does not turn malformed Colmenis addresses into links", () => {
 });
 
 it("recognizes bare and wrapped URL schemes case-insensitively", () => {
-  const urls = ["BUZZ://channel/general", "HTTPS://example.com/docs"];
+  const urls = ["COLMENIS://channel/general", "HTTPS://example.com/docs"];
   for (const url of urls) {
     for (const text of [url, `<${url}>`]) {
       const parts = messageLinkParts(`See ${text}.`);
@@ -151,7 +151,10 @@ it("keeps balanced bare URL delimiters in the decorated range and trims only unm
 });
 
 it.each([
-  ["https://github.com/block/buzz-app。", "https://github.com/block/buzz-app"],
+  [
+    "https://github.com/aigentis-global-services/cl-agents-desktop。",
+    "https://github.com/aigentis-global-services/cl-agents-desktop",
+  ],
   ["看这个 https://example.com/spec，大家看一下", "https://example.com/spec"],
   ["（https://example.com）", "https://example.com"],
   ["https://example.com/a?b=c。", "https://example.com/a?b=c"],
@@ -161,14 +164,17 @@ it.each([
   ["｢https://example.com｣", "https://example.com"],
   ["https://example.com。大家", "https://example.com"],
   ["https://example.com/a。b", "https://example.com/a"],
-  ["https://github。com/block/buzz-app", "https://github。com/block/buzz-app"],
+  [
+    "https://github。com/aigentis-global-services/cl-agents-desktop",
+    "https://github。com/aigentis-global-services/cl-agents-desktop",
+  ],
   ["https://github．com:8080/x。", "https://github．com:8080/x"],
   ["http://localhost:3000。OK", "http://localhost:3000"],
   ["https://[::1]。OK", "https://[::1]"],
   ["https:///example.com/x。", "https:///example.com/x"],
   [
-    "https://github。com:/block/buzz-app",
-    "https://github。com:/block/buzz-app",
+    "https://github。com:/aigentis-global-services/cl-agents-desktop",
+    "https://github。com:/aigentis-global-services/cl-agents-desktop",
   ],
   ["https://github｡com/x。", "https://github｡com/x"],
   [
@@ -250,10 +256,10 @@ it.each([
 
 it("supports Colmenis labels, escaped label punctuation, and multiple links in prose", () => {
   const parts = messageLinkParts(
-    String.raw`Ask [design](buzz://channel/design), then [Docs \[new\]](https://example.com/docs).`,
+    String.raw`Ask [design](colmenis://channel/design), then [Docs \[new\]](https://example.com/docs).`,
   );
   expect(parts.filter((part) => part.url)).toEqual([
-    { text: "design", label: "design", url: "buzz://channel/design" },
+    { text: "design", label: "design", url: "colmenis://channel/design" },
     {
       text: "Docs [new]",
       label: "Docs [new]",
@@ -267,7 +273,7 @@ it("supports Colmenis labels, escaped label punctuation, and multiple links in p
 
 it.each([
   "[unsafe](javascript:alert(1))",
-  "[bad](buzz://message?channel=general&id=bad)",
+  "[bad](colmenis://message?channel=general&id=bad)",
   "[unfinished](https://example.com",
   "[not a link] (just prose)",
 ])("preserves unsupported or unfinished syntax: %s", (content) => {
@@ -297,14 +303,14 @@ it("bounds repeated unfinished wrappers while retaining a later valid link", () 
 
 it("recognizes bare, wrapped and labelled plugin page links, and not malformed ones", () => {
   const url =
-    "buzz://plugin?id=com.example.catalog&page=detail&route.slug=hello";
+    "colmenis://plugin?id=com.example.catalog&page=detail&route.slug=hello";
   for (const text of [url, `<${url}>`, `[Open](${url})`]) {
     const parts = messageLinkParts(`See ${text}.`);
     expect(parts.filter((part) => part.url).map((part) => part.url)).toEqual([
       url,
     ]);
   }
-  const malformed = "<buzz://plugin?id=Not.Valid>";
+  const malformed = "<colmenis://plugin?id=Not.Valid>";
   expect(messageLinkParts(malformed).some((part) => part.url)).toBe(false);
 });
 

@@ -25,7 +25,7 @@ pub(crate) fn parse(
     let Some(raw) = raw.filter(|value| !value.trim().is_empty()) else {
         return Ok(None);
     };
-    let invalid = "BUZZ_UPDATER_CHANNELS needs unique channel IDs, labels and HTTPS endpoints, including BUZZ_UPDATER_ENDPOINT, plus BUZZ_UPDATER_PUBLIC_KEY";
+    let invalid = "COLMENIS_UPDATER_CHANNELS needs unique channel IDs, labels and HTTPS endpoints, including COLMENIS_UPDATER_ENDPOINT, plus COLMENIS_UPDATER_PUBLIC_KEY";
     let channels: Vec<Channel> = serde_json::from_str(raw).map_err(|_| invalid)?;
     if channels.is_empty() || !has_key {
         return Err(invalid.into());

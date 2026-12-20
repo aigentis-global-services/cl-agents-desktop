@@ -10,7 +10,11 @@ export function SettingsGroup({
   layout?: "rows" | "form" | "cards";
 }) {
   return (
-    <div data-buzz-ui="" className="buzz-settings-group" data-layout={layout}>
+    <div
+      data-colmenis-ui=""
+      className="colmenis-settings-group"
+      data-layout={layout}
+    >
       {children}
     </div>
   );
@@ -34,12 +38,12 @@ export function SettingsGroupExpand({
   if (open && !opened) setOpened(true);
   return (
     <div
-      data-buzz-ui=""
-      className="buzz-settings-group-expand"
+      data-colmenis-ui=""
+      className="colmenis-settings-group-expand"
       data-open={open || undefined}
       inert={!open}
     >
-      <div className="buzz-settings-group-expand-rows">
+      <div className="colmenis-settings-group-expand-rows">
         {opened && children}
       </div>
     </div>

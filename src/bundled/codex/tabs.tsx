@@ -130,7 +130,7 @@ function voiceConfig(current: Config, voice: Config["voice"]): Config {
   const next = readConfig({ ...current, voice });
   return onRecommended(next) ? next : offRecommended(next);
 }
-const STORAGE_KEY = "buzz.codex.provider-defaults.v1";
+const STORAGE_KEY = "colmenis.codex.provider-defaults.v1";
 const SIGN_IN_ERROR = "Codex needs you to sign in.";
 const NOT_INSTALLED = "The Codex integration isn't installed yet.";
 const CONVERSATION_LIMIT = 30;
@@ -728,8 +728,8 @@ function CodexSignIn({
           </div>
           {step === "install" && (
             <p className="m-0 text-body-sm text-subtle">
-              Downloads Buzz's own copy of Codex (about 130 MB) and keeps it on
-              the latest release. Your own installation of Codex will be
+              Downloads Colmenis's own copy of Codex (about 130 MB) and keeps it
+              on the latest release. Your own installation of Codex will be
               unaffected, and uses the same sign-in and settings.
             </p>
           )}
@@ -1176,7 +1176,7 @@ export function createTabs(
             onValueChange={(effort) => setDraft({ ...draft, effort })}
           />
           {saveError && (
-            <p role="alert" className="buzz-field-error">
+            <p role="alert" className="colmenis-field-error">
               {saveError}
             </p>
           )}
@@ -1201,8 +1201,8 @@ export function createTabs(
           ) : null}
           {action?.step === "install" && !installing.running && (
             <p className="m-0 text-body-sm text-subtle">
-              Downloads Buzz's own copy of Codex (about 130 MB) and keeps it on
-              the latest release. Your own installation of Codex will be
+              Downloads Colmenis's own copy of Codex (about 130 MB) and keeps it
+              on the latest release. Your own installation of Codex will be
               unaffected, and uses the same sign-in and settings.
             </p>
           )}
@@ -1775,7 +1775,7 @@ export function createTabs(
             ref={saveErrorRef}
             tabIndex={-1}
             role="alert"
-            className="buzz-field-error"
+            className="colmenis-field-error"
           >
             {error}
           </p>
@@ -1840,7 +1840,7 @@ export function createTabs(
               description={
                 bound
                   ? "The adapter selects a workspace for each conversation session."
-                  : "Codex starts here with full access to your files and network. Buzz tools run inside the app. Inherited MCP tools are disabled."
+                  : "Codex starts here with full access to your files and network. Colmenis tools run inside the app. Inherited MCP tools are disabled."
               }
             >
               <Input
@@ -1848,7 +1848,7 @@ export function createTabs(
                   bound ? "Selected when the session starts" : draft.workspace
                 }
                 readOnly={!!bound}
-                placeholder="~/.buzz"
+                placeholder="~/.colmenis"
                 disabled={saving}
                 onValueChange={(workspace) => setDraft({ ...draft, workspace })}
               />

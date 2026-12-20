@@ -33,7 +33,7 @@ const runtime = new PluginRuntime(root, async () => voiceNotes);
 const conversation = new ConversationService(root);
 const plugin = {
   manifest: {
-    id: "buzz.voice-notes",
+    id: "colmenis.voice-notes",
     name: "Voice Notes",
     apiVersion: 1 as const,
   },
@@ -62,7 +62,7 @@ const urls = new Map([[attachment.url, initialAudio]]);
 const initial = message(
   viewer,
   "general",
-  `The voice-note card from the old Buzz app.\n[Voice note](${attachment.url})`,
+  `The voice-note card from the the classic app app.\n[Voice note](${attachment.url})`,
   1,
   attachmentMessage("", [attachment], "https://fixture.test").tags,
 );

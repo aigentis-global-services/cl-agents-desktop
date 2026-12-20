@@ -1,6 +1,7 @@
 use super::*;
 use serde_json::Value;
 
+// Wire format, kept for compatibility with stored events.
 const KIT_TAG: &str = "buzz-channel-kit-v1";
 const ME_KIT_TAG: &str = "buzz-me-kit-v1";
 const MANIFEST_TAG: &str = "buzz-channel-kit-v2";

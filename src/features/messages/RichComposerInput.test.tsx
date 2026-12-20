@@ -272,7 +272,7 @@ it("types into a mention-heavy draft without redrawing its chips, which still fo
 });
 
 it("edits a channel link as one chip: Backspace, Delete and typing remove it whole, arrows step over it, undo restores it", async () => {
-  const link = "[\\#general](buzz://channel/general)";
+  const link = "[\\#general](colmenis://channel/general)";
   const text = `see ${link} now`;
   const start = 4,
     end = start + link.length;
@@ -306,7 +306,7 @@ it("edits a channel link as one chip: Backspace, Delete and typing remove it who
 });
 
 it("restores a channel link saved as editable text as one chip", async () => {
-  const link = "[\\#general](buzz://channel/general)";
+  const link = "[\\#general](colmenis://channel/general)";
   const end = 4 + link.length;
   const h = mount(
     mentionDraft({
@@ -339,20 +339,20 @@ it("restores a channel link saved as editable text as one chip", async () => {
 });
 
 it("keeps a bare channel URL editable as text", async () => {
-  const text = "see buzz://channel/genx";
+  const text = "see colmenis://channel/genx";
   const h = mount(mentionDraft(text));
   act(() => {
     h.input.focus();
     h.input.setSelectionRange(text.length, text.length);
   });
   await userEvent.setup().keyboard("{Backspace}");
-  expect(h.draft().text).toMatch(/^see buzz:\/\/channel\/genx?$/);
+  expect(h.draft().text).toMatch(/^see colmenis:\/\/channel\/genx?$/);
 });
 
 it.each(["bold", "italic"])(
   "restores a channel link in %s as one chip without losing its format",
   async (mark) => {
-    const link = "[\\#general](buzz://channel/general)";
+    const link = "[\\#general](colmenis://channel/general)";
     const end = 4 + link.length;
     const h = mount(
       mentionDraft({

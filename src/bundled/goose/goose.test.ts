@@ -1,5 +1,5 @@
 import { createAgentActivity } from "../../features/agents/activity";
-import { sessionTools } from "../../buzz-mcp/session-tools";
+import { sessionTools } from "../../colmenis-mcp/session-tools";
 import { steerPrompt } from "../claude-code/prompt";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -29,7 +29,7 @@ const start = async (tools: ToolServer = ok, silent?: readonly string[]) => {
   });
   const [process] = fake.geese;
   if (!process) throw new Error("goose did not start");
-  /** Opens a session in /work whose Buzz tools `tools` answers. */
+  /** Opens a session in /work whose Colmenis tools `tools` answers. */
   const open = (launch: Partial<Parameters<GooseProcess["open"]>[0]> = {}) =>
     goose.open({ cwd: "/work", systemPrompt: "", tools, ...launch });
   return { goose, open, process, fake };
@@ -444,11 +444,11 @@ describe("GooseProcess", () => {
       GOOSE_TOOL_DEFERRAL: "lookup",
       GOOSE_TOOL_DEFERRAL_ALWAYS_LOAD: sessionTools()
         .filter((tool) => tool.load === "always")
-        .map((tool) => `buzz__${tool.name}`)
+        .map((tool) => `colmenis__${tool.name}`)
         .join(","),
-      BUZZ_PRIVATE_KEY: null,
-      BUZZ_AUTH_TAG: null,
-      BUZZ_RELAY_URL: null,
+      COLMENIS_PRIVATE_KEY: null,
+      COLMENIS_AUTH_TAG: null,
+      COLMENIS_RELAY_URL: null,
       GOOSE_PROVIDER: null,
       GOOSE_MODEL: null,
     });
@@ -463,7 +463,7 @@ describe("GooseProcess", () => {
     expect((await start()).process.options.env).not.toHaveProperty(
       "DATABRICKS_HOST",
     );
-    vi.stubEnv("VITE_BUZZ_DATABRICKS_HOST", "https://workspace.example/");
+    vi.stubEnv("VITE_COLMENIS_DATABRICKS_HOST", "https://workspace.example/");
     try {
       expect((await start()).process.options.env).toMatchObject({
         DATABRICKS_HOST: "https://workspace.example/",
@@ -489,7 +489,7 @@ describe("GooseProcess", () => {
       return {
         ...process,
         write: async (data) => {
-          if (!data.includes('"method":"_buzz/security/capabilities"'))
+          if (!data.includes('"method":"_colmenis/security/capabilities"'))
             return process.write(data);
           const { id: request } = JSON.parse(data);
           options.onStdout?.(
@@ -512,7 +512,7 @@ describe("GooseProcess", () => {
         GooseProcess.start(spawn, {
           cwd: "/work",
           protected: true,
-          env: { BUZZ_SECURITY_URL: url },
+          env: { COLMENIS_SECURITY_URL: url },
         }),
       ).rejects.toThrow(
         "Protected Goose's security gate is in the wrong state",
@@ -526,7 +526,7 @@ describe("GooseProcess", () => {
     await GooseProcess.start(spawn, {
       cwd: "/work",
       protected: true,
-      env: { BUZZ_SECURITY_URL: "http://127.0.0.1:1/" },
+      env: { COLMENIS_SECURITY_URL: "http://127.0.0.1:1/" },
     });
     expect(fake.geese[0]?.killed).toBe(false);
     expect(fake.geese[0]?.options.secrets).toBeUndefined();
@@ -541,7 +541,7 @@ describe("GooseProcess", () => {
       return {
         ...process,
         write: async (data) => {
-          if (!data.includes('"method":"_buzz/security/capabilities"'))
+          if (!data.includes('"method":"_colmenis/security/capabilities"'))
             return process.write(data);
           const { id: request } = JSON.parse(data);
           options.onStdout?.(
@@ -574,9 +574,9 @@ describe("GooseProcess", () => {
   it("opens a session with its own Colmenis MCP server and its system prompt", async () => {
     const { open, process, fake } = await start();
     const session = await open({ systemPrompt: "Be Colmenis" });
-    const buzz = {
+    const colmenis = {
       type: "http",
-      name: "buzz",
+      name: "colmenis",
       url: "http://127.0.0.1:40001/mcp",
       headers: [{ name: "Authorization", value: "Bearer token-1" }],
     };
@@ -584,11 +584,11 @@ describe("GooseProcess", () => {
     expect(process.opened).toEqual([
       {
         cwd: "/work",
-        mcpServers: [buzz],
+        mcpServers: [colmenis],
         _meta: {
           enabledExtensions: [
             { type: "platform", name: "developer" },
-            { type: "mcp", server: buzz },
+            { type: "mcp", server: colmenis },
           ],
         },
       },
@@ -645,7 +645,7 @@ describe("GooseProcess", () => {
     await expect(settled).resolves.toEqual({
       ok: false,
       error:
-        "Buzz stopped this session's tools: another program used their token",
+        "Colmenis stopped this session's tools: another program used their token",
     });
     expect(session.open).toBe(false);
     await flush();
@@ -1990,25 +1990,28 @@ describe("stepLabel", () => {
     expect(
       stepLabel({
         sessionUpdate: "tool_call",
-        title: "buzz: send",
+        title: "colmenis: send",
         rawInput: { text: "hi", path: "/a/b/notes.md" },
       }),
-    ).toEqual({ tool: "send", target: "notes.md", origin: "buzz" });
-    // goose spells a Buzz tool's name with spaces in the title and exactly in
+    ).toEqual({ tool: "send", target: "notes.md", origin: "colmenis" });
+    // goose spells a Colmenis tool's name with spaces in the title and exactly in
     // `_meta`, with its extension. The step reports the bare name and its
     // origin, which the step text titles.
-    const buzz = stepLabel({
+    const colmenis = stepLabel({
       sessionUpdate: "tool_call",
-      title: "buzz: channel list",
+      title: "colmenis: channel list",
       _meta: {
         goose: {
-          toolCall: { toolName: "buzz__channel_list", extensionName: "buzz" },
+          toolCall: {
+            toolName: "colmenis__channel_list",
+            extensionName: "colmenis",
+          },
         },
       },
     });
-    expect(buzz).toEqual({ tool: "channel_list", origin: "buzz" });
-    expect(buzz && stepText(buzz)).toBe("List channels");
-    // goose's own `edit` and another extension's `search` are not Buzz's.
+    expect(colmenis).toEqual({ tool: "channel_list", origin: "colmenis" });
+    expect(colmenis && stepText(colmenis)).toBe("List channels");
+    // goose's own `edit` and another extension's `search` are not Colmenis's.
     for (const [toolName, extensionName, tool] of [
       ["edit", "developer", "edit"],
       ["docs__search", "docs", "search"],

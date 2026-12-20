@@ -41,11 +41,11 @@ vi.mock("../bundled", async () => {
   return {
     bundledPlugins: [
       {
-        manifest: { id: "buzz.channels", name: "Channels", apiVersion: 1 },
+        manifest: { id: "colmenis.channels", name: "Channels", apiVersion: 1 },
         module: await import("../bundled/channels"),
       },
       {
-        manifest: { id: "buzz.repos", name: "Repositories", apiVersion: 1 },
+        manifest: { id: "colmenis.repos", name: "Repositories", apiVersion: 1 },
         module: await import("../bundled/repos"),
       },
       {
@@ -57,7 +57,7 @@ vi.mock("../bundled", async () => {
         module: await import("./sidebar-plugin.fixture"),
       },
       {
-        manifest: { id: "buzz.profiles", name: "Profiles", apiVersion: 1 },
+        manifest: { id: "colmenis.profiles", name: "Profiles", apiVersion: 1 },
         module: {
           ...profiles,
           apply(ctx) {
@@ -66,7 +66,10 @@ vi.mock("../bundled", async () => {
               id: "draft-companion",
               title: "Draft companion",
               matches: (target) => target === "fixture:companion",
-              launcher: { icon: "/buzz-mark.svg", target: "fixture:companion" },
+              launcher: {
+                icon: "/colmenis-mark.svg",
+                target: "fixture:companion",
+              },
               component: () => <Input aria-label="Companion note" />,
             });
           },
@@ -159,9 +162,9 @@ async function setup(
       disconnect() {}
     },
   );
-  vi.stubEnv("VITE_BUZZ_LIVE", "1");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "1");
   localStorage.setItem(
-    `buzz-client.v1:${viewer}`,
+    `colmenis-client.v1:${viewer}`,
     JSON.stringify({
       profile: { name: "Local name", picture: "" },
       memberships: [{ id: origin, name: "Fixture community" }],
@@ -402,7 +405,7 @@ it("shares its resizable width between a page sidebar and Messages, including th
     await appServices.navigation.open({
       version: 1,
       kind: "page",
-      pluginId: "buzz.channels",
+      pluginId: "colmenis.channels",
       pageId: "channels",
     });
   });
@@ -505,7 +508,7 @@ it.each([
           await services?.navigation.open({
             version: 1,
             kind: "page",
-            pluginId: "buzz.channels",
+            pluginId: "colmenis.channels",
             pageId: "channels",
           });
         });
@@ -879,7 +882,7 @@ it("asks before any Settings dismissal discards unsaved profile edits", async ()
   await user.keyboard("{Escape}");
   await keepEditing();
   await user.click(
-    document.querySelector(".buzz-dialog-backdrop") as HTMLElement,
+    document.querySelector(".colmenis-dialog-backdrop") as HTMLElement,
   );
   await keepEditing();
   await user.click(
@@ -887,7 +890,7 @@ it("asks before any Settings dismissal discards unsaved profile edits", async ()
   );
   await confirmation();
   // The confirmation needs a deliberate choice; its backdrop does nothing.
-  const backdrops = document.querySelectorAll(".buzz-dialog-backdrop");
+  const backdrops = document.querySelectorAll(".colmenis-dialog-backdrop");
   await user.click(backdrops[backdrops.length - 1] as HTMLElement);
   expect(await confirmation()).toBeVisible();
   // Escape backs out of the prompt, not out of Settings.
@@ -1119,7 +1122,7 @@ it("opens Software updates and checks from the macOS menu request, not behind a 
   const updates = services.updates;
   const request = () =>
     act(() => {
-      window.dispatchEvent(new Event("buzz:check-for-updates"));
+      window.dispatchEvent(new Event("colmenis:check-for-updates"));
     });
   const confirmation = document.createElement("div");
   confirmation.setAttribute("role", "alertdialog");

@@ -196,7 +196,7 @@ test("workflow editor preserves YAML, resolves exact saves, retains conflicts an
       data: { items: [], partial: false },
     }),
   );
-  const empty = page.locator(".buzz-empty-state");
+  const empty = page.locator(".colmenis-empty-state");
   await expect(
     empty.getByText("Automations that keep your community moving."),
   ).toBeVisible();
@@ -511,7 +511,7 @@ test("history stays lazy and paged; an unknown run never repeats or locks", asyn
     1,
   );
   await page.evaluate(() => window.workflowFixture.finish("unknown"));
-  // Like base Buzz, a lost run receipt informs but never locks the workflow.
+  // Like base Colmenis, a lost run receipt informs but never locks the workflow.
   await expect(editor.run).toBeEnabled();
   await expect(page.getByText(/The run may have started/)).toBeVisible();
   await button("Close editor").click();

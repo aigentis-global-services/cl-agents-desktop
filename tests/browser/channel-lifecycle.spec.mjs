@@ -16,7 +16,7 @@ async function openLifecycle(page, app) {
 }
 
 test.use({
-  enabledPlugins: ["buzz.workflows"],
+  enabledPlugins: ["colmenis.workflows"],
   productionBroker: true,
   channelLifecycle: true,
   historyCounts: { alpha: 2, beta: 1 },
@@ -29,7 +29,7 @@ test("archive confirmation returns focus on cancel and retains the conversation 
   app,
 }, testInfo) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-appearance.v1", "dark"),
+    localStorage.setItem("colmenis-appearance.v1", "dark"),
   );
   await openLifecycle(page, app);
   const sidebar = page.getByRole("navigation", { name: "Subscribed channels" });
@@ -78,7 +78,7 @@ test("archive confirmation returns focus on cancel and retains the conversation 
     await expect(
       menu
         .getByRole("menuitem", { name, exact: true })
-        .locator(".buzz-menu-icon svg"),
+        .locator(".colmenis-menu-icon svg"),
     ).toHaveCount(1);
   }
   await page.unroute("**/api/relay/primary/query", permissionRoute);
@@ -153,7 +153,9 @@ test("archive confirmation returns focus on cancel and retains the conversation 
   ).toHaveCount(0);
   // The wrapping pill must leave empty history readable at enlarged text.
   await page.setViewportSize({ width: 480, height: 950 });
-  await page.evaluate(() => localStorage.setItem("buzz-font-scale.v1", "2"));
+  await page.evaluate(() =>
+    localStorage.setItem("colmenis-font-scale.v1", "2"),
+  );
   await page.reload();
   await expect(unarchive).toBeInViewport();
   const emptyTitle = page.getByRole("heading", {
@@ -938,7 +940,7 @@ test.describe("remote Solo unarchive", () => {
       history.getByRole("heading", { name: "No messages yet.", exact: true }),
     ).toBeVisible();
     await expect(history).not.toHaveAttribute(
-      "data-buzz-launch-pending",
+      "data-colmenis-launch-pending",
       "settling",
     );
     const outside = page.getByRole("button", {

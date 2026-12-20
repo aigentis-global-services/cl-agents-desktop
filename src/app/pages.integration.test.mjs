@@ -17,15 +17,15 @@ test("the app runtime exposes ready bundled pages and removes them on disable", 
   );
   const values = new Map([
     [
-      "buzzodz.plugins.v1",
+      "colmenisodz.plugins.v1",
       JSON.stringify({
         version: 3,
         enabled: {
-          "buzz.emoji": false,
-          "buzz.mentions": false,
-          "buzz.reminders": false,
-          "buzz.workflows": false,
-          "buzz.relay-notes": true,
+          "colmenis.emoji": false,
+          "colmenis.mentions": false,
+          "colmenis.reminders": false,
+          "colmenis.workflows": false,
+          "colmenis.relay-notes": true,
         },
       }),
     ],
@@ -45,22 +45,22 @@ test("the app runtime exposes ready bundled pages and removes them on disable", 
     await vi.waitFor(() =>
       assert.equal(
         services.accountActions.snapshot()[0]?.key,
-        "buzz.feedback/send",
+        "colmenis.feedback/send",
       ),
     );
     const firstFeedback = services.accountActions.snapshot()[0];
-    await services.plugins.change("disable", "buzz.feedback");
+    await services.plugins.change("disable", "colmenis.feedback");
     assert.deepEqual(services.accountActions.snapshot(), []);
-    await services.plugins.change("enable", "buzz.feedback");
+    await services.plugins.change("enable", "colmenis.feedback");
     await vi.waitFor(() =>
       assert.equal(
         services.accountActions.snapshot()[0]?.key,
-        "buzz.feedback/send",
+        "colmenis.feedback/send",
       ),
     );
     assert.notEqual(services.accountActions.snapshot()[0], firstFeedback);
     await settle();
-    const docsId = "buzz.docs";
+    const docsId = "colmenis.docs";
     const docsPage = () =>
       services.pages.snapshot().find((page) => page.pluginId === docsId);
     const docsPanel = () =>
@@ -79,7 +79,7 @@ test("the app runtime exposes ready bundled pages and removes them on disable", 
       renderToStaticMarkup(createElement(documents.component)),
       /Connect to your community to open docs/,
     );
-    assert.equal(docsPanel()?.key, "buzz.docs/doc");
+    assert.equal(docsPanel()?.key, "colmenis.docs/doc");
     assert.equal(docsPanel()?.addressable, true);
     assert.ok(docsTools().some(({ name }) => name === "doc_get"));
     await services.plugins.change("disable", docsId);
@@ -97,18 +97,18 @@ test("the app runtime exposes ready bundled pages and removes them on disable", 
       services.plugins
         .snapshot()
         .configuration.catalog.plugins.some(
-          (plugin) => plugin.manifest.id === "buzz.relay-notes",
+          (plugin) => plugin.manifest.id === "colmenis.relay-notes",
         ),
       false,
     );
     assert.equal(
       services.pages
         .snapshot()
-        .some((page) => page.pluginId === "buzz.relay-notes"),
+        .some((page) => page.pluginId === "colmenis.relay-notes"),
       false,
     );
     const { sessionTools } = await vite.ssrLoadModule(
-      "/src/buzz-mcp/session-tools.ts",
+      "/src/colmenis-mcp/session-tools.ts",
     );
     const toolNames = sessionTools(services.agents.tools()).map(
       (tool) => tool.name,
@@ -133,26 +133,26 @@ test("the app runtime exposes ready bundled pages and removes them on disable", 
       assert.equal(
         plugin.enabledByDefault,
         ![
-          "buzz.docs",
-          "buzz.pi",
-          "buzz.usage",
-          "buzz.reminders",
-          "buzz.workflows",
-          "buzz.mesh-compute",
-          "buzz.focus",
-          "buzz.finder",
-          "buzz.charts",
-          "buzz.drafts-and-sent",
-          "buzz.changesets",
-          "buzz.performance-diagnostics",
+          "colmenis.docs",
+          "colmenis.pi",
+          "colmenis.usage",
+          "colmenis.reminders",
+          "colmenis.workflows",
+          "colmenis.mesh-compute",
+          "colmenis.focus",
+          "colmenis.finder",
+          "colmenis.charts",
+          "colmenis.drafts-and-sent",
+          "colmenis.changesets",
+          "colmenis.performance-diagnostics",
         ].includes(plugin.manifest.id),
         plugin.manifest.id,
       );
     }
     for (const id of [
-      "buzz.reminders",
-      "buzz.workflows",
-      "buzz.drafts-and-sent",
+      "colmenis.reminders",
+      "colmenis.workflows",
+      "colmenis.drafts-and-sent",
     ]) {
       assert.equal(
         services.pages.snapshot().some((page) => page.pluginId === id),
@@ -160,9 +160,9 @@ test("the app runtime exposes ready bundled pages and removes them on disable", 
       );
     }
     const { respondExternal } = await vite.ssrLoadModule(
-      "/src/buzz-mcp/external.ts",
+      "/src/colmenis-mcp/external.ts",
     );
-    const performancePlugin = "buzz.performance-diagnostics";
+    const performancePlugin = "colmenis.performance-diagnostics";
     const snapshot = "performance_snapshot";
     const hasSnapshot = () =>
       services.agents.tools().some(({ name }) => name === snapshot);
@@ -188,7 +188,7 @@ test("the app runtime exposes ready bundled pages and removes them on disable", 
     await vi.waitFor(() => assert.equal(hasSnapshot(), true));
     const denied = await callSnapshot(["read"]);
     assert.equal(
-      denied.result._meta["buzz/error"].code,
+      denied.result._meta["colmenis/error"].code,
       "authorization_required",
     );
     assert.match(
@@ -198,41 +198,43 @@ test("the app runtime exposes ready bundled pages and removes them on disable", 
     await services.plugins.change("disable", performancePlugin);
     assert.equal(hasSnapshot(), false);
 
-    await services.plugins.change("enable", "buzz.reminders");
+    await services.plugins.change("enable", "colmenis.reminders");
     await vi.waitFor(() =>
       assert.ok(
         services.pages
           .snapshot()
-          .some((page) => page.pluginId === "buzz.reminders"),
+          .some((page) => page.pluginId === "colmenis.reminders"),
       ),
     );
-    await services.plugins.change("disable", "buzz.reminders");
+    await services.plugins.change("disable", "colmenis.reminders");
     assert.equal(
       services.pages
         .snapshot()
-        .some((page) => page.pluginId === "buzz.reminders"),
+        .some((page) => page.pluginId === "colmenis.reminders"),
       false,
     );
     assert.equal(
-      services.pages.snapshot().some((p) => p.pluginId === "buzz.bestie"),
+      services.pages.snapshot().some((p) => p.pluginId === "colmenis.bestie"),
       false,
     );
     assert.equal(
-      services.panels.snapshot().some((p) => p.pluginId === "buzz.bestie"),
+      services.panels.snapshot().some((p) => p.pluginId === "colmenis.bestie"),
       false,
     );
     const messages = services.pages
       .snapshot()
-      .find((page) => page.key === "buzz.channels/channels");
+      .find((page) => page.key === "colmenis.channels/channels");
     assert.equal(messages.primary, true);
     assert.equal(messages.placement, "dock");
     assert.equal(
-      services.pages.snapshot().some((p) => p.key === "buzz.agents/attention"),
+      services.pages
+        .snapshot()
+        .some((p) => p.key === "colmenis.agents/attention"),
       false,
     );
     const inbox = services.pages
       .snapshot()
-      .find((page) => page.pluginId === "buzz.inbox");
+      .find((page) => page.pluginId === "colmenis.inbox");
     assert.equal(inbox.title, "Activity");
     assert.equal(inbox.layout, "workspace");
     assert.equal(inbox.primary, true);
@@ -241,18 +243,20 @@ test("the app runtime exposes ready bundled pages and removes them on disable", 
       /Choose a community to see your activity/,
     );
     const unread = services.relay.snapshot().session.unread;
-    await services.plugins.change("disable", "buzz.inbox");
+    await services.plugins.change("disable", "colmenis.inbox");
     assert.equal(
-      services.pages.snapshot().some((page) => page.key === "buzz.inbox/inbox"),
+      services.pages
+        .snapshot()
+        .some((page) => page.key === "colmenis.inbox/inbox"),
       false,
     );
     assert.equal(services.relay.snapshot().session.unread, unread);
-    await services.plugins.change("enable", "buzz.inbox");
+    await services.plugins.change("enable", "colmenis.inbox");
     await vi.waitFor(() =>
       assert.ok(
         services.pages
           .snapshot()
-          .some((page) => page.key === "buzz.inbox/inbox"),
+          .some((page) => page.key === "colmenis.inbox/inbox"),
       ),
     );
     assert.deepEqual(
@@ -261,60 +265,74 @@ test("the app runtime exposes ready bundled pages and removes them on disable", 
         .map((card) => card.pluginId)
         .sort(),
       // A build without NIP-FI or the development broker has no Builderlab.
-      ["buzz.channels", "buzz.emoji", "buzz.github", "buzz.pairing"],
+      [
+        "colmenis.channels",
+        "colmenis.emoji",
+        "colmenis.github",
+        "colmenis.pairing",
+      ],
     );
     // The device-local template library remains reachable without a selected community.
     assert.equal(
       services.settingsCards
         .snapshot()
-        .find((card) => card.key === "buzz.channels/templates")?.group,
+        .find((card) => card.key === "colmenis.channels/templates")?.group,
       "App",
     );
     // The GitHub plugin keeps rendering and tools while its panel declines URLs.
-    const { setOpenGitHubLinksInBuzz } = await vite.ssrLoadModule(
+    const { setOpenGitHubLinksInColmenis } = await vite.ssrLoadModule(
       "/src/bundled/github/link-preference.ts",
     );
     const githubTargets = [
-      "https://github.com/block/buzz-app",
-      "https://github.com/block/buzz-app/pull/7",
-      "https://github.com/block/buzz-app/issues/7",
-      "https://github.com/block/buzz-app/commit/abcdef1",
+      "https://github.com/aigentis-global-services/cl-agents-desktop",
+      "https://github.com/aigentis-global-services/cl-agents-desktop/pull/7",
+      "https://github.com/aigentis-global-services/cl-agents-desktop/issues/7",
+      "https://github.com/aigentis-global-services/cl-agents-desktop/commit/abcdef1",
     ];
-    assert.equal(services.settingsCards.has("buzz.github/links"), false);
+    assert.equal(services.settingsCards.has("colmenis.github/links"), false);
     const githubSettings = services.settingsCards
       .snapshot()
-      .filter((card) => card.pluginId === "buzz.github");
+      .filter((card) => card.pluginId === "colmenis.github");
     assert.equal(githubSettings.length, 1);
-    assert.equal(githubSettings[0].key, "buzz.github/authors");
+    assert.equal(githubSettings[0].key, "colmenis.github/authors");
     assert.equal(githubSettings[0].title, "GitHub");
     for (const target of githubTargets)
-      assert.equal(services.panels.resolve(target)?.pluginId, "buzz.github");
+      assert.equal(
+        services.panels.resolve(target)?.pluginId,
+        "colmenis.github",
+      );
     const githubLinks = services.conversation.links.snapshot();
-    setOpenGitHubLinksInBuzz(false);
+    setOpenGitHubLinksInColmenis(false);
     for (const target of githubTargets)
       assert.equal(services.panels.resolve(target), undefined);
     assert.deepEqual(services.conversation.links.snapshot(), githubLinks);
-    setOpenGitHubLinksInBuzz(true);
+    setOpenGitHubLinksInColmenis(true);
     for (const target of githubTargets)
-      assert.equal(services.panels.resolve(target)?.pluginId, "buzz.github");
+      assert.equal(
+        services.panels.resolve(target)?.pluginId,
+        "colmenis.github",
+      );
     // Conversation presentation is host-owned in Appearance, not a second plugin page.
-    assert.equal(services.settingsCards.has("buzz.channels/messages"), false);
+    assert.equal(
+      services.settingsCards.has("colmenis.channels/messages"),
+      false,
+    );
     const pairingCard = services.settingsCards
       .snapshot()
-      .find((card) => card.key === "buzz.pairing/mobile");
+      .find((card) => card.key === "colmenis.pairing/mobile");
     assert.ok(pairingCard);
     // Pairing collects its own address, so it also belongs in Personal space.
     assert.equal(pairingCard.personal, true);
-    await services.plugins.change("disable", "buzz.pairing");
-    assert.equal(services.settingsCards.has("buzz.pairing/mobile"), false);
-    await services.plugins.change("enable", "buzz.pairing");
+    await services.plugins.change("disable", "colmenis.pairing");
+    assert.equal(services.settingsCards.has("colmenis.pairing/mobile"), false);
+    await services.plugins.change("enable", "colmenis.pairing");
     await vi.waitFor(() =>
-      assert.ok(services.settingsCards.has("buzz.pairing/mobile")),
+      assert.ok(services.settingsCards.has("colmenis.pairing/mobile")),
     );
     assert.notEqual(
       services.settingsCards
         .snapshot()
-        .find((card) => card.key === "buzz.pairing/mobile"),
+        .find((card) => card.key === "colmenis.pairing/mobile"),
       pairingCard,
     );
     assert.deepEqual(
@@ -323,7 +341,12 @@ test("the app runtime exposes ready bundled pages and removes them on disable", 
         .map((card) => card.pluginId)
         .sort(),
       // A build without NIP-FI or the development broker has no Builderlab.
-      ["buzz.channels", "buzz.emoji", "buzz.github", "buzz.pairing"],
+      [
+        "colmenis.channels",
+        "colmenis.emoji",
+        "colmenis.github",
+        "colmenis.pairing",
+      ],
     );
 
     await vi.waitFor(() =>
@@ -334,12 +357,12 @@ test("the app runtime exposes ready bundled pages and removes them on disable", 
         .snapshot()
         .map((item) => item.pluginId)
         .sort(),
-      ["buzz.agents", "buzz.voice-notes"],
+      ["colmenis.agents", "colmenis.voice-notes"],
     );
-    await services.plugins.change("disable", "buzz.voice-notes");
+    await services.plugins.change("disable", "colmenis.voice-notes");
     assert.deepEqual(
       services.conversation.attachments.snapshot().map((item) => item.pluginId),
-      ["buzz.agents"],
+      ["colmenis.agents"],
     );
     assert.equal(services.conversation.inline.snapshot().length, 1);
     const linkPlugins = () =>
@@ -349,55 +372,58 @@ test("the app runtime exposes ready bundled pages and removes them on disable", 
         .sort();
     await vi.waitFor(() =>
       assert.deepEqual(linkPlugins(), [
-        "buzz.agents",
-        "buzz.github",
-        "buzz.links",
+        "colmenis.agents",
+        "colmenis.github",
+        "colmenis.links",
       ]),
     );
-    await services.plugins.change("disable", "buzz.links");
-    assert.deepEqual(linkPlugins(), ["buzz.agents", "buzz.github"]);
-    await services.plugins.change("enable", "buzz.links");
+    await services.plugins.change("disable", "colmenis.links");
+    assert.deepEqual(linkPlugins(), ["colmenis.agents", "colmenis.github"]);
+    await services.plugins.change("enable", "colmenis.links");
     await vi.waitFor(() =>
       assert.deepEqual(linkPlugins(), [
-        "buzz.agents",
-        "buzz.github",
-        "buzz.links",
+        "colmenis.agents",
+        "colmenis.github",
+        "colmenis.links",
       ]),
     );
     const tools = services.conversation.tools.snapshot();
     const inline = services.conversation.inline.snapshot();
     assert.deepEqual(tools.map((tool) => tool.pluginId).sort(), [
-      "buzz.emoji",
-      "buzz.mentions",
-      "buzz.repos",
+      "colmenis.emoji",
+      "colmenis.mentions",
+      "colmenis.repos",
     ]);
-    for (const id of ["buzz.emoji", "buzz.mentions"]) {
+    for (const id of ["colmenis.emoji", "colmenis.mentions"]) {
       assert.equal(await services.plugins.change("disable", id), false);
       assert.equal(services.conversation.tools.snapshot(), tools);
       assert.equal(services.conversation.inline.snapshot(), inline);
-      assert.equal(services.settingsCards.has("buzz.emoji/custom-emoji"), true);
+      assert.equal(
+        services.settingsCards.has("colmenis.emoji/custom-emoji"),
+        true,
+      );
     }
 
     const { npubEncode } = await import("nostr-tools/nip19");
     const profileTarget = `nostr:${npubEncode("ab".repeat(32))}`;
     assert.equal(
       services.panels.resolve(profileTarget)?.pluginId,
-      "buzz.profiles",
+      "colmenis.profiles",
     );
-    await services.plugins.change("disable", "buzz.profiles");
+    await services.plugins.change("disable", "colmenis.profiles");
     assert.equal(services.panels.resolve(profileTarget), undefined);
-    await services.plugins.change("enable", "buzz.profiles");
+    await services.plugins.change("enable", "colmenis.profiles");
     await vi.waitFor(() =>
       assert.equal(
         services.panels.resolve(profileTarget)?.pluginId,
-        "buzz.profiles",
+        "colmenis.profiles",
       ),
     );
 
     assert.ok(
       !services.panels
         .snapshot()
-        .some((panel) => panel.pluginId === "buzz.agent-activity"),
+        .some((panel) => panel.pluginId === "colmenis.agent-activity"),
     );
     assert.equal(services.conversation.accessories.snapshot().length, 2);
     assert.deepEqual(
@@ -411,30 +437,30 @@ test("the app runtime exposes ready bundled pages and removes them on disable", 
     );
     assert.equal(
       services.conversation.accessories.snapshot()[0].pluginId,
-      "buzz.agent-activity",
+      "colmenis.agent-activity",
     );
-    await services.plugins.change("disable", "buzz.agent-activity");
+    await services.plugins.change("disable", "colmenis.agent-activity");
     assert.equal(services.conversation.accessories.snapshot().length, 0);
-    await services.plugins.change("enable", "buzz.agent-activity");
+    await services.plugins.change("enable", "colmenis.agent-activity");
     await vi.waitFor(() =>
       assert.equal(services.conversation.accessories.snapshot().length, 2),
     );
 
-    await services.plugins.change("enable", "buzz.bestie");
+    await services.plugins.change("enable", "colmenis.bestie");
     await vi.waitFor(() =>
       assert.ok(
-        services.pages.snapshot().some((p) => p.pluginId === "buzz.bestie"),
+        services.pages.snapshot().some((p) => p.pluginId === "colmenis.bestie"),
       ),
     );
     assert.equal(
       services.panels
         .snapshot()
-        .some((panel) => panel.pluginId === "buzz.bestie"),
+        .some((panel) => panel.pluginId === "colmenis.bestie"),
       false,
     );
     const bestiePage = services.pages
       .snapshot()
-      .find((page) => page.pluginId === "buzz.bestie");
+      .find((page) => page.pluginId === "colmenis.bestie");
     assert.equal(bestiePage.title, "Bestie");
     assert.equal(bestiePage.layout, "workspace");
     assert.equal(bestiePage.primary, true);
@@ -442,36 +468,38 @@ test("the app runtime exposes ready bundled pages and removes them on disable", 
       renderToStaticMarkup(createElement(bestiePage.component)),
       /Choose a community to continue with your Bestie\./,
     );
-    await services.plugins.change("disable", "buzz.bestie");
+    await services.plugins.change("disable", "colmenis.bestie");
     assert.equal(
       services.panels
         .snapshot()
-        .some((panel) => panel.pluginId === "buzz.bestie"),
+        .some((panel) => panel.pluginId === "colmenis.bestie"),
       false,
     );
     assert.equal(
-      services.pages.snapshot().some((page) => page.pluginId === "buzz.bestie"),
+      services.pages
+        .snapshot()
+        .some((page) => page.pluginId === "colmenis.bestie"),
       false,
     );
     assert.equal(services.pages.snapshot().length, 4);
-    await services.plugins.change("enable", "buzz.bestie");
+    await services.plugins.change("enable", "colmenis.bestie");
     // Management completion is not activation completion; Cordis still owns import/disposal barriers.
     await vi.waitFor(() =>
       assert.ok(
         services.pages
           .snapshot()
-          .some((page) => page.pluginId === "buzz.bestie"),
+          .some((page) => page.pluginId === "colmenis.bestie"),
       ),
     );
     const secondBestie = services.pages
       .snapshot()
-      .find((page) => page.pluginId === "buzz.bestie");
+      .find((page) => page.pluginId === "colmenis.bestie");
     assert.notEqual(secondBestie, bestiePage);
     assert.equal(secondBestie.revision, bestiePage.revision);
     assert.equal(
       services.panels
         .snapshot()
-        .some((panel) => panel.pluginId === "buzz.bestie"),
+        .some((panel) => panel.pluginId === "colmenis.bestie"),
       false,
     );
     const page = services.pages.snapshot()[0];
@@ -493,55 +521,55 @@ test("the app runtime exposes ready bundled pages and removes them on disable", 
       );
     const qualified = named();
     assert.match(qualified, /^Alex · /);
-    await services.plugins.change("disable", "buzz.identity-naming");
+    await services.plugins.change("disable", "colmenis.identity-naming");
     assert.equal(named(), "Unknown");
-    await services.plugins.change("enable", "buzz.identity-naming");
+    await services.plugins.change("enable", "colmenis.identity-naming");
     await vi.waitFor(() => assert.equal(named(), qualified));
     assert.ok(session.agentLibrary);
-    await services.plugins.change("enable", "buzz.workflows");
+    await services.plugins.change("enable", "colmenis.workflows");
     await vi.waitFor(() =>
       assert.ok(
         services.pages
           .snapshot()
-          .some((page) => page.pluginId === "buzz.workflows"),
+          .some((page) => page.pluginId === "colmenis.workflows"),
       ),
     );
     const workflows = services.pages
       .snapshot()
-      .find((page) => page.pluginId === "buzz.workflows");
+      .find((page) => page.pluginId === "colmenis.workflows");
     assert.equal(workflows.title, "Workflows");
     assert.equal(workflows.layout, "workspace");
     assert.match(
       renderToStaticMarkup(createElement(workflows.component)),
       /Connect to a community/,
     );
-    await services.plugins.change("disable", "buzz.workflows");
+    await services.plugins.change("disable", "colmenis.workflows");
     assert.equal(
       services.pages
         .snapshot()
-        .some((page) => page.pluginId === "buzz.workflows"),
+        .some((page) => page.pluginId === "colmenis.workflows"),
       false,
     );
     assert.equal(services.relay.snapshot().session, session);
     assert.ok(session.workflows);
-    await services.plugins.change("enable", "buzz.workflows");
+    await services.plugins.change("enable", "colmenis.workflows");
     await vi.waitFor(() =>
       assert.ok(
         services.pages
           .snapshot()
-          .some((page) => page.pluginId === "buzz.workflows"),
+          .some((page) => page.pluginId === "colmenis.workflows"),
       ),
     );
-    await services.plugins.change("disable", "buzz.workflows");
+    await services.plugins.change("disable", "colmenis.workflows");
     assert.equal(
-      await services.plugins.change("disable", "buzz.channels"),
+      await services.plugins.change("disable", "colmenis.channels"),
       false,
     );
     const projects = services.pages
       .snapshot()
-      .find((page) => page.pluginId === "buzz.repos");
+      .find((page) => page.pluginId === "colmenis.repos");
     assert.equal(services.pages.snapshot().length, 5);
-    assert.equal(projects.pluginId, "buzz.repos");
+    assert.equal(projects.pluginId, "colmenis.repos");
     assert.equal(projects.id, "repos");
     assert.equal(projects.title, "Repository");
     assert.equal(projects.layout, "workspace");
@@ -569,18 +597,23 @@ test("the app runtime exposes ready bundled pages and removes them on disable", 
       renderToStaticMarkup(createElement(projects.component)),
       /Select a community to open a repository/,
     );
-    await services.plugins.change("disable", "buzz.repos");
+    await services.plugins.change("disable", "colmenis.repos");
     // Bestie was re-enabled above, so it registered after Inbox.
     assert.deepEqual(
       services.pages.snapshot().map((page) => page.pluginId),
-      ["buzz.channels", "buzz.agents", "buzz.inbox", "buzz.bestie"],
+      [
+        "colmenis.channels",
+        "colmenis.agents",
+        "colmenis.inbox",
+        "colmenis.bestie",
+      ],
     );
-    await services.plugins.change("enable", "buzz.repos");
+    await services.plugins.change("enable", "colmenis.repos");
     await vi.waitFor(() => {
       const restored = services.pages
         .snapshot()
-        .find((page) => page.pluginId === "buzz.repos");
-      assert.equal(restored?.pluginId, "buzz.repos");
+        .find((page) => page.pluginId === "colmenis.repos");
+      assert.equal(restored?.pluginId, "colmenis.repos");
       assert.notEqual(restored, projects);
     });
   } finally {

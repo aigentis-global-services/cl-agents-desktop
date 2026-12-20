@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { matchFilters } from "nostr-tools/filter";
-import { RESUMED_PROMPT } from "../../buzz-mcp/prompt";
+import { RESUMED_PROMPT } from "../../colmenis-mcp/prompt";
 import { fromOwner } from "../agents/owner-attestation";
 import type { AgentHandle, Delivery } from "../agents/service";
 import { eventDto, type EventData, type RelayEvent } from "../relay/events";
@@ -514,7 +514,7 @@ describe("harnessKit.systemPrompt", () => {
     expect(text).toContain("Remember the milk.");
     expect(text).toContain("~/work");
     expect(text).toContain(`<repos for="https://kit.example:${alice}"/>`);
-    expect(text).not.toContain("<buzz-tools-unavailable>");
+    expect(text).not.toContain("<colmenis-tools-unavailable>");
     await expect(text).toMatchFileSnapshot(
       "./sections/snapshots/kit.thread.txt",
     );
@@ -587,7 +587,7 @@ describe("harnessKit.systemPrompt", () => {
       { scope: "thread", cwd: "~", instructions: "", tools: false },
     );
     expect(text).toMatch(
-      /<buzz-tools-unavailable>[\s\S]*final message is posted as your reply/,
+      /<colmenis-tools-unavailable>[\s\S]*final message is posted as your reply/,
     );
   });
 
@@ -685,7 +685,7 @@ describe("harnessKit.reply", () => {
 });
 
 describe("harnessKit.tools", () => {
-  it("answers MCP with the Buzz tools", async () => {
+  it("answers MCP with the Colmenis tools", async () => {
     const { kit, agent } = setup();
     const handler = kit.tools(agent);
     const listed = (await handler({
@@ -702,7 +702,7 @@ describe("harnessKit.tools", () => {
       method: "initialize",
       params: {},
     })) as { result: { instructions?: string } };
-    expect(started.result.instructions).toContain("Read and act in Buzz");
+    expect(started.result.instructions).toContain("Read and act in Colmenis");
   });
 
   it("answers a message without a jsonrpc field", async () => {

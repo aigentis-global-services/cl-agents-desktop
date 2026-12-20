@@ -96,7 +96,7 @@ function changed(record: Record) {
 function explain(error: unknown) {
   const status =
     error instanceof Error && "status" in error ? Number(error.status) : 0;
-  // Owner actions need the Buzz or Builderlab capability, which account
+  // Owner actions need the Colmenis or Builderlab capability, which account
   // screening withholds until the owner's details pass.
   if (status === 403)
     return "Builderlab won't let this account run remote agents yet. If Builderlab asks you to finish your account details, complete them there, then retry setup.";
@@ -132,7 +132,7 @@ export function createRemoteBestie(
     return {
       connection,
       owner: viewer,
-      key: `buzz.remote-bestie.v2:${JSON.stringify([origin, viewer])}`,
+      key: `colmenis.remote-bestie.v2:${JSON.stringify([origin, viewer])}`,
     };
   }
   function refresh() {

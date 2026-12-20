@@ -1,5 +1,5 @@
 import { scanMarkdown } from "../relay/message-content";
-import { parseBuzzLink } from "../navigation/buzz-links";
+import { parseColmenisLink } from "../navigation/colmenis-links";
 import { EditorState } from "prosemirror-state";
 import {
   composerMarkdownContext,
@@ -17,7 +17,7 @@ export function stageChatCards(
   draft: MentionDraft,
   channels: readonly ReferenceChannel[],
 ): MentionDraft {
-  if (!/buzz:/i.test(draft.text)) return draft;
+  if (!/colmenis:/i.test(draft.text)) return draft;
   const doc = readComposerDocument(draft, draft.recipients);
   const source = projectComposerDocument(doc);
   const context = composerMarkdownContext(doc, source);
@@ -81,7 +81,7 @@ export function stageChatCards(
           const canonical = canonicalChatCard(card.content);
           if (canonical) return canonical;
           const url = scanMarkdown(card.content).links[0]?.url ?? card.content;
-          const target = parseBuzzLink(url);
+          const target = parseColmenisLink(url);
           return (
             canonicalChatCard(
               `[Chat: ${target?.format === "legacy" ? target.channelId.slice(0, 8) : "chat"}](${url})`,

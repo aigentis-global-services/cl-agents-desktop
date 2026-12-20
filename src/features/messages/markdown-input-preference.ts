@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
 import type { DeviceSetting } from "../../shared/device-settings";
 
-const preferenceKey = "buzz-message-markdown-as-typed.v1";
-const changedEvent = "buzz-message-markdown-as-typed-changed";
+const preferenceKey = "colmenis-message-markdown-as-typed.v1";
+const changedEvent = "colmenis-message-markdown-as-typed-changed";
 let unsavedPreference: boolean | undefined;
 
 /** Device-local opt-out of the message composer's typed Markdown conversion:

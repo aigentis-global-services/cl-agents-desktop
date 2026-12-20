@@ -28,7 +28,7 @@ it("cancels Mart's pending theme update when the picker closes", async () => {
   // misname `get` as `_get1`.
   const frequent = vi
     .spyOn(FrequentlyUsed as unknown as { get(): string[] }, "get")
-    .mockReturnValueOnce(["buzz-custom/fixture/stamp"]);
+    .mockReturnValueOnce(["colmenis-custom/fixture/stamp"]);
   onTestFinished(() => frequent.mockRestore());
   // Mart's deferred render runs in a Preact microtask, so a crash there never
   // reaches this test's stack: it surfaces as an unhandled rejection.
@@ -234,11 +234,11 @@ it("previews the hovered emoji by name and shortcode instead of a title hint", a
       "https://a.test/shipit.png",
     );
     // The preview takes Add emoji's place only while an emoji is shown.
-    expect(preview()).toHaveAttribute("data-buzz-previewing");
+    expect(preview()).toHaveAttribute("data-colmenis-previewing");
     search("zzzzqqqq");
     await vi.waitFor(() => expect(text()).toEqual(["", "", null]));
     await vi.waitFor(() =>
-      expect(preview()).not.toHaveAttribute("data-buzz-previewing"),
+      expect(preview()).not.toHaveAttribute("data-colmenis-previewing"),
     );
     expect(preview()?.querySelector(".emoji-mart-emoji")).toBeNull();
   } finally {

@@ -79,7 +79,7 @@ export function ChangesetPanel({
             <h2 className="m-0 text-heading break-words">{title}</h2>
           </PanelHeading>
           {summary && (
-            <p data-buzz-ui="" className="m-0 text-body-sm text-subtle">
+            <p data-colmenis-ui="" className="m-0 text-body-sm text-subtle">
               {summary}
             </p>
           )}

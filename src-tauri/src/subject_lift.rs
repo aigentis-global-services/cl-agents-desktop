@@ -1,7 +1,7 @@
 //! Lifts the subject out of a photo, as Photos and Messages do for stickers.
 //!
 //! On macOS 14 and later, Vision's foreground instance mask finds every
-//! subject, keeps them over a transparent background and crops to them. Buzz
+//! subject, keeps them over a transparent background and crops to them. Colmenis
 //! then scales the result down to at most [`LIFT_SIZE`] and returns a PNG. Elsewhere,
 //! and on older macOS, lifting is unavailable and the caller keeps the whole
 //! image.

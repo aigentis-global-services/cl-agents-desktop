@@ -201,7 +201,7 @@ pub(crate) async fn relay_workflow_runs(
     .await
 }
 
-/// A Buzz git repository on this community: `<origin>/git/<owner hex>/<name>`.
+/// A Colmenis git repository on this community: `<origin>/git/<owner hex>/<name>`.
 pub(crate) fn git_repository(community: &str, repository: &str) -> Result<Url> {
     let origin = origin(community)?;
     let url = Url::parse(repository).map_err(|_| "Not a repository in this community")?;
@@ -974,12 +974,12 @@ static USER_AGENT: OnceLock<String> = OnceLock::new();
 
 /// Records the app version native relay requests report, once at startup.
 pub(crate) fn set_user_agent(version: impl std::fmt::Display) {
-    let _ = USER_AGENT.set(format!("Buzz/{version}"));
+    let _ = USER_AGENT.set(format!("Colmenis/{version}"));
 }
 
 /// `User-Agent` for native relay HTTP and WebSocket requests.
 pub(crate) fn user_agent() -> &'static str {
-    USER_AGENT.get().map_or("Buzz", String::as_str)
+    USER_AGENT.get().map_or("Colmenis", String::as_str)
 }
 
 fn client() -> Result<&'static reqwest::Client> {
@@ -1184,9 +1184,9 @@ async fn send(
 }
 
 /// What the whole community refused, as `http-admission.ts` reads it: the
-/// relay's exact NIP-FI denial bodies (buzz-auth `nip_fi/denial.rs`), a
+/// relay's exact NIP-FI denial bodies (colmenis-auth `nip_fi/denial.rs`), a
 /// community without NIP-FI refusing a key that isn't a member or is banned
-/// (buzz-relay `api/mod.rs` `admit_member`, and its media routes'
+/// (colmenis-relay `api/mod.rs` `admit_member`, and its media routes'
 /// `membership_denial`), and the sign-in this device no longer has. Anything
 /// else stays with its caller.
 fn community_refusal(result: &Result<RelayResponse>) -> Option<&'static str> {
@@ -1535,9 +1535,9 @@ pub(crate) async fn relay_upload_chunk<R: tauri::Runtime>(
 ) -> Result<()> {
     use tauri::Manager as _;
     let header = |name: &str| request.headers().get(name).and_then(|v| v.to_str().ok());
-    let id = upload_id(header("x-buzz-upload-id"))?.to_owned();
+    let id = upload_id(header("x-colmenis-upload-id"))?.to_owned();
     let chunk: Result<_> = (|| {
-        let offset = header("x-buzz-upload-offset")
+        let offset = header("x-colmenis-upload-offset")
             .and_then(|v| v.parse::<usize>().ok())
             .ok_or("Invalid upload chunk")?;
         let tauri::ipc::InvokeBody::Raw(body) = request.body() else {
@@ -1572,9 +1572,9 @@ pub(crate) async fn relay_upload<R: tauri::Runtime>(
     request: tauri::ipc::Request<'_>,
 ) -> Result<RelayResponse> {
     let header = |name: &str| request.headers().get(name).and_then(|v| v.to_str().ok());
-    let id = upload_id(header("x-buzz-upload-id"))?;
+    let id = upload_id(header("x-colmenis-upload-id"))?;
     let result = async {
-        let progress = header("x-buzz-upload-progress")
+        let progress = header("x-colmenis-upload-progress")
             .map(|value| {
                 value
                     .parse::<tauri::ipc::JavaScriptChannelId>()
@@ -1582,7 +1582,7 @@ pub(crate) async fn relay_upload<R: tauri::Runtime>(
                     .map_err(|_| "Invalid upload progress channel".to_string())
             })
             .transpose()?;
-        let url = origin(header("x-buzz-community").unwrap_or_default())?
+        let url = origin(header("x-colmenis-community").unwrap_or_default())?
             .join("/upload")
             .map_err(|_| "Invalid relay path")?;
         let (spool, mut cancelled) = spools.take(id)?;
@@ -1591,7 +1591,10 @@ pub(crate) async fn relay_upload<R: tauri::Runtime>(
             Some(fi.inner()),
             url,
             spool,
-            (header("x-buzz-content-type"), header("x-buzz-preparation")),
+            (
+                header("x-colmenis-content-type"),
+                header("x-colmenis-preparation"),
+            ),
             progress,
             &mut cancelled,
         )
@@ -1858,7 +1861,7 @@ const MEDIA_CHUNK: u64 = 4 * 1024 * 1024;
 /// buffered past it.
 const MAX_MEDIA_RANGE: usize = media_blocks::BLOCK as usize;
 
-/// `buzz-media://` serves relay `GET /media/*` to `<img>`, `<video>` and
+/// `colmenis-media://` serves relay `GET /media/*` to `<img>`, `<video>` and
 /// `<audio>`, which cannot send the required Blossom `Authorization` header.
 /// Each request gets a fresh `get` token and forwards only the player's
 /// `Range`, so playback streams and seeks. Which URLs use it is decided in
@@ -2020,8 +2023,8 @@ fn window_origin(url: &Url) -> Option<tauri::http::HeaderValue> {
 pub(crate) fn download_target(source: &str) -> Option<Url> {
     let url = Url::parse(source).ok()?;
     let host_ok = match url.scheme() {
-        "buzz-media" => url.host_str() == Some("localhost"),
-        "http" => url.host_str() == Some("buzz-media.localhost"),
+        "colmenis-media" => url.host_str() == Some("localhost"),
+        "http" => url.host_str() == Some("colmenis-media.localhost"),
         _ => false,
     };
     if !host_ok
@@ -2454,7 +2457,7 @@ pub(crate) async fn media_download<R: tauri::Runtime>(
         .map_err(|_| "Media download interrupted".to_owned())
 }
 
-/// Fetches relay media `url` as `buzz-media` serves it and saves it to
+/// Fetches relay media `url` as `colmenis-media` serves it and saves it to
 /// `directory` as `name`, or else the name of the blob that served it,
 /// numbered if taken, returning where.
 pub(crate) async fn save_media(
@@ -2484,7 +2487,7 @@ pub(crate) async fn file_download<R: tauri::Runtime>(
     use tauri::Manager as _;
     let filename = request
         .headers()
-        .get("x-buzz-file-name")
+        .get("x-colmenis-file-name")
         .and_then(|value| value.to_str().ok())
         .and_then(|value| {
             percent_encoding::percent_decode_str(value)
@@ -2515,8 +2518,8 @@ pub(crate) async fn file_download<R: tauri::Runtime>(
     Ok(path.to_string_lossy().into_owned())
 }
 
-/// `buzz-media://localhost/<percent-encoded relay media URL>`, the shape of
-/// `convertFileSrc(url, "buzz-media")` on every desktop platform.
+/// `colmenis-media://localhost/<percent-encoded relay media URL>`, the shape of
+/// `convertFileSrc(url, "colmenis-media")` on every desktop platform.
 struct MediaRequest {
     url: Url,
     /// The channel whose message shows the image (`?channel=`).
@@ -2665,7 +2668,7 @@ async fn send_media(
     url: Url,
     range: Option<&str>,
 ) -> std::result::Result<reqwest::Response, u16> {
-    let auth = blossom_auth(host, &url, "get", "Get buzz-media", Vec::new())
+    let auth = blossom_auth(host, &url, "get", "Get colmenis-media", Vec::new())
         .await
         .map_err(|_| 401u16)?;
     let mut request = client()
@@ -2707,7 +2710,7 @@ fn upstream_type(upstream: &reqwest::Response) -> (String, bool) {
     )
 }
 
-/// Headers every `buzz-media` response carries, for an upstream `Content-Type`.
+/// Headers every `colmenis-media` response carries, for an upstream `Content-Type`.
 fn media_headers(kind: String, disposition: bool) -> tauri::http::response::Builder {
     let response = tauri::http::Response::builder()
         .header("Content-Type", kind)

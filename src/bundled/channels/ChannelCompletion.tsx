@@ -169,7 +169,7 @@ export function ChannelCompletion({
           label: channel.name,
           ...(detail ? { detail } : {}),
           preview: <Icon size={22} />,
-          edit: { text: `[${label}](buzz://channel/${id})` },
+          edit: { text: `[${label}](colmenis://channel/${id})` },
           canSelect: () => {
             const current = member
               ? session.channels

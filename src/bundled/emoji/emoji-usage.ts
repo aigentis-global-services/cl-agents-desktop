@@ -1,9 +1,9 @@
 // Picker and autocomplete share one usage history: it fills the picker's
 // Frequently used row and ranks colon suggestions. It is read fresh on every
 // use, so each window keeps the others' choices.
-const STORE = "buzz.emoji-usage.v1";
+const STORE = "colmenis.emoji-usage.v1";
 const LAST = "emoji-mart.last";
-// Until Buzz records a pick, the history is Emoji Mart's, which Buzz never
+// Until Colmenis records a pick, the history is Emoji Mart's, which Colmenis never
 // rewrites. Mart 5.6 stored these defaults as if chosen, and pruning makes
 // them indistinguishable from real picks, so they are left out. Copied so
 // that suggestions do not load Mart.
@@ -28,7 +28,7 @@ const MART_DEFAULTS = [
 
 /** The picker's ID for a community emoji, scoped like its catalog. */
 export const customEmojiId = (scope: string, shortcode: string) =>
-  `buzz-custom/${encodeURIComponent(scope)}/${shortcode}`;
+  `colmenis-custom/${encodeURIComponent(scope)}/${shortcode}`;
 
 /** Mart's usage ID for a suggestion ID: the base emoji across skin tones. */
 function usageId(scope: string, id: string) {

@@ -16,9 +16,9 @@ import type {
 } from "../../features/conversation/contracts";
 import type { ConversationHostServices } from "../../features/conversation/ConversationHost";
 import {
-  buzzLinkTarget,
-  isBuzzLink,
-} from "../../features/navigation/buzz-links";
+  colmenisLinkTarget,
+  isColmenisLink,
+} from "../../features/navigation/colmenis-links";
 import { LinkThreadTabContext } from "../../features/conversation/LinkLabelContext";
 import { useChannelList } from "../../features/relay/react";
 import { channelIcon } from "../../features/channels/channel-icon";
@@ -126,8 +126,8 @@ export function PageTabs({
       const viewer = session.viewer;
       const target =
         viewer &&
-        isBuzzLink(url) &&
-        buzzLinkTarget(url, {
+        isColmenisLink(url) &&
+        colmenisLinkTarget(url, {
           viewer,
           communityOrigin: scope.slice(0, -(viewer.length + 1)),
         });
@@ -335,8 +335,8 @@ export function PageTabs({
         if (closeAll()) event.preventDefault();
       });
     };
-    window.addEventListener("buzz:close-all-tabs", close);
-    return () => window.removeEventListener("buzz:close-all-tabs", close);
+    window.addEventListener("colmenis:close-all-tabs", close);
+    return () => window.removeEventListener("colmenis:close-all-tabs", close);
   });
   // Surviving content keeps focus; a removed tab or closing menu returns it
   // to the page's own tab.

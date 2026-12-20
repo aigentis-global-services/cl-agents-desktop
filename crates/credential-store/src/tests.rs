@@ -205,8 +205,8 @@ fn another_process_observes_the_same_lock_and_can_retry_after_release() {
     let run = |expected: &str| {
         let output = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "tests::lock_child", "--nocapture"])
-            .env("BUZZ_CREDENTIAL_LOCK_TEST_ROOT", root.path())
-            .env("BUZZ_CREDENTIAL_LOCK_TEST_EXPECTED", expected)
+            .env("COLMENIS_CREDENTIAL_LOCK_TEST_ROOT", root.path())
+            .env("COLMENIS_CREDENTIAL_LOCK_TEST_EXPECTED", expected)
             .output()
             .unwrap();
         assert!(
@@ -223,11 +223,11 @@ fn another_process_observes_the_same_lock_and_can_retry_after_release() {
 
 #[test]
 fn lock_child() {
-    let Some(root) = std::env::var_os("BUZZ_CREDENTIAL_LOCK_TEST_ROOT") else {
+    let Some(root) = std::env::var_os("COLMENIS_CREDENTIAL_LOCK_TEST_ROOT") else {
         return;
     };
     let result = acquire(Path::new(&root), SERVICE, ACCOUNT);
-    match std::env::var("BUZZ_CREDENTIAL_LOCK_TEST_EXPECTED")
+    match std::env::var("COLMENIS_CREDENTIAL_LOCK_TEST_EXPECTED")
         .unwrap()
         .as_str()
     {
@@ -267,7 +267,7 @@ fn home_override_does_not_split_the_lock_namespace() {
         .env("HOME", root.path())
         .env("USERPROFILE", root.path())
         .env("XDG_DATA_HOME", root.path())
-        .env("BUZZ_CREDENTIAL_HOME_EXPECTED", lock_root().unwrap())
+        .env("COLMENIS_CREDENTIAL_HOME_EXPECTED", lock_root().unwrap())
         .output()
         .unwrap();
     assert!(
@@ -280,7 +280,7 @@ fn home_override_does_not_split_the_lock_namespace() {
 
 #[test]
 fn home_child() {
-    let Some(expected) = std::env::var_os("BUZZ_CREDENTIAL_HOME_EXPECTED") else {
+    let Some(expected) = std::env::var_os("COLMENIS_CREDENTIAL_HOME_EXPECTED") else {
         return;
     };
     assert_eq!(lock_root().unwrap(), std::path::PathBuf::from(expected));
@@ -295,7 +295,15 @@ fn human_identity_slots_stay_separate() {
     assert_eq!(human_store(true), keychain::LEGACY_IDENTITY_DEBUG);
     assert_eq!(human_store(false), keychain::LEGACY_IDENTITY);
     assert_eq!(HUMAN_STORE, human_store(cfg!(debug_assertions)));
-    assert_eq!(PREVIOUS_HUMAN_SERVICE, HUMAN_STORE);
+    assert_eq!(
+        previous_human_service(true),
+        keychain::PREVIOUS_IDENTITY_DEBUG
+    );
+    assert_eq!(previous_human_service(false), keychain::PREVIOUS_IDENTITY);
+    assert_eq!(
+        PREVIOUS_HUMAN_SERVICE,
+        previous_human_service(cfg!(debug_assertions))
+    );
 }
 
 #[test]
@@ -400,7 +408,7 @@ fn a_me_build_reads_the_release_key_and_falls_back_only_when_it_is_absent() {
         let read = |service: &str| {
             match service {
                 keychain::IDENTITY => current,
-                keychain::LEGACY_IDENTITY => previous,
+                keychain::PREVIOUS_IDENTITY => previous,
                 _ => panic!("only release services are read: {service}"),
             }
             .map(|value| Zeroizing::new(value.to_vec()))
@@ -452,12 +460,38 @@ const CURRENT: [(&str, &str); 14] = [
     (keychain::JEV_KEY_DEBUG, "jev-key.debug"),
     (keychain::EXTERNAL_APP_PAIRING, "external-app-pairing.v1"),
 ];
-const LEGACY: [(&str, &str); 5] = [
+const LEGACY: [(&str, &str); 2] = [
     (keychain::LEGACY_IDENTITY, "identity"),
     (keychain::LEGACY_IDENTITY_DEBUG, "identity.debug"),
-    (keychain::LEGACY_AGENTS, "agents"),
-    (keychain::LEGACY_JEV_KEY, "jev-key"),
-    (keychain::LEGACY_JEV_KEY_DEBUG, "jev-key.debug"),
+];
+// The same items under the prefix from before the Colmenis rename, which reads copy from.
+const PREVIOUS: [(&str, &str); 14] = [
+    (keychain::PREVIOUS_IDENTITY, "identity"),
+    (keychain::PREVIOUS_IDENTITY_DEBUG, "identity.debug"),
+    (keychain::PREVIOUS_AGENTS, "agents"),
+    (keychain::PREVIOUS_FEDERATED_SESSION, "federated-session"),
+    (
+        keychain::PREVIOUS_FEDERATED_SESSION_DEBUG,
+        "federated-session.debug",
+    ),
+    (keychain::PREVIOUS_AGENT_ENV, "agent-env"),
+    (keychain::PREVIOUS_AGENT_ENV_DEBUG, "agent-env.debug"),
+    (keychain::PREVIOUS_AGENT_ENV_AGENT, "agent-env.agent"),
+    (
+        keychain::PREVIOUS_AGENT_ENV_AGENT_DEBUG,
+        "agent-env.agent.debug",
+    ),
+    (keychain::PREVIOUS_CLAUDE_API_KEY, "claude-api-key"),
+    (
+        keychain::PREVIOUS_CLAUDE_API_KEY_DEBUG,
+        "claude-api-key.debug",
+    ),
+    (keychain::PREVIOUS_JEV_KEY, "jev-key"),
+    (keychain::PREVIOUS_JEV_KEY_DEBUG, "jev-key.debug"),
+    (
+        keychain::PREVIOUS_EXTERNAL_APP_PAIRING,
+        "external-app-pairing.v1",
+    ),
 ];
 
 #[test]
@@ -467,6 +501,9 @@ fn every_service_is_named_under_the_compiled_prefix() {
     }
     for (service, name) in LEGACY {
         assert_eq!(service, format!("{}.{name}", keychain::LEGACY_PREFIX));
+    }
+    for (service, name) in PREVIOUS {
+        assert_eq!(service, format!("{}.{name}", keychain::PREVIOUS_PREFIX));
     }
     assert_eq!(
         keychain::LEGACY_INSTANCE_LOCK,
@@ -484,13 +521,18 @@ fn every_service_is_named_under_the_compiled_prefix() {
 
 #[test]
 fn the_compiled_prefix_follows_the_build_override() {
-    match option_env!("BUZZ_KEYCHAIN_PREFIX") {
+    match option_env!("COLMENIS_KEYCHAIN_PREFIX") {
         // Without an override every name stays the release name.
         None => {
-            assert_eq!(keychain::PREFIX, "com.colmenis.buzz.desktop");
+            assert_eq!(keychain::PREFIX, "com.colmenis.desktop");
             assert_eq!(keychain::LEGACY_PREFIX, "dev.local.buzz.foundation");
-            assert_eq!(keychain::IDENTITY, "com.colmenis.buzz.desktop.identity");
-            assert_eq!(keychain::AGENTS, "com.colmenis.buzz.desktop.agents");
+            assert_eq!(keychain::PREVIOUS_PREFIX, "com.colmenis.buzz.desktop");
+            assert_eq!(
+                keychain::PREVIOUS_IDENTITY,
+                "com.colmenis.buzz.desktop.identity"
+            );
+            assert_eq!(keychain::IDENTITY, "com.colmenis.desktop.identity");
+            assert_eq!(keychain::AGENTS, "com.colmenis.desktop.agents");
             assert_eq!(
                 keychain::LEGACY_IDENTITY,
                 "dev.local.buzz.foundation.identity"
@@ -502,16 +544,20 @@ fn the_compiled_prefix_follows_the_build_override() {
         }
         // With one, nothing is left under either release prefix.
         Some(prefix) => {
+            let rest = prefix.strip_prefix("com.colmenis.desktop").unwrap();
+            let previous = format!("com.colmenis.buzz.desktop{rest}");
             assert_eq!(keychain::PREFIX, prefix);
-            assert_eq!(keychain::LEGACY_PREFIX, format!("{prefix}.legacy"));
+            assert_eq!(keychain::PREVIOUS_PREFIX, previous);
+            assert_eq!(keychain::LEGACY_PREFIX, format!("{previous}.legacy"));
+            for (service, _) in PREVIOUS {
+                assert!(service.starts_with(&format!("{previous}.")), "{service}");
+            }
             let lock = &keychain::LEGACY_INSTANCE_LOCK[1..];
-            for service in CURRENT
-                .iter()
-                .chain(&LEGACY)
-                .map(|(service, _)| *service)
-                .chain([lock])
-            {
+            for service in CURRENT.iter().map(|(service, _)| *service) {
                 assert!(service.starts_with(&format!("{prefix}.")), "{service}");
+            }
+            for service in LEGACY.iter().map(|(service, _)| *service).chain([lock]) {
+                assert!(service.starts_with(&format!("{previous}.")), "{service}");
                 assert!(!service.contains("dev.local.buzz.foundation"), "{service}");
             }
         }
@@ -522,23 +568,25 @@ fn the_compiled_prefix_follows_the_build_override() {
 fn keychain_prefix_defaults_to_the_release_names() {
     assert_eq!(
         keychain_prefix::resolve(None),
-        Ok((
-            "com.colmenis.buzz.desktop".to_string(),
-            "dev.local.buzz.foundation".to_string()
-        ))
+        Ok(keychain_prefix::Resolved {
+            prefix: "com.colmenis.desktop".to_string(),
+            previous: "com.colmenis.buzz.desktop".to_string(),
+            legacy: "dev.local.buzz.foundation".to_string(),
+        })
     );
 }
 
 #[test]
-fn keychain_prefix_override_derives_its_own_legacy_prefix() {
+fn keychain_prefix_override_derives_its_previous_and_legacy_prefixes() {
     assert_eq!(
-        keychain_prefix::resolve(Some("com.colmenis.buzz.desktop.pilot")),
-        Ok((
-            "com.colmenis.buzz.desktop.pilot".to_string(),
-            "com.colmenis.buzz.desktop.pilot.legacy".to_string()
-        ))
+        keychain_prefix::resolve(Some("com.colmenis.desktop.pilot")),
+        Ok(keychain_prefix::Resolved {
+            prefix: "com.colmenis.desktop.pilot".to_string(),
+            previous: "com.colmenis.buzz.desktop.pilot".to_string(),
+            legacy: "com.colmenis.buzz.desktop.pilot.legacy".to_string(),
+        })
     );
-    assert!(keychain_prefix::resolve(Some("com.colmenis.buzz.desktop.qa-2.eu")).is_ok());
+    assert!(keychain_prefix::resolve(Some("com.colmenis.desktop.qa-2.eu")).is_ok());
 }
 
 #[test]
@@ -546,16 +594,83 @@ fn keychain_prefix_refuses_an_empty_or_foreign_override() {
     for raw in [
         "",
         " ",
-        "com.colmenis.buzz.desktop",
-        "com.colmenis.buzz.desktop.",
-        "com.colmenis.buzz.desktopx.pilot",
-        "com.colmenis.buzz.desktop..pilot",
-        "com.colmenis.buzz.desktop.pilot.",
-        "com.colmenis.buzz.desktop.Pilot",
-        "com.colmenis.buzz.desktop.pilot/../x",
+        "com.colmenis.desktop",
+        "com.colmenis.desktop.",
+        "com.colmenis.desktopx.pilot",
+        "com.colmenis.desktop..pilot",
+        "com.colmenis.desktop.pilot.",
+        "com.colmenis.desktop.Pilot",
+        "com.colmenis.desktop.pilot/../x",
         "dev.local.buzz.foundation.pilot",
-        "com.colmenis.buzz.pilot",
+        "com.colmenis.colmenis.pilot",
     ] {
         assert!(keychain_prefix::resolve(Some(raw)).is_err(), "{raw:?}");
     }
+}
+
+#[test]
+fn deleting_removes_the_previous_item_first_and_tolerates_absence() {
+    let mut deleted = Vec::new();
+    delete_each(&["previous", "current"], |service| {
+        deleted.push(service.to_owned());
+        if service == "previous" {
+            Err(Error::Absent)
+        } else {
+            Ok(())
+        }
+    })
+    .unwrap();
+    assert_eq!(deleted, ["previous", "current"]);
+    // A failure stops before the current item, so a retry still finds both.
+    let mut tried = Vec::new();
+    assert_eq!(
+        delete_each(&["previous", "current"], |service| {
+            tried.push(service.to_owned());
+            Err(Error::Denied)
+        }),
+        Err(Error::Denied)
+    );
+    assert_eq!(tried, ["previous"]);
+}
+
+#[test]
+fn a_previous_folder_is_adopted_only_while_the_current_one_is_absent() {
+    let home = tempfile::tempdir().unwrap();
+    let previous = home.path().join(".old");
+    let current = home.path().join(".new");
+    // Nothing to adopt.
+    adopt_previous(&previous, &current).unwrap();
+    assert!(!current.exists());
+    fs::create_dir_all(previous.join("nested")).unwrap();
+    fs::write(previous.join("nested/record"), b"kept").unwrap();
+    adopt_previous(&previous, &current).unwrap();
+    assert_eq!(fs::read(current.join("nested/record")).unwrap(), b"kept");
+    assert!(!previous.exists());
+    // An existing current folder is never replaced.
+    fs::create_dir_all(previous.join("other")).unwrap();
+    adopt_previous(&previous, &current).unwrap();
+    assert!(previous.join("other").exists());
+    assert!(!current.join("other").exists());
+}
+
+#[test]
+fn a_previous_folder_is_copied_only_while_the_current_one_is_absent() {
+    let home = tempfile::tempdir().unwrap();
+    let previous = home.path().join(".old/records");
+    let current = home.path().join(".new/records");
+    copy_previous(&previous, &current).unwrap();
+    assert!(!current.exists());
+    fs::create_dir_all(previous.join("nested")).unwrap();
+    fs::write(previous.join("choice.json"), b"kept").unwrap();
+    fs::write(previous.join("nested/x.json"), b"x").unwrap();
+    copy_previous(&previous, &current).unwrap();
+    assert_eq!(fs::read(current.join("choice.json")).unwrap(), b"kept");
+    assert_eq!(fs::read(current.join("nested/x.json")).unwrap(), b"x");
+    // The previous folder stays for older builds.
+    assert!(previous.join("choice.json").exists());
+    assert!(!home.path().join(".new/records.copying").exists());
+    // An existing current folder is never replaced.
+    fs::write(previous.join("later.json"), b"later").unwrap();
+    copy_previous(&previous, &current).unwrap();
+    assert!(!current.join("later.json").exists());
 }

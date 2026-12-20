@@ -1470,11 +1470,11 @@ it("falls back to the plugin id for a blank name and rejects an unattributed cal
 });
 
 it("names the request after a host-owned feature's manifest, and an unlisted caller by its id", async () => {
-  const emoji = info("buzz.emoji", "Emoji").manifest;
+  const emoji = info("colmenis.emoji", "Emoji").manifest;
   const { requests, as } = setup({ hostOwned: [emoji] });
-  const hostOwned = (await as("buzz.emoji")).requestInstall(base);
+  const hostOwned = (await as("colmenis.emoji")).requestInstall(base);
   expect(requests.snapshot()?.origin).toEqual({
-    id: "buzz.emoji",
+    id: "colmenis.emoji",
     name: "Emoji",
   });
   settleRequest(requests, "cancelled");
@@ -1491,9 +1491,9 @@ it("names the request after a host-owned feature's manifest, and an unlisted cal
   // The manager never activates a catalog entry under a host-owned id.
   const shadowed = setup({
     hostOwned: [emoji],
-    plugins: [info("buzz.emoji", "Shadowed emoji")],
+    plugins: [info("colmenis.emoji", "Shadowed emoji")],
   });
-  const outcome = (await shadowed.as("buzz.emoji")).requestInstall(base);
+  const outcome = (await shadowed.as("colmenis.emoji")).requestInstall(base);
   expect(shadowed.requests.snapshot()?.origin.name).toBe("Emoji");
   settleRequest(shadowed.requests, "cancelled");
   await expect(outcome).resolves.toBe("cancelled");

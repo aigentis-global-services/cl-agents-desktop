@@ -63,7 +63,7 @@ jobs:
       - name: Vitest shard
         env:
           # Bound contention between suites that sign and verify large fixtures.
-          BUZZ_TEST_WORKERS: "2"
+          COLMENIS_TEST_WORKERS: "2"
         run: ./bin/node scripts/ci-test-report.mjs kind=vitest report=test-results/ci/vitest.json evidence=test-results/ci/vitest-timing.json title="Vitest shard ${{ matrix.shard }}/8" -- ./bin/pnpm exec vitest run --shard=${{ matrix.shard }}/8 --reporter=default --reporter=json --outputFile=test-results/ci/vitest.json
       - name: Vitest timing evidence
         if: always()
@@ -101,7 +101,7 @@ jobs:
         run: ./bin/node scripts/install-protected-claude-test.mjs
       - name: Native Claude protection boundary
         env:
-          BUZZ_TEST_WORKERS: "2"
+          COLMENIS_TEST_WORKERS: "2"
           CLAUDE_PROTECTION_BIN: ${{ github.workspace }}/target/protected-claude-test/claude
         run: ./bin/node scripts/ci-test-report.mjs kind=vitest report=test-results/protection/native-vitest.json evidence=test-results/protection/native-timing.json title="Native security hooks" -- ./bin/pnpm exec vitest run src/bundled/claude-code/protection.live.test.ts --reporter=default --reporter=json --outputFile=test-results/protection/native-vitest.json
       - name: Native approval-state and window-state tests
@@ -157,7 +157,7 @@ jobs:
         # rust-cache hashes every installed toolchain. The hosted image's unused
         # stable compiler must not split caches for our pinned compiler.
         run: |
-          export RUSTUP_HOME="$RUNNER_TEMP/buzz-rustup"
+          export RUSTUP_HOME="$RUNNER_TEMP/colmenis-rustup"
           echo "RUSTUP_HOME=$RUSTUP_HOME" >> "$GITHUB_ENV"
           ./bin/rustup toolchain install
           ./bin/rustup default "$(./bin/rustup show active-toolchain | cut -d ' ' -f1)"
@@ -175,30 +175,30 @@ jobs:
         run: ./bin/cargo clippy --workspace --locked --all-targets -- -D warnings
       # Stage resources before Cargo; verify the executable that the full test
       # run builds, before FI variants change its configuration.
-      - name: Stage bundled buzz CLI
-        run: ./bin/node scripts/build-buzz-cli.mjs --dev
+      - name: Stage bundled colmenis CLI
+        run: ./bin/node scripts/build-colmenis-cli.mjs --dev
       # --workspace includes Tauri, unlike the default Cargo member selection.
       - name: All Rust tests and doctests
         run: ./bin/cargo test --workspace --locked
-      - name: Bundled buzz CLI
-        run: ./bin/node scripts/test-buzz-cli.mjs --prebuilt
+      - name: Bundled colmenis CLI
+        run: ./bin/node scripts/test-colmenis-cli.mjs --prebuilt
       - name: FI Builderlab build and grant tests
         env:
           # Fixture authority only; never use a release's real configuration.
           # It is added before the built-in server, as an internal build's is.
-          BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG: '{"version":1,"id":"ci-fi","identityOrigin":"https://identity.example.test","communityHosts":["relay.example.test"],"adapterBase":"https://identity.example.test/api/goose/nip-fa","apiBasePath":"/api/goose/"}'
-          BUZZ_BUILDERLAB_URL: ""
+          COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG: '{"version":1,"id":"ci-fi","identityOrigin":"https://identity.example.test","communityHosts":["relay.example.test"],"adapterBase":"https://identity.example.test/api/goose/nip-fa","apiBasePath":"/api/goose/"}'
+          COLMENIS_BUILDERLAB_URL: ""
         run: |
-          ./bin/cargo test -p buzzodz-plugins --lib --locked
-          ./bin/cargo test -p Buzz --lib --locked host_request
+          ./bin/cargo test -p colmenisodz-plugins --lib --locked
+          ./bin/cargo test -p Colmenis --lib --locked host_request
           ./bin/pnpm exec vite build
       - name: FI opt-out build and grant tests
         env:
           # An empty value opts out of every sign-in server, the built-in one too.
-          BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG: ""
+          COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG: ""
         run: |
-          ./bin/cargo test -p buzzodz-plugins --lib --locked
-          ./bin/cargo test -p Buzz --lib --locked host_request
+          ./bin/cargo test -p colmenisodz-plugins --lib --locked
+          ./bin/cargo test -p Colmenis --lib --locked host_request
       - name: Scheduled agent command identity
         run: ./bin/node scripts/test-agent-command.mjs
       - name: All Node integration tests
@@ -229,11 +229,11 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Exercise FFmpeg recovery on the Windows host
         if: inputs.ffmpeg_acceptance
-        run: cargo test -p Buzz --lib --locked ffmpeg_install::tests::host_installation -- --ignored --nocapture
+        run: cargo test -p Colmenis --lib --locked ffmpeg_install::tests::host_installation -- --ignored --nocapture
       - name: Native lint including Windows backend
-        run: cargo clippy -p Buzz -p buzz-agent-controller -p buzz-credential-store -p buzz-mesh-compute --locked --all-targets -- -D warnings
+        run: cargo clippy -p Colmenis -p colmenis-agent-controller -p colmenis-credential-store -p colmenis-mesh-compute --locked --all-targets -- -D warnings
       - name: All native package tests
-        run: cargo test -p Buzz -p buzz-agent-controller -p buzz-credential-store -p buzz-mesh-compute --locked --no-fail-fast
+        run: cargo test -p Colmenis -p colmenis-agent-controller -p colmenis-credential-store -p colmenis-mesh-compute --locked --no-fail-fast
 
   measurements:
     if: github.event_name != 'workflow_dispatch'
@@ -281,7 +281,7 @@ jobs:
       # the one pass.
       - name: Broker scale check
         env:
-          BUZZ_BROKER_SCALE: "true"
+          COLMENIS_BROKER_SCALE: "true"
         run: |
           ./bin/node scripts/ci-test-report.mjs kind=vitest report=test-results/broker-scale/vitest.json evidence=test-results/broker-scale/timing.json title="Broker scale" -- ./bin/pnpm exec vitest run browser-host/relay-broker-live.test.mjs -t "100,000" --reporter=default --reporter=json --outputFile=test-results/broker-scale/vitest.json
           ./bin/node -e 'if (require("./test-results/broker-scale/vitest.json").numPassedTests !== 1) { console.error("The 100,000-channel scale check did not run"); process.exit(1); }'
@@ -357,15 +357,15 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Build native browser fixture
         timeout-minutes: 8
-        run: ./bin/cargo build --locked -p buzzodz-plugins --example fixture-bridge --bin buzzodz --target-dir target/browser-fixture
+        run: ./bin/cargo build --locked -p colmenisodz-plugins --example fixture-bridge --bin colmenisodz --target-dir target/browser-fixture
       - name: Package same-revision native fixture
         run: |
           mkdir -p target/browser-artifact
-          cp target/browser-fixture/debug/examples/fixture-bridge target/browser-fixture/debug/buzzodz target/browser-artifact/
+          cp target/browser-fixture/debug/examples/fixture-bridge target/browser-fixture/debug/colmenisodz target/browser-artifact/
           git rev-parse HEAD > target/browser-artifact/revision
           cd target/browser-artifact
-          sha256sum fixture-bridge buzzodz > SHA256SUMS
-          tar -cf ../browser-fixture.tar fixture-bridge buzzodz revision SHA256SUMS
+          sha256sum fixture-bridge colmenisodz > SHA256SUMS
+          tar -cf ../browser-fixture.tar fixture-bridge colmenisodz revision SHA256SUMS
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         id: fixture-upload
         with:
@@ -392,7 +392,7 @@ jobs:
         shell: bash
     env:
       HOME: /root
-      BUZZ_BROWSER_FIXTURE_DIR: target/ci-browser-fixture
+      COLMENIS_BROWSER_FIXTURE_DIR: target/ci-browser-fixture
     # Playwright sizes file-level shards by test count, not duration, so costly
     # files can share one. Each engine gets enough shards to keep its slowest
     # well inside this deadline on slower runners, setup included: eighteen for
@@ -454,13 +454,13 @@ jobs:
           test "$(cat revision)" = "$(git rev-parse HEAD)"
           sha256sum --check SHA256SUMS
           test -x fixture-bridge
-          test -x buzzodz
+          test -x colmenisodz
       # CI required enforces measurement success. --no-deps avoids repeating
       # measurements here; the matrix covers both engines on separate runners.
       - name: Functional journeys
         env:
           # Keep two workers on the standard runners used by main, bots and forks.
-          BUZZ_BROWSER_WORKERS: ${{ matrix.runner_class == 'large' && '3' || '2' }}
+          COLMENIS_BROWSER_WORKERS: ${{ matrix.runner_class == 'large' && '3' || '2' }}
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/browser/ci-report.json
         run: ./bin/node scripts/ci-test-report.mjs kind=playwright report=test-results/browser/ci-report.json evidence=test-results/browser/ci-timing.json title="Browser journeys (${{ matrix.engine }}, ${{ matrix.shard }}/${{ matrix.shards }})" -- ./bin/pnpm test:browser:ci --project ${{ matrix.engine }} --no-deps --shard=${{ matrix.shard }}/${{ matrix.shards }} --reporter=list,json
       - name: Browser evidence
@@ -540,7 +540,7 @@ jobs:
       - name: Repeat changed Vitest tests
         env:
           # Match the JavaScript lane's worker contention.
-          BUZZ_TEST_WORKERS: "2"
+          COLMENIS_TEST_WORKERS: "2"
           SELECTED: ${{ needs.flake_select.outputs.vitest }}
         # Keep ten independent repetitions without serial setup consuming
         # the job budget; each batch retains two-worker contention.
@@ -567,7 +567,7 @@ jobs:
         shell: bash
     env:
       HOME: /root
-      BUZZ_BROWSER_FIXTURE_DIR: target/ci-browser-fixture
+      COLMENIS_BROWSER_FIXTURE_DIR: target/ci-browser-fixture
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -607,7 +607,7 @@ jobs:
           test "$(cat revision)" = "$(git rev-parse HEAD)"
           sha256sum --check SHA256SUMS
           test -x fixture-bridge
-          test -x buzzodz
+          test -x colmenisodz
       # retries stay 0, so every failed repetition reports as unexpected.
       - name: Repeat changed journeys
         env:

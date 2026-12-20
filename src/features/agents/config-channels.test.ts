@@ -11,7 +11,7 @@ import { keypair, signed } from "../relay/testing";
 import type { RelaySession } from "../relay/session";
 import { ARTIFACT_MAX_EVENT_BYTES, uuidv5 } from "./agent-config-artifacts";
 import {
-  BUZZ_TEAM_IMPORT_NS,
+  COLMENIS_TEAM_IMPORT_NS,
   configSupport,
   createConfigChannels,
   importedTeamId,
@@ -152,7 +152,7 @@ describe("import identity", () => {
         "6ba7b811-9dad-11d1-80b4-00c04fd430c8",
         "https://buzz.block.xyz/ns/team-import/v1",
       ),
-    ).toBe(BUZZ_TEAM_IMPORT_NS);
+    ).toBe(COLMENIS_TEAM_IMPORT_NS);
     const input = {
       owner: "A".repeat(64),
       community: "11111111-1111-4111-8111-111111111111",
@@ -162,9 +162,9 @@ describe("import identity", () => {
     expect(await importedTeamId(input)).toBe(
       "41c93f26-99b4-549e-87d2-e94d97b1246c",
     );
-    expect(
-      await importedTeamId({ ...input, source: "old-buzz-team" }),
-    ).not.toBe("41c93f26-99b4-549e-87d2-e94d97b1246c");
+    expect(await importedTeamId({ ...input, source: "classic-team" })).not.toBe(
+      "41c93f26-99b4-549e-87d2-e94d97b1246c",
+    );
   });
 });
 

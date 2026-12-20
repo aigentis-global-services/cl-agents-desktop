@@ -323,12 +323,12 @@ it.each([
   { chosen: true, caption: "Review this", title: "Review this" },
   {
     chosen: false,
-    caption: "Review [\\#design](buzz://channel/design)",
+    caption: "Review [\\#design](colmenis://channel/design)",
     title: "Review #design",
   },
   {
     chosen: true,
-    caption: "Review [\\#design](buzz://channel/design)",
+    caption: "Review [\\#design](colmenis://channel/design)",
     title: "Review #design",
   },
 ])(
@@ -339,7 +339,7 @@ it.each([
     const draft = {
       text: `@Agent ${caption}`,
       recipients: [{ pubkey: first, name: "Agent", start: 0, end: 6 }],
-      chatCards: ["[Session: Fix](buzz://channel/session-id)"],
+      chatCards: ["[Session: Fix](colmenis://channel/session-id)"],
     };
     const name = startingChatTitle(draft);
     expect(name).toBe(title);
@@ -370,10 +370,10 @@ it.each([
 );
 
 it.each([
-  "Review [\\#design](buzz://channel/design)",
-  `Review [\\#design](buzz://channel/${"x".repeat(100)})`,
-  `Review 😀 [\\#design](buzz://channel/${"x".repeat(100)})`,
-  "[Session: Fix](buzz://channel/session-id)",
+  "Review [\\#design](colmenis://channel/design)",
+  `Review [\\#design](colmenis://channel/${"x".repeat(100)})`,
+  `Review 😀 [\\#design](colmenis://channel/${"x".repeat(100)})`,
+  "[Session: Fix](colmenis://channel/session-id)",
 ])(
   "recognizes the legacy starting title for %s without overwriting chosen names",
   async (caption) => {
@@ -423,7 +423,7 @@ it("an agent tag without a caption retains the session-card starting title", asy
     startingChatTitle({
       text: "@Agent ",
       recipients: [{ pubkey: first, name: "Agent", start: 0, end: 6 }],
-      chatCards: ["[Session: Fix](buzz://channel/session-id)"],
+      chatCards: ["[Session: Fix](colmenis://channel/session-id)"],
     }),
   ).toBe("Session: Fix");
 });

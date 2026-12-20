@@ -77,7 +77,7 @@ it.each([
   async (minimize, maximize) => {
     vi.mocked(isTauri).mockReturnValue(true);
     vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
-    vi.stubGlobal("__BUZZ_WINDOW_CONTROLS__", { minimize, maximize });
+    vi.stubGlobal("__COLMENIS_WINDOW_CONTROLS__", { minimize, maximize });
     const close = vi
       .fn()
       .mockRejectedValueOnce(new Error("denied"))

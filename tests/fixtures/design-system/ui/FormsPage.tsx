@@ -250,8 +250,9 @@ ${workspaceComboboxCode}`}
       <Section title="Implementation rules">
         <ul className="list-disc ps-5 space-y-3 text-body text-secondary">
           <li>
-            Use existing Buzz type, color, radius, and spacing roles. Default
-            fields use text-body and radius-control; labels use text-label-sm.
+            Use existing Colmenis type, color, radius, and spacing roles.
+            Default fields use text-body and radius-control; labels use
+            text-label-sm.
           </li>
           <li>
             Field owns an 8px label/control/help/error gap. The form owns 16px
@@ -331,7 +332,8 @@ ${workspaceComboboxCode}`}
         </p>
         <p className="text-body text-secondary">
           Auto-growing textareas, multi-select chips, and search inside a popup
-          are deferred. Buzz retains its own foundations and Base UI behavior.
+          are deferred. Colmenis retains its own foundations and Base UI
+          behavior.
         </p>
       </Section>
       <Dialog

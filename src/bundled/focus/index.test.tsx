@@ -112,7 +112,7 @@ function setup(initial?: StatusInput, others = new Map<string, unknown>()) {
         : others.get(target.communityOrigin),
   });
   const plugin = {
-    manifest: { id: "buzz.focus", name: "Focus", apiVersion: 1 as const },
+    manifest: { id: "colmenis.focus", name: "Focus", apiVersion: 1 as const },
     enabled: true,
     source: "bundled" as const,
     revision: "bundled",

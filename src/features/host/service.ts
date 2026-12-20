@@ -103,8 +103,8 @@ export type ProcessProtection = Readonly<{
   readOnlyPaths: readonly string[];
   hiddenPaths: readonly string[];
 }>;
-/** The variable a Buzz credential is handed over in. */
-export const CREDENTIAL_ENV = "BUZZ_CREDENTIAL_PROVIDER";
+/** The variable a Colmenis credential is handed over in. */
+export const CREDENTIAL_ENV = "COLMENIS_CREDENTIAL_PROVIDER";
 export type HostProcessOptions = Readonly<{
   /** Follow the arguments the manifest declares. */
   args?: readonly string[];
@@ -112,11 +112,11 @@ export type HostProcessOptions = Readonly<{
   cwd?: string;
   /** Added to the app's environment; `null` removes a variable. */
   env?: Readonly<Record<string, string | null>>;
-  /** Run with one app-held MCP session and an agent-scoped `buzz` on PATH. */
+  /** Run with one app-held MCP session and an agent-scoped `colmenis` on PATH. */
   mcp?: Pick<HostMcpServer, "url" | "headers">;
   /** Native macOS containment for a protected worker and its descendants. */
   protection?: ProcessProtection;
-  /** Hand it a Buzz credential (`BUZZ_CREDENTIAL_PROVIDER`) that acts for no
+  /** Hand it a Colmenis credential (`COLMENIS_CREDENTIAL_PROVIDER`) that acts for no
    * one until `actAs` names one of the plugin's agents. Not on Windows. */
   agentCredential?: boolean;
   /** Set by agent protection: the agent a protected engine is launched for.
@@ -124,7 +124,7 @@ export type HostProcessOptions = Readonly<{
   protectedAgent?: Readonly<{ pubkey: string; relay: string }>;
   /** Secrets native code holds; one that is not saved is left unset. Each is
    * only for the processes it belongs to: `anthropic-api-key`
-   * (`ANTHROPIC_API_KEY`) for Buzz's Claude, set after `env`, and `agent-env`,
+   * (`ANTHROPIC_API_KEY`) for Colmenis's Claude, set after `env`, and `agent-env`,
    * the environment variables saved for every local agent, then those of the
    * local agent `envAgent`, set before `env` so the harness's own win.
    * `org-gateway` points an organization agent's Claude or goose at the
@@ -149,7 +149,7 @@ export type HostProcess = Readonly<{
   /** Only with `agentCredential`: lets its credential act as this agent of
    * the plugin's type from now on. A process acts as one agent only. */
   actAs?(agent: Readonly<{ pubkey: string; relay: string }>): Promise<void>;
-  /** For a host several agents share: the `BUZZ_CREDENTIAL_PROVIDER` value
+  /** For a host several agents share: the `COLMENIS_CREDENTIAL_PROVIDER` value
    * for only this agent's tool processes, never the host's own environment.
    * The same each call; revoked once the host exits. Undefined on Windows. */
   toolCredential?(
@@ -298,7 +298,7 @@ export interface Host {
     agentPubkey: string,
     signal?: AbortSignal,
   ) => Promise<NipOaAuthorization>;
-  /** Copies plain text as Buzz itself does: natively on macOS, where WebKit
+  /** Copies plain text as Colmenis itself does: natively on macOS, where WebKit
    * often rejects `navigator.clipboard` writes. Needs no manifest grant. */
   writeClipboardText?: (text: string) => Promise<void>;
 }
@@ -768,7 +768,7 @@ export class HostService extends Service implements Host {
       invoke<HostResponse>("plugin_host_upload_bytes_once", snapshot, {
         headers: {
           // Append authority to the already pinned JSON object without reserializing input.
-          "x-buzz-upload": `${metadata.slice(0, -1)},"once":${asciiJson(once)}}`,
+          "x-colmenis-upload": `${metadata.slice(0, -1)},"once":${asciiJson(once)}}`,
         },
       }),
     );
@@ -860,11 +860,11 @@ export class HostService extends Service implements Host {
         bytes,
         {
           headers: {
-            "x-buzz-plugin-id": owner.id,
-            "x-buzz-plugin-revision": owner.revision,
-            "x-buzz-sha256": sha256,
+            "x-colmenis-plugin-id": owner.id,
+            "x-colmenis-plugin-revision": owner.revision,
+            "x-colmenis-sha256": sha256,
             ...(releaseAfterSend === true && {
-              "x-buzz-release-after-send": "1",
+              "x-colmenis-release-after-send": "1",
             }),
           },
         },

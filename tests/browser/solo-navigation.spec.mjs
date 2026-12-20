@@ -105,7 +105,7 @@ test.describe("Solo layout", () => {
     });
     await expect(composer).toBeVisible();
     await page.evaluate(() =>
-      document.documentElement.style.setProperty("--buzz-text-scale", "2"),
+      document.documentElement.style.setProperty("--colmenis-text-scale", "2"),
     );
     const expectReachable = async () => {
       await expect
@@ -156,7 +156,7 @@ test.describe("Solo layout", () => {
     await newChat(page);
     await expect(composer).toHaveText("Scaled Solo draft");
     await page.evaluate(() =>
-      document.documentElement.style.setProperty("--buzz-text-scale", "1"),
+      document.documentElement.style.setProperty("--colmenis-text-scale", "1"),
     );
     await expect(composer).toBeInViewport();
   });

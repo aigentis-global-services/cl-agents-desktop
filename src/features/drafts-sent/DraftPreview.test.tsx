@@ -837,8 +837,8 @@ it("dismisses mention suggestions without closing the draft preview", async () =
   const completions = [
     {
       id: "mentions",
-      key: "buzz.mentions/mentions",
-      pluginId: "buzz.mentions",
+      key: "colmenis.mentions/mentions",
+      pluginId: "colmenis.mentions",
       revision: "1",
       title: "Mention",
       match: ({ text, start }: { text: string; start: number }) =>

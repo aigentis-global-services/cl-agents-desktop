@@ -351,7 +351,7 @@ export function PrivateChannels({
             )}
       </SettingsGroup>
       {problems.length > 0 && (
-        <div role="alert" className="buzz-field-error">
+        <div role="alert" className="colmenis-field-error">
           {problems.map(([id, { name, error }]) => (
             <p key={id}>
               #{name}: {error}

@@ -66,7 +66,7 @@ it("offers keeping the Mac awake only where the app can, with a wait after agent
   ]);
   await user.click(screen.getByRole("option", { name: "8 hours" }));
   expect(keepAwakePreference()).toEqual({ mode: "auto", after: 480 });
-  expect(localStorage.getItem("buzz-keep-awake.v1")).toBe(
+  expect(localStorage.getItem("colmenis-keep-awake.v1")).toBe(
     JSON.stringify({ mode: "auto", after: 480 }),
   );
 });
@@ -74,7 +74,7 @@ it("offers keeping the Mac awake only where the app can, with a wait after agent
 it("shows the base instructions, kept in the agents' storage", async () => {
   const user = userEvent.setup();
   const types = [
-    { key: "buzz.codex/codex", mayRestartForBaseInstructions: () => true },
+    { key: "colmenis.codex/codex", mayRestartForBaseInstructions: () => true },
   ];
   const listeners = new Set<() => void>();
   let snapshot: {
@@ -109,7 +109,7 @@ it("shows the base instructions, kept in the agents' storage", async () => {
   act(() => {
     snapshot = {
       status: "ready",
-      running: [{ key: "agent", type: "buzz.codex/codex" }],
+      running: [{ key: "agent", type: "colmenis.codex/codex" }],
     };
     for (const listener of listeners) listener();
   });
@@ -197,7 +197,7 @@ it("shows one keep-awake notice at a time, the Mac's state first", async () => {
         screen.queryByText("Keep-awake setting wasn’t saved"),
       ).not.toBeInTheDocument(),
     );
-    expect(localStorage.getItem("buzz-keep-awake.v1")).toBe(
+    expect(localStorage.getItem("colmenis-keep-awake.v1")).toBe(
       JSON.stringify({ mode: "on", after: 60 }),
     );
   } finally {
@@ -221,9 +221,11 @@ it("defaults on, persists opt-out, and follows another window's preference", asy
   });
   expect(toggle()).not.toBeChecked();
   act(() => {
-    localStorage.removeItem("buzz-remember-mentioned-agents.v1");
+    localStorage.removeItem("colmenis-remember-mentioned-agents.v1");
     window.dispatchEvent(
-      new StorageEvent("storage", { key: "buzz-remember-mentioned-agents.v1" }),
+      new StorageEvent("storage", {
+        key: "colmenis-remember-mentioned-agents.v1",
+      }),
     );
   });
   expect(toggle()).toBeChecked();
@@ -257,7 +259,9 @@ it("keeps an unsaved opt-out effective and offers retry without changing the cho
     screen.getByRole("button", { name: "Retry saving mentioned agents" }),
   );
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  expect(localStorage.getItem("buzz-remember-mentioned-agents.v1")).toBe("off");
+  expect(localStorage.getItem("colmenis-remember-mentioned-agents.v1")).toBe(
+    "off",
+  );
 });
 
 it("does not prefill when storage cannot be read", () => {

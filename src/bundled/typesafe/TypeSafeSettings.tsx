@@ -31,7 +31,7 @@ export function TypeSafeSettings({
   >;
   active(): boolean;
   grouped?: boolean;
-  /** Whether the key goes to the macOS Keychain, which only Buzz can read. */
+  /** Whether the key goes to the macOS Keychain, which only Colmenis can read. */
   apple?: boolean;
 }) {
   const keyState = useSyncExternalStore(
@@ -116,7 +116,7 @@ export function TypeSafeSettings({
             saving={busy}
             feedback={
               error && (
-                <p role="alert" className="buzz-field-error m-0">
+                <p role="alert" className="colmenis-field-error m-0">
                   {error}
                 </p>
               )
@@ -156,7 +156,7 @@ export function TypeSafeSettings({
           }
         >
           {error && (
-            <p role="alert" className="buzz-field-error m-0">
+            <p role="alert" className="colmenis-field-error m-0">
               {error}
             </p>
           )}

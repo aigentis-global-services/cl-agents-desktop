@@ -17,7 +17,10 @@ describe("chip address", () => {
       { kind: "channel" as const, id: "8f14e45f-ea11-4d3a-9f2c-1b7e5d830612" },
       { kind: "message" as const, id: "ev-9f2c4a1b7e5d8306" },
       // A link's id is a URL, punctuation and all.
-      { kind: "link" as const, id: "https://github.com/block/buzz/pull/7366" },
+      {
+        kind: "link" as const,
+        id: "https://github.com/aigentis-global-services/cl-agents-core/pull/7366",
+      },
     ]) {
       expect(parseChipAddress(formatChipAddress(address))).toEqual(address);
     }
@@ -29,7 +32,7 @@ describe("chip address", () => {
    */
   it("accepts an address for every kind the system knows", () => {
     for (const kind of CHIP_KINDS) {
-      expect(parseChipAddress(`buzz://${kind}/some-id`)).toEqual({
+      expect(parseChipAddress(`colmenis://${kind}/some-id`)).toEqual({
         kind,
         id: "some-id",
       });
@@ -48,8 +51,8 @@ describe("chip address", () => {
   it("refuses text that is not an address rather than guessing", () => {
     for (const value of [
       "@Morgan",
-      "buzz://person/",
-      "buzz://unknown/pk-morgan",
+      "colmenis://person/",
+      "colmenis://unknown/pk-morgan",
       "https://example.com/person/pk-morgan",
       "",
     ]) {

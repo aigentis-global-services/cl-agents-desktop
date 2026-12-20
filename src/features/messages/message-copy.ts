@@ -64,14 +64,14 @@ export function messageCopyLink(
       ...(row.threadRootId ? { threadRootId: row.threadRootId } : {}),
     });
     if (target.kind !== "conversation" || !target.messageId) return undefined;
-    // Buzz links carry no community or identity: they bind to the recipient's
+    // Colmenis links carry no community or identity: they bind to the recipient's
     // selected community, so the sender's scope is deliberately left out.
     const params = new URLSearchParams({
       channel: target.channelId,
       id: target.messageId,
       ...(target.threadRootId ? { thread: target.threadRootId } : {}),
     });
-    return `buzz://message?${params}`;
+    return `colmenis://message?${params}`;
   } catch {
     return undefined;
   }

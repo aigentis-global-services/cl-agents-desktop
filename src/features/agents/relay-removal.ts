@@ -202,7 +202,7 @@ export async function deleteAgentRecord(
   await outbox.dismiss(id);
 }
 
-/** Base Buzz `removeAgentFromAllChannels` over the relay's rosters for this
+/** Base Colmenis `removeAgentFromAllChannels` over the relay's rosters for this
  * agent plus the viewer's loaded channels, skipping archived ones. Resolves
  * only once a fresh relay read lists the agent in none of them; any refusal or
  * unknown outcome throws after every channel operation has settled. */

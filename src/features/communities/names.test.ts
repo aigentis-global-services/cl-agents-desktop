@@ -17,7 +17,7 @@ const roots: Context[] = [];
 const keep = [] as (() => void)[];
 function setup() {
   localStorage.setItem(
-    `buzz-client.v1:${viewer}`,
+    `colmenis-client.v1:${viewer}`,
     JSON.stringify({
       profile: { name: "You", picture: "" },
       selected: null,
@@ -44,7 +44,7 @@ function setup() {
       )
         return held;
       if (url.endsWith("/icon-info"))
-        return Response.json({ name: "Buzz Relay" });
+        return Response.json({ name: "Colmenis Relay" });
       throw new Error("Unexpected request");
     }),
   );
@@ -94,7 +94,7 @@ it("keeps legacy names as defaults; late public evidence cannot overwrite a save
   // local override into legacy membership fields.
   client.saveProfile({ name: "Updated local profile", picture: "" });
   expect(
-    JSON.parse(localStorage.getItem(`buzz-client.v1:${viewer}`) ?? "null")
+    JSON.parse(localStorage.getItem(`colmenis-client.v1:${viewer}`) ?? "null")
       .memberships[0],
   ).toEqual({ id: origin, name: "Saved label" });
   expect(localStorage.getItem(localCommunityNameKey(origin, viewer))).toBe(
@@ -193,7 +193,7 @@ it("filters untrusted names and keeps generic relay metadata from replacing a us
     {},
     "",
     " ",
-    "Buzz Relay",
+    "Colmenis Relay",
     "a".repeat(101),
     "line\nbreak",
     "control\u0000name",

@@ -98,7 +98,7 @@ const show = (attachment = card) =>
   render(
     <AgentCardAttachment
       attachment={attachment}
-      source="buzz-media://ada.png"
+      source="colmenis-media://ada.png"
       agents={agents}
       relay={relay}
       canOpen={() => false}
@@ -127,7 +127,10 @@ it("shows a sent agent as its card, and adds it from there", async () => {
     name: "Add agent: Ada",
   });
   await vi.waitFor(() => expect(button).toBeEnabled());
-  expect(fetch).toHaveBeenCalledWith("buzz-media://ada.png", expect.anything());
+  expect(fetch).toHaveBeenCalledWith(
+    "colmenis-media://ada.png",
+    expect.anything(),
+  );
   expect(within(button).getByText("Add agent")).toBeVisible();
   expect(screen.queryByText("echo-1")).not.toBeInTheDocument();
   await user.click(button);
@@ -155,7 +158,7 @@ it("shows the picture when the file holds no agent", async () => {
   show();
   expect(await screen.findByRole("img", { name: "Ada" })).toHaveAttribute(
     "src",
-    "buzz-media://ada.png",
+    "colmenis-media://ada.png",
   );
   expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });
@@ -174,7 +177,7 @@ it("names what it added, and opens it from there", async () => {
   render(
     <AgentCardAttachment
       attachment={card}
-      source="buzz-media://ada.png"
+      source="colmenis-media://ada.png"
       agents={agents}
       relay={relay}
       navigator={navigator as unknown as Navigation}
@@ -211,7 +214,7 @@ it("links Manage plugins from a card while no agent type plugin is on", async ()
   render(
     <AgentCardAttachment
       attachment={card}
-      source="buzz-media://ada.png"
+      source="colmenis-media://ada.png"
       agents={{ ...agents, types: () => none }}
       relay={relay}
       navigator={navigator as unknown as Navigation}

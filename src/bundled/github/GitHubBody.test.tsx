@@ -17,7 +17,8 @@ import {
 import { GitHubBody } from "./GitHubBody";
 import { GitHubPanel } from "./index";
 
-const url = "https://github.com/block/buzz-app/pull/327";
+const url =
+  "https://github.com/aigentis-global-services/cl-agents-desktop/pull/327";
 const before =
   "https://github.com/user-attachments/assets/81e77cff-0e61-4694-9a88-add0c1f997e4";
 const after =
@@ -51,7 +52,7 @@ it("renders GFM and Before/After players without duplicate loaded-media links", 
   expect(container.querySelector("em")).toHaveTextContent("emphasis");
   expect(screen.getByRole("link", { name: "context" })).toHaveAttribute(
     "href",
-    "https://github.com/block/buzz-app/328",
+    "https://github.com/aigentis-global-services/cl-agents-desktop/328",
   );
   expect(screen.getByRole("checkbox")).toBeChecked();
   expect(screen.getByRole("checkbox")).toBeDisabled();
@@ -633,7 +634,8 @@ it("tries a link a poll delivers before the retry instead of reading again", asy
 });
 
 it("keeps public and raw media on their own links without reading again", () => {
-  const raw = "https://raw.githubusercontent.com/block/buzz-app/main/icon.png";
+  const raw =
+    "https://raw.githubusercontent.com/aigentis-global-services/cl-agents-desktop/main/icon.png";
   const refresh = vi.fn();
   render(
     <GitHubBody
@@ -668,7 +670,7 @@ it("preserves HTML-only summaries, prose and file links", () => {
   );
   expect(screen.getByRole("link", { name: "Download report" })).toHaveAttribute(
     "href",
-    "https://github.com/block/buzz-app/files/report.zip",
+    "https://github.com/aigentis-global-services/cl-agents-desktop/files/report.zip",
   );
   expect(container.querySelector("details, summary")).toBeNull();
 });
@@ -1156,7 +1158,8 @@ it("reads the pull request again when its signed image fails", async () => {
 });
 
 it("keeps a shown issue when reading it again for its signed image fails", async () => {
-  const issue = "https://github.com/block/buzz-app/issues/5";
+  const issue =
+    "https://github.com/aigentis-global-services/cl-agents-desktop/issues/5";
   const fetch = vi
     .fn()
     .mockResolvedValueOnce(

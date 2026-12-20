@@ -49,7 +49,7 @@ test("sent quotes stay contained and keep their bar in forced colors", async ({
     const clipboardData = new DataTransfer();
     clipboardData.setData(
       "text/html",
-      '<div data-buzz-copy="timeline"><p>Before</p><blockquote><p>First quoted paragraph that wraps naturally in a narrow message column without extra space above it.</p><p>Second paragraph</p><blockquote><p>Nested quote</p></blockquote><ul><li>Quoted list item</li></ul></blockquote><p>After</p></div>',
+      '<div data-colmenis-copy="timeline"><p>Before</p><blockquote><p>First quoted paragraph that wraps naturally in a narrow message column without extra space above it.</p><p>Second paragraph</p><blockquote><p>Nested quote</p></blockquote><ul><li>Quoted list item</li></ul></blockquote><p>After</p></div>',
     );
     element.dispatchEvent(
       new ClipboardEvent("paste", {

@@ -133,7 +133,7 @@ test("main Shared compute tools disclose authority and create a preset directly"
     await expect(
       helpers
         .getByText(
-          /Agent: the serving member’s model directs shell and files on this machine, plus Colmenis access; workspace ~\/\.buzz\. Tool output and core memory may be sent to that member\./,
+          /Agent: the serving member’s model directs shell and files on this machine, plus Colmenis access; workspace ~\/\.colmenis\. Tool output and core memory may be sent to that member\./,
         )
         .first(),
     ).toBeVisible();
@@ -170,11 +170,11 @@ test("main Shared compute tools disclose authority and create a preset directly"
       [
         expect.objectContaining({
           name: "Translator",
-          type: "buzz.mesh-compute/mesh",
+          type: "colmenis.mesh-compute/mesh",
           config: expect.objectContaining({
             preset: "translator",
             mode: "chat",
-            workspace: "~/.buzz",
+            workspace: "~/.colmenis",
             prompt: expect.stringContaining("You translate messages"),
           }),
         }),

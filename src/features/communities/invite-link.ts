@@ -1,22 +1,26 @@
 import { communityDestination, enteredRelayOrigin } from "./destination";
+import { canonicalAppLink } from "../navigation/colmenis-links";
 
 export type InviteLink = Readonly<{
   community: string;
   code: string;
 }>;
 
-/** Parse a relay invite (`buzz://join`) or a code-less community link
- * (`buzz://connect`, `buzz://add-community`) without treating its URL as
+/** Parse a relay invite (`colmenis://join`) or a code-less community link
+ * (`colmenis://connect`, `colmenis://add-community`) without treating its URL as
  * authority to join. */
-export function parseInviteLink(input: string): InviteLink | null {
+export function parseInviteLink(written: string): InviteLink | null {
+  const input = canonicalAppLink(written);
   if (input.length > 4096) return null;
   // Windows can supply an explicit root path before the query.
-  const form = /^buzz:\/\/(join|connect|add-community)\/?\?/.exec(input)?.[1];
+  const form = /^colmenis:\/\/(join|connect|add-community)\/?\?/.exec(
+    input,
+  )?.[1];
   if (!form) return null;
   try {
     const url = new URL(input);
     if (
-      url.protocol !== "buzz:" ||
+      url.protocol !== "colmenis:" ||
       url.host !== form ||
       (url.pathname !== "" && url.pathname !== "/") ||
       url.username ||
@@ -80,7 +84,7 @@ export function parsePastedInvite(input: string): InviteLink | null {
   }
 }
 
-/** The relay mints a code as `v2.` (buzz-core `V2_PREFIX`) and 32 random
+/** The relay mints a code as `v2.` (colmenis-core `V2_PREFIX`) and 32 random
  * bytes as unpadded base64url: 43 characters. A scheme-less value whose
  * normalized hostname has that shape is a code pasted without its link,
  * whatever its case, final dot, port or root slash; `v2.dev`,

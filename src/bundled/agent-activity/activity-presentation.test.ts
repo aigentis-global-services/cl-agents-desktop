@@ -104,13 +104,13 @@ it("previews distinct command text rather than repeated working directories", ()
   const first = activityPresentation(
     entry("buzz-dev-mcp__shell", {
       command: "\ncat > REPORT.md <<'EOF'\nprivate text",
-      workdir: ".buzz",
+      workdir: ".colmenis",
     }),
   );
   const second = activityPresentation(
     entry("buzz-dev-mcp__shell", {
       command: "wc -w REPORT.md",
-      workdir: ".buzz",
+      workdir: ".colmenis",
     }),
   );
   expect(first.target).toBe("cat > REPORT.md <<'EOF'");

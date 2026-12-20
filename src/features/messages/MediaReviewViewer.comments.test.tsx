@@ -889,7 +889,7 @@ it.each(["image", "video"] as const)(
 
 it("keeps comment message links inert beneath a host tab opener", async () => {
   const openThreadTab = vi.fn(() => true);
-  const target = `buzz://message?channel=one&id=${"a".repeat(64)}`;
+  const target = `colmenis://message?channel=one&id=${"a".repeat(64)}`;
   await setupReview({
     kind: "image",
     openComments: false,

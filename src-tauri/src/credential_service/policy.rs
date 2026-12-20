@@ -1,7 +1,7 @@
-//! The operation policy of the local credential provider contract (block/buzz
+//! The operation policy of the local credential provider contract (aigentis-global-services/cl-agents-core
 //! `docs/local-credential-provider.md`, Operation policy): what a caller's
 //! token may have signed, decided from the complete unsigned event. Kinds are
-//! block/buzz `crates/buzz-core/src/kind.rs`'s.
+//! aigentis-global-services/cl-agents-core `crates/colmenis-core/src/kind.rs`'s.
 use url::Url;
 
 /// How fresh an auth proof must be, either side of this clock.

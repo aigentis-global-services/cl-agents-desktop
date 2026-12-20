@@ -1,5 +1,5 @@
 // @vitest-environment node
-// The manifest's exact `no-proxy` step, as `buzz-agent-command --shell` runs
+// The manifest's exact `no-proxy` step, as `colmenis-agent-command --shell` runs
 // it (`bash -p -c`), read back through `readNoProxy`.
 import { spawn as run } from "node:child_process";
 import { expect, it } from "vitest";
@@ -41,9 +41,9 @@ const spawnWith =
 
 it("declares a fixed no-proxy step through the bundled helper, with no arguments", () => {
   expect(step).toMatchObject({
-    program: "buzz-agent-command",
+    program: "colmenis-agent-command",
     bundled: true,
-    args: ["--shell", expect.any(String), "buzz-no-proxy"],
+    args: ["--shell", expect.any(String), "colmenis-no-proxy"],
   });
 });
 

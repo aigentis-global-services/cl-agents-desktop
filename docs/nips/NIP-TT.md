@@ -1,6 +1,6 @@
 # NIP-TT: Thread Titles
 
-> Buzz draft. This is not an upstream standardized NIP.
+> Colmenis draft. This is not an upstream standardized NIP.
 
 NIP-TT lets the author of a channel message say that the message is only the
 title of its thread: the content is in the replies. A client can then show the
@@ -45,7 +45,7 @@ event, so only the author can make the claim.
 
 ## Presentation
 
-Buzz shows a thread title as one line: the author, a thread mark, the title
+Colmenis shows a thread title as one line: the author, a thread mark, the title
 text and the time. Opening the line opens the thread. The line keeps the
 message's reactions, Reply and message actions, and any accessories that
 describe work the message started.
@@ -53,7 +53,7 @@ describe work the message started.
 The title text is the content with Markdown flattened and spoilers hidden, the
 same way notifications show it.
 
-The claim describes the content the author sent. Buzz shows the full message
+The claim describes the content the author sent. Colmenis shows the full message
 instead of the line when:
 
 - the current content, after an edit, holds more than one line;

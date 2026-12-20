@@ -43,14 +43,14 @@ export function AlertDialog({
           onPointerUp={windowDrag.onPointerUp}
           onPointerCancel={windowDrag.onPointerCancel}
           onLostPointerCapture={windowDrag.onLostPointerCapture}
-          data-buzz-ui=""
+          data-colmenis-ui=""
           data-alert-dialog=""
-          className="buzz-dialog-backdrop"
+          className="colmenis-dialog-backdrop"
           data-motion="default"
         />
         <BaseAlertDialog.Popup
-          data-buzz-ui=""
-          className="buzz-dialog gap-0"
+          data-colmenis-ui=""
+          className="colmenis-dialog gap-0"
           data-size="compact"
           data-height="content"
           data-motion="default"
@@ -59,12 +59,12 @@ export function AlertDialog({
           initialFocus={initialFocus}
           onFocusCapture={() => setFocusEntered(true)}
         >
-          <header className="buzz-dialog-header">
-            <div className="buzz-dialog-heading">
+          <header className="colmenis-dialog-header">
+            <div className="colmenis-dialog-heading">
               <BaseAlertDialog.Title className="text-label">
                 {title}
               </BaseAlertDialog.Title>
-              <BaseAlertDialog.Description className="buzz-dialog-description">
+              <BaseAlertDialog.Description className="colmenis-dialog-description">
                 {description}
               </BaseAlertDialog.Description>
             </div>
@@ -85,11 +85,11 @@ export function AlertDialog({
             />
           </header>
           {children && (
-            <div className="buzz-dialog-body buzz-dialog-content flex flex-col gap-4">
+            <div className="colmenis-dialog-body colmenis-dialog-content flex flex-col gap-4">
               {children}
             </div>
           )}
-          <div className="buzz-dialog-actions">{actions}</div>
+          <div className="colmenis-dialog-actions">{actions}</div>
         </BaseAlertDialog.Popup>
       </BaseAlertDialog.Portal>
     </BaseAlertDialog.Root>

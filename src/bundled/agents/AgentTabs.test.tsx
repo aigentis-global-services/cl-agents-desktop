@@ -532,8 +532,8 @@ it("places plugin tabs after Activity and before Settings", () => {
           addedTabs: () => [
             {
               id: "watching",
-              key: "buzz.watching/watching",
-              pluginId: "buzz.watching",
+              key: "colmenis.watching/watching",
+              pluginId: "colmenis.watching",
               revision: "1",
               title: "Watching",
               component: Page,

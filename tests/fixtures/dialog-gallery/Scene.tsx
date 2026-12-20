@@ -19,8 +19,8 @@ import { confirmations, type DialogId } from "./catalog";
 const pages = ["Messages", "Agents", "Sessions", "Workflows", "Projects"].map(
   (title) => ({
     id: title.toLowerCase(),
-    key: `buzz.${title.toLowerCase()}/${title.toLowerCase()}`,
-    pluginId: `buzz.${title.toLowerCase()}`,
+    key: `colmenis.${title.toLowerCase()}/${title.toLowerCase()}`,
+    pluginId: `colmenis.${title.toLowerCase()}`,
     revision: "preview",
     title,
     component: () => null,
@@ -71,7 +71,7 @@ export function Scene({ id }: { id: DialogId }) {
   return (
     <div className="scene shell-background">
       <div className="scene-context" aria-hidden="true">
-        <span>Buzz</span>
+        <span>Colmenis</span>
         <span>Design studio</span>
         <span>Messages · Agents · Workflows</span>
       </div>

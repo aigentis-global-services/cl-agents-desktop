@@ -1,7 +1,7 @@
 import type { Host } from "../../features/host/service";
 import { nativeHookArgs } from "./hooks";
 
-const SERVER = "buzz_native_hooks";
+const SERVER = "colmenis_native_hooks";
 const fields = {
   PreToolUse: ["tool_name", "tool_input", "tool_use_id"],
   PostToolUse: ["tool_name", "tool_input", "tool_use_id", "tool_response"],

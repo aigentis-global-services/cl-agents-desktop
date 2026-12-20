@@ -6,7 +6,7 @@ const viewer = "a".repeat(64);
 const page: OpenTarget = {
   version: 1,
   kind: "page",
-  pluginId: "buzz.channels",
+  pluginId: "colmenis.channels",
   pageId: "channels",
 };
 const settings: OpenTarget = {

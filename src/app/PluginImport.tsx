@@ -193,7 +193,7 @@ export function PluginImport({
         ended(error?: string): void;
       }
     | undefined;
-  /** Signs in to the selected community's Buzz git; null for other repositories. */
+  /** Signs in to the selected community's Colmenis git; null for other repositories. */
   authorizeGit?: (
     repository: string,
   ) => Promise<{ repository: string; token: string } | null>;

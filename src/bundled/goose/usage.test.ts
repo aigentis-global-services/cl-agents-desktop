@@ -96,7 +96,7 @@ it("observes each reply's tokens and goose's price", () => {
       },
     ],
   });
-  // Not a Buzz prompt: the person's own goose session.
+  // Not a Colmenis prompt: the person's own goose session.
   expect(sessionUsage("s", [user("hi"), reply(start, tokens(1, 0, 0))])).toBe(
     undefined,
   );
@@ -139,7 +139,7 @@ it("reads the agent's sessions in the folders its conversations were given too, 
   const fake = fakeSpawn({
     home: "/home/test",
     history: [
-      saved("home", "/home/test/.buzz"),
+      saved("home", "/home/test/.colmenis"),
       saved("there", "/repos/worktree"),
       saved("elsewhere", "/repos/other"),
     ],
@@ -147,11 +147,11 @@ it("reads the agent's sessions in the folders its conversations were given too, 
   const sessions = await readUsage(
     new GooseHistory(fake),
     agent,
-    "~/.buzz",
+    "~/.colmenis",
     Date.parse("2026-06-01T00:00:00Z"),
     new AbortController().signal,
     // One of them is the workspace itself.
-    ["/repos/worktree", "/home/test/.buzz"],
+    ["/repos/worktree", "/home/test/.colmenis"],
   );
   expect(sessions.map((session) => session.id).sort()).toEqual([
     "home",
@@ -172,8 +172,8 @@ it("exports a workspace's sessions once while several agents with folders read i
   const goose = fakeSpawn({
     home: "/home/test",
     history: [
-      saved("mine", "/home/test/.buzz", agent),
-      saved("theirs", "/home/test/.buzz", other),
+      saved("mine", "/home/test/.colmenis", agent),
+      saved("theirs", "/home/test/.colmenis", other),
       saved("my-folder", "/repos/mine", agent),
       saved("their-folder", "/repos/theirs", other),
     ],
@@ -183,7 +183,7 @@ it("exports a workspace's sessions once while several agents with folders read i
     readUsage(
       history,
       pubkey,
-      "~/.buzz",
+      "~/.colmenis",
       Date.parse("2026-06-01T00:00:00Z"),
       new AbortController().signal,
       folders,
@@ -191,9 +191,9 @@ it("exports a workspace's sessions once while several agents with folders read i
   // Some of them are given the workspace itself as a folder.
   expect(
     await Promise.all([
-      read(agent, ["/repos/mine", "/home/test/.buzz"]),
+      read(agent, ["/repos/mine", "/home/test/.colmenis"]),
       read(other, ["/repos/theirs"]),
-      read(third, ["~/.buzz", "/home/test/.buzz"]),
+      read(third, ["~/.colmenis", "/home/test/.colmenis"]),
     ]),
   ).toEqual([["mine", "my-folder"], ["their-folder", "theirs"], []]);
   // The workspace's shared listing, and one of each other folder: none of
@@ -220,7 +220,7 @@ it("reads the agent's sessions in its workspace through goose, every page", asyn
   ): FakeSession => ({
     sessionId,
     title: `Grok · #general · ${sessionId}`,
-    cwd: "/home/test/.buzz",
+    cwd: "/home/test/.colmenis",
     updatedAt,
     conversation,
   });
@@ -247,7 +247,7 @@ it("reads the agent's sessions in its workspace through goose, every page", asyn
   const sessions = await readUsage(
     history,
     agent,
-    "~/.buzz",
+    "~/.colmenis",
     Date.parse("2026-06-01T00:00:00Z"),
     new AbortController().signal,
   );
@@ -273,7 +273,7 @@ it("reads a workspace's sessions once for every agent, then only what goose upda
   ): FakeSession => ({
     sessionId,
     title: `Grok · #general · ${sessionId}`,
-    cwd: "/home/test/.buzz",
+    cwd: "/home/test/.colmenis",
     updatedAt,
     conversation,
   });
@@ -290,7 +290,7 @@ it("reads a workspace's sessions once for every agent, then only what goose upda
     readUsage(
       gooseHistory,
       pubkey,
-      "~/.buzz",
+      "~/.colmenis",
       Date.parse("2026-06-01T00:00:00Z"),
       new AbortController().signal,
     ).then((sessions) => sessions.map((session) => session.id).sort());
@@ -318,7 +318,7 @@ it("reads a workspace's sessions once for every agent, then only what goose upda
     await readUsage(
       gooseHistory,
       agent,
-      "~/.buzz",
+      "~/.colmenis",
       Date.parse("2026-06-01T00:00:00Z"),
       new AbortController().signal,
     )
@@ -334,7 +334,7 @@ it("stops goose when a read is cancelled while an export is pending", async () =
       {
         sessionId: "mine",
         title: "Grok · #general · mine",
-        cwd: "/home/test/.buzz",
+        cwd: "/home/test/.colmenis",
         updatedAt: "2027-01-15T08:00:00Z",
         conversation: [user(ask()), reply(start + 1, tokens(1, 2, 3, 0.5))],
       },
@@ -345,7 +345,7 @@ it("stops goose when a read is cancelled while an export is pending", async () =
   const reading = readUsage(
     new GooseHistory(goose),
     agent,
-    "~/.buzz",
+    "~/.colmenis",
     Date.parse("2026-06-01T00:00:00Z"),
     controller.signal,
   );
@@ -367,7 +367,7 @@ it("reads anew when a read starts as every earlier one is cancelled", async () =
         {
           sessionId: "mine",
           title: "Grok · #general · mine",
-          cwd: "/home/test/.buzz",
+          cwd: "/home/test/.colmenis",
           updatedAt: "2026-06-15T08:00:00Z",
           conversation: [user(ask()), reply(start + 1, tokens(1, 2, 3, 0.5))],
         },
@@ -378,7 +378,7 @@ it("reads anew when a read starts as every earlier one is cancelled", async () =
     readUsage(
       history,
       agent,
-      "~/.buzz",
+      "~/.colmenis",
       Date.parse("2026-06-01T00:00:00Z"),
       signal,
     );
@@ -405,7 +405,7 @@ it.each(["session/list", "_goose/unstable/session/export"])(
         {
           sessionId: "mine",
           title: "Grok · #general · mine",
-          cwd: "/home/test/.buzz",
+          cwd: "/home/test/.colmenis",
           updatedAt: "2027-01-15T08:00:00Z",
           conversation: [user(ask()), reply(start + 1, tokens(1, 2, 3, 0.5))],
         },
@@ -415,7 +415,7 @@ it.each(["session/list", "_goose/unstable/session/export"])(
     const reading = readUsage(
       new GooseHistory(goose),
       agent,
-      "~/.buzz",
+      "~/.colmenis",
       Date.parse("2026-06-01T00:00:00Z"),
       new AbortController().signal,
     );

@@ -2,13 +2,13 @@
 // for something. It never joins the owner's sessions. Each turn starts its own
 // Claude with no built-in tools, no settings, hooks, plugins, skills or other
 // MCP servers, no memory and no workspace context: only the agent's
-// instructions and the Buzz tools held to the turn's channel.
-import type { BuzzClient } from "../../buzz-mcp/client";
+// instructions and the Colmenis tools held to the turn's channel.
+import type { ColmenisClient } from "../../colmenis-mcp/client";
 import {
   guestClient,
   respondAsGuest,
   type GuestScope,
-} from "../../buzz-mcp/guest";
+} from "../../colmenis-mcp/guest";
 import trustGuest from "../../features/agent-harness/sections/trust.guest.md?raw";
 import type { EventData } from "../../features/relay/events";
 import { threadReference } from "../../features/relay/thread-reference";
@@ -27,8 +27,8 @@ export type GuestTurn = Readonly<{
   event: EventData;
   /** The channel the turn was admitted in and is delivered to. */
   channel: string;
-  /** The Buzz client its tools act through; the allowlist decides which. */
-  client: () => BuzzClient | undefined;
+  /** The Colmenis client its tools act through; the allowlist decides which. */
+  client: () => ColmenisClient | undefined;
   signal: AbortSignal;
 }>;
 
@@ -43,7 +43,7 @@ export const GUEST_CWD = "/";
 export async function guestScope(
   event: EventData,
   channel: string,
-  client: BuzzClient | undefined,
+  client: ColmenisClient | undefined,
 ): Promise<GuestScope> {
   const root = threadReference(event)?.rootId;
   if (!root || root === event.id || !client) return { channel, root: event.id };
@@ -72,7 +72,7 @@ export function guestSystemPrompt(
   instructions: string,
 ) {
   return [
-    `You are ${agent.name} (pubkey ${agent.pubkey}), an agent in Buzz, a messaging app where people and agents work together.`,
+    `You are ${agent.name} (pubkey ${agent.pubkey}), an agent in Colmenis, a messaging app where people and agents work together.`,
     instructions.trim()
       ? `<agent-instructions>\n${instructions.trim()}\n</agent-instructions>`
       : "",
@@ -88,7 +88,7 @@ export function guestMessage(event: EventData, scope: GuestScope) {
   const { id, pubkey, created_at, kind, tags, content } = event;
   return [
     `<context>\nChannel: ${scope.channel}\nThread root: ${scope.root}\nRequester pubkey: ${pubkey}\nThe requester is not your owner.\n</context>`,
-    `<buzz-event>\n${JSON.stringify({ id, pubkey, created_at, kind, tags, content })}\n</buzz-event>`,
+    `<colmenis-event>\n${JSON.stringify({ id, pubkey, created_at, kind, tags, content })}\n</colmenis-event>`,
   ].join("\n\n");
 }
 

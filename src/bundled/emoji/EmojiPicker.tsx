@@ -232,7 +232,7 @@ export function EmojiPicker({
         event.getModifierState("AltGraph") ||
         event.keyCode === 229 ||
         !matches(
-          bindings.resolve("buzz.emoji/gif-picker") ?? [
+          bindings.resolve("colmenis.emoji/gif-picker") ?? [
             { key: "g", mod: true },
           ],
           event,

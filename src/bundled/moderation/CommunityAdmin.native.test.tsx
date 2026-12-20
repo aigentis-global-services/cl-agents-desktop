@@ -172,7 +172,7 @@ function relay(viewer: string) {
 beforeEach(() => {
   roster = new Map(INITIAL);
   vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
-  vi.stubEnv("VITE_BUZZ_LIVE", "");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "");
   // Native builds ship no broker; any fetch would be a routing mistake.
   vi.stubGlobal(
     "fetch",

@@ -13,7 +13,7 @@ let url;
 
 test.beforeAll(async () => {
   const root = fileURLToPath(new URL("../../", import.meta.url));
-  directory = await mkdtemp(join(tmpdir(), "buzz-changesets-"));
+  directory = await mkdtemp(join(tmpdir(), "colmenis-changesets-"));
   const config = {
     root,
     configFile: false,

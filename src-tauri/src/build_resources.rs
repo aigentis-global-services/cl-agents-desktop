@@ -31,7 +31,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let resources = dir.path().join("resources/bin");
         let target = dir.path().join("target/aarch64-apple-darwin/release");
-        let out = target.join("build/buzz-hash/out");
+        let out = target.join("build/colmenis-hash/out");
         fs::create_dir_all(&resources).unwrap();
         fs::create_dir_all(&out).unwrap();
         fs::create_dir_all(target.join("bin")).unwrap();
@@ -57,10 +57,10 @@ mod tests {
         let resources = dir.path().join("resources");
         let target = dir.path().join("debug");
         fs::create_dir_all(&resources).unwrap();
-        fs::create_dir_all(target.join("build/buzz/out")).unwrap();
+        fs::create_dir_all(target.join("build/colmenis/out")).unwrap();
         fs::create_dir_all(target.join("bin")).unwrap();
         fs::write(target.join("bin/unrelated"), b"keep").unwrap();
-        prepare_executables(&resources, &target.join("build/buzz/out")).unwrap();
+        prepare_executables(&resources, &target.join("build/colmenis/out")).unwrap();
         assert_eq!(fs::read(target.join("bin/unrelated")).unwrap(), b"keep");
         assert!(prepare_executables(&resources, dir.path()).is_err());
     }

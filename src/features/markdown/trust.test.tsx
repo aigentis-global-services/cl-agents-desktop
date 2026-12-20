@@ -92,7 +92,7 @@ const INPUTS = {
   credentialed: "[a](https://u:p@example.com/)",
   relative: "[a](docs/page) [b](#part)",
   mailto: "[a](mailto:me@example.com)",
-  buzz: "[a](buzz://channel/general)",
+  colmenis: "[a](colmenis://channel/general)",
   profile: `[a](${PROFILE})`,
   image: "![alt](https://example.com/a.png)",
   autolink: "see https://example.com/x",
@@ -166,7 +166,7 @@ const RAW = "<script>alert(1)</script> and <mark>x</mark>";
 const AUTO = "https://example.com/x";
 const CRED = "https://u:p@example.com/";
 const MAIL = "mailto:me@example.com";
-const BUZZ = "buzz://channel/general";
+const COLMENIS = "colmenis://channel/general";
 /**
  * What each screen shows for raw HTML and images, and the href of every link
  * it keeps per input (an omitted input keeps none; "" is a disabled link).
@@ -178,7 +178,7 @@ const EXPECTED: Record<
   canvas: {
     html: RAW,
     image: "alt",
-    links: { buzz: [BUZZ], autolink: [AUTO] },
+    links: { colmenis: [COLMENIS], autolink: [AUTO] },
   },
   pluginReadme: { html: "", image: "alt", links: { autolink: [AUTO] } },
   github: {
@@ -200,7 +200,7 @@ const EXPECTED: Record<
       credentialed: [CRED],
       relative: ["#part"],
       mailto: [MAIL],
-      buzz: [BUZZ],
+      colmenis: [COLMENIS],
       autolink: [AUTO],
     },
   },
@@ -214,7 +214,7 @@ const EXPECTED: Record<
       credentialed: [CRED],
       relative: ["", ""],
       mailto: [MAIL],
-      buzz: [BUZZ],
+      colmenis: [COLMENIS],
       profile: [""],
       autolink: [AUTO],
     },
@@ -226,7 +226,7 @@ const EXPECTED: Record<
       credentialed: [CRED],
       relative: ["docs/page", "#part"],
       mailto: [MAIL],
-      buzz: [BUZZ],
+      colmenis: [COLMENIS],
       autolink: [AUTO],
     },
   },

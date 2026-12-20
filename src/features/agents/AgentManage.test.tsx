@@ -60,11 +60,15 @@ it("offers Remove from Colmenis anyway with the provider's error once its provid
   const user = userEvent.setup();
   const stranded =
     "Ada is archived and hidden, but its provider couldn't remove it: Agent not found.";
-  const removeFromBuzz = vi.fn<Agents["removeFromBuzz"]>(async () => {});
+  const removeFromColmenis = vi.fn<Agents["removeFromColmenis"]>(
+    async () => {},
+  );
   const onRemoved = vi.fn();
   render(
     <AgentDelete
-      agents={{ removeFromBuzz, memberships: () => [] } as unknown as Agents}
+      agents={
+        { removeFromColmenis, memberships: () => [] } as unknown as Agents
+      }
       agent={{ ...agent, place: "hosted", strandedError: stranded }}
       onRemoved={onRemoved}
     />,
@@ -76,7 +80,7 @@ it("offers Remove from Colmenis anyway with the provider's error once its provid
     screen.getByRole("button", { name: "Remove from Colmenis anyway" }),
   );
   await vi.waitFor(() => expect(onRemoved).toHaveBeenCalledOnce());
-  expect(removeFromBuzz).toHaveBeenCalledWith(agent.key);
+  expect(removeFromColmenis).toHaveBeenCalledWith(agent.key);
 });
 
 it("forgets a failed Delete's error when its dialog closes", async () => {

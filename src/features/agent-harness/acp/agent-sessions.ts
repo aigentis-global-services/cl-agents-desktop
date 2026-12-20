@@ -169,7 +169,7 @@ export type SessionsOptions = Readonly<{
   label: string;
   /** The host's, for the workspace's absolute path. */
   resolveDirectory: ResolveDirectory;
-  /** Answers the agent's Buzz tools. */
+  /** Answers the agent's Colmenis tools. */
   tools: ToolServer;
   /** The process its sessions open in, started when needed. One that would
    * replace a process `drained` says no session needs stops it first. */
@@ -1319,7 +1319,7 @@ export class AgentSessions {
       kept,
       route,
     );
-    // A final Buzz send can answer before the harness finishes its model work.
+    // A final Colmenis send can answer before the harness finishes its model work.
     void live.session.idle().then(() => {
       if (this.live.get(key) === live) this.options.onChange?.();
     });

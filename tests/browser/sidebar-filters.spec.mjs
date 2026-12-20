@@ -54,7 +54,7 @@ test("section filters save activity windows and recover hidden channels", async 
   await expect(section.locator('[data-channel-id="gamma"]')).toBeVisible();
   const shot = async (name) => {
     if (
-      !process.env.BUZZ_FILTER_CAPTURE_DIR ||
+      !process.env.COLMENIS_FILTER_CAPTURE_DIR ||
       testInfo.project.name !== "chromium"
     )
       return;
@@ -70,7 +70,7 @@ test("section filters save activity windows and recover hidden channels", async 
       );
     });
     await page.screenshot({
-      path: join(process.env.BUZZ_FILTER_CAPTURE_DIR, `${name}.png`),
+      path: join(process.env.COLMENIS_FILTER_CAPTURE_DIR, `${name}.png`),
     });
   };
   const menu = async () => {
@@ -303,7 +303,10 @@ test("section filters save activity windows and recover hidden channels", async 
       .poll(() =>
         disabledActive.evaluate((element) => {
           const color = getComputedStyle(element).color;
-          return [".buzz-menu-trailing", ".buzz-menu-item-indicator"].every(
+          return [
+            ".colmenis-menu-trailing",
+            ".colmenis-menu-item-indicator",
+          ].every(
             (selector) =>
               getComputedStyle(element.querySelector(selector)).color === color,
           );
@@ -341,7 +344,7 @@ test("failed activity reads explain the filter and recover on Retry", async ({
     }),
   ]);
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-appearance.v1", "dark"),
+    localStorage.setItem("colmenis-appearance.v1", "dark"),
   );
   let release;
   let started;
@@ -400,7 +403,7 @@ test("failed activity reads explain the filter and recover on Retry", async ({
   ).toBeVisible();
   await expect(unknown).toBeVisible();
   if (
-    process.env.BUZZ_FILTER_CAPTURE_DIR &&
+    process.env.COLMENIS_FILTER_CAPTURE_DIR &&
     testInfo.project.name === "chromium"
   ) {
     await page.evaluate(async () => {
@@ -416,7 +419,7 @@ test("failed activity reads explain the filter and recover on Retry", async ({
     });
     await page.screenshot({
       path: join(
-        process.env.BUZZ_FILTER_CAPTURE_DIR,
+        process.env.COLMENIS_FILTER_CAPTURE_DIR,
         "15-activity-read-error.png",
       ),
     });

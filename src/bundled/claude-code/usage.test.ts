@@ -16,8 +16,8 @@ import { manifestProcesses } from "./claude-testing";
 import { readUsage, sessionUsage } from "./usage";
 
 // A line larger than this is left unread; small enough for test files.
-vi.mock("../../buzz-mcp/app-client", async (original) => ({
-  ...(await original<typeof import("../../buzz-mcp/app-client")>()),
+vi.mock("../../colmenis-mcp/app-client", async (original) => ({
+  ...(await original<typeof import("../../colmenis-mcp/app-client")>()),
   READ_LIMIT: 12 << 20,
 }));
 
@@ -33,14 +33,14 @@ const context = (lines: string[]) =>
     timestamp: at(0),
     message: {
       role: "user",
-      content: `<context>\n${lines.join("\n")}\n</context>\n\n<buzz-event type="mention">\nContent: hi\n</buzz-event>`,
+      content: `<context>\n${lines.join("\n")}\n</context>\n\n<colmenis-event type="mention">\nContent: hi\n</colmenis-event>`,
     },
   });
 const threadPrompt = (who = agent) =>
   context([
     "Scope: thread",
     "Session scope: thread",
-    "Channel: buzz-app (#chan)",
+    "Channel: colmenis-app (#chan)",
     `Thread root: ${root}`,
     `Agent: ${who}`,
   ]);
@@ -200,7 +200,7 @@ it("keeps only sessions Colmenis started for this agent", () => {
       true,
     ),
   ).toBeUndefined();
-  // Not a Buzz prompt: the person's own session in the same workspace.
+  // Not a Colmenis prompt: the person's own session in the same workspace.
   expect(
     sessionUsage(
       "s",
@@ -249,7 +249,7 @@ afterEach(() => {
 
 it("finds the agent's sessions with the manifest's processes", async () => {
   home = mkdtempSync(join(tmpdir(), "claude-usage-"));
-  const project = join(home, ".claude/projects/-Users-me--buzz");
+  const project = join(home, ".claude/projects/-Users-me--colmenis");
   const write = (path: string, content: string) => {
     mkdirSync(dirname(join(project, path)), { recursive: true });
     writeFileSync(join(project, path), content);
@@ -270,7 +270,7 @@ it("finds the agent's sessions with the manifest's processes", async () => {
   );
   const sessions = await readUsage(
     desktop(home),
-    "~/.buzz",
+    "~/.colmenis",
     agent,
     ["saved", "gone"],
     recent - HOUR,
@@ -291,7 +291,7 @@ it("finds the agent's sessions with the manifest's processes", async () => {
   expect(
     await readUsage(
       desktop(home),
-      "~/.buzz",
+      "~/.colmenis",
       agent,
       [],
       recent + 2 * HOUR,
@@ -302,7 +302,7 @@ it("finds the agent's sessions with the manifest's processes", async () => {
 
 it("reads the one-off turns recorded for the agent", async () => {
   home = mkdtempSync(join(tmpdir(), "claude-usage-"));
-  const project = join(home, ".claude/projects/-Users-me--buzz");
+  const project = join(home, ".claude/projects/-Users-me--colmenis");
   mkdirSync(project, { recursive: true });
   const work = reply(1000, "m1", usage(1, 2));
   writeFileSync(join(project, "once.jsonl"), `${timerPrompt}\n${work}`);
@@ -310,7 +310,7 @@ it("reads the one-off turns recorded for the agent", async () => {
   writeFileSync(join(project, "theirs.jsonl"), `${timerPrompt}\n${work}`);
   const sessions = await readUsage(
     desktop(home),
-    "~/.buzz",
+    "~/.colmenis",
     agent,
     [],
     0,
@@ -351,7 +351,7 @@ const sidechain = (ms: number, id: string, counts: Record<string, unknown>) =>
  * reads, refusing whole files over 1 MiB. */
 async function readLarge(text: string) {
   home = mkdtempSync(join(tmpdir(), "claude-usage-"));
-  const project = join(home, ".claude/projects/-Users-me--buzz");
+  const project = join(home, ".claude/projects/-Users-me--colmenis");
   mkdirSync(join(project, "one/subagents"), { recursive: true });
   writeFileSync(
     join(project, "one.jsonl"),
@@ -369,7 +369,7 @@ async function readLarge(text: string) {
         return file;
       },
     },
-    "~/.buzz",
+    "~/.colmenis",
     agent,
     [],
     0,
@@ -434,7 +434,7 @@ it("leaves a line larger than the app's read unread, and reads the rest", async 
 
 it("reports a too-large transcript gone before its pages are read", async () => {
   home = mkdtempSync(join(tmpdir(), "claude-usage-"));
-  const project = join(home, ".claude/projects/-Users-me--buzz");
+  const project = join(home, ".claude/projects/-Users-me--colmenis");
   mkdirSync(join(project, "one/subagents"), { recursive: true });
   writeFileSync(
     join(project, "one.jsonl"),
@@ -452,7 +452,7 @@ it("reports a too-large transcript gone before its pages are read", async () => 
         throw new Error(`${path} is larger than 50 MB`);
       },
     },
-    "~/.buzz",
+    "~/.colmenis",
     agent,
     [],
     0,
@@ -465,7 +465,7 @@ it("reports a too-large transcript gone before its pages are read", async () => 
 it("reads again only the files changed since the last read", async () => {
   home = mkdtempSync(join(tmpdir(), "claude-usage-"));
   const base = home;
-  const project = join(base, ".claude/projects/-Users-me--buzz");
+  const project = join(base, ".claude/projects/-Users-me--colmenis");
   const write = (path: string, content: string, old = false) => {
     mkdirSync(dirname(join(project, path)), { recursive: true });
     writeFileSync(join(project, path), content);
@@ -492,7 +492,7 @@ it("reads again only the files changed since the last read", async () => {
   const reads: string[] = [];
   const host = desktop(base, reads);
   const read = () =>
-    readUsage(host, "~/.buzz", agent, [], 0, new AbortController().signal);
+    readUsage(host, "~/.colmenis", agent, [], 0, new AbortController().signal);
   const ids = async () => (await read()).map((session) => session.id);
   expect(await ids()).toEqual(["one"]);
   expect(reads.sort()).toEqual(["one.jsonl", "one/subagents/agent-x.jsonl"]);
@@ -522,7 +522,7 @@ it("reads again only the files changed since the last read", async () => {
   rmSync(join(project, "one/subagents/agent-x.jsonl"));
   const sessions = await readUsage(
     host,
-    "~/.buzz",
+    "~/.colmenis",
     agent,
     [],
     0,
@@ -535,7 +535,7 @@ it("reads again only the files changed since the last read", async () => {
 
 it("reads everything again after the clock is set back", async () => {
   home = mkdtempSync(join(tmpdir(), "claude-usage-"));
-  const file = join(home, ".claude/projects/-Users-me--buzz/one.jsonl");
+  const file = join(home, ".claude/projects/-Users-me--colmenis/one.jsonl");
   mkdirSync(dirname(file), { recursive: true });
   const old = (path: string) => {
     const then = new Date(Date.now() - 2 * HOUR);
@@ -546,7 +546,7 @@ it("reads everything again after the clock is set back", async () => {
   const reads: string[] = [];
   const host = desktop(home, reads);
   const read = () =>
-    readUsage(host, "~/.buzz", agent, [], 0, new AbortController().signal);
+    readUsage(host, "~/.colmenis", agent, [], 0, new AbortController().signal);
   await read();
   // Written while the clock was ahead, so older than any later window.
   appendFileSync(file, `\n${reply(2000, "m2", usage(3, 4))}`);
@@ -565,12 +565,12 @@ it("reads everything again after the clock is set back", async () => {
 
 it("files a session under the agent its opening context names", async () => {
   home = mkdtempSync(join(tmpdir(), "claude-usage-"));
-  const project = join(home, ".claude/projects/-Users-me--buzz");
+  const project = join(home, ".claude/projects/-Users-me--colmenis");
   mkdirSync(project, { recursive: true });
   // The event quotes another agent's context on the same line.
   const opening = context([
     "Session scope: channel",
-    "Channel: buzz-app (#chan)",
+    "Channel: colmenis-app (#chan)",
     `Agent: ${agent}`,
   ]).replace("Content: hi", `Content: see Agent: ${other}`);
   writeFileSync(
@@ -585,7 +585,7 @@ it("files a session under the agent its opening context names", async () => {
   );
   const host = desktop(home);
   const read = (who: string) =>
-    readUsage(host, "~/.buzz", who, [], 0, new AbortController().signal);
+    readUsage(host, "~/.colmenis", who, [], 0, new AbortController().signal);
   expect((await read(agent)).map((session) => session.id)).toEqual(["q"]);
   expect((await read(away)).map((session) => session.id)).toEqual(["r"]);
   expect(await read(other)).toEqual([]);
@@ -593,7 +593,7 @@ it("files a session under the agent its opening context names", async () => {
 
 it("shares one listing between agents read together", async () => {
   home = mkdtempSync(join(tmpdir(), "claude-usage-"));
-  mkdirSync(join(home, ".claude/projects/-Users-me--buzz"), {
+  mkdirSync(join(home, ".claude/projects/-Users-me--colmenis"), {
     recursive: true,
   });
   const host = desktop(home);
@@ -605,7 +605,7 @@ it("shares one listing between agents read together", async () => {
   const signal = new AbortController().signal;
   await Promise.all(
     [agent, other, root].map((who) =>
-      readUsage({ ...host, spawn }, "~/.buzz", who, [], 0, signal),
+      readUsage({ ...host, spawn }, "~/.colmenis", who, [], 0, signal),
     ),
   );
   expect(listings).toEqual(["list"]);
@@ -613,7 +613,7 @@ it("shares one listing between agents read together", async () => {
 
 it("starts no more reads once the read is stopped", async () => {
   home = mkdtempSync(join(tmpdir(), "claude-usage-"));
-  const project = join(home, ".claude/projects/-Users-me--buzz");
+  const project = join(home, ".claude/projects/-Users-me--colmenis");
   mkdirSync(project, { recursive: true });
   for (let index = 0; index < 20; index += 1)
     writeFileSync(
@@ -636,7 +636,7 @@ it("starts no more reads once the read is stopped", async () => {
         return file;
       },
     },
-    "~/.buzz",
+    "~/.colmenis",
     agent,
     [],
     0,
@@ -651,7 +651,7 @@ it("starts no more reads once the read is stopped", async () => {
 
 it("starts no more subagent reads once the read is stopped", async () => {
   home = mkdtempSync(join(tmpdir(), "claude-usage-"));
-  const project = join(home, ".claude/projects/-Users-me--buzz");
+  const project = join(home, ".claude/projects/-Users-me--colmenis");
   mkdirSync(join(project, "one/subagents"), { recursive: true });
   writeFileSync(
     join(project, "one.jsonl"),
@@ -681,7 +681,7 @@ it("starts no more subagent reads once the read is stopped", async () => {
         return file;
       },
     },
-    "~/.buzz",
+    "~/.colmenis",
     agent,
     [],
     0,
@@ -698,7 +698,7 @@ it("starts no more subagent reads once the read is stopped", async () => {
 
 it("fails rather than undercount when a search fails partway", async () => {
   const spawn = async (id: string, options: HostProcessOptions = {}) => {
-    if (id === "workspace") options.onStdout?.("/Users/me/.buzz\n");
+    if (id === "workspace") options.onStdout?.("/Users/me/.colmenis\n");
     if (id === "list") options.onStdout?.("./s.jsonl\n");
     if (id === "starts") {
       options.onStdout?.(`./s.jsonl:Channel: dm\n./s.jsonl:Agent: ${agent}\n`);
@@ -714,7 +714,7 @@ it("fails rather than undercount when a search fails partway", async () => {
   await expect(
     readUsage(
       { spawn, readFile: async () => new Uint8Array() },
-      "~/.buzz",
+      "~/.colmenis",
       agent,
       [],
       0,

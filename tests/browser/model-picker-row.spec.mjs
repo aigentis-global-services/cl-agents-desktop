@@ -14,7 +14,7 @@ let url;
 // Immutable build/server per worker; each test owns its page and fixture state.
 test.beforeAll(async () => {
   const root = fileURLToPath(new URL("../../", import.meta.url));
-  directory = await mkdtemp(join(tmpdir(), "buzz-model-picker-row-"));
+  directory = await mkdtemp(join(tmpdir(), "colmenis-model-picker-row-"));
   const config = {
     root,
     configFile: false,
@@ -55,8 +55,8 @@ test("a Model preference row aligns its trigger with sibling rows", async ({
   await expect(thinking).toBeVisible();
   const edges = (button) =>
     button.evaluate((element) => {
-      const row = element.closest(".buzz-preference-row");
-      const value = element.querySelector(".buzz-select-value");
+      const row = element.closest(".colmenis-preference-row");
+      const value = element.querySelector(".colmenis-select-value");
       return {
         rowLeft: Math.round(row.getBoundingClientRect().left),
         rowRight: Math.round(row.getBoundingClientRect().right),

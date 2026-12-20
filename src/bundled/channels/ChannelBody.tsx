@@ -122,7 +122,7 @@ export const ChannelBody = memo(function ChannelBody({
     return (
       <div
         className={`${styles.empty} ${styles.timelinePlaceholder} ${styles.timelineLoading}`}
-        data-buzz-launch-pending={!cached ? "required" : undefined}
+        data-colmenis-launch-pending={!cached ? "required" : undefined}
       >
         <MessageLoading />
       </div>

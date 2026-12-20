@@ -767,7 +767,7 @@ it.each(["", "Please review these fixes"])(
   "sends a staged session with caption %j and restores its exact event after receipt loss",
   async (caption) => {
     const t = setup();
-    const link = "[Session: Fix](buzz://channel/session-id)";
+    const link = "[Session: Fix](colmenis://channel/session-id)";
     writeView(scope, "direct-message:new-draft", {
       text: caption,
       recipients: [],
@@ -809,7 +809,7 @@ it.each(["", "Please review these fixes"])(
 
 it("retries an unchanged failed DM saved with legacy chat attachments", async () => {
   const t = setup();
-  const link = "[Session: Fix](buzz://channel/session-id)";
+  const link = "[Session: Fix](colmenis://channel/session-id)";
   const text = "Please review these fixes";
   const event = message(viewer, channel, `${link}\n\n${text}`, 1_700_000_001);
   await t.storage.save([

@@ -16,9 +16,9 @@ import { createDocsWorkspace, readDocsPage } from "./workspace";
 import { docTools } from "./tools";
 import { docsFixture } from "./testing";
 import {
-  buzzLinkTarget,
-  parseBuzzLink,
-} from "../../features/navigation/buzz-links";
+  colmenisLinkTarget,
+  parseColmenisLink,
+} from "../../features/navigation/colmenis-links";
 import { deepLinkStep } from "../../features/navigation/deep-links";
 
 const cleanup: (() => void)[] = [];
@@ -354,7 +354,7 @@ describe("channel orchestration", () => {
       id = crypto.randomUUID();
     const channel = f.channels.get(doc.channel);
     if (!channel) throw new Error("Missing channel");
-    channel.labels = ["buzz.docs", `buzz.docs.${id}`];
+    channel.labels = ["colmenis.docs", `colmenis.docs.${id}`];
     channel.updated++;
     await expect(
       f.tool("doc_set").call(
@@ -470,7 +470,7 @@ describe("channel orchestration", () => {
     expect(
       f.accepted.find((event) => event.kind === 9007)?.tags,
     ).toContainEqual(["visibility", "private"]);
-    expect(channel?.labels).not.toContain("buzz.docs.agents");
+    expect(channel?.labels).not.toContain("colmenis.docs.agents");
     expect(f.accepted.filter((event) => event.kind === 9000)).toEqual([]);
   });
   it.each(["refused", "lost receipt"])(
@@ -639,7 +639,7 @@ it("offers the Docs guide without a connected workspace or relay calls", async (
   const query = vi.spyOn(client, "query");
   const publish = vi.spyOn(client, "publish");
   const guide = await help.call(client, {}, {});
-  expect(guide).toContain("buzz://plugin?id=buzz.docs");
+  expect(guide).toContain("colmenis://plugin?id=colmenis.docs");
   expect(guide).toContain("doc_get");
   expect(guide).toContain("doc_set");
   expect(guide).toContain("revision");
@@ -655,7 +655,7 @@ it("rejects foreign-community and malformed doc links before querying", async ()
   const query = vi.spyOn(client, "query");
   for (const args of [
     { url: docUrl(original, "https://other.example.test") },
-    { url: "buzz://page?id=bad" },
+    { url: "colmenis://page?id=bad" },
     { url: docUrl(original, f.origin), id: original.id },
     { url: docUrl(original, f.origin), q: "Plan" },
     { q: "x".repeat(513) },
@@ -671,7 +671,7 @@ it("rejects foreign-community and malformed doc links before querying", async ()
       {},
       {
         url: docUrl(original, f.origin).replace(
-          "id=buzz.docs",
+          "id=colmenis.docs",
           "id=com.squareup.docs",
         ),
       },
@@ -759,14 +759,14 @@ it("uses stable, community-bound doc links across chat and OS ingress", () => {
     channel: doc.channel,
     community: origin,
   });
-  expect(parseBuzzLink(url)?.format).toBe("plugin");
-  const target = buzzLinkTarget(url, {
+  expect(parseColmenisLink(url)?.format).toBe("plugin");
+  const target = colmenisLinkTarget(url, {
     viewer,
     communityOrigin: origin,
   });
   expect(target).toMatchObject({
     kind: "plugin",
-    pluginId: "buzz.docs",
+    pluginId: "colmenis.docs",
     pageId: "docs",
     params: {
       id: doc.id,
@@ -779,19 +779,19 @@ it("uses stable, community-bound doc links across chat and OS ingress", () => {
     open: target,
   });
 
-  const old = url.replace("id=buzz.docs", "id=com.squareup.docs");
+  const old = url.replace("id=colmenis.docs", "id=com.squareup.docs");
   expect(parseDocUrl(old)).toEqual(parseDocUrl(url));
-  expect(buzzLinkTarget(old, { viewer, communityOrigin: origin })).toEqual(
+  expect(colmenisLinkTarget(old, { viewer, communityOrigin: origin })).toEqual(
     target,
   );
   expect(deepLinkStep(old, { viewer, selected: origin })).toEqual({
     open: target,
   });
 
-  const marketplace = `buzz://plugin?id=com.squareup.docs&page=docs&route.d=${doc.id}`;
+  const marketplace = `colmenis://plugin?id=com.squareup.docs&page=docs&route.d=${doc.id}`;
   expect(parseDocUrl(marketplace)).toBeUndefined();
   expect(
-    buzzLinkTarget(marketplace, { viewer, communityOrigin: origin }),
+    colmenisLinkTarget(marketplace, { viewer, communityOrigin: origin }),
   ).toMatchObject({
     pluginId: "com.squareup.docs",
     params: { d: doc.id },

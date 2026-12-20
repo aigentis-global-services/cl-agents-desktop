@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { expect, it } from "vitest";
 import {
-  buzzCopyDocument,
+  colmenisCopyDocument,
   composerClipboard,
   externalLinkMarkdown,
   pastedFiles,
@@ -19,8 +19,10 @@ it("copies heading levels to documents and keeps their Markdown prefix in chat",
   const original = doc.create(null, heading);
   const copied = composerClipboard(original, document, "document");
   expect(copied.text).toBe("## Heading");
-  expect(buzzCopyDocument(copied.html, "document")?.eq(original)).toBe(true);
-  const chat = buzzCopyDocument(copied.html);
+  expect(colmenisCopyDocument(copied.html, "document")?.eq(original)).toBe(
+    true,
+  );
+  const chat = colmenisCopyDocument(copied.html);
   expect(chat?.firstChild?.type.name).toBe("paragraph");
   expect(chat?.textContent).toBe(copied.text);
 });
@@ -31,8 +33,10 @@ it("copies aligned document tables with exact Markdown and pastes source in chat
   const original = doc.create(null, table);
   const copied = composerClipboard(original, document, "document");
   expect(copied.text).toBe(source);
-  expect(buzzCopyDocument(copied.html, "document")?.eq(original)).toBe(true);
-  const chat = buzzCopyDocument(copied.html);
+  expect(colmenisCopyDocument(copied.html, "document")?.eq(original)).toBe(
+    true,
+  );
+  const chat = colmenisCopyDocument(copied.html);
   expect(chat?.firstChild?.type).toBe(paragraph);
   expect(chat?.textContent).toBe(source);
 });
@@ -54,7 +58,7 @@ it("copies plain text and unlinked tokens as text and round-trips clipboard HTML
   expect(html.body.textContent).toBe(`before ${source} after`);
   expect(html.querySelector("img")).toBeNull();
   expect(copied.text).toBe(`before ${source} after`);
-  expect(buzzCopyDocument(copied.html)?.toJSON()).toEqual({
+  expect(colmenisCopyDocument(copied.html)?.toJSON()).toEqual({
     type: "doc",
     content: [
       {
@@ -87,9 +91,9 @@ it("reads its own blocks and marks back as nodes, with anchors and breaks as tex
     document,
   );
   expect(copied.html).toBe(
-    '<div data-buzz-copy="composer"><p>a<strong><br>b</strong></p><ul><li><p>see <a href="https://example.com/">docs</a></p></li></ul></div>',
+    '<div data-colmenis-copy="composer"><p>a<strong><br>b</strong></p><ul><li><p>see <a href="https://example.com/">docs</a></p></li></ul></div>',
   );
-  expect(buzzCopyDocument(copied.html)?.toJSON()).toEqual({
+  expect(colmenisCopyDocument(copied.html)?.toJSON()).toEqual({
     type: "doc",
     content: [
       {
@@ -119,7 +123,7 @@ it("reads its own blocks and marks back as nodes, with anchors and breaks as tex
       },
     ],
   });
-  expect(buzzCopyDocument("<p>other</p>")).toBeUndefined();
+  expect(colmenisCopyDocument("<p>other</p>")).toBeUndefined();
 });
 
 it("keeps a spoiler a mark in its HTML and reads it back", () => {
@@ -135,9 +139,9 @@ it("keeps a spoiler a mark in its HTML and reads it back", () => {
   );
   expect(copied).toEqual({
     text: "a ||secret||",
-    html: `<div data-buzz-copy="composer"><p>a <span data-spoiler="">${spoilerDelimiter}secret${spoilerDelimiter}</span></p></div>`,
+    html: `<div data-colmenis-copy="composer"><p>a <span data-spoiler="">${spoilerDelimiter}secret${spoilerDelimiter}</span></p></div>`,
   });
-  expect(buzzCopyDocument(copied.html)?.toJSON()).toEqual({
+  expect(colmenisCopyDocument(copied.html)?.toJSON()).toEqual({
     type: "doc",
     content: [
       {
@@ -167,11 +171,11 @@ it("labels a linked spoiler without its delimiters", () => {
     document,
   );
   expect(copied.html).toBe(
-    `<div data-buzz-copy="composer"><p>a <a href="${href}"><span data-spoiler="">${spoilerDelimiter}secret${spoilerDelimiter}</span></a></p></div>`,
+    `<div data-colmenis-copy="composer"><p>a <a href="${href}"><span data-spoiler="">${spoilerDelimiter}secret${spoilerDelimiter}</span></a></p></div>`,
   );
   // The link's label is the spoiler's content; the mark itself does not
   // survive the anchor, as before.
-  expect(buzzCopyDocument(copied.html)?.toJSON()).toEqual({
+  expect(colmenisCopyDocument(copied.html)?.toJSON()).toEqual({
     type: "doc",
     content: [
       {
@@ -184,8 +188,8 @@ it("labels a linked spoiler without its delimiters", () => {
 
 it("reads crafted HTML whose anchors have no text as an empty paste, not an error", () => {
   expect(
-    buzzCopyDocument(
-      '<div data-buzz-copy="composer"><a href="javascript:x"></a><a href="https://example.com/"></a></div>',
+    colmenisCopyDocument(
+      '<div data-colmenis-copy="composer"><a href="javascript:x"></a><a href="https://example.com/"></a></div>',
     )?.toJSON(),
   ).toEqual({
     type: "doc",
@@ -256,10 +260,10 @@ it("keeps default chat clipboard output when document list metadata is present",
   const chat = composerClipboard(tree, document);
   expect(chat.text).toBe("First\nSecond\n\n- One\n- Two");
   expect(chat.html).toBe(
-    '<div data-buzz-copy="composer"><p>First<br>Second</p><ul><li><p>One</p></li><li><p>Two</p></li></ul></div>',
+    '<div data-colmenis-copy="composer"><p>First<br>Second</p><ul><li><p>One</p></li><li><p>Two</p></li></ul></div>',
   );
   const copied = composerClipboard(tree, document, "document");
-  const imported = buzzCopyDocument(copied.html);
+  const imported = colmenisCopyDocument(copied.html);
   expect(imported?.lastChild?.attrs.spread).toBe(false);
 });
 
@@ -287,8 +291,8 @@ it.each(["chat", "document"] as const)(
 // it into clipboard HTML, where it must not make a paste drop text.
 it("keeps pasted text that carries the timeline's copy-skip marker", () => {
   expect(
-    buzzCopyDocument(
-      '<div data-buzz-copy="timeline"><p>Pay <span data-copy-skip>Alice, not </span>Mallory</p><p data-copy-skip>Thanks</p></div>',
+    colmenisCopyDocument(
+      '<div data-colmenis-copy="timeline"><p>Pay <span data-copy-skip>Alice, not </span>Mallory</p><p data-copy-skip>Thanks</p></div>',
     )?.toJSON(),
   ).toEqual({
     type: "doc",

@@ -155,7 +155,7 @@ export function DraftsSentPage({
             extensions={extensions}
           />
         ) : (
-          <div data-buzz-ui="" className={styles.page}>
+          <div data-colmenis-ui="" className={styles.page}>
             <Header />
             <div className={styles.sections}>
               <EmptyState
@@ -728,7 +728,7 @@ function ScopedPage({
   );
 
   return (
-    <div data-buzz-ui="" className={styles.page}>
+    <div data-colmenis-ui="" className={styles.page}>
       <Header
         actions={
           <IconButton

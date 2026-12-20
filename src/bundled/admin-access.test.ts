@@ -105,22 +105,22 @@ it("checks disabled plugins and shares one check with active navigation", async 
   const release = f.access.ensure();
   const navRelease = f.access.membership.ensure();
   const staffRelease = f.access.staff.ensure();
-  expect(f.access.status("buzz.moderation")).toBe("checking");
-  expect(f.access.status("buzz.relay-staff")).toBe("checking");
+  expect(f.access.status("colmenis.moderation")).toBe("checking");
+  expect(f.access.status("colmenis.relay-staff")).toBe("checking");
   f.rosterGate.resolve(f.roster("admin"));
   f.probeGate.resolve({ ok: true, value: probe });
   await vi.waitFor(() =>
-    expect(f.access.status("buzz.moderation")).toBe("allowed"),
+    expect(f.access.status("colmenis.moderation")).toBe("allowed"),
   );
   await vi.waitFor(() =>
-    expect(f.access.status("buzz.relay-staff")).toBe("allowed"),
+    expect(f.access.status("colmenis.relay-staff")).toBe("allowed"),
   );
   expect(f.read).toHaveBeenCalledTimes(1);
   expect(f.request).toHaveBeenCalledTimes(1);
   navRelease();
   staffRelease(); // Disabling contributions cannot destroy catalog access.
-  expect(f.access.status("buzz.moderation")).toBe("allowed");
-  expect(f.access.status("buzz.relay-staff")).toBe("allowed");
+  expect(f.access.status("colmenis.moderation")).toBe("allowed");
+  expect(f.access.status("colmenis.relay-staff")).toBe("allowed");
   release();
   f.access.dispose();
 });
@@ -130,15 +130,15 @@ it("keeps roster failures distinct from denial and recovers on retry", async () 
   const release = f.access.ensure();
   f.rosterGate.reject(new Error("offline"));
   await vi.waitFor(() =>
-    expect(f.access.status("buzz.moderation")).toBe("error"),
+    expect(f.access.status("colmenis.moderation")).toBe("error"),
   );
   const retry = deferred<ReturnType<typeof f.roster>>();
   f.read.mockReturnValueOnce(retry.promise);
-  f.access.retry("buzz.moderation");
-  expect(f.access.status("buzz.moderation")).toBe("checking");
+  f.access.retry("colmenis.moderation");
+  expect(f.access.status("colmenis.moderation")).toBe("checking");
   retry.resolve(f.roster("member"));
   await vi.waitFor(() =>
-    expect(f.access.status("buzz.moderation")).toBe("denied"),
+    expect(f.access.status("colmenis.moderation")).toBe("denied"),
   );
   release();
   f.access.dispose();
@@ -149,10 +149,10 @@ it("drops old roster answers on community/identity changes and blocks the handof
   const release = f.access.ensure();
   f.rosterGate.resolve(f.roster("owner"));
   await vi.waitFor(() =>
-    expect(f.access.status("buzz.moderation")).toBe("allowed"),
+    expect(f.access.status("colmenis.moderation")).toBe("allowed"),
   );
   f.switchClient({ selected: "https://other.example", viewer: "b".repeat(64) });
-  expect(f.access.status("buzz.moderation")).toBe("checking");
+  expect(f.access.status("colmenis.moderation")).toBe("checking");
   const next = deferred<ReturnType<typeof f.roster>>();
   f.read.mockReturnValueOnce(next.promise);
   f.switchRelay({
@@ -160,14 +160,14 @@ it("drops old roster answers on community/identity changes and blocks the handof
     scope: `https://other.example:${"b".repeat(64)}`,
     viewer: "b".repeat(64),
   });
-  expect(f.access.status("buzz.moderation")).toBe("checking");
+  expect(f.access.status("colmenis.moderation")).toBe("checking");
   next.resolve(f.roster("owner")); // Old viewer is owner; new viewer is not.
   await vi.waitFor(() =>
-    expect(f.access.status("buzz.moderation")).toBe("denied"),
+    expect(f.access.status("colmenis.moderation")).toBe("denied"),
   );
   f.switchClient({ selected: null });
-  expect(f.access.status("buzz.moderation")).toBe("no-community");
-  expect(f.access.status("buzz.relay-staff")).toBe("no-community");
+  expect(f.access.status("colmenis.moderation")).toBe("no-community");
+  expect(f.access.status("colmenis.relay-staff")).toBe("no-community");
   release();
   f.access.dispose();
 });
@@ -177,18 +177,18 @@ it("rechecks remembered staff access without enabling while the probe is held", 
   let release = f.access.ensure();
   f.probeGate.resolve({ ok: true, value: probe });
   await vi.waitFor(() =>
-    expect(f.access.status("buzz.relay-staff")).toBe("allowed"),
+    expect(f.access.status("colmenis.relay-staff")).toBe("allowed"),
   );
   release();
   const next = deferred<{ ok: true; value: ProbeDto }>();
   f.request.mockReturnValueOnce(next.promise);
   release = f.access.ensure();
-  expect(f.access.status("buzz.relay-staff")).toBe("checking");
+  expect(f.access.status("colmenis.relay-staff")).toBe("checking");
   await vi.waitFor(() => expect(f.request).toHaveBeenCalledTimes(2));
-  expect(f.access.status("buzz.relay-staff")).toBe("checking");
+  expect(f.access.status("colmenis.relay-staff")).toBe("checking");
   next.resolve({ ok: true, value: probe });
   await vi.waitFor(() =>
-    expect(f.access.status("buzz.relay-staff")).toBe("allowed"),
+    expect(f.access.status("colmenis.relay-staff")).toBe("allowed"),
   );
   release();
   f.access.dispose();
@@ -215,7 +215,7 @@ it("does not publish or probe after disposal during discovery", async () => {
 it("distinguishes missing native support from a staff permission denial", () => {
   const f = setup(false);
   const release = f.access.ensure();
-  expect(f.access.status("buzz.relay-staff")).toBe("unavailable");
+  expect(f.access.status("colmenis.relay-staff")).toBe("unavailable");
   expect(f.request).not.toHaveBeenCalled();
   release();
   f.access.dispose();
@@ -226,13 +226,13 @@ it("recovers a failed staff discovery through the same shared owner", async () =
   f.discover.mockRejectedValueOnce(new Error("offline"));
   const release = f.access.ensure();
   await vi.waitFor(() =>
-    expect(f.access.status("buzz.relay-staff")).toBe("error"),
+    expect(f.access.status("colmenis.relay-staff")).toBe("error"),
   );
-  f.access.retry("buzz.relay-staff");
-  expect(f.access.status("buzz.relay-staff")).toBe("checking");
+  f.access.retry("colmenis.relay-staff");
+  expect(f.access.status("colmenis.relay-staff")).toBe("checking");
   f.probeGate.resolve({ ok: true, value: probe });
   await vi.waitFor(() =>
-    expect(f.access.status("buzz.relay-staff")).toBe("allowed"),
+    expect(f.access.status("colmenis.relay-staff")).toBe("allowed"),
   );
   release();
   f.access.dispose();
@@ -247,12 +247,12 @@ it("ignores a roster response from the community that was left", async () => {
   f.switchRelay({ generation: 2, scope: `https://other.example:${viewer}` });
   next.resolve(f.roster("member"));
   await vi.waitFor(() =>
-    expect(f.access.status("buzz.moderation")).toBe("denied"),
+    expect(f.access.status("colmenis.moderation")).toBe("denied"),
   );
   f.rosterGate.resolve(f.roster("owner"));
   await f.rosterGate.promise;
   await Promise.resolve();
-  expect(f.access.status("buzz.moderation")).toBe("denied");
+  expect(f.access.status("colmenis.moderation")).toBe("denied");
   release();
   f.access.dispose();
 });
@@ -280,7 +280,7 @@ it.each([
       },
     });
     await vi.waitFor(() =>
-      expect(f.access.status("buzz.relay-staff")).toBe(expected),
+      expect(f.access.status("colmenis.relay-staff")).toBe(expected),
     );
     release();
     f.access.dispose();
@@ -290,8 +290,8 @@ it.each([
 it("retries the connection when roster access cannot be read offline", () => {
   const f = setup();
   f.switchRelay({ status: "disconnected" });
-  expect(f.access.status("buzz.moderation")).toBe("error");
-  f.access.retry("buzz.moderation");
+  expect(f.access.status("colmenis.moderation")).toBe("error");
+  f.access.retry("colmenis.moderation");
   // A person asked: the sign-in server is asked again too.
   expect(f.relay.tryAgain).toHaveBeenCalledTimes(1);
   expect(f.relay.retry).not.toHaveBeenCalled();
@@ -303,7 +303,7 @@ it("treats an unpublished member list as unavailable rather than a retryable fai
   const release = f.access.ensure();
   f.rosterGate.resolve([]);
   await vi.waitFor(() =>
-    expect(f.access.status("buzz.moderation")).toBe("unavailable"),
+    expect(f.access.status("colmenis.moderation")).toBe("unavailable"),
   );
   expect(f.access.membership.snapshot().error).toBeFalsy();
   release();

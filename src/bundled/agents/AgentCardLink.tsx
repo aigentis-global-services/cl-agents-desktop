@@ -1,5 +1,5 @@
 // A Builderlab agent card's share link in a message: the card's picture and
-// name in place of the web link, and a hover card that offers Add to Buzz.
+// name in place of the web link, and a hover card that offers Add to Colmenis.
 import {
   useCallback,
   useContext,
@@ -17,7 +17,7 @@ import {
   LinkLabelContext,
   LinkPreviewContext,
 } from "../../features/conversation/LinkLabelContext";
-import { AGENT_CARD_ID } from "../../features/navigation/buzz-links";
+import { AGENT_CARD_ID } from "../../features/navigation/colmenis-links";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { Button } from "../../shared/design-system/ui/Button";
 import { LinkLabel } from "../links/InlineLink";
@@ -25,7 +25,7 @@ import styles from "./AgentCardLink.module.css";
 
 /** The card id of a share link of this build's Builderlab, such as
  * `https://app.builderlab.xyz/a/av_…` or `https://builderlab.xyz/agents/tinker`.
- * Another environment's share link stays a web link: Add to Buzz reads this
+ * Another environment's share link stays a web link: Add to Colmenis reads this
  * build's cards only. */
 export function agentCardLinkId(href: string, shares = agentCardShares()) {
   try {
@@ -115,9 +115,9 @@ export function createAgentCardReads(
 
 export type AgentCardReads = ReturnType<typeof createAgentCardReads>;
 
-/** Opens Create agent from the card, as the share page's Add to Buzz does. */
-export const addToBuzzLink = (id: string) =>
-  `buzz://agent/new?card=${encodeURIComponent(id)}`;
+/** Opens Create agent from the card, as the share page's Add to Colmenis does. */
+export const addToColmenisLink = (id: string) =>
+  `colmenis://agent/new?card=${encodeURIComponent(id)}`;
 
 export function AgentCardLink({
   url,
@@ -143,7 +143,7 @@ export function AgentCardLink({
         render: (open: (target: string) => boolean) => (
           <AgentCardLinkPreview
             card={card}
-            onAdd={() => open(addToBuzzLink(id))}
+            onAdd={() => open(addToColmenisLink(id))}
           />
         ),
       },

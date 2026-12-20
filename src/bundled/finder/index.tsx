@@ -38,7 +38,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   let state: State = {
     open: false,
     revision: 0,
-    scope: "buzz",
+    scope: "colmenis",
   };
   const set = (patch: Partial<State>) => {
     state = { ...state, ...patch };
@@ -73,7 +73,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
       interested(2);
     set({ open: true, scope });
   };
-  const here = (): FinderScope => (inConversation() ? "channel" : "buzz");
+  const here = (): FinderScope => (inConversation() ? "channel" : "colmenis");
   /** Opens a conversation in the connected community. */
   const openConversation = (
     channelId: string,
@@ -200,7 +200,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     allowInEditable: true,
     allowInModal: true,
     when: () => state.open || (available() && !typing()),
-    run: () => show("buzz"),
+    run: () => show("colmenis"),
   });
 
   ctx.pages.registerOverlay({
@@ -228,7 +228,9 @@ export const apply: PluginModule["apply"] = (ctx) => {
             session={session}
             sync={sync}
             currentChannelId={currentChannelId}
-            scope={scope === "channel" && !currentChannelId ? "buzz" : scope}
+            scope={
+              scope === "channel" && !currentChannelId ? "colmenis" : scope
+            }
             onScopeChange={show}
             status={
               !session ? (

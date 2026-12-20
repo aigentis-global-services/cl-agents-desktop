@@ -1,5 +1,5 @@
 // Keep the SVG's first frame tied to the parser-created loader, before React runs.
-const launch = document.getElementById("buzz-launch");
+const launch = document.getElementById("colmenis-launch");
 const mark = launch?.querySelector("img");
 if (launch && mark) {
   const loaded = () => {
@@ -17,11 +17,11 @@ if (launch && mark) {
   }
 }
 
-// What shows when Buzz can't go on. "Buzz couldn’t open": the app bundle never
+// What shows when Colmenis can't go on. "Colmenis couldn’t open": the app bundle never
 // loaded, threw before React took over, or React unmounted the app before its
-// launch ended. "Buzz stopped working": React unmounted it, after an error no
+// launch ended. "Colmenis stopped working": React unmounted it, after an error no
 // boundary caught, once the launch had ended. None of it may use the bundle,
-// which is what failed. The bundle reaches it as `window.__buzzStartup`; see
+// which is what failed. The bundle reaches it as `window.__colmenisStartup`; see
 // src/app/launch.ts.
 (() => {
   // A slow start offers Reload; the launch still leaves by itself if it ends.
@@ -51,7 +51,7 @@ if (launch && mark) {
     return node;
   };
   const button = (label, action, prominent = false) => {
-    const node = element("button", "buzz-startup-button", label);
+    const node = element("button", "colmenis-startup-button", label);
     node.type = "button";
     if (prominent) node.dataset.prominent = "";
     node.addEventListener("click", action);
@@ -79,29 +79,29 @@ if (launch && mark) {
     }
     clearTimeout(slow);
     reveal();
-    // React had the app and the launch had ended: the user was using Buzz.
-    const launch = document.getElementById("buzz-launch");
+    // React had the app and the launch had ended: the user was using Colmenis.
+    const launch = document.getElementById("colmenis-launch");
     const running = started && !launch;
     launch?.remove();
-    for (const id of ["root", "buzz-toast-root"]) {
+    for (const id of ["root", "colmenis-toast-root"]) {
       const root = document.getElementById(id);
       if (!root) continue;
       root.hidden = true;
       root.setAttribute("inert", "");
       root.setAttribute("aria-hidden", "true");
     }
-    const page = element("main", "buzz-startup-failure");
-    page.id = "buzz-startup-failure";
-    page.setAttribute("aria-labelledby", "buzz-startup-failure-title");
-    const content = element("div", "buzz-startup-content");
-    const message = element("div", "buzz-startup-message");
+    const page = element("main", "colmenis-startup-failure");
+    page.id = "colmenis-startup-failure";
+    page.setAttribute("aria-labelledby", "colmenis-startup-failure-title");
+    const content = element("div", "colmenis-startup-content");
+    const message = element("div", "colmenis-startup-message");
     message.setAttribute("role", "alert");
     const title = element(
       "h1",
       "",
       running ? "Colmenis stopped working" : "Colmenis couldn’t open",
     );
-    title.id = "buzz-startup-failure-title";
+    title.id = "colmenis-startup-failure-title";
     message.append(
       title,
       element(
@@ -112,7 +112,7 @@ if (launch && mark) {
           : "Something went wrong while starting. Your messages and settings are safe.",
       ),
     );
-    const actions = element("div", "buzz-startup-actions");
+    const actions = element("div", "colmenis-startup-actions");
     const first = button("Reload", reload, true);
     actions.append(first);
     if (native)
@@ -121,7 +121,7 @@ if (launch && mark) {
           void native.invoke("update_restart").catch(reload);
         }),
       );
-    const disclosure = element("details", "buzz-startup-details");
+    const disclosure = element("details", "colmenis-startup-details");
     failure = element("pre", "", details.slice(0, 8000));
     disclosure.append(element("summary", "", "Details"), failure);
     content.append(message, actions, disclosure);
@@ -150,12 +150,16 @@ if (launch && mark) {
   });
 
   slow = setTimeout(() => {
-    const launch = document.getElementById("buzz-launch");
-    if (!launch || failure || launch.classList.contains("buzz-launch--leaving"))
+    const launch = document.getElementById("colmenis-launch");
+    if (
+      !launch ||
+      failure ||
+      launch.classList.contains("colmenis-launch--leaving")
+    )
       return;
     reveal();
     // The launch is a status region, so this is read when it appears.
-    const notice = element("div", "buzz-launch-slow");
+    const notice = element("div", "colmenis-launch-slow");
     notice.append(
       element("p", "", "This is taking longer than usual."),
       button("Reload", reload),
@@ -163,7 +167,7 @@ if (launch && mark) {
     launch.append(notice);
   }, SLOW_MS);
 
-  window.__buzzStartup = Object.freeze({
+  window.__colmenisStartup = Object.freeze({
     failed,
     started() {
       started = true;

@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 
 test("generated author package exposes shared messages, captured-read Undo, host, identity names, agent sessions, decisions, page navigation metadata, and composer send gates", async () => {
   const root = fileURLToPath(new URL("../../", import.meta.url));
-  const dir = await mkdtemp(join(tmpdir(), "buzz-author-consumer-"));
+  const dir = await mkdtemp(join(tmpdir(), "colmenis-author-consumer-"));
   const env = {
     ...process.env,
     PATH: `${resolve(root, "bin")}:${process.env.PATH}`,
@@ -33,7 +33,7 @@ test("generated author package exposes shared messages, captured-read Undo, host
       join(dir, "consumer.ts"),
       `
 import { createElement } from "react";
-import type { Context, DocumentEditorProps, DocumentEditorHandle, DocumentEditorSelection, ChannelMembersDialogProps, ChannelGeneralAccessProps, GeneralAccessPolicy, MemberChange, Delivery, HarnessConversation, McpHandler, StandaloneTurn, TurnResult, DecisionResult, Host, HostRequestOnceOptions, AddedTool, AddedToolContext, AddedToolReply, BuzzClient, Media, HostByteUpload, HostByteRequest, HostByteResponse, HostSavedBytes, PluginManifest, NamingPolicy, PagePreviewProps, PageSidebarProps, SidebarSectionContribution, SidebarSections, SidebarRowContribution, SidebarRows, ReadMutationResult, UnreadCapability, Backdrops, PluginUi, OutgoingMessage, SendGate, Seen, Notices } from "@buzz/author";
+import type { Context, DocumentEditorProps, DocumentEditorHandle, DocumentEditorSelection, ChannelMembersDialogProps, ChannelGeneralAccessProps, GeneralAccessPolicy, MemberChange, Delivery, HarnessConversation, McpHandler, StandaloneTurn, TurnResult, DecisionResult, Host, HostRequestOnceOptions, AddedTool, AddedToolContext, AddedToolReply, ColmenisClient, Media, HostByteUpload, HostByteRequest, HostByteResponse, HostSavedBytes, PluginManifest, NamingPolicy, PagePreviewProps, PageSidebarProps, SidebarSectionContribution, SidebarSections, SidebarRowContribution, SidebarRows, ReadMutationResult, UnreadCapability, Backdrops, PluginUi, OutgoingMessage, SendGate, Seen, Notices } from "@colmenis/author";
 export const manifest: PluginManifest = {
   id: "example.plugin", name: "Example", apiVersion: 1,
   host: {
@@ -65,7 +65,7 @@ export function apply(ctx: Context) {
   const picker: ChannelMembersDialogProps = { session: ctx.relay.snapshot().session, channelId: "record", trigger: { current: null }, close() {},
     nonMemberLabel: "Not in this record",
     memberActions: { canAdd: true, pending: false, async change(change: MemberChange, signal: AbortSignal) { void [change.expectedRole, signal.aborted]; } },
-    accessSettings: createElement(ctx.conversation.ui.GeneralAccess, general), shareLink: "buzz://plugin?id=example.plugin" };
+    accessSettings: createElement(ctx.conversation.ui.GeneralAccess, general), shareLink: "colmenis://plugin?id=example.plugin" };
   createElement(ctx.conversation.ui.MembersDialog, picker);
   const gate: SendGate = { id: "later", hold: (message: OutgoingMessage) => message.text === "Later" };
   ctx.conversation.registerSendGate(gate);
@@ -79,7 +79,7 @@ export function apply(ctx: Context) {
   createElement(ctx.conversation.ui.MembersDialog, { ...picker, visit: true });
   const editorRef: { current: DocumentEditorHandle | null } = { current: null };
   const selection: DocumentEditorSelection = { start: 0, end: 1, source: false };
-  const editor: DocumentEditorProps = { ref: editorRef, value: "**Hello**", onChange(value) { void value.length; }, editing: true, source: false, onSourceChange() {}, linkOpen: false, onLinkOpenChange() {}, onSave() {}, maxLength: 32768, destinations: [{label: "Reference", href: "buzz://plugin?id=example.plugin"}] };
+  const editor: DocumentEditorProps = { ref: editorRef, value: "**Hello**", onChange(value) { void value.length; }, editing: true, source: false, onSourceChange() {}, linkOpen: false, onLinkOpenChange() {}, onSave() {}, maxLength: 32768, destinations: [{label: "Reference", href: "colmenis://plugin?id=example.plugin"}] };
   createElement(ctx.conversation.ui.DocumentEditor, editor);
   editorRef.current?.focusSelection(selection);
   // @ts-expect-error Source mode must be controlled with a boolean.
@@ -140,7 +140,7 @@ export function apply(ctx: Context) {
   const copied: Promise<void> | undefined = host.writeClipboardText?.("copied");
   void copied;
   const tool: AddedTool = { name: "example_image", description: "Read an image", inputSchema: {},
-    async call(client: BuzzClient, context: AddedToolContext): Promise<AddedToolReply> {
+    async call(client: ColmenisClient, context: AddedToolContext): Promise<AddedToolReply> {
       void [context.channel, context.root, context.topLevel, context.wholeChannel];
       const media: Media = await client.media("abc.png");
       return media.data ?? "No inline image";
@@ -313,14 +313,14 @@ export function apply(ctx: Context) {
   ctx.decisions.setBackend("typesafe");
 }
 // @ts-expect-error Host construction is not exported to plugin authors.
-import type { createServices } from "@buzz/author";
+import type { createServices } from "@colmenis/author";
 `,
     );
     await writeFile(
       join(dir, "document-consumer.ts"),
       `
 import type { ComponentProps } from "react";
-import type { Agents, Context, Delivery, ImageViewerProps, MarkdownProps, PanelWorkspaceItem, PanelWorkspaceProps, PanelSplit } from "@buzz/author";
+import type { Agents, Context, Delivery, ImageViewerProps, MarkdownProps, PanelWorkspaceItem, PanelWorkspaceProps, PanelSplit } from "@colmenis/author";
 export const inject = ["react", "agents", "conversation", "panels"];
 export function apply(ctx: Context) {
   const React = ctx.react;
@@ -456,7 +456,7 @@ import type {
   Context,
   PluginInstallationArtifactHash,
   PluginInstaller,
-} from "@buzz/author";
+} from "@colmenis/author";
 type OptionalArtifactHash = {} extends Pick<
   PluginInstaller,
   "getInstallationArtifactHash"
@@ -524,7 +524,7 @@ export function observePlugin(ctx: Context) {
           noEmit: true,
           types: [],
           paths: {
-            "@buzz/author": ["./author package/types/plugins/author.d.ts"],
+            "@colmenis/author": ["./author package/types/plugins/author.d.ts"],
           },
         },
         files: [

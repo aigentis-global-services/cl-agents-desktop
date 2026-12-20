@@ -9,7 +9,7 @@
     /* Same border box as the real Panel around standalone titles. */
     border: 1px solid transparent;
   }
-  .swap-workspace-tabs .buzz-tabs-tab {
+  .swap-workspace-tabs .colmenis-tabs-tab {
     touch-action: none;
     cursor: grab;
   }
@@ -178,7 +178,7 @@
     touch-action: none;
     user-select: none;
   }
-  .swap-workspace-handle .buzz-tabs-tab {
+  .swap-workspace-handle .colmenis-tabs-tab {
     cursor: inherit;
     touch-action: none;
   }

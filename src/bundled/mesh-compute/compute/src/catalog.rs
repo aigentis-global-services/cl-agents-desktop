@@ -1,4 +1,4 @@
-//! Share-compute picker, adapting Buzz's curated ladder to the pinned SDK catalog.
+//! Share-compute picker, adapting Colmenis's curated ladder to the pinned SDK catalog.
 use mesh_llm_host_runtime::models::{self, remote_catalog::RemoteCatalogModel};
 use mesh_llm_system::{hardware, vram};
 use serde::Serialize;
@@ -15,10 +15,10 @@ const LEGACY_LARGE_XL: &str = "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_XL";
 /// Rated-capacity boundary for the balanced Qwen3.5 9B tier.
 const CURATED_MEDIUM_MIN_RATED_GB: u64 = 32;
 /// Qwen3.8 27B is recommended for 64 GB-and-larger rated capacity classes,
-/// leaving headroom for KV cache and runtime use (Buzz donor 639593bba).
+/// leaving headroom for KV cache and runtime use (Colmenis donor 639593bba).
 const CURATED_LARGE_MIN_RATED_GB: u64 = 64;
 
-/// Preserve the historical Buzz aliases at the native sharing boundary.
+/// Preserve the historical Colmenis aliases at the native sharing boundary.
 pub fn canonical_curated_model_id(model: &str) -> &str {
     match model.trim() {
         "Gemma-4-E4B-it-Q4_K_M" => CURATED_SMALL,
@@ -162,7 +162,7 @@ pub struct Entry {
 
 /// Runs blocking hardware/cache/catalog I/O; callers must use a blocking task.
 pub fn catalog() -> anyhow::Result<Catalog> {
-    // The remote layer catalog enriches choices; it does not own Buzz's GGUF ladder.
+    // The remote layer catalog enriches choices; it does not own Colmenis's GGUF ladder.
     if let Err(error) = models::remote_catalog::ensure_catalog() {
         eprintln!("Mesh catalog metadata unavailable: {error}");
     }
@@ -237,7 +237,7 @@ fn fit_rank(fit: &str) -> u8 {
         _ => 4,
     }
 }
-/// Device recommendation uses Buzz's hardware ladder, not remote catalog availability.
+/// Device recommendation uses Colmenis's hardware ladder, not remote catalog availability.
 /// This performs only a local hardware survey; serving owns artifact acquisition.
 pub fn recommended_model() -> AutoChoice {
     let survey = hosting_survey();

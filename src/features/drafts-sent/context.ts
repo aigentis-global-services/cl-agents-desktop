@@ -12,7 +12,7 @@ import {
 /** How a row's conversation is read: a thread, a whole DM or Solo chat, or replies to a channel post. */
 export type Shape = "thread" | "room" | "post";
 
-/** A conversation message with the author Buzz shows for it; `pubkey` stays its signer. */
+/** A conversation message with the author Colmenis shows for it; `pubkey` stays its signer. */
 export type ContextEvent = ReadEvent & { author: string };
 
 /** What happened around one message: who's involved, and what others said after it. */
@@ -25,7 +25,7 @@ export type Activity = {
   replies?: number;
 };
 
-/** Kinds Buzz shows as conversation messages: messages, agent replies and patches. */
+/** Kinds Colmenis shows as conversation messages: messages, agent replies and patches. */
 export const CONTEXT_KINDS = [9, 40002, 40008];
 /** NIP-09 and NIP-29 deletions. */
 export const DELETION_KINDS = [5, 9005];
@@ -165,7 +165,7 @@ export function deletionFilters(ids: readonly string[]): ReadFilter[][] {
 
 const channelOf = (event: ReadEvent) =>
   event.tags.find((tag) => tag[0] === "h")?.[1];
-/** After the entry in Buzz's message order: effective milliseconds, then event id. */
+/** After the entry in Colmenis's message order: effective milliseconds, then event id. */
 const later = (event: ReadEvent, entry: Entry) => {
   if (event.id === entry.id) return false;
   const ms = entry.createdAtMs ?? (entry.createdAt ?? 0) * 1000;
@@ -180,7 +180,7 @@ const push = <K, V>(map: Map<K, V[]>, key: K, value: V) => {
 
 /**
  * Indexes the context events once, so each row is a cheap lookup. Deleted messages are left
- * out, and each keeps the author Buzz shows for it, given the community relay's `authority`.
+ * out, and each keeps the author Colmenis shows for it, given the community relay's `authority`.
  */
 export function indexContext(
   events: readonly ReadEvent[],

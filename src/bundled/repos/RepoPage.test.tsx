@@ -31,7 +31,7 @@ import {
 import { ReadError } from "../../features/relay/errors";
 import type { LiveCallbacks } from "../../features/relay/live";
 import { entityTarget, type EntityRoute } from "../../features/repos/routes";
-import { buzzLinkTarget } from "../../features/navigation/buzz-links";
+import { colmenisLinkTarget } from "../../features/navigation/colmenis-links";
 import type { GitSnapshot } from "../../features/repos/git";
 import type { RelayData, RelaySnapshot } from "../../features/relay/service";
 import { createRelaySession } from "../../features/relay/session";
@@ -199,7 +199,7 @@ function setup(
       : {
           version: 1,
           kind: "page",
-          pluginId: "buzz.repos",
+          pluginId: "colmenis.repos",
           pageId: "repos",
           ...(unscoped ? {} : { scope }),
         },
@@ -714,7 +714,7 @@ for (const type of ["repo", "issue"] as const) {
 
 it("keeps normal Markdown formatting and routes Colmenis links through navigation", async () => {
   const t = setup({ type: "repo", owner, dtag: "repo" });
-  const href = `buzz://repo?owner=${owner}&d=repo&tab=issues`;
+  const href = `colmenis://repo?owner=${owner}&d=repo&tab=issues`;
   t.readGit.mockResolvedValue({
     ...git,
     readme: `## Readme heading\n\n**Formatted** and ~~removed~~\n\n[Issues](${href})\n\n[Unsafe](javascript:alert)`,
@@ -756,7 +756,7 @@ it("routes each README's Colmenis links in its own scope, and follows a changed 
     viewer: "e".repeat(64),
     communityOrigin: "https://other.example",
   };
-  const href = `buzz://repo?owner=${owner}&d=repo&tab=issues`;
+  const href = `colmenis://repo?owner=${owner}&d=repo&tab=issues`;
   const route = { type: "repo", owner, dtag: "repo", tab: "issues" } as const;
   const opened: unknown[] = [];
   const open = async (target: unknown) => {
@@ -788,7 +788,7 @@ it("routes each README's Colmenis links in its own scope, and follows a changed 
 
 it("admits each README's Colmenis links in its own scope, and follows a changed scope", () => {
   // A plugin link that fits the target limit only in the shorter scope.
-  const plugin = "buzz://plugin?id=com.example.catalog";
+  const plugin = "colmenis://plugin?id=com.example.catalog";
   const wide = {
     ...scope,
     communityOrigin: `https://${"c".repeat(200)}.example`,
@@ -797,9 +797,9 @@ it("admits each README's Colmenis links in its own scope, and follows a changed 
     [...Array(7)].map((_, i) => `&route.p${i}=${"a".repeat(1024)}`).join("") +
     `&route.last=${"a".repeat(last)}`;
   let last = 1024;
-  while (!buzzLinkTarget(plugin + params(last), scope)) last -= 1;
+  while (!colmenisLinkTarget(plugin + params(last), scope)) last -= 1;
   const href = plugin + params(last);
-  expect(buzzLinkTarget(href, wide)).toBeNull();
+  expect(colmenisLinkTarget(href, wide)).toBeNull();
   const open = async () => ({ status: "opened" }) as const;
   const hrefs = () =>
     ["Narrow", "Wide"].map((name) =>

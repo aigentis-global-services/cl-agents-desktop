@@ -15,7 +15,7 @@ let url;
 // Immutable build/server per worker; each test owns its page and fixture state.
 test.beforeAll(async () => {
   const root = fileURLToPath(new URL("../../", import.meta.url));
-  directory = await mkdtemp(join(tmpdir(), "buzz-focus-"));
+  directory = await mkdtemp(join(tmpdir(), "colmenis-focus-"));
   const config = {
     root,
     configFile: false,
@@ -333,7 +333,9 @@ test("member identity geometry and separate addition focus", async ({
     await search.fill("Morgan");
     const add = dialog.getByRole("button", { name: /Add Morgan/ });
     await expect(add).toBeEnabled();
-    const header = await dialog.locator(".buzz-dialog-header").boundingBox();
+    const header = await dialog
+      .locator(".colmenis-dialog-header")
+      .boundingBox();
     const field = await search.locator("..").boundingBox();
     expect(field.y - header.y - header.height).toBeCloseTo(12, 0);
     await expect(add).toHaveCSS("font-size", "12px");
@@ -876,7 +878,7 @@ test("member identity filter sits inside search and preserves modal focus", asyn
     expect(
       await filter.evaluate((node) =>
         node
-          .closest(".buzz-input-group")
+          .closest(".colmenis-input-group")
           .contains(document.querySelector('input[type="search"]')),
       ),
     ).toBe(true);
@@ -889,7 +891,7 @@ test("member identity filter sits inside search and preserves modal focus", asyn
     const all = page.getByRole("menuitemradio", { name: "All · 61" });
     const agents = page.getByRole("menuitemradio", { name: "Agents · 60" });
     await expect(all).toBeVisible();
-    const popup = page.locator(".buzz-menu-popup");
+    const popup = page.locator(".colmenis-menu-popup");
     await animationsSettled(popup);
     const popupBounds = await popup.boundingBox();
     const minimumWidth = await page.evaluate(
@@ -1041,7 +1043,7 @@ for (const rejected of [false, true]) {
     const search = members.getByRole("searchbox");
     await search.fill("Morgan");
     const choose = async () => {
-      await expect(members.locator(".buzz-dialog-step")).toHaveCount(1);
+      await expect(members.locator(".colmenis-dialog-step")).toHaveCount(1);
       await members
         .getByRole("button", { name: /Open profile for Morgan/ })
         .hover();
@@ -1059,13 +1061,15 @@ for (const rejected of [false, true]) {
       await expect(
         page.locator('[role="dialog"][aria-modal="true"]'),
       ).toHaveCount(1);
-      await expect(page.locator(".buzz-dialog-backdrop")).toHaveCount(1);
+      await expect(page.locator(".colmenis-dialog-backdrop")).toHaveCount(1);
       await expect(confirmation.getByRole("searchbox")).toHaveCount(0);
       await expect(
         confirmation.getByRole("button", { name: "Cancel", exact: true }),
       ).toBeFocused();
       // Exit completes without leaving invisible hit targets over the new step.
-      await expect(confirmation.locator(".buzz-dialog-step")).toHaveCount(1);
+      await expect(confirmation.locator(".colmenis-dialog-step")).toHaveCount(
+        1,
+      );
       return confirmation;
     };
     // Dismissal and confirmation layout are independent of the relay outcome.
@@ -1149,7 +1153,7 @@ for (const rejected of [false, true]) {
           .getByRole("region", { name: "Member list" })
           .getByText("Permission changed"),
       ).toHaveCount(0);
-      await expect(page.locator(".buzz-toast")).toHaveCount(0);
+      await expect(page.locator(".colmenis-toast")).toHaveCount(0);
       await expect(
         members.getByRole("button", { name: /Open profile for Morgan/ }),
       ).toBeVisible();
@@ -1179,7 +1183,7 @@ for (const rejected of [false, true]) {
       ).toHaveCount(0);
       // No member is left in the filtered list.
       await expect(search).toBeFocused();
-      await expect(page.locator(".buzz-toast")).toHaveCount(0);
+      await expect(page.locator(".colmenis-toast")).toHaveCount(0);
       await expect(members.getByRole("alert")).toHaveCount(0);
     }
     await expect(members.getByText("Member change confirmed.")).toHaveCount(0);
@@ -1224,7 +1228,7 @@ for (const rejected of [false, true]) {
       // is scaled, so the top is measured in the list's own layout.
       window.listPlace = (name) => {
         const list = document.querySelector(
-          '.buzz-dialog-step:not([aria-hidden]) [aria-label="Member list"]',
+          '.colmenis-dialog-step:not([aria-hidden]) [aria-label="Member list"]',
         );
         const row = list
           ?.querySelector(`[aria-label="${name}"]`)
@@ -1247,7 +1251,7 @@ for (const rejected of [false, true]) {
     const place = await page.evaluate((name) => window.listPlace(name), target);
     expect(place.scrollTop).toBe(offset);
     const leave = async (item, action) => {
-      await expect(members.locator(".buzz-dialog-step")).toHaveCount(1);
+      await expect(members.locator(".colmenis-dialog-step")).toHaveCount(1);
       await targetActions.click();
       await page
         .getByRole(item === "Viewing only" ? "menuitemradio" : "menuitem", {
@@ -1269,7 +1273,9 @@ for (const rejected of [false, true]) {
           exact: true,
         }),
       ).toBeFocused();
-      await expect(confirmation.locator(".buzz-dialog-step")).toHaveCount(1);
+      await expect(confirmation.locator(".colmenis-dialog-step")).toHaveCount(
+        1,
+      );
       // Sample every frame from before the step leaves until it has gone.
       await page.evaluate((name) => {
         window.listFrames = [];
@@ -1285,7 +1291,7 @@ for (const rejected of [false, true]) {
         .getByRole("button", { name: action, exact: true })
         .click();
       await expect(targetActions).toBeFocused();
-      await expect(members.locator(".buzz-dialog-step")).toHaveCount(1);
+      await expect(members.locator(".colmenis-dialog-step")).toHaveCount(1);
       const frames = await page.evaluate(() => {
         window.sampling = false;
         return window.listFrames;

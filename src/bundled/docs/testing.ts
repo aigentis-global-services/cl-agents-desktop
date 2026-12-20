@@ -2,7 +2,7 @@
 // attestations; an in-memory server models membership and atomic artifact heads.
 import { schnorr } from "@noble/curves/secp256k1.js";
 import { bytesToHex } from "nostr-tools/utils";
-import type { BuzzClient, Filter } from "../../buzz-mcp/client";
+import type { ColmenisClient, Filter } from "../../colmenis-mcp/client";
 import {
   eventDto,
   type ReadFilter,
@@ -363,7 +363,7 @@ export async function docsFixture(options: { live?: boolean } = {}) {
     },
     { outboxStorage: { load: () => [], save() {} } },
   );
-  const client = (key = carl): BuzzClient => ({
+  const client = (key = carl): ColmenisClient => ({
     pubkey: key.pubkey,
     key: key.pubkey,
     owner: viewer.pubkey,

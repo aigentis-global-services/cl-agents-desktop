@@ -120,7 +120,7 @@ test("Bestie retains multiple threads and closes inactive tabs without stealing 
     void window.bestieFixture.open({
       version: 1,
       kind: "page",
-      pluginId: "buzz.bestie",
+      pluginId: "colmenis.bestie",
       pageId: "bestie",
     });
   });
@@ -275,7 +275,7 @@ test("application Close All closes Bestie tabs but leaves modal ownership intact
       const modal = document.createElement("div");
       modal.setAttribute("aria-modal", "true");
       document.body.append(modal);
-      const event = new Event("buzz:close-all-tabs", { cancelable: true });
+      const event = new Event("colmenis:close-all-tabs", { cancelable: true });
       window.dispatchEvent(event);
       modal.remove();
       return event.defaultPrevented;
@@ -284,7 +284,7 @@ test("application Close All closes Bestie tabs but leaves modal ownership intact
   await expect(note).toBeVisible();
   expect(
     await page.evaluate(() => {
-      const event = new Event("buzz:close-all-tabs", { cancelable: true });
+      const event = new Event("colmenis:close-all-tabs", { cancelable: true });
       window.dispatchEvent(event);
       return event.defaultPrevented;
     }),
@@ -327,7 +327,7 @@ test("application Close All closes Bestie tabs but leaves modal ownership intact
   await composer.fill("Keep typing");
   await page.evaluate(() => {
     window.dispatchEvent(
-      new Event("buzz:close-all-tabs", { cancelable: true }),
+      new Event("colmenis:close-all-tabs", { cancelable: true }),
     );
   });
   await expect(composer).toBeFocused();
@@ -356,8 +356,8 @@ test("pointer pane moves show the shared drag preview and drop indicator", async
   await page.mouse.down();
   try {
     await page.mouse.move(main.x + 200, main.y + 20, { steps: 10 });
-    await expect(page.locator(".buzz-tab-drag-title")).toBeVisible();
-    await expect(page.locator(".buzz-tab-drag-insertion")).toBeVisible();
+    await expect(page.locator(".colmenis-tab-drag-title")).toBeVisible();
+    await expect(page.locator(".colmenis-tab-drag-insertion")).toBeVisible();
     if (process.env.BESTIE_SHOTS && testInfo.project.name === "chromium")
       await page.screenshot({
         path: `${process.env.BESTIE_SHOTS}/p2-tab-drag-feedback.png`,

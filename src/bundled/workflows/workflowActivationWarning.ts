@@ -1,4 +1,4 @@
-// Adapted from block/buzz desktop workflow helpers at b9392d9d.
+// Adapted from aigentis-global-services/cl-agents-core desktop workflow helpers at b9392d9d.
 import { parse as yamlParse } from "yaml";
 
 import {

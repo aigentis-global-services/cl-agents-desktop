@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buzzLinkTarget, parseBuzzLink } from "../navigation/buzz-links";
+import {
+  colmenisLinkTarget,
+  parseColmenisLink,
+} from "../navigation/colmenis-links";
 import { deepLinkStep } from "../navigation/deep-links";
 import {
   entityHref,
@@ -33,9 +36,9 @@ const routes: EntityRoute[] = [
 describe("entity destinations", () => {
   it.each(routes)("round-trips $type $tab through both ingresses", (route) => {
     const href = entityHref(route);
-    expect(parseBuzzLink(href)).toEqual({ format: "entity", route });
+    expect(parseColmenisLink(href)).toEqual({ format: "entity", route });
     expect(parseEntityRoute(route)).toEqual(route);
-    expect(buzzLinkTarget(href, scope)).toEqual(entityTarget(route, scope));
+    expect(colmenisLinkTarget(href, scope)).toEqual(entityTarget(route, scope));
     expect(
       deepLinkStep(href, {
         viewer: scope.viewer,
@@ -47,8 +50,8 @@ describe("entity destinations", () => {
     ).toEqual({ fail: "unavailable" });
   });
   it("normalizes hex and preserves repository casing and canonical commit syntax", () => {
-    const href = `buzz://repo/?owner=${owner.toUpperCase()}&d=My-Repo&tab=commits&commit=${"A".repeat(40)}`;
-    expect(parseBuzzLink(href)).toEqual({
+    const href = `colmenis://repo/?owner=${owner.toUpperCase()}&d=My-Repo&tab=commits&commit=${"A".repeat(40)}`;
+    expect(parseColmenisLink(href)).toEqual({
       format: "entity",
       route: {
         type: "repo",
@@ -59,7 +62,7 @@ describe("entity destinations", () => {
       },
     });
     expect(entityHref({ type: "issue", owner, dtag: "repo", id })).toBe(
-      `buzz://issue?id=${id}&owner=${owner}&d=repo`,
+      `colmenis://issue?id=${id}&owner=${owner}&d=repo`,
     );
   });
   it.each([
@@ -74,15 +77,15 @@ describe("entity destinations", () => {
   ])(
     "ignores query parameters outside the entity grammar on %s: %s",
     (canonical, extra) => {
-      const href = `buzz://${canonical}`;
-      const parsed = parseBuzzLink(href);
+      const href = `colmenis://${canonical}`;
+      const parsed = parseColmenisLink(href);
       expect(parsed?.format).toBe("entity");
       const route = (parsed as { route: EntityRoute }).route;
       for (const lax of [
         `${href}&${extra}`,
-        `buzz://${canonical.replace("?", `?${extra}&`)}`,
+        `colmenis://${canonical.replace("?", `?${extra}&`)}`,
       ]) {
-        expect(parseBuzzLink(lax)).toEqual(parsed);
+        expect(parseColmenisLink(lax)).toEqual(parsed);
         expect(
           deepLinkStep(lax, {
             viewer: scope.viewer,
@@ -95,19 +98,19 @@ describe("entity destinations", () => {
     },
   );
   it("opens the repos page for a legacy project link", () => {
-    const href = `buzz://project?owner=${owner}&d=project`;
+    const href = `colmenis://project?owner=${owner}&d=project`;
     const repos = {
       version: 1,
       kind: "page",
-      pluginId: "buzz.repos",
+      pluginId: "colmenis.repos",
       pageId: "repos",
       scope,
     };
     expect(
       parseEntityRoute({ type: "project", owner, dtag: "project" }),
     ).toBeNull();
-    expect(parseBuzzLink(href)).toEqual({ format: "removed" });
-    expect(buzzLinkTarget(href, scope)).toEqual(repos);
+    expect(parseColmenisLink(href)).toEqual({ format: "removed" });
+    expect(colmenisLinkTarget(href, scope)).toEqual(repos);
     expect(
       deepLinkStep(href, {
         viewer: scope.viewer,
@@ -133,9 +136,9 @@ describe("entity destinations", () => {
     `user@repo?owner=${owner}&d=repo`,
     `commit?h=${id}`,
   ])("rejects ambiguous or unsupported %s", (part) => {
-    expect(parseBuzzLink(`buzz://${part}`)).toBeNull();
+    expect(parseColmenisLink(`colmenis://${part}`)).toBeNull();
     expect(
-      deepLinkStep(`buzz://${part}`, {
+      deepLinkStep(`colmenis://${part}`, {
         viewer: scope.viewer,
         selected: scope.communityOrigin,
       }),

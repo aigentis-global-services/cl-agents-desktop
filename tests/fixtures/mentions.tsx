@@ -344,7 +344,8 @@ const plugins = createPluginManager(context, {
     ...conversationFeatures,
     ...bundledPlugins.filter(
       ({ manifest }) =>
-        channels && ["buzz.channels", "buzz.links"].includes(manifest.id),
+        channels &&
+        ["colmenis.channels", "colmenis.links"].includes(manifest.id),
     ),
     ...(supplement !== null
       ? [

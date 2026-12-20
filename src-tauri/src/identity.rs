@@ -4,8 +4,8 @@ use base64::{
     Engine as _,
 };
 use bech32::{primitives::decode::CheckedHrpstring, Bech32, Hrp};
-use buzz_agent_controller::LegacyHumanError;
-use buzz_credential_store as credentials;
+use colmenis_agent_controller::LegacyHumanError;
+use colmenis_credential_store as credentials;
 use nostr::{
     event::Event,
     key::{Keys, SecretKey as NostrSecretKey},
@@ -168,7 +168,7 @@ impl Key {
 trait Store: Send + Sync {
     fn read(&self) -> Result<Option<Zeroizing<Vec<u8>>>>;
     fn add(&self, value: &[u8]) -> Result<()>;
-    /// The key installed old Buzz saved, read-only, after the person asks for it.
+    /// The key installed the classic app saved, read-only, after the person asks for it.
     fn legacy(&self) -> std::result::Result<Zeroizing<String>, LegacyHumanError>;
     /// Only Sign out may call this, from the next launch; an absent item is success.
     fn delete(&self) -> Result<()>;
@@ -199,8 +199,8 @@ fn read_saved(
 }
 #[cfg(not(test))]
 fn read_legacy() -> std::result::Result<Zeroizing<String>, LegacyHumanError> {
-    buzz_agent_controller::PlatformCredentials::default()
-        .read_legacy_human(buzz_agent_controller::LegacySource::Installed)
+    colmenis_agent_controller::PlatformCredentials::default()
+        .read_legacy_human(colmenis_agent_controller::LegacySource::Installed)
 }
 #[cfg(all(target_os = "macos", not(test)))]
 mod platform {
@@ -266,7 +266,7 @@ mod platform {
 #[cfg(all(any(target_os = "windows", target_os = "linux"), not(test)))]
 mod keyring_platform {
     use super::*;
-    use buzz_credential_store::Error;
+    use colmenis_credential_store::Error;
     fn error(error: Error) -> String {
         match error {
             Error::Occupied => "An identity is already saved; nothing was overwritten. Restart to restore it.",
@@ -367,13 +367,13 @@ enum State {
     Missing,
     Ready(Key),
     /// Signing out: the key is dropped and nothing reads, saves or uses one
-    /// again until Buzz restarts.
+    /// again until Colmenis restarts.
     Closed,
 }
 struct Identity {
     state: State,
     store: Box<dyn Store>,
-    /// Old Buzz's key as `sign_legacy` read it, held only in memory so the
+    /// The classic app's key as `sign_legacy` read it, held only in memory so the
     /// import that follows a link saves that same key without a second read
     /// (and a second OS prompt).
     legacy: Option<Key>,
@@ -413,7 +413,7 @@ impl Identity {
         self.legacy = None;
         Ok(viewer)
     }
-    /// Adopts the key installed old Buzz saved, exactly as a pasted import would.
+    /// Adopts the key installed the classic app saved, exactly as a pasted import would.
     /// With `expected`, only when it is that key: another key is kept in memory,
     /// unsaved, and nothing is returned.
     fn import_legacy(&mut self, expected: Option<&str>) -> Result<Option<String>> {
@@ -436,12 +436,12 @@ impl Identity {
         let nsec = Zeroizing::new(key.nsec()?);
         self.save(Some(&nsec)).map(Some)
     }
-    /// Signs with the key installed old Buzz saved, read from its storage and
+    /// Signs with the key installed the classic app saved, read from its storage and
     /// never saved here, so first run can link it before adopting it: a key
     /// that can't be linked never lands on this device. `None` when no usable
     /// key is there (absent, denied or malformed), so first run makes a new
     /// one; any other failure, a busy or locked store included, is an error,
-    /// so a retry still links old Buzz's.
+    /// so a retry still links the classic app's.
     fn sign_legacy(&mut self, event: EventTemplate) -> Result<Option<serde_json::Value>> {
         if self.restore()?.is_some() {
             return Err("An identity is already saved; nothing was signed".into());
@@ -1021,7 +1021,7 @@ fn validate_read_blob(blob: &serde_json::Value) -> Result<u64> {
     Ok(version.unwrap_or(1))
 }
 
-// Buzz Thread Follow Choices: a second exact own-slot shape, checked on its own
+// Colmenis Thread Follow Choices: a second exact own-slot shape, checked on its own
 // so the read-state checks above stay as strict as they were.
 fn valid_follow_coordinate(value: &str) -> bool {
     value.strip_prefix("thread-follows:").is_some_and(|slot| {
@@ -1626,8 +1626,8 @@ pub struct BuilderlabChallenge {
     expires_at: String,
 }
 impl BuilderlabChallenge {
-    /// block/buzz's `nostr_bind` checks and kind 24243 tags, pinned to production
-    /// Builderlab or a configured origin (the `BUZZ_BUILDERLAB_URL` build origin,
+    /// aigentis-global-services/cl-agents-core's `nostr_bind` checks and kind 24243 tags, pinned to production
+    /// Builderlab or a configured origin (the `COLMENIS_BUILDERLAB_URL` build origin,
     /// each sign-in server's identity origin); never another origin.
     fn template(self, now: u64, configured: &[String]) -> Result<EventTemplate> {
         let nonce_ok = self.nonce.len() == 43
@@ -1657,9 +1657,9 @@ impl BuilderlabChallenge {
                 tag("challenge_id", self.challenge_id),
                 tag("nonce", self.nonce),
                 tag("verification_code", self.verification_code),
-                tag("audience", "buzz:nostr-identity".into()),
+                tag("audience", "colmenis:nostr-identity".into()),
                 tag("action", "bind_nostr_identity".into()),
-                tag("protocol", "buzz-nostr-identity".into()),
+                tag("protocol", "colmenis-nostr-identity".into()),
                 tag("version", "1".into()),
                 tag("origin", self.origin),
                 tag("expires_at", self.expires_at),
@@ -1668,7 +1668,7 @@ impl BuilderlabChallenge {
     }
 }
 /// Signs only a valid Builderlab binding challenge; never a general event signer.
-/// `legacy` signs with installed old Buzz's key instead, only while no key is
+/// `legacy` signs with installed the classic app's key instead, only while no key is
 /// saved here, and saves nothing; it answers null when that key can't be read.
 #[tauri::command]
 pub async fn identity_sign_builderlab_binding(
@@ -1682,8 +1682,8 @@ pub async fn identity_sign_builderlab_binding(
         .map_err(|_| "System clock is before 1970")?
         .as_secs();
     let mut configured = federated_identity.identity_origins();
-    if !buzzodz_plugins::BUILDERLAB_ORIGIN.is_empty() {
-        configured.push(buzzodz_plugins::BUILDERLAB_ORIGIN.into());
+    if !colmenisodz_plugins::BUILDERLAB_ORIGIN.is_empty() {
+        configured.push(colmenisodz_plugins::BUILDERLAB_ORIGIN.into());
     }
     let event = challenge.template(now, &configured)?;
     if legacy == Some(true) {
@@ -1717,16 +1717,16 @@ pub async fn identity_import(
     tauri::async_runtime::spawn_blocking(move || backup.local_key_installed(identity));
     Ok(public)
 }
-/// Whether installed old Buzz left data here; never reads secure storage.
+/// Whether installed the classic app left data here; never reads secure storage.
 #[tauri::command]
 pub fn identity_legacy_available<R: tauri::Runtime>(app: tauri::AppHandle<R>) -> bool {
     use tauri::Manager;
     app.path().data_dir().is_ok_and(|dir| {
-        dir.join(buzz_agent_controller::LegacySource::Installed.app_directory())
+        dir.join(colmenis_agent_controller::LegacySource::Installed.app_directory())
             .is_dir()
     })
 }
-/// `expected` saves old Buzz's key only when it is that key, as setup does for
+/// `expected` saves the classic app's key only when it is that key, as setup does for
 /// the key an account already holds; otherwise nothing is saved or returned.
 #[tauri::command]
 pub async fn identity_import_legacy(

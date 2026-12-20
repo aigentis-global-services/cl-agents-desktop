@@ -116,7 +116,7 @@ import {
   type AnnotationMark,
 } from "./composer-annotations";
 import {
-  buzzCopyDocument,
+  colmenisCopyDocument,
   externalLinkMarkdown,
   composerClipboard,
   identityLink,
@@ -612,7 +612,7 @@ export function EditableInput({
     let separateHistory = false;
     // Mod+Shift+V (and Apple's ⌥⇧⌘V) pastes plain text verbatim. The native
     // command fires the paste event; the held chord, or the desktop menu's
-    // `buzz:paste-plain` sent just before its command, marks it as raw.
+    // `colmenis:paste-plain` sent just before its command, marks it as raw.
     let plainPaste = false;
     const editable = () => !current.current.disabled && !locked.current;
     // A chat composer whose device keeps Markdown as typed is plain source: no
@@ -1285,7 +1285,7 @@ export function EditableInput({
      * never notifies them. */
     const insertQuote = (html: string, sourceLinks: readonly string[] = []) => {
       if (!editable() || composing.current || editor.composing) return false;
-      const copy = buzzCopyDocument(html);
+      const copy = colmenisCopyDocument(html);
       if (!copy?.textContent.trim()) return false;
       const { nodes } = composerSchema;
       const tr = closeHistory(editor.state.tr);
@@ -2603,7 +2603,7 @@ export function EditableInput({
             plainPaste = false;
             return false;
           },
-          "buzz:paste-plain"() {
+          "colmenis:paste-plain"() {
             plainPaste = true;
             return true;
           },
@@ -2771,7 +2771,7 @@ export function EditableInput({
               !!plain || event.clipboardData?.types?.includes("text/plain");
             const copy = code
               ? undefined
-              : buzzCopyDocument(html, current.current.markdownMode);
+              : colmenisCopyDocument(html, current.current.markdownMode);
             // Unformatted prose takes the text path: it inherits the caret's
             // marks and the link spacing below. Structure pastes as nodes.
             const paragraph = copy?.childCount === 1 ? copy.firstChild : null;
@@ -3486,7 +3486,7 @@ export function EditableInput({
             />
           ) : host.semantic ? (
             <span
-              data-buzz-ui=""
+              data-colmenis-ui=""
               className="inline-chip"
               role="img"
               aria-label={composerTokenName(host.semantic)}

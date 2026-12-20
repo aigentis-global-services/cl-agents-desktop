@@ -40,7 +40,7 @@ function Fixture() {
   const [saved, setSaved] = useState<string>();
   const avatarRef = useRef<{ prepare(): Promise<string> }>(null);
   return (
-    <main data-buzz-ui="" className="mx-auto max-w-sm space-y-4 p-4">
+    <main data-colmenis-ui="" className="mx-auto max-w-sm space-y-4 p-4">
       <AgentAvatarPicker
         name="Nova"
         selection={selection}

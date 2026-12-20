@@ -16,11 +16,11 @@ import { pauseClock } from "./clock.mjs";
 // These layout/navigation journeys exercise the opt-in Bestie surface.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    const key = "buzzodz.plugins.v1";
+    const key = "colmenisodz.plugins.v1";
     if (localStorage.getItem(key) === null)
       localStorage.setItem(
         key,
-        JSON.stringify({ version: 2, enabled: { "buzz.bestie": true } }),
+        JSON.stringify({ version: 2, enabled: { "colmenis.bestie": true } }),
       );
   });
 });

@@ -14,10 +14,10 @@ use std::{
 mod schema;
 
 pub const FILE_NAME: &str = "repository-access.json";
-pub const PATH_ENV: &str = "BUZZ_REPOSITORY_ACCESS";
+pub const PATH_ENV: &str = "COLMENIS_REPOSITORY_ACCESS";
 /// Rules a distributor compiles in as the defaults, in the file's schema; `build.rs`
 /// validates it, and empty means no default rules.
-const BUILD_RULES: &str = env!("BUZZ_BUILD_REPOSITORY_ACCESS");
+const BUILD_RULES: &str = env!("COLMENIS_BUILD_REPOSITORY_ACCESS");
 const MAX_BYTES: u64 = 64 * 1024;
 
 impl Platform {
@@ -61,7 +61,7 @@ fn rules_from_build(raw: &str) -> Vec<Rule> {
     if raw.is_empty() {
         return vec![];
     }
-    let file = parse(raw).expect("build.rs validates BUZZ_BUILD_REPOSITORY_ACCESS");
+    let file = parse(raw).expect("build.rs validates COLMENIS_BUILD_REPOSITORY_ACCESS");
     file.rules
         .into_iter()
         .map(|rule| Rule {
@@ -80,7 +80,7 @@ pub fn built_in() -> AccessRules {
     }
 }
 
-/// `BUZZ_REPOSITORY_ACCESS` when set, otherwise the file beside the profile folders. Never
+/// `COLMENIS_REPOSITORY_ACCESS` when set, otherwise the file beside the profile folders. Never
 /// fails: an unusable file leaves the build's default rules in place and reports why.
 pub fn load(root: &Path, env: Option<OsString>) -> AccessRules {
     load_with(root, env, built_in_rules())
@@ -247,7 +247,7 @@ fn agent_socket(socket: &str, home: &Path) -> Result<Option<PathBuf>> {
 }
 
 impl AccessRules {
-    /// The text `buzzodz plugin access [URL]` prints. Fails only for a URL imports reject.
+    /// The text `colmenisodz plugin access [URL]` prints. Fails only for a URL imports reject.
     pub fn describe(&self, repository: Option<&str>, home: &Path) -> Result<String> {
         use std::fmt::Write as _;
 
@@ -327,7 +327,7 @@ mod tests {
     use super::*;
     use std::fs;
 
-    /// A distributor's `BUZZ_BUILD_REPOSITORY_ACCESS`.
+    /// A distributor's `COLMENIS_BUILD_REPOSITORY_ACCESS`.
     const BUILD: &str = r#"{"version": 1, "rules": [{"host": "github.com", "pathPrefix": "/example-org/", "sshUser": "org-1", "sshAgentSocket": "~/Library/Application Support/example-ssh-agent/agent.sock", "platforms": ["macos"]}]}"#;
     fn built_in_rules() -> Vec<Rule> {
         rules_from_build(BUILD)

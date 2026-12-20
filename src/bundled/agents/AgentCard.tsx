@@ -99,13 +99,13 @@ export function AgentCard({
       <AgentCardBackdrop agent={agent} community={community} />
       {isBestie && (
         <span
-          className={`${styles.bestie} buzz-button`}
+          className={`${styles.bestie} colmenis-button`}
           data-variant="glass-clear"
           data-size="sm"
           aria-hidden="true"
           data-celebrating={celebrateBestie || undefined}
         >
-          <span className="buzz-button-label">
+          <span className="colmenis-button-label">
             <span
               className={styles.bestieStars}
               data-accent="bee"

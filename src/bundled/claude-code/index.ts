@@ -3,7 +3,7 @@ import { CLAUDE_HOOK_EVENTS } from "./hooks";
 import { repositoriesContext } from "../../features/communities/repositories";
 // Claude agents: an agent type whose agents are Claude sessions on
 // this computer. Each conversation the agent is in is one continuing session;
-// Claude answers with the in-process Buzz tools.
+// Claude answers with the in-process Colmenis tools.
 import { isTauri } from "@tauri-apps/api/core";
 import { type ComponentType, createElement } from "react";
 import { pubkeyOf } from "../../features/agents/membership";
@@ -13,7 +13,7 @@ import {
 } from "../../features/agent-harness/org-gateway";
 import { ownerReads, readyOwnerReads } from "../../features/agents/reads";
 import { withProviderWords } from "../../features/agents/failure-words";
-import { PROTECTED_NEEDS, refusedByBuzz } from "./auth";
+import { PROTECTED_NEEDS, refusedByColmenis } from "./auth";
 import type { PluginModule } from "../../plugins/api";
 import { ClaudeLogoIcon } from "../../shared/design-system/icons";
 import { claudeRun, TYPE_ID } from "./run";
@@ -36,7 +36,7 @@ import { readUsage } from "./usage";
 import { usageOn } from "../../features/agents/standalone-sessions";
 
 export { TYPE_ID };
-/** How often Buzz's copy of Claude looks for a new release. */
+/** How often Colmenis's copy of Claude looks for a new release. */
 const UPDATE_MS = 6 * 60 * 60_000;
 
 export const inject = [
@@ -53,7 +53,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   // `bash` and `base64`, which stock Windows lacks; no unusable type elsewhere.
   if (!isTauri() || !/Mac|Linux/i.test(navigator.platform)) return;
   const { agents, host } = ctx;
-  const typeKey = `${ctx.pluginOwner?.id ?? "buzz.claude-code"}/${TYPE_ID}`;
+  const typeKey = `${ctx.pluginOwner?.id ?? "colmenis.claude-code"}/${TYPE_ID}`;
   const spawn = host.spawn && withScript(host.spawn.bind(host));
   const readFile = host.readFile?.bind(host);
   const setup = new ClaudeSetup(spawn, (input) => host.request(input));
@@ -183,7 +183,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   );
   runtime.organization = (key) =>
     organization(agents.relay(key)?.snapshot().origin);
-  /** A Claude agent is running, so Buzz's copy is needed; unknown until the
+  /** A Claude agent is running, so Colmenis's copy is needed; unknown until the
    * agents have loaded. */
   let needed: boolean | undefined;
   const sync = () => {
@@ -220,16 +220,18 @@ export const apply: PluginModule["apply"] = (ctx) => {
   }
 
   const destination = Settings
-    ? { section: `${ctx.pluginOwner?.id ?? "buzz.claude-code"}/credentials` }
+    ? {
+        section: `${ctx.pluginOwner?.id ?? "colmenis.claude-code"}/credentials`,
+      }
     : { section: "agents", provider: typeKey };
-  const settingsLink = `buzz://settings?${new URLSearchParams(destination)}`;
+  const settingsLink = `colmenis://settings?${new URLSearchParams(destination)}`;
   const openSetup = () =>
     void ctx.navigation.open({ version: 1, kind: "settings", ...destination });
-  // Failed turns' reports link to the same place, then quote Claude. Buzz's
+  // Failed turns' reports link to the same place, then quote Claude. Colmenis's
   // own refusal to start Claude isn't Claude's words, and the link says it.
   runtime.explain = (error) => {
     const explained = setup.auth.explainTurn(error, settingsLink);
-    return explained === error || refusedByBuzz(error)
+    return explained === error || refusedByColmenis(error)
       ? explained
       : withProviderWords(explained, "Claude", error);
   };

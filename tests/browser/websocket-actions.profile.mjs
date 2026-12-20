@@ -108,7 +108,7 @@ test("profiles primary actions through production broker and built app", async (
         kind: event.kind,
         action: window.lastActionAt,
         start: performance.now(),
-        transport: "X-Buzz-Live-ID" in init.headers ? "websocket" : "http",
+        transport: "X-Colmenis-Live-ID" in init.headers ? "websocket" : "http",
       };
       if (entry) window.actionPublications.push(entry);
       const finite = !path.endsWith("/stream");
@@ -222,7 +222,7 @@ test("profiles primary actions through production broker and built app", async (
     });
     await page
       .locator(
-        '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
+        '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
       )
       .click();
   }
@@ -311,7 +311,7 @@ test("profiles primary actions through production broker and built app", async (
     .toBe(true);
   await page
     .locator(
-      '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
+      '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
     )
     .click();
   const reconnectAt = performance.now();

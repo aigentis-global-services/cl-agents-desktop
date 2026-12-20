@@ -32,7 +32,7 @@ before(async () => {
   nodeEnvBefore = process.env.NODE_ENV;
   release = await prepareFixtureDependencies();
   nodeEnvAfter = process.env.NODE_ENV;
-  seed = process.env.BUZZ_FIXTURE_VITE_DEPS;
+  seed = process.env.COLMENIS_FIXTURE_VITE_DEPS;
 });
 after(() => release?.());
 
@@ -66,7 +66,7 @@ test("differently configured fixture servers start from the prepared dependencie
       {},
       { plugins: [{ name: "middleware", configureServer() {} }] },
       {
-        define: { "import.meta.env.VITE_BUZZ_LIVE": '"0"' },
+        define: { "import.meta.env.VITE_COLMENIS_LIVE": '"0"' },
         plugins: [{ name: "html", transformIndexHtml: (html) => html }],
       },
     ]) {
@@ -83,7 +83,7 @@ test("app builds, previews and fixture servers in one worker do not change each 
   // Vite's dependency hash includes NODE_ENV. Unwrapped build() and preview()
   // leave it as production, and the next fixture server optimizes again.
   await placeMarker();
-  const directory = await mkdtemp(join(tmpdir(), "buzz-fixture-build-"));
+  const directory = await mkdtemp(join(tmpdir(), "colmenis-fixture-build-"));
   let server, previewServer;
   try {
     const entry = join(directory, "entry.js");

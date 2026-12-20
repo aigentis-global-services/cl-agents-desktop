@@ -152,8 +152,8 @@ apply({
     register: (type: object) =>
       agentTypes.push({
         ...type,
-        key: "buzz.mesh-compute/mesh",
-        pluginId: "buzz.mesh-compute",
+        key: "colmenis.mesh-compute/mesh",
+        pluginId: "colmenis.mesh-compute",
         revision: "fixture",
       }),
     types: () => agentTypes,
@@ -173,7 +173,7 @@ apply({
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing fixture root");
 createRoot(root).render(
-  <main data-buzz-ui="" className="p-6 bg-surface text-primary">
+  <main data-colmenis-ui="" className="p-6 bg-surface text-primary">
     <Page community={{ id: "https://fixture.example", name: "Fixture" }} />
   </main>,
 );

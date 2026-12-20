@@ -3040,7 +3040,7 @@ function ThreadMessages({
     </MessageEditScope>
   );
 }
-/** Holds the thread's area with the Buzz mark until its first page can show. */
+/** Holds the thread's area with the Colmenis mark until its first page can show. */
 // How far a saved reading row has moved from its saved viewport offset. WebKit
 // quantizes scrollTop: round instead of letting tiny negative fractions lose a
 // whole pixel on every animation frame.

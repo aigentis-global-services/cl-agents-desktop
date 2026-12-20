@@ -39,7 +39,7 @@ pub(crate) fn configured(
     }))
 }
 
-/// `BUZZ_NSEC_BACKUP_CONSENT=managed` marks an organization-managed build: every
+/// `COLMENIS_NSEC_BACKUP_CONSENT=managed` marks an organization-managed build: every
 /// local key is backed up and any saved choice is ignored. Unset or empty keeps
 /// explicit consent. Managed consent needs configured backup.
 pub(crate) fn managed(consent: Option<&str>, configured: bool) -> Result<bool, String> {
@@ -68,10 +68,10 @@ mod tests {
     fn backup_is_disabled_until_both_trusted_inputs_are_valid() {
         assert_eq!(configured(None, None).unwrap(), None);
         assert_eq!(configured(Some(""), Some("")).unwrap(), None);
-        assert!(configured(Some(""), Some("buzz")).is_err());
+        assert!(configured(Some(""), Some("colmenis")).is_err());
         assert!(configured(Some("https://service.example"), Some("")).is_err());
         assert!(configured(Some("https://service.example"), None).is_err());
-        assert!(configured(None, Some("buzz")).is_err());
+        assert!(configured(None, Some("colmenis")).is_err());
         for service in [
             "",
             "http://service.example",
@@ -79,16 +79,16 @@ mod tests {
             "https://service.example?key=value",
             "https://service.example#key",
         ] {
-            assert!(configured(Some(service), Some("buzz")).is_err());
+            assert!(configured(Some(service), Some("colmenis")).is_err());
         }
-        for namespace in ["", "buzz\n", &"a".repeat(256)] {
+        for namespace in ["", "colmenis\n", &"a".repeat(256)] {
             assert!(configured(Some("https://service.example"), Some(namespace)).is_err());
         }
         assert_eq!(
-            configured(Some("https://service.example/api/goose/"), Some("buzz")).unwrap(),
+            configured(Some("https://service.example/api/goose/"), Some("colmenis")).unwrap(),
             Some(Config {
                 service_url: "https://service.example/api/goose".into(),
-                namespace: "buzz".into()
+                namespace: "colmenis".into()
             })
         );
     }

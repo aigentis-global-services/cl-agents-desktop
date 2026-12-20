@@ -284,10 +284,10 @@ export type {
   AuthenticatedRequest,
 } from "../features/federated-identity/service";
 
-export type { AddedTool } from "../buzz-mcp/session-tools";
+export type { AddedTool } from "../colmenis-mcp/session-tools";
 export type {
-  BuzzClient,
+  ColmenisClient,
   Media,
   Context as AddedToolContext,
-} from "../buzz-mcp/client";
-export type { Reply as AddedToolReply } from "../buzz-mcp/tools";
+} from "../colmenis-mcp/client";
+export type { Reply as AddedToolReply } from "../colmenis-mcp/tools";

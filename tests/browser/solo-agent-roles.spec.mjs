@@ -79,8 +79,8 @@ test("the Solo owner changes an existing agent's access from its menu", async ({
     });
   });
   await page.addInitScript(() => {
-    localStorage.setItem("buzz-appearance.v1", "dark");
-    localStorage.setItem("buzz-accent.v1", "cobalt");
+    localStorage.setItem("colmenis-appearance.v1", "dark");
+    localStorage.setItem("colmenis-accent.v1", "cobalt");
   });
   const actions = await openSoloAccess(page, app);
   await actions.click();

@@ -1,5 +1,5 @@
 [package]
-name = "buzz-webkit-reaper-test"
+name = "colmenis-webkit-reaper-test"
 version = "0.0.0"
 edition = "2021"
 license = "Apache-2.0"
@@ -7,7 +7,7 @@ publish = false
 
 # AppKit needs the process's main thread, not a libtest worker.
 [[bin]]
-name = "buzz-webkit-reaper-test"
+name = "colmenis-webkit-reaper-test"
 path = "src/main.rs"
 test = false
 bench = false

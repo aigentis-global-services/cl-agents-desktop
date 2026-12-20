@@ -20,7 +20,7 @@ const content = params.get("content") ?? "buttons";
 const fields = Array.from({ length: 16 }, (_, index) => `Field ${index + 1}`);
 document.documentElement.dataset.colorMode = params.get("theme") ?? "dark";
 document.documentElement.style.setProperty(
-  "--buzz-text-scale",
+  "--colmenis-text-scale",
   params.get("scale") ?? "1",
 );
 

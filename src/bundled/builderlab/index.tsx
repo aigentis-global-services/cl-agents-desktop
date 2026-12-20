@@ -225,7 +225,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     );
     ctx.provide("builderlab", hostedAgentSettings(agentSession, agents));
   }
-  // Link the Buzz key at sign-in. Best effort: activation links again and
+  // Link the Colmenis key at sign-in. Best effort: activation links again and
   // reports why when it cannot.
   let linked: unknown;
   let linking = Promise.resolve();
@@ -414,7 +414,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
                 void ctx.navigation.open({
                   version: 1,
                   kind: "page",
-                  pluginId: "buzz.agents",
+                  pluginId: "colmenis.agents",
                   pageId: "agents",
                 });
             }}

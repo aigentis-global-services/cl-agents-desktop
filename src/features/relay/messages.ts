@@ -28,6 +28,7 @@ import { signedMessageTokenTags } from "../messages/message-tokens";
 import type { AgentInvocationIntent } from "../agents/session-admission";
 import { PIN_KIND, UNPIN_KIND } from "./pins";
 import type { RelaySession } from "./session";
+import { COPY_OF_TAG, SENT_FROM_THREAD_TAG } from "../../shared/wire-format";
 
 /** The agent service binds its active matcher to each live relay session. */
 export const replyInvocationIntents = new WeakMap<
@@ -41,7 +42,7 @@ export type AgentOwnerAuthorization = Readonly<{
   ownerId: string;
 }>;
 
-/** NIP-56 types accepted by the Buzz relay for message reports. */
+/** NIP-56 types accepted by the Colmenis relay for message reports. */
 export const REPORT_TYPES = [
   "spam",
   "profanity",
@@ -198,7 +199,7 @@ export function createMessages(
   const linkedCopies = (message: EventData, channelId: string) => {
     if (!ownedMessage(message) || message.kind !== 9) return [];
     const sourceId = message.tags.find(
-      ([name, value]) => name === "buzz:copy-of" && value,
+      ([name, value]) => name === COPY_OF_TAG && value,
     )?.[1];
     const root = sourceId ? find(sourceId) : message;
     const candidates = [
@@ -623,7 +624,7 @@ export function createMessages(
                 .replace(/\|\|[\s\S]*?(?:\|\||$)/g, " ")
                 .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
                 .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-                .replace(/(?:https?:\/\/|buzz:\/\/)\S+/g, " ")
+                .replace(/(?:https?:\/\/|colmenis:\/\/)\S+/g, " ")
                 .replace(/[`*_~>#|]/g, " ")
                 .replace(/\s+/g, " ")
                 .trim(),
@@ -643,9 +644,9 @@ export function createMessages(
         ),
         tags: [
           ["h", channelId],
-          ["buzz:sent-from-thread", thread.rootId, ...(label ? [label] : [])],
+          [SENT_FROM_THREAD_TAG, thread.rootId, ...(label ? [label] : [])],
           // Links the copy to its reply so later edits reach both.
-          ["buzz:copy-of", original.id],
+          [COPY_OF_TAG, original.id],
           // Sharing does not notify the original recipients again. Preserve display binding only.
           ...referenceTags(
             row.edited

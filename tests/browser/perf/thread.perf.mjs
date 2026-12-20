@@ -243,7 +243,7 @@ for (const phase of ["open", "close", "reopen"])
       async function close() {
         await page
           .locator(
-            '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
+            '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
           )
           .click();
         // PanelDock detaches only after its own and the grid's transitions;

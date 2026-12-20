@@ -78,7 +78,8 @@ it("skips throwing and unmatched renderers and resolves by order, then key", () 
   expect(resolveLink(url, [entry, alpha])).toBe(alpha);
   expect(resolveLink(url, [alpha, entry])).toBe(alpha);
   // One renderer can be specific on one URL and a catch-all on another.
-  const github = "https://github.com/block/buzz/pull/1";
+  const github =
+    "https://github.com/aigentis-global-services/cl-agents-core/pull/1";
   const services = {
     ...entry,
     key: "a/services",
@@ -121,7 +122,8 @@ function mount(target = url, interactive = true) {
 
 it("opens a two-item context menu with the untouched external destination, not the pane", async () => {
   const user = userEvent.setup();
-  const target = "https://github.com/block/buzz/pull/1?view=all#discussion_r1";
+  const target =
+    "https://github.com/aigentis-global-services/cl-agents-core/pull/1?view=all#discussion_r1";
   const { anchor, onOpenLink } = mount(target);
   fireEvent.contextMenu(anchor);
   const external = await screen.findByRole("menuitem", {
@@ -194,8 +196,8 @@ it("reports a clipboard failure and allows an explicit retry", async () => {
 });
 
 const messageId = "a".repeat(64);
-const threadLink = `buzz://message?channel=alpha&id=${messageId}`;
-it.each(["buzz://channel/alpha", threadLink])(
+const threadLink = `colmenis://message?channel=alpha&id=${messageId}`;
+it.each(["colmenis://channel/alpha", threadLink])(
   "leaves non-HTTP(S) link context menus alone: %s",
   (target) => {
     const { anchor } = mount(target);
@@ -299,7 +301,7 @@ function desktopOpener() {
 }
 
 it.each([
-  "https://github.com/block/buzz-app/pull/1?view=all#discussion_r1",
+  "https://github.com/aigentis-global-services/cl-agents-desktop/pull/1?view=all#discussion_r1",
   "http://example.com/path?query=yes#section",
 ])(
   "opens desktop Command-click in the browser with the exact URL: %s",
@@ -473,7 +475,7 @@ it("a signed chosen rename repaints the session card without changing authored l
     render(
       <MessageLink
         session={owner.session}
-        url={`buzz://channel/${id}`}
+        url={`colmenis://channel/${id}`}
         registry={undefined}
         onOpenLink={() => true}
       />,
@@ -544,7 +546,7 @@ it("shows a completed channel link's current name through a rename, keeping cust
     },
   });
   // The first label was written under an earlier name.
-  const content = `[\\#kickoff](buzz://channel/${id}) [the plan room](buzz://channel/${id}) [**#kickoff**](buzz://channel/${id})`;
+  const content = `[\\#kickoff](colmenis://channel/${id}) [the plan room](colmenis://channel/${id}) [**#kickoff**](colmenis://channel/${id})`;
   function Message({ interactive }: { interactive: boolean }) {
     return (
       <MessageMarkdown
@@ -583,7 +585,7 @@ it("shows a completed channel link's current name through a rename, keeping cust
     );
     expect(shown()).toEqual(["#liftoff", "the plan room", "#kickoff"]);
     const chip = screen.getByRole("link", { name: "#liftoff" });
-    expect(chip).toHaveAttribute("href", `buzz://channel/${id}`);
+    expect(chip).toHaveAttribute("href", `colmenis://channel/${id}`);
     // A draft or preview names a joined channel the same way, without a lookup.
     view.rerender(<Message interactive={false} />);
     expect(view.container).toHaveTextContent("#liftoff the plan room #kickoff");
@@ -643,7 +645,7 @@ it("keeps a completed channel link's written name while the channel is unnamed o
           id: "message",
           channelId: to,
           authorId: "author",
-          content: `[\\#launch](buzz://channel/${to}) buzz://channel/${to}`,
+          content: `[\\#launch](colmenis://channel/${to}) colmenis://channel/${to}`,
           createdAt: 1,
           mentions: [],
           attachments: [],
@@ -686,7 +688,7 @@ it.each(["Session · 12345678", "Session: PR 45 fixes", "Chat: PR 45 fixes"])(
   (label) => {
     render(
       <MessageLink
-        url="buzz://channel/12345678"
+        url="colmenis://channel/12345678"
         label={label}
         registry={undefined}
         onOpenLink={() => true}
@@ -731,7 +733,7 @@ it("lets registered renderers own chat link presentation like other links", () =
   const registry = { snapshot: () => entries, subscribe: () => () => {} };
   render(
     <MessageLink
-      url="buzz://channel/session"
+      url="colmenis://channel/session"
       label="Chat: Work"
       registry={registry}
       onOpenLink={() => true}

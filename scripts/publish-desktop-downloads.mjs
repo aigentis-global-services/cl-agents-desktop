@@ -13,7 +13,7 @@ import {
 const [version, flag, ...extra] = process.argv.slice(2);
 assert.ok(
   extra.length === 0 && (flag === undefined || flag === "--apply"),
-  "Usage: GH_REPO=block/buzz-app node scripts/publish-desktop-downloads.mjs VERSION [--apply]",
+  "Usage: GH_REPO=aigentis-global-services/cl-agents-desktop node scripts/publish-desktop-downloads.mjs VERSION [--apply]",
 );
 assert.equal(
   process.env.GH_REPO,

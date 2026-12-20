@@ -373,7 +373,7 @@ pub(crate) enum Harness {
 pub(crate) fn harness(plugin: &str, process_id: &str) -> Option<Harness> {
     if crate::claude_key::may_have(plugin, process_id) {
         Some(Harness::Claude)
-    } else if plugin == "buzz.goose" && process_id == "goose" {
+    } else if plugin == "colmenis.goose" && process_id == "goose" {
         Some(Harness::Goose)
     } else {
         None

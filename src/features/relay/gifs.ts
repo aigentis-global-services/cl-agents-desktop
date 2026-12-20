@@ -47,7 +47,7 @@ export type KlipyGif = {
   title: string;
 };
 
-const CUSTOMER_ID_KEY = "buzz:klipy-customer-id:v1";
+const CUSTOMER_ID_KEY = "colmenis:klipy-customer-id:v1";
 
 /** Composer scopes end in the viewer key; the prefix is the registered community. */
 export function communityFromScope(scope: string): string | null {
@@ -127,7 +127,7 @@ function customerId() {
     localStorage.setItem(CUSTOMER_ID_KEY, created);
     return created;
   } catch {
-    return "buzz-desktop";
+    return "colmenis-desktop";
   }
 }
 
@@ -197,7 +197,7 @@ export async function relaySupportsKlipy(
   return relayKlipySearchPath(info) !== null;
 }
 
-/** Search the provider through Buzz Relay; its API key never enters the app. */
+/** Search the provider through Colmenis Relay; its API key never enters the app. */
 export async function fetchKlipyGifs(
   community: string,
   query: string,
@@ -264,7 +264,7 @@ export function communityGifs(
   });
 }
 
-/** URL-only media keeps provider bytes and credentials out of Buzz storage. */
+/** URL-only media keeps provider bytes and credentials out of Colmenis storage. */
 export function gifMarkdown(gif: KlipyGif) {
   const title = gif.title
     .replaceAll("[", " ")

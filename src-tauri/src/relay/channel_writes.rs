@@ -65,7 +65,7 @@ fn details(event: &EventTemplate) -> bool {
             .trim_end_matches(char::is_whitespace)
             == name
         && about.chars().count() <= 1000
-        && !about.contains("Buzz Huddle (")
+        && !about.contains(super::huddle::HUDDLE_MARKER)
 }
 
 fn details_labels(labels: &[Vec<String>]) -> bool {
@@ -546,7 +546,7 @@ pub(super) fn creation(event: &EventTemplate) -> bool {
         }
         index += 1;
     }
-    // block/buzz#8421: up to 32 distinct `p` tags name the first members.
+    // aigentis-global-services/cl-agents-core#8421: up to 32 distinct `p` tags name the first members.
     let first_member = index;
     while event
         .tags

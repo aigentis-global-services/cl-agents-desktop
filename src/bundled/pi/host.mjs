@@ -1,7 +1,7 @@
-// Buzz's Pi host: Pi durable for this computer's Pi agents, driven by the Pi
+// Colmenis's Pi host: Pi durable for this computer's Pi agents, driven by the Pi
 // plugin over stdio, one JSON message a line. Each agent has its own Harness
-// in its own SQLite file, and each Buzz conversation is one Pi conversation
-// in it, found again through the `buzz.places` document. The Buzz tools run
+// in its own SQLite file, and each Colmenis conversation is one Pi conversation
+// in it, found again through the `colmenis.places` document. The Colmenis tools run
 // in the app, which holds the agent's key: a call to one here is a request
 // back to the plugin. `pi.sh` runs this with Node in the folder its packages
 // are installed in.
@@ -171,7 +171,7 @@ const PROTOCOLS = {
 const PASS_THROUGH = new Set(["databricks"]);
 /** A header name as the gateway compares it: ASCII lowercase, `_` as `-`. */
 const fold = (name) => name.toLowerCase().replaceAll("_", "-");
-/** Whether only Buzz may set `name` under the build's header profile: one
+/** Whether only Colmenis may set `name` under the build's header profile: one
  * of its context headers, or a name under one of its reserved prefixes. */
 const reserved = (profile, name) => {
   const folded = fold(name);
@@ -189,9 +189,9 @@ const CORRELATION =
  * sent to the gateway's origin. */
 const PROVIDER_ONLY = ["apiKey", "env", "headers"];
 /** The gateway's own credential stands in for this placeholder. */
-const GATEWAY_KEY = "buzz-gateway";
+const GATEWAY_KEY = "colmenis-gateway";
 /** The provider a gateway request is sent with: never listed or chosen. */
-const GATEWAY = "buzz-gateway";
+const GATEWAY = "colmenis-gateway";
 
 const GATEWAY_AUTH = {
   apiKey: {
@@ -319,7 +319,7 @@ const refused = (response) =>
   response.status === 401 || response.status === 403;
 
 /** The final request headers: native ones, less any name the build's
- * header `profile` reserves to Buzz, with the run's own context and the
+ * header `profile` reserves to Colmenis, with the run's own context and the
  * native session for affinity. A conflicting session would win over
  * affinity at the gateway: refused. */
 export function composeGateway(profile, assembled, bundle, session) {
@@ -348,10 +348,10 @@ export function composeGateway(profile, assembled, bundle, session) {
   return { ...headers, ...bundle, "x-session-affinity": session };
 }
 
-const REQUEST = Symbol("buzz.request");
-/** The Buzz request a context's durable work serves, if it carries one. */
+const REQUEST = Symbol("colmenis.request");
+/** The Colmenis request a context's durable work serves, if it carries one. */
 export const requestOf = (telemetry) => telemetry?.[REQUEST];
-/** Telemetry that records nothing and carries only a Buzz request. Pi keeps
+/** Telemetry that records nothing and carries only a Colmenis request. Pi keeps
  * the carrier in each submission's and task's trace and gives every model
  * call its task's context, so a request's work, its compactions and retries,
  * queued or continued after a restart, carries that request. An input's
@@ -361,10 +361,12 @@ export function requestTelemetry(request) {
   const propagation = {
     inject: (telemetry) => {
       const carried = requestOf(telemetry);
-      return carried === undefined ? undefined : { buzz: carried };
+      return carried === undefined ? undefined : { colmenis: carried };
     },
     extract: (carrier) =>
-      context(typeof carrier?.buzz === "string" ? carrier.buzz : undefined),
+      context(
+        typeof carrier?.colmenis === "string" ? carrier.colmenis : undefined,
+      ),
   };
   const context = (request, admission = false) => {
     let linked = false;
@@ -392,9 +394,9 @@ export function requestTelemetry(request) {
   return context(request);
 }
 
-/** Pi's models, with each request whose Buzz request has a gateway
+/** Pi's models, with each request whose Colmenis request has a gateway
  * record sent through the gateway instead: the same model, by its own ID,
- * with its run's Buzz context, after any caller's header transform
+ * with its run's Colmenis context, after any caller's header transform
  * (protection's review). Every other request runs on Pi's own provider, as
  * a turn the runner sent without the gateway does. `gatewayOf` reads a
  * request's record and admits it, at an eligibility revision, or answers
@@ -609,10 +611,10 @@ const context = BACKGROUND_CONTEXT;
  * a bounded number of them, as Pi's own Code Mode documents do. */
 const checkpointWhen = (_value, _ops, { deltasSinceBase }) =>
   deltasSinceBase >= 64;
-/** Each Buzz conversation key's Pi conversation, the tools' default
+/** Each Colmenis conversation key's Pi conversation, the tools' default
  * destination for it, and the newest message it has been shown. */
 const Places = defineDoc({
-  kind: "buzz.places",
+  kind: "colmenis.places",
   version: 1,
   scope: "session",
   initial: () => ({}),
@@ -621,7 +623,7 @@ const Places = defineDoc({
 /** A request's reply destination is stored independently
  * of the conversation's tool defaults. Recorded before submission for recovery. */
 const Replies = defineDoc({
-  kind: "buzz.replies",
+  kind: "colmenis.replies",
   version: 1,
   scope: "session",
   initial: () => ({}),
@@ -632,7 +634,7 @@ const Replies = defineDoc({
  * Display only, never model context; recorded before submission, with its
  * prompt's entry once a transcript first finds it placed. */
 const Notices = defineDoc({
-  kind: "buzz.notices",
+  kind: "colmenis.notices",
   version: 1,
   scope: "session",
   initial: () => ({}),
@@ -641,13 +643,13 @@ const Notices = defineDoc({
 /** The entry a noted turn that failed before Pi placed its prompt leaves in
  * its conversation: the notice and that failure. Pi shows a model nothing of
  * an entry of only a kind and data. */
-const NOTICE_ENTRY = "buzz.notice";
+const NOTICE_ENTRY = "colmenis.notice";
 /** gateway mode: each conversation key's session binding; each key's reset
- * intent, until its next binding replaces it; and each request's Buzz
+ * intent, until its next binding replaces it; and each request's Colmenis
  * context, recorded before it is submitted, so its work dispatches with it,
  * also continued after a restart. */
 const GatewayRuns = defineDoc({
-  kind: "buzz.gateway",
+  kind: "colmenis.gateway",
   version: 1,
   scope: "session",
   initial: () => ({ places: {}, resets: {}, requests: {} }),
@@ -726,12 +728,12 @@ const TASK_POLL_MS = 1_000;
 const DENY_MS = 5_000;
 /** Entries a transcript reads at a time. */
 const PAGE = 200;
-/** How far back, in pages of entries, a Buzz tool call looks for the
+/** How far back, in pages of entries, a Colmenis tool call looks for the
  * answer that asked for it, whose usage is the conversation's context size. */
 const SIZE_PAGE = 32;
 const SIZE_PAGES = 4;
-/** Buzz tools are `buzz_<name>`, apart from Pi's own `read` and `edit`. */
-const PREFIX = "buzz_";
+/** Colmenis tools are `colmenis_<name>`, apart from Pi's own `read` and `edit`. */
+const PREFIX = "colmenis_";
 /** The prompt section of the agent's `core` memory. */
 const CORE = "core-memory";
 const TOOL_NAMES = `The Colmenis tools are named \`${PREFIX}<name>\`: where your instructions name a Colmenis tool such as \`send\` or \`read\`, call \`${PREFIX}send\` or \`${PREFIX}read\`. The unprefixed \`read\`, \`write\`, \`edit\` and \`bash\` work on files in the workspace.`;
@@ -834,7 +836,7 @@ export class AuthFile {
   }
 }
 
-/** Why a provider that neither Pi nor a Pi package Buzz loaded has can't
+/** Why a provider that neither Pi nor a Pi package Colmenis loaded has can't
  * run, with each package that didn't load. */
 const unknownProvider = (id, errors) =>
   [
@@ -892,7 +894,7 @@ export async function loadPackages(dir, limit = PACKAGE_MS) {
   if (sources.length) hookPackages();
   // The extensions are checked against what every agent installs, so one
   // that can't install is left out instead of stopping every agent opening.
-  // Buzz's own goes in last, under `buzz`.
+  // Colmenis's own goes in last, under `colmenis`.
   const registry = createRegistry();
   registry.install(CodingTools);
   registry.install(createToolSearchExtension());
@@ -920,7 +922,7 @@ export async function loadPackages(dir, limit = PACKAGE_MS) {
         if (typeof extension?.name !== "string")
           throw new Error("An extension it returns has no name");
         if (
-          extension.name === "buzz" ||
+          extension.name === "colmenis" ||
           registry.snapshot().extension(extension.name)
         )
           throw new Error(`Another extension is named ${extension.name}`);
@@ -1269,7 +1271,7 @@ export function serve({
     // it, however an earlier build made it.
     await mkdir(dirname(path), { recursive: true, mode: 0o700 });
     await chmod(dirname(path), 0o700);
-    // One host at a time per agent, across every Buzz build here. A lock that
+    // One host at a time per agent, across every Colmenis build here. A lock that
     // a killed host left is taken over once it is stale.
     const release = await lockfile
       .lock(path, {
@@ -1305,9 +1307,9 @@ export function serve({
         if (
           process.env[
             {
-              context: "BUZZ_SECURITY_CONTEXT",
-              tool: "BUZZ_SECURITY_TOOL",
-              "tool-result": "BUZZ_SECURITY_TOOL_RESULT",
+              context: "COLMENIS_SECURITY_CONTEXT",
+              tool: "COLMENIS_SECURITY_TOOL",
+              "tool-result": "COLMENIS_SECURITY_TOOL_RESULT",
             }[action.kind]
           ] === "0"
         )
@@ -1317,7 +1319,7 @@ export function serve({
             content: null,
           };
         const rpc = (op, params) =>
-          call(`buzz/security/evidence/${op}`, params, signal);
+          call(`colmenis/security/evidence/${op}`, params, signal);
         const id = crypto.randomUUID();
         try {
           const opened = await rpc("begin", {
@@ -1367,7 +1369,9 @@ export function serve({
             throw new Error("Pi action denied by its protection policy");
         } catch (error) {
           // The cancellation message is independent of the cancelled run signal.
-          void call("buzz/security/evidence/cancel", { id }).catch(() => {});
+          void call("colmenis/security/evidence/cancel", { id }).catch(
+            () => {},
+          );
           throw error;
         }
       };
@@ -1434,7 +1438,7 @@ export function serve({
         keys: new Set(),
         resets: new Set(),
       };
-      /** A request's gateway record, admitted: the Buzz context of the Buzz
+      /** A request's gateway record, admitted: the Colmenis context of the Colmenis
        * request its durable task serves, as the task's trace carries it,
        * recorded before that request was submitted, and where it goes. Only
        * while the plugin still admits the binding it was made with. None
@@ -1478,7 +1482,7 @@ export function serve({
         deny(agent, revision),
       );
       install(CodingTools);
-      // Loads the Buzz tools that are deferred when the model asks for them.
+      // Loads the Colmenis tools that are deferred when the model asks for them.
       install(createToolSearchExtension());
       for (const extension of packages.extensions) install(extension);
       const storage = await openNodeSqliteStorage(path);
@@ -1506,7 +1510,7 @@ export function serve({
             return new NodeExecutionEnv({
               cwd: cwd ?? homedir(),
               ...(credential && {
-                shellEnv: { BUZZ_CREDENTIAL_PROVIDER: credential },
+                shellEnv: { COLMENIS_CREDENTIAL_PROVIDER: credential },
               }),
             });
           },
@@ -1649,15 +1653,15 @@ export function serve({
     return undefined;
   }
 
-  /** The agent's Buzz tools, served by the plugin. Those it lists to load on
+  /** The agent's Colmenis tools, served by the plugin. Those it lists to load on
    * search are deferred: the model finds them with `tool_search`, which
    * `hint` says what it can find with. */
-  function buzz(opened, tools, hint) {
+  function colmenis(opened, tools, hint) {
     const text = hint ? `${TOOL_NAMES} ${hint}` : TOOL_NAMES;
     return defineExtension({
-      name: "buzz",
+      name: "colmenis",
       sections: [
-        section("buzz-tools", () => text),
+        section("colmenis-tools", () => text),
         // The agent's `core` memory as its latest turn read it, so an edit
         // made in any conversation reaches this one at its next turn. Its own
         // section, so an edit re-sends only the memory, never the
@@ -1697,7 +1701,7 @@ export function serve({
                   return value ?? undefined;
                 }),
               // Pi also runs afterTool on results it writes for calls that
-              // never ran or were cut off; Buzz's hooks see executed calls.
+              // never ran or were cut off; Colmenis's hooks see executed calls.
               afterTool: (input, result, api, context) =>
                 result.diagnostics?.some(({ code }) => UNRUN.has(code))
                   ? undefined
@@ -1720,7 +1724,7 @@ export function serve({
           ...(tool.load === "search" ? { deferred: true } : {}),
           async execute(args, api, signalled) {
             // Given up when the run is stopped, so closing the agent does
-            // not wait on Buzz.
+            // not wait on Colmenis.
             const result = await awaitWithContext(
               call(
                 "tool",
@@ -1827,9 +1831,9 @@ export function serve({
         send({
           type: "step",
           tool: name.startsWith(PREFIX) ? name.slice(PREFIX.length) : name,
-          // Only the prefix says a tool is Buzz's: Pi's own tools and its
+          // Only the prefix says a tool is Colmenis's: Pi's own tools and its
           // extensions' are reported bare.
-          ...(name.startsWith(PREFIX) ? { origin: "buzz" } : {}),
+          ...(name.startsWith(PREFIX) ? { origin: "colmenis" } : {}),
           target: targetOf(
             // A nested call shows the arguments it runs with. A call the
             // model made runs with what the hooks left of its arguments.
@@ -1874,7 +1878,7 @@ export function serve({
     return state;
   }
 
-  /** A request that joined its run, as Buzz is told of it. */
+  /** A request that joined its run, as Colmenis is told of it. */
   async function placed(opened, id) {
     const submission = await opened.harness.submission(id, context);
     const record = await submission?.status(context);
@@ -1889,7 +1893,7 @@ export function serve({
       const submission = await opened.harness.submission(id, context);
       if (!submission) throw new Error("Pi has no record of this request");
       record = await submission.wait(context);
-      // What Buzz was told of the request's run comes before its answer.
+      // What Colmenis was told of the request's run comes before its answer.
       const watched = opened.watched.get(record.conversationId);
       await (await watched?.catch(() => undefined))?.sent();
     } catch (error) {
@@ -1981,7 +1985,7 @@ export function serve({
     return !submissions.some((s) => s.conversationId === conversation);
   }
 
-  /** Records a gateway mode request's binding and Buzz context before it is
+  /** Records a gateway mode request's binding and Colmenis context before it is
    * submitted, with its reply destination, in one commit. One already
    * recorded, by a host that stopped before submitting it, is kept. A
    * `manual` request, an owner's compaction, binds its key's session as it
@@ -2080,7 +2084,7 @@ export function serve({
     }, context);
   }
 
-  /** Forgets the Buzz context of requests no durable work carries any
+  /** Forgets the Colmenis context of requests no durable work carries any
    * longer, read from a complete picture of that work taken before Pi has
    * scheduled any: a submitted request's once its submission settled and no
    * task's trace has it, a manual one's once none has it. One not yet
@@ -2090,11 +2094,11 @@ export function serve({
     const carried = new Set();
     for (const { record } of tasks)
       for (const trace of [record.trace, ...(record.links ?? [])])
-        if (typeof trace?.buzz === "string") carried.add(trace.buzz);
+        if (typeof trace?.colmenis === "string") carried.add(trace.colmenis);
     for (const submission of submissions) {
       if (submission.requestId) carried.add(submission.requestId);
-      if (typeof submission.trace?.buzz === "string")
-        carried.add(submission.trace.buzz);
+      if (typeof submission.trace?.colmenis === "string")
+        carried.add(submission.trace.colmenis);
     }
     const { requests } = (await harness.snapshot(GatewayRuns, context)) ?? {};
     if (!requests) return;
@@ -2182,7 +2186,7 @@ export function serve({
           (await opened.harness.snapshot(GatewayRuns, context)) ?? {};
         other = inputs.filter((s) => Boolean(requests[s.requestId]) !== bound);
         tasks = live.filter(
-          ({ record }) => Boolean(requests[record.trace?.buzz]) !== bound,
+          ({ record }) => Boolean(requests[record.trace?.colmenis]) !== bound,
         );
       } catch (error) {
         // Closed while it read: the close is the reason, not the storage.
@@ -2430,7 +2434,7 @@ export function serve({
           }
         : { ok: true, message: `Connected to ${model.modelId}` };
     },
-    /** Opens the agent's storage, once, with its Buzz tools as they are now. */
+    /** Opens the agent's storage, once, with its Colmenis tools as they are now. */
     async open({ agent, tools, hint, credential, compactAt }) {
       if (credential) credentials.set(agent, credential);
       const opened = await opening(agent);
@@ -2438,11 +2442,11 @@ export function serve({
       opened.compaction.use(compactAt);
       const listed = JSON.stringify([tools, hint]);
       if (opened.tools !== listed) {
-        opened.install(buzz(opened, tools, hint));
+        opened.install(colmenis(opened, tools, hint));
         opened.tools = listed;
       }
     },
-    /** The agent's Buzz conversations: each key's Pi conversation, and the
+    /** The agent's Colmenis conversations: each key's Pi conversation, and the
      * newest message it has been shown. Storage opened only to be read runs
      * nothing: Pi durable resumes work only when asked for progress. */
     async places({ agent }) {
@@ -2858,7 +2862,7 @@ export function serve({
         (result.status === "done" || result.status === "unanswered")
       ) {
         try {
-          // Its Buzz context stays while its work may still dispatch, as a
+          // Its Colmenis context stays while its work may still dispatch, as a
           // compaction it left: `prune` forgets it.
           await opened.harness.commit(async (tx) => {
             delete (await tx.doc(Replies))[request];
@@ -2879,7 +2883,7 @@ export function serve({
     /** A session control on a conversation key's Pi conversation, if it has
      * one: `interrupt` aborts its run and any compaction, `compact` summarizes
      * it and settles once the summary is placed, and `new` starts a new
-     * context, shown the whole Buzz conversation at its next turn. */
+     * context, shown the whole Colmenis conversation at its next turn. */
     async session({ agent, key, action, gatewayTurn }) {
       // A gateway turn not yet submitted, waiting for the run this ends or
       // being prepared, is withdrawn with it, as one steered into that run
@@ -3042,7 +3046,7 @@ export function serve({
   return { stop };
 }
 
-if (process.env.BUZZ_PI_HOST === "1") {
+if (process.env.COLMENIS_PI_HOST === "1") {
   const dir = piDir();
   const models = builtinModels({
     credentials: new AuthFile(join(dir, "auth.json")),

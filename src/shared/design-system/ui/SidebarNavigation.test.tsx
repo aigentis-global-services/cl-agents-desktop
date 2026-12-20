@@ -62,7 +62,9 @@ it("compiled shared appearance reaches both main and Settings rows without CSS-m
       });
     expect(owners).toHaveLength(1);
     expect(
-      row.closest(".buzz-sidebar-navigation")?.hasAttribute("data-buzz-ui"),
+      row
+        .closest(".colmenis-sidebar-navigation")
+        ?.hasAttribute("data-colmenis-ui"),
     ).toBe(false);
   }
 });

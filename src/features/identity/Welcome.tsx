@@ -109,7 +109,7 @@ import {
 import { WelcomeBack } from "./WelcomeBack";
 import { WireframeScreen } from "./Wireframe";
 
-/** How long a replaced key's sign-out may take to restart Buzz before setup says so. */
+/** How long a replaced key's sign-out may take to restart Colmenis before setup says so. */
 const RESTART_WAIT_MS = 30_000;
 /** The sign-in after Replace's restart reached an account other than the one it replaced the key for. */
 const WRONG_ACCOUNT =
@@ -126,7 +126,7 @@ const firstRunAccount = (
   federated: FirstRunIdentity,
 ) => {
   const seed = parseFirstRunAccountSeed(
-    import.meta.env.VITE_BUZZ_FIRST_RUN_ACCOUNT,
+    import.meta.env.VITE_COLMENIS_FIRST_RUN_ACCOUNT,
   );
   return seed
     ? seededAccount(seed, identity)
@@ -336,7 +336,7 @@ export function Welcome({
     },
     [login],
   );
-  // "Open Buzz" after email verification (`sign-in-requests.ts`). Each render
+  // "Open Colmenis" after email verification (`sign-in-requests.ts`). Each render
   // sets what a request does now; while it can't act yet, it stays queued.
   const requestedSignIn = useRef<(() => void) | undefined>(undefined);
   // The linked key a restart for Replace promised to restore: a sign-in to an
@@ -348,7 +348,7 @@ export function Welcome({
     const handle = () => {
       const run = requestedSignIn.current;
       if (!run || !takeSignInRequest()) return;
-      // A plain Open Buzz names no key: resuming the restart's sign-in keeps
+      // A plain Open Colmenis names no key: resuming the restart's sign-in keeps
       // the one it expects.
       const key = takeExpectedKey();
       if (key) expectedKey.current = key;
@@ -431,12 +431,12 @@ export function Welcome({
   }, [page]);
   const legacyOffer = useLegacyIdentityOffer(
     identity,
-    // Builderlab setup uses old Buzz's identity by itself, so only the
+    // Builderlab setup uses the classic app's identity by itself, so only the
     // self-hosted route, behind Other options, offers it.
     otherOptions && !keyLanding && auth.status !== "pending",
   );
   /**
-   * Signs this device's key out, which restarts Buzz; the next launch signs in
+   * Signs this device's key out, which restarts Colmenis; the next launch signs in
    * again by itself and, with no key here, takes the lane of the account
    * linked to `linked`, or stops if it signs in to another. Setup stays on its
    * progress page until the restart, or fails if none comes.
@@ -541,7 +541,7 @@ export function Welcome({
         label: "Preparing your identity…",
         run: async () => {
           // The account's key, with no backup and not on this device, may be
-          // old Buzz's: a first run linked it, then stopped before saving it.
+          // the classic app's: a first run linked it, then stopped before saving it.
           const adopted =
             !!checkedKey &&
             !checkedBackups?.includes(checkedKey) &&
@@ -567,7 +567,7 @@ export function Welcome({
               : [];
           const afterLink = [backupKey(current), ...finish(undefined)];
           // No key on the account: this device's key becomes the account's,
-          // then old Buzz's from this device, or a new one, with no choice to
+          // then the classic app's from this device, or a new one, with no choice to
           // make. kgoose refusing this device's key as another account's, or
           // finding the account linked to another key meanwhile, asks before
           // replacing it, as the account check would for an account whose key

@@ -1,4 +1,4 @@
-// Matches the repeated SMIL tracks in public/buzz-loading-mark.svg.
+// Matches the repeated SMIL tracks in public/colmenis-loading-mark.svg.
 const CYCLE_MS = 1760;
 const FADE_MS = 220;
 // A saved workspace stays usable if its live refresh stalls.
@@ -19,30 +19,30 @@ const listeners = new Set<() => void>();
 declare global {
   interface Window {
     /** Installed by public/launch-init.js, which owns the startup fallback. */
-    __buzzStartup?: Readonly<{
+    __colmenisStartup?: Readonly<{
       failed(error: unknown, detail?: string): void;
       started(): void;
     }>;
   }
 }
 
-/** Shows "Buzz couldn’t open", which needs nothing from this bundle, when
+/** Shows "Colmenis couldn’t open", which needs nothing from this bundle, when
  * startup throws or React unmounts the app after an error no boundary caught
- * before its launch ended; "Buzz stopped working" when React unmounts it after
+ * before its launch ended; "Colmenis stopped working" when React unmounts it after
  * the launch ended. */
 export function showStartupFailure(error: unknown, detail?: string) {
-  console.error("Buzz could not start or continue", error);
-  window.__buzzStartup?.failed(error, detail);
+  console.error("Colmenis could not start or continue", error);
+  window.__colmenisStartup?.failed(error, detail);
 }
 
 /** React has the app: from here, its root reports what stops it, and other
  * uncaught errors leave the app running. */
 export function startupHandedToReact() {
-  window.__buzzStartup?.started();
+  window.__colmenisStartup?.started();
 }
 
 // Native window chrome must remain usable while app content is still inert.
-export const launchVisible = () => !!document.getElementById("buzz-launch");
+export const launchVisible = () => !!document.getElementById("colmenis-launch");
 export function subscribeLaunch(listener: () => void) {
   listeners.add(listener);
   return () => {
@@ -51,7 +51,7 @@ export function subscribeLaunch(listener: () => void) {
 }
 
 function revealRoot() {
-  for (const id of ["root", "buzz-toast-root"]) {
+  for (const id of ["root", "colmenis-toast-root"]) {
     const root = document.getElementById(id);
     root?.removeAttribute("inert");
     root?.removeAttribute("aria-hidden");
@@ -60,18 +60,19 @@ function revealRoot() {
 
 function startedAt() {
   const value = Number(
-    document.getElementById("buzz-launch")?.dataset.startedAt,
+    document.getElementById("colmenis-launch")?.dataset.startedAt,
   );
   return Number.isFinite(value) ? value : fallbackStartedAt;
 }
 
 function hasPendingContent() {
   if (bypassPending) return false;
-  if (document.querySelector('#root [data-buzz-launch-pending="required"]'))
+  if (document.querySelector('#root [data-colmenis-launch-pending="required"]'))
     return true;
   return (
-    !!document.querySelector('#root [data-buzz-launch-pending="settling"]') &&
-    performance.now() < startedAt() + SETTLING_BUDGET_MS
+    !!document.querySelector(
+      '#root [data-colmenis-launch-pending="settling"]',
+    ) && performance.now() < startedAt() + SETTLING_BUDGET_MS
   );
 }
 
@@ -84,7 +85,7 @@ function checkSettlingBudget() {
 }
 
 function watchContent() {
-  if (observer || !document.getElementById("buzz-launch")) return;
+  if (observer || !document.getElementById("colmenis-launch")) return;
   const root = document.getElementById("root");
   if (!root) return;
   budgetTimer = window.setTimeout(
@@ -96,7 +97,7 @@ function watchContent() {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ["data-buzz-launch-pending"],
+    attributeFilter: ["data-colmenis-launch-pending"],
   });
 }
 
@@ -110,7 +111,7 @@ function fade(launch: HTMLElement) {
   if (budgetTimer !== undefined) window.clearTimeout(budgetTimer);
   observer?.disconnect();
   observer = undefined;
-  launch.classList.add("buzz-launch--leaving");
+  launch.classList.add("colmenis-launch--leaving");
   window.setTimeout(() => {
     launch.remove();
     revealRoot();
@@ -119,7 +120,7 @@ function fade(launch: HTMLElement) {
 }
 
 function schedule() {
-  const launch = document.getElementById("buzz-launch");
+  const launch = document.getElementById("colmenis-launch");
   if (!launch || !ready || !contentReady || leaving) return;
   if (timer !== undefined) window.clearTimeout(timer);
 
@@ -165,7 +166,7 @@ function syncContent() {
   if (
     !next &&
     budgetTimer === undefined &&
-    document.querySelector('#root [data-buzz-launch-pending="settling"]')
+    document.querySelector('#root [data-colmenis-launch-pending="settling"]')
   ) {
     const remaining = startedAt() + SETTLING_BUDGET_MS - performance.now();
     if (remaining > 0)
@@ -198,7 +199,7 @@ function syncContent() {
 export function setLaunchReady(next: boolean, terminal = false) {
   ready = next;
   bypassPending = terminal;
-  if (!document.getElementById("buzz-launch")) revealRoot();
+  if (!document.getElementById("colmenis-launch")) revealRoot();
   watchContent();
   syncContent();
 }

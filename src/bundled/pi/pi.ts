@@ -2,7 +2,7 @@ import { writeJSON } from "../../features/agent-protection/json-stream";
 // The Pi host (host.mjs): one process for every Pi agent here, started when
 // something needs it, spoken to over stdio, one JSON message a line. Requests
 // go both ways: the plugin asks the host to run turns, and the host asks the
-// plugin to run the Buzz tools, so the process holds no Buzz key.
+// plugin to run the Colmenis tools, so the process holds no Colmenis key.
 import type { AgentProtection } from "../../features/agent-protection/service";
 import type { GatewayProfile } from "../../features/agents/gateway/contract";
 import { pubkeyOf } from "../../features/agents/membership";
@@ -11,7 +11,7 @@ import {
   protectionChannel,
   protectionEnvironment,
 } from "../../features/agent-protection/native-bridge";
-import type { Context } from "../../buzz-mcp/client";
+import type { Context } from "../../colmenis-mcp/client";
 import type {
   HostProcess,
   HostProcessOptions,
@@ -45,7 +45,7 @@ export type ToolResult = Readonly<{
 export type PiEvent = Readonly<
   { agent: string; conversation: number } & (
     | { type: "placed"; request: string; entry: number }
-    | { type: "step"; tool: string; target?: string; origin?: "buzz" }
+    | { type: "step"; tool: string; target?: string; origin?: "colmenis" }
   )
 >;
 export type PiHookCall = Readonly<{
@@ -54,7 +54,7 @@ export type PiHookCall = Readonly<{
   event: "beforeTool" | "afterTool";
   input: unknown;
 }>;
-/** The host asks for a gateway mode run's binding and Buzz context before it
+/** The host asks for a gateway mode run's binding and Colmenis context before it
  * submits the run, and whether the run's binding is still admitted before
  * each of its model requests. */
 export type PiGatewayCall = Readonly<
@@ -333,7 +333,7 @@ export class Pi {
       { once: true },
     );
     const handle = (message: Message) => {
-      if (message.method?.startsWith("buzz/security/evidence/")) {
+      if (message.method?.startsWith("colmenis/security/evidence/")) {
         if (!evidence) {
           void connection.process.kill();
           return;
@@ -416,7 +416,7 @@ export class Pi {
         boot && runtime
           ? [
               'exec "$1" --disable-sigusr1 --input-type=module -e "$2"',
-              "buzz-pi-protected",
+              "colmenis-pi-protected",
               runtime.node,
               boot,
             ]
@@ -459,7 +459,7 @@ export class Pi {
           try {
             handle(JSON.parse(line));
           } catch (error) {
-            console.warn("Pi sent a message Buzz could not read", error);
+            console.warn("Pi sent a message Colmenis could not read", error);
           }
         }
       },
@@ -505,7 +505,7 @@ export class Pi {
     return connection;
   }
 
-  /** Runs a Buzz tool the host called, and sends it the result. */
+  /** Runs a Colmenis tool the host called, and sends it the result. */
   private async answer(
     connection: Connection,
     id: number | string,
@@ -513,7 +513,7 @@ export class Pi {
     params: unknown,
   ) {
     let message: Message;
-    // A stopped run or a lost host cancels the Buzz tool or gateway check it
+    // A stopped run or a lost host cancels the Colmenis tool or gateway check it
     // called.
     const controller = new AbortController();
     const signal = AbortSignal.any([

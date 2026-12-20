@@ -10,7 +10,7 @@ const calendarDate = (unixSeconds: number, nowSeconds: number) => {
   });
 };
 
-/** Buzz desktop's thread-summary recency ladder (dateFormatters.ts), plus the
+/** Colmenis desktop's thread-summary recency ladder (dateFormatters.ts), plus the
  * year on a date outside the current year. */
 export function relativeTimestamp(
   unixSeconds: number,

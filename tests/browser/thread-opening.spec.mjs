@@ -66,7 +66,7 @@ test("ordinary thread reveals its first content already positioned at the bottom
     await expect(history.locator("[data-message-waiting]")).toHaveCount(1);
     await expect(history.locator("[data-message-loading]")).toHaveCount(0);
     await expect(
-      history.locator('img[src="/buzz-loading-mark.svg"]'),
+      history.locator('img[src="/colmenis-loading-mark.svg"]'),
     ).toHaveCount(0);
     await expect(history.locator("[data-thread-rows]")).toHaveAttribute(
       "inert",

@@ -12,7 +12,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 const mediaUrl = `https://relay.test/media/${"a".repeat(64)}.mp4`;
-const source = `buzz-media://localhost/${encodeURIComponent(mediaUrl)}`;
+const source = `colmenis-media://localhost/${encodeURIComponent(mediaUrl)}`;
 
 beforeEach(() => {
   vi.resetModules();
@@ -56,7 +56,7 @@ it("waits for the native media listener and uses its cancellable stream", async 
   expect(screen.getByRole("button", { name: "Play voice note" })).toBeEnabled();
 });
 
-it("keeps an unavailable uploaded draft removable without falling back to buzz-media", async () => {
+it("keeps an unavailable uploaded draft removable without falling back to colmenis-media", async () => {
   vi.mocked(invoke).mockResolvedValue(null);
   const { VoiceNoteCard } = await import("./VoiceNoteCard");
   const onRemove = vi.fn();

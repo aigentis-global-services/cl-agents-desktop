@@ -21,7 +21,10 @@ try {
     tags: [["h", "fixture"]],
   });
   const pending: OutgoingEvent = { event, signed: event, delivery: "unknown" };
-  localStorage.setItem(`buzz-outbox-v1:${scope}`, JSON.stringify([pending]));
+  localStorage.setItem(
+    `colmenis-outbox-v1:${scope}`,
+    JSON.stringify([pending]),
+  );
   const first = open();
   const legacy = await first.load();
   assert(legacy.length === 1, "migrate legacy intent");
@@ -53,5 +56,5 @@ try {
   result.textContent = `FAIL: ${String(error)}`;
 } finally {
   for (const store of stores) store.close?.();
-  localStorage.removeItem(`buzz-outbox-v1:${scope}`);
+  localStorage.removeItem(`colmenis-outbox-v1:${scope}`);
 }

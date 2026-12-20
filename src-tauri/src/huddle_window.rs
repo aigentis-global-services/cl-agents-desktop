@@ -471,7 +471,7 @@ pub(crate) fn huddle_window_action<R: tauri::Runtime>(
     } else if matches!(action, Action::OpenLink) {
         if text.as_ref().is_none_or(|url| {
             !url.get(..5)
-                .is_some_and(|scheme| scheme.eq_ignore_ascii_case("buzz:"))
+                .is_some_and(|scheme| scheme.eq_ignore_ascii_case("colmenis:"))
                 || url.len() > 8192
         }) {
             return Err("Invalid Huddle link".into());
@@ -632,13 +632,13 @@ mod tests {
                     "url": "https://relay.example/media/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png",
                     "kind": "image", "mime": "image/png", "name": "photo.png", "size": 123,
                     "dimensions": { "width": 640, "height": 480 },
-                    "source": "http://buzz-media.localhost/https%3A%2F%2Frelay.example%2Fmedia%2Faaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png",
+                    "source": "http://colmenis-media.localhost/https%3A%2F%2Frelay.example%2Fmedia%2Faaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png",
                     "previewUrl": "https://relay.example/media/preview.png",
-                    "previewSource": "http://buzz-media.localhost/preview.png"
+                    "previewSource": "http://colmenis-media.localhost/preview.png"
                 }))
                 .unwrap()],
                 author: "Alex".into(),
-                picture: Some("http://buzz-media.localhost/avatar".into()),
+                picture: Some("http://colmenis-media.localhost/avatar".into()),
                 picture_url: Some("https://relay.example/avatar.png".into()),
                 text: "Hello".into(),
                 mentions: vec!["cd".repeat(32)],
@@ -659,7 +659,7 @@ mod tests {
         assert_eq!(row.attachment_seams, vec![3]);
         assert!(!row.edited);
         let host = HuddleWindow::default();
-        let source = "http://buzz-media.localhost/https%3A%2F%2Frelay.example%2Fmedia%2Faaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png";
+        let source = "http://colmenis-media.localhost/https%3A%2F%2Frelay.example%2Fmedia%2Faaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png";
         assert!(!host.permits_download(source, "photo.png"));
         *host.0.lock().unwrap() = Some(Session {
             view: presentation.clone(),
@@ -669,7 +669,7 @@ mod tests {
         assert!(host.permits_download(source, "photo.png"));
         assert!(!host.permits_download(source, "other.png"));
         assert!(!host.permits_download(source, ""));
-        assert!(!host.permits_download("http://buzz-media.localhost/other.png", "photo.png"));
+        assert!(!host.permits_download("http://colmenis-media.localhost/other.png", "photo.png"));
         host.0.lock().unwrap().as_mut().unwrap().view.phase = "leaving".into();
         assert!(!host.permits_download(source, "photo.png"));
         host.0.lock().unwrap().as_mut().unwrap().view.discussion = None;

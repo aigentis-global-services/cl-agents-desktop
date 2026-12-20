@@ -21,16 +21,16 @@ export const shellPresentation = {
 // Navigation order is host policy, never plugin activation timing. Match full
 // contribution keys so an external page's local ID cannot claim a bundled slot.
 const bundledOrder = [
-  "buzz.channels/channels",
-  "buzz.inbox/inbox",
-  "buzz.drafts-and-sent/drafts-sent",
-  "buzz.reminders/reminders",
-  "buzz.bestie/bestie",
+  "colmenis.channels/channels",
+  "colmenis.inbox/inbox",
+  "colmenis.drafts-and-sent/drafts-sent",
+  "colmenis.reminders/reminders",
+  "colmenis.bestie/bestie",
 ];
 const dockOrder = [
-  "buzz.bestie/bestie",
-  "buzz.channels/channels",
-  "buzz.reminders/reminders",
+  "colmenis.bestie/bestie",
+  "colmenis.channels/channels",
+  "colmenis.reminders/reminders",
 ];
 export function orderPages(
   pages: readonly RegisteredPage[],
@@ -53,26 +53,26 @@ export function orderPages(
 }
 
 const bundledIcons = new Map<string, typeof BrowserIcon>([
-  ["buzz.inbox/inbox", BellIcon],
-  ["buzz.drafts-and-sent/drafts-sent", SendIcon],
-  ["buzz.reminders/reminders", AlarmIcon],
-  ["buzz.agents/agents", RobotIcon],
-  ["buzz.workflows/workflows", LightningIcon],
-  ["buzz.relay-notes/notes", NoteIcon],
-  ["buzz.docs/docs", NoteIcon],
+  ["colmenis.inbox/inbox", BellIcon],
+  ["colmenis.drafts-and-sent/drafts-sent", SendIcon],
+  ["colmenis.reminders/reminders", AlarmIcon],
+  ["colmenis.agents/agents", RobotIcon],
+  ["colmenis.workflows/workflows", LightningIcon],
+  ["colmenis.relay-notes/notes", NoteIcon],
+  ["colmenis.docs/docs", NoteIcon],
 ]);
 /** Resolve host navigation policy once, independently of icons and registrations. */
 export function pagePlacement(page: RegisteredPage) {
   if (!page.primary) return undefined;
   switch (page.key) {
     // Activity is a row at the top of the Messages sidebar.
-    case "buzz.inbox/inbox":
+    case "colmenis.inbox/inbox":
       return "sidebar";
-    case "buzz.channels/channels":
-    case "buzz.bestie/bestie":
-    case "buzz.reminders/reminders":
-    case "buzz.agents/agents":
-    case "buzz.workflows/workflows":
+    case "colmenis.channels/channels":
+    case "colmenis.bestie/bestie":
+    case "colmenis.reminders/reminders":
+    case "colmenis.agents/agents":
+    case "colmenis.workflows/workflows":
       return "dock";
     default:
       // `topbar` and `toolbar` predate the dock; both mean it.
@@ -91,7 +91,7 @@ export function navigationOwner(
   pages: readonly RegisteredPage[],
   selected: string,
 ) {
-  const messages = "buzz.channels/channels";
+  const messages = "colmenis.channels/channels";
   const page = pages.find((page) => page.key === selected);
   return page &&
     (page.conversationNavigation || pagePlacement(page) === "sidebar") &&
@@ -107,7 +107,8 @@ type PagePresentation = Readonly<{
   image?: string;
 }>;
 export function pagePresentation(page: RegisteredPage): PagePresentation {
-  if (page.key === "buzz.channels/channels") return shellPresentation.channels;
+  if (page.key === "colmenis.channels/channels")
+    return shellPresentation.channels;
   const tone = page.layout === "workspace" ? "lime" : "sky";
   const bundledIcon = bundledIcons.get(page.key);
   if (bundledIcon) return { label: page.title, icon: bundledIcon, tone };
@@ -125,7 +126,7 @@ export function legacySidebarAvailable(
   selected: string,
 ) {
   return (
-    navigationOwner(pages, selected) === "buzz.channels/channels" ||
+    navigationOwner(pages, selected) === "colmenis.channels/channels" ||
     pages.some((page) => page.key === selected && !!page.sidebar)
   );
 }

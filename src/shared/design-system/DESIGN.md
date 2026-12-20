@@ -1,9 +1,9 @@
 # Design system
 
-Buzz's shared UI lives here: components in `ui/`, tokens and recipes in
+Colmenis's shared UI lives here: components in `ui/`, tokens and recipes in
 `styles/` (values in `styles/tokens.css`, documented in `tokens/registry.ts`),
 and icons in `icons/`. Base UI supplies interaction behavior (focus, keyboard,
-positioning, dismissal) and Sonner supplies toasts. Buzz owns the appearance.
+positioning, dismissal) and Sonner supplies toasts. Colmenis owns the appearance.
 
 Run `bin/just design` to open the viewer, which renders every shared component
 and token in both themes.

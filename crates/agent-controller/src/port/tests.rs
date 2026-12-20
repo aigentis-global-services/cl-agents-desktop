@@ -3,7 +3,7 @@ use serde_json::json;
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
-/// Saved keys by credential ID, and old Buzz's by source and pubkey.
+/// Saved keys by credential ID, and the classic app's by source and pubkey.
 #[derive(Default)]
 struct Memory(Mutex<BTreeMap<String, String>>);
 impl Credentials for Memory {
@@ -150,7 +150,7 @@ fn carries_each_stores_own_instructions_and_the_harness_workspace() {
         LegacySource::Installed,
         json!([
             {"pubkey": old.pubkey(), "name": "Bea", "system_prompt": "Triage.", "workspace": "~/x"},
-            // Old Buzz ran the instance's prompt; its definition's is not used.
+            // The classic app ran the instance's prompt; its definition's is not used.
             {"pubkey": "", "slug": "reviewer", "name": "Reviewer", "system_prompt": "Persona."},
             {"pubkey": linked.pubkey(), "name": "Cy", "persona_id": "reviewer", "system_prompt": null},
         ]),
@@ -269,7 +269,7 @@ fn takes_the_key_from_the_store_it_was_listed_in() {
     );
     let event: nostr::event::Event = serde_json::from_value(profile).unwrap();
     event.verify().unwrap();
-    // A key old Buzz kept in the record is read from there, not the keychain.
+    // A key the classic app kept in the record is read from there, not the keychain.
     let (_, key) = stores
         .take(PortSource::Installed, inline.pubkey(), &credentials)
         .unwrap();
@@ -287,7 +287,7 @@ fn takes_the_key_from_the_store_it_was_listed_in() {
 }
 
 #[test]
-fn a_harness_copy_whose_key_is_gone_falls_back_to_old_buzzs_copy() {
+fn a_harness_copy_whose_key_is_gone_falls_back_to_classics_copy() {
     let dir = tempfile::tempdir().unwrap();
     let credentials = Memory::default();
     let (stale, absent) = (key(), key());
@@ -495,9 +495,9 @@ fn retained_harness_artwork_survives_agents_storage_and_signed_publication() {
     }
 }
 
-/// Old Buzz's team file and agent library, scrubbed: no keys, made-up names.
-fn old_buzz(dir: &std::path::Path, source: LegacySource) {
-    let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata/old-buzz-teams");
+/// The classic app's team file and agent library, scrubbed: no keys, made-up names.
+fn classic(dir: &std::path::Path, source: LegacySource) {
+    let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata/classic-teams");
     let agents = dir.join("data").join(source.app_directory()).join("agents");
     std::fs::create_dir_all(&agents).unwrap();
     for file in ["teams.json", "managed-agents.json"] {
@@ -513,9 +513,9 @@ fn names(team: &OldTeam) -> Vec<&str> {
 const NIGHT_SHIFT: &str = "6f9c2d1e-4b7a-4e8f-9a3c-2d5e8f1b7c40";
 
 #[test]
-fn lists_old_buzz_teams_with_their_members_apart_from_agents() {
+fn lists_classic_teams_with_their_members_apart_from_agents() {
     let dir = tempfile::tempdir().unwrap();
-    old_buzz(dir.path(), LegacySource::Installed);
+    classic(dir.path(), LegacySource::Installed);
     let found = stores(dir.path()).list();
     assert!(found.warnings.is_empty());
     let night_shift = team(&found, NIGHT_SHIFT).unwrap();
@@ -555,7 +555,7 @@ fn lists_old_buzz_teams_with_their_members_apart_from_agents() {
         (nameless.name.as_str(), nameless.instructions.as_str()),
         ("Team from old Colmenis", "")
     );
-    // Built in to old Buzz, by its flag, or deleted there: no row; its members
+    // Built in to the classic app, by its flag, or deleted there: no row; its members
     // are plain agents.
     assert!(team(&found, "builtin-team:welcome").is_none());
     assert_eq!(found.teams.len(), 3);
@@ -574,8 +574,8 @@ fn lists_old_buzz_teams_with_their_members_apart_from_agents() {
 #[test]
 fn a_member_listed_by_its_harness_copy_stays_on_its_team() {
     let dir = tempfile::tempdir().unwrap();
-    old_buzz(dir.path(), LegacySource::Installed);
-    // The harness took Birch over, without old Buzz's team link.
+    classic(dir.path(), LegacySource::Installed);
+    // The harness took Birch over, without the classic app's team link.
     write(
         stores(dir.path()).harness,
         json!({"version": 1, "agents": [{"pubkey": "2".repeat(64), "name": "Birch (harness)"}]}),
@@ -717,7 +717,7 @@ fn team_names_are_trimmed_bounded_and_never_blank() {
 #[test]
 fn each_listing_rereads_both_stores_teams() {
     let dir = tempfile::tempdir().unwrap();
-    old_buzz(dir.path(), LegacySource::Installed);
+    classic(dir.path(), LegacySource::Installed);
     let stores = stores(dir.path());
     assert_eq!(
         names(team(&stores.list(), NIGHT_SHIFT).unwrap()),

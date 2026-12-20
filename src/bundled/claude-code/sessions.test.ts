@@ -146,7 +146,7 @@ const tool = (process: { emit(message: object): void }, id: string) =>
     request_id: id,
     request: {
       subtype: "mcp_message",
-      server_name: "buzz",
+      server_name: "colmenis",
       message: { jsonrpc: "2.0", id: 1, method: "tools/list" },
     },
   });
@@ -1244,17 +1244,17 @@ it("keeps saved sessions per agent in storage", () => {
   expect(one.get("c/root")).toBeUndefined();
   expect(two.get("c/root")?.id).toBe("s2");
   expect([...data.keys()].sort()).toEqual([
-    "buzz.claude-code.sessions.v1:one",
-    "buzz.claude-code.sessions.v1:two",
+    "colmenis.claude-code.sessions.v1:one",
+    "colmenis.claude-code.sessions.v1:two",
   ]);
-  data.set("buzz.claude-code.sessions.v1:one", "not json");
+  data.set("colmenis.claude-code.sessions.v1:one", "not json");
   expect(one.get("c/root")).toBeUndefined();
 });
 
 it("reads an agent's sessions from the shared value until it saves its own", async () => {
   const data = new Map<string, string>([
     [
-      "buzz.claude-code.sessions.v1",
+      "colmenis.claude-code.sessions.v1",
       JSON.stringify({
         one: { "c/root": { id: "s1", seen: 3, at: 1 } },
         two: { "c/root": { id: "s2", seen: 4, at: 2 } },
@@ -1269,12 +1269,12 @@ it("reads an agent's sessions from the shared value until it saves its own", asy
   expect(localSessions(storage, "two").get("c/root")?.id).toBe("s2");
   localSessions(storage, "two").set("c/other", { id: "s3", seen: 1, at: 3 });
   await settled();
-  expect(data.has("buzz.claude-code.sessions.v1")).toBe(false);
+  expect(data.has("colmenis.claude-code.sessions.v1")).toBe(false);
   expect(localSessions(storage, "two").get("c/root")?.id).toBe("s2");
 });
 
 it("keeps an agent in the shared sessions value until its own is saved", async () => {
-  const name = "buzz.claude-code.sessions.v1";
+  const name = "colmenis.claude-code.sessions.v1";
   const shared = JSON.stringify({
     one: { "c/root": { id: "s1", seen: 3, at: 1 } },
   });

@@ -467,5 +467,6 @@ export const clientMetrics = createClientMetrics({
   enabled: import.meta.env?.DEV === true && import.meta.env?.MODE !== "test",
 });
 if (clientMetrics.enabled)
-  (globalThis as { __buzzClientMetrics?: ClientMetrics }).__buzzClientMetrics =
-    clientMetrics;
+  (
+    globalThis as { __colmenisClientMetrics?: ClientMetrics }
+  ).__colmenisClientMetrics = clientMetrics;

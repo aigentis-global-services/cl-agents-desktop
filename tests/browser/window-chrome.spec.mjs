@@ -25,7 +25,7 @@ test("window controls stay usable through the launch overlay and identity handof
         },
       },
     ],
-    define: { "import.meta.env.VITE_BUZZ_LIVE": '"0"' },
+    define: { "import.meta.env.VITE_COLMENIS_LIVE": '"0"' },
     server: { host: "127.0.0.1", port: 0 },
   });
   const errors = watchPageErrors(page);
@@ -47,7 +47,7 @@ test("window controls stay usable through the launch overlay and identity handof
     const root = page.locator("#root");
     await expect(root).toHaveAttribute("inert", "");
     await expect(root).toHaveAttribute("aria-hidden", "true");
-    await expect(page.locator("#buzz-launch")).toBeVisible();
+    await expect(page.locator("#colmenis-launch")).toBeVisible();
     const controls = page.getByRole("group", { name: "Window controls" });
     await expect(controls).toHaveCount(1);
     await expect(controls).toBeInViewport({ ratio: 1 });
@@ -78,7 +78,7 @@ test("window controls stay usable through the launch overlay and identity handof
     // No window action may expose unfinished content.
     await expect(root).toHaveAttribute("inert", "");
     await page.evaluate(() => window.windowChrome.restore());
-    await expect(page.locator("#buzz-launch")).toHaveCount(0);
+    await expect(page.locator("#colmenis-launch")).toHaveCount(0);
     await expect(root).not.toHaveAttribute("inert");
     await expect(controls).toHaveCount(1);
     await expect(

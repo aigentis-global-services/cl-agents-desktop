@@ -133,7 +133,7 @@ export function createSocketPublications(wake: () => void) {
           /^(invalid|blocked|restricted|auth-required|rate-limited):/.test(
             data[3],
           ) ||
-          // Buzz workflow CAS/authority and Canvas/artifact CAS refusals precede
+          // Colmenis workflow CAS/authority and Canvas/artifact CAS refusals precede
           // domain mutation.
           ([30620, 46020].includes(job.event.kind) &&
             /^(conflict|forbidden):/.test(data[3])) ||

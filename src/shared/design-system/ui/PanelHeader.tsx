@@ -16,7 +16,7 @@ export function PanelHeader({
   variant?: "default" | "compact" | "card";
 }) {
   return (
-    <header data-buzz-ui="" className="panel-header" data-variant={variant}>
+    <header data-colmenis-ui="" className="panel-header" data-variant={variant}>
       {navigation}
       <div className="panel-header-title">
         {icon}

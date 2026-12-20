@@ -64,7 +64,7 @@ it("lists the partition's configured folder and refuses a listing that outlived 
   const list = vi.fn(async (_path: string) => rows);
   const { signal } = new AbortController();
   await expect(repositoryFolders(partition, signal, list)).resolves.toBe(rows);
-  expect(list).toHaveBeenLastCalledWith("~/.buzz/REPOS");
+  expect(list).toHaveBeenLastCalledWith("~/.colmenis/REPOS");
   saveRepositoriesFolder(community, viewer, "/code");
   saveRepositoriesFolder("https://two.example", viewer, "/other");
   await repositoryFolders(partition, signal, list);

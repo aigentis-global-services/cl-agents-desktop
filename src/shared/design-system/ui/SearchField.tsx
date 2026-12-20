@@ -58,8 +58,8 @@ export function SearchField({
       autoCapitalize="none"
       spellCheck={false}
       {...inputProps}
-      data-buzz-ui=""
-      className={variant !== "default" ? undefined : "buzz-input"}
+      data-colmenis-ui=""
+      className={variant !== "default" ? undefined : "colmenis-input"}
       ref={(node) => {
         localRef.current = node;
         if (typeof inputRef === "function") return inputRef(node);
@@ -83,7 +83,11 @@ export function SearchField({
       error={error}
     >
       {variant !== "default" ? (
-        <div data-buzz-ui="" className="search-field" data-variant={variant}>
+        <div
+          data-colmenis-ui=""
+          className="search-field"
+          data-variant={variant}
+        >
           {icon}
           {prefix}
           {input}

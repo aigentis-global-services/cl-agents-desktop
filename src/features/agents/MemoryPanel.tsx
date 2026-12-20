@@ -48,7 +48,7 @@ import { writeClipboardText } from "../../shared/clipboard";
 import { MessageLink } from "../conversation/MessageLink";
 import type { ConversationExtensions } from "../conversation/contracts";
 import { labelText } from "../messages/label-text";
-import { parseBuzzLink } from "../navigation/buzz-links";
+import { parseColmenisLink } from "../navigation/colmenis-links";
 import { remarkMemoryLinks } from "./memory-markdown";
 import {
   MarkdownDocument,
@@ -78,7 +78,8 @@ const PROFILE: MarkdownProfile = {
   syntax: [remarkGfm],
   transforms: [remarkBreaks, remarkMemoryLinks],
   html: "literal",
-  urlTransform: (url) => (parseBuzzLink(url) ? url : defaultUrlTransform(url)),
+  urlTransform: (url) =>
+    parseColmenisLink(url) ? url : defaultUrlTransform(url),
 };
 const CAPABILITIES = { copy: true };
 const WEEK_SECONDS = 7 * 24 * 60 * 60;
@@ -91,7 +92,7 @@ const MARKDOWN: Components = {
   // Keep link instances mounted while parent views update their link services.
   a: ({ href, children }) => {
     const links = useContext(MemoryLinksContext);
-    if (!href || !parseBuzzLink(href))
+    if (!href || !parseColmenisLink(href))
       return href ? (
         <a href={href} target="_blank" rel="noreferrer">
           {children}

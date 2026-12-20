@@ -37,7 +37,7 @@ async fn ready_inference(
         crate::startup_log::stage("entry", "from=agent");
         super::start(app, &host, &identity, &lease).await?;
     }
-    let port = super::mesh_port("BUZZ_MESH_API_PORT", 19337)?;
+    let port = super::mesh_port("COLMENIS_MESH_API_PORT", 19337)?;
     let client = reqwest::Client::builder()
         .no_proxy()
         .timeout(std::time::Duration::from_secs(30))
@@ -114,7 +114,7 @@ pub async fn mesh_compute_prepare_inference(
                         if lifecycle.phase() != crate::lifecycle::Phase::Ready {
                             return Err("Shared compute is not ready".into());
                         }
-                        super::mesh_port("BUZZ_MESH_API_PORT", 19337)
+                        super::mesh_port("COLMENIS_MESH_API_PORT", 19337)
                     })
                 }),
             )
@@ -169,7 +169,7 @@ pub async fn mesh_compute_chat(
             if host.lifecycle.phase() != crate::lifecycle::Phase::Ready {
                 return Err("Shared compute is not ready".into());
             }
-            super::mesh_port("BUZZ_MESH_API_PORT", 19337)
+            super::mesh_port("COLMENIS_MESH_API_PORT", 19337)
         })?
     };
     let client = reqwest::Client::builder()
@@ -449,13 +449,13 @@ mod community_tests {
     #[test]
     fn saved_agent_and_ui_share_one_origin_without_accepting_paths_or_credentials() {
         for raw in [
-            "wss://meshllm.communities.buzz.xyz",
-            "https://MESHLLM.communities.buzz.xyz:443/",
-            "wss://meshllm.communities.buzz.xyz./",
+            "wss://meshllm.relay.colmenis.ai",
+            "https://MESHLLM.relay.colmenis.ai:443/",
+            "wss://meshllm.relay.colmenis.ai./",
         ] {
             assert_eq!(
                 community_origin(raw).unwrap(),
-                "https://meshllm.communities.buzz.xyz"
+                "https://meshllm.relay.colmenis.ai"
             );
         }
         for raw in [

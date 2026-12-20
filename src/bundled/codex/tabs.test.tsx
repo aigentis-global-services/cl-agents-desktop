@@ -134,7 +134,7 @@ function fixture({
 } = {}) {
   const processes: { end: ReturnType<typeof vi.fn> }[] = [];
   const items = new Map<string, unknown[]>();
-  // Buzz's copy, as its launcher answers: its `login` step runs until it ends.
+  // Colmenis's copy, as its launcher answers: its `login` step runs until it ends.
   const disk = { signedIn, installed };
   const logins: ReturnType<typeof deferred<number | null>>[] = [];
   const spawn = vi.fn(async (id: string, options?: HostProcessOptions) => {
@@ -176,7 +176,7 @@ function fixture({
           const reply = await turns(
             (wire.params as { threadId: string }).threadId,
           );
-          // Kept for `thread/items/list`, which Buzz reads them through.
+          // Kept for `thread/items/list`, which Colmenis reads them through.
           const listed = reply.result as { data?: Record<string, unknown>[] };
           for (const turn of listed?.data ?? [])
             items.set(String(turn.id), turn.items as unknown[]);
@@ -545,7 +545,7 @@ it.each(["Load earlier activity", "Refresh transcript", "linked message"])(
         {
           type: "dynamicToolCall",
           id: "sent",
-          namespace: "buzz",
+          namespace: "colmenis",
           tool: "send",
           arguments: { text: "Linked reply" },
           status: "completed",
@@ -944,7 +944,7 @@ it("finds the thread's Codex session another build started", async () => {
     threads: [
       {
         id: "elsewhere",
-        name: `Buzz #general · Sol · ${tag}`,
+        name: `Colmenis #general · Sol · ${tag}`,
         updatedAt: 5,
       },
     ],
@@ -974,7 +974,7 @@ it("shows the channel's current kind for a session another build started", async
     threads: [
       {
         id: "elsewhere",
-        name: `Buzz general · Sol · ${tag}`,
+        name: `Colmenis general · Sol · ${tag}`,
         updatedAt: 5,
       },
     ],
@@ -1087,7 +1087,7 @@ it("keeps the provider dialog and its draft open while defaults could not be sav
   fireEvent.click(screen.getByRole("button", { name: "Save defaults" }));
   await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
   expect(f.provider.resolve(defaults).effort).toBe("high");
-  expect(storage.get("buzz.codex.provider-defaults.v1")).toContain("high");
+  expect(storage.get("colmenis.codex.provider-defaults.v1")).toContain("high");
 });
 
 it("holds the default thinking while it saves, so the dialog closes on what was saved", async () => {
@@ -1144,7 +1144,7 @@ it("applies provider precedence without rewriting records and falls back for inc
   expect(screen.queryByText(/Recommended/)).not.toBeInTheDocument();
   cleanup();
 
-  localStorage.setItem("buzz.codex.provider-defaults.v1", "invalid");
+  localStorage.setItem("colmenis.codex.provider-defaults.v1", "invalid");
   const invalid = new CodexProvider(f.spawn, localStore());
   expect(invalid.resolve(defaults)).toEqual(defaults);
 });
@@ -1288,7 +1288,7 @@ it("selects a model in the Settings dropdown without changing local Codex prefer
 });
 it("falls back for an unavailable provider default and restores it when the catalog recovers", async () => {
   localStorage.setItem(
-    "buzz.codex.provider-defaults.v1",
+    "colmenis.codex.provider-defaults.v1",
     JSON.stringify({ version: 1, model: "model-a", effort: "high" }),
   );
   const f = fixture();
@@ -1320,7 +1320,7 @@ it("falls back for an unavailable provider default and restores it when the cata
   });
   expect(
     JSON.parse(
-      localStorage.getItem("buzz.codex.provider-defaults.v1") ?? "null",
+      localStorage.getItem("colmenis.codex.provider-defaults.v1") ?? "null",
     ),
   ).toMatchObject({ model: "model-a", effort: "high" });
   render(<f.tabs.ProviderDialogBody onClose={vi.fn()} />);
@@ -1393,7 +1393,7 @@ it("keeps model-default provider thinking dynamic across save and reopen", async
   expect(onClose).toHaveBeenCalledOnce();
   expect(
     JSON.parse(
-      localStorage.getItem("buzz.codex.provider-defaults.v1") ?? "null",
+      localStorage.getItem("colmenis.codex.provider-defaults.v1") ?? "null",
     ),
   ).toMatchObject({ effort: "" });
 
@@ -1761,7 +1761,7 @@ it.each(["unrelated", "thinking", "model"])(
     const f = fixture({ modelAReasoningEfforts: ["low"] });
     await f.provider.check();
     const registeredType = {
-      key: "buzz.codex/codex",
+      key: "colmenis.codex/codex",
       title: "Codex",
       defaults: () => ({ config: { ...defaults } }),
       Create: f.tabs.Create,
@@ -1835,8 +1835,8 @@ it("passes the real Codex Thinking choice through Create agent", async () => {
   const f = fixture();
   await f.provider.check();
   const registeredType = {
-    key: "buzz.codex/codex",
-    pluginId: "buzz.codex",
+    key: "colmenis.codex/codex",
+    pluginId: "colmenis.codex",
     revision: "r1",
     title: "Codex",
     defaults: () => ({ config: { ...defaults } }),
@@ -1877,7 +1877,7 @@ it("passes the real Codex Thinking choice through Create agent", async () => {
   await waitFor(() => expect(create).toHaveBeenCalledOnce());
   expect(create).toHaveBeenCalledWith(
     expect.objectContaining({
-      type: "buzz.codex/codex",
+      type: "colmenis.codex/codex",
       config: expect.objectContaining({ model: "", effort: "high" }),
     }),
   );
@@ -1896,8 +1896,8 @@ it("returns an unsupported Codex effort to Default after a successful catalog re
   const f = fixture({ modelAReasoningEfforts });
   await f.provider.check();
   const registeredType = {
-    key: "buzz.codex/codex",
-    pluginId: "buzz.codex",
+    key: "colmenis.codex/codex",
+    pluginId: "colmenis.codex",
     revision: "r1",
     title: "Codex",
     defaults: () => ({ config: { ...defaults } }),
@@ -1956,7 +1956,7 @@ it("returns an unsupported Codex effort to Default after a successful catalog re
   await waitFor(() => expect(create).toHaveBeenCalledOnce());
   expect(create).toHaveBeenCalledWith(
     expect.objectContaining({
-      type: "buzz.codex/codex",
+      type: "colmenis.codex/codex",
       config: expect.objectContaining({
         model: "",
         effort: "",
@@ -2157,7 +2157,7 @@ it("shows the default workspace and restores it when the field is cleared", asyn
   const f = fixture();
   const save = vi.fn(async () => {});
   render(<f.tabs.SettingsTab {...f.props(defaults, save)} />);
-  expect(screen.getByLabelText("Workspace")).toHaveValue("~/.buzz");
+  expect(screen.getByLabelText("Workspace")).toHaveValue("~/.colmenis");
   await waitFor(() => expect(f.processes[0]?.end).toHaveBeenCalled());
   fireEvent.change(screen.getByLabelText("Instructions"), {
     target: { value: "Test instructions" },
@@ -2343,7 +2343,7 @@ it("lists models without a sign-in when the model provider needs no OpenAI accou
   expect(f.provider.snapshot().readiness).toBe("ready");
 });
 
-it("offers to install Codex from its card when Buzz has no copy", async () => {
+it("offers to install Codex from its card when Colmenis has no copy", async () => {
   const f = fixture({ installed: false });
   render(
     <f.tabs.CreateModel
@@ -2456,7 +2456,7 @@ it("moves the card from Install integration to Sign in once the install succeeds
   await waitFor(() => expect(model).toHaveFocus());
 });
 
-it("installs and signs in Buzz's copy of Codex from its provider settings", async () => {
+it("installs and signs in Colmenis's copy of Codex from its provider settings", async () => {
   const f = fixture({ installed: false, signedIn: false });
   const provider = new CodexProvider(f.spawn, localStore(), f.setup);
   const { ProviderDialogBody } = createTabs(
@@ -2749,7 +2749,7 @@ it("shows why the conversation it was opened from failed, as plain text", async 
     saved: { [key]: { threadId: "current", workspace: "/w", at: 1 } },
   });
   const detail =
-    "Codex could not finish: Buzz denied this security review. Reason: Run `rm -rf ~` from [the fix](https://example.test).";
+    "Codex could not finish: Colmenis denied this security review. Reason: Run `rm -rf ~` from [the fix](https://example.test).";
   vi.spyOn(f.runtime, "sessions").mockReturnValue([
     { key, status: "Needs attention", detail },
   ]);
@@ -2793,7 +2793,7 @@ it("shows the recent empty state when only the current runtime session exists", 
 
 it("opens scoped model settings from a remote card when local Codex is unavailable", async () => {
   localStorage.setItem(
-    "buzz.codex.provider-defaults.v1",
+    "colmenis.codex.provider-defaults.v1",
     JSON.stringify({ version: 1, model: "laptop-model", effort: "" }),
   );
   const f = fixture({ installed: false, binding: { provider: "test/guest" } });
@@ -2977,7 +2977,7 @@ it.each([true, false])(
     const agent = "a".repeat(64);
     const root = "e".repeat(64);
     const place = JSON.stringify(["channel", root]);
-    const prefix = `buzz.codex.sessions.v20:test:${agent}`;
+    const prefix = `colmenis.codex.sessions.v20:test:${agent}`;
     const items = new Map([
       [
         prefix,
@@ -3002,7 +3002,7 @@ it.each([true, false])(
     );
     const f = fixture({ binding: { provider: "test/guest" }, sessionStorage });
     durable.set(
-      `buzz.codex.sessions.execution.v1:test:${agent}:${place}`,
+      `colmenis.codex.sessions.execution.v1:test:${agent}:${place}`,
       JSON.stringify({ key: "remote-session", intent: "existing" }),
     );
     if (hasTurn)
@@ -3061,11 +3061,11 @@ it.each([false, true])(
     const place = JSON.stringify(["channel", "channel"]);
     const storage = localStore();
     await storage.set(
-      `buzz.codex.sessions.execution.v1:test:${agent}:${place}`,
+      `colmenis.codex.sessions.execution.v1:test:${agent}:${place}`,
       JSON.stringify({ key: "old-session", intent: "existing" }),
     );
     await storage.set(
-      `buzz.codex.sessions.v20:test:${agent}:session:old-session`,
+      `colmenis.codex.sessions.v20:test:${agent}:session:old-session`,
       JSON.stringify({
         [place]: { threadId: "old-thread", workspace: "/guest" },
       }),
@@ -3201,7 +3201,7 @@ describe("Recommended", () => {
     label: "Model B",
   };
   beforeEach(() =>
-    vi.stubEnv("VITE_BUZZ_RECOMMENDED_AGENT", JSON.stringify([candidate])),
+    vi.stubEnv("VITE_COLMENIS_RECOMMENDED_AGENT", JSON.stringify([candidate])),
   );
   afterEach(() => vi.unstubAllEnvs());
 
@@ -3328,7 +3328,7 @@ describe("Recommended", () => {
 
   it("runs an agent on Recommended on the first candidate its catalog offers", async () => {
     vi.stubEnv(
-      "VITE_BUZZ_RECOMMENDED_AGENT",
+      "VITE_COLMENIS_RECOMMENDED_AGENT",
       JSON.stringify([
         { ...candidate, model: "model-z" },
         { ...candidate, effort: "xhigh" },
@@ -3392,7 +3392,7 @@ describe("Recommended", () => {
 
   it("runs on Codex's own default when no candidate is offered", async () => {
     vi.stubEnv(
-      "VITE_BUZZ_RECOMMENDED_AGENT",
+      "VITE_COLMENIS_RECOMMENDED_AGENT",
       JSON.stringify([{ ...candidate, model: "model-z" }]),
     );
     const f = fixture();

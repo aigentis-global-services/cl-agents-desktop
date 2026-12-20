@@ -41,18 +41,18 @@ afterEach(async () => {
 });
 
 async function startup(relayUrl = "", aliases = "") {
-  vi.stubEnv("BUZZ_RELAY_URL", relayUrl);
-  vi.stubEnv("BUZZ_COMMUNITY_ALIASES", aliases);
-  vi.stubEnv("BUZZ_DEV_VIEWER", viewer);
+  vi.stubEnv("COLMENIS_RELAY_URL", relayUrl);
+  vi.stubEnv("COLMENIS_COMMUNITY_ALIASES", aliases);
+  vi.stubEnv("COLMENIS_DEV_VIEWER", viewer);
   // Neutralize the seed too: loadEnv would otherwise mix a developer's
   // .env.local into what these tests assert.
-  vi.stubEnv("BUZZ_DEV_OPEN_RELAY", "");
+  vi.stubEnv("COLMENIS_DEV_OPEN_RELAY", "");
   readCredential.mockReturnValue(
     Buffer.from(JSON.stringify({ identity: nip19.nsecEncode(key) })),
   );
   const resolved = await config({ command: "serve", mode: "development" });
   const plugin = (resolved.plugins as Plugin[]).find(
-    (entry) => entry.name === "buzz-relay-broker",
+    (entry) => entry.name === "colmenis-relay-broker",
   );
   assert.exists(plugin);
   let handler: RequestListener | undefined;
@@ -95,7 +95,7 @@ it("serves identity with no configured communities and rejects unscoped relay ac
   ).toBe(403);
   expect(upstream).not.toHaveBeenCalled();
   expect(
-    app.resolved.define?.["import.meta.env.VITE_BUZZ_COMMUNITY_ALIASES"],
+    app.resolved.define?.["import.meta.env.VITE_COLMENIS_COMMUNITY_ALIASES"],
   ).toBe('""');
 });
 
@@ -128,10 +128,12 @@ it("carries deployment config through Vite to the real broker and keeps default 
   });
   expect(upstream).toHaveBeenCalledTimes(2);
   expect(
-    app.resolved.define?.["import.meta.env.VITE_BUZZ_COMMUNITY_ALIASES"],
+    app.resolved.define?.["import.meta.env.VITE_COLMENIS_COMMUNITY_ALIASES"],
   ).toBe(JSON.stringify(aliases));
   expect(JSON.stringify(app.resolved.define)).not.toContain(viewer);
-  expect(JSON.stringify(app.resolved.define)).not.toContain("BUZZ_RELAY_URL");
+  expect(JSON.stringify(app.resolved.define)).not.toContain(
+    "COLMENIS_RELAY_URL",
+  );
 });
 
 it.each([
@@ -149,19 +151,19 @@ it.each([
 );
 
 it("keeps the development broker's Builderlab sign-in for a pinned viewer without FI", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "buzz-fi-default-"));
+  const dir = mkdtempSync(join(tmpdir(), "colmenis-fi-default-"));
   const cwd = process.cwd();
   process.chdir(dir);
   try {
-    vi.stubEnv("BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG", undefined);
-    vi.stubEnv("BUZZ_BUILDERLAB_URL", undefined);
-    vi.stubEnv("BUZZ_DEV_OPEN_RELAY", "");
+    vi.stubEnv("COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG", undefined);
+    vi.stubEnv("COLMENIS_BUILDERLAB_URL", undefined);
+    vi.stubEnv("COLMENIS_DEV_OPEN_RELAY", "");
     const define = async (viewer: string, command: "serve" | "build") => {
-      vi.stubEnv("BUZZ_DEV_VIEWER", viewer);
+      vi.stubEnv("COLMENIS_DEV_VIEWER", viewer);
       const { define } = await config({ command, mode: "development" });
       return [
-        define?.["import.meta.env.VITE_BUZZ_LIVE"],
-        define?.["import.meta.env.VITE_BUZZ_FEDERATED_IDENTITY"],
+        define?.["import.meta.env.VITE_COLMENIS_LIVE"],
+        define?.["import.meta.env.VITE_COLMENIS_FEDERATED_IDENTITY"],
       ];
     };
     // Pinned dev server: broker live, native NIP-FI off, as on main.
@@ -171,7 +173,7 @@ it("keeps the development broker's Builderlab sign-in for a pinned viewer withou
     expect(await define(viewer, "build")).toEqual(['"0"', '"1"']);
     // An added server wins over the broker.
     vi.stubEnv(
-      "BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG",
+      "COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG",
       '{"identityOrigin":"https://acme.builderlab.xyz","apiBasePath":"/api/goose/"}',
     );
     expect(await define(viewer, "serve")).toEqual(['"1"', '"1"']);
@@ -182,28 +184,28 @@ it("keeps the development broker's Builderlab sign-in for a pinned viewer withou
 });
 
 it("loads ignored local deployment config and lets process env override it", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "buzz-routing-"));
+  const dir = mkdtempSync(join(tmpdir(), "colmenis-routing-"));
   const cwd = process.cwd();
   process.chdir(dir);
   try {
-    vi.stubEnv("BUZZ_DEV_VIEWER", "");
-    vi.stubEnv("BUZZ_RELAY_URL", undefined);
-    vi.stubEnv("BUZZ_COMMUNITY_ALIASES", undefined);
+    vi.stubEnv("COLMENIS_DEV_VIEWER", "");
+    vi.stubEnv("COLMENIS_RELAY_URL", undefined);
+    vi.stubEnv("COLMENIS_COMMUNITY_ALIASES", undefined);
     writeFileSync(
       join(dir, ".env.local"),
-      'BUZZ_RELAY_URL=wss://local.example\nBUZZ_COMMUNITY_ALIASES=\'{"saved":"wss://local.example"}\'\n',
+      'COLMENIS_RELAY_URL=wss://local.example\nCOLMENIS_COMMUNITY_ALIASES=\'{"saved":"wss://local.example"}\'\n',
     );
     const resolved = await config({ command: "serve", mode: "development" });
     expect(
-      resolved.define?.["import.meta.env.VITE_BUZZ_COMMUNITY_ALIASES"],
+      resolved.define?.["import.meta.env.VITE_COLMENIS_COMMUNITY_ALIASES"],
     ).toBe(JSON.stringify('{"saved":"wss://local.example"}'));
     vi.stubEnv(
-      "BUZZ_COMMUNITY_ALIASES",
+      "COLMENIS_COMMUNITY_ALIASES",
       '{"override":"https://override.example"}',
     );
     const overridden = await config({ command: "serve", mode: "development" });
     expect(
-      overridden.define?.["import.meta.env.VITE_BUZZ_COMMUNITY_ALIASES"],
+      overridden.define?.["import.meta.env.VITE_COLMENIS_COMMUNITY_ALIASES"],
     ).toBe(JSON.stringify('{"override":"https://override.example"}'));
   } finally {
     process.chdir(cwd);
@@ -220,9 +222,9 @@ it.each([
   "validates routing even when the development broker is disabled (%#)",
   async (relayUrl, communityAliases) => {
     // A configured pin does not enable the broker for production builds.
-    vi.stubEnv("BUZZ_DEV_VIEWER", viewer);
-    vi.stubEnv("BUZZ_RELAY_URL", relayUrl);
-    vi.stubEnv("BUZZ_COMMUNITY_ALIASES", communityAliases);
+    vi.stubEnv("COLMENIS_DEV_VIEWER", viewer);
+    vi.stubEnv("COLMENIS_RELAY_URL", relayUrl);
+    vi.stubEnv("COLMENIS_COMMUNITY_ALIASES", communityAliases);
     await expect(
       config({ command: "build", mode: "production" }),
     ).rejects.toThrow();

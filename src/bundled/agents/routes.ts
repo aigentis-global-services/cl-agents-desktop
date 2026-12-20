@@ -1,5 +1,5 @@
 import type { AgentViewProps } from "../../features/agents/service";
-import { AGENT_CARD_ID } from "../../features/navigation/buzz-links";
+import { AGENT_CARD_ID } from "../../features/navigation/colmenis-links";
 import type { Navigation } from "../../features/navigation/controller";
 import type {
   JsonValue,
@@ -86,7 +86,7 @@ export const agentTarget = (pubkey: string) =>
   ({
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
     route: { version: 1, params: { agent: pubkey } },
   }) as const;

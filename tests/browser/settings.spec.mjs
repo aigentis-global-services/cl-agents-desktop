@@ -86,7 +86,7 @@ test("long Settings sections end with the dialog padding at every width", async 
         port = port.parentElement;
       port.scrollTop = port.scrollHeight;
       const padding = Number.parseFloat(
-        getComputedStyle(section.closest(".buzz-dialog-navigation-detail"))
+        getComputedStyle(section.closest(".colmenis-dialog-navigation-detail"))
           .paddingBottom,
       );
       const gap =
@@ -107,7 +107,7 @@ test("short narrow Settings keeps plugin copy and controls reachable at 200% int
 }, testInfo) => {
   await page.setViewportSize({ width: 480, height: 320 });
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-font-scale.v1", "2"),
+    localStorage.setItem("colmenis-font-scale.v1", "2"),
   );
   await page.goto(app.origin);
   await openSettings(page);
@@ -135,7 +135,7 @@ test("short narrow Settings keeps plugin copy and controls reachable at 200% int
   );
   await expect(toggle).toHaveAccessibleName("Disable GitHub");
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.locator("html")).toHaveCSS("--buzz-text-scale", "2");
+  await expect(page.locator("html")).toHaveCSS("--colmenis-text-scale", "2");
   await title.scrollIntoViewIfNeeded();
   await expect(title).toBeInViewport({ ratio: 1 });
   await description.scrollIntoViewIfNeeded();
@@ -157,7 +157,9 @@ test("short narrow Settings keeps plugin copy and controls reachable at 200% int
   await expect(toggle).toBeInViewport({ ratio: 1 });
   // Narrow Settings stacks its own navigation above the detail, reachable by
   // scrolling the modal; wide Settings keeps it beside the detail.
-  const detail = settingsDialog(page).locator(".buzz-dialog-navigation-detail");
+  const detail = settingsDialog(page).locator(
+    ".colmenis-dialog-navigation-detail",
+  );
   const stacked = async () => {
     const navigation = await sections.boundingBox();
     const content = await detail.boundingBox();
@@ -447,7 +449,7 @@ confirmedPresence(
     await expect(
       page.getByRole("menuitem", { name: "Settings", exact: true }),
     ).toHaveCount(0);
-    await expect(avatar.locator(".buzz-avatar-status")).toHaveAttribute(
+    await expect(avatar.locator(".colmenis-avatar-status")).toHaveAttribute(
       "data-status",
       "online",
     );
@@ -540,7 +542,7 @@ confirmedPresence(
     const sections = settingsSections(page);
     await expect(sections).toBeVisible();
     const detail = settingsDialog(page).locator(
-      ".buzz-dialog-navigation-detail",
+      ".colmenis-dialog-navigation-detail",
     );
     const profile = sections.getByRole("button", {
       name: "Profile",
@@ -653,7 +655,9 @@ confirmedPresence(
         await expect
           .poll(() =>
             pluginContent.evaluate((element) => {
-              const pane = element.closest(".buzz-dialog-navigation-detail");
+              const pane = element.closest(
+                ".colmenis-dialog-navigation-detail",
+              );
               return (
                 element.getBoundingClientRect().top -
                 pane.getBoundingClientRect().top +
@@ -719,7 +723,7 @@ confirmedPresence(
 /** A viewer with no saved community starts on the join screen, not the shell. */
 const savedCommunity = (page, viewer) =>
   page.addInitScript((viewer) => {
-    const key = `buzz-client.v1:${viewer}`;
+    const key = `colmenis-client.v1:${viewer}`;
     if (!localStorage.getItem(key))
       localStorage.setItem(
         key,
@@ -737,7 +741,7 @@ fiBuild(
     const owner = "a".repeat(64);
     const request = {
       community_id: "11111111-1111-4111-8111-111111111111",
-      host: "North.communities.buzz.xyz",
+      host: "North.relay.colmenis.ai",
       request_id: "22222222-2222-4222-8222-222222222222",
       acknowledgement_version: 1,
     };
@@ -757,7 +761,7 @@ fiBuild(
             auth: {
               email: "owner@example.com",
               expiresAt: "2030",
-              capabilities: { can_delete_buzz_communities: canDelete },
+              capabilities: { can_delete_colmenis_communities: canDelete },
             },
           },
         });
@@ -790,7 +794,7 @@ fiBuild(
         if (sessionStorage.getItem("test.seeded-deletion")) return;
         sessionStorage.setItem("test.seeded-deletion", "1");
         localStorage.setItem(
-          "buzz.hosted-community-deletion.v1",
+          "colmenis.hosted-community-deletion.v1",
           JSON.stringify({
             version: 1,
             owner_pubkey: owner,
@@ -816,7 +820,7 @@ fiBuild(
     expect(calls.filter((action) => action === "delete")).toHaveLength(0);
     expect(
       await page.evaluate(() =>
-        localStorage.getItem("buzz.hosted-community-deletion.v1"),
+        localStorage.getItem("colmenis.hosted-community-deletion.v1"),
       ),
     ).not.toBeNull();
     await expect(button(page, "Check deletion status")).toBeDisabled();
@@ -836,7 +840,7 @@ fiBuild(
     await expect(button(page, "Delete")).toHaveCount(0);
     expect(
       await page.evaluate(() =>
-        localStorage.getItem("buzz.hosted-community-deletion.v1"),
+        localStorage.getItem("colmenis.hosted-community-deletion.v1"),
       ),
     ).toBeNull();
   },
@@ -849,7 +853,7 @@ fiBuild(
     const community = {
       id: "11111111-1111-4111-8111-111111111111",
       name: "north",
-      normalized_host: "North.communities.buzz.xyz",
+      normalized_host: "North.relay.colmenis.ai",
       archived_at: "2026-09-24",
     };
     const deletes = [];
@@ -865,7 +869,7 @@ fiBuild(
             auth: {
               email: "owner@example.com",
               expiresAt: "2030",
-              capabilities: { can_delete_buzz_communities: true },
+              capabilities: { can_delete_colmenis_communities: true },
             },
           },
         });
@@ -907,7 +911,7 @@ fiBuild(
     await page.evaluate(
       (community) =>
         localStorage.setItem(
-          "buzz.hosted-community-deletion.v1",
+          "colmenis.hosted-community-deletion.v1",
           JSON.stringify({
             version: 1,
             owner_pubkey: "b".repeat(64),
@@ -1263,7 +1267,7 @@ test("plugin details preserves the catalog scroll position on open and close", a
   await trigger.scrollIntoViewIfNeeded();
   const place = () =>
     trigger.evaluate((row) => {
-      const port = row.closest(".buzz-settings-page");
+      const port = row.closest(".colmenis-settings-page");
       const offset =
         row.getBoundingClientRect().top - port.getBoundingClientRect().top;
       return { scrolled: port.scrollTop > 0, offset: Math.round(offset) };
@@ -1289,7 +1293,9 @@ test("each Settings section keeps its own scroll place while Settings is open", 
   await page.goto(app.origin);
   await openSettings(page);
   await selectSettingsSection(page, "Shortcuts");
-  const port = settingsDialog(page).locator(".buzz-dialog-navigation-detail");
+  const port = settingsDialog(page).locator(
+    ".colmenis-dialog-navigation-detail",
+  );
   const offset = (scroller) =>
     scroller.evaluate((element) => element.scrollTop);
   // WebKit animates wheel scrolling: wait until two reads agree.
@@ -1333,7 +1339,7 @@ test("each Settings section keeps its own scroll place while Settings is open", 
   await near(appearance);
   // Side by side, the plugin catalog scrolls in the detail, not the port.
   await selectSettingsSection(page, "Manage plugins");
-  const catalog = settingsDialog(page).locator(".buzz-settings-page");
+  const catalog = settingsDialog(page).locator(".colmenis-settings-page");
   await catalog.evaluate((element) => {
     element.scrollTop = 240;
   });
@@ -1360,7 +1366,7 @@ test("Local settings saves a device name without changing the community identity
       json: {
         name: route.request().url().includes("primary")
           ? "Published community"
-          : "Buzz Relay",
+          : "Colmenis Relay",
       },
     }),
   );

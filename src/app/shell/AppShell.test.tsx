@@ -80,8 +80,8 @@ it("hides and shows the channel sidebar without re-rendering its content", async
   const pages: RegisteredPage[] = [
     {
       id: "channels",
-      key: "buzz.channels/channels",
-      pluginId: "buzz.channels",
+      key: "colmenis.channels/channels",
+      pluginId: "colmenis.channels",
       revision: "1",
       title: "Channels",
       component: () => null,
@@ -116,7 +116,7 @@ it("hides and shows the channel sidebar without re-rendering its content", async
       </AppShell>
     </ToastProvider>
   );
-  const { rerender } = render(shell("buzz.channels/channels"));
+  const { rerender } = render(shell("colmenis.channels/channels"));
   const content = screen.getByRole("complementary", {
     name: "Sidebar",
   });
@@ -138,7 +138,7 @@ it("hides and shows the channel sidebar without re-rendering its content", async
   rerender(shell("example.inbox/inbox"));
   expect(screen.queryByRole("complementary", { name: "Sidebar" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Hide sidebar" })).toBeNull();
-  rerender(shell("buzz.channels/channels"));
+  rerender(shell("colmenis.channels/channels"));
   expect(screen.getByRole("complementary", { name: "Sidebar" })).toBeVisible();
 });
 
@@ -153,8 +153,8 @@ it.each([true, false])(
           pages={[
             {
               id: "channels",
-              key: "buzz.channels/channels",
-              pluginId: "buzz.channels",
+              key: "colmenis.channels/channels",
+              pluginId: "colmenis.channels",
               revision: "1",
               title: "Channels",
               component: () => null,
@@ -214,7 +214,7 @@ it("renders the default shell unchanged until a plugin registers a backdrop, and
     <ToastProvider>
       <AppShell
         pages={[]}
-        selected="buzz.channels/channels"
+        selected="colmenis.channels/channels"
         navigationAttempt=""
         onSelect={() => {}}
         tone="default"
@@ -261,7 +261,7 @@ it("opens the dock's community switcher from Messages in Personal space", async 
     <ToastProvider>
       <AppShell
         pages={[]}
-        selected="buzz.channels/channels"
+        selected="colmenis.channels/channels"
         navigationAttempt=""
         onSelect={() => {}}
         tone="default"
@@ -330,7 +330,7 @@ it("keeps built-in sidebar controls available before page contributions load", (
       </AppShell>
     </ToastProvider>
   );
-  render(shell("buzz.channels/channels"));
+  render(shell("colmenis.channels/channels"));
   expect(screen.getByRole("button", { name: "Hide sidebar" })).toHaveAttribute(
     "aria-expanded",
     "true",
@@ -366,7 +366,7 @@ it("keeps the narrow Messages sidebar in the existing Escape-dismissed navigatio
     <ToastProvider>
       <AppShell
         pages={pages}
-        selected="buzz.channels/channels"
+        selected="colmenis.channels/channels"
         navigationAttempt={attempt}
         onSelect={() => {}}
         tone="default"
@@ -406,8 +406,8 @@ it("keeps the narrow Messages sidebar in the existing Escape-dismissed navigatio
 });
 
 it.each([
-  { creationInSidebar: true, selected: "buzz.channels/channels" },
-  { creationInSidebar: false, selected: "buzz.channels/channels" },
+  { creationInSidebar: true, selected: "colmenis.channels/channels" },
+  { creationInSidebar: false, selected: "colmenis.channels/channels" },
   { creationInSidebar: true, selected: "inbox" },
   // A page listed in the Messages sidebar keeps its New menu.
   { creationInSidebar: true, selected: "example.listed/main" },
@@ -425,7 +425,7 @@ it.each([
       <ToastProvider>
         <AppShell
           pages={[
-            { id: "channels", pluginId: "buzz.channels" },
+            { id: "channels", pluginId: "colmenis.channels" },
             { id: "main", pluginId: "example.listed" },
             {
               id: "main",
@@ -517,9 +517,9 @@ it("shows global pages in the side dock and keeps the conversation mounted acros
     return <textarea aria-label="Message draft" />;
   }
   const pages = [
-    { id: "channels", pluginId: "buzz.channels", title: "Channels" },
-    { id: "reminders", pluginId: "buzz.reminders", title: "Reminders" },
-    { id: "bestie", pluginId: "buzz.bestie", title: "Bestie" },
+    { id: "channels", pluginId: "colmenis.channels", title: "Channels" },
+    { id: "reminders", pluginId: "colmenis.reminders", title: "Reminders" },
+    { id: "bestie", pluginId: "colmenis.bestie", title: "Bestie" },
   ].map((page) => ({
     ...page,
     key: `${page.pluginId}/${page.id}`,
@@ -531,7 +531,7 @@ it("shows global pages in the side dock and keeps the conversation mounted acros
     <ToastProvider>
       <AppShell
         pages={pages}
-        selected="buzz.channels/channels"
+        selected="colmenis.channels/channels"
         navigationAttempt="same-conversation"
         onSelect={onSelect}
         tone="default"
@@ -569,7 +569,7 @@ it("shows global pages in the side dock and keeps the conversation mounted acros
   expect(tabs[2]).toHaveFocus();
   expect(onSelect).not.toHaveBeenCalled();
   await user.keyboard("{Enter}");
-  expect(onSelect).toHaveBeenLastCalledWith("buzz.reminders/reminders", {
+  expect(onSelect).toHaveBeenLastCalledWith("colmenis.reminders/reminders", {
     focus: "preserve",
   });
   view.rerender(tree());
@@ -582,8 +582,8 @@ it("shows global pages in the side dock and keeps the conversation mounted acros
 it.each([
   // Channels, DMs, threads and Solo chats all open the Messages page, which
   // has no row of its own in the sidebar.
-  ["a conversation", "buzz.channels/channels", undefined],
-  ["Drafts & sent", "buzz.drafts-and-sent/drafts-sent", "Drafts & sent"],
+  ["a conversation", "colmenis.channels/channels", undefined],
+  ["Drafts & sent", "colmenis.drafts-and-sent/drafts-sent", "Drafts & sent"],
   // A third-party page with `primary: true` and no `placement` or `sidebar`.
   ["a third-party plugin page", "example.pr-status/pr-status", "PR status"],
 ])(
@@ -593,11 +593,11 @@ it.each([
     services = current;
     const onSelect = vi.fn();
     const pages = [
-      { id: "channels", pluginId: "buzz.channels", title: "Channels" },
-      { id: "bestie", pluginId: "buzz.bestie", title: "Bestie" },
+      { id: "channels", pluginId: "colmenis.channels", title: "Channels" },
+      { id: "bestie", pluginId: "colmenis.bestie", title: "Bestie" },
       {
         id: "drafts-sent",
-        pluginId: "buzz.drafts-and-sent",
+        pluginId: "colmenis.drafts-and-sent",
         title: "Drafts & sent",
       },
       { id: "pr-status", pluginId: "example.pr-status", title: "PR status" },
@@ -644,11 +644,11 @@ it.each([
 
     // Messages returns from a page opened in its sidebar.
     await userEvent.click(messages);
-    if (selected === "buzz.channels/channels")
+    if (selected === "colmenis.channels/channels")
       expect(onSelect).not.toHaveBeenCalled();
     else
       expect(onSelect).toHaveBeenCalledExactlyOnceWith(
-        "buzz.channels/channels",
+        "colmenis.channels/channels",
         { focus: "preserve" },
       );
   },
@@ -678,8 +678,8 @@ it("keeps Messages selected when a page listed in its sidebar supplies its own s
     <ToastProvider>
       <AppShell
         pages={[
-          page("buzz.channels", "channels", "Channels"),
-          page("buzz.bestie", "bestie", "Bestie"),
+          page("colmenis.channels", "channels", "Channels"),
+          page("colmenis.bestie", "bestie", "Bestie"),
           playground,
         ]}
         selected={playground.key}
@@ -729,9 +729,12 @@ it("keeps Messages selected when a page listed in its sidebar supplies its own s
   expect(screen.getByRole("button", { name: "Hide sidebar" })).toBeVisible();
 
   await userEvent.click(messages);
-  expect(onSelect).toHaveBeenCalledExactlyOnceWith("buzz.channels/channels", {
-    focus: "preserve",
-  });
+  expect(onSelect).toHaveBeenCalledExactlyOnceWith(
+    "colmenis.channels/channels",
+    {
+      focus: "preserve",
+    },
+  );
 });
 
 it("opens the narrow navigation drawer from Drafts & sent", async () => {
@@ -744,10 +747,10 @@ it("opens the narrow navigation drawer from Drafts & sent", async () => {
   const current = createServices();
   services = current;
   const pages = [
-    { id: "channels", pluginId: "buzz.channels", title: "Channels" },
+    { id: "channels", pluginId: "colmenis.channels", title: "Channels" },
     {
       id: "drafts-sent",
-      pluginId: "buzz.drafts-and-sent",
+      pluginId: "colmenis.drafts-and-sent",
       title: "Drafts & sent",
     },
   ].map((page) => ({
@@ -761,7 +764,7 @@ it("opens the narrow navigation drawer from Drafts & sent", async () => {
     <ToastProvider>
       <AppShell
         pages={pages}
-        selected="buzz.drafts-and-sent/drafts-sent"
+        selected="colmenis.drafts-and-sent/drafts-sent"
         navigationAttempt=""
         onSelect={() => {}}
         tone="default"
@@ -815,7 +818,7 @@ it.each(["sidebar", "dock", "topbar", "toolbar"] as const)(
       <ToastProvider>
         <AppShell
           pages={entries}
-          selected="buzz.channels/channels"
+          selected="colmenis.channels/channels"
           navigationAttempt="same"
           onSelect={onSelect}
           tone="default"

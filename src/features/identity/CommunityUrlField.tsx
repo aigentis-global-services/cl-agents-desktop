@@ -8,7 +8,7 @@ import { Input } from "../../shared/design-system/ui/Input";
 
 /**
  * A typed address (a bare host is a secure relay) with no code, else an invite
- * link — the relay's `https://<host>/invite/<code>` page or the `buzz://join`
+ * link — the relay's `https://<host>/invite/<code>` page or the `colmenis://join`
  * link it opens — with its code. A bare address never resolves an alias.
  */
 export function enteredCommunity(url: string) {

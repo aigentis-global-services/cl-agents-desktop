@@ -26,7 +26,7 @@ const EVENT = {
 function setup(
   over: Partial<MeshAgentDeps> = {},
   from = OWNER,
-  config: object = { prompt: "be brief", mode: "agent", buzz: false },
+  config: object = { prompt: "be brief", mode: "agent", colmenis: false },
 ) {
   const inline = {
     run: vi.fn(async (_input: InlineTurn) => ({ text: "hi from mesh" })),
@@ -42,7 +42,7 @@ function setup(
     spawn: vi.fn(async () => {
       throw new Error("no host processes in these tests");
     }),
-    resolveDirectory: vi.fn(async () => "/home/u/.buzz"),
+    resolveDirectory: vi.fn(async () => "/home/u/.colmenis"),
     origin: () => "https://community.example",
     prepare: async () => ({
       baseUrl: "http://127.0.0.1:19337/v1",
@@ -492,16 +492,16 @@ describe("Mesh agent runtime", () => {
     expect(conversationKey("chan", reply, true, "thread")).toBe("chan");
   });
 
-  it("defaults to an agent with Colmenis access, thread sessions and a ~/.buzz workspace", () => {
+  it("defaults to an agent with Colmenis access, thread sessions and a ~/.colmenis workspace", () => {
     expect(meshAgentConfig({})).toMatchObject({
       mode: "agent",
       scope: "thread",
-      workspace: "~/.buzz",
+      workspace: "~/.colmenis",
     });
     expect(meshAgentConfig({ workspace: "relative" }).workspace).toBe(
-      "~/.buzz",
+      "~/.colmenis",
     );
-    expect(meshAgentConfig({ buzz: false })).not.toHaveProperty("buzz");
+    expect(meshAgentConfig({ colmenis: false })).not.toHaveProperty("colmenis");
     expect(meshAgentConfig({ mode: "chat" }).mode).toBe("chat");
     expect(meshAgentConfig({ preset: "nope" }).preset).toBeUndefined();
   });
@@ -526,7 +526,7 @@ describe("Mesh agent runtime", () => {
     async (mode) => {
       const { runtime, delivery, publish } = setup({ dm: () => true }, OWNER, {
         mode,
-        buzz: false,
+        colmenis: false,
       });
       try {
         await runtime.run(delivery());
@@ -548,7 +548,7 @@ describe("Mesh agent runtime", () => {
       const { runtime, delivery, query, inline, deps, publish } = setup(
         {},
         OWNER,
-        { mode, buzz: false },
+        { mode, colmenis: false },
       );
       let release!: (value: object[]) => void;
       let started!: () => void;
@@ -754,7 +754,7 @@ describe("Mesh agent runtime", () => {
     await runtime.run(delivery());
     await runtime.run({
       ...delivery(),
-      config: meshAgentConfig({ buzz: false }),
+      config: meshAgentConfig({ colmenis: false }),
     });
     expect(inline.run.mock.calls[0]?.[0].system).toContain("first memory");
     expect(inline.run.mock.calls[1]?.[0].system).toContain("updated memory");

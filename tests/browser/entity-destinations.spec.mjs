@@ -112,7 +112,7 @@ test("entity links open real repository content, history and responsive controls
     return route.fallback();
   });
   await open(page, app);
-  const href = `buzz://repo?owner=${owner}&d=reader`;
+  const href = `colmenis://repo?owner=${owner}&d=reader`;
   app.append("primary", "alpha", `[Reader](${href})`);
   await page.locator(`[data-channel-timeline] a[href="${href}"]`).click();
   await expect(
@@ -138,7 +138,7 @@ test("entity links open real repository content, history and responsive controls
   await page.getByRole("button", { name: "Copy link", exact: true }).click();
   await expect
     .poll(() => page.evaluate(() => window.entityClipboard))
-    .toBe(`buzz://repo?owner=${owner}&d=reader&tab=commits&commit=${head}`);
+    .toBe(`colmenis://repo?owner=${owner}&d=reader&tab=commits&commit=${head}`);
   await page.getByRole("button", { name: "Go back", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Handle selected destinations" }),

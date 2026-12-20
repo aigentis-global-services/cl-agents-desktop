@@ -33,7 +33,7 @@ const recordPushInput = `import { readFileSync, writeFileSync } from "node:fs";
 writeFileSync((process.argv[2] ?? "unit") + "-input", readFileSync(0));
 `;
 function fixture(t, { install = true } = {}) {
-  const dir = mkdtempSync(path.join(tmpdir(), "buzz-hook-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "colmenis-hook-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const run = (cmd, args, overrides = {}) =>
     spawnSync(cmd, args, {
@@ -453,7 +453,7 @@ function pushFixture(t, changes) {
     `#!/bin/sh
 if [ "$1" = "clippy" ]; then
   printf '%s\\n' "$@" > cargo-args
-  exit "\${BUZZ_FAKE_CARGO_STATUS:-0}"
+  exit "\${COLMENIS_FAKE_CARGO_STATUS:-0}"
 fi
 exit 2
 `,
@@ -608,7 +608,7 @@ for (const path of [
       "git",
       ["push", "./remote.git", "HEAD:refs/heads/fail"],
       {
-        BUZZ_FAKE_CARGO_STATUS: "1",
+        COLMENIS_FAKE_CARGO_STATUS: "1",
       },
     );
     assert.notEqual(failed.status, 0, failed.stdout + failed.stderr);
@@ -999,7 +999,7 @@ function lhmFixture(t) {
   for (const name of ["pre-commit", "pre-push"]) {
     f.write(
       path.relative(f.dir, path.join(upstream, name)),
-      `#!/bin/sh\nexec "${process.env.BUZZ_REAL_LHM}" run-hook ${name} "$@"\n`,
+      `#!/bin/sh\nexec "${process.env.COLMENIS_REAL_LHM}" run-hook ${name} "$@"\n`,
     );
     chmodSync(path.join(upstream, name), 0o755);
   }
@@ -1046,7 +1046,7 @@ pre-push:
 }
 
 test("real lhm composes isolated system commands with the repository jobs", {
-  skip: !process.env.BUZZ_REAL_LHM,
+  skip: !process.env.COLMENIS_REAL_LHM,
 }, (t) => {
   const f = lhmFixture(t);
   const { isolated } = f;

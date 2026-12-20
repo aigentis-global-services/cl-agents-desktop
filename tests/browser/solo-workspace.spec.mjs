@@ -24,10 +24,10 @@ test.use({
 });
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    const key = "buzzodz.plugins.v1";
+    const key = "colmenisodz.plugins.v1";
     const choices = JSON.parse(localStorage.getItem(key) ?? "null") ?? {
       version: 3,
-      enabled: { "buzz.reminders": false, "buzz.workflows": false },
+      enabled: { "colmenis.reminders": false, "colmenis.workflows": false },
     };
     // The Solo source fixture is needed here. Its companion panel fixture
     // deliberately matches everything, taking priority over Profile details.
@@ -152,8 +152,8 @@ test("a unified Solo row describes and opens shared access", async ({
     await page.setViewportSize({ width, height: 950 });
     await page.evaluate(
       ({ mode, scale }) => {
-        localStorage.setItem("buzz-appearance.v1", mode);
-        localStorage.setItem("buzz-font-scale.v1", String(scale));
+        localStorage.setItem("colmenis-appearance.v1", mode);
+        localStorage.setItem("colmenis-font-scale.v1", String(scale));
         window.dispatchEvent(
           new StorageEvent("storage", { key: null, storageArea: localStorage }),
         );
@@ -162,7 +162,7 @@ test("a unified Solo row describes and opens shared access", async ({
     );
     await expect(page.locator("html")).toHaveAttribute("data-color-mode", mode);
     await expect(page.locator("html")).toHaveCSS(
-      "--buzz-text-scale",
+      "--colmenis-text-scale",
       String(scale),
     );
     await page.mouse.move(0, 0);
@@ -730,7 +730,7 @@ test.describe("personal recipients", () => {
       const link = app.append(
         "primary",
         "gamma",
-        `[Open Beta](buzz://channel/${other})`,
+        `[Open Beta](colmenis://channel/${other})`,
       );
       releaseHead();
       await expect(
@@ -943,7 +943,9 @@ test("Solo sidebar opens a captured trigger in the canonical message reader", as
   await expect
     .poll(() =>
       page.evaluate(() =>
-        JSON.parse(decodeURIComponent(location.hash.slice("#buzz=".length))),
+        JSON.parse(
+          decodeURIComponent(location.hash.slice("#colmenis=".length)),
+        ),
       ),
     )
     .toMatchObject({

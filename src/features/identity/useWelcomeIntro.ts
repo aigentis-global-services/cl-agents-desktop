@@ -9,7 +9,7 @@ import {
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { launchVisible, subscribeLaunch } from "../../app/launch";
 
-const KEY = "buzz-mac-welcome-intro.v1";
+const KEY = "colmenis-mac-welcome-intro.v1";
 export function useWelcomeIntro(welcome: boolean) {
   const launching = useSyncExternalStore(subscribeLaunch, launchVisible);
   const [phase, setPhase] = useState<"waiting" | "running" | "done">(() => {

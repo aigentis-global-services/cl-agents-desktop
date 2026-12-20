@@ -928,7 +928,7 @@ function MenuForward({ children }: { children?: ReactElement }) {
   return (
     <MessageActionBar
       copyText={() => "Message"}
-      link={`buzz://message?channel=alpha&id=${messageId}`}
+      link={`colmenis://message?channel=alpha&id=${messageId}`}
       onForward={() =>
         forward?.({ channelId: "alpha", id: messageId } as ChannelMessage)
       }
@@ -1163,7 +1163,7 @@ it("shows a forwarding problem before submission and offers a working Copy link"
   // Reading the clipboard back takes the real clock.
   vi.useRealTimers();
   expect(await navigator.clipboard.readText()).toBe(
-    `buzz://message?channel=alpha&id=${messageId}`,
+    `colmenis://message?channel=alpha&id=${messageId}`,
   );
 });
 
@@ -1248,7 +1248,7 @@ it("reports a refused Copy as forward in a toast, and leaves the button's label 
   const refusal = await screen.findByText(
     "Couldn't copy. Try again, or use Forward.",
   );
-  expect(refusal.closest(".buzz-toast")).not.toBeNull();
+  expect(refusal.closest(".colmenis-toast")).not.toBeNull();
   expect(copy).toHaveTextContent(/^Copy as forward$/);
   expect(copyStatus()).toBe("");
 });

@@ -39,7 +39,7 @@ test("the existing attachment queue carries voice metadata through upload, retry
     voiceNote: true,
   });
   expect(row?.content).toBe("Caption");
-  // block/buzz handlers/imeta.rs accepts these fields; waveform is rejected,
+  // aigentis-global-services/cl-agents-core handlers/imeta.rs accepts these fields; waveform is rejected,
   // and capture duration can differ from the stored 1 fps video duration.
   expect(body.tags).toEqual([
     [

@@ -298,11 +298,11 @@ export function PreviewCard({
           positionMethod="fixed"
           popover="manual"
           ref={promote}
-          className="buzz-preview-card-positioner"
+          className="colmenis-preview-card-positioner"
         >
           <BasePreviewCard.Popup
             id={id}
-            data-buzz-ui=""
+            data-colmenis-ui=""
             ref={popupRef}
             onKeyDown={(event) => {
               if ((link || actionRef) && event.key === "Tab") {
@@ -321,7 +321,7 @@ export function PreviewCard({
                 if (event.shiftKey) event.preventDefault();
               }
             }}
-            className={["buzz-preview-card", className]
+            className={["colmenis-preview-card", className]
               .filter(Boolean)
               .join(" ")}
             render={link}

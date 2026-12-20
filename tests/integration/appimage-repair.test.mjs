@@ -17,7 +17,7 @@ import test from "node:test";
 // Execute the production repair script. Only AppImage extraction/repacking is
 // synthetic: this proves byte restoration and failure gates, not ELF/GUI behavior.
 function fixture(t) {
-  const root = mkdtempSync(join(tmpdir(), "buzz-appimage-repair-"));
+  const root = mkdtempSync(join(tmpdir(), "colmenis-appimage-repair-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   for (const name of ["scripts", "tools"]) mkdirSync(join(root, name));
   copyFileSync(

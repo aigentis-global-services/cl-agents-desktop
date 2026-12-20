@@ -18,16 +18,18 @@ const watch = (pr: unknown) => ({
 it("names the pull request and opens whose feedback wakes agents", async () => {
   const open = vi.fn();
   const shown = presentPull({ open })(
-    watch("https://github.com/block/buzz-app/pull/1578"),
-    "buzz-app#1578 Release checks",
+    watch(
+      "https://github.com/aigentis-global-services/cl-agents-desktop/pull/1578",
+    ),
+    "cl-agents-desktop#1578 Release checks",
   );
   expect(shown).toMatchObject({
     type: "GitHub PR",
     icon: GitPullRequestIcon,
-    target: "buzz-app#1578",
+    target: "cl-agents-desktop#1578",
     subtitle: "Release checks",
     link: {
-      href: "https://github.com/block/buzz-app/pull/1578",
+      href: "https://github.com/aigentis-global-services/cl-agents-desktop/pull/1578",
       title: "Open on GitHub",
     },
   });
@@ -39,7 +41,7 @@ it("names the pull request and opens whose feedback wakes agents", async () => {
   expect(open).toHaveBeenCalledWith({
     version: 1,
     kind: "settings",
-    section: "buzz.github/authors",
+    section: "colmenis.github/authors",
   });
 });
 

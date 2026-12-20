@@ -28,18 +28,18 @@ it("declares protected file reads through the bundled helper with a positional p
     manifest.host.processes.find((process) => process.id === "read-protected"),
   ).toEqual({
     id: "read-protected",
-    program: "buzz-agent-command",
+    program: "colmenis-agent-command",
     bundled: true,
     args: [
       "--shell",
       `case "$1" in "~/"*) set -- "$HOME/\${1:2}";; esac; exec /usr/bin/base64 -i "$1"`,
-      "buzz-read",
+      "colmenis-read",
     ],
   });
 });
 
 const REVIEW_HOME =
-  "/Users/me/Library/Application Support/Buzz/claude-code-review-home";
+  "/Users/me/Library/Application Support/Colmenis/claude-code-review-home";
 const KEY = "sk-ant-api03-saved";
 /** `spawn` where `claude.sh review` prints the review folder, with a key
  * saved natively unless `saved` is false. */
@@ -606,7 +606,7 @@ it("bounds a stalled discovery and releases it for an explicit retry", async () 
 
 const CHECKSUM = "a".repeat(64);
 
-/** Buzz's copy on a fake disk, and downloads.claude.ai offering `latest`. */
+/** Colmenis's copy on a fake disk, and downloads.claude.ai offering `latest`. */
 function releases(
   latest: string,
   {
@@ -629,7 +629,7 @@ function releases(
   const claude = fakeSpawn();
   const spawn = async (id: string, options: HostProcessOptions = {}) => {
     const args = options.args ?? [];
-    const version = options.env?.BUZZ_CLAUDE_VERSION ?? state.current;
+    const version = options.env?.COLMENIS_CLAUDE_VERSION ?? state.current;
     if (id === "claude" && args.includes("stream-json")) {
       if (!quits || version !== quits.version) return claude.spawn(id, options);
       queueMicrotask(() => options.onStderr?.(quits.stderr));
@@ -698,7 +698,9 @@ it("installs the latest release once it passes its test", async () => {
   await setup.run("install");
   expect(state.fetched).toEqual([`2.1.300 darwin-arm64 ${CHECKSUM}`]);
   // The test ran the new release, not the copy in use.
-  expect(claude.processes[0]?.options.env?.BUZZ_CLAUDE_VERSION).toBe("2.1.300");
+  expect(claude.processes[0]?.options.env?.COLMENIS_CLAUDE_VERSION).toBe(
+    "2.1.300",
+  );
   expect(claude.processes[0]?.killed).toBe(true);
   expect(state.used).toEqual(["2.1.300"]);
   expect(setup.snapshot()).toMatchObject({

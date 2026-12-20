@@ -1,7 +1,7 @@
 use super::policy::{classify, Verdict};
 use super::*;
 use crate::federated_identity::{agent::AgentTokens, FederatedIdentity};
-use buzz_agent_controller::{AppAgent, Secret};
+use colmenis_agent_controller::{AppAgent, Secret};
 
 pub(crate) const RELAY: &str = "wss://relay.example";
 const NOW: u64 = 1_800_000_000;
@@ -146,7 +146,7 @@ pub(crate) fn service_over(
     let notices = notices.clone();
     let service = CredentialService::new(
         host.clone(),
-        "xyz.block.buzz.test".into(),
+        "xyz.block.colmenis.test".into(),
         human,
         identity.clone(),
         Arc::new(keychain.clone()),
@@ -269,7 +269,7 @@ async fn a_bound_token_is_its_agent_and_never_another() {
     assert_eq!(described["role"], "agent");
     assert_eq!(described["owner_pubkey"], fixture.agent.owner.as_str());
     assert_eq!(described["relays"], json!([RELAY]));
-    assert_eq!(described["instance"], "xyz.block.buzz.test");
+    assert_eq!(described["instance"], "xyz.block.colmenis.test");
     assert!(!described["methods"]
         .as_array()
         .unwrap()
@@ -380,10 +380,10 @@ struct KeyGate {
     held: std::sync::mpsc::Sender<()>,
     release: Mutex<Option<std::sync::mpsc::Receiver<()>>>,
 }
-impl buzz_agent_controller::Credentials for KeyGate {
+impl colmenis_agent_controller::Credentials for KeyGate {
     fn read_legacy(
         &self,
-        _: buzz_agent_controller::LegacySource,
+        _: colmenis_agent_controller::LegacySource,
         _: &str,
     ) -> Result<Secret, String> {
         unreachable!()
@@ -1130,7 +1130,7 @@ async fn the_listener_answers_only_its_callers() {
         client
             .post(url)
             .header("Authorization", format!("Bearer {token}"))
-            .header("Buzz-Credential-Provider", "1")
+            .header("Colmenis-Credential-Provider", "1")
             .header("Content-Type", "application/json")
             .body(body.clone())
     };
@@ -1159,12 +1159,12 @@ async fn the_listener_answers_only_its_callers() {
 /// Run only inside the re-launched copy below, never in the shared test runner.
 #[test]
 fn inherited_child() {
-    if std::env::var_os("BUZZ_TEST_INHERITED_CHILD").is_none() {
+    if std::env::var_os("COLMENIS_TEST_INHERITED_CHILD").is_none() {
         return;
     }
     drop_inherited();
     let child = std::process::Command::new("sh")
-        .args(["-c", "printf %s \"${BUZZ_CREDENTIAL_PROVIDER-unset}\""])
+        .args(["-c", "printf %s \"${COLMENIS_CREDENTIAL_PROVIDER-unset}\""])
         .output()
         .unwrap();
     print!("child saw [{}]", String::from_utf8_lossy(&child.stdout));
@@ -1178,7 +1178,7 @@ fn a_launch_token_reaches_no_child_the_app_spawns() {
             "credential_service::tests::inherited_child",
             "--nocapture",
         ])
-        .env("BUZZ_TEST_INHERITED_CHILD", "1")
+        .env("COLMENIS_TEST_INHERITED_CHILD", "1")
         .env(ENV, "sentinel-token")
         .output()
         .unwrap();
@@ -1188,3 +1188,20 @@ fn a_launch_token_reaches_no_child_the_app_spawns() {
 }
 
 mod pairing;
+
+#[test]
+fn the_version_header_from_before_the_rename_is_read() {
+    let version = |name: &str, value: &str| {
+        let request = Request::builder().header(name, value).body(()).unwrap();
+        request_version(&request)
+    };
+    assert_eq!(version("Colmenis-Credential-Provider", "1"), Some(1));
+    assert_eq!(version("Buzz-Credential-Provider", " 1 "), Some(1));
+    assert_eq!(version("X-Other", "1"), None);
+    let both = Request::builder()
+        .header("Colmenis-Credential-Provider", "2")
+        .header("Buzz-Credential-Provider", "1")
+        .body(())
+        .unwrap();
+    assert_eq!(request_version(&both), Some(2));
+}

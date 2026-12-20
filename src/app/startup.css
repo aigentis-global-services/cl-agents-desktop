@@ -14,7 +14,7 @@
   }
 }
 
-.buzz-launch {
+.colmenis-launch {
   -webkit-user-select: none;
   user-select: none;
   min-height: 100dvh;
@@ -23,32 +23,32 @@
   background: var(--bg-app);
 }
 
-#buzz-launch {
+#colmenis-launch {
   position: fixed;
   inset: 0;
   z-index: 10000;
   transition: opacity 220ms ease-out;
 }
 
-#buzz-launch.buzz-launch--leaving {
+#colmenis-launch.colmenis-launch--leaving {
   opacity: 0;
   pointer-events: none;
 }
 
-.buzz-launch picture,
-.buzz-launch img {
+.colmenis-launch picture,
+.colmenis-launch img {
   pointer-events: none;
   display: block;
   width: 4.5rem;
   height: 4.5rem;
 }
 
-:root[data-color-mode="dark"] .buzz-launch img {
+:root[data-color-mode="dark"] .colmenis-launch img {
   filter: invert(1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #buzz-launch {
+  #colmenis-launch {
     transition-duration: 120ms;
   }
 }
@@ -57,16 +57,16 @@
 html[data-welcome-intro] {
   background: transparent;
 }
-html[data-welcome-intro] .buzz-launch {
+html[data-welcome-intro] .colmenis-launch {
   background: transparent;
 }
-html[data-welcome-intro] .buzz-launch picture {
+html[data-welcome-intro] .colmenis-launch picture {
   visibility: hidden;
 }
 
 /* Startup that can't finish (public/launch-init.js). The app bundle may never
    have loaded, so these use only the tokens above and plain elements. */
-.buzz-startup-failure {
+.colmenis-startup-failure {
   box-sizing: border-box;
   min-height: 100dvh;
   display: grid;
@@ -78,34 +78,34 @@ html[data-welcome-intro] .buzz-launch picture {
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
 }
-.buzz-startup-content {
+.colmenis-startup-content {
   display: grid;
   gap: var(--space-5);
   width: 100%;
   max-width: 30rem;
 }
-.buzz-startup-message {
+.colmenis-startup-message {
   display: grid;
   gap: var(--space-2);
 }
-.buzz-startup-message h1 {
+.colmenis-startup-message h1 {
   margin: 0;
   font-size: var(--text-heading);
   line-height: var(--text-heading--line-height);
   letter-spacing: var(--text-heading--letter-spacing);
   font-weight: var(--text-heading--font-weight);
 }
-.buzz-startup-message p,
-.buzz-launch-slow p {
+.colmenis-startup-message p,
+.colmenis-launch-slow p {
   margin: 0;
   color: var(--text-subtle);
 }
-.buzz-startup-actions {
+.colmenis-startup-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
-.buzz-startup-button {
+.colmenis-startup-button {
   min-height: var(--size-control);
   border: 0;
   border-radius: var(--radius-capsule);
@@ -115,20 +115,20 @@ html[data-welcome-intro] .buzz-launch picture {
   font: inherit;
   cursor: pointer;
 }
-.buzz-startup-button[data-prominent] {
+.colmenis-startup-button[data-prominent] {
   background: var(--affordance-prominent);
   color: var(--text-on-prominent);
 }
-.buzz-startup-button:focus-visible {
+.colmenis-startup-button:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;
 }
-.buzz-startup-details summary {
+.colmenis-startup-details summary {
   width: fit-content;
   color: var(--text-subtle);
   cursor: pointer;
 }
-.buzz-startup-details pre {
+.colmenis-startup-details pre {
   max-height: 40dvh;
   overflow: auto;
   margin: var(--space-2) 0 0;
@@ -141,7 +141,7 @@ html[data-welcome-intro] .buzz-launch picture {
   user-select: text;
 }
 /* Below the centred mark, which stays where it was. */
-.buzz-launch-slow {
+.colmenis-launch-slow {
   position: absolute;
   inset-inline: 0;
   top: calc(50% + 4.5rem);

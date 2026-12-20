@@ -22,7 +22,7 @@ test("Personal space's Choose a community fits its pane and wheel-scrolls into v
   });
   await expect(choose).toBeVisible();
   await page.evaluate(() => {
-    document.documentElement.style.setProperty("--buzz-text-scale", "2");
+    document.documentElement.style.setProperty("--colmenis-text-scale", "2");
   });
   // Wait for the enlarged layout: the action starts below the pane, so only
   // scrolling can reveal it, and nothing overflows the pane sideways.

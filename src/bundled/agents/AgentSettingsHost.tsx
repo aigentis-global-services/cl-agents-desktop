@@ -218,7 +218,7 @@ function TypeField({
         trailing={
           <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
             {others.length > 0 ? (
-              <div className="buzz-select" data-variant="compact">
+              <div className="colmenis-select" data-variant="compact">
                 <MenuRoot
                   onOpenChange={(open) => {
                     if (open) setError("");

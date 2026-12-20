@@ -10,7 +10,7 @@ afterEach(cleanup);
 
 const activity: RegisteredPage = {
   key: ACTIVITY_PAGE,
-  pluginId: "buzz.inbox",
+  pluginId: "colmenis.inbox",
   id: "inbox",
   title: "Activity",
   revision: "bundled",
@@ -23,7 +23,7 @@ it("swaps the sidebar Activity row's bell for the latest reaction emoji", () => 
     <ActivityEmojiContext value={emoji}>
       <PageNavigation
         pages={[activity]}
-        selected="buzz.channels/channels"
+        selected="colmenis.channels/channels"
         onSelect={() => {}}
       />
     </ActivityEmojiContext>

@@ -4,12 +4,12 @@ import { withProviderWords } from "./failure-words";
 it("follows the explanation with the provider's words, quoted and attributed", () => {
   expect(
     withProviderWords(
-      "Head to [Settings](buzz://settings) to sign in.",
+      "Head to [Settings](colmenis://settings) to sign in.",
       "Codex",
       "unexpected status 401 Unauthorized",
     ),
   ).toBe(
-    "Head to [Settings](buzz://settings) to sign in.\n\nCodex said:\n> unexpected status 401 Unauthorized",
+    "Head to [Settings](colmenis://settings) to sign in.\n\nCodex said:\n> unexpected status 401 Unauthorized",
   );
 });
 

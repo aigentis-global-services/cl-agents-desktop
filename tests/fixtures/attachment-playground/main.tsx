@@ -34,7 +34,7 @@ document.documentElement.dataset.accent = parseAccent(params.get("accent"));
 document.documentElement.dataset.colorLevel =
   params.get("contrast") === "high" ? "high" : "touch";
 document.documentElement.style.setProperty(
-  "--buzz-text-scale",
+  "--colmenis-text-scale",
   params.get("scale") === "2" ? "2" : "1",
 );
 const voiceEntries: ReturnType<
@@ -288,8 +288,8 @@ function Playground() {
       <PanelHeader title={<PanelHeaderLabel title="Attachment playground" />} />
       <div className="playground-body">
         <p className="text-body text-subtle">
-          Real Buzz components with local samples. Preview, play, remove, and
-          retry; reset to start again. Appearance changes stay in this
+          Real Colmenis components with local samples. Preview, play, remove,
+          and retry; reset to start again. Appearance changes stay in this
           playground.
         </p>
         <div className="controls">

@@ -14,7 +14,7 @@ import { diffHighlighterAliases } from "../../scripts/diff-highlighter-aliases.m
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const seedVariable = "BUZZ_FIXTURE_VITE_DEPS";
+const seedVariable = "COLMENIS_FIXTURE_VITE_DEPS";
 // Every fixture page is in this scan. Add a dependency here only when a test
 // imports it outside these pages, for example from page.evaluate.
 const fixtureOptimizeDeps = {
@@ -66,7 +66,7 @@ function fixturePlugin(plugins) {
           `Fixture plugin ${plugin.name} uses ${key}; fixture plugins may only define configureServer and transformIndexHtml functions`,
         );
   return {
-    name: "buzz-fixture-server",
+    name: "colmenis-fixture-server",
     async configureServer(server) {
       // Here rather than after creation: server.restart() builds a new HTTP
       // server and binds it to the number Vite probed for the first one.
@@ -137,7 +137,7 @@ export const preview = (config) =>
       plugins: [
         ...(config.plugins ?? []),
         {
-          name: "buzz-fixture-assigned-port",
+          name: "colmenis-fixture-assigned-port",
           configurePreviewServer(server) {
             if (server.config.preview.port === 0)
               bindAssignedPort(server.httpServer);
@@ -154,7 +154,7 @@ export const preview = (config) =>
 // bundle. Development React, as a dev server serves, keeps StrictMode's checks.
 // close() stops the server and removes the build.
 export async function previewFixtures(pages) {
-  const directory = await mkdtemp(join(tmpdir(), "buzz-fixture-preview-"));
+  const directory = await mkdtemp(join(tmpdir(), "colmenis-fixture-preview-"));
   try {
     const config = {
       root,
@@ -196,7 +196,7 @@ export async function previewFixtures(pages) {
 // Run once per test run, before any test: it scans and bundles the fixture
 // dependencies so no server does that work inside a navigation budget.
 export async function prepareFixtureDependencies() {
-  const cacheDir = await mkdtemp(join(tmpdir(), "buzz-fixture-vite-deps-"));
+  const cacheDir = await mkdtemp(join(tmpdir(), "colmenis-fixture-vite-deps-"));
   try {
     await keepNodeEnv(async () => {
       const config = await resolveConfig(
@@ -271,7 +271,7 @@ export async function createServer(config) {
       "Fixture dependencies are not prepared; add tests/browser/vite-server.mjs as the Playwright config's globalSetup",
     );
   const fixture = fixtureConfig(config);
-  const cacheDir = await mkdtemp(join(tmpdir(), "buzz-fixture-vite-"));
+  const cacheDir = await mkdtemp(join(tmpdir(), "colmenis-fixture-vite-"));
   try {
     if (seed)
       await cp(seed, cacheDir, {

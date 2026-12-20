@@ -13,12 +13,12 @@ import {
 
 const party = customEmojiId("wss://relay.test/a", "party");
 const stored = () =>
-  JSON.parse(localStorage.getItem("buzz.emoji-usage.v1") ?? "null");
+  JSON.parse(localStorage.getItem("colmenis.emoji-usage.v1") ?? "null");
 afterEach(() => localStorage.clear());
 
 it("reads whole choices from the picker's counts for Unicode and community suggestions", () => {
   localStorage.setItem(
-    "buzz.emoji-usage.v1",
+    "colmenis.emoji-usage.v1",
     JSON.stringify({
       smile: 3,
       [party]: 2.5,
@@ -34,9 +34,9 @@ it("reads whole choices from the picker's counts for Unicode and community sugge
   expect(uses("unicode/odd")).toBe(0);
   expect(uses("unicode/constructor")).toBe(0);
   // JSON parses an out-of-range count as Infinity.
-  localStorage.setItem("buzz.emoji-usage.v1", '{"huge":1e400}');
+  localStorage.setItem("colmenis.emoji-usage.v1", '{"huge":1e400}');
   expect(emojiUsage("s")("unicode/huge")).toBe(0);
-  localStorage.setItem("buzz.emoji-usage.v1", "not json");
+  localStorage.setItem("colmenis.emoji-usage.v1", "not json");
   expect(emojiUsage("wss://relay.test/a")("unicode/smile")).toBe(0);
 });
 
@@ -58,7 +58,7 @@ it("starts from Mart's history without the defaults it stored as picks", () => {
   expect(uses("unicode/rocket")).toBe(1);
   expect(uses("unicode/+1")).toBe(0);
   expect(uses("unicode/heart_eyes")).toBe(0);
-  // The first pick starts Buzz's history from that import; Mart's is kept.
+  // The first pick starts Colmenis's history from that import; Mart's is kept.
   addEmojiUsage("+1");
   expect(stored()).toEqual({ smirk: 3, rocket: 1, "+1": 1 });
   expect(localStorage.getItem("emoji-mart.frequently")).toBe(mart);
@@ -70,7 +70,7 @@ it("counts each choice against the latest history, keeping other windows' choice
   recordEmojiUsage("wss://relay.test/a", "unicode/smirk");
   // Another window chooses from the same storage.
   localStorage.setItem(
-    "buzz.emoji-usage.v1",
+    "colmenis.emoji-usage.v1",
     JSON.stringify({ ...stored(), rocket: 1 }),
   );
   recordEmojiUsage("wss://relay.test/a", "custom/party");
@@ -80,7 +80,7 @@ it("counts each choice against the latest history, keeping other windows' choice
   expect(localStorage.getItem("emoji-mart.last")).toBe('"smirk"');
   // Unreadable history starts over rather than blocking choices.
   for (const value of ["[1,2]", "null", "garbage"]) {
-    localStorage.setItem("buzz.emoji-usage.v1", value);
+    localStorage.setItem("colmenis.emoji-usage.v1", value);
     addEmojiUsage("smirk");
     expect(stored()).toEqual({ smirk: 1 });
   }
@@ -97,7 +97,7 @@ it("orders the Frequently used row like Mart, filling a first row with defaults"
   expect(row(2)).toEqual(["+1", "grinning"]);
   expect(row(2, 0)).toEqual([]);
   localStorage.setItem(
-    "buzz.emoji-usage.v1",
+    "colmenis.emoji-usage.v1",
     JSON.stringify({ b: 2, a: 2, c: 5, hidden: 9, seeded: 0.5, joy: 1 }),
   );
   // Ties sort by ID; unshown and unchosen entries are skipped.

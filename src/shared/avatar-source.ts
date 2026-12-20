@@ -1,5 +1,5 @@
 /** Display-only avatars. No file URLs, arbitrary SVG, executable schemes or
- * credentials; old Buzz's emoji SVG renders only as rebuilt from its parts. */
+ * credentials; the classic app's emoji SVG renders only as rebuilt from its parts. */
 export function avatarSource(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
   const source = value.trim();
@@ -25,7 +25,7 @@ const emojiSvgHead = (color: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="256" fill="${color}"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="258">`;
 const emojiSvgTail = "</text></svg>";
 
-/** Old Buzz's emoji avatar, still written by Buzz mobile, as its emoji and
+/** The classic app's emoji avatar, still written by Colmenis mobile, as its emoji and
  * background. Matches only that exact template, never arbitrary SVG. */
 export function legacyEmojiPicture(picture: string) {
   if (!picture.startsWith(emojiSvgPrefix) || picture.length > 16_384) return;

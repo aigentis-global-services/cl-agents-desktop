@@ -178,7 +178,7 @@ const noCreation = {
 /** Only Start over unlinks; no other lane may reach kgoose's delete. */
 const noUnlink = () =>
   Promise.reject(new Error("Welcome unlinked a key it did not replace"));
-/** Only a device with old Buzz's data links its key; other lanes never ask. */
+/** Only a device with the classic app's data links its key; other lanes never ask. */
 const noLegacy = () =>
   Promise.reject(new Error("Welcome linked old Colmenis's key unasked"));
 /** The signed-in account with no key bound and nothing owned, binding through `bind`. */
@@ -193,7 +193,7 @@ const unlinkedWith =
     knownCommunities: () => Promise.resolve([]),
     saveCommunity,
     bind,
-    // Old Buzz's key, where its data is on the device, links.
+    // The classic app's key, where its data is on the device, links.
     bindLegacy: () => Promise.resolve(viewer),
     unbind: noUnlink,
     ...backupAnswers,
@@ -835,7 +835,7 @@ it("first launch prioritizes email and preserves community entry behind Other op
       <p>Signed in</p>
     </Welcome>,
   );
-  // The loading state is titled "Your Buzz identity"; wait for the missing state.
+  // The loading state is titled "Your Colmenis identity"; wait for the missing state.
   expect(await screen.findByRole("button", { name: SIGN_IN })).toBeEnabled();
   expect(welcomeHeading()).toBeVisible();
   expect(
@@ -1140,7 +1140,7 @@ function idleUploader(command: string) {
 }
 
 /**
- * A first launch where installed old Buzz's data folder check answers
+ * A first launch where installed the classic app's data folder check answers
  * `legacy` and its import answers `imported`; once the app opens it watches
  * an idle uploader, and any other command throws.
  */
@@ -1249,7 +1249,7 @@ it("old Colmenis's identity is offered only behind Other options, read only on C
   expect(invoke).toHaveBeenCalledWith("identity_legacy_available");
   legacy.resolve(true);
   await legacyChecked(legacy.promise);
-  // Builderlab setup brings old Buzz's identity over by itself, so the landing never asks.
+  // Builderlab setup brings the classic app's identity over by itself, so the landing never asks.
   expect(screen.queryByRole("alertdialog")).toBeNull();
   await otherOptions(user);
   const offer = await legacyOffer();
@@ -1257,7 +1257,7 @@ it("old Colmenis's identity is offered only behind Other options, read only on C
     "Old Colmenis was used on this device. Continue with the identity it saved instead of setting up a new one. Your computer may ask you to allow access.",
   );
   await focusInside(offer);
-  // Nothing reads old Buzz's secure storage before the click.
+  // Nothing reads the classic app's secure storage before the click.
   expect(invoke).not.toHaveBeenCalledWith("identity_import_legacy", {});
   const bringOver = within(offer).getByRole("button", { name: BRING_OVER });
   await user.click(bringOver);
@@ -1429,14 +1429,14 @@ it("a failed link of old Colmenis's key, such as an expired challenge, makes no 
   expect(bindLegacy).toHaveBeenCalledTimes(2);
   expect(commands()).not.toContain("identity_create");
   expect(commands()).toContain("identity_import_legacy");
-  expect(localStorage.getItem("buzz.legacy-link-pending.v1")).toBeNull();
+  expect(localStorage.getItem("colmenis.legacy-link-pending.v1")).toBeNull();
   identity.dispose();
 });
 
-const LEGACY_LINK = "buzz.legacy-link-pending.v1";
+const LEGACY_LINK = "colmenis.legacy-link-pending.v1";
 
 it("a relaunch after old Colmenis's key was linked but not saved saves that key and backs it up, instead of Welcome back", async () => {
-  // The first run noted its link of old Buzz's key and stopped before saving it.
+  // The first run noted its link of the classic app's key and stopped before saving it.
   localStorage.setItem(LEGACY_LINK, "1");
   const attempt = deferred<Credential>();
   const backUp = vi.fn(() => Promise.resolve());
@@ -1567,7 +1567,7 @@ function landingRelay(
     return answer(
       200,
       JSON.stringify({
-        name: "Buzz Relay",
+        name: "Colmenis Relay",
         icon: "https://cdn.example.com/icon.png",
       }),
     );
@@ -2084,7 +2084,7 @@ const publicServers = async (): Promise<SessionSnapshot[]> => [
       apiBasePath: "/api/goose/",
       signIn: "on-demand",
       organization: null,
-      communityHosts: ["*.communities.buzz.xyz", "communities.buzz.xyz"],
+      communityHosts: ["*.relay.colmenis.ai", "relay.colmenis.ai"],
     },
     revision: "",
     email: null,
@@ -2098,7 +2098,7 @@ const publicServers = async (): Promise<SessionSnapshot[]> => [
 it.each([["bb-public compiled", publicServers]])(
   "a landing URL hosted by this build's Builderlab (%s) signs in at once, with no connect choice",
   async (_, servers) => {
-    const relay = landingRelay("https://design.communities.buzz.xyz");
+    const relay = landingRelay("https://design.relay.colmenis.ai");
     relay.info.resolve();
     const connect = vi
       .fn<(signal: AbortSignal) => Promise<Credential>>()
@@ -2118,7 +2118,7 @@ it.each([["bb-public compiled", publicServers]])(
       </Welcome>,
     );
     await screen.findByRole("button", { name: SIGN_IN });
-    await user.type(urlField(), "design.communities.buzz.xyz{Enter}");
+    await user.type(urlField(), "design.relay.colmenis.ai{Enter}");
     await screen.findByRole("button", { name: "Other options" });
     expect(connect).toHaveBeenCalledTimes(1);
     expect(
@@ -2132,13 +2132,13 @@ it.each([["bb-public compiled", publicServers]])(
 );
 
 it.each([
-  ["bb-public", publicServers, "buzz.acme.builderlab.xyz"],
-  ["no", async () => [], "design.communities.buzz.xyz"],
+  ["bb-public", publicServers, "colmenis.acme.builderlab.xyz"],
+  ["no", async () => [], "design.relay.colmenis.ai"],
 ])(
   "a build with %s sign-in server that does not cover a landing URL pauses on the ordinary connect choice: %s",
   async (_, servers, host) => {
     // Another Builderlab deployment: the built-in server's hosts don't apply.
-    vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://acme.builderlab.xyz");
+    vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://acme.builderlab.xyz");
     const relay = landingRelay(`https://${host}`);
     const connect = vi.fn();
     const identity = createIdentity();
@@ -3064,7 +3064,7 @@ async function connectPage(
   account: NonNullable<ComponentProps<typeof Welcome>["account"]>,
   build = "https://builderlab.colmenis.ai",
 ) {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", build);
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", build);
   const relayCalls: unknown[] = [];
   vi.mocked(invoke).mockImplementation((command, args) => {
     if (command === "nsec_backup_choice")
@@ -3134,18 +3134,18 @@ it("Connect to a community offers Create a community for an account the public B
   expect(createCommunity).toHaveBeenCalledWith("north-star", 2);
   expect(screen.getByRole("button", { name: "Back" })).toBeDisabled();
   expect(relayCalls).toEqual([]);
-  created.resolve("https://north-star.communities.buzz.xyz");
+  created.resolve("https://north-star.relay.colmenis.ai");
   await screen.findByRole("heading", { name: "Finding community" });
   // The same unauthenticated lookup a typed address takes, then the join.
   expect(relayCalls).toEqual([
     {
-      community: "https://north-star.communities.buzz.xyz",
+      community: "https://north-star.relay.colmenis.ai",
       path: "/",
       method: "GET",
       body: null,
     },
     {
-      community: "https://north-star.communities.buzz.xyz",
+      community: "https://north-star.relay.colmenis.ai",
       path: "/api/join-policy",
       method: "GET",
       body: null,
@@ -3160,7 +3160,7 @@ it("Cancel on Finding community after a create returns to Connect to a community
     creatingWith({
       communityAvailable: () => Promise.resolve(true),
       createCommunity: () =>
-        Promise.resolve("https://north-star.communities.buzz.xyz"),
+        Promise.resolve("https://north-star.relay.colmenis.ai"),
     }),
   );
   await user.click(
@@ -3177,12 +3177,12 @@ it("Cancel on Finding community after a create returns to Connect to a community
   expect(
     screen.getByRole("heading", { name: "Connect to a community" }),
   ).toBeVisible();
-  expect(urlField()).toHaveValue("north-star.communities.buzz.xyz");
+  expect(urlField()).toHaveValue("north-star.relay.colmenis.ai");
   identity.dispose();
 });
 
 it("a created community is joined once found, without Join Community, and continues to the profile step", async () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.colmenis.ai");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.colmenis.ai");
   const member = keypair();
   const relay = nativeRelay(member);
   const gate = deferred<void>();
@@ -3239,7 +3239,7 @@ it("a created community is joined once found, without Join Community, and contin
 });
 
 it("after a created community's automatic join fails, Back looks it up again through Join Community, whose Cancel keeps the address", async () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.colmenis.ai");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.colmenis.ai");
   const member = keypair();
   const relay = nativeRelay(member);
   const identity = createIdentity();
@@ -3405,7 +3405,7 @@ it("a found community shows Join Community after exactly the two unauthenticated
       if (path === "/")
         return answer(
           200,
-          JSON.stringify({ name: "Buzz Relay", read_state_snapshot: {} }),
+          JSON.stringify({ name: "Colmenis Relay", read_state_snapshot: {} }),
         );
       if (path === "/api/join-policy") return answer(404);
     }
@@ -3496,7 +3496,7 @@ function nativeRelay(
     superseded: undefined as ReturnType<typeof profile> | undefined,
   };
   let created = false;
-  vi.stubEnv("VITE_BUZZ_LIVE", "0");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "0");
   vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
   vi.stubGlobal(
     "WebSocket",
@@ -3561,7 +3561,7 @@ function nativeRelay(
     }
     if (request.path === "/")
       return answer(200, {
-        name: "Buzz Relay",
+        name: "Colmenis Relay",
         self: relayKey.pubkey,
         icon: "https://cdn.example.com/icon.png",
       });
@@ -3633,10 +3633,11 @@ const eventsCalls = (relay: ReturnType<typeof nativeRelay>) =>
   relay.calls.filter((call) => call.path === "/events");
 const claims = (relay: ReturnType<typeof nativeRelay>) =>
   relay.calls.filter((call) => call.path === "/api/invites/claim");
-/** The join owner's recovery record for `member` (`buzz-community-joins.v1`). */
+/** The join owner's recovery record for `member` (`colmenis-community-joins.v1`). */
 const journalOf = (member: ReturnType<typeof keypair>): unknown =>
   JSON.parse(
-    localStorage.getItem(`buzz-community-joins.v1:${member.pubkey}`) ?? "null",
+    localStorage.getItem(`colmenis-community-joins.v1:${member.pubkey}`) ??
+      "null",
   );
 /** The signed profile read of `member` at the relay: NIP-11, then the kind-0 query. */
 function readCalls(
@@ -3769,7 +3770,9 @@ it("Join journals the join, proves admission with the signed profile read, and c
   // The device record the next launch restores carries the published name as
   // the local default for later joins.
   expect(
-    JSON.parse(localStorage.getItem(`buzz-client.v1:${member.pubkey}`) ?? ""),
+    JSON.parse(
+      localStorage.getItem(`colmenis-client.v1:${member.pubkey}`) ?? "",
+    ),
   ).toEqual({
     profile: { name: "Ada", picture: "", about: "" },
     memberships: [membership],
@@ -3839,7 +3842,9 @@ it("a relay that already holds the key's profile skips the profile step, enters 
   // The relay's existing profile seeds the empty local default; nothing was
   // published to get there.
   expect(
-    JSON.parse(localStorage.getItem(`buzz-client.v1:${member.pubkey}`) ?? ""),
+    JSON.parse(
+      localStorage.getItem(`colmenis-client.v1:${member.pubkey}`) ?? "",
+    ),
   ).toEqual({
     profile: { name: "Ada", picture: "", about: "" },
     memberships: [membership],
@@ -3951,7 +3956,7 @@ it("a key imported from Connect to {host} joins with no account to save the comm
 });
 
 it("the development seed saves a joined community without a request", async () => {
-  vi.stubEnv("VITE_BUZZ_FIRST_RUN_ACCOUNT", "unlinked");
+  vi.stubEnv("VITE_COLMENIS_FIRST_RUN_ACCOUNT", "unlinked");
   const member = keypair();
   const relay = nativeRelay(member);
   relay.profile = profile(member, { name: "Ada", picture: "" });
@@ -4373,7 +4378,9 @@ it.each([false, true])(
     expect(callsTo(relay, relay.origin)).toEqual([]);
     // The device record the next launch restores holds the one admitted.
     expect(
-      JSON.parse(localStorage.getItem(`buzz-client.v1:${member.pubkey}`) ?? ""),
+      JSON.parse(
+        localStorage.getItem(`colmenis-client.v1:${member.pubkey}`) ?? "",
+      ),
     ).toMatchObject({
       profile: { name: "Ada", picture: "", about: "" },
       memberships: firstAdmitted
@@ -4467,7 +4474,9 @@ it("a relay that refuses the read says the community needs an invite, shows the 
   );
   expect(screen.queryByText("Signed in")).toBeNull();
   expect(communities.snapshot().memberships).toEqual([]);
-  expect(localStorage.getItem(`buzz-client.v1:${member.pubkey}`)).toBeNull();
+  expect(
+    localStorage.getItem(`colmenis-client.v1:${member.pubkey}`),
+  ).toBeNull();
   // The journaled join outlives the denial: a later Join reads before it claims.
   expect(journalOf(member)).toEqual([
     { id: expect.any(String), community: relay.origin },
@@ -4753,7 +4762,7 @@ it("an invite link pasted on Connect to a community claims its code with no poli
   identity.dispose();
 });
 
-it("a buzz://join link pasted on Connect to a community claims its code at the link's relay", async () => {
+it("a colmenis://join link pasted on Connect to a community claims its code at the link's relay", async () => {
   const member = keypair();
   const relay = nativeRelay(member);
   relay.admitted = false;
@@ -4762,7 +4771,7 @@ it("a buzz://join link pasted on Connect to a community claims its code at the l
   const { user } = await joinCommunityPage(
     identity,
     "",
-    `buzz://join?relay=wss%3A%2F%2Frelay.example.com%3A8443&code=${inviteCode}`,
+    `colmenis://join?relay=wss%3A%2F%2Frelay.example.com%3A8443&code=${inviteCode}`,
   );
   expect(relay.calls).toEqual(lookupCalls(relay));
   await consent(user);
@@ -5192,7 +5201,7 @@ it("a dropped or chosen key file fills the field from its first line, and an ove
   if (!form) throw new Error("The import page is not a form");
   const dropped = new File(
     [`\n  ${ownedNsec}  \nnot the key\n`],
-    "buzz-key.txt",
+    "colmenis-key.txt",
     { type: "text/plain" },
   );
   fireEvent(
@@ -5558,7 +5567,7 @@ it("after Use a different account, a restart, Continue and Create account all as
   const connect = vi
     .fn<(signal: AbortSignal, options: SignInOptions) => Promise<Credential>>()
     .mockResolvedValueOnce(credential)
-    // Sign in waits on the browser; Open Buzz restarts it, and that restart
+    // Sign in waits on the browser; Open Colmenis restarts it, and that restart
     // and Continue's both time out.
     .mockImplementationOnce((signal) => {
       signals.push(signal);
@@ -5829,7 +5838,7 @@ it("a backup that fails twice after the key is imported offers Try again each ti
 });
 
 it("Automatic backup with the real account waits on the native uploader's pass for its own handoff, past a stale failure, then hands the credential back", async () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   const channels: { onmessage: (status: BackupStatus) => void }[] = [];
   const at = (seq: number, pass: number, settled: object) =>
     ({ seq, pass, builderlab: true, ...settled }) as BackupStatus;
@@ -6117,7 +6126,7 @@ it("importing a linked key backup status already lists discloses automatic backu
 function backedUpAccount(
   native: Record<string, (args: unknown) => unknown>,
 ): ComponentProps<typeof Welcome>["account"] {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   vi.mocked(invoke).mockImplementation(async (command, args) => {
     if (command === "nsec_backup_choice")
       return Promise.resolve({
@@ -6535,7 +6544,7 @@ it("I lost my key lists the communities the old key owns, Back returns to Welcom
   await act(async () =>
     found.resolve([
       { host: "design.example.com", url: "https://design.example.com" },
-      { host: "buzz.example.org", url: "https://buzz.example.org" },
+      { host: "colmenis.example.org", url: "https://colmenis.example.org" },
     ]),
   );
   expect(
@@ -6545,7 +6554,7 @@ it("I lost my key lists the communities the old key owns, Back returns to Welcom
     within(screen.getByRole("list", { name: "Communities you own" }))
       .getAllByRole("listitem")
       .map((item) => item.textContent),
-  ).toEqual(["design.example.com", "buzz.example.org"]);
+  ).toEqual(["design.example.com", "colmenis.example.org"]);
   expect(
     screen.getByText(/Other communities you’ve joined aren’t listed/),
   ).toBeVisible();
@@ -6808,7 +6817,7 @@ it("a linked account's owned communities are offered on Connect to a community, 
 });
 
 it("a linked account at the public Builderlab is offered Create a community from the one list read that finds its communities", async () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.colmenis.ai");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.colmenis.ai");
   landingRelay();
   const linkedKey = vi.fn(() => Promise.resolve(owned.pubkey));
   const communityList = vi.fn(() =>
@@ -6988,7 +6997,7 @@ it("an account check that fails stops setup, and Use a different account returns
 
 it("the development seed answers the account reads in place of kgoose", async () => {
   vi.stubEnv(
-    "VITE_BUZZ_FIRST_RUN_ACCOUNT",
+    "VITE_COLMENIS_FIRST_RUN_ACCOUNT",
     JSON.stringify({ npub: linkedNpub, communities: ["design.example.com"] }),
   );
   vi.mocked(invoke).mockImplementation((command) => {
@@ -7028,7 +7037,7 @@ it("the development seed answers the account reads in place of kgoose", async ()
 });
 
 it("the development seed links and backs up a created key without a request, a native signature or a native backup command", async () => {
-  vi.stubEnv("VITE_BUZZ_FIRST_RUN_ACCOUNT", "unlinked");
+  vi.stubEnv("VITE_COLMENIS_FIRST_RUN_ACCOUNT", "unlinked");
   vi.mocked(invoke).mockImplementation((command) => {
     if (command === "nsec_backup_choice")
       return Promise.resolve({
@@ -7070,7 +7079,7 @@ it("the development seed links and backs up a created key without a request, a n
 });
 
 it("a development seed's backup kind fails the backup with that kind's page, still without a native backup command", async () => {
-  vi.stubEnv("VITE_BUZZ_FIRST_RUN_ACCOUNT", '{"backup":"unreachable"}');
+  vi.stubEnv("VITE_COLMENIS_FIRST_RUN_ACCOUNT", '{"backup":"unreachable"}');
   vi.mocked(invoke).mockImplementation((command) => {
     if (command === "nsec_backup_choice")
       return Promise.resolve({
@@ -7114,7 +7123,7 @@ it("a development seed's backup kind fails the backup with that kind's page, sti
 });
 
 it("a development seed's fail-once backup fails only the first backup, and Try again lands on Connect to a community, still without a native backup command", async () => {
-  vi.stubEnv("VITE_BUZZ_FIRST_RUN_ACCOUNT", '{"backup":"fail-once"}');
+  vi.stubEnv("VITE_COLMENIS_FIRST_RUN_ACCOUNT", '{"backup":"fail-once"}');
   vi.mocked(invoke).mockImplementation((command) => {
     if (command === "nsec_backup_choice")
       return Promise.resolve({
@@ -7166,7 +7175,7 @@ it.each([
   "a development seed's unlink status %i fails Start over's unlink as kgoose would, still without a request",
   async (unlink, message) => {
     vi.stubEnv(
-      "VITE_BUZZ_FIRST_RUN_ACCOUNT",
+      "VITE_COLMENIS_FIRST_RUN_ACCOUNT",
       JSON.stringify({ npub: linkedNpub, unlink }),
     );
     vi.mocked(invoke).mockImplementation((command) => {
@@ -7207,7 +7216,7 @@ it.each([
 
 it("restores the backed-up key and continues without a welcome-back confirmation", async () => {
   vi.stubEnv(
-    "VITE_BUZZ_FIRST_RUN_ACCOUNT",
+    "VITE_COLMENIS_FIRST_RUN_ACCOUNT",
     JSON.stringify({
       npub: linkedNpub,
       backups: [linkedNpub],
@@ -7548,14 +7557,14 @@ it("copies without revealing and cancels a pending export on blur before clipboa
 
 it("enables packaged identity on desktop platforms but never in the live broker or browser", () => {
   vi.mocked(isTauri).mockReturnValue(true);
-  vi.stubEnv("VITE_BUZZ_LIVE", "");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "");
   for (const platform of ["MacIntel", "Win32", "Linux x86_64"]) {
     vi.spyOn(navigator, "platform", "get").mockReturnValue(platform);
     expect(nativeIdentityEnabled()).toBe(true);
   }
-  vi.stubEnv("VITE_BUZZ_LIVE", "1");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "1");
   expect(nativeIdentityEnabled()).toBe(false);
-  vi.stubEnv("VITE_BUZZ_LIVE", "");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "");
   vi.mocked(isTauri).mockReturnValue(false);
   expect(nativeIdentityEnabled()).toBe(false);
   vi.mocked(isTauri).mockReturnValue(true);
@@ -7937,7 +7946,7 @@ it.each([false, true])(
 );
 
 it("an FI build's Sign in with Builderlab signs in through the native session and checks the account through its forwarder, never the plugin's network grant", async () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   vi.mocked(invoke).mockImplementation(async (command) => {
     if (command === "identity_restore") return null;
     if (command === "identity_legacy_available") return false;
@@ -7989,8 +7998,8 @@ it("an FI build's Sign in with Builderlab signs in through the native session an
   expect(fi.request.mock.calls.map(([{ path }]) => path)).toEqual(
     expect.arrayContaining([
       "/api/goose/v1/auth/me",
-      "/api/goose/v1/buzz/known-communities/list",
-      "/api/goose/v1/buzz/nostr-identities/current",
+      "/api/goose/v1/colmenis/known-communities/list",
+      "/api/goose/v1/colmenis/nostr-identities/current",
     ]),
   );
   identity.dispose();
@@ -8050,12 +8059,12 @@ const acmeServers = async (): Promise<SessionSnapshot[]> =>
       ...server.authority,
       id: "bb-acme",
       identityOrigin: "https://acme.builderlab.xyz",
-      communityHosts: ["buzz.acme.builderlab.xyz"],
+      communityHosts: ["colmenis.acme.builderlab.xyz"],
     },
   }));
 
 function lookupWelcome() {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.colmenis.ai");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.colmenis.ai");
   landingRelay().info.resolve();
   const answers: ReturnType<typeof deferred<SessionSnapshot[]>>[] = [];
   const servers = () => {
@@ -8085,7 +8094,7 @@ function lookupWelcome() {
 it("ignores a hosted-server answer that arrives after Cancel", async () => {
   const { answers, connect, identity, user } = lookupWelcome();
   await screen.findByRole("button", { name: SIGN_IN });
-  await user.type(urlField(), "design.communities.buzz.xyz{Enter}");
+  await user.type(urlField(), "design.relay.colmenis.ai{Enter}");
   await waitFor(() => expect(answers).toHaveLength(1));
   await user.click(screen.getByRole("button", { name: "Cancel" }));
   await act(async () => answers[0]?.resolve(await publicServers()));
@@ -8097,11 +8106,11 @@ it("ignores a hosted-server answer that arrives after Cancel", async () => {
 it("ignores a lookup for an earlier address once another address is looked up", async () => {
   const { answers, connect, identity, user } = lookupWelcome();
   await screen.findByRole("button", { name: SIGN_IN });
-  await user.type(urlField(), "design.communities.buzz.xyz{Enter}");
+  await user.type(urlField(), "design.relay.colmenis.ai{Enter}");
   await waitFor(() => expect(answers).toHaveLength(1));
   await user.click(screen.getByRole("button", { name: "Cancel" }));
   await user.clear(urlField());
-  await user.type(urlField(), "kalvin.communities.buzz.xyz{Enter}");
+  await user.type(urlField(), "kalvin.relay.colmenis.ai{Enter}");
   await waitFor(() => expect(answers).toHaveLength(2));
   // The earlier address's late "hosted" does not sign in…
   await act(async () => answers[0]?.resolve(await publicServers()));
@@ -8118,7 +8127,7 @@ it("ignores a lookup for an earlier address once another address is looked up", 
 it("ignores a hosted-server answer that arrives after unmount", async () => {
   const { answers, connect, identity, user, view } = lookupWelcome();
   await screen.findByRole("button", { name: SIGN_IN });
-  await user.type(urlField(), "design.communities.buzz.xyz{Enter}");
+  await user.type(urlField(), "design.relay.colmenis.ai{Enter}");
   await waitFor(() => expect(answers).toHaveLength(1));
   view.unmount();
   await act(async () => answers[0]?.resolve(await publicServers()));
@@ -8129,7 +8138,7 @@ it("ignores a hosted-server answer that arrives after unmount", async () => {
 it("applies the latest lookup's answer", async () => {
   const { answers, connect, identity, user } = lookupWelcome();
   await screen.findByRole("button", { name: SIGN_IN });
-  await user.type(urlField(), "design.communities.buzz.xyz{Enter}");
+  await user.type(urlField(), "design.relay.colmenis.ai{Enter}");
   await waitFor(() => expect(answers).toHaveLength(1));
   await act(async () => answers[0]?.resolve(await publicServers()));
   await waitFor(() => expect(connect).toHaveBeenCalledTimes(1));
@@ -8153,7 +8162,7 @@ function awaitingConsent(command: string) {
 }
 
 it("first-run onboarding never asks about backup, even while the uploader waits for consent", async () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.colmenis.ai");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.colmenis.ai");
   const backUp = vi.fn(async () => {
     throw new BackupError("unavailable");
   });
@@ -8191,7 +8200,7 @@ it("first-run onboarding never asks about backup, even while the uploader waits 
 });
 
 it("once the app opens, a key with no backup choice and only independent communities is asked about over it", async () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.colmenis.ai");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.colmenis.ai");
   vi.mocked(invoke).mockImplementation(async (command) => {
     if (command === "identity_restore") return viewer;
     if (command === "nsec_backup_set_choice")
@@ -8285,7 +8294,7 @@ const linkedAnswer = (pubkey: string | null) => ({
 const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 it("a relaunch with a key opens straight to the app, without waiting on the account check of a signed-in Builderlab session", async () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   keyOnDevice();
   const fi = federatedFixture();
   fi.publish({ status: "signed-in", email: "a@example.com" });
@@ -8310,7 +8319,7 @@ it("a relaunch with a key opens straight to the app, without waiting on the acco
   await waitFor(() =>
     expect(fi.request).toHaveBeenCalledWith(
       expect.objectContaining({
-        path: "/api/goose/v1/buzz/nostr-identities/current",
+        path: "/api/goose/v1/colmenis/nostr-identities/current",
       }),
     ),
   );
@@ -8331,7 +8340,7 @@ const mismatchPrompt = () =>
   });
 /** The app open with this device's key, and `fi` signed in to an account. */
 function openWithSession(fi: ReturnType<typeof federatedFixture>) {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   fi.publish({ status: "signed-in", email: "a@example.com" });
   const identity = createIdentity();
   render(
@@ -8372,7 +8381,7 @@ it.each<[string, () => Promise<ReturnType<typeof linkedAnswer>>]>([
 });
 
 it("a key with no Builderlab session signed in is never checked", async () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   keyOnDevice();
   const fi = federatedFixture();
   fi.request.mockResolvedValue(linkedAnswer(owned.pubkey));
@@ -8517,7 +8526,7 @@ it("a sign-in from the landing a failed setup left, on a device that keeps commu
 
 /**
  * A key on this device that the account doesn't hold, with whether this device
- * confirmed its backup; `sign_out` restarts Buzz, as `signedOut` reports. It
+ * confirmed its backup; `sign_out` restarts Colmenis, as `signedOut` reports. It
  * is restored `atLaunch`, or else made by the first sign-in (`leaveWithKey`).
  */
 const anotherKeyOnDevice = (
@@ -8542,7 +8551,7 @@ const anotherKeyOnDevice = (
     if (command === "clipboard_write_text") return undefined;
     throw new Error(`Unexpected command ${command}`);
   });
-const AFTER_RESTART = "buzz.sign-in-after-restart.v1";
+const AFTER_RESTART = "colmenis.sign-in-after-restart.v1";
 /** A sign-in, with a key kept here, to an account whose key isn't this device's. */
 async function relaunchToAnotherAccount(
   user: ReturnType<typeof userEvent.setup>,
@@ -9021,7 +9030,7 @@ it.each([
     expect(replaceButton(prompt)).toBeNull();
     await user.click(within(prompt).getByRole("button", { name: "OK" }));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
-    expect(localStorage.getItem("buzz.linked-key-dismissed.v1")).toBe(
+    expect(localStorage.getItem("colmenis.linked-key-dismissed.v1")).toBe(
       `${owned.pubkey}:${viewer}:false`,
     );
     expect(signOuts()).toEqual([]);
@@ -9050,7 +9059,7 @@ it("a backup status that can't be read asks nothing, after a saved Not now or wi
   await waitFor(() => expect(failing.request).toHaveBeenCalledTimes(2));
   await act(settled);
   expect(screen.queryByRole("alertdialog")).toBeNull();
-  expect(localStorage.getItem("buzz.linked-key-dismissed.v1")).toBe(
+  expect(localStorage.getItem("colmenis.linked-key-dismissed.v1")).toBe(
     `${owned.pubkey}:${viewer}:true`,
   );
   quiet.dispose();
@@ -9151,7 +9160,7 @@ it("a refused Replace from the open app fails setup, withdraws the sign-in after
   identity.dispose();
 });
 
-/** The launch after Replace restarted Buzz for the account linked to `owned`. */
+/** The launch after Replace restarted Colmenis for the account linked to `owned`. */
 function launchAfterReplace(
   account: AccountFor,
   connect = vi.fn().mockResolvedValue(credential),
@@ -9227,7 +9236,7 @@ it.each<[string, (other: string, bind: FirstRunAccount["bind"]) => AccountFor]>(
       .fn<
         (signal: AbortSignal, options: SignInOptions) => Promise<Credential>
       >()
-      // The automatic sign-in waits in the browser; Open Buzz resumes it.
+      // The automatic sign-in waits in the browser; Open Colmenis resumes it.
       .mockReturnValueOnce(new Promise<Credential>(() => {}))
       .mockResolvedValue(credential);
     const { identity } = launchAfterReplace(
@@ -9285,7 +9294,7 @@ it("the sign-in after Replace's restart to the account it replaced the key for r
 });
 
 it("a backup prompt closed while the account's key is read stays closed once the mismatch prompt that follows is dismissed", async () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.colmenis.ai");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.colmenis.ai");
   vi.mocked(invoke).mockImplementation(async (command) => {
     if (command === "identity_restore") return viewer;
     if (command === "nsec_backup_confirmed") return false;

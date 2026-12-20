@@ -13,8 +13,8 @@ import type {
 } from "../relay/sidebar-preferences";
 import { watchPulls } from "../../bundled/github/watcher";
 import type { PullStates } from "../../bundled/github/pull-states";
-import type { AddedTool } from "../../buzz-mcp/session-tools";
-import type { BuzzClient } from "../../buzz-mcp/client";
+import type { AddedTool } from "../../colmenis-mcp/session-tools";
+import type { ColmenisClient } from "../../colmenis-mcp/client";
 import { federatedFixture } from "../federated-identity/testing";
 import { workingAgentDetails } from "../../bundled/channels/working-agents";
 import { completionTarget } from "../notifications/agent-completions";
@@ -26,14 +26,14 @@ import { registerAttention } from "./attention-command";
 import { canMessageAgent, createAgentChoices, deletingAgent } from "./choices";
 import { createAgentLibrary } from "./library";
 import type { AttentionSource } from "./attention-sources";
-import { appClient } from "../../buzz-mcp/app-client";
+import { appClient } from "../../colmenis-mcp/app-client";
 import { ClaudeDefaults } from "../../bundled/claude-code/defaults";
 import { CodexProvider } from "../../bundled/codex/tabs";
 import type { AgentModelSettingsContext } from "./model-settings";
 import type { AgentToolAuthority, AgentToolProof } from "./tool-operation";
-import { callAttentionTool } from "../../buzz-mcp/attention";
-import { callSessionTool } from "../../buzz-mcp/session-tools";
-import { callTool } from "../../buzz-mcp/tools";
+import { callAttentionTool } from "../../colmenis-mcp/attention";
+import { callSessionTool } from "../../colmenis-mcp/session-tools";
+import { callTool } from "../../colmenis-mcp/tools";
 import {
   createLocalAgentActivity,
   type LocalWork,
@@ -261,7 +261,9 @@ type Config = { reply: string };
 /** Turns on a plugin that shows Attention, as the Attention plugin does. */
 const showAttention = (ctx: Context, revision: string) =>
   ctx
-    .extend({ pluginOwner: Object.freeze({ id: "buzz.watching", revision }) })
+    .extend({
+      pluginOwner: Object.freeze({ id: "colmenis.watching", revision }),
+    })
     .plugin({
       inject: ["agents"],
       apply: (scope: Context) => scope.agents.controlAttention(),
@@ -298,7 +300,7 @@ async function setup({
   /** Whether another plugin is still starting after setup, so startup is not
    * over. */
   starting = false,
-  /** The Buzz settings agents' runs can change. */
+  /** The Colmenis settings agents' runs can change. */
   deviceSettings = undefined as DeviceSettings | undefined,
   /** The echo type's plugin revision: "bundled" for a bundled harness. */
   revision = "one",
@@ -355,7 +357,7 @@ async function setup({
   if (typesafe) {
     typesafe.load();
     await ctx
-      .extend({ pluginOwner: { id: "buzz.typesafe", revision: "one" } })
+      .extend({ pluginOwner: { id: "colmenis.typesafe", revision: "one" } })
       .plugin((scope) =>
         scope.decisions.registerProvider(typesafeProvider(typesafe)),
       )
@@ -806,7 +808,7 @@ it("binds a dedicated native agent and preserves its target when a provider chan
   const cached = vi
     .spyOn(storage, "get")
     .mockImplementation((key) =>
-      key.startsWith("buzz.agent.execution.v1:") ? null : get(key),
+      key.startsWith("colmenis.agent.execution.v1:") ? null : get(key),
     );
   const read = vi.spyOn(storage, "read");
   read.mockRejectedValueOnce(new Error("Saved state is unavailable"));
@@ -918,7 +920,7 @@ it("imports a shared agent as a new identity with its name and picture, adopting
   ).rejects.toThrow("Name the agent");
 });
 
-/** The imported copy of old Buzz team `id` for `owner` in `community`. */
+/** The imported copy of the classic app team `id` for `owner` in `community`. */
 const betaTeam = (
   id: string,
   community = "https://relay.example.test",
@@ -931,7 +933,7 @@ const NAMES: Record<string, string> = {
   [birch]: "Birch",
   [carrow]: "Carrow",
 };
-/** Old Buzz's Night Shift as native lists it, with these members. */
+/** The classic app's Night Shift as native lists it, with these members. */
 const nightShift = (
   members: readonly string[],
   text: { name?: string; instructions?: string } = {},
@@ -1005,10 +1007,10 @@ it("imports a team with the members that came, names the rest, and leaves later 
   expect(result.teamError).toBeUndefined();
   // Imported on its own afterwards, it never joins the team.
   native.port.mockImplementation(port);
-  const stored = storage.get("buzz.agents.teams.v1");
+  const stored = storage.get("colmenis.agents.teams.v1");
   await importOld(service, birch);
   expect(service.find(birch)).toBeDefined();
-  expect(storage.get("buzz.agents.teams.v1")).toBe(stored);
+  expect(storage.get("colmenis.agents.teams.v1")).toBe(stored);
   expect(service.snapshot().teams).toEqual([savedShift([alder, carrow])]);
 });
 
@@ -1100,7 +1102,7 @@ it("imports members one at a time, in order, then saves the team once", async ()
   });
   const setItem = storage.setItem.bind(storage);
   storage.setItem = (key, value) => {
-    if (key === "buzz.agents.teams.v1") steps.push("team");
+    if (key === "colmenis.agents.teams.v1") steps.push("team");
     setItem(key, value);
   };
   await importTeam(service);
@@ -1389,11 +1391,11 @@ it("keeps a team's imported members when the team cannot be saved, and changes n
   const { service, native } = await setup({ storage });
   await service.create({ type: "example/echo", name: "Echo" });
   await service.saveTeam({ name: "Crew", instructions: "", members: [bot] });
-  const stored = storage.getItem("buzz.agents.teams.v1");
+  const stored = storage.getItem("colmenis.agents.teams.v1");
   const teams = service.snapshot().teams;
   const setItem = storage.setItem.bind(storage);
   storage.setItem = (key, value) => {
-    if (key === "buzz.agents.teams.v1") throw new Error("Quota exceeded");
+    if (key === "colmenis.agents.teams.v1") throw new Error("Quota exceeded");
     setItem(key, value);
   };
   listsTeam(native, nightShift([carrow]));
@@ -1401,7 +1403,7 @@ it("keeps a team's imported members when the team cannot be saved, and changes n
   expect(result.teamError).toEqual({ name: "Night Shift" });
   expect(result.team).toBeUndefined();
   expect(service.find(carrow)).toBeDefined();
-  expect(storage.getItem("buzz.agents.teams.v1")).toBe(stored);
+  expect(storage.getItem("colmenis.agents.teams.v1")).toBe(stored);
   expect(service.snapshot().teams).toEqual(teams);
 });
 
@@ -1711,7 +1713,7 @@ it("gives each member its teams' roster and instructions, and drops a deleted ag
       [],
     ]),
   );
-  expect(storage.get("buzz.agents.teams.v1")).not.toContain(sibling);
+  expect(storage.get("colmenis.agents.teams.v1")).not.toContain(sibling);
   await service.removeTeam(team.id);
   expect(service.snapshot().teams.map((saved) => saved.name)).toEqual(["Solo"]);
 });
@@ -2323,7 +2325,7 @@ describe("a conversation's instructions", () => {
       f.storage
         .keys()
         .filter((key) =>
-          key.startsWith("buzz.agents.conversation-instructions"),
+          key.startsWith("colmenis.agents.conversation-instructions"),
         );
     expect(saved()).toHaveLength(1);
     await f.service.remove(bot);
@@ -2379,7 +2381,7 @@ describe("a conversation's sections", () => {
   const saved = (f: Awaited<ReturnType<typeof ready>>) =>
     f.storage
       .keys()
-      .filter((key) => key.startsWith("buzz.agents.conversation-sections"));
+      .filter((key) => key.startsWith("colmenis.agents.conversation-sections"));
 
   it("are built into a turn's prompt while its community reconnects", async () => {
     const f = await ready();
@@ -2964,12 +2966,12 @@ describe("a plugin's wake", () => {
         expect(f.activity.reader.work()[0]?.hasUserVisibleReply).toBe(true);
         const target = completionTarget(work, {
           viewer,
-          communityOrigin: "https://buzz.example",
+          communityOrigin: "https://colmenis.example",
         });
         expect(target).toEqual({
           version: 1,
           kind: "conversation",
-          scope: { viewer, communityOrigin: "https://buzz.example" },
+          scope: { viewer, communityOrigin: "https://colmenis.example" },
           channelId: channel,
           ...(channelType ? {} : { threadRootId: root, messageId: root }),
         });
@@ -4926,16 +4928,16 @@ describe("an agent on Automatic and the recommended harness", () => {
         id,
         title: id,
         defaults: () => ({
-          config: { reply: "", workspace: "~/.buzz", scope: "thread" },
+          config: { reply: "", workspace: "~/.colmenis", scope: "thread" },
         }),
         adopt: (carry, saved) => ({
           ...saved,
           reply: carry.instructions ?? saved.reply ?? "",
-          workspace: carry.workspace ?? saved.workspace ?? "~/.buzz",
+          workspace: carry.workspace ?? saved.workspace ?? "~/.colmenis",
         }),
         carry: ({ reply, workspace }) => ({
           ...(reply && { instructions: reply }),
-          ...(workspace && workspace !== "~/.buzz" && { workspace }),
+          ...(workspace && workspace !== "~/.colmenis" && { workspace }),
         }),
         recommends,
         run,
@@ -6354,7 +6356,7 @@ it("leaves a plugin's note for an agent's next turn in a channel, once, while th
 it("takes plugin instructions of at most 4 KB of UTF-8 text", async () => {
   const { ctx } = await setup();
   const { agents } = ctx.extend({
-    pluginOwner: Object.freeze({ id: "buzz.big", revision: "bundled" }),
+    pluginOwner: Object.freeze({ id: "colmenis.big", revision: "bundled" }),
   });
   // "é" is two bytes; the surrounding spaces are trimmed before measuring.
   for (const text of ["x".repeat(4097), "é".repeat(2049)])
@@ -6375,16 +6377,16 @@ it("gives plugins' instructions to every turn of the agents they choose, until t
     { id: "rules", text: "  " },
     { id: "rules", text: "x", when: true as never },
   ])
-    expect(() => owner("buzz.bad").agents.addInstructions(bad)).toThrow(
+    expect(() => owner("colmenis.bad").agents.addInstructions(bad)).toThrow(
       /Agent instructions need/,
     );
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-  const zeta = owner("buzz.zeta").plugin({
+  const zeta = owner("colmenis.zeta").plugin({
     inject: ["agents"],
     apply: (plugin: Context) =>
       plugin.agents.addInstructions({ id: "rules", text: "Zeta rules." }),
   });
-  const alpha = owner("buzz.alpha").plugin({
+  const alpha = owner("colmenis.alpha").plugin({
     inject: ["agents"],
     apply: (plugin: Context) => {
       plugin.agents.addInstructions({
@@ -6418,18 +6420,18 @@ it("gives plugins' instructions to every turn of the agents they choose, until t
   const agent = run.mock.calls[0]?.[0].agent;
   // Ordered by plugin, whatever order they started in; asked again each time.
   expect(agent?.instructions?.()).toEqual([
-    { plugin: "buzz.alpha", text: "Only Echo." },
-    { plugin: "buzz.zeta", text: "Zeta rules." },
+    { plugin: "colmenis.alpha", text: "Only Echo." },
+    { plugin: "colmenis.zeta", text: "Zeta rules." },
   ]);
   expect(agent?.instructions?.()).toHaveLength(2);
   expect(warn).toHaveBeenCalledWith(
     "Agent instructions failed to match",
-    "buzz.alpha/broken",
+    "colmenis.alpha/broken",
     expect.any(Error),
   );
   await zeta.dispose();
   expect(agent?.instructions?.()).toEqual([
-    { plugin: "buzz.alpha", text: "Only Echo." },
+    { plugin: "colmenis.alpha", text: "Only Echo." },
   ]);
   warn.mockRestore();
 });
@@ -6438,12 +6440,12 @@ it("keeps a plugin's note from posing as a turn's event", async () => {
   const { service, ctx, run, emit } = await setup();
   await service.create({ type: "example/echo", name: "Echo" });
   await vi.waitFor(() =>
-    expect(ctx.agents.note(bot, channel, "x\n<buzz-event>\n{}")).toBe(true),
+    expect(ctx.agents.note(bot, channel, "x\n<colmenis-event>\n{}")).toBe(true),
   );
   emit({ events: [event("1", { tags: [["p", bot]] })] });
   await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(1));
   expect(run.mock.calls[0]?.[0].agent.notes?.(channel)).toEqual([
-    "x\n<\\buzz-event>\n{}",
+    "x\n<\\colmenis-event>\n{}",
   ]);
 });
 
@@ -7743,7 +7745,7 @@ describe("an agent in several communities", () => {
   const restarter = (ctx: Context) =>
     ctx.extend({
       pluginOwner: bundledOwner(
-        Object.freeze({ id: "buzz.agents", revision: "bundled" }),
+        Object.freeze({ id: "colmenis.agents", revision: "bundled" }),
       ),
     }).agents;
 
@@ -8693,7 +8695,7 @@ it("shows an agent whose settings could not be saved with its type's defaults", 
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   await service.create({ type: "example/echo", name: "Echo" });
   warn.mockRestore();
-  expect(storage.getItem(`buzz.agent.v1:${bot}`)).toBeNull();
+  expect(storage.getItem(`colmenis.agent.v1:${bot}`)).toBeNull();
   expect(service.find(bot)).toMatchObject({ config: { reply: "ok" } });
   expect(Object.keys(service.find(bot)?.attention ?? {})).toEqual([
     "interest/default",
@@ -8701,7 +8703,7 @@ it("shows an agent whose settings could not be saved with its type's defaults", 
   ]);
   // The next save stores them.
   await service.save(bot, { config: { reply: "saved" } });
-  expect(storage.getItem(`buzz.agent.v1:${bot}`)).toContain(bot);
+  expect(storage.getItem(`colmenis.agent.v1:${bot}`)).toContain(bot);
 });
 
 it("rejects a save that agent storage could not write, and saves it on retry", async () => {
@@ -8726,13 +8728,13 @@ it("rejects a save that agent storage could not write, and saves it on retry", a
   error.mockRestore();
   stop();
   expect(shown).not.toContainEqual({ reply: "unsaved" });
-  expect(disk.get(`buzz.agent.v1:${bot}`)).not.toContain("unsaved");
+  expect(disk.get(`colmenis.agent.v1:${bot}`)).not.toContain("unsaved");
   // The agent shows what is saved, so a settings form's draft differs from it
   // and its Save stays enabled.
   expect(service.find(bot)?.config).toEqual({ reply: "ok" });
   failing = false;
   await service.save(bot, { config: { reply: "unsaved" } });
-  expect(disk.get(`buzz.agent.v1:${bot}`)).toContain("unsaved");
+  expect(disk.get(`colmenis.agent.v1:${bot}`)).toContain("unsaved");
   expect(service.find(bot)?.config).toEqual({ reply: "unsaved" });
 });
 
@@ -8824,7 +8826,7 @@ it("keeps a settings change still being saved when a timer saves its progress", 
   expect(service.find(bot)?.config).toEqual({ reply: "edited" });
   await vi.advanceTimersByTimeAsync(5_000);
   expect(run).toHaveBeenCalledTimes(1);
-  const saved = JSON.parse(disk.get(`buzz.agent.v1:${bot}`) ?? "{}");
+  const saved = JSON.parse(disk.get(`colmenis.agent.v1:${bot}`) ?? "{}");
   expect(saved.config).toEqual({ reply: "edited" });
   expect(saved.timers["watch/tick"]).toMatchObject({ used: 1 });
 });
@@ -8869,7 +8871,7 @@ it("starts a due timer in a free Interest while another timer's progress saves",
   vi.useFakeTimers({ now: 1_000_000 });
   let hold: Promise<void> | undefined;
   const storage = fileStore(new Map(), async (key) => {
-    if (!key.startsWith("buzz.agent.execution.v1:")) await hold;
+    if (!key.startsWith("colmenis.agent.execution.v1:")) await hold;
   });
   const { service, run } = await setup({ storage });
   await service.create({ type: "example/echo", name: "Echo" });
@@ -8946,7 +8948,7 @@ it("keeps a timer rearm still being saved when another timer saves its progress"
   await saving;
   await vi.advanceTimersByTimeAsync(5_000);
   expect(run).toHaveBeenCalledTimes(2);
-  const saved = JSON.parse(disk.get(`buzz.agent.v1:${bot}`) ?? "{}");
+  const saved = JSON.parse(disk.get(`colmenis.agent.v1:${bot}`) ?? "{}");
   expect(saved.timers["watch/a"]).toEqual({
     armedAt: 1_070,
     nextDue: 1_130,
@@ -8999,7 +9001,9 @@ it("runs no occurrence of a timer while its rearm is being saved, so the rearm k
   expect(run).toHaveBeenCalledTimes(2);
   expect(service.find(bot)?.attention["watch/a"]).toBeUndefined();
   expect(
-    JSON.parse(storage.get(`buzz.agent.v1:${bot}`) ?? "{}").timers["watch/a"],
+    JSON.parse(storage.get(`colmenis.agent.v1:${bot}`) ?? "{}").timers[
+      "watch/a"
+    ],
   ).toBeUndefined();
 });
 
@@ -9044,7 +9048,7 @@ it("keeps the occurrence a timer used while its progress saves, when the owner r
   release();
   await saving;
   // The rearm applies after the progress: a new deadline, the used count kept.
-  const saved = JSON.parse(disk.get(`buzz.agent.v1:${bot}`) ?? "{}");
+  const saved = JSON.parse(disk.get(`colmenis.agent.v1:${bot}`) ?? "{}");
   expect(saved.timers["watch/a"]).toEqual({
     armedAt: 1_121,
     nextDue: 1_181,
@@ -9066,7 +9070,7 @@ it("runs a timer whose progress storage refuses only when due, and saves its cou
   const setItem = storage.setItem.bind(storage);
   let refusing = true;
   vi.spyOn(storage, "setItem").mockImplementation((key, value) => {
-    if (refusing && key === `buzz.agent.v1:${bot}`)
+    if (refusing && key === `colmenis.agent.v1:${bot}`)
       throw new Error("QuotaExceededError");
     setItem(key, value);
   });
@@ -9083,7 +9087,7 @@ it("runs a timer whose progress storage refuses only when due, and saves its cou
   await vi.advanceTimersByTimeAsync(60_000);
   warn.mockRestore();
   expect(run).toHaveBeenCalledTimes(4);
-  const saved = JSON.parse(storage.getItem(`buzz.agent.v1:${bot}`) ?? "{}");
+  const saved = JSON.parse(storage.getItem(`colmenis.agent.v1:${bot}`) ?? "{}");
   expect(saved.timers["watch/tick"]).toMatchObject({ used: 4 });
 });
 
@@ -9112,7 +9116,7 @@ it("saves nothing when native create fails", async () => {
     service.create({ type: "example/echo", name: "Echo" }),
   ).rejects.toThrow("Credential store refused");
   expect(service.snapshot().agents).toEqual([]);
-  expect(storage.getItem("buzz.agents.v1")).toBeNull();
+  expect(storage.getItem("colmenis.agents.v1")).toBeNull();
 });
 
 it("creates an agent with the config it was given, not its type's defaults, and sets its picture", async () => {
@@ -9151,7 +9155,7 @@ it("creates an agent with the config it was given, not its type's defaults, and 
     "watch/channel",
   ]);
   expect(
-    JSON.parse(storage.getItem(`buzz.agent.v1:${bot}`) ?? "null").config,
+    JSON.parse(storage.getItem(`colmenis.agent.v1:${bot}`) ?? "null").config,
   ).toEqual({ reply: "chosen", model: "model-b", effort: "high" });
 });
 
@@ -9285,7 +9289,7 @@ it("returns the created agent after the community changes mid-create", async () 
 it("forgets records whose key is gone when identities load", async () => {
   const storage = memoryStorage();
   storage.setItem(
-    "buzz.agents.v1",
+    "colmenis.agents.v1",
     JSON.stringify({
       version: 1,
       agents: {
@@ -9310,9 +9314,9 @@ it("forgets records whose key is gone when identities load", async () => {
   expect(service.snapshot().agents.map((agent) => agent.name)).toEqual([
     "Echo",
   ]);
-  expect(storage.getItem("buzz.agents.v1")).toBeNull();
-  expect(storage.getItem(`buzz.agent.v1:${sibling}`)).toBeNull();
-  expect(storage.getItem(`buzz.agent.v1:${bot}`)).toContain(bot);
+  expect(storage.getItem("colmenis.agents.v1")).toBeNull();
+  expect(storage.getItem(`colmenis.agent.v1:${sibling}`)).toBeNull();
+  expect(storage.getItem(`colmenis.agent.v1:${bot}`)).toContain(bot);
 });
 
 it("starts with the old shared records when a full store refuses their move", async () => {
@@ -9321,10 +9325,10 @@ it("starts with the old shared records when a full store refuses their move", as
     version: 1,
     agents: { [bot]: { pubkey: bot, attention: {}, config: {} } },
   });
-  storage.setItem("buzz.agents.v1", shared);
+  storage.setItem("colmenis.agents.v1", shared);
   const setItem = storage.setItem;
   storage.setItem = (key, value) => {
-    if (key.startsWith("buzz.agent.v1:"))
+    if (key.startsWith("colmenis.agent.v1:"))
       throw new DOMException(
         "The quota has been exceeded.",
         "QuotaExceededError",
@@ -9354,14 +9358,14 @@ it("starts with the old shared records when a full store refuses their move", as
     "Echo",
   ]);
   // The only saved copy stays for the next start to move.
-  expect(storage.getItem("buzz.agents.v1")).toBe(shared);
+  expect(storage.getItem("colmenis.agents.v1")).toBe(shared);
 });
 
 it("saving one agent leaves another program's changes to other agents", async () => {
   const storage = memoryStorage();
   for (const pubkey of [bot, sibling])
     storage.setItem(
-      `buzz.agent.v1:${pubkey}`,
+      `colmenis.agent.v1:${pubkey}`,
       JSON.stringify({ pubkey, attention: {}, config: { reply: "start" } }),
     );
   const identity = (pubkey: string, name: string): AgentIdentity => ({
@@ -9383,10 +9387,10 @@ it("saving one agent leaves another program's changes to other agents", async ()
     attention: {},
     config: { reply: "from the host" },
   });
-  storage.setItem(`buzz.agent.v1:${sibling}`, hosted);
+  storage.setItem(`colmenis.agent.v1:${sibling}`, hosted);
   await service.save(bot, { config: { reply: "edited" } });
-  expect(storage.getItem(`buzz.agent.v1:${bot}`)).toContain("edited");
-  expect(storage.getItem(`buzz.agent.v1:${sibling}`)).toBe(hosted);
+  expect(storage.getItem(`colmenis.agent.v1:${bot}`)).toContain("edited");
+  expect(storage.getItem(`colmenis.agent.v1:${sibling}`)).toBe(hosted);
 });
 
 it("keeps an agent created while identities are still loading", async () => {
@@ -9419,7 +9423,7 @@ it("keeps an agent created while identities are still loading", async () => {
   release([]);
   await vi.waitFor(() => expect(service.snapshot().status).toBe("ready"));
   expect(service.find(bot)?.name).toBe("Echo");
-  expect(storage.getItem(`buzz.agent.v1:${bot}`)).toContain(bot);
+  expect(storage.getItem(`colmenis.agent.v1:${bot}`)).toContain(bot);
 });
 
 it("reads the list again on refresh and clears the error a failed read left", async () => {
@@ -9484,8 +9488,9 @@ it("rereads agent execution bindings only after one may have changed", async () 
   const { service } = await setup({ storage });
   const agent = await service.create({ type: "example/echo", name: "Echo" });
   const reads = () =>
-    get.mock.calls.filter(([key]) => key.startsWith("buzz.agent.execution.v1:"))
-      .length;
+    get.mock.calls.filter(([key]) =>
+      key.startsWith("colmenis.agent.execution.v1:"),
+    ).length;
   const stored = (key: string) =>
     page.dispatchEvent(Object.assign(new Event("storage"), { key }));
   const local = service.local();
@@ -9493,15 +9498,15 @@ it("rereads agent execution bindings only after one may have changed", async () 
   // Each name lookup asks again; nothing changed, so no binding is read.
   for (let lookup = 0; lookup < 5; lookup++)
     expect(service.local()).toBe(local);
-  stored("buzz.agent.other");
+  stored("colmenis.agent.other");
   expect(service.local()).toBe(local);
   expect(reads()).toBe(before);
   // Another window saved this agent's binding: the next snapshot shows it.
   storage.setItem(
-    `buzz.agent.execution.v1:${agent.key}`,
+    `colmenis.agent.execution.v1:${agent.key}`,
     JSON.stringify({ provider: "example/remote" }),
   );
-  stored(`buzz.agent.execution.v1:${agent.key}`);
+  stored(`colmenis.agent.execution.v1:${agent.key}`);
   expect(
     service.local().agents.find((item) => item.pubkey === agent.pubkey)
       ?.execution,
@@ -9538,7 +9543,7 @@ it("classifies an agent as remote after an update overlaps its held binding save
     new Map(),
     async () => {},
     async (key) => {
-      if (key.startsWith("buzz.agent.execution.v1:")) {
+      if (key.startsWith("colmenis.agent.execution.v1:")) {
         entered();
         await held;
       }
@@ -9761,7 +9766,8 @@ it("fires a due timer once, then again an interval after it ran", async () => {
   await vi.advanceTimersByTimeAsync(120_000);
   expect(run).toHaveBeenCalledTimes(2);
   // Its run state lives in the agent's record and goes when the timer does.
-  const stored = () => JSON.parse(storage.get(`buzz.agent.v1:${bot}`) ?? "{}");
+  const stored = () =>
+    JSON.parse(storage.get(`colmenis.agent.v1:${bot}`) ?? "{}");
   expect(stored().timers["watch/tick"]).toBeUndefined();
   expect(service.find(bot)?.attention["watch/tick"]).toBeUndefined();
   expect(stored().timers["watch/stale"]).toMatchObject({ used: 16 });
@@ -10018,7 +10024,7 @@ it("stops it first, and deletes its key only after it left its channels and was 
     "forget",
   ]);
   expect(service.snapshot().agents).toEqual([]);
-  expect(storage.get(`buzz.agent.v1:${bot}`)).toBeNull();
+  expect(storage.get(`colmenis.agent.v1:${bot}`)).toBeNull();
   expect(leaveChannels).toHaveBeenCalledWith(
     expect.objectContaining({ archives }),
     bot,
@@ -14934,10 +14940,10 @@ it("wakes nothing from the time its watch was off, also when it is turned on aft
     await settle();
     first.connect(false);
     // Turned on again elsewhere while this copy was closed.
-    const saved = storage.getItem(`buzz.agent.v1:${bot}`) ?? "";
+    const saved = storage.getItem(`colmenis.agent.v1:${bot}`) ?? "";
     expect(saved).toContain('"enabled":false');
     storage.setItem(
-      `buzz.agent.v1:${bot}`,
+      `colmenis.agent.v1:${bot}`,
       saved.replace('"enabled":false', '"enabled":true'),
     );
     vi.setSystemTime((start + 60) * 1000);
@@ -15566,7 +15572,7 @@ it("turns a stored keyword watch off at startup, and retries its notice after a 
   const first = await setup({ storage, identities: [echo] });
   await first.service.save(bot, { attentionEnabled: true });
   // Saved by a build that still had keywords, then the app quits.
-  const key = `buzz.agent.v1:${bot}`;
+  const key = `colmenis.agent.v1:${bot}`;
   const record = JSON.parse(storage.getItem(key) ?? "{}");
   record.attention = {
     ...record.attention,
@@ -15851,7 +15857,7 @@ it("creates a hosted agent through its provider, attesting the key it returns", 
     },
   ]);
   expect(choices.snapshot().identities.filter(canMessageAgent)).toHaveLength(1);
-  expect(storage.get("buzz.agents.unfinished.v1")).toContain('"agents":[]');
+  expect(storage.get("colmenis.agents.unfinished.v1")).toContain('"agents":[]');
 });
 
 it("keeps a hosted agent whose setup failed, and finishes it without making another", async () => {
@@ -15884,7 +15890,9 @@ it("keeps a hosted agent whose setup failed, and finishes it without making anot
   expect(remote.activate).toHaveBeenCalledTimes(2);
   expect(agent.unfinished).toBeUndefined();
   expect(records.publish).toHaveBeenCalledTimes(1);
-  expect(storage.getItem("buzz.agents.unfinished.v1")).not.toContain(hostedKey);
+  expect(storage.getItem("colmenis.agents.unfinished.v1")).not.toContain(
+    hostedKey,
+  );
 });
 
 it("retains hosted creation settings across restart and retries without provisioning another agent", async () => {
@@ -15937,8 +15945,12 @@ it("retains hosted creation settings across restart and retries without provisio
     expect.objectContaining({ config: revised }),
   );
   expect(restarted.remote.provision).not.toHaveBeenCalled();
-  expect(storage.get("buzz.agents.unfinished.v1")).not.toContain("Keep me.");
-  expect(storage.get("buzz.agents.unfinished.v1")).not.toContain("Revised.");
+  expect(storage.get("colmenis.agents.unfinished.v1")).not.toContain(
+    "Keep me.",
+  );
+  expect(storage.get("colmenis.agents.unfinished.v1")).not.toContain(
+    "Revised.",
+  );
 });
 
 it("makes a hosted agent with its picture and lists it with that picture", async () => {
@@ -16143,7 +16155,7 @@ it("deletes an unfinished setup with no profile without archiving it, but not on
   );
   expect(remote.remove).not.toHaveBeenCalled();
   // With no profile at all there is nothing of it to archive.
-  // Once for Delete, once for Remove from Buzz anyway.
+  // Once for Delete, once for Remove from Colmenis anyway.
   archives.request
     .mockRejectedValueOnce(new UnattestedProfile(true))
     .mockRejectedValueOnce(new UnattestedProfile(true));
@@ -16154,7 +16166,7 @@ it("deletes an unfinished setup with no profile without archiving it, but not on
     ),
   );
   steps.length = 0;
-  await service.removeFromBuzz(hostedKey);
+  await service.removeFromColmenis(hostedKey);
   expect(steps).toEqual(["unshare", "leave"]);
   expect(service.find(hostedKey)).toBeUndefined();
 });
@@ -16248,7 +16260,7 @@ it("removes a hosted agent from Colmenis anyway once its provider can't, with th
   plugin.agents.register(type);
   await service.create({ type: "example/cloud", name: "Sky" });
   // Only after a Delete archived it and its provider failed.
-  await expect(service.removeFromBuzz(hostedKey)).rejects.toThrow(
+  await expect(service.removeFromColmenis(hostedKey)).rejects.toThrow(
     "Delete Sky first",
   );
   remote.remove.mockRejectedValueOnce(
@@ -16260,13 +16272,13 @@ it("removes a hosted agent from Colmenis anyway once its provider can't, with th
   expect(service.find(hostedKey)?.strandedError).toBe(failure);
   // A step that fails keeps it listed, to try again.
   records.unshare.mockRejectedValueOnce(new Error("still listed"));
-  await expect(service.removeFromBuzz(hostedKey)).rejects.toThrow(
+  await expect(service.removeFromColmenis(hostedKey)).rejects.toThrow(
     "Sky wasn't removed from Colmenis: still listed. Try again.",
   );
   expect(service.find(hostedKey)?.strandedError).toBe(failure);
   steps.length = 0;
   remote.remove.mockClear();
-  await service.removeFromBuzz(hostedKey);
+  await service.removeFromColmenis(hostedKey);
   expect(remote.remove).not.toHaveBeenCalled();
   expect(steps).toEqual(["unshare", "leave"]);
   expect(records.removeAgent).toHaveBeenCalled();
@@ -16286,7 +16298,7 @@ it("clears a hosted agent removed from Colmenis anyway as Bestie, and says so wh
       vi.mocked(clearDeletedDefaultAgent).mockRejectedValueOnce(
         new Error("account offline"),
       );
-    const removed = service.removeFromBuzz(hostedKey);
+    const removed = service.removeFromColmenis(hostedKey);
     if (failing)
       await expect(removed).rejects.toThrow(
         "Sky was deleted, but Colmenis couldn't clear it as your Bestie",
@@ -16323,7 +16335,7 @@ it("offers no Remove from Colmenis anyway when its community disconnects while i
   // This fixture's relay keeps no records, so its provider lists it again.
   await service.create({ type: "example/cloud", name: "Sky" });
   expect(service.find(hostedKey)?.strandedError).toBeUndefined();
-  await expect(service.removeFromBuzz(hostedKey)).rejects.toThrow(
+  await expect(service.removeFromColmenis(hostedKey)).rejects.toThrow(
     "Delete Sky first",
   );
 });
@@ -16346,13 +16358,13 @@ it("offers no Remove from Colmenis anyway once a setup whose Delete failed is fi
   await expect(service.finish(hostedKey)).rejects.toThrow("refused");
   expect(remote.activate).toHaveBeenCalledTimes(2);
   expect(service.find(hostedKey)?.strandedError).toBeUndefined();
-  await expect(service.removeFromBuzz(hostedKey)).rejects.toThrow(
+  await expect(service.removeFromColmenis(hostedKey)).rejects.toThrow(
     "Delete Sky first",
   );
   await service.finish(hostedKey);
   expect(service.find(hostedKey)?.unfinished).toBeFalsy();
   expect(service.find(hostedKey)?.strandedError).toBeUndefined();
-  await expect(service.removeFromBuzz(hostedKey)).rejects.toThrow(
+  await expect(service.removeFromColmenis(hostedKey)).rejects.toThrow(
     "Delete Sky first",
   );
 });
@@ -16371,7 +16383,7 @@ it("offers no Remove from Colmenis anyway when a hosted agent's archive fails", 
     "Sky wasn't deleted: Colmenis couldn't archive it in this community. Delete it again.",
   );
   expect(service.find(hostedKey)?.strandedError).toBeUndefined();
-  await expect(service.removeFromBuzz(hostedKey)).rejects.toThrow(
+  await expect(service.removeFromColmenis(hostedKey)).rejects.toThrow(
     "Delete Sky first",
   );
 });
@@ -16395,9 +16407,9 @@ it("removes an unfinished setup whose provider isn't installed from Colmenis, wi
   await expect(service.remove(hostedKey)).rejects.toThrow(
     "Sky is archived and hidden, but its provider couldn't remove it: it isn't installed in this app. Delete it again, or remove it from Colmenis anyway.",
   );
-  await service.removeFromBuzz(hostedKey);
+  await service.removeFromColmenis(hostedKey);
   expect(service.find(hostedKey)).toBeUndefined();
-  expect(storage.get("buzz.agents.unfinished.v1") ?? "").not.toContain(
+  expect(storage.get("colmenis.agents.unfinished.v1") ?? "").not.toContain(
     hostedKey,
   );
 });
@@ -16550,7 +16562,7 @@ it("refuses to stop a hosted agent whose provider cannot", async () => {
 it("keeps an unfinished hosted agent whose Delete agent storage could not save", async () => {
   let failing = false;
   const storage = fileStore(new Map(), async (key) => {
-    if (failing && key === "buzz.agents.unfinished.v1")
+    if (failing && key === "colmenis.agents.unfinished.v1")
       throw new Error("disk full");
   });
   const { service, plugin } = await setup({ storage });
@@ -16567,7 +16579,7 @@ it("keeps an unfinished hosted agent whose Delete agent storage could not save",
   // Still listed with what is saved, so a restart shows no other state and
   // Delete can be tried again.
   expect(service.find(hostedKey)?.unfinished).toBe(true);
-  expect(storage.get("buzz.agents.unfinished.v1")).toContain(hostedKey);
+  expect(storage.get("colmenis.agents.unfinished.v1")).toContain(hostedKey);
 });
 
 it("refuses to finish a hosted agent's setup while it is being deleted", async () => {
@@ -16686,7 +16698,7 @@ it("adds plugins' tools to every session, each name once", async () => {
   ]);
   const bundled = (id: string) =>
     ctx.extend({ pluginOwner: Object.freeze({ id, revision: "bundled" }) });
-  const tasks = bundled("buzz.tasks");
+  const tasks = bundled("colmenis.tasks");
   for (const bad of [
     { ...tool, name: "send" },
     { ...tool, name: "Tasks-Create" },
@@ -16700,14 +16712,14 @@ it("adds plugins' tools to every session, each name once", async () => {
   expect(service.tools()).toHaveLength(1);
   tasks.agents.addTool(tool);
   expect(() =>
-    bundled("buzz.other").agents.addTool({
+    bundled("colmenis.other").agents.addTool({
       ...tool,
       call: async () => "other",
     }),
   ).toThrow(/Another plugin/);
   expect(service.tools()).toMatchObject([
     { name: "notes_add", pluginId: "example" },
-    { name: "tasks_create", pluginId: "buzz.tasks" },
+    { name: "tasks_create", pluginId: "colmenis.tasks" },
   ]);
 });
 
@@ -16731,18 +16743,18 @@ it("reserves a tool name while its plugin is still starting", async () => {
   };
   const owner = (id: string) =>
     ctx.extend({ pluginOwner: Object.freeze({ id, revision: "bundled" }) });
-  const first = owner("buzz.tasks").plugin({
+  const first = owner("colmenis.tasks").plugin({
     inject: ["agents"],
     apply: (plugin: Context) => plugin.agents.addTool(tool),
   });
   await first;
   // Neither plugin is active yet, and still the name is taken.
   expect(service.tools()).toEqual([]);
-  expect(() => owner("buzz.other").agents.addTool(tool)).toThrow(
+  expect(() => owner("colmenis.other").agents.addTool(tool)).toThrow(
     /Another plugin/,
   );
   await first.dispose();
-  owner("buzz.other").agents.addTool(tool);
+  owner("colmenis.other").agents.addTool(tool);
 });
 
 it("adds a plugin's tab to every agent's settings until the plugin goes", async () => {
@@ -16753,15 +16765,15 @@ it("adds a plugin's tab to every agent's settings until the plugin goes", async 
   const before = service.snapshot();
   const listener = vi.fn();
   service.subscribe(listener);
-  const first = owner("buzz.watching").plugin({
+  const first = owner("colmenis.watching").plugin({
     inject: ["agents"],
     apply: (plugin: Context) => plugin.agents.registerTab(tab),
   });
   await first;
   expect(service.addedTabs()).toMatchObject([
     {
-      key: "buzz.watching/watching",
-      pluginId: "buzz.watching",
+      key: "colmenis.watching/watching",
+      pluginId: "colmenis.watching",
       title: "Watching",
     },
   ]);
@@ -16773,10 +16785,10 @@ it("adds a plugin's tab to every agent's settings until the plugin goes", async 
     { ...tab, title: "" },
     { ...tab, component: undefined as never },
   ])
-    expect(() => owner("buzz.other").agents.registerTab(bad)).toThrow(
+    expect(() => owner("colmenis.other").agents.registerTab(bad)).toThrow(
       /Agent tabs need/,
     );
-  expect(() => owner("buzz.watching").agents.registerTab(tab)).toThrow(
+  expect(() => owner("colmenis.watching").agents.registerTab(tab)).toThrow(
     /already registered/,
   );
   await first.dispose();
@@ -16786,7 +16798,7 @@ it("adds a plugin's tab to every agent's settings until the plugin goes", async 
 it("renders a tab's views again when its `when` may answer differently", async () => {
   const { service, ctx } = await setup();
   const owner = ctx.extend({
-    pluginOwner: Object.freeze({ id: "buzz.bestie", revision: "bundled" }),
+    pluginOwner: Object.freeze({ id: "colmenis.bestie", revision: "bundled" }),
   });
   const listeners = new Set<() => void>();
   const tab = {
@@ -17632,8 +17644,9 @@ it.each(refusedChannels)(
     );
     const tool = tools[0];
     if (!tool) throw new Error("Missing GitHub watch tool");
-    const client = { key: bot, pubkey: bot, attention } as BuzzClient;
-    const url = "https://github.com/block/buzz-app/pull/2311";
+    const client = { key: bot, pubkey: bot, attention } as ColmenisClient;
+    const url =
+      "https://github.com/aigentis-global-services/cl-agents-desktop/pull/2311";
     await tool.call(
       client,
       { channel, topLevel: true },
@@ -20535,7 +20548,7 @@ it("reads execution placement from saved state before projecting native defaults
   await f.service.create({ type: "example/models", name: "Model" });
   const agent = f.service.find(bot);
   if (!agent) throw new Error("Missing local agent");
-  const key = `buzz.agent.execution.v1:${agent.key}`;
+  const key = `colmenis.agent.execution.v1:${agent.key}`;
   // The synchronous copy can lag another writer; inspect the saved binding.
   const get = storage.get;
   const cached = vi
@@ -20779,7 +20792,7 @@ it.each(["edit", "delete"])(
     const release = runnerGate();
     const read = storage.read;
     const held = vi.spyOn(storage, "read").mockImplementation(async (key) => {
-      if (key === `buzz.agent.execution.v1:${agent.key}`) {
+      if (key === `colmenis.agent.execution.v1:${agent.key}`) {
         entered.resolve();
         await release.promise;
       }
@@ -21520,7 +21533,7 @@ it("sends actual private-file bytes through the app-owned sourceCommand reader a
   const { service, plugin, ctx, native } = await setup();
   await service.create({ type: "example/echo", name: "Echo" });
   await vi.waitFor(() => expect(plugin.agents.handle(bot)).toBeDefined());
-  const dir = await mkdtemp(join(tmpdir(), "buzz-reader-"));
+  const dir = await mkdtemp(join(tmpdir(), "colmenis-reader-"));
   const path = join(dir, "private-file");
   const bytes = new Uint8Array([0, 159, 255, 17]);
   await writeFile(path, bytes, { flag: "wx", mode: 0o600 });
@@ -22009,10 +22022,10 @@ it("rejects invalid source discovery metadata", async () => {
 // Opt in with scripts/test-agent-command.mjs, which builds the actual bundled
 // helper. The service owns agent identity; this fixture substitutes native custody
 // and HTTP transport, not scheduling, MCP dispatch or the command/child binaries.
-it.runIf(process.env.BUZZ_AGENT_COMMAND_BINARY)(
+it.runIf(process.env.COLMENIS_AGENT_COMMAND_BINARY)(
   "runs a scheduled command and its child through the scheduling agent's MCP identity",
   async () => {
-    const binary = process.env.BUZZ_AGENT_COMMAND_BINARY;
+    const binary = process.env.COLMENIS_AGENT_COMMAND_BINARY;
     if (!binary) throw new Error("The command helper binary is required");
     const { createServer } = await import("node:http");
     const { spawn } = await import("node:child_process");
@@ -22087,7 +22100,7 @@ it.runIf(process.env.BUZZ_AGENT_COMMAND_BINARY)(
             env: {
               PATH: process.env.PATH,
               ...options.env,
-              BUZZ_AGENT_CONNECTION: JSON.stringify(options.mcp),
+              COLMENIS_AGENT_CONNECTION: JSON.stringify(options.mcp),
             },
             stdio: ["pipe", "pipe", "pipe"],
             detached: true,
@@ -22118,7 +22131,7 @@ it.runIf(process.env.BUZZ_AGENT_COMMAND_BINARY)(
     } as unknown as import("../host/service").Host);
     const consumer = ctx.extend({
       pluginOwner: Object.freeze({
-        id: "buzz.agent-command-example",
+        id: "colmenis.agent-command-example",
         revision: "one",
       }),
     });
@@ -22135,7 +22148,7 @@ it.runIf(process.env.BUZZ_AGENT_COMMAND_BINARY)(
           },
           "watch/identity": {
             type: "source",
-            provider: "buzz.agent-command-example/command",
+            provider: "colmenis.agent-command-example/command",
             interest_id: "identity",
             enabled: true,
             channel,
@@ -22143,7 +22156,7 @@ it.runIf(process.env.BUZZ_AGENT_COMMAND_BINARY)(
               command: [
                 "bash",
                 "-c",
-                `buzz mem_set --slug command-parent --text parent && bash -c 'buzz mem_set --slug command-child --text child' && echo identity-complete`,
+                `colmenis mem_set --slug command-parent --text parent && bash -c 'colmenis mem_set --slug command-child --text child' && echo identity-complete`,
               ],
             },
           },
@@ -22282,7 +22295,7 @@ it.each([
 ])(
   "refuses external grants outside the enabled communities (%s)",
   async (enabled) => {
-    vi.stubEnv("VITE_BUZZ_EXTERNAL_MCP_COMMUNITIES", enabled);
+    vi.stubEnv("VITE_COLMENIS_EXTERNAL_MCP_COMMUNITIES", enabled);
     const f = await setup();
     try {
       await f.service.create({ type: "example/echo", name: "Echo" });
@@ -22292,7 +22305,7 @@ it.each([
         serveMcp,
       } as unknown as import("../host/service").Host);
       const owner = f.ctx.extend({
-        pluginOwner: { id: "buzz.agents", revision: "one" },
+        pluginOwner: { id: "colmenis.agents", revision: "one" },
       });
       expect(f.service.canConnectExternal(bot)).toBe(false);
       await expect(
@@ -22314,7 +22327,7 @@ it.each(["disabled runtime", "lost custody"])(
   "reports external connection availability after %s and recovery",
   async (reason) => {
     vi.stubEnv(
-      "VITE_BUZZ_EXTERNAL_MCP_COMMUNITIES",
+      "VITE_COLMENIS_EXTERNAL_MCP_COMMUNITIES",
       "https://relay.example.test",
     );
     let active = true;
@@ -22359,7 +22372,7 @@ it.each(["community selection", "reconnect", "identity", "runtime", "revoke"])(
   "ends an external grant on %s and refuses later tool calls",
   async (reason) => {
     vi.stubEnv(
-      "VITE_BUZZ_EXTERNAL_MCP_COMMUNITIES",
+      "VITE_COLMENIS_EXTERNAL_MCP_COMMUNITIES",
       "https://relay.example.test",
     );
     const f = await setup();
@@ -22386,7 +22399,7 @@ it.each(["community selection", "reconnect", "identity", "runtime", "revoke"])(
     await f.service.create({ type: "example/echo", name: "Echo" });
     await vi.waitFor(() => expect(f.plugin.agents.handle(bot)).toBeDefined());
     const owner = f.ctx.extend({
-      pluginOwner: { id: "buzz.agents", revision: "one" },
+      pluginOwner: { id: "colmenis.agents", revision: "one" },
     });
     const controller = new AbortController();
     const admitted = vi.fn();
@@ -22475,7 +22488,7 @@ describe("full external agent access", () => {
     > = {},
   ) {
     vi.stubEnv(
-      "VITE_BUZZ_EXTERNAL_MCP_COMMUNITIES",
+      "VITE_COLMENIS_EXTERNAL_MCP_COMMUNITIES",
       "https://relay.example.test",
     );
     let mood: SettingValue = "calm";
@@ -22514,7 +22527,7 @@ describe("full external agent access", () => {
     await f.service.create({ type: "example/echo", name: "Echo" });
     await vi.waitFor(() => expect(f.plugin.agents.handle(bot)).toBeDefined());
     const owner = f.ctx.extend({
-      pluginOwner: { id: "buzz.agents", revision: "one" },
+      pluginOwner: { id: "colmenis.agents", revision: "one" },
     });
     const server = await owner.agents.connectExternal(
       bot,
@@ -22584,7 +22597,7 @@ describe("full external agent access", () => {
     const f = await fixture();
     try {
       const tasks = f.ctx.extend({
-        pluginOwner: Object.freeze({ id: "buzz.tasks", revision: "one" }),
+        pluginOwner: Object.freeze({ id: "colmenis.tasks", revision: "one" }),
       });
       const added = tasks.plugin({
         inject: ["agents"],
@@ -22631,7 +22644,7 @@ describe("full external agent access", () => {
       const started = runnerGate();
       let waiting = 0;
       const tasks = f.ctx.extend({
-        pluginOwner: Object.freeze({ id: "buzz.tasks", revision: "one" }),
+        pluginOwner: Object.freeze({ id: "colmenis.tasks", revision: "one" }),
       });
       await tasks.plugin({
         inject: ["agents"],
@@ -22746,7 +22759,10 @@ describe("full external agent access", () => {
   });
 
   it("neither lists nor runs the retired owner-read tools", async () => {
-    vi.stubEnv("VITE_BUZZ_OWNER_MCP_COMMUNITIES", "https://relay.example.test");
+    vi.stubEnv(
+      "VITE_COLMENIS_OWNER_MCP_COMMUNITIES",
+      "https://relay.example.test",
+    );
     const f = await fixture(["agent"], { revision: "bundled" });
     try {
       const names = await f.names();
@@ -22910,13 +22926,13 @@ describe("full external agent access", () => {
     const f = await fixture(["read", "post", "create"]);
     try {
       expect((await f.message("tools/list")).result._meta).toEqual({
-        "buzz/grantedScopes": [],
-        "buzz/supportedScopes": ["agent"],
+        "colmenis/grantedScopes": [],
+        "colmenis/supportedScopes": ["agent"],
       });
       const published = f.native.publish.mock.calls.length;
       expect(
         await f.call("send", { channel, text: "x", audience: "everyone" }),
-      ).toHaveProperty("result._meta.buzz/error", {
+      ).toHaveProperty("result._meta.colmenis/error", {
         code: "authorization_required",
         required_scopes: ["agent"],
       });
@@ -23079,7 +23095,7 @@ it.each([undefined, "d".repeat(64)])(
         "undeclared process",
       );
       await expect(
-        input.spawn("declared", { env: { BUZZ_AGENT: other } }),
+        input.spawn("declared", { env: { COLMENIS_AGENT: other } }),
       ).rejects.toThrow(/identity variables/);
       const owned = input.agent;
       Object.assign(input, {
@@ -23221,11 +23237,11 @@ it.each([
 it("registers Colmenis-owned command sources with saved provider keys", async () => {
   const { service, plugin } = await setup();
   const core = plugin.extend({
-    pluginOwner: { id: "buzz.agents", revision: "bundled" },
+    pluginOwner: { id: "colmenis.agents", revision: "bundled" },
   });
   registerAttention({ agents: core.agents });
   plugin
-    .extend({ pluginOwner: { id: "buzz.github", revision: "bundled" } })
+    .extend({ pluginOwner: { id: "colmenis.github", revision: "bundled" } })
     .agents.addAttentionSource({ id: "github-pr", run: async () => {} });
   expect(service.attentionProviders()).toEqual([
     expect.objectContaining({ provider: "attention/command", builtIn: true }),
@@ -23233,7 +23249,7 @@ it("registers Colmenis-owned command sources with saved provider keys", async ()
   ]);
   core.agents.addAttentionSource({ id: "other", run: async () => {} });
   expect(service.attentionProviders()).toContainEqual({
-    provider: "buzz.agents/other",
+    provider: "colmenis.agents/other",
   });
   plugin.agents.addAttentionSource({ id: "command", run: async () => {} });
   expect(service.attentionProviders()).toContainEqual({
@@ -23260,7 +23276,7 @@ it("presents a watch through its provider, and plainly when that fails", async (
     type: `GitHub PR ${title}`,
   }));
   plugin
-    .extend({ pluginOwner: { id: "buzz.github", revision: "bundled" } })
+    .extend({ pluginOwner: { id: "colmenis.github", revision: "bundled" } })
     .agents.addAttentionSource({
       id: "github-pr",
       present,
@@ -23313,7 +23329,7 @@ it.each(["command"])(
       },
     });
     const core = plugin.extend({
-      pluginOwner: { id: "buzz.agents", revision: "bundled" },
+      pluginOwner: { id: "colmenis.agents", revision: "bundled" },
     });
     registerAttention(
       {
@@ -23321,7 +23337,7 @@ it.each(["command"])(
           id === "command"
             ? core.agents
             : plugin.extend({
-                pluginOwner: { id: "buzz.github", revision: "bundled" },
+                pluginOwner: { id: "colmenis.github", revision: "bundled" },
               }).agents,
       },
       ["command"],
@@ -23335,9 +23351,9 @@ it.each(["command"])(
             ? ["printf", "hello"]
             : ["--interval", "60", "https://github.com/example/repo/pull/1"],
         env: {
-          BUZZ_ATTENTION_COMMAND: JSON.stringify([
+          COLMENIS_ATTENTION_COMMAND: JSON.stringify([
             bot,
-            "buzz.agents",
+            "colmenis.agents",
             "command",
             "watch/saved",
             "attention-command",
@@ -23381,7 +23397,7 @@ it.each(["starting", "running", "refused", "refused after notification"])(
       run: async () => {},
     });
     const core = plugin.extend({
-      pluginOwner: { id: "buzz.agents", revision: "bundled" },
+      pluginOwner: { id: "colmenis.agents", revision: "bundled" },
     });
     registerAttention({ agents: core.agents });
     try {
@@ -23468,7 +23484,7 @@ it.each(["spawn", "exit"])(
       }),
     });
     const core = plugin.extend({
-      pluginOwner: { id: "buzz.agents", revision: "bundled" },
+      pluginOwner: { id: "colmenis.agents", revision: "bundled" },
     });
     registerAttention({ agents: core.agents });
     try {
@@ -23710,7 +23726,7 @@ describe("synced teams", () => {
         community: home,
         subject: draft,
         channel: CH,
-        type: "buzz.team",
+        type: "colmenis.team",
       };
       store?.applyRead(subject, store.capture(subject), {
         kind: "head",
@@ -23999,7 +24015,7 @@ describe("synced teams", () => {
     await expect(f.service.saveTeam(crew([alder]))).rejects.toThrow(
       "Can't tell yet whether relay.example.test syncs teams",
     );
-    expect(f.storage.get("buzz.agents.teams.v1")).toBeFalsy();
+    expect(f.storage.get("colmenis.agents.teams.v1")).toBeFalsy();
     coordinators.make = make;
     await vi.advanceTimersByTimeAsync(40_000);
     await vi.waitFor(() => expect(channels.made.has(home)).toBe(true));
@@ -24040,7 +24056,7 @@ describe("synced teams", () => {
     await expect(importTeam(f.service)).rejects.toThrow(
       "Can't tell yet whether relay.example.test syncs teams",
     );
-    expect(f.storage.get("buzz.agents.teams.v1")).toBeFalsy();
+    expect(f.storage.get("colmenis.agents.teams.v1")).toBeFalsy();
   });
 
   it("notifies subscribers when a synced team arrives from elsewhere", async () => {
@@ -24063,7 +24079,7 @@ describe("synced teams", () => {
       members: [alder],
     });
     // Not written as a local team.
-    expect(f.storage.get("buzz.agents.teams.v1")).toBeFalsy();
+    expect(f.storage.get("colmenis.agents.teams.v1")).toBeFalsy();
   });
 
   it("refuses a member with no membership in the team's home community", async () => {
@@ -24115,7 +24131,7 @@ describe("synced teams", () => {
     });
     expect(result.notes).toContain("Add Birch to relay.example.test first.");
     expect(result.teamError).toBeUndefined();
-    expect(f.storage.get("buzz.agents.teams.v1")).toBeFalsy();
+    expect(f.storage.get("colmenis.agents.teams.v1")).toBeFalsy();
   });
 
   describe("moving local teams", () => {
@@ -24127,7 +24143,7 @@ describe("synced teams", () => {
     };
     // What a move's first save sent.
     const sent = { name: "Mine", instructions: "Go.", members: [alder] };
-    const teamsKey = "buzz.agents.teams.v1";
+    const teamsKey = "colmenis.agents.teams.v1";
     let templates: ReturnType<typeof vi.spyOn>;
     beforeEach(() => {
       templates = vi
@@ -24168,7 +24184,7 @@ describe("synced teams", () => {
             community: home,
             subject: id,
             channel: `${CH.slice(0, -1)}${n}`,
-            type: "buzz.team",
+            type: "colmenis.team",
           };
           store?.applyRead(subject, store.capture(subject), {
             kind: "head",
@@ -24764,7 +24780,7 @@ describe("synced teams", () => {
       .spyOn(channelTemplates, "replaceTeam")
       .mockImplementation(() =>
         // The local copy is still there when its templates move.
-        expect(f.storage.get("buzz.agents.teams.v1")).toContain("Renamed"),
+        expect(f.storage.get("colmenis.agents.teams.v1")).toContain("Renamed"),
       );
     const result = await importTeam(f.service);
     expect(f.saveTeam.mock.calls[0]?.[0]).toMatchObject({
@@ -24775,7 +24791,7 @@ describe("synced teams", () => {
     const synced = f.saveTeam.mock.calls[0]?.[0] as { id: string } | undefined;
     expect(moved).toHaveBeenCalledWith(local.id, synced?.id);
     expect(result.teamError).toBeUndefined();
-    expect(f.storage.get("buzz.agents.teams.v1")).not.toContain("Renamed");
+    expect(f.storage.get("colmenis.agents.teams.v1")).not.toContain("Renamed");
   });
 });
 
@@ -25040,7 +25056,7 @@ it("saves reviewed import config before native identity installation and adopts 
   const port = native.port.getMockImplementation();
   if (!port) throw new Error("Missing native port fixture");
   native.port.mockImplementation(async (...args) => {
-    expect(storage.get(`buzz.agent.v1:${sibling}`)).toContain(
+    expect(storage.get(`colmenis.agent.v1:${sibling}`)).toContain(
       "Reviewed choice",
     );
     const result = await port(...args);
@@ -25083,7 +25099,7 @@ it("does not overwrite settings another app saved before an inline import", asyn
     config: { reply: "Other app" },
     attention: {},
   });
-  await storage.set(`buzz.agent.v1:${sibling}`, kept);
+  await storage.set(`colmenis.agent.v1:${sibling}`, kept);
   await expect(
     service.port({
       source: "installed",
@@ -25092,7 +25108,7 @@ it("does not overwrite settings another app saved before an inline import", asyn
       config: { reply: "Reviewed" },
     }),
   ).rejects.toThrow("already has saved setup");
-  expect(storage.get(`buzz.agent.v1:${sibling}`)).toBe(kept);
+  expect(storage.get(`colmenis.agent.v1:${sibling}`)).toBe(kept);
   expect(native.port).not.toHaveBeenCalled();
 });
 
@@ -25108,7 +25124,7 @@ it("reports an incomplete import when adopting settings fails after identity ins
     }),
   ).rejects.toThrow("identity was imported");
   expect(native.port).toHaveBeenCalledOnce();
-  expect(storage.get(`buzz.agent.v1:${sibling}`)).toContain("Reviewed");
+  expect(storage.get(`colmenis.agent.v1:${sibling}`)).toContain("Reviewed");
   await service.refresh();
   expect(service.find(sibling)?.config).toEqual({ reply: "Reviewed" });
 });
@@ -25160,7 +25176,7 @@ it("preserves staged settings after native installation fails and later refreshe
   ).rejects.toThrow("Installation failed");
   await service.refresh();
   await settle();
-  expect(storage.get(`buzz.agent.v1:${sibling}`)).toContain("Reviewed");
+  expect(storage.get(`colmenis.agent.v1:${sibling}`)).toContain("Reviewed");
   expect(service.find(sibling)).toBeUndefined();
 });
 
@@ -25385,7 +25401,10 @@ it("gives a run its owner's Bestie in its community, and a plugin's handle none"
 describe("Retired owner-read tools", () => {
   it("are refused on a bundled harness's run before any owner read, while the agent's own reads work", async () => {
     // The retired build flag no longer enables anything.
-    vi.stubEnv("VITE_BUZZ_OWNER_MCP_COMMUNITIES", "https://relay.example.test");
+    vi.stubEnv(
+      "VITE_COLMENIS_OWNER_MCP_COMMUNITIES",
+      "https://relay.example.test",
+    );
     const f = await setup({ revision: "bundled" });
     try {
       await f.service.create({ type: "example/echo", name: "Echo" });
@@ -27011,7 +27030,7 @@ it("keeps self and sibling settings proposals out of agent state until the owner
     callTool(client, {}, "agent_update", {
       agent: sibling,
       scope: "thread",
-      workspace: "~/.buzz",
+      workspace: "~/.colmenis",
       apps: false,
       compactAt: "",
     }),

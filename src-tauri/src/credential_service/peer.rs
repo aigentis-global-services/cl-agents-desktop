@@ -407,7 +407,7 @@ mod tests {
     use std::io::{Read, Write};
 
     #[cfg(any(target_os = "macos", target_os = "linux"))]
-    const CONNECT: &str = "BUZZ_PEER_TEST_CONNECT";
+    const CONNECT: &str = "COLMENIS_PEER_TEST_CONNECT";
 
     fn v4(raw: &str) -> SocketAddrV4 {
         raw.parse().unwrap()
@@ -528,7 +528,7 @@ mod tests {
     #[cfg(target_os = "macos")]
     #[test]
     fn the_layout_matches_the_sdk() {
-        let dir = std::env::temp_dir().join(format!("buzz-peer-layout-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("colmenis-peer-layout-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let (source, probe) = (dir.join("probe.c"), dir.join("probe"));
         std::fs::write(

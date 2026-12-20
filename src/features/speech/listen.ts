@@ -42,7 +42,7 @@ export const isCallSeconds = (value: unknown): value is number =>
 export type ListenState = "starting" | "listening" | "idle";
 
 export type ListenOptions = Readonly<{
-  /** The Buzz community (its relay URL) the speech is for. Providers that
+  /** The Colmenis community (its relay URL) the speech is for. Providers that
    * bill the community, such as Builderlab, need it. */
   community?: string;
   /** How long the call may last, in whole seconds, for speech longer

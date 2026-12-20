@@ -18,9 +18,9 @@ import type { AgentKey } from "./membership";
 import type { AgentStore } from "./store";
 import type { SettingsCards } from "../settings/service";
 
-export const STANDALONE_PREFIX = "buzz.standalone-sessions.v1:";
+export const STANDALONE_PREFIX = "colmenis.standalone-sessions.v1:";
 /** The Usage plugin's settings card, registered only while Usage is on. */
-export const USAGE_CARD = "buzz.usage/usage";
+export const USAGE_CARD = "colmenis.usage/usage";
 
 /** Whether Usage is on, asked as each one-off turn starts: a runtime keeps
  * the turn's key with its session only then. */

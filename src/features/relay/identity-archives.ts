@@ -27,7 +27,7 @@ export type IdentityArchives = ReturnType<
   typeof createIdentityArchives
 >["queries"];
 
-/** Base Buzz discovery rule: known-archived identities leave forward-looking
+/** Base Colmenis discovery rule: known-archived identities leave forward-looking
  * choices, fail open while archive state is unknown, and never hide the viewer
  * from themself (NIP-IA archival stays visible to its subject). Visibility
  * uses the last known archives; `state()` answers only from a fresh read. */

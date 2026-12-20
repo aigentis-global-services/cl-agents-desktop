@@ -6,7 +6,7 @@ import { homedir } from "node:os";
 import { decodeAgentArchive } from "./agent-observer.mjs";
 
 export const archivePath = () =>
-  join(homedir(), ".buzz-foundation", "dev-archive", "events.sqlite3");
+  join(homedir(), ".colmenis-foundation", "dev-archive", "events.sqlite3");
 export function openArchive(path = archivePath()) {
   if (path !== ":memory:")
     mkdirSync(dirname(path), { recursive: true, mode: 0o700 });

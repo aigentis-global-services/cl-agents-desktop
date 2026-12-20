@@ -62,8 +62,12 @@ it("keeps private channel visibility on inline references", () => {
 });
 it("resolves channel labels from the receiving community's channel list", () => {
   expect(
-    channelLinkLabel(`buzz://message?channel=design&id=${agent}`, channels),
+    channelLinkLabel(`colmenis://message?channel=design&id=${agent}`, channels),
   ).toBe("design");
-  expect(channelLinkLabel("buzz://channel/design", channels)).toBe("#design");
-  expect(channelLinkLabel("buzz://channel/unknown", channels)).toBeUndefined();
+  expect(channelLinkLabel("colmenis://channel/design", channels)).toBe(
+    "#design",
+  );
+  expect(
+    channelLinkLabel("colmenis://channel/unknown", channels),
+  ).toBeUndefined();
 });

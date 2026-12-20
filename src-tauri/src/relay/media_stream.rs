@@ -1,10 +1,10 @@
 //! Relay `<video>` and `<audio>` over loopback HTTP, on every desktop platform.
 //!
 //! WebKitGTK's GStreamer player loads only http(s), blob and file URLs
-//! (`isProtocolAllowed`, `webKitWebSrcGetProtocols`), so `buzz-media` cannot
+//! (`isProtocolAllowed`, `webKitWebSrcGetProtocols`), so `colmenis-media` cannot
 //! play on Linux; over HTTP, a player's closed connection also tells native
 //! code it is done with a spool. This listener serves the same relay blobs
-//! `buzz-media` does, through the same block cache, spool and signed GETs, at
+//! `colmenis-media` does, through the same block cache, spool and signed GETs, at
 //! `http://127.0.0.1:<port>/<token>/<percent-encoded relay URL>`.
 //!
 //! - It binds only `127.0.0.1`. A random 256-bit token per process, given
@@ -104,7 +104,7 @@ impl MediaStream {
     }
 
     /// `http://127.0.0.1:<port>/<token>/`, to which the page appends the
-    /// encoded relay URL of a `buzz-media` source.
+    /// encoded relay URL of a `colmenis-media` source.
     pub(crate) fn base(&self) -> &str {
         &self.base
     }
@@ -112,7 +112,7 @@ impl MediaStream {
 
 /// Where media elements load relay media; `None` if the listener could not
 /// start, and they show relay video and audio as unavailable. They never
-/// fall back to `buzz-media`, whose reads a closed player cannot cancel.
+/// fall back to `colmenis-media`, whose reads a closed player cannot cancel.
 #[tauri::command]
 pub(crate) fn media_stream_base<R: tauri::Runtime>(app: tauri::AppHandle<R>) -> Option<String> {
     use tauri::Manager as _;

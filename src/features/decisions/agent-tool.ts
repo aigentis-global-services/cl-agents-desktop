@@ -5,7 +5,7 @@
 // `Decisions`.
 // Jev's `model`, images, box questions and `usage` are left out: the owner's
 // provider answers, and it takes text.
-import type { AddedTool } from "../../buzz-mcp/session-tools";
+import type { AddedTool } from "../../colmenis-mcp/session-tools";
 import type {
   DecisionAnswer,
   DecisionFailure,

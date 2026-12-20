@@ -25,7 +25,7 @@ describe("previewLinks", () => {
           "`https://code.example.com`",
           "```\nhttps://block.example.com\n```",
           "![img](https://img.example.com/a.png)",
-          "http://plain.example.com buzz://channel/abc",
+          "http://plain.example.com colmenis://channel/abc",
           "https://files.example.com/a.pdf",
           "https://kept.example.com",
         ].join("\n\n"),

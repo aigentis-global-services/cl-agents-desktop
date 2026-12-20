@@ -93,7 +93,7 @@ mod tests {
         let mut statuses: Vec<_> = (0..101)
             .map(|i| {
                 EventBuilder::new(Kind::Custom(30003), format!("{{\"fixture\":{i}}}"))
-                    .tags([Tag::parse(["k", "buzz-mesh-status"]).unwrap()])
+                    .tags([Tag::parse(["k", "colmenis-mesh-status"]).unwrap()])
                     .finalize(&member)
                     .unwrap()
             })

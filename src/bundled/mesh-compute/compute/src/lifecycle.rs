@@ -855,10 +855,13 @@ mod tests {
 mod embedded_join_test {
     use super::*;
     #[tokio::test]
-    #[ignore = "isolated real SDK test; requires BUZZ_MESH_JOIN_TEST=1 and sanitized environment"]
+    #[ignore = "isolated real SDK test; requires COLMENIS_MESH_JOIN_TEST=1 and sanitized environment"]
     async fn real_embedded_unreachable_join_keeps_status_and_stops() {
-        assert_eq!(std::env::var("BUZZ_MESH_JOIN_TEST").as_deref(), Ok("1"));
-        assert_eq!(std::env::var("BUZZ_MESH_IROH_RELAYS").as_deref(), Ok("0"));
+        assert_eq!(std::env::var("COLMENIS_MESH_JOIN_TEST").as_deref(), Ok("1"));
+        assert_eq!(
+            std::env::var("COLMENIS_MESH_IROH_RELAYS").as_deref(),
+            Ok("0")
+        );
         let temp = tempfile::tempdir().unwrap();
         let path = temp.path().join("owner.json");
         let owner = crate::identity::ensure_owner_at(&path).unwrap();
@@ -873,7 +876,7 @@ mod embedded_join_test {
             owner_id: owner.clone(),
             trusted_owners: vec![owner],
             join_token: None,
-            mesh_name: Some("isolated-buzz-join-regression".into()),
+            mesh_name: Some("isolated-colmenis-join-regression".into()),
         };
         drop((first, second));
         let runtime = Lifecycle::default();

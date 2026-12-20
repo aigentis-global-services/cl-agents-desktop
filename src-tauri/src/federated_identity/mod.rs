@@ -228,12 +228,12 @@ pub(crate) struct FederatedIdentity(Arc<Inner>);
 
 impl FederatedIdentity {
     pub(crate) fn new() -> Result<Self, String> {
-        let servers = option_env!("BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG")
+        let servers = option_env!("COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG")
             .filter(|raw| !raw.is_empty())
             .map(Config::parse_list)
             .transpose()?
             .unwrap_or_default();
-        let profile = std::env::var("BUZZODZ_PROFILE").unwrap_or_else(|_| "default".into());
+        let profile = std::env::var("COLMENISODZ_PROFILE").unwrap_or_else(|_| "default".into());
         if profile.is_empty() || profile.len() > 128 {
             return Err("Invalid federated identity profile".into());
         }
@@ -780,7 +780,7 @@ impl FederatedIdentity {
             .await
     }
     /// Remove the stored record of the session `revision` retired. Another
-    /// Buzz copy may already have ended or replaced it: its refusal marker
+    /// Colmenis copy may already have ended or replaced it: its refusal marker
     /// stays, so it can't restore here, and the newer session is left alone.
     async fn remove_retired(&self, session: Arc<Session>, revision: &str) {
         match self.remove(session).await {
@@ -1030,7 +1030,7 @@ impl FederatedIdentity {
         if !self.current(&observed.revision) {
             return Ok(self.snapshot());
         }
-        // Other Buzz copies share this item: when one signed in after this
+        // Other Colmenis copies share this item: when one signed in after this
         // copy restored, restore its session instead of a browser sign-in.
         let signed_out = {
             let state = self.state();
@@ -1292,7 +1292,7 @@ impl FederatedIdentity {
             issued_at: now()?,
         });
         // A completed sign-in, including a renewal, is the newest choice: it
-        // saves over whatever the shared item now holds, which another Buzz
+        // saves over whatever the shared item now holds, which another Colmenis
         // copy may have written since this one restored. A write between the
         // read and the swap still fails as session-changed.
         let saved = session.clone();
@@ -1403,7 +1403,7 @@ impl FederatedIdentity {
     /// Sets `State::force_login` and keeps it on disk, in the state lock, so
     /// the file follows the order of sign-outs and installs. A tiny local
     /// write, like `Customers::remember` in the `derived` lock. Always written
-    /// or removed, since other Buzz copies with this profile share the file.
+    /// or removed, since other Colmenis copies with this profile share the file.
     /// A failed write still asks for credentials until this run ends or
     /// restores a session; a failed removal asks once more after a restart or
     /// restore. Neither changes the session.

@@ -101,7 +101,7 @@ it("copies native primitives even when Mart previously mutated the shared dictio
   if (!smile) throw new Error("Missing pinned fixture emoji");
   const originalName = smile.name;
   const originalKeywords = [...smile.keywords];
-  const customId = "buzz-custom/other-community/alien";
+  const customId = "colmenis-custom/other-community/alien";
   try {
     // Mart's custom entries have an image source, not a native Unicode skin.
     raw.emojis[customId] = {

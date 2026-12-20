@@ -38,7 +38,7 @@ export const MALFORMED_IDENTITY =
   "Saved identity is malformed; nothing was changed. Keep your key backup and contact support before changing secure storage.";
 /** Native recovery's answer when this build or the tenant has no recovery (`nsec_backup.rs` UNAVAILABLE). */
 export const RECOVERY_UNAVAILABLE = "Backup recovery is unavailable.";
-/** Native recovery's refusal for this account (`nsec_backup.rs` REFUSED: a public org, or no Buzz access). */
+/** Native recovery's refusal for this account (`nsec_backup.rs` REFUSED: a public org, or no Colmenis access). */
 export const RECOVERY_REFUSED =
   "Backup recovery is not offered for this account.";
 /** A recovery error no retry changes: none here, or the account is refused it. */
@@ -189,7 +189,7 @@ export function createIdentity() {
     );
     try {
       const viewer = await invoke<string | null>(command, args);
-      // Restore finds no key; an expected old Buzz import finds another one.
+      // Restore finds no key; an expected the classic app import finds another one.
       if (viewer === null && (restoring || "expected" in args))
         update({ status: "missing", busy: false });
       else if (typeof viewer === "string" && /^[a-f0-9]{64}$/.test(viewer))
@@ -222,10 +222,10 @@ export function createIdentity() {
     retry: () => run("identity_restore"),
     importKey: (nsec: string) => run("identity_import", { nsec }),
     create: () => run("identity_create"),
-    /** Whether installed old Buzz left data here; never opens secure storage. */
+    /** Whether installed the classic app left data here; never opens secure storage. */
     legacyAvailable: () => invoke<boolean>("identity_legacy_available"),
     /**
-     * Reads old Buzz's saved key only now, so any OS prompt follows this click.
+     * Reads the classic app's saved key only now, so any OS prompt follows this click.
      * With `expected`, saves it only when it is that key, and otherwise leaves
      * no key and no error.
      */
@@ -270,4 +270,4 @@ export type Identity = ReturnType<typeof createIdentity>;
 export const nativeIdentityEnabled = () =>
   isTauri() &&
   /Mac|Win|Linux/i.test(navigator.platform) &&
-  import.meta.env.VITE_BUZZ_LIVE !== "1";
+  import.meta.env.VITE_COLMENIS_LIVE !== "1";

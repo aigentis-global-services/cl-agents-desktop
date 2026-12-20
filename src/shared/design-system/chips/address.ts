@@ -56,18 +56,18 @@ export function isChipKind(value: string): value is ChipKind {
  * The address's canonical string form, used in a message body and in the
  * editor's own serialization.
  *
- * `buzz://` entity links already exist across this codebase, so a reader that
+ * `colmenis://` entity links already exist across this codebase, so a reader that
  * knows nothing about chips still receives something meaningful rather than
  * broken markup — the reference degrades to a readable link instead of
  * disappearing.
  */
 export function formatChipAddress(address: ChipAddress): string {
-  return `buzz://${address.kind}/${address.id}`;
+  return `colmenis://${address.kind}/${address.id}`;
 }
 
 // A link's id is a URL, so the id segment is deliberately permissive: anything
 // after the kind is the id, up to the end.
-const ADDRESS_PATTERN = /^buzz:\/\/([a-z]+)\/(.+)$/;
+const ADDRESS_PATTERN = /^colmenis:\/\/([a-z]+)\/(.+)$/;
 
 /** Parses a canonical address, or returns null when the text is not one. */
 export function parseChipAddress(value: string): ChipAddress | null {

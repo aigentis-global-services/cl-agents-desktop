@@ -90,10 +90,10 @@ function harness(legacy = false, agents?: import("../agents/service").Agents) {
           emojiEnabled
             ? [
                 {
-                  key: "buzz.emoji/picker",
+                  key: "colmenis.emoji/picker",
                   id: "picker",
                   title: "Emoji",
-                  pluginId: "buzz.emoji",
+                  pluginId: "colmenis.emoji",
                   revision: "bundled",
                   component: () => null,
                 },
@@ -176,7 +176,9 @@ it("keeps drafts on rejection, clears persisted accepted intent in main, and ref
 });
 it("clears admitted drafts even when the child closes before acknowledgment and deduplicates request IDs", async () => {
   const h = harness();
-  const peer = new BroadcastChannel(`buzz.huddle.composer.${h.owner.token}`);
+  const peer = new BroadcastChannel(
+    `colmenis.huddle.composer.${h.owner.token}`,
+  );
   cleanup.push(() => peer.close());
   const responses: ComposerResponse[] = [];
   peer.onmessage = ({ data }) => responses.push(data);
@@ -356,7 +358,7 @@ it.each(["unchanged", "different", "re-entered"] as const)(
       const quota = vi
         .spyOn(Storage.prototype, "setItem")
         .mockImplementation(function (this: Storage, key, value) {
-          if (this === localStorage && key.startsWith("buzz-ret.v1:"))
+          if (this === localStorage && key.startsWith("colmenis-ret.v1:"))
             throw new DOMException(
               "Storage quota exceeded",
               "QuotaExceededError",

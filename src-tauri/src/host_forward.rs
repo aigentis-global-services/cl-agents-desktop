@@ -1,5 +1,5 @@
 //! Loopback forwarding from local goose to the
-//! build's agent gateway, with Buzz's context headers composed in natively.
+//! build's agent gateway, with Colmenis's context headers composed in natively.
 //! The harness is pointed at a generation's base URL and keeps its own
 //! bodies, streaming, retries and cancellation. Native removes goose's
 //! Authorization before forwarding and adds the reserved attribution headers
@@ -426,7 +426,7 @@ impl Registry {
 
 /// The build's agent gateway: its origin, context header names, reserved
 /// prefixes and per-harness upstream bases.
-type Gateway = buzzodz_plugins::gateway::Native;
+type Gateway = colmenisodz_plugins::gateway::Native;
 
 #[derive(Clone)]
 pub(crate) struct HostForward {
@@ -439,7 +439,7 @@ pub(crate) struct HostForward {
 }
 impl Default for HostForward {
     fn default() -> Self {
-        Self::new(buzzodz_plugins::agent_gateway().cloned())
+        Self::new(colmenisodz_plugins::agent_gateway().cloned())
     }
 }
 impl HostForward {

@@ -32,7 +32,7 @@ export function videoDemuxer(bytes: Uint8Array): string | undefined {
           )
         )
           return undefined;
-      // Old Buzz's byte sniffer recognizes these video brands, not arbitrary BMFF.
+      // The classic app's byte sniffer recognizes these video brands, not arbitrary BMFF.
       // In particular M4A/M4B audio and unknown brands must not become videos.
       const brand = text(offset + 8, offset + 12);
       return /^(qt {2}|M4V.|avc1|dash|iso[2-6m]|mmp4|mp4[12v]|mp71|MSNV|NDAS|NDS[CHMPS]|NSDC|NDX[CHMPS]|F4[VP] )$/.test(
@@ -50,7 +50,7 @@ export function videoDemuxer(bytes: Uint8Array): string | undefined {
   return undefined;
 }
 
-/** Match old Buzz's HEIF brands, plus the filename fallback for unfamiliar brands. */
+/** Match the classic app's HEIF brands, plus the filename fallback for unfamiliar brands. */
 export function isHeic(bytes: Uint8Array, name = ""): boolean {
   if (/\.hei[cf]$/i.test(name)) return true;
   const text = (a: number, b: number) =>

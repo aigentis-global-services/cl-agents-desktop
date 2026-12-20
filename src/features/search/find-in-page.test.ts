@@ -9,9 +9,15 @@ afterEach(() => {
 const texts = (ranges: Range[]) => ranges.map((range) => range.toString());
 
 it("finds every case-insensitive match, several per text node, in order", () => {
-  document.body.innerHTML = "<p>Buzz buzz BUZZ</p><p>a <b>buzz</b>z</p>";
-  const ranges = findRanges(document.body, "  bUZz ");
-  expect(texts(ranges)).toEqual(["Buzz", "buzz", "BUZZ", "buzz"]);
+  document.body.innerHTML =
+    "<p>Colmenis colmenis COLMENIS</p><p>a <b>colmenis</b>z</p>";
+  const ranges = findRanges(document.body, "  cOLMEnis ");
+  expect(texts(ranges)).toEqual([
+    "Colmenis",
+    "colmenis",
+    "COLMENIS",
+    "colmenis",
+  ]);
   expect(ranges[3]?.startContainer.parentElement?.tagName).toBe("B");
 });
 
@@ -78,14 +84,14 @@ it("stops at the match limit", () => {
 });
 
 it("keeps source offsets when lowercasing changes the text's length", () => {
-  document.body.innerHTML = "<p>İstanbul buzz buzz</p><p>İx</p>";
+  document.body.innerHTML = "<p>İstanbul colmenis colmenis</p><p>İx</p>";
   const offsets = (ranges: Range[]) =>
     ranges.map((range) => [range.startOffset, range.endOffset]);
-  const buzz = findRanges(document.body, "buzz");
-  expect(texts(buzz)).toEqual(["buzz", "buzz"]);
-  expect(offsets(buzz)).toEqual([
-    [9, 13],
-    [14, 18],
+  const colmenis = findRanges(document.body, "colmenis");
+  expect(texts(colmenis)).toEqual(["colmenis", "colmenis"]);
+  expect(offsets(colmenis)).toEqual([
+    [9, 17],
+    [18, 26],
   ]);
   const x = findRanges(document.body, "x");
   expect(texts(x)).toEqual(["x"]);

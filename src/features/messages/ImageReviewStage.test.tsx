@@ -542,7 +542,7 @@ it("offers native copy independently of browser clipboard support", async () => 
               "/api/relay/media?url=https%3A%2F%2Ffixture.test%2Fphoto.png",
             external: "https://cdn.fixture.test/photo.png",
             native:
-              "buzz-media://localhost/https%3A%2F%2Ffixture.test%2Fmedia%2Faaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "colmenis-media://localhost/https%3A%2F%2Ffixture.test%2Fmedia%2Faaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           })[url]
         }
         select={select}
@@ -563,7 +563,7 @@ it("offers native copy independently of browser clipboard support", async () => 
   const button = screen.getByRole("button", { name: "Copy image" });
   fireEvent.click(button);
   expect(native).toHaveBeenCalledWith(
-    "buzz-media://localhost/https%3A%2F%2Ffixture.test%2Fmedia%2Faaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "colmenis-media://localhost/https%3A%2F%2Ffixture.test%2Fmedia%2Faaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   );
   expect(broker).not.toHaveBeenCalled();
   expect(await screen.findByText("Image copied")).toHaveAttribute(
@@ -844,7 +844,7 @@ it.each(["pointerCancel", "lostPointerCapture"] as const)(
 
 it("sends the selected image filename with its authenticated native download source", async () => {
   const url = `https://relay.example/media/${"a".repeat(64)}.png`;
-  const source = `http://buzz-media.localhost/${encodeURIComponent(url)}`;
+  const source = `http://colmenis-media.localhost/${encodeURIComponent(url)}`;
   render(
     <ImageReviewStage
       attachments={[{ url, kind: "image", name: "photo.png" }]}
@@ -881,7 +881,7 @@ function nativeDownloadGallery() {
         attachments={photos}
         selectedUrl={selectedUrl}
         select={select}
-        media={(url) => `buzz-media://localhost/${encodeURIComponent(url)}`}
+        media={(url) => `colmenis-media://localhost/${encodeURIComponent(url)}`}
         onOpenLink={() => false}
         allowCopy={false}
       />

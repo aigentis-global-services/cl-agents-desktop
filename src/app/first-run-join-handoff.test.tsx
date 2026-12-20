@@ -40,7 +40,7 @@ vi.mock("@tauri-apps/api/core", async (importOriginal) => ({
 vi.mock("../bundled", async () => ({
   bundledPlugins: [
     {
-      manifest: { id: "buzz.channels", name: "Channels", apiVersion: 1 },
+      manifest: { id: "colmenis.channels", name: "Channels", apiVersion: 1 },
       module: await import("../bundled/channels"),
     },
   ],
@@ -94,12 +94,12 @@ beforeEach(() => {
   };
   requests = [];
   vi.useFakeTimers({ shouldAdvanceTime: true });
-  vi.stubEnv("VITE_BUZZ_LIVE", "0");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "0");
   // First run signs in to Builderlab only in an FI build.
-  vi.stubEnv("VITE_BUZZ_FEDERATED_IDENTITY", "1");
-  vi.stubEnv("VITE_BUZZ_OPEN_RELAY", "");
+  vi.stubEnv("VITE_COLMENIS_FEDERATED_IDENTITY", "1");
+  vi.stubEnv("VITE_COLMENIS_OPEN_RELAY", "");
   vi.stubEnv(
-    "VITE_BUZZ_FIRST_RUN_ACCOUNT",
+    "VITE_COLMENIS_FIRST_RUN_ACCOUNT",
     JSON.stringify({ known: ["relay-a.example"] }),
   );
   vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
@@ -150,7 +150,7 @@ beforeEach(() => {
           plugins: [
             {
               manifest: {
-                id: "buzz.channels",
+                id: "colmenis.channels",
                 name: "Channels",
                 apiVersion: 1,
               },
@@ -201,7 +201,7 @@ function relayAnswer(args: unknown) {
   if (!relay) return answer(404);
   if (request.path === "/")
     return answer(200, {
-      name: "Buzz Relay",
+      name: "Colmenis Relay",
       self: relay.self,
       icon: "https://cdn.example.com/icon.png",
     });
@@ -325,7 +325,7 @@ it("hands a typed address the restore did not admit to the Add-a-community dialo
   expect(notice()).toBeNull();
   expect(current.navigation.snapshot().entry.target).toMatchObject({
     kind: "page",
-    pluginId: "buzz.channels",
+    pluginId: "colmenis.channels",
     pageId: "channels",
   });
 });
@@ -344,7 +344,11 @@ it("closing the handed-off dialog clears the intent and stays on the restored co
   expect(current.navigation.snapshot()).toMatchObject({
     status: "opened",
     entry: {
-      target: { kind: "page", pluginId: "buzz.channels", pageId: "channels" },
+      target: {
+        kind: "page",
+        pluginId: "colmenis.channels",
+        pageId: "channels",
+      },
     },
   });
   expect(notice()).toBeNull();
@@ -657,7 +661,7 @@ const policy: JoinPolicy = {
   terms_markdown: "# Terms",
 };
 const httpsInvite = `${relayB}/invite/${code}`;
-const appInvite = `buzz://join?relay=${encodeURIComponent("wss://relay-b.example")}&code=${code}`;
+const appInvite = `colmenis://join?relay=${encodeURIComponent("wss://relay-b.example")}&code=${code}`;
 const inviteRequests = () =>
   requests.filter(
     (r) => r.community === relayB && r.path.startsWith("/api/invites/"),
@@ -676,7 +680,7 @@ async function accessStep(
 
 it.each([
   { form: "relay invite page", address: httpsInvite, published: policy },
-  { form: "buzz://join link", address: appInvite, published: undefined },
+  { form: "colmenis://join link", address: appInvite, published: undefined },
 ])(
   "hands a $form's code to the dialog, which claims it and joins",
   async ({ address, published }) => {

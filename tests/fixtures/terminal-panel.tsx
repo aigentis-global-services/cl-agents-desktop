@@ -109,7 +109,7 @@ scope.provide("relay", {
   }),
 } as unknown as typeof scope.relay);
 await scope
-  .extend({ pluginOwner: { id: "buzz.terminal", revision: "fixture" } })
+  .extend({ pluginOwner: { id: "colmenis.terminal", revision: "fixture" } })
   .plugin((ctx) => apply(ctx))
   .await();
 const pluginState = { configuration: { status: "loading" }, hostOwned: [] };
@@ -168,7 +168,10 @@ function Fixture() {
       <button
         type="button"
         onClick={() =>
-          document.documentElement.style.setProperty("--buzz-text-scale", "1.5")
+          document.documentElement.style.setProperty(
+            "--colmenis-text-scale",
+            "1.5",
+          )
         }
       >
         Enlarge text
@@ -221,8 +224,8 @@ function Fixture() {
 // Motion coverage exercises the production drawer owner as well as the plugin.
 const registered: RegisteredPanel = {
   ...contribution,
-  key: "buzz.terminal/terminal",
-  pluginId: "buzz.terminal",
+  key: "colmenis.terminal/terminal",
+  pluginId: "colmenis.terminal",
   revision: "fixture",
 };
 const entries = [registered];

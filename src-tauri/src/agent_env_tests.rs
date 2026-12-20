@@ -107,7 +107,7 @@ async fn every_blocked_name_is_rejected_in_any_case() {
         .iter()
         .chain(PATHS)
         .copied()
-        .chain(["BUZZ_AGENT", "NOSTR_KEY", "path"])
+        .chain(["COLMENIS_AGENT", "NOSTR_KEY", "path"])
         // Named here too, so dropping one from `BLOCKED` fails.
         .chain([
             "OPENAI_BASE_PATH",
@@ -307,7 +307,7 @@ async fn a_save_after_cleanup_is_refused() {
     assert!(stores.lock().unwrap()[ADA].text.lock().unwrap().is_none());
 }
 
-pub(crate) fn agent_row(pubkey: &str) -> buzz_agent_controller::AppAgent {
+pub(crate) fn agent_row(pubkey: &str) -> colmenis_agent_controller::AppAgent {
     serde_json::from_value(serde_json::json!({
         "pubkey": pubkey,
         "relay": "wss://relay.example",
@@ -323,9 +323,9 @@ fn only_live_unprotected_agents_are_eligible() {
     assert!(eligible(std::slice::from_ref(&live), ADA));
     assert!(!eligible(std::slice::from_ref(&live), BO));
     for change in [
-        |a: &mut buzz_agent_controller::AppAgent| a.deleted = true,
-        |a: &mut buzz_agent_controller::AppAgent| a.deleting = true,
-        |a: &mut buzz_agent_controller::AppAgent| a.joining = true,
+        |a: &mut colmenis_agent_controller::AppAgent| a.deleted = true,
+        |a: &mut colmenis_agent_controller::AppAgent| a.deleting = true,
+        |a: &mut colmenis_agent_controller::AppAgent| a.joining = true,
     ] {
         let mut row = live.clone();
         change(&mut row);
@@ -335,7 +335,7 @@ fn only_live_unprotected_agents_are_eligible() {
 
 /// Agents here, as `rows`, for the spawn checks.
 fn host_with(
-    rows: &[buzz_agent_controller::AppAgent],
+    rows: &[colmenis_agent_controller::AppAgent],
 ) -> (tempfile::TempDir, crate::app_agents::AppAgentHost) {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("identities.json");
@@ -359,7 +359,7 @@ async fn a_spawn_gets_only_an_eligible_named_agents_list() {
     deleting.deleting = true;
     let (_dir, host) = host_with(&[agent_row(ADA), deleting]);
     let asks = vec![SECRET.to_string()];
-    let goose = bundled("buzz.goose", "goose");
+    let goose = bundled("colmenis.goose", "goose");
     let spawn =
         |agent, protected| for_spawn(&envs, &host, &asks, agent, &goose, "bundled", protected);
     assert_eq!(spawn(Some(ADA), false).await.unwrap().vars().count(), 1);
@@ -449,8 +449,8 @@ async fn a_page_load_clears_saved_and_keeps_the_lists() {
 }
 
 /// `process` as the bundled catalog's manifest for `plugin` declares it.
-fn bundled(plugin: &str, process: &str) -> buzzodz_plugins::HostProcess {
-    buzzodz_plugins::bundled_manifests()
+fn bundled(plugin: &str, process: &str) -> colmenisodz_plugins::HostProcess {
+    colmenisodz_plugins::bundled_manifests()
         .into_iter()
         .find(|manifest| manifest.id == plugin)
         .and_then(|manifest| manifest.host)
@@ -460,10 +460,10 @@ fn bundled(plugin: &str, process: &str) -> buzzodz_plugins::HostProcess {
 
 /// A plugin manager over a temp home, with `test.claimant` installed and
 /// enabled: a non-bundled plugin whose `goose` process declares `agentEnv`.
-fn manager_with_claimant() -> (tempfile::TempDir, buzzodz_plugins::Manager, String) {
+fn manager_with_claimant() -> (tempfile::TempDir, colmenisodz_plugins::Manager, String) {
     let root = tempfile::tempdir().unwrap();
     let manager =
-        buzzodz_plugins::Manager::open(Some(root.path().join("data")), "test", false).unwrap();
+        colmenisodz_plugins::Manager::open(Some(root.path().join("data")), "test", false).unwrap();
     let source = root.path().join("plugin");
     std::fs::create_dir(&source).unwrap();
     std::fs::write(source.join("plugin.js"), "export function apply() {}").unwrap();
@@ -478,7 +478,7 @@ fn manager_with_claimant() -> (tempfile::TempDir, buzzodz_plugins::Manager, Stri
         .unwrap(),
     )
     .unwrap();
-    buzzodz_plugins::sign_release(&source, &nostr::key::SecretKey::generate().to_secret_hex())
+    colmenisodz_plugins::sign_release(&source, &nostr::key::SecretKey::generate().to_secret_hex())
         .unwrap();
     let revision = manager
         .install(&source)
@@ -490,7 +490,7 @@ fn manager_with_claimant() -> (tempfile::TempDir, buzzodz_plugins::Manager, Stri
         .revision;
     manager.change("enable", "test.claimant").unwrap();
     // Off by default; on, so its refusal is the capability's.
-    manager.change("enable", "buzz.mesh-compute").unwrap();
+    manager.change("enable", "colmenis.mesh-compute").unwrap();
     (root, manager, revision)
 }
 
@@ -498,7 +498,7 @@ fn manager_with_claimant() -> (tempfile::TempDir, buzzodz_plugins::Manager, Stri
 /// through the native spawn's own lookup and list wiring, as a command gets
 /// them; `None` when the spawn is refused.
 async fn launched(
-    manager: &buzzodz_plugins::Manager,
+    manager: &colmenisodz_plugins::Manager,
     envs: &AgentEnvs,
     host: &crate::app_agents::AppAgentHost,
     plugin: &str,
@@ -571,7 +571,7 @@ async fn a_plugin_that_is_not_bundled_gets_nothing_even_declaring_it() {
 #[tokio::test]
 async fn a_harness_helper_process_gets_nothing() {
     assert_eq!(
-        launch_of("buzz.goose", Some("bundled"), "read-protected").await,
+        launch_of("colmenis.goose", Some("bundled"), "read-protected").await,
         None
     );
 }
@@ -579,14 +579,14 @@ async fn a_harness_helper_process_gets_nothing() {
 #[tokio::test]
 async fn the_mesh_goose_launch_is_refused() {
     assert_eq!(
-        launch_of("buzz.mesh-compute", Some("bundled"), "goose").await,
+        launch_of("colmenis.mesh-compute", Some("bundled"), "goose").await,
         None
     );
 }
 
 #[test]
 fn bundled_harnesses_declare_exactly_their_agent_processes() {
-    let mut declared: Vec<(String, String)> = buzzodz_plugins::bundled_manifests()
+    let mut declared: Vec<(String, String)> = colmenisodz_plugins::bundled_manifests()
         .into_iter()
         .flat_map(|manifest| {
             let id = manifest.id.clone();
@@ -600,11 +600,11 @@ fn bundled_harnesses_declare_exactly_their_agent_processes() {
         .collect();
     declared.sort();
     let expected: Vec<(String, String)> = [
-        ("buzz.claude-code", "claude-sh"),
-        ("buzz.codex", "codex-sh"),
-        ("buzz.goose", "goose"),
-        ("buzz.pi", "node"),
-        ("buzz.pi", "pi-sh"),
+        ("colmenis.claude-code", "claude-sh"),
+        ("colmenis.codex", "codex-sh"),
+        ("colmenis.goose", "goose"),
+        ("colmenis.pi", "node"),
+        ("colmenis.pi", "pi-sh"),
     ]
     .iter()
     .map(|(a, b)| (a.to_string(), b.to_string()))
@@ -622,7 +622,8 @@ async fn a_bundled_harness_child_sees_its_list() {
     let (_dir, host) = host_with(&[agent_row(ADA)]);
     let (_root, manager, _) = manager_with_claimant();
     let declared =
-        crate::host_process::declared_process(&manager, "buzz.goose", "bundled", "goose").unwrap();
+        crate::host_process::declared_process(&manager, "colmenis.goose", "bundled", "goose")
+            .unwrap();
     let list = for_spawn(
         &envs,
         &host,

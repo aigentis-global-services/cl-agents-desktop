@@ -1,6 +1,6 @@
 //! Verified artifact generations shared by every contained worker. Published
 //! generations are never repaired in place while another worker may use them.
-use buzzodz_plugins::ProcessArtifact;
+use colmenisodz_plugins::ProcessArtifact;
 use sha2::{Digest, Sha256};
 use std::fs::{self, File, OpenOptions};
 use std::io::{Read, Write};
@@ -239,7 +239,7 @@ mod tests {
     }
     #[test]
     fn complete_descriptor_selects_generation_and_undeclared_files_are_not_copied() {
-        use buzzodz_plugins::ProcessArtifactSibling;
+        use colmenisodz_plugins::ProcessArtifactSibling;
         let (directory, mut descriptor) = fixture();
         let root = directory.path().canonicalize().unwrap();
         let store = root.join("store");
@@ -294,7 +294,7 @@ mod tests {
     #[test]
     #[cfg(unix)]
     fn rejects_sibling_and_ancestor_symlinks_and_noncanonical_components() {
-        use buzzodz_plugins::ProcessArtifactSibling;
+        use colmenisodz_plugins::ProcessArtifactSibling;
         use std::os::unix::fs::symlink;
         let (directory, mut descriptor) = fixture();
         let root = directory.path().canonicalize().unwrap();

@@ -51,7 +51,7 @@ type Mode = "default" | "off" | "custom";
 type SectionEdit = { text: string } | "default";
 const PREVIEW_SECTION_COUNT = 4;
 /** A section's default text; the one of a thread session in the agent's own
- * workspace where Buzz picks it. */
+ * workspace where Colmenis picks it. */
 const defaultText = (section: Section) =>
   (typeof section.text === "string"
     ? section.text
@@ -208,7 +208,7 @@ export function BaseInstructions({
   const focusRevealedRow = useRef(false);
   const openSectionActions = () =>
     listRef.current?.querySelector<HTMLElement>(
-      ".buzz-accordion-item[data-open] [data-instruction-actions]",
+      ".colmenis-accordion-item[data-open] [data-instruction-actions]",
     );
   useEffect(() => {
     if (!start.writing) return;
@@ -235,7 +235,7 @@ export function BaseInstructions({
     if (focusRevealedRow.current) {
       focusRevealedRow.current = false;
       const rows = listRef.current?.querySelectorAll<HTMLButtonElement>(
-        ".buzz-accordion-trigger",
+        ".colmenis-accordion-trigger",
       );
       rows?.[PREVIEW_SECTION_COUNT]?.focus();
     }
@@ -272,16 +272,16 @@ export function BaseInstructions({
       if (choice || hadChoice) await saveOwnerSections(store, choices);
       setSaved(ownerSections(store));
       if (successMessage) {
-        const item = from?.closest(".buzz-accordion-item");
+        const item = from?.closest(".colmenis-accordion-item");
         const active = document.activeElement;
         if (
           item &&
           (active === document.body ||
-            item.querySelector(".buzz-accordion-panel")?.contains(active) ||
+            item.querySelector(".colmenis-accordion-panel")?.contains(active) ||
             (enabledChanged && active === initialFocus))
         ) {
           const trigger = item.querySelector<HTMLButtonElement>(
-            ".buzz-accordion-trigger",
+            ".colmenis-accordion-trigger",
           );
           savedTrigger.current = trigger;
           trigger?.focus();
@@ -510,8 +510,10 @@ export function BaseInstructions({
               onClick={(event) => {
                 if (saving !== id) closeEdit(id);
                 event.currentTarget
-                  .closest(".buzz-accordion-item")
-                  ?.querySelector<HTMLButtonElement>(".buzz-accordion-trigger")
+                  .closest(".colmenis-accordion-item")
+                  ?.querySelector<HTMLButtonElement>(
+                    ".colmenis-accordion-trigger",
+                  )
                   ?.focus();
                 setOpenRow(null);
               }}

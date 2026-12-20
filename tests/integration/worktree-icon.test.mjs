@@ -18,10 +18,10 @@ import { portForPath } from "../../scripts/worktree-port.mjs";
 // Real Git worktrees and subprocesses; only Swift rendering and pnpm are stubs.
 // The macOS-only launcher wiring also runs on a Mac, without opening an app.
 function fixture(t) {
-  const directory = mkdtempSync(path.join(tmpdir(), "buzz-worktree-icon-"));
+  const directory = mkdtempSync(path.join(tmpdir(), "colmenis-worktree-icon-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const env = { ...process.env };
-  delete env.BUZZ_DEV_SIGNING_IDENTITY;
+  delete env.COLMENIS_DEV_SIGNING_IDENTITY;
   // Git hooks export repository selectors; never let fixtures touch the real repo.
   for (const key of [
     "GIT_DIR",
@@ -91,6 +91,7 @@ function fixture(t) {
       "desktop-build.mjs",
       "desktop-config.mjs",
       "desktop-dev.mjs",
+      "legacy-env.mjs",
       // Imported at startup; helper setup runs only for explicit `me`, never here.
       "dev-credential-helper.mjs",
       "worktree-icon.mjs",
@@ -105,7 +106,7 @@ function fixture(t) {
     for (const file of [
       "build-agent-command.mjs",
       "build-goose-acp.mjs",
-      "build-buzz-cli.mjs",
+      "build-colmenis-cli.mjs",
     ])
       writeFileSync(path.join(cwd, "scripts", file), "");
   }
@@ -173,7 +174,7 @@ test("failed generation warns, removes partial output, and falls back", (t) => {
   );
   const result = icon(linked);
   assert.equal(result.icon, null);
-  assert.match(result.stderr, /using the ordinary Buzz icon/);
+  assert.match(result.stderr, /using the ordinary Colmenis icon/);
   assert.deepEqual(
     readdirSync(path.join(linked, "src-tauri/target/dev-icons")),
     [],
@@ -216,7 +217,7 @@ test("macOS launchers preserve icon, port, explicit config and runner arguments"
   const config = JSON.parse(explicit.call[3]);
   assert.equal(readFileSync(config.bundle.icon[0], "utf8"), "first-label");
   assert.deepEqual(config, {
-    identifier: "com.colmenis.buzz.desktop.dev",
+    identifier: "com.colmenis.desktop.dev",
     bundle: config.bundle,
     build: build(1431),
   });
@@ -255,7 +256,7 @@ test("macOS launchers preserve icon, port, explicit config and runner arguments"
   assert.deepEqual(bundle.slice(7), forwarded);
   writeFileSync(
     path.join(linked, ".env.local"),
-    'BUZZ_DEV_SIGNING_IDENTITY="Apple Development: Local Test"\n',
+    'COLMENIS_DEV_SIGNING_IDENTITY="Apple Development: Local Test"\n',
   );
   const signed = JSON.parse(
     run(linked, ["scripts/desktop-build.mjs"]).stdout.trim(),
@@ -280,7 +281,7 @@ test("macOS launchers preserve icon, port, explicit config and runner arguments"
 test("real macOS renderer accepts long display labels", {
   skip: process.platform !== "darwin",
 }, (t) => {
-  const directory = mkdtempSync(path.join(tmpdir(), "buzz-icon-render-"));
+  const directory = mkdtempSync(path.join(tmpdir(), "colmenis-icon-render-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const root = fileURLToPath(new URL("../../", import.meta.url));
   const output = path.join(directory, "icon.icns");

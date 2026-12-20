@@ -61,7 +61,7 @@ it("an explicit clock overrides the system and can show seconds", async () => {
   });
   expect(formatTime(afternoon)).toMatch(/^2:05:09\sPM$/);
   expect(formatFullTimestamp(afternoon)).toMatch(/2:05:09\sPM/);
-  expect(JSON.parse(localStorage.getItem("buzz-clock.v1") ?? "")).toEqual({
+  expect(JSON.parse(localStorage.getItem("colmenis-clock.v1") ?? "")).toEqual({
     hourCycle: "h12",
     seconds: true,
     messageTimestamps: "show",

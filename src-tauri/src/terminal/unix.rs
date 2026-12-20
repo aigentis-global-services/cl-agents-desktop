@@ -2,6 +2,7 @@
 use super::{ReadResult, TerminalContext, MAX_BYTES, MAX_PENDING_INPUT};
 use portable_pty::{native_pty_system, Child, CommandBuilder, MasterPty, PtySize};
 use std::collections::VecDeque;
+use std::ffi::OsStr;
 use std::ffi::{CStr, CString};
 use std::io;
 use std::os::unix::ffi::OsStrExt;
@@ -28,16 +29,34 @@ pub(super) fn command(context: &TerminalContext, id: &str) -> Result<CommandBuil
     cmd.env("SHELL", shell);
     cmd.env("PATH", "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin");
     cmd.env("TERM", "xterm-256color");
-    cmd.env("TERM_PROGRAM", "Buzz");
+    cmd.env("TERM_PROGRAM", "Colmenis");
     cmd.env("COLORTERM", "truecolor");
-    cmd.env("BUZZ_CHANNEL_ID", &context.channel_id);
-    cmd.env("BUZZ_CHANNEL", context.display());
-    cmd.env("BUZZ_NPUB", &context.npub);
-    cmd.env("BUZZ_RELAY_URL", &context.relay_url);
-    cmd.env("BUZZ_TERM_SESSION", id);
-    cmd.env("BUZZ_TERM_VERSION", env!("CARGO_PKG_VERSION"));
+    let mut session = vec![
+        ("COLMENIS_CHANNEL_ID", context.channel_id.clone()),
+        ("COLMENIS_CHANNEL", context.display().to_owned()),
+        ("COLMENIS_NPUB", context.npub.clone()),
+        ("COLMENIS_RELAY_URL", context.relay_url.clone()),
+        ("COLMENIS_TERM_SESSION", id.to_owned()),
+        (
+            "COLMENIS_TERM_VERSION",
+            env!("CARGO_PKG_VERSION").to_owned(),
+        ),
+    ];
     if let Some(thread) = &context.thread_id {
-        cmd.env("BUZZ_THREAD_ID", thread);
+        session.push(("COLMENIS_THREAD_ID", thread.clone()));
+    }
+    // TODO(rename-cleanup): shell scripts may still read the names from before
+    // the Colmenis rename.
+    let legacy = colmenis_legacy_env::legacy_copies(
+        session
+            .iter()
+            .map(|(name, value)| (OsStr::new(*name), Some(OsStr::new(value)))),
+    );
+    for (name, value) in &session {
+        cmd.env(name, value);
+    }
+    for (name, value) in legacy {
+        cmd.env(name, value);
     }
     Ok(cmd)
 }

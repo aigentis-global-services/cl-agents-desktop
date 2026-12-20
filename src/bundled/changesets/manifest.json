@@ -1,5 +1,5 @@
 {
-  "id": "buzz.changesets",
+  "id": "colmenis.changesets",
   "name": "Changesets",
   "apiVersion": 1,
   "description": "See the files a local agent changed on its reply, with a diff for each.",

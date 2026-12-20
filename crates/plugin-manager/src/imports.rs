@@ -1460,7 +1460,7 @@ fn read_tip(
     }
 }
 /// Only a pinned import records its commit: an unpinned source stays readable by older
-/// Buzz versions, which reject unknown registry fields.
+/// Colmenis versions, which reject unknown registry fields.
 fn git_source(
     repository: String,
     reference: &str,
@@ -2286,7 +2286,7 @@ mod tests {
     #[test]
     fn rejects_invalid_artifacts_and_bounds_preview_size() {
         let root = tempfile::tempdir().unwrap();
-        unsigned_plugin(root.path(), "bundled", "buzz.channels");
+        unsigned_plugin(root.path(), "bundled", "colmenis.channels");
         let bad = unsigned_plugin(root.path(), "unsupported", "example.bad");
         fs::write(
             bad.join("manifest.json"),
@@ -2543,7 +2543,7 @@ mod tests {
             .install(&manager, &pending.preview.token, "dist")
             .unwrap();
         assert!(check_saved_folder(&manager, "missing").is_err());
-        assert!(check_saved_folder(&manager, "buzz.channels").is_err());
+        assert!(check_saved_folder(&manager, "colmenis.channels").is_err());
     }
 
     #[test]
@@ -2906,7 +2906,7 @@ mod tests {
         crate::tests::rerun_with_signatures_required(
             "imports::tests::every_import_source_respects_signature_policy",
         );
-        let required = std::env::var("BUZZ_REQUIRE_PLUGIN_SIGNATURES").as_deref() == Ok("1");
+        let required = std::env::var("COLMENIS_REQUIRE_PLUGIN_SIGNATURES").as_deref() == Ok("1");
         let git = Git::new().unwrap();
         git.run(&["init", "--template=", "repository"], LIMIT)
             .unwrap();

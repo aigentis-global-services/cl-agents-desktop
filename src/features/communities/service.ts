@@ -164,7 +164,7 @@ export function createCommunities(
     try {
       if (persist && next.viewer)
         localStorage.setItem(
-          `buzz-client.v1:${next.viewer}`,
+          `colmenis-client.v1:${next.viewer}`,
           JSON.stringify({
             profile: next.profile,
             memberships: [...next.memberships, ...unresolvedMemberships].map(
@@ -306,7 +306,7 @@ export function createCommunities(
         let saved = empty();
         let seeded = false;
         try {
-          const stored = localStorage.getItem(`buzz-client.v1:${viewer}`);
+          const stored = localStorage.getItem(`colmenis-client.v1:${viewer}`);
           const raw = JSON.parse(stored ?? "null");
           if (raw)
             saved = {

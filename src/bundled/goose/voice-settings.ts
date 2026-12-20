@@ -5,7 +5,7 @@ const ENDPOINT = "GOOSE_LIVE_VOICE_ENDPOINT";
 const KEY = "GOOSE_LIVE_VOICE_API_KEY";
 const MODEL = "GOOSE_LIVE_VOICE_MODEL";
 const VOICE = "GOOSE_LIVE_VOICE";
-const ENABLED = "buzz.goose.voice.enabled";
+const ENABLED = "colmenis.goose.voice.enabled";
 export type VoiceSettings = {
   endpoint: string;
   model: string;
@@ -37,7 +37,7 @@ export function voiceEndpoint(value: string): string {
   return endpoint;
 }
 
-/** Serializes only this device's Buzz writes and starts. Goose CLI writers
+/** Serializes only this device's Colmenis writes and starts. Goose CLI writers
  * are independent; goose itself must read credentials fresh on each start. */
 export class GooseVoiceSettings {
   private tail: Promise<unknown> = Promise.resolve();

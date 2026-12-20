@@ -20,7 +20,7 @@ it("says nothing in a build without an organization", () => {
 });
 
 it("tells the person that organization agents use the gateway, with its models and budget", async () => {
-  vi.stubEnv("VITE_BUZZ_FEDERATED_IDENTITY", "1");
+  vi.stubEnv("VITE_COLMENIS_FEDERATED_IDENTITY", "1");
   invoke.mockResolvedValue({
     state: "ready",
     models: ["claude-sonnet-5", "claude-opus-5-5"],
@@ -34,7 +34,7 @@ it("tells the person that organization agents use the gateway, with its models a
 });
 
 it("says why the gateway cannot serve the person", async () => {
-  vi.stubEnv("VITE_BUZZ_FEDERATED_IDENTITY", "1");
+  vi.stubEnv("VITE_COLMENIS_FEDERATED_IDENTITY", "1");
   invoke.mockResolvedValue({ state: "revoked" });
   render(<OrganizationGatewayRow />);
   expect(await screen.findByText(/revoked your access/)).toBeTruthy();

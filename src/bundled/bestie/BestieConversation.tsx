@@ -54,7 +54,7 @@ import { MessageManagementStatus } from "../../features/messages/MessageManageme
 import type { Navigation } from "../../features/navigation/controller";
 import type { PageNavigation } from "../../features/navigation/service";
 import { targetKey } from "../../features/navigation/targets";
-import { buzzLinkTarget } from "../../features/navigation/buzz-links";
+import { colmenisLinkTarget } from "../../features/navigation/colmenis-links";
 import { panelOpening, type PanelOpening } from "../../features/panels/service";
 import {
   profileHistoryBase,
@@ -306,7 +306,7 @@ export function BestieConversation({
   };
   const openLink = (url: string, pane?: "main" | "side") => {
     if (!session.viewer) return false;
-    const target = buzzLinkTarget(url, {
+    const target = colmenisLinkTarget(url, {
       viewer: session.viewer,
       communityOrigin: scope.slice(0, -65),
     });
@@ -594,8 +594,8 @@ export function BestieConversation({
         if (closeAll()) event.preventDefault();
       });
     };
-    window.addEventListener("buzz:close-all-tabs", close);
-    return () => window.removeEventListener("buzz:close-all-tabs", close);
+    window.addEventListener("colmenis:close-all-tabs", close);
+    return () => window.removeEventListener("colmenis:close-all-tabs", close);
   });
   // Close All can remove both the focused content and its context menu.
   // Keep surviving controls focused; otherwise return to the main conversation.

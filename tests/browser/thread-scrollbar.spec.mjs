@@ -83,8 +83,8 @@ test(
   { tag: "@classic-scrollbars" },
   async ({ page, app }, testInfo) => {
     test.skip(
-      process.platform !== "linux" && !process.env.BUZZ_CLASSIC_SCROLLBARS,
-      "Set BUZZ_CLASSIC_SCROLLBARS=1 on a Mac whose scrollbars take space",
+      process.platform !== "linux" && !process.env.COLMENIS_CLASSIC_SCROLLBARS,
+      "Set COLMENIS_CLASSIC_SCROLLBARS=1 on a Mac whose scrollbars take space",
     );
     const { history, handle } = await openThread(page, app);
     const readings = [];
@@ -139,7 +139,7 @@ test(
       if (threadOpen) {
         await page
           .locator(
-            '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
+            '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
           )
           .click();
         await expect(handle).toBeHidden();

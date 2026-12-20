@@ -40,7 +40,7 @@ fn launch_port(
         return Ok(None);
     };
     if dev_viewer.is_some_and(|value| !value.is_empty()) {
-        return Err("requires BUZZ_DEV_VIEWER= to disable the legacy identity broker".into());
+        return Err("requires COLMENIS_DEV_VIEWER= to disable the legacy identity broker".into());
     }
     let suffix = config
         .identifier
@@ -66,7 +66,7 @@ fn launch_port(
         .filter(|value| !value.is_empty() && value.bytes().all(|byte| byte.is_ascii_digit()))
         .and_then(|value| value.parse::<u16>().ok())
         .filter(|port| (1024..=65436).contains(port))
-        .ok_or("BUZZ_NATIVE_MCP_PORT must be an integer from 1024 to 65436")?;
+        .ok_or("COLMENIS_NATIVE_MCP_PORT must be an integer from 1024 to 65436")?;
     Ok(Some(port))
 }
 
@@ -125,7 +125,7 @@ mod tests {
             Some("legacy-viewer".into())
         )
         .unwrap_err()
-        .contains("BUZZ_DEV_VIEWER"));
+        .contains("COLMENIS_DEV_VIEWER"));
     }
 
     #[test]

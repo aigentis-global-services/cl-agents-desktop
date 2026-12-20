@@ -35,6 +35,11 @@ import {
   type ThreadFollows,
   type ThreadFollowStorage,
 } from "./thread-follows";
+import {
+  WORKFLOW_MENTION_TAG,
+  WORKFLOW_OWNER_TAG,
+  WORKFLOW_TAG,
+} from "../../shared/wire-format";
 
 export type UnreadSnapshot = Readonly<{
   target: ReadTarget;
@@ -752,10 +757,10 @@ export function createUnread({
       event.kind === 9 &&
       relayAuthor &&
       event.pubkey === relayAuthor &&
-      tagged("buzz:workflow", "true") &&
-      tagged("buzz:workflow-owner", viewer)
+      tagged(WORKFLOW_TAG, "true") &&
+      tagged(WORKFLOW_OWNER_TAG, viewer)
     )
-      return tagged("buzz:workflow-mention", viewer);
+      return tagged(WORKFLOW_MENTION_TAG, viewer);
     return true;
   }
   function markReferenced(event: RelayEvent) {

@@ -48,7 +48,7 @@ type Progress = {
   operations: Record<string, string>;
 };
 
-const receiptPrefix = (scope: string) => `buzz-channel-setup.v2:${scope}:`;
+const receiptPrefix = (scope: string) => `colmenis-channel-setup.v2:${scope}:`;
 
 /** Drops one community's unfinished setup receipts once the viewer has left it;
  * their operations have no outbox left to retire against. */

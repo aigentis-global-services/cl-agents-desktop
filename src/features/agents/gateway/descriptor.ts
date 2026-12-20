@@ -3,15 +3,15 @@ import {
   foldHeader,
   GATEWAY_ROLES,
   type GatewayRole,
-  isBuzzUuid,
+  isColmenisUuid,
 } from "./contract.ts";
 
-/** The deployment descriptor `BUZZ_AGENT_GATEWAY`: non-secret routing data
+/** The deployment descriptor `COLMENIS_AGENT_GATEWAY`: non-secret routing data
  * for one agent gateway. It names the gateway origin, the exact communities
  * whose local agent memberships route through it, the access check's path,
  * the context header profile and each harness's upstream base. It carries no
  * credential. Values come from the build's input; an omitted launcher_client
- * defaults to "buzz". Compiled into the frontend, and validated independently
+ * defaults to "colmenis". Compiled into the frontend, and validated independently
  * by native, which compiles only what it enforces. Unset or blank turns
  * gateway routing off everywhere; anything else must be a valid version 2
  * descriptor, or the build fails. */
@@ -122,7 +122,7 @@ const MESSAGES: Record<DescriptorError, string> = {
 
 export class GatewayDescriptorError extends Error {
   constructor(readonly code: DescriptorError) {
-    super(`BUZZ_AGENT_GATEWAY is invalid: ${MESSAGES[code]}.`);
+    super(`COLMENIS_AGENT_GATEWAY is invalid: ${MESSAGES[code]}.`);
   }
 }
 
@@ -163,7 +163,7 @@ export function parseGatewayDescriptor(raw: string): GatewayDescriptor | null {
   }
   if (!plain(value)) return fail("keys");
   if (value.version !== 2) fail("version");
-  if (keys({ launcher_client: "buzz", ...value }) !== KEYS) fail("keys");
+  if (keys({ launcher_client: "colmenis", ...value }) !== KEYS) fail("keys");
 
   const gateway = typeof value.gateway === "string" ? value.gateway : "";
   const url = URL.canParse(gateway) ? new URL(gateway) : null;
@@ -180,7 +180,7 @@ export function parseGatewayDescriptor(raw: string): GatewayDescriptor | null {
     if (
       !plain(community) ||
       keys(community) !== "id,origin" ||
-      !isBuzzUuid(community.id)
+      !isColmenisUuid(community.id)
     )
       return fail("communities");
     try {
@@ -201,7 +201,7 @@ export function parseGatewayDescriptor(raw: string): GatewayDescriptor | null {
   if (!isPath(value.access_path)) fail("path");
 
   const launcherClient =
-    value.launcher_client === undefined ? "buzz" : value.launcher_client;
+    value.launcher_client === undefined ? "colmenis" : value.launcher_client;
   if (typeof launcherClient !== "string" || !LAUNCHER.test(launcherClient))
     fail("launcher_client");
 
@@ -272,10 +272,10 @@ export function parseGatewayDescriptor(raw: string): GatewayDescriptor | null {
 /** At most this many descriptors in `src/bundled/org-gateways.json`. */
 const ORG_GATEWAY_LIMIT = 8;
 
-/** The build's descriptor: an explicit `BUZZ_AGENT_GATEWAY` when one is
+/** The build's descriptor: an explicit `COLMENIS_AGENT_GATEWAY` when one is
  * set, else the entry of `src/bundled/org-gateways.json` (an organization's
  * packaged descriptors, `[]` in open-source builds) that lists the build's
- * `BUZZ_DEFAULT_COMMUNITY_URL`, else none. Every listed entry is checked
+ * `COLMENIS_DEFAULT_COMMUNITY_URL`, else none. Every listed entry is checked
  * even when none is chosen, and no community may be listed twice, so a bad
  * file fails every build that carries it. Native selects the same way
  * (`crates/plugin-manager/src/gateway.rs`); the shared vectors pin both. */
@@ -328,7 +328,9 @@ export function selectGatewayDescriptor(
 
 /** This build's descriptor. Vite validated it, so it parses. */
 export function gatewayDescriptor(): GatewayDescriptor | null {
-  return parseGatewayDescriptor(import.meta.env.VITE_BUZZ_AGENT_GATEWAY ?? "");
+  return parseGatewayDescriptor(
+    import.meta.env.VITE_COLMENIS_AGENT_GATEWAY ?? "",
+  );
 }
 
 /** An absolute path of plain segments: no dot segments, empty segments,

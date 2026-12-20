@@ -19,7 +19,11 @@ import styles from "./Channels.module.css";
 import { focusDock } from "./useCoveredByDock";
 
 const launcherOrder = (key: string) =>
-  key === "buzz.huddles/huddles" ? 2 : key === "buzz.github/object" ? 1 : 0;
+  key === "colmenis.huddles/huddles"
+    ? 2
+    : key === "colmenis.github/object"
+      ? 1
+      : 0;
 
 /** A retained side panel opening; it holds no DOM elements. */
 export type ChannelDrawerOpening = Readonly<{

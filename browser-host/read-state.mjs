@@ -106,7 +106,7 @@ export function signReadState(
   }
 }
 
-// Buzz Thread Follow Choices: a second, separately validated own-slot shape.
+// Colmenis Thread Follow Choices: a second, separately validated own-slot shape.
 // It shares nothing with the read-state checks above, so neither loosens the other.
 const FOLLOW_COORDINATE = /^thread-follows:[0-9a-f]{32}$/;
 function followCoordinate(event) {

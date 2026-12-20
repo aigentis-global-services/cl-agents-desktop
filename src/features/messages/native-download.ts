@@ -61,6 +61,6 @@ export async function downloadNativeFile(file: Blob, name: string) {
   return invoke<string>(
     "file_download",
     new Uint8Array(await file.arrayBuffer()),
-    { headers: { "x-buzz-file-name": encodeURIComponent(name) } },
+    { headers: { "x-colmenis-file-name": encodeURIComponent(name) } },
   );
 }

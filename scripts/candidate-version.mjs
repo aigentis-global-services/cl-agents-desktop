@@ -4,8 +4,8 @@ import { join } from "node:path";
 
 const {
   RUNNER_TEMP: temp,
-  BUZZ_UPDATER_PUBLIC_KEY: pubkey,
-  BUZZ_UPDATER_ENDPOINT: endpoint,
+  COLMENIS_UPDATER_PUBLIC_KEY: pubkey,
+  COLMENIS_UPDATER_ENDPOINT: endpoint,
   RELEASE_VERSION: release,
   PREVIEW_VERSION: preview,
 } = process.env;

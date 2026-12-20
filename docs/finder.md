@@ -3,7 +3,7 @@
 You often remember a piece of a conversation, a name, or a word someone used,
 but not which channel or thread it was in. The finder lets you search for those
 pieces directly. Press ⌘P (Ctrl+P on Windows and Linux) to search the channel
-you're in, or ⌘⇧P (Ctrl+Shift+P) to search all of Buzz. Type a few letters and
+you're in, or ⌘⇧P (Ctrl+Shift+P) to search all of Colmenis. Type a few letters and
 see matching messages as you type, with a preview of each one in context.
 Press Enter to jump to the message.
 
@@ -22,19 +22,19 @@ The finder is off by default. Enable it in Settings → Plugins.
 | ⌘P and ⌘⇧P in the app (`index.tsx`) | Done; the plugin is off until you enable it |
 | Filling the index from your account (`sync.ts`) | Done; channel paging has tests |
 | This channel | Done, with older history read as needed |
-| All of Buzz | Done: this device at once, then the relay after a typing pause |
+| All of Colmenis | Done: this device at once, then the relay after a typing pause |
 | Reading ahead in the channels you use most | Done, with tests and a model of how much it finds |
 | Saving the index between launches | Not started: it is rebuilt each launch |
 | Clear cache empties the index | Not yet: it empties on restart or sign-out |
 | Edited messages | Not yet: the finder shows the original text |
-| A commands list (run any Buzz shortcut) | Not started: Buzz can't run a shortcut by its ID yet |
+| A commands list (run any Colmenis shortcut) | Not started: Colmenis can't run a shortcut by its ID yet |
 
 ## The two searches
 
 | Key | Searches |
 | --- | --- |
-| ⌘P (Ctrl+P) | **This channel**, when a conversation is open. Elsewhere, **All of Buzz**. It works while you type. |
-| ⌘⇧P (Ctrl+Shift+P) | **All of Buzz**. Not while typing in a text field, where it's Spoiler formatting. |
+| ⌘P (Ctrl+P) | **This channel**, when a conversation is open. Elsewhere, **All of Colmenis**. It works while you type. |
+| ⌘⇧P (Ctrl+Shift+P) | **All of Colmenis**. Not while typing in a text field, where it's Spoiler formatting. |
 
 The switch under the search field changes between them, and so does pressing
 the other key while Finder is open. The text you typed stays when you switch.
@@ -47,10 +47,10 @@ Settings → Shortcuts.
   when it searched the whole channel. Closing or switching stops the read.
   Reopening resumes where it left off. Join a public preview before searching
   its history here.
-- **All of Buzz** shows matches from this device at once. After a short pause
+- **All of Colmenis** shows matches from this device at once. After a short pause
   in typing, with at least three letters in the last word, it also asks the
   relay, which searches every message you can read, including public channels
-  you haven't joined. Those hits appear below, under **More from all of Buzz**,
+  you haven't joined. Those hits appear below, under **More from all of Colmenis**,
   ranked the same way. Rows you're looking at never move: once relay rows show,
   the device rows above them hold still until you change the text. Relay rows
   for earlier text clear as soon as you change it, so Enter can't open one
@@ -99,7 +99,7 @@ The index starts with three sources:
 - **The channels you use most.** After that first read, the finder reads the
   newest 500 messages of up to 16 channels you visit and search most. See
   [Reading ahead](#reading-ahead).
-- **Everything else Buzz receives from channels you're in** while it's open:
+- **Everything else Colmenis receives from channels you're in** while it's open:
   new messages as they arrive, and older ones as you scroll past them. These
   cost no extra relay reads; the app already fetched them.
 
@@ -174,7 +174,7 @@ start typing:
 | 60,000 | 37% | 66% | 74% |
 | 200,000 | 21% | 58% | 61% |
 
-It's a model: real numbers depend on how you use Buzz. It does show the shape.
+It's a model: real numbers depend on how you use Colmenis. It does show the shape.
 Reading ahead roughly doubles what's already there in a busy community, and
 spreading the same reads over more channels beats reading deeper.
 
@@ -182,7 +182,7 @@ The read-ahead adds at most 8,000 messages. For a 25,000-message index, that
 is about 4 MB more memory and a little over 1 ms more per keystroke.
 
 The counts start empty, so the first session after you turn Finder on reads
-ahead nothing. They build up as you use Buzz.
+ahead nothing. They build up as you use Colmenis.
 
 ## How fast it is
 
@@ -249,5 +249,5 @@ Use `?channel=c0` to make **This channel** available; it opens there. Search
 for `quartz` to find notes among 3,000 signed messages; only the newest 300
 start in the index. Try a word with no matches to reach the end. Use
 `?channel=c0&history=6000` with a word that has no matches to reach the
-5,000-message cap and try **Keep going**. Choose **All of Buzz** in the switch,
+5,000-message cap and try **Keep going**. Choose **All of Colmenis** in the switch,
 or press ⌘⇧P, to see device matches with relay hits below them.

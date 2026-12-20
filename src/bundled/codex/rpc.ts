@@ -33,7 +33,7 @@ export type ToolReply = {
   )[];
 };
 
-/** Answers a Buzz tool call; `contextTokens` is its thread's context size
+/** Answers a Colmenis tool call; `contextTokens` is its thread's context size
  * when it called, undefined when unknown. */
 export type ToolHandler = (
   call: ToolCall,
@@ -106,8 +106,8 @@ export class AppServer {
       "initialize",
       {
         clientInfo: {
-          name: "buzz_codex_plugin",
-          title: "Buzz Codex",
+          name: "colmenis_codex_plugin",
+          title: "Colmenis Codex",
           version: "0.1.0",
         },
         capabilities: {
@@ -212,7 +212,7 @@ export class AppServer {
             error: {
               code: -32601,
               message:
-                "Buzz Codex runs with approvalPolicy=never; interactive requests are unsupported",
+                "Colmenis Codex runs with approvalPolicy=never; interactive requests are unsupported",
             },
           }).catch((error) => this.fail(error));
         } else {
@@ -317,7 +317,7 @@ export class AppServer {
     this.fail(
       new Error(
         cleanup
-          ? `Buzz closed the Codex connection after ${cleanup} failed`
+          ? `Colmenis closed the Codex connection after ${cleanup} failed`
           : "Codex connection closed",
       ),
     );

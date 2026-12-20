@@ -69,7 +69,7 @@
 
 /* LoadingRegion owns the delay. Overlay its status in the empty card area so
    slow artwork has visible feedback without reserving a row above the card. */
-.preview [class~="buzz-loading-region-feedback"]:not(:has([role="alert"])) {
+.preview [class~="colmenis-loading-region-feedback"]:not(:has([role="alert"])) {
   position: absolute;
   top: 50%;
   width: 100%;

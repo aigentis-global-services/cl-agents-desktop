@@ -127,7 +127,7 @@ export function AgentShareRecipients({
         onValueChange={onQueryChange}
         maxLength={256}
       />
-      <div className={`${styles.results} buzz-thin-scrollbar`}>
+      <div className={`${styles.results} colmenis-thin-scrollbar`}>
         {group(`Sending to · ${chosen.length}`, [...chosen], true)}
         {group("People", people)}
         {group("Channels", channels)}

@@ -187,7 +187,7 @@ it("offers voice for a capable agent DM, explains automatic joining, and keeps o
     owner: "viewer",
     place: "here",
     relay: "https://example.com",
-    type: "buzz.codex/codex",
+    type: "colmenis.codex/codex",
   };
   const choices = {
     ...store.session.agentChoices.snapshot(),
@@ -248,7 +248,8 @@ it("offers voice for a capable agent DM, explains automatic joining, and keeps o
   const agents = {
     snapshot: () => agentSnapshot,
     subscribe: () => () => {},
-    types: () => (voice ? [{ key: "buzz.codex/codex", voice: () => {} }] : []),
+    types: () =>
+      voice ? [{ key: "colmenis.codex/codex", voice: () => {} }] : [],
   } as unknown as import("../../features/agents/service").Agents;
   const props = {
     agents,

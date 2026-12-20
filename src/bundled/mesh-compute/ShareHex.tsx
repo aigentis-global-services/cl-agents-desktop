@@ -1,4 +1,4 @@
-// Sharing status glyph from block/buzz MeshComputeSettingsCard
+// Sharing status glyph from aigentis-global-services/cl-agents-core MeshComputeSettingsCard
 // (sandro/shared-compute-fresh). Decorative: the status line owns the words.
 import {
   HexagonFilledIcon,

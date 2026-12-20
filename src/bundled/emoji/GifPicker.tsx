@@ -87,7 +87,7 @@ export function GifPicker({
           }}
         />
       </div>
-      <div className={`${styles.gifResults} buzz-thin-scrollbar`}>
+      <div className={`${styles.gifResults} colmenis-thin-scrollbar`}>
         {unavailable ? (
           <div
             className={styles.gifEmpty}

@@ -71,8 +71,8 @@ it("keeps typing focus while arrows select results and Enter opens the selection
     <PageSearch
       pages={[
         {
-          key: "buzz.channels/channels",
-          pluginId: "buzz.channels",
+          key: "colmenis.channels/channels",
+          pluginId: "colmenis.channels",
           id: "channels",
           title: "Channels",
           revision: "bundled",
@@ -167,7 +167,7 @@ it("closes search when the backdrop is clicked", async () => {
   render(<PageSearch pages={[]} onSelect={vi.fn()} />);
   await user.click(screen.getByRole("button", { name: "Search Colmenis" }));
   expect(screen.getByRole("dialog", { name: "Search Colmenis" })).toBeVisible();
-  const backdrop = document.querySelector(".buzz-dialog-backdrop");
+  const backdrop = document.querySelector(".colmenis-dialog-backdrop");
   expect(backdrop).not.toBeNull();
   await user.click(backdrop as Element);
   await vi.waitFor(() =>
@@ -188,8 +188,8 @@ it("keeps result shortcuts without badges and follows the hovered row", async ()
     <PageSearch
       pages={[
         {
-          key: "buzz.channels/channels",
-          pluginId: "buzz.channels",
+          key: "colmenis.channels/channels",
+          pluginId: "colmenis.channels",
           id: "channels",
           title: "Channels",
           revision: "bundled",
@@ -483,7 +483,7 @@ async function bestieSearch() {
   const community = { selected: "wss://relay.example", viewer: viewer.pubkey };
   let navigation = {
     entry: {
-      target: { kind: "page", pluginId: "buzz.bestie", pageId: "bestie" },
+      target: { kind: "page", pluginId: "colmenis.bestie", pageId: "bestie" },
     },
   };
   const listeners = new Set<() => void>();
@@ -514,8 +514,8 @@ async function bestieSearch() {
       <PageSearch
         pages={[
           {
-            key: "buzz.channels/channels",
-            pluginId: "buzz.channels",
+            key: "colmenis.channels/channels",
+            pluginId: "colmenis.channels",
             id: "channels",
             title: "Channels",
             revision: "bundled",
@@ -618,7 +618,7 @@ it("scopes Command F to another conversation, not the Bestie DM, while a Bestie 
 it("opens nothing with Command F on another page while a Bestie DM exists", async () => {
   const f = await bestieSearch();
   try {
-    f.navigate({ kind: "page", pluginId: "buzz.agents", pageId: "agents" });
+    f.navigate({ kind: "page", pluginId: "colmenis.agents", pageId: "agents" });
     f.press("f");
     await act(async () => {});
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -722,8 +722,8 @@ it("does not open a DM that finishes opening after search closed and reopened", 
       <PageSearch
         pages={[
           {
-            key: "buzz.channels/channels",
-            pluginId: "buzz.channels",
+            key: "colmenis.channels/channels",
+            pluginId: "colmenis.channels",
             id: "channels",
             title: "Channels",
             revision: "bundled",
@@ -1144,8 +1144,8 @@ it("finds and opens saved conversations while the community is unreachable or st
       <PageSearch
         pages={[
           {
-            key: "buzz.channels/channels",
-            pluginId: "buzz.channels",
+            key: "colmenis.channels/channels",
+            pluginId: "colmenis.channels",
             id: "channels",
             title: "Channels",
             revision: "bundled",
@@ -1354,8 +1354,8 @@ async function askSearch(existingDraft?: {
       <PageSearch
         pages={[
           {
-            key: "buzz.channels/channels",
-            pluginId: "buzz.channels",
+            key: "colmenis.channels/channels",
+            pluginId: "colmenis.channels",
             id: "channels",
             title: "Channels",
             revision: "bundled",
@@ -1533,8 +1533,8 @@ function memorySearch() {
     <PageSearch
       pages={[
         {
-          key: "buzz.channels/channels",
-          pluginId: "buzz.channels",
+          key: "colmenis.channels/channels",
+          pluginId: "colmenis.channels",
           id: "channels",
           title: "Channels",
           revision: "bundled",
@@ -1725,7 +1725,7 @@ it("lets an app shortcut that runs inside search keep a chord the field's Contro
     );
     expect(find).toHaveBeenCalledOnce();
     expect(t.field()).toHaveAttribute("aria-activedescendant", rows[1]?.id);
-    // Search Buzz's own Control+K runs nothing inside search, so it steps.
+    // Search Colmenis's own Control+K runs nothing inside search, so it steps.
     await userEvent.keyboard("{Control>}k{/Control}");
     expect(t.field()).toHaveAttribute("aria-activedescendant", rows[0]?.id);
     expect(find).toHaveBeenCalledOnce();

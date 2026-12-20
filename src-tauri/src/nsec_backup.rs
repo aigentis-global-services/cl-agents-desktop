@@ -10,7 +10,7 @@ use crate::{
     oauth_callback::{OAuthCallbackHost, OAuthRequest},
 };
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
-use buzz_nsec_backup::{Client, Recovery};
+use colmenis_nsec_backup::{Client, Recovery};
 use secp256k1::{PublicKey, Secp256k1, SecretKey, XOnlyPublicKey};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -180,7 +180,7 @@ enum ReadError {
     /// expired by this device's clock.
     SignedOut,
     /// A 403 on `current` (`me` only ever answers 401): the session lacks the
-    /// Buzz user capability or the account its USER role (kgoose's
+    /// Colmenis user capability or the account its USER role (kgoose's
     /// `unauthorized`), which no retry or new sign-in changes.
     NotOffered,
     /// The request never got an answer (network, DNS, TLS).
@@ -224,15 +224,15 @@ fn restore_login_url(service_url: &str, challenge: &str) -> Result<url::Url> {
     login
         .query_pairs_mut()
         .append_pair("type", "cli")
-        .append_pair("product", "buzz")
+        .append_pair("product", "colmenis")
         .append_pair("purpose", "nsec_recovery")
         .append_pair("code_challenge", challenge)
         .append_pair("code_challenge_method", "S256");
     Ok(login)
 }
 /// Enrollment or upload errors, which keep the HTTP status but never the body.
-fn classify(error: buzz_nsec_backup::Error, upload: bool) -> Failure {
-    use buzz_nsec_backup::Error::*;
+fn classify(error: colmenis_nsec_backup::Error, upload: bool) -> Failure {
+    use colmenis_nsec_backup::Error::*;
     match error {
         HttpStatus(401) => Failure::SignedOut,
         HttpStatus(403) if upload => Failure::OtherKeyLinked,
@@ -291,8 +291,8 @@ pub(crate) struct NsecBackupHost {
 impl Default for NsecBackupHost {
     fn default() -> Self {
         let config = crate::nsec_backup_config::configured(
-            option_env!("BUZZ_NSEC_BACKUP_SERVICE_URL"),
-            option_env!("BUZZ_NSEC_BACKUP_NAMESPACE"),
+            option_env!("COLMENIS_NSEC_BACKUP_SERVICE_URL"),
+            option_env!("COLMENIS_NSEC_BACKUP_NAMESPACE"),
         )
         .ok()
         .flatten();
@@ -305,10 +305,11 @@ impl Default for NsecBackupHost {
         }
     }
 }
-/// Whether this build was compiled with `BUZZ_NSEC_BACKUP_CONSENT=managed`.
+/// Whether this build was compiled with `COLMENIS_NSEC_BACKUP_CONSENT=managed`.
 /// build.rs rejects managed consent without configured backup.
 fn managed_build() -> bool {
-    crate::nsec_backup_config::managed(option_env!("BUZZ_NSEC_BACKUP_CONSENT"), true) == Ok(true)
+    crate::nsec_backup_config::managed(option_env!("COLMENIS_NSEC_BACKUP_CONSENT"), true)
+        == Ok(true)
 }
 
 impl NsecBackupHost {
@@ -462,8 +463,8 @@ impl NsecBackupHost {
     fn service_allowed(&self) -> bool {
         service_allowed_for(
             self.config.as_ref().as_ref(),
-            buzzodz_plugins::BUILDERLAB_ORIGIN,
-            buzzodz_plugins::BUILDERLAB_API_BASE_PATH,
+            colmenisodz_plugins::BUILDERLAB_ORIGIN,
+            colmenisodz_plugins::BUILDERLAB_API_BASE_PATH,
         )
     }
     /// Hands over the NIP-FI session revision backups use, or `None` once it
@@ -739,7 +740,7 @@ impl NsecBackupHost {
         let enrollment = match client.enroll().await {
             Ok(enrollment) => enrollment,
             // Enrollment refuses an account with no binding; a later bind resolves it.
-            Err(buzz_nsec_backup::Error::HttpStatus(409)) => {
+            Err(colmenis_nsec_backup::Error::HttpStatus(409)) => {
                 return Ok(Outcome::Waiting(Waiting::NotLinked))
             }
             Err(error) => return Err(Stop::Failed(classify(error, false))),
@@ -927,12 +928,12 @@ impl NsecBackupHost {
         let current = api.current().await?;
         let client = Client::new(&config.service_url, &credential).map_err(|_| RETRY)?;
         let recovered = client.recover().await.map_err(|error| match error {
-            buzz_nsec_backup::Error::HttpStatus(404) => UNAVAILABLE.to_owned(),
+            colmenis_nsec_backup::Error::HttpStatus(404) => UNAVAILABLE.to_owned(),
             // The sign-in is stale or was already used: a fresh one recovers.
-            buzz_nsec_backup::Error::StepUpRequired => STEP_UP.to_owned(),
-            // Not a private org, or no Buzz user role: no retry changes it.
-            buzz_nsec_backup::Error::HttpStatus(403) => REFUSED.to_owned(),
-            buzz_nsec_backup::Error::Transport => OFFLINE.to_owned(),
+            colmenis_nsec_backup::Error::StepUpRequired => STEP_UP.to_owned(),
+            // Not a private org, or no Colmenis user role: no retry changes it.
+            colmenis_nsec_backup::Error::HttpStatus(403) => REFUSED.to_owned(),
+            colmenis_nsec_backup::Error::Transport => OFFLINE.to_owned(),
             _ => RETRY.to_owned(),
         })?;
         let (candidates, failed_count) = candidates(recovered);
@@ -1308,7 +1309,7 @@ impl Api {
     async fn current(&self) -> std::result::Result<Option<String>, ReadError> {
         let value: serde_json::Value = serde_json::from_slice(
             &self
-                .request("/v1/buzz/nostr-identities/current", true)
+                .request("/v1/colmenis/nostr-identities/current", true)
                 .await?,
         )
         .map_err(|_| RETRY)?;

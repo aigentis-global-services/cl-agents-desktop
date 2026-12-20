@@ -4,7 +4,7 @@ use super::pairing::{Approver, Human, Record, SIGN_IN_AGAIN};
 use super::{digest, on_relay, permitted, unsupported};
 use super::{full_budgets, spend, CredentialService, Failure, Unsigned};
 use crate::identity::EventTemplate;
-use buzz_agent_controller::{bounded, framed, CANVAS_MAX_EVENT_BYTES};
+use colmenis_agent_controller::{bounded, framed, CANVAS_MAX_EVENT_BYTES};
 use serde_json::json;
 use std::net::SocketAddr;
 
@@ -40,7 +40,7 @@ impl CredentialService {
         params: &[String],
         connection: Option<(SocketAddr, SocketAddr)>,
     ) -> Result<String, Failure> {
-        // A tool that names no relay pairs for the community open in Buzz.
+        // A tool that names no relay pairs for the community open in Colmenis.
         let (client, relay) = match params {
             [client] => (client, self.0.pairings.active()?),
             [client, relay] => (client, relay.clone()),
@@ -108,11 +108,13 @@ impl CredentialService {
         // The human key, lent to one purpose-bound operation.
         async fn with_secret<T: Send + 'static>(
             identity: &crate::identity::IdentityHost,
-            action: impl FnOnce(&buzz_agent_controller::Secret) -> Result<T, String> + Send + 'static,
+            action: impl FnOnce(&colmenis_agent_controller::Secret) -> Result<T, String>
+                + Send
+                + 'static,
         ) -> Result<T, Failure> {
             identity
                 .with_key(move |key, viewer| {
-                    action(&buzz_agent_controller::Secret::from_bytes(key, viewer)?)
+                    action(&colmenis_agent_controller::Secret::from_bytes(key, viewer)?)
                 })
                 .await
                 .map_err(|error| Failure::new("invalid_request", &error))

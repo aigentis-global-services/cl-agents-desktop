@@ -252,7 +252,7 @@ it("restores a chip only from chip data its snapshot keeps", () => {
     {
       source: folder.id,
       semantic: folder,
-      resource: { uri: "buzz://channel/c", label: "@notes" },
+      resource: { uri: "colmenis://channel/c", label: "@notes" },
     },
     {
       source: folder.id,

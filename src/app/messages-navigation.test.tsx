@@ -81,7 +81,7 @@ it("opens the Drafts & sent plugin page from global search inside Messages", asy
   ).toBeVisible();
   expect(services.navigation.snapshot().entry.target).toMatchObject({
     kind: "page",
-    pluginId: "buzz.drafts-and-sent",
+    pluginId: "colmenis.drafts-and-sent",
     pageId: "drafts-sent",
   });
   expect(screen.getByRole("tab", { name: "Messages" })).toHaveAttribute(
@@ -191,21 +191,21 @@ const legacyLinks = {
   "plugin page": {
     version: 1,
     kind: "page",
-    pluginId: "buzz.drafts-sent",
+    pluginId: "colmenis.drafts-sent",
     pageId: "drafts-sent",
     scope: null,
   },
   plugin: {
     version: 1,
     kind: "plugin",
-    pluginId: "buzz.drafts-sent",
+    pluginId: "colmenis.drafts-sent",
     pageId: "drafts-sent",
     scope: null,
   },
   "Messages route": {
     version: 1,
     kind: "page",
-    pluginId: "buzz.channels",
+    pluginId: "colmenis.channels",
     pageId: "channels",
     scope: null,
     route: { version: 1, params: "drafts-sent" },
@@ -217,7 +217,7 @@ it.each(Object.keys(legacyLinks) as (keyof typeof legacyLinks)[])(
     window.history.replaceState(
       null,
       "",
-      `/#buzz=${encodeURIComponent(JSON.stringify(legacyLinks[kind]))}`,
+      `/#colmenis=${encodeURIComponent(JSON.stringify(legacyLinks[kind]))}`,
     );
     services = createServices();
     const entryId = services.navigation.snapshot().entry.id;
@@ -232,7 +232,7 @@ it.each(Object.keys(legacyLinks) as (keyof typeof legacyLinks)[])(
     expect(services.navigation.snapshot().entry.target).toEqual({
       version: 1,
       kind: "page",
-      pluginId: "buzz.drafts-and-sent",
+      pluginId: "colmenis.drafts-and-sent",
       pageId: "drafts-sent",
       scope: null,
     });

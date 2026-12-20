@@ -5,7 +5,7 @@ import type { ReadFilter, RelayEvent } from "./events";
 
 export const REMINDER_KIND = 30300;
 
-/** Buzz's target dialect, shared with beta desktop and mobile (not the NIP-ER spec shape). */
+/** Colmenis's target dialect, shared with beta desktop and mobile (not the NIP-ER spec shape). */
 export type ReminderTarget = Readonly<{
   eventId: string;
   channelId: string;

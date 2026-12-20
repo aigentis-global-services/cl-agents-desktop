@@ -320,7 +320,7 @@ it("keeps chips beside a repaired wrapped link", () => {
 
 it("does not prepare a body without signed mentions or channel links", () => {
   vi.mocked(renderedProfileMentionParts).mockClear();
-  const body = `**${"x ".repeat(5000)}** @tomb https://example.org/buzz`;
+  const body = `**${"x ".repeat(5000)}** @tomb https://example.org/colmenis`;
   const view = preview(body, { mentions: [] }, { text: messagePreview(body) });
   expect(chips(view)).toEqual([]);
   expect(renderedProfileMentionParts).not.toHaveBeenCalled();
@@ -337,7 +337,7 @@ it("names joined channels a link reads as, as the conversation does", () => {
     },
   } as unknown as RelaySession;
   const body =
-    "see buzz://channel/beta, <buzz://channel/beta>, `buzz://channel/beta`, [label](buzz://channel/beta), buzz://channel/gone";
+    "see colmenis://channel/beta, <colmenis://channel/beta>, `colmenis://channel/beta`, [label](colmenis://channel/beta), colmenis://channel/gone";
   const shown = (edited?: true) =>
     render(
       <PreviewText
@@ -348,7 +348,7 @@ it("names joined channels a link reads as, as the conversation does", () => {
       />,
     ).container;
   expect(shown()).toHaveTextContent(
-    "see #Beta, #Beta, buzz://channel/beta, label, buzz://channel/gone",
+    "see #Beta, #Beta, colmenis://channel/beta, label, colmenis://channel/gone",
   );
   cleanup();
   expect(shown(true)).toHaveTextContent("see #Beta, #Beta,");
@@ -356,7 +356,7 @@ it("names joined channels a link reads as, as the conversation does", () => {
   // A protected entity or mention right after a link ends it, as in the
   // conversation, and still reads after the channel's name.
   const adjacent =
-    "buzz://channel/beta&#58;x, buzz://channel/beta&#46; and <buzz://channel/beta>@tomb";
+    "colmenis://channel/beta&#58;x, colmenis://channel/beta&#46; and <colmenis://channel/beta>@tomb";
   const view = render(
     <PreviewText
       text={messagePreview(adjacent)}
@@ -384,7 +384,7 @@ it("leads a joined channel's name with the icon its conversation link shows", ()
       subscribeList: () => () => {},
     },
   } as unknown as RelaySession;
-  const body = `buzz://channel/beta buzz://channel/vault buzz://channel/plan buzz://channel/pat buzz://channel/beta/${tomb} buzz://channel/gone`;
+  const body = `colmenis://channel/beta colmenis://channel/vault colmenis://channel/plan colmenis://channel/pat colmenis://channel/beta/${tomb} colmenis://channel/gone`;
   // Inside a link's hover card, whose link has a label of its own.
   const view = render(
     <LinkContentContext value="the hovered link">
@@ -412,9 +412,7 @@ it("leads a joined channel's name with the icon its conversation link shows", ()
     ["message-2", "Beta"],
   ]);
   // Readers hear each "#" once: no icon is read out.
-  expect(view).toHaveTextContent(
-    "#Beta #Vault Plan Pat Beta buzz://channel/gone",
-  );
+  expect(view).toHaveTextContent("#Beta #Vault Plan Pat Beta colmenis://cha…");
   expect(view.querySelector("svg:not([aria-hidden=true])")).toBeNull();
   expect(view.querySelector("a, button")).toBeNull();
 });

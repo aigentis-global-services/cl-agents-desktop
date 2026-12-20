@@ -218,7 +218,7 @@ export function HostedCommunities({
       ) {
         const currentAuth = await api.getAuth().catch(() => null);
         if (at !== generation.current || !activeRef.current()) return null;
-        if (currentAuth?.capabilities?.can_delete_buzz_communities === true)
+        if (currentAuth?.capabilities?.can_delete_colmenis_communities === true)
           for (const community of listed) {
             if (at !== generation.current || !activeRef.current()) return null;
             const accepted = acceptedDeletions.current.get(community.id ?? "");
@@ -397,7 +397,7 @@ export function HostedCommunities({
           "This deletion request no longer matches the current account. Sign in with the original account to check its status.",
         );
       setAuth(currentAuth);
-      if (currentAuth?.capabilities?.can_delete_buzz_communities !== true)
+      if (currentAuth?.capabilities?.can_delete_colmenis_communities !== true)
         throw new Error("Community deletion is no longer available.");
       await settleDeletion(pending, at, () =>
         api.admitDeletion(pending.request, "recovery"),
@@ -497,7 +497,7 @@ export function HostedCommunities({
     </Tooltip>
   ) : null;
   const deletionEnabled =
-    auth?.capabilities?.can_delete_buzz_communities === true;
+    auth?.capabilities?.can_delete_colmenis_communities === true;
   // A handoff belongs to the bound identity: whenever it changes, by a local
   // action or a refresh, drop the handoff and any clipboard result in flight.
   // Layout effect, so a stale handoff is never painted beside the new identity.

@@ -201,7 +201,7 @@ it("uses the author Colmenis shows for relay-signed messages, and keeps the sign
   });
   const index = indexContext(
     [yours, scouts, friends, relays],
-    // Its displayed author removes it, as Buzz allows.
+    // Its displayed author removes it, as Colmenis allows.
     [
       event({
         id: "6".repeat(64),

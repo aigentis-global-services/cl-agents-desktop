@@ -5,14 +5,14 @@ This Linux/macOS plugin uses the first-party source run’s `spawn` launcher. Lo
 ```json
 {
   "type": "source",
-  "provider": "buzz.agent-command-example/command",
+  "provider": "colmenis.agent-command-example/command",
   "config": {
-    "command": ["bash", "-c", "buzz mem_set --slug command-parent --text parent && bash -c 'buzz mem_set --slug command-child --text child' && echo identity-complete"]
+    "command": ["bash", "-c", "colmenis mem_set --slug command-parent --text parent && bash -c 'colmenis mem_set --slug command-child --text child' && echo identity-complete"]
   }
 }
 ```
 
-Use `watch_add` with an Interest, `type: "source"`, the provider above and the config above. Both memory writes belong to that agent. The final output wakes its saved conversation. Disabling the watch or Attention cancels the process and revokes the MCP connection. The host retains signing keys; scripts inherit one authenticated MCP session and a `buzz` executable for its tools. Commands run with the user's OS access.
+Use `watch_add` with an Interest, `type: "source"`, the provider above and the config above. Both memory writes belong to that agent. The final output wakes its saved conversation. Disabling the watch or Attention cancels the process and revokes the MCP connection. The host retains signing keys; scripts inherit one authenticated MCP session and a `colmenis` executable for its tools. Commands run with the user's OS access.
 
 For the executable regression, activate Hermit and run:
 

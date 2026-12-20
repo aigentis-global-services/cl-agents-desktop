@@ -1179,7 +1179,7 @@ it("lists each person with their Keycloak roles, last sign-in, agents and spend,
   expect(ana.getByText("Remote agents")).toBeVisible();
   expect(ana.getByText("Colmenis access")).toBeVisible();
   expect(
-    ana.getByText("buzz-agents, buzz-remote-agents, buzz-user"),
+    ana.getByText("colmenis-agents, colmenis-remote-agents, colmenis-user"),
   ).toBeVisible();
   expect(ana.getByText(/Dec 14, 2026/)).toBeVisible();
   expect(ana.getByText("1 agent")).toBeVisible();

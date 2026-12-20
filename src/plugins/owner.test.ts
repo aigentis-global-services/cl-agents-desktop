@@ -26,16 +26,16 @@ const ready = (...manifests: PluginManifest[]): ConfigurationState => ({
   },
 });
 const loading: ConfigurationState = { status: "loading" };
-const emoji = manifest("buzz.emoji", "Emoji");
+const emoji = manifest("colmenis.emoji", "Emoji");
 const counter = manifest("example.counter", "Counter");
 
 it("resolves a host-owned feature from its manifest before the catalog is read", () => {
   const snapshot = { hostOwned: [emoji], configuration: loading };
-  expect(resolveOwner(snapshot, "buzz.emoji")).toEqual({
+  expect(resolveOwner(snapshot, "colmenis.emoji")).toEqual({
     manifest: emoji,
     hostOwned: true,
   });
-  expect(ownerName(snapshot, "buzz.emoji")).toBe("Emoji");
+  expect(ownerName(snapshot, "colmenis.emoji")).toBe("Emoji");
 });
 
 it("resolves a catalog plugin as not host-owned", () => {
@@ -51,13 +51,13 @@ it("resolves the host-owned feature when a catalog entry shares its id", () => {
   // The manager never activates that entry: the host feature owns the id.
   const snapshot = {
     hostOwned: [emoji],
-    configuration: ready(manifest("buzz.emoji", "Shadowed emoji")),
+    configuration: ready(manifest("colmenis.emoji", "Shadowed emoji")),
   };
-  expect(resolveOwner(snapshot, "buzz.emoji")).toEqual({
+  expect(resolveOwner(snapshot, "colmenis.emoji")).toEqual({
     manifest: emoji,
     hostOwned: true,
   });
-  expect(ownerName(snapshot, "buzz.emoji")).toBe("Emoji");
+  expect(ownerName(snapshot, "colmenis.emoji")).toBe("Emoji");
 });
 
 it("resolves no owner for an id listed nowhere, and names it by the id", () => {

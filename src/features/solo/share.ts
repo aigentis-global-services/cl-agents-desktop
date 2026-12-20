@@ -31,7 +31,7 @@ export function canShareConversation(
 }
 
 export const soloChatLink = (id: string) =>
-  `buzz://channel/${encodeURIComponent(id)}`;
+  `colmenis://channel/${encodeURIComponent(id)}`;
 export const soloChatLinkMessage = (id: string, name = id.slice(0, 8)) =>
   `[${name.replace(/\s+/g, " ").replace(/[\\`[\]*_~<>&|]/g, "\\$&")}](${soloChatLink(id)})`;
 

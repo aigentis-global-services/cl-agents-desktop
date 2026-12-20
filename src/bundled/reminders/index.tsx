@@ -29,7 +29,7 @@ export const inject = [
 
 // The last check time per `<origin>:<viewer>`, so reminders that came due
 // while the app was closed notify on the next launch.
-const CHECKED_KEY = "buzz-reminders-checked.v1";
+const CHECKED_KEY = "colmenis-reminders-checked.v1";
 /** Labels change by the minute, so half a minute keeps them current. */
 const PAGE_TICK_MS = 30_000;
 const storage = () =>
@@ -79,7 +79,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     id: "reminders",
     label: "Reminders",
   });
-  const page = { pluginId: "buzz.reminders", pageId: "reminders" };
+  const page = { pluginId: "colmenis.reminders", pageId: "reminders" };
 
   ctx.effect(() => {
     // Per community, across sessions: reminders due at or before the baseline

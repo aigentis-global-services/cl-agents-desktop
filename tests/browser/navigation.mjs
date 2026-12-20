@@ -49,7 +49,7 @@ export async function newChat(page) {
   await openPage(page, "Messages");
   // The narrow drawer retains its startup owner while hidden from the AX tree.
   const sidebar = page.locator('aside[aria-label="Sidebar"]');
-  await expect(sidebar).not.toHaveAttribute("data-buzz-launch-pending");
+  await expect(sidebar).not.toHaveAttribute("data-colmenis-launch-pending");
   await expect(sidebar).not.toHaveAttribute("aria-busy", "true");
   if (page.viewportSize().width <= 650) {
     await settleShellToggle(page);

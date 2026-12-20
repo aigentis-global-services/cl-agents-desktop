@@ -138,7 +138,7 @@ export function remoteDmVoiceCalls(relay: RelayData, agents: Agents) {
           channelName: parent.name,
         };
         const agent = dmVoiceAgent(current, destination, agents, parent);
-        if (agent?.type !== "buzz.codex/codex") return [];
+        if (agent?.type !== "colmenis.codex/codex") return [];
         return recentHuddles(
           events,
           parent.id,
@@ -218,7 +218,7 @@ export function remoteDmVoiceCalls(relay: RelayData, agents: Agents) {
             },
             agents,
             channel,
-          )?.type === "buzz.codex/codex",
+          )?.type === "colmenis.codex/codex",
       )
       .map((channel) => channel.id)
       .sort();

@@ -89,8 +89,8 @@ export function Button({
         }
         onClick?.(event);
       }}
-      data-buzz-ui=""
-      className="buzz-button"
+      data-colmenis-ui=""
+      className="colmenis-button"
       data-variant={
         variant === "primary"
           ? "prominent"
@@ -109,17 +109,17 @@ export function Button({
     >
       {variant === "attention" && (
         <svg
-          className="buzz-button-attention"
+          className="colmenis-button-attention"
           aria-hidden="true"
           focusable="false"
         >
           <rect x="0.5" y="0.5" />
         </svg>
       )}
-      <span className="buzz-button-label">{children}</span>
+      <span className="colmenis-button-label">{children}</span>
       {loading && (
         <CircleNotchIcon
-          className="buzz-button-spinner"
+          className="colmenis-button-spinner"
           size={18}
           aria-hidden="true"
         />

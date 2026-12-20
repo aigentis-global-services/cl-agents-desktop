@@ -18,13 +18,13 @@ import { build } from "rolldown";
 const script = await readFile(new URL("./codex.sh", import.meta.url), "utf8");
 
 const root = await realpath(
-  await mkdtemp(join(tmpdir(), "buzz-codex-isolation-")),
+  await mkdtemp(join(tmpdir(), "colmenis-codex-isolation-")),
 );
 const shared = join(root, "desktop");
 const isolated =
   process.platform === "darwin"
-    ? join(root, "Library/Application Support/Buzz/codex-home")
-    : join(root, "data/buzz/codex-home");
+    ? join(root, "Library/Application Support/Colmenis/codex-home")
+    : join(root, "data/colmenis/codex-home");
 const servers = [];
 const model = createServer((request, response) => {
   request.resume();
@@ -113,7 +113,7 @@ requires_openai_auth = false
     CODEX_HOME: shared,
     CODEX_SQLITE_HOME: shared,
   };
-  // Buzz starts app-server through codex.sh; desktop runs Codex on the shared home.
+  // Colmenis starts app-server through codex.sh; desktop runs Codex on the shared home.
   const open = async (desktop = false) => {
     const rpc = new AppServer();
     servers.push(rpc);
@@ -217,7 +217,7 @@ requires_openai_auth = false
   );
   assert.equal(await has(restarted, newId), true);
   assert.equal(await has(restarted, desktopId), false);
-  // A conversation saved before Buzz had its own home is missing until the
+  // A conversation saved before Colmenis had its own home is missing until the
   // runtime has `codex.sh adopt` copy it, then continues from the copy.
   await assert.rejects(
     restarted.request("thread/resume", { threadId: desktopId }),
@@ -230,7 +230,7 @@ requires_openai_auth = false
       .id,
     desktopId,
   );
-  await turn(restarted, desktopId, "Copied fixture continues in Buzz");
+  await turn(restarted, desktopId, "Copied fixture continues in Colmenis");
   assert.deepEqual(await readFile(await rollout(shared, desktopId)), original);
   assert.ok(
     (await readFile(await rollout(isolated, desktopId))).length >

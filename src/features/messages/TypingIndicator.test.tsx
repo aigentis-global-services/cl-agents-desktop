@@ -1113,7 +1113,7 @@ it.each([false, true])(
     );
     await user.click(screen.getByRole("button", { name: /Open .* for Agent/ }));
     expect(open).toHaveBeenCalledExactlyOnceWith(
-      "buzz://channel/channel",
+      "colmenis://channel/channel",
       undefined,
     );
   },

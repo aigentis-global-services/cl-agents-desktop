@@ -380,7 +380,7 @@ function Fixture() {
     pages.snapshot,
     pages.snapshot,
   );
-  const [selection, select] = useState("buzz.channels");
+  const [selection, select] = useState("colmenis.channels");
   const entry = registered.find((page) => page.pluginId === selection);
   const Page = entry?.component;
   return (

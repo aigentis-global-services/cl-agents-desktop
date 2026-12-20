@@ -245,7 +245,7 @@ it("places the provider action beside Harness and disables it while creating", a
   );
   const action = within(dialog).getByRole("button", { name: "Sign in" });
   const harness = within(dialog).getByRole("combobox", { name: "Harness" });
-  expect(harness.closest(".buzz-preference-row")).toContainElement(action);
+  expect(harness.closest(".colmenis-preference-row")).toContainElement(action);
   expect(action).toBeEnabled();
   await user.type(within(dialog).getByLabelText("Name"), "Nova");
   await user.click(createButton());
@@ -2055,7 +2055,7 @@ describe("Recommended setup", () => {
   const goose = harness("goose", "Goose", () => true);
   beforeEach(() => {
     codexReady = true;
-    vi.stubEnv("VITE_BUZZ_RECOMMENDED_AGENT", JSON.stringify(candidates));
+    vi.stubEnv("VITE_COLMENIS_RECOMMENDED_AGENT", JSON.stringify(candidates));
   });
   afterEach(() => vi.unstubAllEnvs());
   const aiSettings = (dialog: HTMLElement) =>
@@ -2097,7 +2097,7 @@ describe("Recommended setup", () => {
 
   it("shows the distributor's recommendation without saving attribution on the agent", async () => {
     vi.stubEnv(
-      "VITE_BUZZ_RECOMMENDED_AGENT",
+      "VITE_COLMENIS_RECOMMENDED_AGENT",
       JSON.stringify({
         recommendedBy: "Example Co",
         description: "Prioritizes compatibility.",
@@ -2210,7 +2210,7 @@ describe("Recommended setup", () => {
 
   it("takes a harness's next candidate when its first model isn't offered", async () => {
     vi.stubEnv(
-      "VITE_BUZZ_RECOMMENDED_AGENT",
+      "VITE_COLMENIS_RECOMMENDED_AGENT",
       JSON.stringify([
         candidates[0],
         { ...candidates[0], model: "model-c", label: "Model C" },
@@ -2435,7 +2435,7 @@ describe("Recommended setup", () => {
     beforeEach(() => {
       signedIn = true;
       vi.stubEnv(
-        "VITE_BUZZ_RECOMMENDED_AGENT",
+        "VITE_COLMENIS_RECOMMENDED_AGENT",
         JSON.stringify([first, ...candidates]),
       );
     });
@@ -2450,8 +2450,8 @@ describe("Recommended setup", () => {
       expect(folded(rows)).toBe(false);
       expect(
         rows
-          .closest(".buzz-settings-group")
-          ?.parentElement?.closest(".buzz-settings-group"),
+          .closest(".colmenis-settings-group")
+          ?.parentElement?.closest(".colmenis-settings-group"),
       ).toBeNull();
       expect(within(dialog).queryByText("Model picker")).toBeNull();
       await user.type(within(dialog).getByLabelText("Name"), "Agent A");
@@ -2717,7 +2717,7 @@ describe("Recommended setup", () => {
   });
 
   it("is absent in builds without a recommendation", async () => {
-    vi.stubEnv("VITE_BUZZ_RECOMMENDED_AGENT", "");
+    vi.stubEnv("VITE_COLMENIS_RECOMMENDED_AGENT", "");
     const { agents, dialog, user } = setup([echo, goose, codex, hosted()]);
     expect(
       within(dialog).queryByRole("combobox", { name: "AI setup" }),

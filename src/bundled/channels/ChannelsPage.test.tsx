@@ -99,7 +99,10 @@ async function detailWorkspace(target: string) {
   };
 }
 
-it.each(["nostr:npub1example", "https://github.com/block/buzz/pull/4"])(
+it.each([
+  "nostr:npub1example",
+  "https://github.com/aigentis-global-services/cl-agents-core/pull/4",
+])(
   "keeps %s restorable through reconnect and same-scope reset, revoking old authority",
   async (target) => {
     const h = await detailWorkspace(target);
@@ -209,7 +212,7 @@ it("the actual workspace receives session-bound authority, never the page's reus
     const pending = host.navigation.open({
       version: 1,
       kind: "page",
-      pluginId: "buzz.channels",
+      pluginId: "colmenis.channels",
       pageId: "channels",
     });
     const parent = host.request(host.navigation.snapshot().attempt, {

@@ -12,7 +12,7 @@ import {
 const page = {
   version: 1,
   kind: "page",
-  pluginId: "buzz.bestie",
+  pluginId: "colmenis.bestie",
   pageId: "bestie",
 } as const;
 const route = {

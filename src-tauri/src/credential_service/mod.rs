@@ -1,8 +1,8 @@
-//! The local credential provider (block/buzz `docs/local-credential-provider.md`):
-//! a process the app launches for an agent, such as `buzz` run by a harness,
+//! The local credential provider (aigentis-global-services/cl-agents-core `docs/local-credential-provider.md`):
+//! a process the app launches for an agent, such as `colmenis` run by a harness,
 //! acts as that agent without its key. The key and sign-in session stay here.
 //!
-//! - A harness spawn gets a fresh 256-bit token in `BUZZ_CREDENTIAL_PROVIDER`,
+//! - A harness spawn gets a fresh 256-bit token in `COLMENIS_CREDENTIAL_PROVIDER`,
 //!   never written to disk. It acts for nobody until the runtime binds it to
 //!   the agent the process serves, once; a spare process is bound when taken.
 //! - The token dies with its process, and stops acting once its agent is
@@ -50,14 +50,17 @@ use tokio_util::sync::CancellationToken;
 use zeroize::Zeroizing;
 
 /// Set in a harness's environment: `{"url": …, "token": …}`.
-pub(crate) const ENV: &str = "BUZZ_CREDENTIAL_PROVIDER";
+pub(crate) const ENV: &str = "COLMENIS_CREDENTIAL_PROVIDER";
 
 /// A token this app was itself launched with belongs to another app's agent;
 /// dropped before any thread starts, so no process it spawns inherits it.
 pub(crate) fn drop_inherited() {
     std::env::remove_var(ENV);
 }
-const VERSION_HEADER: HeaderName = HeaderName::from_static("buzz-credential-provider");
+const VERSION_HEADER: HeaderName = HeaderName::from_static("colmenis-credential-provider");
+/// The version header sent by CLIs from before the Colmenis rename.
+// TODO(rename-cleanup): drop once no CLI sends only this header.
+const LEGACY_VERSION_HEADER: HeaderName = HeaderName::from_static("buzz-credential-provider");
 const VERSIONS: [u32; 1] = [1];
 const ENDPOINT: &str = "/v1";
 /// An agent event is at most 64 KiB of content and 256 tags of 4 KiB.
@@ -140,7 +143,7 @@ struct Protection {
     revision: u64,
 }
 impl Protection {
-    fn of(agent: &buzz_agent_controller::AppAgent) -> Option<Self> {
+    fn of(agent: &colmenis_agent_controller::AppAgent) -> Option<Self> {
         agent.protection.as_ref().map(|binding| Self {
             provider: binding.provider.clone(),
             revision: agent.protection_revision,
@@ -483,7 +486,7 @@ impl CredentialService {
             }
         });
     }
-    /// Revokes every pairing, before Buzz signs out: from the call, and
+    /// Revokes every pairing, before Colmenis signs out: from the call, and
     /// durably once the returned future succeeds.
     pub(crate) fn clear_pairings(
         &self,
@@ -810,7 +813,7 @@ async fn answer(
     let token = header(&request, headers::AUTHORIZATION)
         .and_then(|value| value.strip_prefix("Bearer "))
         .map(str::to_owned);
-    let version = header(&request, VERSION_HEADER).and_then(|value| value.trim().parse().ok());
+    let version = request_version(&request);
     let connection = request
         .extensions()
         .get::<loopback::Peer>()
@@ -827,6 +830,20 @@ async fn answer(
         .header(headers::CONTENT_TYPE, "application/json")
         .body(Full::new(reply.to_string().into()))
         .unwrap_or_default())
+}
+
+/// The protocol version a request asks for, from its version header or, when
+/// that is missing, the header CLIs sent before the Colmenis rename.
+fn request_version<B>(request: &Request<B>) -> Option<u32> {
+    let headers = request.headers();
+    headers
+        .get(VERSION_HEADER)
+        .or_else(|| headers.get(LEGACY_VERSION_HEADER))?
+        .to_str()
+        .ok()?
+        .trim()
+        .parse()
+        .ok()
 }
 
 /// The envelope answering one request body from the holder of `token`.

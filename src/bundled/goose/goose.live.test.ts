@@ -1,6 +1,6 @@
 // @vitest-environment node
 // Drives a real `goose-acp` with the owner's goose config: run with
-// GOOSE_ACP_BIN=/path/to/goose-acp. The Buzz tools are listed as the app lists
+// GOOSE_ACP_BIN=/path/to/goose-acp. The Colmenis tools are listed as the app lists
 // them, from a loopback HTTP MCP server that follows the app's native one;
 // their calls are recorded, not sent to a relay.
 import { spawn as spawnChild } from "node:child_process";
@@ -16,7 +16,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { respond } from "../../buzz-mcp/rpc";
+import { respond } from "../../colmenis-mcp/rpc";
 import {
   answerMcp,
   type HostProcessOptions,
@@ -186,7 +186,7 @@ type Send = {
   arguments?: { text?: string; final?: boolean };
 };
 
-/** A goose whose Buzz tool calls and own requests are recorded; sends
+/** A goose whose Colmenis tool calls and own requests are recorded; sends
  * succeed without reaching a relay. */
 async function live(env?: Readonly<Record<string, string | null>>) {
   const calls: Call[] = [];
@@ -204,7 +204,7 @@ async function live(env?: Readonly<Record<string, string | null>>) {
       };
     return respond(undefined, {}, message);
   };
-  const cwd = mkdtempSync(join(tmpdir(), "buzz-goose-"));
+  const cwd = mkdtempSync(join(tmpdir(), "colmenis-goose-"));
   const goose = await GooseProcess.start(spawn, {
     cwd,
     serve,
@@ -273,7 +273,7 @@ describe.skipIf(!BIN)("goose-acp", () => {
               function: {
                 name: "enable_tools",
                 arguments: JSON.stringify({
-                  tool_names: ["buzz__interest_list"],
+                  tool_names: ["colmenis__interest_list"],
                 }),
               },
             }
@@ -281,7 +281,7 @@ describe.skipIf(!BIN)("goose-acp", () => {
               id: "list-interests",
               type: "function",
               function: {
-                name: "buzz__interest_list",
+                name: "colmenis__interest_list",
                 arguments: "{}",
               },
             };
@@ -334,9 +334,9 @@ describe.skipIf(!BIN)("goose-acp", () => {
       expect(result.ok).toBe(true);
       expect(catalogs).toHaveLength(3);
       expect(catalogs[0]).toContain("enable_tools");
-      expect(catalogs[0]).toContain("buzz__send");
-      expect(catalogs[0]).not.toContain("buzz__interest_list");
-      expect(catalogs[1]).toContain("buzz__interest_list");
+      expect(catalogs[0]).toContain("colmenis__send");
+      expect(catalogs[0]).not.toContain("colmenis__interest_list");
+      expect(catalogs[1]).toContain("colmenis__interest_list");
       expect(
         calls.some(
           (call) =>
@@ -381,7 +381,7 @@ describe.skipIf(!BIN)("goose-acp", () => {
           event.toolResult?.status === "success" &&
           event.toolResult.value.isError !== true &&
           event.toolResult.value.structuredContent?.enabled.includes(
-            "buzz__interest_list",
+            "colmenis__interest_list",
           ),
       );
       expect(activation).toBeGreaterThan(enabledAt);
@@ -390,7 +390,7 @@ describe.skipIf(!BIN)("goose-acp", () => {
           event.role === "assistant" &&
           event.type === "toolRequest" &&
           event.toolCall?.status === "success" &&
-          event.toolCall.value.name === "buzz__interest_list",
+          event.toolCall.value.name === "colmenis__interest_list",
       );
       expect(executedAt).toBeGreaterThan(activation);
     } finally {
@@ -456,7 +456,7 @@ describe.skipIf(!BIN)("goose-acp", () => {
     }
   });
 
-  // Re-enable when Buzz can keep MCP credentials out of Goose's saved
+  // Re-enable when Colmenis can keep MCP credentials out of Goose's saved
   // extension allowlist. aaif-goose/goose#13435 only protects mcpServers.
   it.skip("keeps the Colmenis MCP token out of the session database", {
     timeout: 180_000,
@@ -479,9 +479,9 @@ describe.skipIf(!BIN)("goose-acp", () => {
       if (!server) throw new Error("no Colmenis MCP server");
       const listed = (await goose.request("_goose/unstable/tools/list", {
         sessionId: session.id,
-        extensionName: "buzz",
+        extensionName: "colmenis",
       })) as { tools: { name: string }[] };
-      expect(listed.tools.map((tool) => tool.name)).toContain("buzz__send");
+      expect(listed.tools.map((tool) => tool.name)).toContain("colmenis__send");
       const files = sessionsDb();
       expect(files.some((file) => file.includes(session.id))).toBe(true);
       for (const { value } of server.headers) {
@@ -684,7 +684,7 @@ describe.skipIf(!BIN)("goose-acp", () => {
   }, async () => {
     const { goose } = await live();
     const agents = ["ada", "bo"].map((name) => {
-      const cwd = mkdtempSync(join(tmpdir(), `buzz-goose-${name}-`));
+      const cwd = mkdtempSync(join(tmpdir(), `colmenis-goose-${name}-`));
       const sent: string[] = [];
       const tools: ToolServer = async (_conversation, message) => {
         if (message.method !== "tools/call")
@@ -931,7 +931,7 @@ describe.skipIf(!BIN)("goose-acp", () => {
             ? { role: "assistant", content: "done" }
             : all.includes("Delegated to subagent")
               ? { role: "assistant", content: "Waiting for the subagent." }
-              : // Off the Buzz tools: a delegate's own connection to them
+              : // Off the Colmenis tools: a delegate's own connection to them
                 // would be a second claim on their one session.
                 call("delegate", {
                   instructions: "Write one line.",
@@ -959,7 +959,7 @@ describe.skipIf(!BIN)("goose-acp", () => {
         throw new Error("No provider address");
       // A token the app's environment passes on, and one the owner's goose
       // stores; neither may be sent.
-      const root = mkdtempSync(join(tmpdir(), "buzz-goose-root-"));
+      const root = mkdtempSync(join(tmpdir(), "colmenis-goose-root-"));
       mkdirSync(join(root, "config"), { recursive: true });
       writeFileSync(
         join(root, "config", "secrets.yaml"),
@@ -979,7 +979,7 @@ describe.skipIf(!BIN)("goose-acp", () => {
         GOOSE_DISABLE_KEYRING: "1",
       });
       try {
-        // Buzz's sessions don't enable goose's `summon`; this one does, to
+        // Colmenis's sessions don't enable goose's `summon`; this one does, to
         // have a delegate.
         const session = await goose.open({
           cwd,
@@ -1072,7 +1072,7 @@ describe.skipIf(!BIN)("goose-acp", () => {
     const base = `http://127.0.0.1:${address.port}`;
     // The owner's own goose: Databricks on their host and token, in config
     // and secrets, as an ordinary session runs on them.
-    const root = mkdtempSync(join(tmpdir(), "buzz-goose-root-"));
+    const root = mkdtempSync(join(tmpdir(), "colmenis-goose-root-"));
     mkdirSync(join(root, "config"), { recursive: true });
     writeFileSync(
       join(root, "config", "config.yaml"),
@@ -1143,7 +1143,7 @@ describe.skipIf(!BIN)("goose-acp", () => {
         associate: async (session) => void calls.push(`associate ${session}`),
         registerChild: async () => ({ type: "registered" }),
       };
-      const cwd = mkdtempSync(join(tmpdir(), "buzz-goose-"));
+      const cwd = mkdtempSync(join(tmpdir(), "colmenis-goose-"));
       const retired: Promise<void>[] = [];
       const settled = await forwardedTurn(
         {

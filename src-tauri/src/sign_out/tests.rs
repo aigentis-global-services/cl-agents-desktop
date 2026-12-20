@@ -48,7 +48,7 @@ fn finish_pending(
         return Ok(());
     };
     finish(paths, choices, remove_agent_keys, remove_key).map_err(|error| {
-        eprintln!("buzz: sign out did not finish: {error}");
+        eprintln!("colmenis: sign out did not finish: {error}");
         FAILED.to_owned()
     })
 }
@@ -196,7 +196,7 @@ fn wipe_with_kept_agents_preserves_protection_defaults_and_revision() {
         let (_dir, paths) = fixture();
         let identities = paths.app_data.join(AGENTS).join("identities.json");
         fs::write(&identities, "[]").unwrap();
-        let agents = buzz_agent_controller::AppAgents::open(identities.clone());
+        let agents = colmenis_agent_controller::AppAgents::open(identities.clone());
         let owner = "a".repeat(64);
         agents.upgrade_protection_storage().unwrap();
         agents
@@ -213,7 +213,7 @@ fn wipe_with_kept_agents_preserves_protection_defaults_and_revision() {
         if remove_agents {
             assert!(!identities.with_file_name("protection.json").exists());
         } else {
-            let retained = buzz_agent_controller::AppAgents::open(identities);
+            let retained = colmenis_agent_controller::AppAgents::open(identities);
             assert_eq!(retained.protection_defaults(&owner).unwrap(), saved);
         }
     }
@@ -428,12 +428,12 @@ fn a_pending_sign_out_waits_for_the_restarting_instance_to_exit() {
     );
 }
 
-const CHILD: &str = "BUZZ_SIGN_OUT_TEST_CHILD";
+const CHILD: &str = "COLMENIS_SIGN_OUT_TEST_CHILD";
 /// Set when the child signs out without wiping.
-const CHILD_PLAIN: &str = "BUZZ_SIGN_OUT_TEST_CHILD_PLAIN";
+const CHILD_PLAIN: &str = "COLMENIS_SIGN_OUT_TEST_CHILD_PLAIN";
 /// The child's key service; `identity` when unset.
-const CHILD_SERVICE: &str = "BUZZ_SIGN_OUT_TEST_CHILD_SERVICE";
-/// Another Buzz process: boots, then on "go" tries to sign out and, if admitted,
+const CHILD_SERVICE: &str = "COLMENIS_SIGN_OUT_TEST_CHILD_SERVICE";
+/// Another Colmenis process: boots, then on "go" tries to sign out and, if admitted,
 /// holds on until the parent says (or closes its input). Closing its input
 /// before "go" just exits, so it is a copy that only runs.
 #[test]
@@ -674,9 +674,9 @@ fn a_first_launch_creates_a_missing_user_data_folder() {
 }
 
 #[test]
-fn every_identifier_shares_the_all_buzz_lock_and_each_key_has_its_own() {
+fn every_identifier_shares_the_all_colmenis_lock_and_each_key_has_its_own() {
     let (debug, release) = (
-        Paths::resolve("dev.local.buzz.custom").unwrap(),
+        Paths::resolve("dev.local.colmenis.custom").unwrap(),
         Paths::resolve("dev.local.buzz.foundation").unwrap(),
     );
     assert_eq!(debug.lock, release.lock);
@@ -959,7 +959,7 @@ fn debug_builds_sign_out_without_wipe_and_wipe_needs_default_plugin_storage() {
         .contains("development broker"));
     assert!(refusal(false, false, true, true, false)
         .unwrap()
-        .contains("BUZZODZ_HOME"));
+        .contains("COLMENISODZ_HOME"));
     assert_eq!(refusal(false, false, true, false, false), None);
     assert_eq!(refusal(false, false, false, true, true), None);
 }
@@ -1117,7 +1117,7 @@ fn unchanged(outside: &Path, files: &[&str]) {
 
 #[cfg(unix)]
 #[test]
-fn a_linked_storage_parent_is_trusted_and_only_buzz_folder_under_it_goes() {
+fn a_linked_storage_parent_is_trusted_and_only_colmenis_folder_under_it_goes() {
     let (dir, mut paths) = fixture();
     let files = ["sentinel", "app/localstorage"];
     let outside = outside(dir.path(), &files);
@@ -1318,7 +1318,7 @@ fn finished_in_the_gap(
 ) -> Result<(), Failure> {
     let instance = boot(paths, no_agents, || panic!("no marker")).ok().unwrap();
     // Plain: a copy sharing the key refuses the upgrade. Wipe: a copy with
-    // another key refuses the all-Buzz lock.
+    // another key refuses the all-Colmenis lock.
     let running = if choices.wipe {
         Child::running(dir, OTHER_KEY)
     } else {
@@ -1678,35 +1678,47 @@ fn a_linked_legacy_folder_moves_as_the_link() {
 }
 
 #[test]
-fn only_the_current_identifier_takes_every_folder_the_legacy_one_used() {
-    use legacy_identifier::{moves, CURRENT, LEGACY};
+fn each_identifier_takes_every_folder_its_pre_rename_one_used() {
+    use legacy_identifier::{moves, CURRENT, DEV, LEGACY, PILOT};
     let config: serde_json::Value =
         serde_json::from_str(include_str!("../../tauri.conf.json")).unwrap();
     assert_eq!(config["identifier"], CURRENT);
+    let pilot: serde_json::Value =
+        serde_json::from_str(include_str!("../../../config/colmenis/pilot.tauri.json")).unwrap();
+    assert_eq!(pilot["identifier"], PILOT);
     assert_eq!(
         moves("dev.local.buzz.foundation.nexus-test-012345abcdef"),
         Some(Vec::new())
     );
-    let (legacy, current) = (
-        Paths::resolve(LEGACY).unwrap(),
-        Paths::resolve(CURRENT).unwrap(),
-    );
-    // Older builds take the same all-Buzz lock, so the move waits for them.
-    assert_eq!(legacy.lock, current.lock);
-    let moves = current.moves;
-    assert!(moves.contains(&(legacy.marker, current.marker)));
-    for path in std::iter::once(current.app_data).chain(current.others) {
-        for path in [trash(&path), path] {
-            let old = path.with_file_name(
-                path.file_name()
-                    .unwrap()
-                    .to_str()
-                    .unwrap()
-                    .replace(CURRENT, LEGACY),
-            );
-            assert!(moves.contains(&(old, path)));
+    for identifier in [CURRENT, DEV, PILOT] {
+        let previous = identifier.replacen(CURRENT, LEGACY, 1);
+        let (legacy, current) = (
+            Paths::resolve(&previous).unwrap(),
+            Paths::resolve(identifier).unwrap(),
+        );
+        // Older builds take the same all-Colmenis lock, so the move waits for them.
+        assert_eq!(legacy.lock, current.lock);
+        let moves = moves(identifier).unwrap();
+        assert!(
+            moves.contains(&(legacy.marker, current.marker)),
+            "{identifier}"
+        );
+        for path in std::iter::once(current.app_data).chain(current.others) {
+            for path in [trash(&path), path] {
+                let old = path.with_file_name(
+                    path.file_name()
+                        .unwrap()
+                        .to_str()
+                        .unwrap()
+                        .replace(identifier, &previous),
+                );
+                assert!(moves.contains(&(old, path)), "{identifier}");
+            }
         }
     }
+    // A development build never takes the installed app's pending sign-out.
+    let release = Paths::resolve(LEGACY).unwrap().marker;
+    assert!(!moves(DEV).unwrap().iter().any(|(old, _)| *old == release));
 }
 
 /// Development seed bases under `root`, app data last, with the installed
@@ -1785,7 +1797,14 @@ fn development_launches_copy_the_installed_storage_and_take_only_their_sign_out(
         Paths::resolve(LEGACY).unwrap(),
         Paths::resolve(DEV).unwrap(),
     );
-    assert_eq!(moves(DEV), Some(vec![(legacy.marker, dev.marker)]));
+    assert!(moves(DEV).unwrap().contains(&(
+        Paths::resolve(&format!("{LEGACY}.dev")).unwrap().marker,
+        dev.marker
+    )));
+    assert!(!moves(DEV)
+        .unwrap()
+        .iter()
+        .any(|(old, _)| *old == legacy.marker));
     assert_eq!(dev.seeds.last(), dirs::data_dir().as_ref());
     // Each folder copied is one the release build moves; caches aren't copied.
     let release = moves(CURRENT).unwrap();
@@ -1846,7 +1865,7 @@ fn a_development_seed_waits_for_the_installed_app_to_finish_signing_out() {
     let seeds = installed(dir.path(), LEGACY);
     let marker = seeds[1].join(marker_name(
         LEGACY,
-        buzz_credential_store::human_store(false),
+        colmenis_credential_store::human_store(false),
     ));
     fs::write(&marker, "").unwrap();
     let paths = Paths {
@@ -1940,7 +1959,7 @@ fn a_sign_out_an_older_build_finished_removes_the_current_key_once() {
     let removed = Cell::new(0);
     let seen = paths.finished.with_file_name(format!(
         ".{}.sign-outs-seen",
-        buzz_credential_store::HUMAN_STORE
+        colmenis_credential_store::HUMAN_STORE
     ));
     let launch = || {
         let instance = boot(&paths, no_agents, || Ok(())).unwrap();
@@ -2038,18 +2057,18 @@ fn pairing_revoke_all_policy_for_sign_out() {
 
 /// Agent keys a sign-out removes: there are none to keep here.
 struct NoKeys;
-impl buzz_agent_controller::Credentials for NoKeys {
+impl colmenis_agent_controller::Credentials for NoKeys {
     fn read_legacy(
         &self,
-        _: buzz_agent_controller::LegacySource,
+        _: colmenis_agent_controller::LegacySource,
         _: &str,
-    ) -> Result<buzz_agent_controller::Secret, String> {
+    ) -> Result<colmenis_agent_controller::Secret, String> {
         unreachable!()
     }
-    fn read(&self, _: &str, _: &str) -> Result<Option<buzz_agent_controller::Secret>, String> {
+    fn read(&self, _: &str, _: &str) -> Result<Option<colmenis_agent_controller::Secret>, String> {
         unreachable!()
     }
-    fn add(&self, _: &str, _: &buzz_agent_controller::Secret) -> Result<(), String> {
+    fn add(&self, _: &str, _: &colmenis_agent_controller::Secret) -> Result<(), String> {
         unreachable!()
     }
     fn delete(&self, _: &str, _: &str) -> Result<(), String> {

@@ -11,16 +11,16 @@ const STEP_KEYS = [
 ];
 
 /** A `session/update` as the step it shows: a tool call by its title and
- * target, thinking, or writing. `origin` marks a call to the Buzz server. */
+ * target, thinking, or writing. `origin` marks a call to the Colmenis server. */
 export function stepLabel(
   update: Record<string, unknown>,
-): { tool: string; target?: string; origin?: "buzz" } | undefined {
+): { tool: string; target?: string; origin?: "colmenis" } | undefined {
   switch (update.sessionUpdate) {
     case "tool_call": {
       const title = typeof update.title === "string" ? update.title : "";
       // goose titles a call for people, `shell · sleep 10` or
-      // `buzz: channel list`, and names the tool, `buzz__channel_list`, and
-      // its extension, `buzz`, in `_meta`. The title is the fallback for a
+      // `colmenis: channel list`, and names the tool, `colmenis__channel_list`, and
+      // its extension, `colmenis`, in `_meta`. The title is the fallback for a
       // harness without that field.
       const meta = update._meta as
         | {
@@ -37,11 +37,11 @@ export function stepLabel(
       const full = name ?? title.split(" · ")[0] ?? "";
       const tool = full.split(/__|: /).at(-1)?.trim() || "Tool";
       // The extension as goose names it, else the name's own server prefix.
-      const buzz =
+      const colmenis =
         typeof call?.extensionName === "string"
-          ? call.extensionName === "buzz"
-          : /^(?:(?:mcp__)?buzz__|buzz: )/.test(full);
-      const origin = buzz ? { origin: "buzz" as const } : {};
+          ? call.extensionName === "colmenis"
+          : /^(?:(?:mcp__)?(?:colmenis|buzz)__|(?:colmenis|buzz): )/.test(full);
+      const origin = colmenis ? { origin: "colmenis" as const } : {};
       const input = (update.rawInput ?? {}) as Record<string, unknown>;
       const target = STEP_KEYS.map((key) => input[key]).find(
         (value): value is string => typeof value === "string" && !!value,

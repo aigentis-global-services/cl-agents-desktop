@@ -233,7 +233,7 @@ function useShortcutGroups({
       effective: override ? [...fixed, override] : shortcut.binding,
     };
   };
-  // Group ids are namespaced so a plugin whose manifest id is "buzz" or "host"
+  // Group ids are namespaced so a plugin whose manifest id is "colmenis" or "host"
   // cannot share a React key with the host group.
   const groups: Group[] = [
     {

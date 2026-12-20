@@ -1,6 +1,6 @@
 import { createContext } from "react";
 
-export const ACTIVITY_PAGE = "buzz.inbox/inbox";
+export const ACTIVITY_PAGE = "colmenis.inbox/inbox";
 export type ActivityEmoji = Readonly<{
   content: string;
   source?: string | undefined;

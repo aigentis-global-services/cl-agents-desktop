@@ -27,7 +27,7 @@ export function communityIcon(value: unknown): string | undefined {
   }
   if (value.length <= 98_304 && value.startsWith("data:image/svg+xml,")) {
     try {
-      // Buzz emoji avatars use this fixed template. Rebuild it instead of trusting
+      // Colmenis emoji avatars use this fixed template. Rebuild it instead of trusting
       // arbitrary SVG from relay metadata (scripts, foreignObject, remote loads).
       const svg = decodeURIComponent(value.slice("data:image/svg+xml,".length));
       const match =

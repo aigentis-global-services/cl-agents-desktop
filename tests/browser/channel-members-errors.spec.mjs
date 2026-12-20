@@ -76,7 +76,7 @@ test("member action errors stay in view above a long roster", async ({
   // overflow: hidden dialog body anything to scroll.
   expect(
     await list.evaluate((node) => {
-      const body = node.closest(".buzz-dialog-body");
+      const body = node.closest(".colmenis-dialog-body");
       return body.scrollHeight - body.clientHeight;
     }),
   ).toBe(0);

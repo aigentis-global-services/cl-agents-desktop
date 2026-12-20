@@ -41,8 +41,8 @@ export function Accordion({
   const reducedMotion = useReducedMotion();
   return (
     <BaseAccordion.Root
-      data-buzz-ui=""
-      className="buzz-accordion"
+      data-colmenis-ui=""
+      className="colmenis-accordion"
       data-variant={variant}
       data-animate={animate || undefined}
       defaultValue={defaultValue}
@@ -55,10 +55,10 @@ export function Accordion({
         <BaseAccordion.Item
           key={item.value}
           value={item.value}
-          className="buzz-accordion-item"
+          className="colmenis-accordion-item"
         >
           <BaseAccordion.Header
-            className="buzz-accordion-heading"
+            className="colmenis-accordion-heading"
             render={(props) =>
               headingLevel === 2 ? (
                 <h2 {...props}>{props.children}</h2>
@@ -68,7 +68,7 @@ export function Accordion({
             }
           >
             <BaseAccordion.Trigger
-              className={`buzz-accordion-trigger ${variant === "section" ? "text-label-sm" : "text-body"}`}
+              className={`colmenis-accordion-trigger ${variant === "section" ? "text-label-sm" : "text-body"}`}
               aria-label={
                 item.triggerLabel ??
                 (variant === "settings" ? item.value : undefined)
@@ -80,7 +80,7 @@ export function Accordion({
             </BaseAccordion.Trigger>
           </BaseAccordion.Header>
           <BaseAccordion.Panel
-            className="buzz-accordion-panel"
+            className="colmenis-accordion-panel"
             render={
               animate
                 ? (props, state) => {
@@ -113,7 +113,7 @@ export function Accordion({
             }
           >
             {variant === "settings" || variant === "popout" || animate ? (
-              <div className="buzz-accordion-content">{item.content}</div>
+              <div className="colmenis-accordion-content">{item.content}</div>
             ) : (
               item.content
             )}

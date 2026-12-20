@@ -25,7 +25,7 @@ use tokio::{net::TcpStream, time::Instant};
 use url::{Position, Url};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
-const CONNECTION: &str = "BUZZ_AGENT_CONNECTION";
+const CONNECTION: &str = "COLMENIS_AGENT_CONNECTION";
 const PROTOCOL: &str = "2025-06-18";
 
 #[derive(Deserialize, Serialize)]
@@ -50,7 +50,7 @@ struct Session {
 struct Status(StatusCode);
 impl std::fmt::Display for Status {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        write!(f, "Buzz answered {}", self.0)
+        write!(f, "Colmenis answered {}", self.0)
     }
 }
 impl std::error::Error for Status {}
@@ -106,7 +106,7 @@ impl Session {
             Ok::<_, Box<dyn std::error::Error>>(response.into_body().collect().await?.to_bytes())
         })
         .await
-        .map_err(|_| "Buzz did not answer within a minute")??;
+        .map_err(|_| "Colmenis did not answer within a minute")??;
         if bytes.is_empty() {
             return Ok(json!({}));
         }
@@ -129,7 +129,8 @@ impl Session {
             while !serves_this_user(port, client).await? {
                 if Instant::now() >= deadline {
                     return Err(
-                        "Could not confirm that this user's Buzz serves an advertised port".into(),
+                        "Could not confirm that this user's Colmenis serves an advertised port"
+                            .into(),
                     );
                 }
                 tokio::time::sleep(Duration::from_millis(10)).await;
@@ -157,7 +158,7 @@ impl Session {
         self.rpc(
             "initialize",
             json!({"protocolVersion":PROTOCOL,"capabilities":{},
-            "clientInfo":{"name":"buzz-agent-command","version":"1"}}),
+            "clientInfo":{"name":"colmenis-agent-command","version":"1"}}),
             false,
         )
         .await?;
@@ -166,13 +167,17 @@ impl Session {
         }
         self.rpc("notifications/initialized", json!({}), true)
             .await?;
-        // The copy is this small CLI, never the GUI or another installed `buzz`.
+        // The copy is this small CLI, never the GUI or another installed `colmenis`.
         // Its directory lives until the whole command exits.
         let directory = tempfile::tempdir()?;
-        let buzz = directory
-            .path()
-            .join(if cfg!(windows) { "buzz.exe" } else { "buzz" });
-        std::fs::copy(std::env::current_exe()?, &buzz)?;
+        for name in CLI_NAMES {
+            let cli = directory.path().join(if cfg!(windows) {
+                format!("{name}.exe")
+            } else {
+                name.to_owned()
+            });
+            std::fs::copy(std::env::current_exe()?, &cli)?;
+        }
         let paths = std::iter::once(directory.path().to_path_buf()).chain(
             std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default())
                 .collect::<Vec<_>>(),
@@ -186,14 +191,17 @@ impl Session {
     }
     async fn call(mut self, args: &[String]) -> Result<i32> {
         if !self.headers.contains_key("mcp-session-id") {
-            return Err("Run buzz inside an agent command".into());
+            return Err("Run colmenis inside an agent command".into());
         }
         let tools = self.rpc("tools/list", json!({}), false).await?;
         run(vec![(self, tools)], args).await
     }
 }
+/// The names a command finds this CLI by.
+// TODO(rename-cleanup): drop `buzz`, kept for scripts written before the Colmenis rename.
+const CLI_NAMES: [&str; 2] = ["colmenis", "buzz"];
 /// Lists or calls the tools of `live` sessions, newest first; a name the newest
-/// offers wins over the same name in another Buzz window.
+/// offers wins over the same name in another Colmenis window.
 async fn run(mut live: Vec<(Session, Value)>, args: &[String]) -> Result<i32> {
     let mut names = HashSet::new();
     let catalog: Vec<Value> = live
@@ -239,7 +247,7 @@ fn advertisements() -> Result<PathBuf> {
 }
 fn private_directory(name: &str) -> Result<PathBuf> {
     let home = std::env::home_dir().ok_or("No home directory")?;
-    let directory = home.join(".buzz-foundation").join(name);
+    let directory = home.join(".colmenis-foundation").join(name);
     let mut builder = std::fs::DirBuilder::new();
     builder.recursive(true);
     #[cfg(unix)]
@@ -334,7 +342,7 @@ async fn discovered(wanted: Option<&str>) -> Result<Vec<(Session, Value)>> {
             Err(error) => {
                 let cause = std::iter::successors(Some(error.as_ref()), |error| error.source());
                 unreachable = Some(format!(
-                    "Could not reach Buzz: {}",
+                    "Could not reach Colmenis: {}",
                     cause.last().unwrap_or(&*error)
                 ));
             }
@@ -342,7 +350,9 @@ async fn discovered(wanted: Option<&str>) -> Result<Vec<(Session, Value)>> {
     }
     if live.is_empty() {
         return Err(unreachable
-            .unwrap_or_else(|| "No running Buzz offers agent tools to this user's agents".into())
+            .unwrap_or_else(|| {
+                "No running Colmenis offers agent tools to this user's agents".into()
+            })
             .into());
     }
     Ok(live)
@@ -459,7 +469,7 @@ fn arguments(args: &[String], catalog: &Value) -> Result<(String, Value)> {
         .as_array()
         .and_then(|tools| tools.iter().find(|tool| tool["name"] == name.as_str()))
         .ok_or(
-            "Unknown agent tool. This is the agent MCP helper; run buzz tools to list commands",
+            "Unknown agent tool. This is the agent MCP helper; run colmenis tools to list commands",
         )?;
     let arguments = if explicit {
         if rest.len() != 1 {
@@ -495,6 +505,8 @@ fn arguments(args: &[String], catalog: &Value) -> Result<(String, Value)> {
     Ok((name.clone(), arguments))
 }
 fn main() {
+    // TODO(rename-cleanup): settings named before the Colmenis rename.
+    colmenis_legacy_env::adopt();
     let result = (|| -> Result<i32> {
         let args: Vec<_> = std::env::args().collect();
         #[cfg(unix)]
@@ -524,15 +536,18 @@ fn main() {
                 .as_deref()
                 .ok_or("An app-held agent connection is required")
         };
-        let buzz = Path::new(&args[0]).file_stem().and_then(|s| s.to_str()) == Some("buzz");
+        let colmenis = Path::new(&args[0])
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .is_some_and(|stem| CLI_NAMES.contains(&stem));
         match args.get(1).map(String::as_str) {
-            Some("--launch") if !buzz => runtime
+            Some("--launch") if !colmenis => runtime
                 .block_on(Session::open(serde_json::from_str(required()?)?)?.launch(&args[2..])),
-            Some("--advertise") if !buzz => advertise(required()?),
+            Some("--advertise") if !colmenis => advertise(required()?),
             Some("--help" | "-h") | None => {
-                // An agent outside a command has no `buzz` alias; it keeps using this path.
-                let program = if buzz {
-                    "buzz".to_owned()
+                // An agent outside a command has no `colmenis` alias; it keeps using this path.
+                let program = if colmenis {
+                    "colmenis".to_owned()
                 } else if args[0].contains(char::is_whitespace) {
                     format!("'{}'", args[0])
                 } else {
@@ -563,7 +578,7 @@ fn main() {
     match result {
         Ok(code) => std::process::exit(code),
         Err(error) => {
-            eprintln!("Buzz agent command: {error}");
+            eprintln!("Colmenis agent command: {error}");
             std::process::exit(1);
         }
     }

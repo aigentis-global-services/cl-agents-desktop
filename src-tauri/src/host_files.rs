@@ -292,7 +292,7 @@ pub(crate) struct SavedBytes {
 }
 
 fn managed_granted(
-    manager: &buzzodz_plugins::Manager,
+    manager: &colmenisodz_plugins::Manager,
     id: &str,
     revision: &str,
 ) -> Result<(), String> {
@@ -327,10 +327,10 @@ pub(crate) async fn plugin_host_save_bytes<R: tauri::Runtime>(
     let tauri::ipc::InvokeBody::Raw(body) = request.body() else {
         return Err("Managed save body must be raw bytes; outcome may be unknown".into());
     };
-    let id = save_header(&request, "x-buzz-plugin-id", 256)?;
-    let revision = save_header(&request, "x-buzz-plugin-revision", 128)?;
-    let hash = save_header(&request, "x-buzz-sha256", 64)?;
-    let release = match request.headers().get("x-buzz-release-after-send") {
+    let id = save_header(&request, "x-colmenis-plugin-id", 256)?;
+    let revision = save_header(&request, "x-colmenis-plugin-revision", 128)?;
+    let hash = save_header(&request, "x-colmenis-sha256", 64)?;
+    let release = match request.headers().get("x-colmenis-release-after-send") {
         None => false,
         Some(value) if value.as_bytes() == b"1" => true,
         _ => return Err("Invalid managed save release flag".into()),
@@ -863,7 +863,7 @@ fn managed_owner(id: &str) -> String {
 fn delete_managed(
     root: &Path,
     path: &str,
-    manager: &buzzodz_plugins::Manager,
+    manager: &colmenisodz_plugins::Manager,
     id: &str,
     revision: &str,
     registry: Option<&ManagedFiles>,
@@ -992,7 +992,7 @@ struct ManagedSave<'a> {
     bytes: &'a [u8],
     hash: &'a str,
     deadline: std::time::Instant,
-    manager: &'a buzzodz_plugins::Manager,
+    manager: &'a colmenisodz_plugins::Manager,
     id: &'a str,
     revision: &'a str,
     registry: Option<&'a ManagedFiles>,

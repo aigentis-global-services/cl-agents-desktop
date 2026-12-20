@@ -470,7 +470,7 @@ function publicKey(input: string) {
   throw new Error("Enter an npub or 64-character hex public key.");
 }
 
-/** Label-left, value-right choice row control, as in the Buzz desktop dialog. */
+/** Label-left, value-right choice row control, as in the Colmenis desktop dialog. */
 function Choice({
   label,
   value,
@@ -493,7 +493,7 @@ function Choice({
             {options.find((option) => option.value === value)?.label}
             <CaretDownIcon
               size={14}
-              className="buzz-dropdown-chevron"
+              className="colmenis-dropdown-chevron"
               aria-hidden="true"
             />
           </Button>

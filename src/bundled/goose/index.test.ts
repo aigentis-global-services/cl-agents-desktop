@@ -29,7 +29,7 @@ it("observes saved conversations with the status of open sessions", () => {
   ]);
   let type: AgentType | undefined;
   apply({
-    pluginOwner: { id: "buzz.goose", revision: "r1" },
+    pluginOwner: { id: "colmenis.goose", revision: "r1" },
     host: { request: vi.fn() },
     agentProtection: { registerModels: vi.fn() },
     agents: {
@@ -88,7 +88,7 @@ it.each(["room", ""])(
     });
     let type: AgentType | undefined;
     apply({
-      pluginOwner: { id: "buzz.goose", revision: "r1" },
+      pluginOwner: { id: "colmenis.goose", revision: "r1" },
       host: { request: vi.fn() },
       agentProtection: { registerModels: vi.fn() },
       agents: {
@@ -122,7 +122,7 @@ it("lists the models of the providers that answer when another's list fails", as
   });
   const registerModels = vi.fn();
   apply({
-    pluginOwner: { id: "buzz.goose", revision: "r1" },
+    pluginOwner: { id: "colmenis.goose", revision: "r1" },
     host: { request: vi.fn() },
     agentProtection: { registerModels },
     agents: { register: vi.fn(), relay: () => undefined },
@@ -155,7 +155,7 @@ it("discovers review models without the device's environment variables", async (
   };
   const registerModels = vi.fn();
   apply({
-    pluginOwner: { id: "buzz.goose", revision: "r1" },
+    pluginOwner: { id: "colmenis.goose", revision: "r1" },
     host: { request: vi.fn(), spawn, resolveDirectory: fake.resolveDirectory },
     agentProtection: { registerModels },
     agents: {
@@ -190,7 +190,7 @@ it("lists no review models for the providers Goose reviews refuse", async () => 
   ] as Awaited<ReturnType<GooseSetup["models"]>>);
   const registerModels = vi.fn();
   apply({
-    pluginOwner: { id: "buzz.goose", revision: "r1" },
+    pluginOwner: { id: "colmenis.goose", revision: "r1" },
     host: { request: vi.fn() },
     agentProtection: { registerModels },
     agents: { register: vi.fn(), relay: () => undefined },
@@ -215,7 +215,7 @@ it("finds a conversation's history in goose when the app no longer lists its ses
   const key = "a".repeat(64);
   let type: AgentType | undefined;
   apply({
-    pluginOwner: { id: "buzz.goose", revision: "r1" },
+    pluginOwner: { id: "colmenis.goose", revision: "r1" },
     host: { request: vi.fn() },
     agentProtection: { registerModels: vi.fn() },
     agents: {
@@ -262,7 +262,7 @@ it("links a failed turn's refused key to Goose's own Agent setup, quoting goose"
   vi.spyOn(GooseRuntime.prototype, "sessions").mockReturnValue([]);
   let type: AgentType | undefined;
   apply({
-    pluginOwner: { id: "buzz.goose", revision: "r1" },
+    pluginOwner: { id: "colmenis.goose", revision: "r1" },
     host: { request: vi.fn() },
     agentProtection: { registerModels: vi.fn() },
     agents: {
@@ -275,7 +275,7 @@ it("links a failed turn's refused key to Goose's own Agent setup, quoting goose"
   } as never);
   type?.sessions?.list("a".repeat(64));
   expect(runtime?.explain("Authentication required")).toBe(
-    "Goose's provider rejected its API key or sign-in. Head to [Settings](buzz://settings?section=agents&provider=buzz.goose%2Fgoose) to check its provider.\n\ngoose said:\n> Authentication required",
+    "Goose's provider rejected its API key or sign-in. Head to [Settings](colmenis://settings?section=agents&provider=colmenis.goose%2Fgoose) to check its provider.\n\ngoose said:\n> Authentication required",
   );
 });
 
@@ -302,7 +302,7 @@ it("recommends a candidate only on a set-up provider whose live list has its mod
   });
   let type: AgentType | undefined;
   apply({
-    pluginOwner: { id: "buzz.goose", revision: "r1" },
+    pluginOwner: { id: "colmenis.goose", revision: "r1" },
     host: { request: vi.fn() },
     agentProtection: { registerModels: vi.fn() },
     agents: {

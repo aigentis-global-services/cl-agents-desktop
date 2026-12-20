@@ -1,26 +1,26 @@
-# Buzz's own copy of Codex, apart from any `codex` the user installed.
+# Colmenis's own copy of Codex, apart from any `codex` the user installed.
 # The plugin runs it as `bash -c` (see `withScript` in setup.ts), each time
 # with one of these steps:
 #
-#   run [ARGS...]                  runs the copy in use with ARGS, in Buzz's home
+#   run [ARGS...]                  runs the copy in use with ARGS, in Colmenis's home
 #   install VERSION TARGET SHA256  downloads a release and checks it
 #   use VERSION                    makes a downloaded release the one in use
-#   adopt THREAD                   copies a thread Buzz saved in the user's
-#                                  Codex home into Buzz's
-#   home                           prints Buzz's Codex home
-#   login                          signs in to Codex in Buzz's review home,
+#   adopt THREAD                   copies a thread Colmenis saved in the user's
+#                                  Codex home into Colmenis's
+#   home                           prints Colmenis's Codex home
+#   login                          signs in to Codex in Colmenis's review home,
 #                                  records the ChatGPT workspace, and leaves
 #                                  the sign-in for the shared one
-#   review                         makes Buzz's review home, and prints it, the
+#   review                         makes Colmenis's review home, and prints it, the
 #                                  state folder it links to and the workspace,
 #                                  while the sign-in still names it
 set -eu
 
-# Shared by every Buzz build on this computer, so there is one download.
+# Shared by every Colmenis build on this computer, so there is one download.
 if [ "$(uname)" = Darwin ]; then
-  dir="$HOME/Library/Application Support/Buzz/codex" nofollow=-h physical=-P
+  dir="$HOME/Library/Application Support/Colmenis/codex" nofollow=-h physical=-P
 else
-  dir="${XDG_DATA_HOME:-$HOME/.local/share}/buzz/codex" nofollow='' physical=''
+  dir="${XDG_DATA_HOME:-$HOME/.local/share}/colmenis/codex" nofollow='' physical=''
 fi
 # Versions name folders, so only digits and dots: no `..` or `/` escapes.
 valid() {
@@ -58,7 +58,7 @@ lock() {
 
 command="$1"
 shift
-# Buzz keeps its own Codex home, beside the releases, so its conversations stay
+# Colmenis keeps its own Codex home, beside the releases, so its conversations stay
 # out of the user's Codex history, and the Codex app, which holds a writer lock
 # on each recent thread it reopens, can't block them. It links in only the
 # settings, sign-in and instructions, and never replaces a file in the way.
@@ -67,7 +67,7 @@ case "$command" in run | adopt | home | login | review)
   shared=$(cd "${CODEX_HOME:-$HOME/.codex}" && pwd -P)
   mkdir -p -m 700 "$dir-home"
   home=$(cd "$dir-home" && pwd -P)
-  # A desktop build launched by a Buzz agent inherits this isolated home.
+  # A desktop build launched by a Colmenis agent inherits this isolated home.
   # Recover its original shared home from our existing absolute config link,
   # then let the usual checks validate every link before starting Codex.
   if [ "$shared" = "$home" ]; then
@@ -77,11 +77,11 @@ case "$command" in run | adopt | home | login | review)
     esac
   fi
   [ "$home" != "$shared" ] ||
-    { echo "Buzz's Codex home must differ from the shared one" >&2; exit 1; }
+    { echo "Colmenis's Codex home must differ from the shared one" >&2; exit 1; }
   # Codex can't make its skills folder through a link to nothing. Something
   # else in the way is left for Codex to handle, as it would in the shared home.
   mkdir -p "$shared/skills" "$shared/rules" 2>/dev/null || true
-  # `codex login` signs out first, removing the link, so signing in from Buzz
+  # `codex login` signs out first, removing the link, so signing in from Colmenis
   # leaves a file here. It replaces the shared sign-in, which that revoked, even
   # a link, as `codex login` there would, unless the shared one is newer. Under a
   # lock, so runs starting at once hand it over once. An empty file is one Codex
@@ -94,7 +94,7 @@ case "$command" in run | adopt | home | login | review)
       # whole file, and on macOS (-h) never moves it into a linked folder.
       [ "$shared/auth.json" -nt "$home/auth.json" ] ||
         mv -f $nofollow "$home/auth.json" "$shared/auth.json" || {
-        echo "Buzz couldn't save the Codex sign-in to $shared/auth.json" >&2
+        echo "Colmenis couldn't save the Codex sign-in to $shared/auth.json" >&2
         exit 1
       }
       rm -f "$home/auth.json"
@@ -105,7 +105,7 @@ case "$command" in run | adopt | home | login | review)
     [ -e "$home/$name" ] || [ -L "$home/$name" ] ||
       ln -sn "$shared/$name" "$home/$name" 2>/dev/null || true
     [ "$(readlink "$home/$name")" = "$shared/$name" ] ||
-      { echo "Buzz's Codex setup conflicts with $home/$name" >&2; exit 1; }
+      { echo "Colmenis's Codex setup conflicts with $home/$name" >&2; exit 1; }
   done
   export CODEX_HOME="$home"
   ;;
@@ -120,13 +120,13 @@ run)
   shopt -s execfail
   while :; do
     # The plugin names a release to test it before it is in use.
-    version="${BUZZ_CODEX_VERSION:-$(cat "$dir/current" 2>/dev/null)}"
+    version="${COLMENIS_CODEX_VERSION:-$(cat "$dir/current" 2>/dev/null)}"
     # 127, as for a missing program: the plugin reads it as "not installed".
     valid "$version" || { echo "Codex is not installed" >&2; exit 127; }
     exec "$dir/$version/bin/codex" "$@"
     # Builds that switched after the read above may have pruned its release;
     # then start the one `current` names now.
-    [ -z "${BUZZ_CODEX_VERSION:-}" ] &&
+    [ -z "${COLMENIS_CODEX_VERSION:-}" ] &&
       [ "$(cat "$dir/current" 2>/dev/null)" != "$version" ] || exit 127
   done
   ;;
@@ -138,7 +138,7 @@ install)
     aarch64-unknown-linux-musl | x86_64-unknown-linux-musl) ;;
   *) echo "Unsupported platform" >&2; exit 2 ;;
   esac
-  # Each download unpacks in its own hidden folder, so two Buzz builds
+  # Each download unpacks in its own hidden folder, so two Colmenis builds
   # updating at once do not write over each other, and a stopped one leaves
   # nothing.
   part="$dir/.install.$$"
@@ -161,7 +161,7 @@ install)
 use)
   version="$1"
   valid "$version" || { echo "Invalid version" >&2; exit 2; }
-  # One switch at a time across Buzz builds, so none prunes the release
+  # One switch at a time across Colmenis builds, so none prunes the release
   # another just switched to.
   lock "$dir/.lock"
   # Checked under the lock: another build may have pruned it meanwhile.
@@ -179,8 +179,8 @@ use)
   done
   ;;
 adopt)
-  # Threads Buzz saved before it had its own home stay in the user's, which
-  # keeps them; Buzz continues from a copy. Codex names each rollout with its
+  # Threads Colmenis saved before it had its own home stay in the user's, which
+  # keeps them; Colmenis continues from a copy. Codex names each rollout with its
   # thread id.
   thread="$1"
   case "$thread" in "" | *[!0-9A-Za-z-]*) echo "Invalid thread" >&2; exit 2 ;; esac
@@ -188,14 +188,14 @@ adopt)
     # Never a link, which a contained worker could point at a file it can't read.
     [ -f "$rollout" ] && [ ! -L "$rollout" ] || continue
     copy="$home/${rollout#"$shared"/}"
-    # Never over a copy Buzz already continued, here or in another build.
+    # Never over a copy Colmenis already continued, here or in another build.
     [ -e "$copy" ] && continue
     mkdir -p "$(dirname "$copy")"
     # A new file, never one planted in the way, with the rollout's time.
     (set -C && cat "$rollout" >"$copy.$$")
     touch -r "$rollout" "$copy.$$"
     # The Codex app may be writing the thread now. A line it has not finished
-    # is skipped when read, and must not join the next line Buzz writes.
+    # is skipped when read, and must not join the next line Colmenis writes.
     [ -z "$(tail -c 1 "$copy.$$")" ] || echo >>"$copy.$$"
     # A hard link publishes the whole copy, and fails if one is already there.
     # -P links the name itself, never a file a link there points to. Linux
@@ -210,7 +210,7 @@ home)
 login | review)
   # The security plugin keeps this home read-only to every contained worker, so
   # nothing one writes (config.toml, AGENTS.md, skills, memories, rules) can
-  # reach a review: it holds only the sign-in, the workspace a Buzz sign-in
+  # reach a review: it holds only the sign-in, the workspace a Colmenis sign-in
   # recorded, and the names Codex must write at startup, linked to a state
   # folder. Shared with the plugin, by path. Anything else, such as a file
   # planted before the plugin protected it, is removed.
@@ -230,10 +230,10 @@ login | review)
       { rm -rf "${review:?}/$name"; ln -sfn "$target" "$review/$name"; }
   done
   if [ "$command" = login ]; then
-    version="${BUZZ_CODEX_VERSION:-$(cat "$dir/current" 2>/dev/null)}"
+    version="${COLMENIS_CODEX_VERSION:-$(cat "$dir/current" 2>/dev/null)}"
     valid "$version" || { echo "Codex is not installed" >&2; exit 127; }
     # Codex set to keep sign-ins in the keyring reads only the one saved for
-    # its home, so that sign-in is made in Buzz's home, as `run` would. Reviews
+    # its home, so that sign-in is made in Colmenis's home, as `run` would. Reviews
     # read only a file, so they refuse it.
     if grep -Eq "^[[:space:]]*cli_auth_credentials_store[[:space:]]*=[[:space:]]*[\"']keyring[\"']" \
       "$shared/config.toml" 2>/dev/null; then
@@ -255,7 +255,7 @@ login | review)
       rm -f "$review/workspace"
       echo "Codex security reviews can't use this sign-in: it names no ChatGPT workspace." >&2
     fi
-    # As a sign-in made in Buzz's home, which the next step hands to the shared one.
+    # As a sign-in made in Colmenis's home, which the next step hands to the shared one.
     mv -f $nofollow "$review/auth.json" "$home/auth.json"
     ln -sfn "$shared/auth.json" "$review/auth.json"
     exit

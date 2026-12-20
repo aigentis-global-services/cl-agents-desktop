@@ -1024,7 +1024,7 @@ export const COMPONENTS: readonly ComponentDefinition[] = [
  *
  * `own` is what the file itself imports from Base UI. `inherited` is what it
  * gets through a sibling — IconButton has no Base UI import of its own, but it
- * renders a Buzz Button, so Base UI Button's behaviour is still underneath it.
+ * renders a Colmenis Button, so Base UI Button's behaviour is still underneath it.
  * Reporting only `own` would call that component unbacked, which is wrong; not
  * distinguishing them would hide where the dependency actually enters.
  */

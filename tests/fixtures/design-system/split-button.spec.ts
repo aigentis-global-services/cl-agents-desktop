@@ -11,7 +11,7 @@ test("split buttons keep their joined edges when the menu opens", async ({
     if (await toggle.count()) await toggle.click();
     for (const variant of ["subtle", "outline", "prominent"]) {
       const split = page
-        .locator(`.buzz-split-button[data-variant="${variant}"]`)
+        .locator(`.colmenis-split-button[data-variant="${variant}"]`)
         .first();
       const action = split.getByRole("button", { name: "Import as Claude" });
       const trigger = split.getByRole("button", { name: "Choose agent type" });

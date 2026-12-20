@@ -257,7 +257,7 @@ it.each(["settings", "request", "settings-with-choice"] as const)(
     const native = vi.fn<BuilderlabDecide>(async () => answered);
     const chosen = vi.fn(async () => answered);
     const fallbackPlugin = root
-      .extend({ pluginOwner: { id: "buzz.typesafe", revision: "one" } })
+      .extend({ pluginOwner: { id: "colmenis.typesafe", revision: "one" } })
       .plugin((ctx) =>
         ctx.decisions.registerProvider({
           id: "typesafe",
@@ -302,7 +302,7 @@ it.each(["settings", "request", "settings-with-choice"] as const)(
       const beforeBackend =
         entry === "settings-with-choice"
           ? "example.provider/custom"
-          : "buzz.typesafe/typesafe";
+          : "colmenis.typesafe/typesafe";
       await expect(decisions.decide(request)).resolves.toMatchObject({
         backend: beforeBackend,
       });
@@ -344,7 +344,7 @@ it.each(["settings", "request", "settings-with-choice"] as const)(
         // permissions does not wait for them; the re-read it starts makes
         // Builderlab the default for the next one.
         await expect(decisions.decide(request)).resolves.toMatchObject({
-          backend: "buzz.typesafe/typesafe",
+          backend: "colmenis.typesafe/typesafe",
         });
         await expect
           .poll(() => decisions.backend())

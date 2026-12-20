@@ -70,7 +70,7 @@ export function createHuddleComposerOwner(
     return choices.flat();
   }
   const token = crypto.randomUUID();
-  const channel = new BroadcastChannel(`buzz.huddle.composer.${token}`);
+  const channel = new BroadcastChannel(`colmenis.huddle.composer.${token}`);
   let closed = false;
   let modelRevision = 0;
   let client = "";
@@ -186,7 +186,7 @@ export function createHuddleComposerOwner(
           !community ||
           !extensions?.tools
             .snapshot()
-            .some((tool) => tool.key === "buzz.emoji/picker")
+            .some((tool) => tool.key === "colmenis.emoji/picker")
         )
           throw new Error("GIF search is unavailable.");
         if (request.op === "gifSupport")

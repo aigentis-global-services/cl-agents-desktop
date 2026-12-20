@@ -17,13 +17,13 @@ it.each([
     "v2.code",
   ],
   [
-    "buzz://join?relay=wss%3A%2F%2Frelay.example.com%3A8443&code=v2.code",
+    "colmenis://join?relay=wss%3A%2F%2Frelay.example.com%3A8443&code=v2.code",
     "https://relay.example.com:8443",
     "v2.code",
   ],
   // Windows hands the app link over with a root path.
   [
-    "buzz://join/?relay=wss%3A%2F%2Frelay.example.com&code=v2.code&policy_receipt=r",
+    "colmenis://join/?relay=wss%3A%2F%2Frelay.example.com&code=v2.code&policy_receipt=r",
     "https://relay.example.com",
     "v2.code",
   ],
@@ -40,8 +40,8 @@ it.each([
   "http://relay.example.com/invite/v2.code",
   "https://user@relay.example.com/invite/v2.code",
   "https://relay.example.com/invite/v2.code?next=evil",
-  "buzz://join?relay=wss%3A%2F%2Frelay.example.com",
-  "buzz://join?relay=ws%3A%2F%2Frelay.example.com&code=v2.code",
+  "colmenis://join?relay=wss%3A%2F%2Frelay.example.com",
+  "colmenis://join?relay=ws%3A%2F%2Frelay.example.com&code=v2.code",
 ])("refuses %j", (input) => {
   expect(enteredCommunity(input)).toBeUndefined();
 });

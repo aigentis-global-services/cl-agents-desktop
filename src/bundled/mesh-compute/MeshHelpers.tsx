@@ -20,7 +20,7 @@ export function MeshHelpers({ agents }: { agents: Agents }) {
   const type = agents
     .types()
     .find(
-      (item) => item.pluginId === "buzz.mesh-compute" && item.id === "mesh",
+      (item) => item.pluginId === "colmenis.mesh-compute" && item.id === "mesh",
     );
   const existing = (preset: MeshAgentPreset | null) =>
     state.agents.find(
@@ -84,7 +84,7 @@ export function MeshHelpers({ agents }: { agents: Agents }) {
             <PreferenceRow
               key={preset?.id ?? "custom"}
               title={made ? `${name} — Created` : name}
-              subtitle={`${preset?.summary ?? "Start with the default assistant instructions."} ${mode === "chat" ? "Chat: no tools." : "Agent: the serving member’s model directs shell and files on this machine, plus Colmenis access; workspace ~/.buzz. Tool output and core memory may be sent to that member."}`}
+              subtitle={`${preset?.summary ?? "Start with the default assistant instructions."} ${mode === "chat" ? "Chat: no tools." : "Agent: the serving member’s model directs shell and files on this machine, plus Colmenis access; workspace ~/.colmenis. Tool output and core memory may be sent to that member."}`}
               trailing={
                 <Button
                   size="sm"

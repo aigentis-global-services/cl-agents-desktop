@@ -23,51 +23,68 @@ const files = (items: Record<string, string> = {}) => {
 
 it("moves agent state from localStorage, which replaces what agent storage has", async () => {
   const local = memoryStorage();
-  local.setItem("buzz.agents.v1", "records");
-  local.setItem("buzz.agents.teams.v1", "new teams");
-  local.setItem("buzz.claude-code.sessions.v1", "sessions");
-  local.setItem("buzz.codex.sessions.v4:scope:ab", "codex");
-  local.setItem("buzz.codex.provider-defaults.v1", "codex defaults");
-  local.setItem("buzz.claude-code.provider-defaults.v1", "claude defaults");
-  local.setItem("buzz.agents.archive-unchecked.v1", "unchecked");
-  local.setItem("buzz.agents.catch-up.v1", "checkpoints");
-  local.setItem("buzz.agents.catch-up.v1:aa", "agent checkpoints");
-  local.setItem("buzz.agent.execution.v1:aa", "binding");
+  local.setItem("colmenis.agents.v1", "records");
+  local.setItem("colmenis.agents.teams.v1", "new teams");
+  local.setItem("colmenis.claude-code.sessions.v1", "sessions");
+  local.setItem("colmenis.codex.sessions.v4:scope:ab", "codex");
+  local.setItem("colmenis.codex.provider-defaults.v1", "codex defaults");
+  local.setItem("colmenis.claude-code.provider-defaults.v1", "claude defaults");
+  local.setItem("colmenis.agents.archive-unchecked.v1", "unchecked");
+  local.setItem("colmenis.agents.catch-up.v1", "checkpoints");
+  local.setItem("colmenis.agents.catch-up.v1:aa", "agent checkpoints");
+  local.setItem("colmenis.agent.execution.v1:aa", "binding");
   local.setItem(
-    'buzz.agents.conversation-instructions.v1:["s","aa","c"]',
+    'colmenis.agents.conversation-instructions.v1:["s","aa","c"]',
     "do",
   );
-  local.setItem("buzz.theme", "dark");
+  local.setItem("colmenis.theme", "dark");
   const native = files({
-    "buzz.agents.teams.v1": "stale teams",
-    "buzz.agent.v1:aa": "kept",
+    "colmenis.agents.teams.v1": "stale teams",
+    "colmenis.agent.v1:aa": "kept",
   });
   const storage = await loadAgentStorage(local, native);
   expect(Object.fromEntries(native.saved)).toEqual({
-    "buzz.agents.v1": "records",
-    "buzz.agents.teams.v1": "new teams",
-    "buzz.agent.v1:aa": "kept",
-    "buzz.claude-code.sessions.v1": "sessions",
-    "buzz.codex.sessions.v4:scope:ab": "codex",
-    "buzz.codex.provider-defaults.v1": "codex defaults",
-    "buzz.claude-code.provider-defaults.v1": "claude defaults",
-    "buzz.agents.archive-unchecked.v1": "unchecked",
-    "buzz.agents.catch-up.v1": "checkpoints",
-    "buzz.agents.catch-up.v1:aa": "agent checkpoints",
-    "buzz.agent.execution.v1:aa": "binding",
-    'buzz.agents.conversation-instructions.v1:["s","aa","c"]': "do",
+    "colmenis.agents.v1": "records",
+    "colmenis.agents.teams.v1": "new teams",
+    "colmenis.agent.v1:aa": "kept",
+    "colmenis.claude-code.sessions.v1": "sessions",
+    "colmenis.codex.sessions.v4:scope:ab": "codex",
+    "colmenis.codex.provider-defaults.v1": "codex defaults",
+    "colmenis.claude-code.provider-defaults.v1": "claude defaults",
+    "colmenis.agents.archive-unchecked.v1": "unchecked",
+    "colmenis.agents.catch-up.v1": "checkpoints",
+    "colmenis.agents.catch-up.v1:aa": "agent checkpoints",
+    "colmenis.agent.execution.v1:aa": "binding",
+    'colmenis.agents.conversation-instructions.v1:["s","aa","c"]': "do",
     [MOVED_KEY]: "1",
   });
-  expect(storage.get("buzz.agents.teams.v1")).toBe("new teams");
+  expect(storage.get("colmenis.agents.teams.v1")).toBe("new teams");
   // Moved keys leave localStorage; other keys stay.
   expect(local.length).toBe(1);
-  expect(local.getItem("buzz.theme")).toBe("dark");
+  expect(local.getItem("colmenis.theme")).toBe("dark");
+});
+
+it("copies agent storage saved before the rename to its new keys", async () => {
+  const native = files({
+    "buzz.agents.v1": '{"type":"buzz.claude-code/claude-code"}',
+    "buzz.agents.state-moved.v1": "1",
+    "colmenis.agent.v1:aa": "newer",
+    "buzz.agent.v1:aa": "older",
+  });
+  const storage = await loadAgentStorage(memoryStorage(), native);
+  expect(storage.get("colmenis.agents.v1")).toBe(
+    '{"type":"colmenis.claude-code/claude-code"}',
+  );
+  expect(storage.get("colmenis.agent.v1:aa")).toBe("newer");
+  expect(native.saved.get(MOVED_KEY)).toBe("1");
+  // The old files stay for an older build.
+  expect(native.saved.get("buzz.agent.v1:aa")).toBe("older");
 });
 
 it("uses localStorage for a start where a copy fails, and keeps its state through a later move", async () => {
   const local = memoryStorage();
-  local.setItem("buzz.agents.v1", "records");
-  local.setItem("buzz.agents.teams.v1", "teams");
+  local.setItem("colmenis.agents.v1", "records");
+  local.setItem("colmenis.agents.teams.v1", "teams");
   const native = files();
   // The records copy is saved; the teams copy fails.
   native.set.mockResolvedValueOnce(undefined);
@@ -75,29 +92,29 @@ it("uses localStorage for a start where a copy fails, and keeps its state throug
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
   const first = await loadAgentStorage(local, native);
   error.mockRestore();
-  expect(first.get("buzz.agents.v1")).toBe("records");
-  expect(first.get("buzz.agents.teams.v1")).toBe("teams");
+  expect(first.get("colmenis.agents.v1")).toBe("records");
+  expect(first.get("colmenis.agents.teams.v1")).toBe("teams");
   // The owner saves while the app uses localStorage.
-  await first.set("buzz.agents.v1", "saved records");
-  expect(local.getItem("buzz.agents.v1")).toBe("saved records");
+  await first.set("colmenis.agents.v1", "saved records");
+  expect(local.getItem("colmenis.agents.v1")).toBe("saved records");
 
   // The disk recovers: the next start moves everything, the newer records too.
   const second = await loadAgentStorage(local, native);
-  expect(local.getItem("buzz.agents.v1")).toBeNull();
-  await second.set("buzz.agent.v1:aa", "saved again");
-  expect(native.saved.get("buzz.agent.v1:aa")).toBe("saved again");
-  expect(local.getItem("buzz.agent.v1:aa")).toBeNull();
+  expect(local.getItem("colmenis.agents.v1")).toBeNull();
+  await second.set("colmenis.agent.v1:aa", "saved again");
+  expect(native.saved.get("colmenis.agent.v1:aa")).toBe("saved again");
+  expect(local.getItem("colmenis.agent.v1:aa")).toBeNull();
 
   const third = await loadAgentStorage(local, native);
-  expect(third.get("buzz.agents.teams.v1")).toBe("teams");
-  expect(third.get("buzz.agents.v1")).toBe("saved records");
-  expect(third.get("buzz.agent.v1:aa")).toBe("saved again");
+  expect(third.get("colmenis.agents.teams.v1")).toBe("teams");
+  expect(third.get("colmenis.agents.v1")).toBe("saved records");
+  expect(third.get("colmenis.agent.v1:aa")).toBe("saved again");
 });
 
 it("keeps the moved state when a later start without agent storage saves", async () => {
   const local = memoryStorage();
-  local.setItem("buzz.agents.v1", "all records");
-  local.setItem("buzz.claude-code.sessions.v1", "all sessions");
+  local.setItem("colmenis.agents.v1", "all records");
+  local.setItem("colmenis.claude-code.sessions.v1", "all sessions");
   const native = files();
   await loadAgentStorage(local, native);
   expect(local.length).toBe(0);
@@ -107,18 +124,20 @@ it("keeps the moved state when a later start without agent storage saves", async
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
   const fallback = await loadAgentStorage(local, native);
   error.mockRestore();
-  await fallback.set("buzz.claude-code.sessions.v1", "one new session");
-  await fallback.set("buzz.agent.v1:bb", "new agent");
-  expect(local.getItem("buzz.agent.v1:bb")).toBe("new agent");
+  await fallback.set("colmenis.claude-code.sessions.v1", "one new session");
+  await fallback.set("colmenis.agent.v1:bb", "new agent");
+  expect(local.getItem("colmenis.agent.v1:bb")).toBe("new agent");
 
   // The next start keeps the full copy, and adds only the new key.
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   const next = await loadAgentStorage(local, native);
   warn.mockRestore();
-  expect(next.get("buzz.agents.v1")).toBe("all records");
-  expect(next.get("buzz.claude-code.sessions.v1")).toBe("all sessions");
-  expect(next.get("buzz.agent.v1:bb")).toBe("new agent");
-  expect(native.saved.get("buzz.claude-code.sessions.v1")).toBe("all sessions");
+  expect(next.get("colmenis.agents.v1")).toBe("all records");
+  expect(next.get("colmenis.claude-code.sessions.v1")).toBe("all sessions");
+  expect(next.get("colmenis.agent.v1:bb")).toBe("new agent");
+  expect(native.saved.get("colmenis.claude-code.sessions.v1")).toBe(
+    "all sessions",
+  );
   expect(local.length).toBe(0);
 });
 
@@ -135,7 +154,7 @@ it("keeps synced team rosters a start without agent storage saved", async () => 
     { id: "crew", channel: "ch", archived: false, members: ["a"] },
   ]);
   await vi.waitFor(() =>
-    expect(local.getItem("buzz.agents.teams.synced.v1")).not.toBeNull(),
+    expect(local.getItem("colmenis.agents.teams.synced.v1")).not.toBeNull(),
   );
 
   // Agent storage is back; the home community isn't reachable yet.
@@ -179,8 +198,8 @@ it("uses localStorage when agent storage cannot be read", async () => {
     await loadAgentStorage(local, native),
     await loadAgentStorage(local, undefined),
   ]) {
-    await storage.set("buzz.agents.v1", "here");
-    expect(local.getItem("buzz.agents.v1")).toBe("here");
+    await storage.set("colmenis.agents.v1", "here");
+    expect(local.getItem("colmenis.agents.v1")).toBe("here");
   }
   expect(native.set).not.toHaveBeenCalled();
   error.mockRestore();
@@ -189,7 +208,7 @@ it("uses localStorage when agent storage cannot be read", async () => {
 it("uses localStorage when agent storage does not answer, and leaves it as it was", async () => {
   vi.useFakeTimers();
   const local = memoryStorage();
-  local.setItem("buzz.agents.v1", "records");
+  local.setItem("colmenis.agents.v1", "records");
   const native = files();
   let answer = () => {};
   native.load.mockImplementationOnce(
@@ -199,13 +218,13 @@ it("uses localStorage when agent storage does not answer, and leaves it as it wa
   const started = loadAgentStorage(local, native, 1_000);
   await vi.advanceTimersByTimeAsync(1_000);
   const storage = await started;
-  expect(storage.get("buzz.agents.v1")).toBe("records");
+  expect(storage.get("colmenis.agents.v1")).toBe("records");
   // A late answer moves nothing: the app is using localStorage.
   answer();
   await vi.runAllTimersAsync();
   error.mockRestore();
   vi.useRealTimers();
-  expect(local.getItem("buzz.agents.v1")).toBe("records");
+  expect(local.getItem("colmenis.agents.v1")).toBe("records");
   expect(native.saved.has(MOVED_KEY)).toBe(false);
 });
 
@@ -261,10 +280,13 @@ it("rejects native execution when native state cannot be read", async () => {
   try {
     const fallback = await loadAgentStorage(local, native);
     await expect(
-      executionStorage(fallback).read("buzz.agent.execution.v1:aa"),
+      executionStorage(fallback).read("colmenis.agent.execution.v1:aa"),
     ).rejects.toThrow("Native agent storage is unavailable");
     await expect(
-      executionStorage(fallback).add("buzz.agent.execution.v1:aa", '"local"'),
+      executionStorage(fallback).add(
+        "colmenis.agent.execution.v1:aa",
+        '"local"',
+      ),
     ).rejects.toThrow("Native agent storage is unavailable");
   } finally {
     error.mockRestore();
@@ -273,7 +295,7 @@ it("rejects native execution when native state cannot be read", async () => {
 });
 
 it("scans saved entries beyond the startup copy after its pending writes", async () => {
-  const prefix = "buzz.codex.sessions.v4:agent:";
+  const prefix = "colmenis.codex.sessions.v4:agent:";
   const native = files();
   const storage = await loadAgentStorage(memoryStorage(), native);
   native.saved.set(`${prefix}other-window`, "remote");

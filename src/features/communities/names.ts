@@ -1,8 +1,9 @@
 import { communityDestination } from "./destination";
 import type { Membership } from "./service";
+import { isDefaultRelayName } from "./relay-identity";
 
 export const COMMUNITY_NAME_MAX_LENGTH = 100;
-const prefix = "buzz-community-name.v1:";
+const prefix = "colmenis-community-name.v1:";
 const cleanName = (value: unknown) =>
   typeof value === "string" &&
   value.length <= COMMUNITY_NAME_MAX_LENGTH &&
@@ -16,7 +17,7 @@ const cleanName = (value: unknown) =>
 /** NIP-11 names are presentation, never a relay identity or permission. */
 export function publishedCommunityName(value: unknown) {
   const name = cleanName(value);
-  return name && name !== "Buzz Relay" ? name : undefined;
+  return name && !isDefaultRelayName(name) ? name : undefined;
 }
 
 export const communityDefaultName = (

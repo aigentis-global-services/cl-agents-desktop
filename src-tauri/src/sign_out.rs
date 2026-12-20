@@ -1,8 +1,8 @@
-//! Sign out of Buzz. The command only records intent in a marker outside app
+//! Sign out of Colmenis. The command only records intent in a marker outside app
 //! data and restarts, which stops agents. The next launch, holding alone the lock for
-//! its key (and, for a wipe, the lock every Buzz shares), does every deletion before any window, service or identity read:
+//! its key (and, for a wipe, the lock every Colmenis shares), does every deletion before any window, service or identity read:
 //! agent keys (when asked), the wipe, then the human key. Each step is safe to
-//! repeat; any failure keeps the marker and Buzz exits, so the next launch retries.
+//! repeat; any failure keeps the marker and Colmenis exits, so the next launch retries.
 //! An erase also waits for every agent's supervisor to let go of its ownership lock.
 //! Finishing first advances a record beside the marker that is never removed, so
 //! a running copy can tell a sign-out finished while it let go of its locks.
@@ -40,8 +40,8 @@ pub(crate) mod migrate_agents;
 pub(crate) const AGENTS: &str = "agents";
 pub(crate) const OLD_AGENTS: &str = "agent-controller";
 /// One lock per running agent, held by its supervisor until the agent has
-/// stopped, even after Buzz exits. Shared by every Buzz, under the user data folder.
-pub(crate) const AGENT_OWNERSHIP: &str = "dev.local.buzz.agent-ownership";
+/// stopped, even after Colmenis exits. Shared by every Colmenis, under the user data folder.
+pub(crate) const AGENT_OWNERSHIP: &str = "dev.local.colmenis.agent-ownership";
 /// What kept agents need to be identified and start again, by app data folder:
 /// the Agents list, and the earlier system's list and defaults to port from.
 /// Their keys live in the keychain. Anything else in these folders (hosting
@@ -51,7 +51,7 @@ const KEPT: Kept = &[
         AGENTS,
         &[
             "identities.json",
-            buzz_agent_controller::JOINED,
+            colmenis_agent_controller::JOINED,
             "protection.json",
         ],
     ),
@@ -60,12 +60,12 @@ const KEPT: Kept = &[
 ];
 /// The children a wiped folder keeps, each with the files it keeps.
 type Kept = &'static [(&'static str, &'static [&'static str])];
-/// Held shared by every Buzz and alone only to wipe or move legacy storage.
-/// Named for the storage every Buzz shares whatever its identifier: the default
+/// Held shared by every Colmenis and alone only to wipe or move legacy storage.
+/// Named for the storage every Colmenis shares whatever its identifier: the default
 /// plugin folder and the fixed agent key service. It keeps the legacy identifier
 /// so builds from before 1.0 and later ones exclude each other; a build with its
-/// own Keychain prefix (`BUZZ_KEYCHAIN_PREFIX`) shares neither, so has its own.
-const LOCK: &str = buzz_credential_store::keychain::LEGACY_INSTANCE_LOCK;
+/// own Keychain prefix (`COLMENIS_KEYCHAIN_PREFIX`) shares neither, so has its own.
+const LOCK: &str = colmenis_credential_store::keychain::LEGACY_INSTANCE_LOCK;
 /// How long a launch waits for an exiting or signing-out instance to let go.
 const WAIT: Duration = if cfg!(test) {
     Duration::from_secs(1)
@@ -88,7 +88,7 @@ pub(crate) struct Paths {
     /// share the key, and the record carries no choices.
     finished: PathBuf,
     lock: PathBuf,
-    /// Held shared by every Buzz using this human key store, alone to sign out of it.
+    /// Held shared by every Colmenis using this human key store, alone to sign out of it.
     key_lock: PathBuf,
     /// Agent ownership locks; an erase waits until none is held.
     ownership: PathBuf,
@@ -133,10 +133,13 @@ impl Paths {
         others.retain(|path| *path != app_data);
         others.dedup();
         Some(Self {
-            marker: data.join(marker_name(identifier, buzz_credential_store::HUMAN_STORE)),
-            finished: data.join(finished_name(buzz_credential_store::HUMAN_STORE)),
+            marker: data.join(marker_name(
+                identifier,
+                colmenis_credential_store::HUMAN_STORE,
+            )),
+            finished: data.join(finished_name(colmenis_credential_store::HUMAN_STORE)),
             lock: data.join(LOCK),
-            key_lock: data.join(key_lock_name(buzz_credential_store::HUMAN_STORE)),
+            key_lock: data.join(key_lock_name(colmenis_credential_store::HUMAN_STORE)),
             ownership: data.join(AGENT_OWNERSHIP),
             app_data,
             backups: crate::nsec_backup_choice::root()?,
@@ -196,11 +199,11 @@ fn real_dir(path: &Path) -> std::io::Result<bool> {
     }
 }
 
-/// Every running Buzz holds both locks shared. Signing out needs this key's lock
-/// alone, so no copy using the key runs; a wipe also needs the all-Buzz lock
+/// Every running Colmenis holds both locks shared. Signing out needs this key's lock
+/// alone, so no copy using the key runs; a wipe also needs the all-Colmenis lock
 /// alone, so no copy using shared storage runs. Locks are taken key first, then
-/// all-Buzz, and released in reverse, never waiting while holding one alone.
-/// `started` admits one sign-out per instance: after it commits, Buzz restarts
+/// all-Colmenis, and released in reverse, never waiting while holding one alone.
+/// `started` admits one sign-out per instance: after it commits, Colmenis restarts
 /// or exits, so it is never cleared. `seen` is the finished record at launch: a
 /// change means a sign-out finished while this instance let go of its locks.
 pub(crate) struct Instance {
@@ -258,7 +261,7 @@ impl Instance {
             Err(error) => lost(error),
         }
     }
-    /// Share the unlocked key lock again, and the all-Buzz lock when `all` was
+    /// Share the unlocked key lock again, and the all-Colmenis lock when `all` was
     /// let go too. Another process may have committed, or even finished, a
     /// sign-out meanwhile; only with neither can this instance carry on.
     fn share(&self, locks: &Locks, all: bool, message: &str) -> Failure {
@@ -283,7 +286,7 @@ impl Instance {
     }
 }
 fn lost(error: std::io::Error) -> Failure {
-    eprintln!("buzz: instance lock: {error}");
+    eprintln!("colmenis: instance lock: {error}");
     fenced()
 }
 // Test seam: runs wherever ownership is briefly let go, and after the first
@@ -315,7 +318,7 @@ fn wait_for<E>(mut attempt: impl FnMut() -> Result<(), E>) -> bool {
 /// A failure leaves the marker, so the next launch retries.
 pub(crate) fn remove_local_agents(
     app_data: &Path,
-    credentials: &dyn buzz_agent_controller::Credentials,
+    credentials: &dyn colmenis_agent_controller::Credentials,
     env: &dyn Fn(&str) -> Box<dyn crate::claude_key::KeyStore>,
 ) -> Result<(), String> {
     let old = app_data.join(OLD_AGENTS);
@@ -323,12 +326,13 @@ pub(crate) fn remove_local_agents(
         .try_exists()
         .map_err(|error| format!("check agent registry: {error}"))?
     {
-        buzz_agent_controller::delete_local_agent_keys(old, credentials)?;
+        colmenis_agent_controller::delete_local_agent_keys(old, credentials)?;
     }
     // The pending erase runs before the temporary startup migration.
     for folder in [AGENTS, migrate_agents::LEGACY] {
-        let agents =
-            buzz_agent_controller::AppAgents::open(app_data.join(folder).join("identities.json"));
+        let agents = colmenis_agent_controller::AppAgents::open(
+            app_data.join(folder).join("identities.json"),
+        );
         crate::agent_env::forget_registry(&agents, env)?;
         agents.delete_keys(credentials)?;
     }
@@ -350,14 +354,14 @@ pub(crate) fn boot(
             .write(true)
             .open(path)
             .map_err(|error| {
-                eprintln!("buzz: could not open instance lock: {error}");
+                eprintln!("colmenis: could not open instance lock: {error}");
                 FAILED.to_owned()
             })
     };
     // A first launch may find no user-data folder yet; the locks live in it.
     if let Some(data) = paths.lock.parent() {
         fs::create_dir_all(data).map_err(|error| {
-            eprintln!("buzz: could not create user data folder: {error}");
+            eprintln!("colmenis: could not create user data folder: {error}");
             FAILED.to_owned()
         })?;
     }
@@ -366,7 +370,7 @@ pub(crate) fn boot(
         all: open(&paths.lock)?,
     };
     let failed = |error: std::io::Error| {
-        eprintln!("buzz: instance lock: {error}");
+        eprintln!("colmenis: instance lock: {error}");
         FAILED.to_owned()
     };
     // Before looking for a marker: a pending sign-out may be the legacy one.
@@ -419,7 +423,7 @@ pub(crate) fn boot(
                 }
                 finish(paths, choices, &mut remove_agent_keys, &mut remove_key).map_err(
                     |error| {
-                        eprintln!("buzz: sign out did not finish: {error}");
+                        eprintln!("colmenis: sign out did not finish: {error}");
                         FAILED.to_owned()
                     },
                 )?
@@ -446,7 +450,7 @@ pub(crate) fn boot(
 /// service only, so the copy reads made under the current one outlives it. A
 /// record beside the finished one keeps the count this function last saw: when
 /// a sign-out finished since, the current key goes too. Runs after `boot`,
-/// before any identity read; on failure it records nothing and Buzz exits.
+/// before any identity read; on failure it records nothing and Colmenis exits.
 /// Copies launching together share the key lock, so each decides holding the
 /// record's own lock alone: one that waited sees the count another recorded,
 /// and never deletes a key saved since.
@@ -480,10 +484,10 @@ fn reconcile_sign_outs(
 ) -> Result<(), String> {
     use std::io::Write;
     let failed = |error: String| {
-        eprintln!("buzz: sign out did not finish: {error}");
+        eprintln!("colmenis: sign out did not finish: {error}");
         FAILED.to_owned()
     };
-    let name = format!(".{}.sign-outs-seen", buzz_credential_store::HUMAN_STORE);
+    let name = format!(".{}.sign-outs-seen", colmenis_credential_store::HUMAN_STORE);
     let [path, lock, staged] = ["", ".lock", ".staged"]
         .map(|suffix| instance.finished.with_file_name(format!("{name}{suffix}")));
     let io = |error: std::io::Error| failed(format!("{}: {error}", path.display()));
@@ -524,11 +528,11 @@ fn reconcile_sign_outs(
 
 /// An erase deletes storage agents use, so it waits until no supervisor holds an
 /// agent's ownership lock. A plain sign-out removes only the human key and skips
-/// this: the folder is shared with every Buzz, so another copy's agents would block it.
+/// this: the folder is shared with every Colmenis, so another copy's agents would block it.
 #[allow(clippy::incompatible_msrv)] // `File` locking; see `Instance`.
 fn agents_stopped(ownership: &Path) -> Result<(), String> {
     let failed = |error: std::io::Error| {
-        eprintln!("buzz: agent ownership: {error}");
+        eprintln!("colmenis: agent ownership: {error}");
         FAILED.to_owned()
     };
     let entries = match fs::read_dir(ownership) {
@@ -566,7 +570,7 @@ fn pending_wipe(marker: &Path) -> std::io::Result<Option<bool>> {
 
 /// Shown when `boot` fails: no window opens, so nothing recreates wiped storage.
 pub(crate) fn exit_with(message: &str) -> ! {
-    eprintln!("buzz: {message}");
+    eprintln!("colmenis: {message}");
     rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Error)
         .set_title("Colmenis")
@@ -685,7 +689,7 @@ fn pending(marker: &Path) -> Result<Option<Choices>, String> {
         .and_then(|raw| serde_json::from_slice(&raw).map_err(|e| e.to_string()))
         .map(Some)
         .map_err(|error| {
-            eprintln!("buzz: sign out did not finish: {error}");
+            eprintln!("colmenis: sign out did not finish: {error}");
             FAILED.to_owned()
         })
 }
@@ -728,7 +732,7 @@ fn finish(
         // Partially moved folders go back; the marker stays so the next launch retries.
         for &(path, kept) in moved.iter().rev() {
             if let Err(undo) = move_back(path, kept) {
-                eprintln!("buzz: could not restore {}: {undo}", path.display());
+                eprintln!("colmenis: could not restore {}: {undo}", path.display());
             }
         }
         return Err(error);
@@ -761,7 +765,7 @@ fn write_marker(path: &Path, choices: Choices) -> std::io::Result<()> {
 }
 
 /// A refusal the dialog shows. `fenced` means this instance can't continue (its
-/// locks or agents are in an unknown state): Buzz exits natively instead, and
+/// locks or agents are in an unknown state): Colmenis exits natively instead, and
 /// it never reaches the dialog.
 #[derive(Debug, PartialEq, Serialize)]
 pub(crate) struct Failure {
@@ -796,20 +800,20 @@ where
     S: Future<Output = Result<(), String>>,
 {
     if let Err(error) = paths.unlinked(choices) {
-        eprintln!("buzz: sign out refused: {error}");
+        eprintln!("colmenis: sign out refused: {error}");
         return Err(refuse(LINKED));
     }
     // Last before the commit, so a refusal above keeps paired tools, and none
     // outlives the marker, even past a crash.
     revoke().await?;
     write_marker(&paths.marker, choices).map_err(|error| {
-        eprintln!("buzz: could not write sign-out marker: {error}");
+        eprintln!("colmenis: could not write sign-out marker: {error}");
         refuse(NOT_PREPARED)
     })?;
     // Committed: the key is removed at the next launch, so it signs or pairs nothing more.
     close();
     shutdown().await.map_err(|error| {
-        eprintln!("buzz: agents did not stop: {error}");
+        eprintln!("colmenis: agents did not stop: {error}");
         fenced()
     })
 }
@@ -853,14 +857,14 @@ where
 }
 
 /// Tear down as Quit does, however that goes, then explain and exit. Agent
-/// processes stop when Buzz exits; a pending erase waits for any ownership lock at launch.
+/// processes stop when Colmenis exits; a pending erase waits for any ownership lock at launch.
 async fn exit_fenced<R: tauri::Runtime>(app: tauri::AppHandle<R>) -> Result<(), Failure> {
     let handle = app.clone();
     if let Err(error) = app.run_on_main_thread(move || {
         crate::shut_down(&handle);
         exit_with(FENCED)
     }) {
-        eprintln!("buzz: could not reach the main thread: {error}");
+        eprintln!("colmenis: could not reach the main thread: {error}");
         exit_with(FENCED)
     }
     // The dialog waits while the main thread tears down and exits.
@@ -884,7 +888,7 @@ fn refusal(
         // installed app, so only plain sign-out is safe.
         Some(DEV_WIPE)
     } else if wipe && plugin_home {
-        Some("Erasing is unavailable while BUZZODZ_HOME moves plugin storage")
+        Some("Erasing is unavailable while COLMENISODZ_HOME moves plugin storage")
     } else {
         None
     }
@@ -895,8 +899,8 @@ fn current_refusal(wipe: bool, remove_agents: bool) -> Option<&'static str> {
     let set = |name| std::env::var_os(name).is_some_and(|value| !value.is_empty());
     refusal(
         cfg!(debug_assertions),
-        set("BUZZ_DEV_VIEWER"),
-        set("BUZZODZ_HOME"),
+        set("COLMENIS_DEV_VIEWER"),
+        set("COLMENISODZ_HOME"),
         wipe,
         remove_agents,
     )
@@ -942,7 +946,7 @@ pub(crate) async fn sign_out<R: tauri::Runtime>(
         wipe,
         remove_agents,
     };
-    // Agents run as plugin host processes, which stop when Buzz exits.
+    // Agents run as plugin host processes, which stop when Colmenis exits.
     let shutdown = || async { Ok(()) };
     let revoke = || async {
         match app.try_state::<crate::credential_service::CredentialService>() {

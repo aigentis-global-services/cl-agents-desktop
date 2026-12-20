@@ -477,7 +477,7 @@ burstTest(
     await page.setViewportSize({ width: 390, height: 900 });
     await page.locator("html").evaluate((root) => {
       root.dataset.colorMode = "dark";
-      root.style.setProperty("--buzz-text-scale", "1.5");
+      root.style.setProperty("--colmenis-text-scale", "1.5");
     });
     // The narrower, larger-text layout re-pins the reader with scrolls. In
     // WebKit a scroll after the pointer lands takes the hover away.

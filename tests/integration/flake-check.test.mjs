@@ -188,8 +188,8 @@ test("the selection executes every case of a multiline Vitest parameterized test
   // Vitest only collects files its include globs match under the repository,
   // so the fixture cannot live in a temp dir. vitest.config.ts excludes it
   // unless this is set; the Vitest processes below inherit it.
-  process.env.BUZZ_FLAKE_CHECK_FIXTURE = "1";
-  t.after(() => delete process.env.BUZZ_FLAKE_CHECK_FIXTURE);
+  process.env.COLMENIS_FLAKE_CHECK_FIXTURE = "1";
+  t.after(() => delete process.env.COLMENIS_FLAKE_CHECK_FIXTURE);
   const dir = mkdtempSync(
     join(root, "tests/fixtures/design-system/flake-selection-"),
   );
@@ -477,7 +477,7 @@ test("source, helper, fixture and patch changes can reach tests; configuration a
     "tests/fixtures/conversation-consumer/package.json",
     "tests/fixtures/app/vite.config.mjs",
     "scripts/tool/vitest.config.ts",
-    "docs/buzz-help.md",
+    "docs/colmenis-help.md",
     // Test files are selected by their own hunks.
     "src/App.test.tsx",
     "tests/browser/layout.spec.mjs",
@@ -524,7 +524,7 @@ test("journeys reach product, stylesheet, package and helper changes through fix
   }
   // A helper reaches the specs importing it through their own graph.
   assert.equal(route(overlays, ["tests/browser/timeline.mjs"])?.via, overlays);
-  assert.equal(route(reactions, ["docs/buzz-help.md"]), undefined);
+  assert.equal(route(reactions, ["docs/colmenis-help.md"]), undefined);
 });
 
 test("a route is as specific as the most widely shared module on it, then the changed file's reach, then its graph's size", () => {
@@ -891,13 +891,13 @@ test("the cost table keeps each journey's and Vitest file's median passing time 
   const vitest = (ms) => ({
     testResults: [
       {
-        name: "/home/runner/work/buzz-app/buzz-app/src/app/A.test.tsx",
+        name: "/home/runner/work/colmenis-app/colmenis-app/src/app/A.test.tsx",
         status: "passed",
         startTime: 100,
         endTime: 100 + ms,
       },
       {
-        name: "/home/runner/work/buzz-app/buzz-app/src/app/B.test.tsx",
+        name: "/home/runner/work/colmenis-app/colmenis-app/src/app/B.test.tsx",
         status: ms === 3000 ? "passed" : "failed",
         startTime: 0,
         endTime: 9000,
@@ -936,7 +936,7 @@ test("the cost table keeps each journey's and Vitest file's median passing time 
 });
 
 test("listed journeys carry the titles the cost table keys them by", () => {
-  const file = "tests/browser/buzz-links.spec.mjs";
+  const file = "tests/browser/colmenis-links.spec.mjs";
   const titles = listBrowser([file])
     .get(file)
     .map(({ title }) => title);

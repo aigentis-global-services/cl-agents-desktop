@@ -39,7 +39,9 @@ test("reaction previews and the inline picker do not reveal message hover action
   });
   // Enter an untouched row directly through its reactions, not its body.
   await reaction.hover();
-  const preview = page.locator('.buzz-preview-card[role="tooltip"][data-open]');
+  const preview = page.locator(
+    '.colmenis-preview-card[role="tooltip"][data-open]',
+  );
   await expect(preview).toBeVisible();
   await expect(preview).toContainText("Fixture Member");
   await expectActionsClosed();
@@ -47,7 +49,7 @@ test("reaction previews and the inline picker do not reveal message hover action
   await body.hover({ position: { x: 8, y: 32 } });
   await expect(actions).toHaveCSS("opacity", "1");
   // Finish the previous preview's exit before testing a fresh hover entry.
-  await expect(page.locator(".buzz-preview-card")).toHaveCount(0);
+  await expect(page.locator(".colmenis-preview-card")).toHaveCount(0);
   await reaction.hover();
   await expect(preview).toBeVisible();
   await expectActionsClosed();
@@ -75,7 +77,7 @@ test("reaction previews and the inline picker do not reveal message hover action
   await expect(preview).toBeVisible();
   await expect(actions).toHaveCSS("opacity", "1");
   await actions.evaluate((bar) => {
-    const card = document.querySelector(".buzz-preview-card[data-open]");
+    const card = document.querySelector(".colmenis-preview-card[data-open]");
     const rect = card.getBoundingClientRect();
     bar.style.top = `${rect.top}px`;
     bar.style.left = `${rect.left}px`;
@@ -290,7 +292,7 @@ test("resolved chip previews fit narrow, intermediate and wide themed views", as
     await chip.focus();
     await chip.hover();
     const preview = page.locator(
-      '.buzz-preview-card[role="tooltip"][data-open]',
+      '.colmenis-preview-card[role="tooltip"][data-open]',
     );
     await expect(preview).toBeVisible();
     await expect(chip).toBeFocused();
@@ -309,7 +311,7 @@ test("resolved chip previews fit narrow, intermediate and wide themed views", as
       .toBe(true);
     await page.mouse.move(0, 0);
     await chip.blur();
-    await expect(page.locator(".buzz-preview-card")).toHaveCount(0);
+    await expect(page.locator(".colmenis-preview-card")).toHaveCount(0);
   }
 });
 
@@ -448,7 +450,7 @@ test("destination previews yield to modals they are outside", async ({
       page.evaluate(
         () =>
           document
-            .querySelector(".buzz-preview-card[data-open]")
+            .querySelector(".colmenis-preview-card[data-open]")
             ?.parentElement?.matches(":popover-open") ?? false,
       ),
     )
@@ -497,7 +499,7 @@ test("enlarged media review reflows comments and keeps playback controls reachab
     review.getByRole("button", { name: "Play video", exact: true }),
   ).toBeVisible();
   await page.evaluate(() =>
-    document.documentElement.style.setProperty("--buzz-text-scale", "2"),
+    document.documentElement.style.setProperty("--colmenis-text-scale", "2"),
   );
   const stage = review.locator("[data-review-stage]");
   await expect
@@ -755,9 +757,9 @@ test("a grouped reaction toggles my contribution while its preview is open", asy
   for (let cycle = 0; cycle < 2; cycle++) {
     await page.mouse.move(0, 0);
     // Each cycle starts after the previous click-dismissed preview has exited.
-    await expect(page.locator(".buzz-preview-card")).toHaveCount(0);
+    await expect(page.locator(".colmenis-preview-card")).toHaveCount(0);
     await button.hover();
-    const preview = page.locator(".buzz-preview-card[data-open]");
+    const preview = page.locator(".colmenis-preview-card[data-open]");
     await expect(preview).toBeVisible();
     await expect(preview).toContainText("Fixture Member");
     await button.click();
@@ -796,7 +798,7 @@ test("clicking a grouped reaction during preview handoff toggles it", async ({
   await expect(matching).toHaveCount(1);
   await expect(button).toHaveAccessibleName("😂: 2 people");
   await row.locator('button[data-reaction="👍"]').hover();
-  await expect(page.locator(".buzz-preview-card[data-open]")).toBeVisible();
+  await expect(page.locator(".colmenis-preview-card[data-open]")).toBeVisible();
   const box = await button.boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(button).toHaveAttribute("aria-pressed", "true");

@@ -27,7 +27,7 @@ export {
 
 /** The `goose-acp` one agent's sessions open in, started in the home folder
  * when a session first needs it, and again after it exits. Its own process,
- * so its environment carries only this agent's Buzz credential. */
+ * so its environment carries only this agent's Colmenis credential. */
 export class AgentProcess {
   /** The start new sessions use. */
   private current: Start | undefined;
@@ -225,7 +225,7 @@ const SAVED_LIMIT = 200;
 export function localSessions(
   storage: Storage,
   agent: string,
-  name = "buzz.goose.sessions.v1",
+  name = "colmenis.goose.sessions.v1",
 ): SessionStore & {
   /** Saved conversations, most recently used first. */
   list(): [string, SavedConversation][];

@@ -73,7 +73,7 @@ createRoot(root).render(
           {
             pubkey: "c".repeat(64),
             name: "Gander",
-            type: "buzz.goose/goose",
+            type: "colmenis.goose/goose",
             owner: "a".repeat(64),
             config,
           } as Agent<Config>

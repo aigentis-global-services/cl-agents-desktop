@@ -1,4 +1,4 @@
-//! Read-only access to earlier Buzz identity stores.
+//! Read-only access to earlier Colmenis identity stores.
 use crate::{config::MAX_BYTES, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -13,6 +13,7 @@ pub enum LegacySource {
     Development,
 }
 impl LegacySource {
+    /// The classic app's own keychain service, read as it saved it.
     pub fn keyring_service(self) -> &'static str {
         match self {
             Self::Installed => "buzz-desktop",

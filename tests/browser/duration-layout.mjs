@@ -196,7 +196,7 @@ export async function checkDurationConsumer(
   for (const mode of ["light", "dark"]) {
     await page.evaluate((value) => {
       document.documentElement.dataset.colorMode = value;
-      document.documentElement.style.setProperty("--buzz-text-scale", "2");
+      document.documentElement.style.setProperty("--colmenis-text-scale", "2");
     }, mode);
     await page.setViewportSize({ width: 390, height: 850 });
     await checkDurationLayout(dialog, { selected: false, nextControl });
@@ -221,7 +221,7 @@ export async function checkDurationConsumer(
     });
   }
   await page.evaluate(() =>
-    document.documentElement.style.setProperty("--buzz-text-scale", "1"),
+    document.documentElement.style.setProperty("--colmenis-text-scale", "1"),
   );
   await page.setViewportSize({ width: 1440, height: 950 });
 }

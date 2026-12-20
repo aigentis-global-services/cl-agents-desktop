@@ -72,7 +72,7 @@ test("general access starts the member list and footer actions stay reachable wi
   ).toBe("General access");
   await expect(audience).toHaveText("View only");
   await expect(audience).toHaveAttribute("data-size", "sm");
-  await expect(audience.locator(".buzz-select-leading")).toHaveCount(0);
+  await expect(audience.locator(".colmenis-select-leading")).toHaveCount(0);
   expect(await audience.evaluate((node) => !!node.closest("header"))).toBe(
     false,
   );
@@ -90,7 +90,7 @@ test("general access starts the member list and footer actions stay reachable wi
     await page.evaluate(
       ({ scale, theme }) => {
         document.documentElement.style.setProperty(
-          "--buzz-text-scale",
+          "--colmenis-text-scale",
           String(scale),
         );
         document.documentElement.setAttribute("data-color-mode", theme);
@@ -181,7 +181,7 @@ test("general access starts the member list and footer actions stay reachable wi
     const searchBox = await dialog
       .getByRole("searchbox")
       .evaluate((node) =>
-        node.closest(".buzz-input-group").getBoundingClientRect().toJSON(),
+        node.closest(".colmenis-input-group").getBoundingClientRect().toJSON(),
       );
     await expect(
       general.locator('[role="status"][aria-atomic="true"]'),
@@ -217,7 +217,9 @@ test("general access starts the member list and footer actions stay reachable wi
     if (width >= 700 && scale === 1) {
       await expect
         .poll(async () => {
-          const popup = await page.locator(".buzz-select-popup").boundingBox();
+          const popup = await page
+            .locator(".colmenis-select-popup")
+            .boundingBox();
           const trigger = await audience.boundingBox();
           return Math.abs(popup.x + popup.width - trigger.x - trigger.width);
         })
@@ -228,7 +230,7 @@ test("general access starts the member list and footer actions stay reachable wi
       /View only/,
       /Private/,
     ]);
-    await expect(options.locator(".buzz-select-separator")).toBeVisible();
+    await expect(options.locator(".colmenis-select-separator")).toBeVisible();
     for (const name of ["Public", "View only", "Private"]) {
       const option = options.getByRole("option", { name, exact: true });
       await option.scrollIntoViewIfNeeded();
@@ -362,7 +364,7 @@ for (const outcome of ["rejected", "uncertain"]) {
       await page.evaluate(
         ({ scale, theme }) => {
           document.documentElement.style.setProperty(
-            "--buzz-text-scale",
+            "--colmenis-text-scale",
             String(scale),
           );
           document.documentElement.dataset.colorMode = theme;
@@ -372,7 +374,10 @@ for (const outcome of ["rejected", "uncertain"]) {
       const search = await dialog
         .getByRole("searchbox")
         .evaluate((node) =>
-          node.closest(".buzz-input-group").getBoundingClientRect().toJSON(),
+          node
+            .closest(".colmenis-input-group")
+            .getBoundingClientRect()
+            .toJSON(),
         );
       const choice = await access.boundingBox();
       if (width > 480) {

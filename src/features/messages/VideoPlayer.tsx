@@ -47,8 +47,8 @@ export type VideoMarker = {
   text: string;
 };
 const speeds = [2, 1.75, 1.5, 1.25, 1, 0.75, 0.5, 0.25];
-const speedKey = "buzz.video.playback-speed";
-const speedEvent = "buzz:video-playback-speed";
+const speedKey = "colmenis.video.playback-speed";
+const speedEvent = "colmenis:video-playback-speed";
 function savedSpeed() {
   try {
     const value = Number(localStorage.getItem(speedKey));

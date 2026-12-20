@@ -43,7 +43,7 @@ type MarkdownScan = {
 
 /** Raw HTML in chat is shown as the typed text, except complete HTML
  * comments. Comments are hidden markup by Markdown convention, and clients
- * put protocol markers in them (Buzz Desktop waves start with
+ * put protocol markers in them (Colmenis Desktop waves start with
  * `<!-- buzz:wave:v1 -->`). An unclosed `<!--` stays visible.
  * This is text projection, not HTML sanitization: callers must render the
  * result as text. Remove only authored comments once; joining their neighbors

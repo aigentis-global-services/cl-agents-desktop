@@ -148,7 +148,7 @@ export function Login({
       </div>
     );
   return (
-    <div data-buzz-ui="" className="flex flex-col items-start gap-4">
+    <div data-colmenis-ui="" className="flex flex-col items-start gap-4">
       {showHeading ? (
         <Header title="Builderlab" subtitle={intro} />
       ) : state.status === "signed-in" ? (

@@ -496,14 +496,14 @@ it("bounds multibyte participant names on open and update and routes only curren
     );
     const id = h.call.snapshot().id;
     assert(id);
-    h.action(id, "openLink", "BUZZ://channel/test");
-    expect(h.openLink).toHaveBeenCalledWith("BUZZ://channel/test");
-    h.action("stale", "openLink", "buzz://channel/test");
+    h.action(id, "openLink", "COLMENIS://channel/test");
+    expect(h.openLink).toHaveBeenCalledWith("COLMENIS://channel/test");
+    h.action("stale", "openLink", "colmenis://channel/test");
     h.action(id, "openLink", "https://example.test");
     expect(h.openLink).toHaveBeenCalledTimes(1);
     h.set({ ...h.call.snapshot(), phase: "leaving" });
     h.connection.scope = "replacement-community";
-    h.action(id, "openLink", "buzz://channel/test");
+    h.action(id, "openLink", "colmenis://channel/test");
     expect(h.openLink).toHaveBeenCalledTimes(1);
   } finally {
     await h.dispose();

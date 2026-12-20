@@ -1020,7 +1020,7 @@ it("matches channel names by substring, then word-start letter runs, not scatter
   const wire = scriptedTransport(viewer.pubkey, relay.pubkey);
   const names = [
     "big-grape",
-    "buzz-github-prs",
+    "bee-github-prs",
     "debug-pr",
     "general",
     "ops-bgp",
@@ -1053,14 +1053,14 @@ it("matches channel names by substring, then word-start letter runs, not scatter
       />,
     );
     const channels = await screen.findByRole("group", { name: "Channels" });
-    // The substring match leads, then initials ("b"uzz-"g"ithub-"p"rs). Names
+    // The substring match leads, then initials ("b"ee-"g"ithub-"p"rs). Names
     // that merely hold the letters in order (big-grape, debug-pr) do not match.
     await waitFor(() =>
       expect(
         within(channels)
           .getAllByRole("option")
           .map((option) => option.textContent?.split(/[A-Z]/)[0]),
-      ).toEqual(["ops-bgp", "buzz-github-prs"]),
+      ).toEqual(["ops-bgp", "bee-github-prs"]),
     );
     // The matched letters are underlined, and only those letters.
     const marks = (name: string) =>
@@ -1070,7 +1070,7 @@ it("matches channel names by substring, then word-start letter runs, not scatter
           .querySelectorAll("mark"),
       ].map((mark) => mark.textContent);
     expect(marks("ops-bgp")).toEqual(["bgp"]);
-    expect(marks("buzz-github-prs")).toEqual(["b", "g", "p"]);
+    expect(marks("bee-github-prs")).toEqual(["b", "g", "p"]);
     const input = screen.getByRole("combobox", { name: "Search Colmenis" });
     fireEvent.keyDown(input, { key: "Enter" });
     expect(open).toHaveBeenCalledExactlyOnceWith("ops-bgp");
@@ -1259,7 +1259,7 @@ it("shows the real read failure, retains conversation choices, and retries to an
 it("scopes conversation search at the relay and discards out-of-scope hits", async () => {
   vi.useFakeTimers();
   // A saved Most recent cannot apply on a relay that does not sort.
-  localStorage.setItem("buzz-search-message-sort.v1", "newest");
+  localStorage.setItem("colmenis-search-message-sort.v1", "newest");
   const relay = keypair();
   const viewer = keypair();
   const wire = scriptedTransport(viewer.pubkey, relay.pubkey);
@@ -1317,14 +1317,14 @@ it("scopes conversation search at the relay and discards out-of-scope hits", asy
     expect(
       screen.queryByRole("option", { name: /scope elsewhere/ }),
     ).toBeNull();
-    // A relay without `buzz-search-sort` would rank "Most recent" anyway.
+    // A relay without `colmenis-search-sort` would rank "Most recent" anyway.
     expect(screen.queryByRole("button", { name: /^Sort messages/ })).toBeNull();
     fireEvent.click(
       screen.getByRole("button", { name: /Remove .* search scope/ }),
     );
     expect(changeScope).toHaveBeenCalledExactlyOnceWith();
   } finally {
-    localStorage.removeItem("buzz-search-message-sort.v1");
+    localStorage.removeItem("colmenis-search-message-sort.v1");
     cleanup();
     owner.dispose();
   }
@@ -1978,14 +1978,14 @@ it("sorts a conversation newest first across pages and restarts paging when the 
     expect(reset.filters).toEqual([text]);
 
     // A saved Most recent seeds each new opening; restart reads it too.
-    localStorage.setItem("buzz-search-message-sort.v1", "newest");
+    localStorage.setItem("colmenis-search-message-sort.v1", "newest");
     mounted.unmount();
     render(<SearchResults {...scoped} query="sortword" />);
     expect((await request()).filters).toEqual([
       { ...text, search_sort: "newest" },
     ]);
   } finally {
-    localStorage.removeItem("buzz-search-message-sort.v1");
+    localStorage.removeItem("colmenis-search-message-sort.v1");
     cleanup();
     owner.dispose();
   }
@@ -6577,7 +6577,7 @@ it("keeps both exact authors selectable ahead of a crowded prefix page", async (
   }
 });
 
-// Two people whose profiles hold one name in both kind-0 fields, as Buzz
+// Two people whose profiles hold one name in both kind-0 fields, as Colmenis
 // writes them. Neither is a member of `crew`. The relay's name search does not
 // cache what it finds; without that endpoint the NIP-50 fallback does.
 function namesakeSession(policy: boolean, endpoint = true) {
@@ -7225,7 +7225,7 @@ it("picks an in: channel from the joined channels and an in:@ person like from:@
     viewer = keypair(),
     baxen = keypair();
   const { owner } = operatorSession(viewer, relay, [
-    metadata(relay, "bugs", "buzz-bugs"),
+    metadata(relay, "bugs", "colmenis-bugs"),
     roster(relay, "bugs", [viewer.pubkey]),
     metadata(relay, "builds", "builds"),
     roster(relay, "builds", [viewer.pubkey]),
@@ -7256,9 +7256,9 @@ it("picks an in: channel from the joined channels and an in:@ person like from:@
     await waitFor(() =>
       expect(
         channels.getAllByRole("option").map((option) => option.textContent),
-      ).toEqual(["builds" + "Channel", "buzz-bugs" + "Channel"]),
+      ).toEqual(["builds" + "Channel", "colmenis-bugs" + "Channel"]),
     );
-    fireEvent.click(channels.getByRole("option", { name: /buzz-bugs/ }));
+    fireEvent.click(channels.getByRole("option", { name: /colmenis-bugs/ }));
     expect(change).toHaveBeenLastCalledWith("in:bugs deploy ");
     view.rerender(<SearchResults {...props} query="in:#" />);
     expect(
@@ -7653,7 +7653,7 @@ it("shows only messages once text sits beside an operator, each still previewed"
     viewer,
     relay,
     [
-      metadata(relay, "bugs", "buzz-bugs"),
+      metadata(relay, "bugs", "colmenis-bugs"),
       roster(relay, "bugs", [viewer.pubkey]),
       metadata(relay, "kr", "kalvin-reviewers"),
       roster(relay, "kr", [viewer.pubkey]),
@@ -7664,7 +7664,7 @@ it("shows only messages once text sits beside an operator, each still previewed"
     render(
       <SearchResults
         session={owner.session}
-        query="in:#buzz-bugs kalvin"
+        query="in:#colmenis-bugs kalvin"
         {...operatorProps}
       />,
     );
@@ -10293,7 +10293,7 @@ it.each([
     const t = peopleSession(owner.session);
     const cards = [
       {
-        key: "buzz.moderation/membership",
+        key: "colmenis.moderation/membership",
         title: "Membership",
         section: "administration",
       },
@@ -10416,9 +10416,9 @@ it("holds an early Enter for a person still being found over a section holding t
   );
   const cards = [
     {
-      key: "buzz.channels/templates",
+      key: "colmenis.channels/templates",
       id: "templates",
-      pluginId: "buzz.channels",
+      pluginId: "colmenis.channels",
       title: "Channel templates",
       group: "App",
       revision: "one",
@@ -11678,7 +11678,7 @@ it("keeps chosen filters when ask: is added, and asks with them, across reopenin
     viewer = keypair(),
     agent = keypair();
   const { owner } = operatorSession(viewer, relay, [
-    metadata(relay, "bugs", "buzz-bugs"),
+    metadata(relay, "bugs", "colmenis-bugs"),
     roster(relay, "bugs", [viewer.pubkey]),
   ]);
   const source = owner.session.agentChoices;
@@ -11728,10 +11728,10 @@ it("keeps chosen filters when ask: is added, and asks with them, across reopenin
     fireEvent.click(
       await within(
         await screen.findByRole("group", { name: "Channels" }),
-      ).findByRole("option", { name: /buzz-bugs/ }),
+      ).findByRole("option", { name: /colmenis-bugs/ }),
     );
     const chip = screen.getByRole("button", {
-      name: "Remove channel buzz-bugs",
+      name: "Remove channel colmenis-bugs",
     });
     fireEvent.change(screen.getByRole("combobox"), {
       target: { value: "ask: deploy" },
@@ -11740,13 +11740,15 @@ it("keeps chosen filters when ask: is added, and asks with them, across reopenin
     expect(input.current).toHaveValue("ask: deploy");
     fireEvent.click(await screen.findByRole("option", { name: /Aria/ }));
     expect(openAsk).toHaveBeenCalledWith(
-      "in:#buzz-bugs deploy",
+      "in:#colmenis-bugs deploy",
       expect.objectContaining({ pubkey: agent.pubkey }),
     );
     // Reopened, the chip and Ask are read back from the remembered query.
     act(() => reopen());
     expect(
-      await screen.findByRole("button", { name: "Remove channel buzz-bugs" }),
+      await screen.findByRole("button", {
+        name: "Remove channel colmenis-bugs",
+      }),
     ).toBeInTheDocument();
     expect(input.current).toHaveValue("ask: deploy");
     expect(
@@ -11755,7 +11757,7 @@ it("keeps chosen filters when ask: is added, and asks with them, across reopenin
     // Removing Ask keeps the filter, and the question's words.
     fireEvent.click(screen.getByRole("button", { name: "Remove Ask Aria" }));
     expect(
-      screen.getByRole("button", { name: "Remove channel buzz-bugs" }),
+      screen.getByRole("button", { name: "Remove channel colmenis-bugs" }),
     ).toBeInTheDocument();
     expect(input.current).toHaveValue("deploy");
   } finally {
@@ -11810,7 +11812,7 @@ it("shows a recent search's filters by name, and searches again with them as chi
   const relay = keypair(),
     viewer = keypair();
   const { owner } = operatorSession(viewer, relay, [
-    metadata(relay, "bugs", "buzz-bugs"),
+    metadata(relay, "bugs", "colmenis-bugs"),
     roster(relay, "bugs", [viewer.pubkey]),
   ]);
   const usageScope = `recent-chips:${viewer.pubkey}`;
@@ -11835,7 +11837,7 @@ it("shows a recent search's filters by name, and searches again with them as chi
     render(<Host />);
     const recents = await screen.findByRole("group", { name: "Recents" });
     const search = await within(recents).findByRole("option", {
-      name: /in:#buzz-bugs deploy/,
+      name: /in:#colmenis-bugs deploy/,
     });
     // Recent conversations come first, then recent searches.
     expect(
@@ -11843,12 +11845,14 @@ it("shows a recent search's filters by name, and searches again with them as chi
         .getAllByRole("option")
         .map((option) => option.textContent),
     ).toEqual([
-      expect.stringMatching(/^buzz-bugs/),
-      expect.stringMatching(/in:#buzz-bugs deploy/),
+      expect.stringMatching(/^colmenis-bugs/),
+      expect.stringMatching(/in:#colmenis-bugs deploy/),
     ]);
     fireEvent.click(search);
     expect(
-      await screen.findByRole("button", { name: "Remove channel buzz-bugs" }),
+      await screen.findByRole("button", {
+        name: "Remove channel colmenis-bugs",
+      }),
     ).toBeInTheDocument();
     expect(input.current).toHaveValue("deploy");
   } finally {

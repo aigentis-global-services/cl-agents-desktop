@@ -10,7 +10,7 @@ import type { ConfigChannels } from "./config-channels";
 import type { ConfigSync } from "./config-sync";
 import type { AgentStore } from "./store";
 
-export const SYNCED_TEAMS_KEY = "buzz.agents.teams.synced.v1";
+export const SYNCED_TEAMS_KEY = "colmenis.agents.teams.synced.v1";
 
 /** A team config channel as discovery last found it. `id` is proven by its
  * head; a channel whose team was never proven is `unproven`, and its members
@@ -81,7 +81,7 @@ export const teamArtifact = (
   community,
   subject: team.id,
   channel: team.channel,
-  type: "buzz.team",
+  type: "colmenis.team",
 });
 
 /** A team head's name and instructions, or undefined when it isn't one. */
@@ -151,7 +151,7 @@ export async function discoverTeams(
     const head = await readHead(
       deps.read,
       channel.id,
-      await artifactD("buzz.team", channel.id),
+      await artifactD("colmenis.team", channel.id),
       signal,
     ).catch(() => undefined);
     const claimed = head?.tags.find(([name]) => name === "team")?.[1];

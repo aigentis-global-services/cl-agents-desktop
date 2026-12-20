@@ -9,8 +9,8 @@ test("community dialog keeps oversized actions intact, reachable and keyboard op
   app,
 }, info) => {
   await page.addInitScript(() => {
-    localStorage.setItem("buzz-font-scale.v1", "2");
-    localStorage.setItem("buzz-appearance.v1", "dark");
+    localStorage.setItem("colmenis-font-scale.v1", "2");
+    localStorage.setItem("colmenis-appearance.v1", "dark");
   });
   await page.route("**/api/relay/secondary/info", (route) =>
     route.fulfill({ json: { name: "Secondary", policy: null } }),
@@ -38,7 +38,7 @@ test("community dialog keeps oversized actions intact, reachable and keyboard op
     name: "Publish profile & open",
     exact: true,
   });
-  const actions = dialog.locator(".buzz-dialog-action-row");
+  const actions = dialog.locator(".colmenis-dialog-action-row");
   await expect(action).toBeEnabled();
   await page.evaluate(() => document.fonts.ready);
 
@@ -50,8 +50,8 @@ test("community dialog keeps oversized actions intact, reachable and keyboard op
     // Exercise the host's supported cross-window preference restore, not a CSS override.
     await page.evaluate(
       ({ scale, mode }) => {
-        localStorage.setItem("buzz-font-scale.v1", String(scale));
-        localStorage.setItem("buzz-appearance.v1", mode);
+        localStorage.setItem("colmenis-font-scale.v1", String(scale));
+        localStorage.setItem("colmenis-appearance.v1", mode);
         window.dispatchEvent(
           new StorageEvent("storage", { key: null, storageArea: localStorage }),
         );
@@ -74,7 +74,7 @@ test("community dialog keeps oversized actions intact, reachable and keyboard op
             const box = button.getBoundingClientRect();
             const range = document.createRange();
             range.selectNodeContents(
-              button.querySelector(".buzz-button-label"),
+              button.querySelector(".colmenis-button-label"),
             );
             const lines = [...range.getClientRects()];
             return (
@@ -121,7 +121,7 @@ test("community dialog keeps oversized actions intact, reachable and keyboard op
       .poll(() =>
         action.evaluate((button, edge) => {
           const box = button.getBoundingClientRect();
-          const footer = button.closest(".buzz-dialog-action-row");
+          const footer = button.closest(".colmenis-dialog-action-row");
           const bounds = footer.getBoundingClientRect();
           const dialog = footer
             .closest('[role="dialog"]')
@@ -160,7 +160,7 @@ test("community dialog keeps oversized actions intact, reachable and keyboard op
       action.evaluate((button) => {
         const box = button.getBoundingClientRect();
         const bounds = button
-          .closest(".buzz-dialog-action-row")
+          .closest(".colmenis-dialog-action-row")
           .getBoundingClientRect();
         return (
           box.right > bounds.left &&

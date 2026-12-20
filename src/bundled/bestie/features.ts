@@ -1,3 +1,4 @@
+import { BESTIE_FEATURE_MARKER } from "../../shared/wire-format";
 /** What a local Bestie can have on. A feature is either a marked, versioned
  * section of the agent's instructions, which its state follows and a later
  * version can replace, or a timer with an Interest, or both. A check-in is a
@@ -90,7 +91,7 @@ export const notes: Feature = {
   id: "notes.hourly",
   title: "Hourly notes",
   description:
-    "Bestie wakes once an hour, reads what is new in the channels it is in and notes what matters. It tells you only when a follow-up you asked for is due. A pass with nothing new writes and sends nothing, but every wake still uses your tokens. Runs while Buzz is open and the Watching plugin is on.",
+    "Bestie wakes once an hour, reads what is new in the channels it is in and notes what matters. It tells you only when a follow-up you asked for is due. A pass with nothing new writes and sends nothing, but every wake still uses your tokens. Runs while Colmenis is open and the Watching plugin is on.",
   version: 2,
   requires: "memory",
   timer: {
@@ -113,7 +114,7 @@ export const dream: Feature = {
   id: "dream.nightly",
   title: "Nightly review",
   description:
-    "Around 3 AM Bestie tidies its memory: it checks its notes against the messages, sorts what it knows and writes a short reflection. It never messages you. It needs only Remembers you. Runs while Buzz is open and the Watching plugin is on, and uses your tokens.",
+    "Around 3 AM Bestie tidies its memory: it checks its notes against the messages, sorts what it knows and writes a short reflection. It never messages you. It needs only Remembers you. Runs while Colmenis is open and the Watching plugin is on, and uses your tokens.",
   version: 2,
   requires: "memory",
   timer: {
@@ -157,7 +158,8 @@ export const LEGACY: readonly Feature[] = [
 export const FEATURES: readonly Feature[] = [memory, notes, dream];
 
 const ESCAPE = /[.*+?^${}()|[\]\\]/g;
-const nameOf = ({ id }: Feature) => `buzz:bestie/${id}`.replace(ESCAPE, "\\$&");
+const nameOf = ({ id }: Feature) =>
+  `${BESTIE_FEATURE_MARKER}${id}`.replace(ESCAPE, "\\$&");
 /** Each of the feature's sections, in any version: an opening and a closing
  * marker with no other opening between them. Text before the opening or
  * after the closing, even on the marker's line, is the owner's. */
@@ -193,7 +195,7 @@ export function hasFeature(instructions: string, feature: Feature) {
 }
 
 const block = ({ id, version, text }: Feature) =>
-  `<!-- buzz:bestie/${id} v${version} -->\n${text ?? ""}\n<!-- /buzz:bestie/${id} -->`;
+  `<!-- ${BESTIE_FEATURE_MARKER}${id} v${version} -->\n${text ?? ""}\n<!-- /${BESTIE_FEATURE_MARKER}${id} -->`;
 
 /** `instructions` with the feature's section added at the end, or with each
  * of its whole sections removed along with the blank lines that set it
@@ -280,7 +282,7 @@ export function restoredFeature(instructions: string, feature: Feature) {
     !last[2] ||
     rest
       .slice(first.index + first[0].length, last.index)
-      .includes("buzz:bestie/")
+      .includes(BESTIE_FEATURE_MARKER)
   )
     return undefined;
   const end = last.index + last[0].length;

@@ -33,7 +33,7 @@ const roots: Context[] = [];
 async function setup() {
   const community = { id: origin, name: "Published" };
   localStorage.setItem(
-    `buzz-client.v1:${viewer}`,
+    `colmenis-client.v1:${viewer}`,
     JSON.stringify({
       profile: { name: "You", picture: "" },
       memberships: [community],

@@ -430,7 +430,7 @@ export function ChannelInventory({
   const lifecycleDialog = handoff?.lifecycleDialog;
   const composingMessage =
     target.kind === "page" &&
-    target.pluginId === "buzz.channels" &&
+    target.pluginId === "colmenis.channels" &&
     newMessage(target.route?.params) !== undefined;
   const preparingDm = composingMessage ? handoff?.preparingDm : undefined;
   const regions = useSoloNavigation(queries);
@@ -510,7 +510,7 @@ export function ChannelInventory({
     ],
   );
   const currentDraft =
-    target.kind === "page" && target.pluginId === "buzz.channels"
+    target.kind === "page" && target.pluginId === "colmenis.channels"
       ? soloDraft(target.route?.params)
       : undefined;
   const draftProjects = useSoloDraftProjects(
@@ -2213,7 +2213,7 @@ export function ChannelInventory({
                                   void navigator.open({
                                     version: 1,
                                     kind: "page",
-                                    pluginId: "buzz.channels",
+                                    pluginId: "colmenis.channels",
                                     pageId: "channels",
                                     scope: {
                                       viewer,

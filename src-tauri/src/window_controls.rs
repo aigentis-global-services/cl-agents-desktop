@@ -23,7 +23,7 @@ fn session_controls(linux: bool, desktop: &str, omarchy_path: &str) -> WindowCon
 fn initialization_script(controls: WindowControls) -> String {
     // Only booleans cross into the webview; never inject environment strings.
     format!(
-        "window.__BUZZ_WINDOW_CONTROLS__ = {{ minimize: {}, maximize: {} }};",
+        "window.__COLMENIS_WINDOW_CONTROLS__ = {{ minimize: {}, maximize: {} }};",
         controls.minimize, controls.maximize
     )
 }
@@ -83,11 +83,11 @@ mod tests {
     fn injects_only_the_control_policy() {
         assert_eq!(
             initialization_script(session_controls(true, "Hyprland", "/private/path")),
-            "window.__BUZZ_WINDOW_CONTROLS__ = { minimize: false, maximize: false };"
+            "window.__COLMENIS_WINDOW_CONTROLS__ = { minimize: false, maximize: false };"
         );
         assert_eq!(
             initialization_script(session_controls(true, "Hyprland", "")),
-            "window.__BUZZ_WINDOW_CONTROLS__ = { minimize: false, maximize: true };"
+            "window.__COLMENIS_WINDOW_CONTROLS__ = { minimize: false, maximize: true };"
         );
     }
 }

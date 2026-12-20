@@ -114,7 +114,8 @@ mod tests {
 
     #[test]
     fn only_existing_accessible_directories_are_accepted_without_mutation() {
-        let root = std::env::temp_dir().join(format!("buzz-repositories-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("colmenis-repositories-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let file = root.join("checkout.txt");
         std::fs::write(&file, "keep this checkout").unwrap();

@@ -1,8 +1,8 @@
 import { test, expect } from "./fixture.mjs";
 
-// A startup that can't finish shows "Buzz couldn’t open" from launch-init.js,
+// A startup that can't finish shows "Colmenis couldn’t open" from launch-init.js,
 // which needs nothing from the app bundle; a slow one offers Reload; an app
-// that stops after it opened shows "Buzz stopped working". Each journey
+// that stops after it opened shows "Colmenis stopped working". Each journey
 // injects one failure, named by `expectedStartupFailure` (an exception) or
 // `expectedStartupLoadFailure` (a resource that doesn't load).
 // The build throws only where a journey's `failAt` says.
@@ -78,7 +78,7 @@ test.describe("when the app bundle doesn’t load", () => {
 
 const failAt = (page, where) =>
   page.addInitScript((where) => {
-    window.__buzzFixtureStartupFailure = where;
+    window.__colmenisFixtureStartupFailure = where;
   }, where);
 
 test.describe("when startup throws", () => {
@@ -121,7 +121,7 @@ test.describe("when the app throws after it opened", () => {
 
     // Opening another channel renders the app's content again, which throws.
     await page.evaluate(() => {
-      window.__buzzFixtureStartupFailure = "running";
+      window.__colmenisFixtureStartupFailure = "running";
     });
     await page
       .getByRole("navigation", { name: "Subscribed channels" })
@@ -173,7 +173,7 @@ test("a slow launch says so after 20 seconds and offers Reload, then opens as us
     const launch = page.getByRole("status", { name: "Opening Colmenis" });
     await expect(launch).toBeVisible();
     // Its 20 seconds start once launch-init.js has run.
-    await page.waitForFunction(() => window.__buzzStartup);
+    await page.waitForFunction(() => window.__colmenisStartup);
     await page.clock.runFor(19_000);
     await expect(launch).not.toContainText("taking longer");
     await page.clock.runFor(1_000);

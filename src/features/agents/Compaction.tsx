@@ -84,7 +84,7 @@ export function CompactionField({
         )}
       />
       {!valid && (
-        <p id={error} role="alert" className="buzz-field-error">
+        <p id={error} role="alert" className="colmenis-field-error">
           {INVALID}
         </p>
       )}

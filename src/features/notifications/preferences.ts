@@ -33,8 +33,8 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences =
       agent: true,
     }),
   });
-const KEY = "buzz-notification-preferences.v1";
-const ASKED_KEY = "buzz-notification-permission-asked.v1";
+const KEY = "colmenis-notification-preferences.v1";
+const ASKED_KEY = "colmenis-notification-permission-asked.v1";
 // Values saved before per-category sounds existed omit `sounds`; they get the
 // defaults rather than failing restore and pausing alerts. So does a category
 // whose saved name this build does not bundle (one chosen on a newer build).

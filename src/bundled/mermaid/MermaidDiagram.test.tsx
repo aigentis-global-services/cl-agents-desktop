@@ -25,7 +25,7 @@ const disposals: (() => Promise<unknown>)[] = [];
 afterEach(async () => {
   cleanup();
   for (const dispose of disposals.splice(0)) await dispose();
-  localStorage.removeItem("buzzodz.plugins.v1");
+  localStorage.removeItem("colmenisodz.plugins.v1");
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
@@ -69,7 +69,7 @@ it("draws mermaid fences in messages while the bundled plugin is enabled", async
     screen.getAllByRole("button").map((button) => button.ariaLabel),
   ).toEqual(["Expand diagram", "Copy code block"]);
 
-  await act(() => plugins.change("disable", "buzz.mermaid"));
+  await act(() => plugins.change("disable", "colmenis.mermaid"));
   expect(view.container.querySelector("svg.pele")).toBeNull();
   expect(view.container.querySelector("pre code")).toHaveClass(
     "language-mermaid",

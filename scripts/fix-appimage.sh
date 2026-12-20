@@ -50,7 +50,7 @@
 # bundle.linux.appimage only exposes bundleMediaFramework, files (copy-only, no
 # remove/symlink), and bundleXdgOpen.
 
-# Adapted from block/buzz desktop-v0.5.25, desktop/scripts/fix-appimage.sh.
+# Adapted from aigentis-global-services/cl-agents-core desktop-v0.5.25, desktop/scripts/fix-appimage.sh.
 set -euo pipefail
 
 if [[ $# -lt 1 ]]; then

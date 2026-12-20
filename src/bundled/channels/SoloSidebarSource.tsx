@@ -49,7 +49,7 @@ function SoloSidebarContents(props: MessagesSidebarState) {
 export const soloSidebarSource: SidebarSectionSource = {
   version: 2,
   id: "solo",
-  context: "buzz.channels/messages",
+  context: "colmenis.channels/messages",
   scope: "solo",
   component: function SoloSidebarSource({ render }) {
     const environment = useContext(MessagesSidebarEnvironment);

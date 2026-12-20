@@ -128,7 +128,7 @@ export interface ReadTransport {
     target: { id: string; pubkey: string; relayUrl: string },
     nonce: string,
   ) => Promise<string>;
-  /** One-repository Git authorization for this community's Buzz git; null for any other URL.
+  /** One-repository Git authorization for this community's Colmenis git; null for any other URL.
    * The token is the NIP-98 value after `Authorization: Nostr `. */
   readonly authorizeGit?: (
     repository: string,
@@ -172,7 +172,7 @@ export interface ReadTransport {
   /** The relay advertises NIP-CL (`nip-cl` in NIP-11 `supported_extensions`):
    * it keeps channel labels and answers label lookups. */
   readonly channelIdentity?: true;
-  /** The relay advertises `buzz-search-sort`: bridge search accepts
+  /** The relay advertises `colmenis-search-sort`: bridge search accepts
    * `search_sort: "newest"`. Older relays silently rank by relevance. */
   readonly searchSort?: true;
   /** The relay advertises NIP-AR sync (`artifacts.sync.version` 1 in NIP-11):
@@ -507,7 +507,7 @@ async function readResponseError(response: Response) {
 }
 
 /** The broker marks any response whose upstream relay request met a community
- * refusal with `x-buzz-refusal` (`relay-broker.mjs`), whatever its route does
+ * refusal with `x-colmenis-refusal` (`relay-broker.mjs`), whatever its route does
  * with the relay's body. Every broker request below goes through here. */
 function brokerRefusals() {
   const listeners = new Set<(kind: CommunityRefusal) => void>();
@@ -603,7 +603,7 @@ export async function connectBrokerTransport(
   const publicationHeaders = () => ({
     "Content-Type": "application/json",
     // Matched development frontend/host: publication requires the existing owner.
-    "X-Buzz-Live-ID": traffic?.identity?.() ?? "",
+    "X-Colmenis-Live-ID": traffic?.identity?.() ?? "",
   });
   const publish = async (event: RelayEvent, signal: AbortSignal) => {
     if (session.memberAdministration === true && isAdminAddition(event, viewer))
@@ -1089,7 +1089,7 @@ export async function connectBrokerTransport(
                 credentials: "same-origin",
                 headers: {
                   "Content-Type": "application/json",
-                  "X-Buzz-Read-Priority": priority,
+                  "X-Colmenis-Read-Priority": priority,
                 },
                 body: JSON.stringify(
                   readSnapshotFilter(session.viewer as string),
@@ -1409,7 +1409,7 @@ export async function connectBrokerTransport(
                 credentials: "same-origin",
                 headers: {
                   "Content-Type": "application/json",
-                  "X-Buzz-Read-Priority": "background",
+                  "X-Colmenis-Read-Priority": "background",
                 },
                 body: JSON.stringify(
                   channelIds.map((channelId) => ({
@@ -1437,7 +1437,7 @@ export async function connectBrokerTransport(
           credentials: "same-origin",
           headers: {
             "Content-Type": "application/json",
-            "X-Buzz-Read-Priority": priority,
+            "X-Colmenis-Read-Priority": priority,
           },
           body: JSON.stringify({ query, limit, page }),
           signal,
@@ -1463,7 +1463,7 @@ export async function connectBrokerTransport(
           credentials: "same-origin",
           headers: {
             "Content-Type": "application/json",
-            "X-Buzz-Read-Priority": priority,
+            "X-Colmenis-Read-Priority": priority,
           },
           body: JSON.stringify(filters),
           signal: signal ?? null,

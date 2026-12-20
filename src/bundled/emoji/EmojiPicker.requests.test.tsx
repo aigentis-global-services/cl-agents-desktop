@@ -390,10 +390,10 @@ it("honors companion shortcut overrides and cross-window changes", async () => {
       disconnect() {}
     },
   );
-  const key = "buzz-shortcut-bindings.v1";
+  const key = "colmenis-shortcut-bindings.v1";
   localStorage.setItem(
     key,
-    JSON.stringify({ "buzz.emoji/gif-picker": { key: "j", mod: true } }),
+    JSON.stringify({ "colmenis.emoji/gif-picker": { key: "j", mod: true } }),
   );
   const owner = createRelaySession(null);
   try {
@@ -417,7 +417,7 @@ it("honors companion shortcut overrides and cross-window changes", async () => {
     expect(screen.queryByRole("searchbox", { name: "Search GIFs" })).toBeNull();
     localStorage.setItem(
       key,
-      JSON.stringify({ "buzz.emoji/gif-picker": { key: "k", mod: true } }),
+      JSON.stringify({ "colmenis.emoji/gif-picker": { key: "k", mod: true } }),
     );
     fireEvent(
       window,
@@ -428,7 +428,7 @@ it("honors companion shortcut overrides and cross-window changes", async () => {
     localStorage.setItem(
       key,
       JSON.stringify({
-        "buzz.emoji/gif-picker": { key: "k", mod: true, alt: true },
+        "colmenis.emoji/gif-picker": { key: "k", mod: true, alt: true },
       }),
     );
     fireEvent(

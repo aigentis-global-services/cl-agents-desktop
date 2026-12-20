@@ -34,7 +34,7 @@ test("Codex Voices persist separately through the settings host", async ({
     .poll(() =>
       chooserRows.evaluate((dialog) => {
         const rows = [
-          ...dialog.querySelectorAll('.buzz-choice[data-variant="row"]'),
+          ...dialog.querySelectorAll('.colmenis-choice[data-variant="row"]'),
         ];
         return rows
           .slice(1)
@@ -50,7 +50,7 @@ test("Codex Voices persist separately through the settings host", async ({
     .poll(() =>
       chooserRows.evaluate((dialog) => {
         const rows = dialog.querySelectorAll(
-          '.buzz-choice[data-variant="row"]',
+          '.colmenis-choice[data-variant="row"]',
         );
         return (
           dialog.getBoundingClientRect().bottom -

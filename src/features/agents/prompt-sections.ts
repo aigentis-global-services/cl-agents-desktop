@@ -11,7 +11,7 @@ import {
 import { SECTIONS, type Section } from "../agent-harness/sections";
 import type { AgentStore } from "./store";
 
-export const PROMPT_SECTIONS_KEY = "buzz.agents.prompt-sections.v1";
+export const PROMPT_SECTIONS_KEY = "colmenis.agents.prompt-sections.v1";
 
 /** A saved choice. `basedOn` is the hash of the section's default text when
  * the owner made it, so Settings can say when that default has changed. */

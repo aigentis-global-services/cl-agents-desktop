@@ -4,7 +4,7 @@ import { deferred, createTestSession } from "../test-helpers";
 import { createAgentClient } from "./client";
 
 beforeEach(() => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   const storage = new Map<string, string>();
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => storage.get(key) ?? null,
@@ -912,9 +912,9 @@ it("links an unbound Colmenis key to the account before attesting", async () => 
   await h.client.activate(row.agent_pubkey, proof, undefined, h.signal);
   const calls = vi.mocked(h.host.request).mock.calls.map(([input]) => input);
   expect(calls.map((input) => input.url)).toEqual([
-    "https://builderlab.example/api/goose/v1/buzz/nostr-identities/current",
-    "https://builderlab.example/api/goose/v1/buzz/nostr-identities/challenge",
-    "https://builderlab.example/api/goose/v1/buzz/nostr-identities/verify",
+    "https://builderlab.example/api/goose/v1/colmenis/nostr-identities/current",
+    "https://builderlab.example/api/goose/v1/colmenis/nostr-identities/challenge",
+    "https://builderlab.example/api/goose/v1/colmenis/nostr-identities/verify",
     "https://builderlab.example/api/goose/v3/beekeeper/attest-agent",
   ]);
   expect(calls[1]?.headers).toEqual({

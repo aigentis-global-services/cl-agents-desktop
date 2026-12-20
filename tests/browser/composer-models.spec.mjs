@@ -207,7 +207,7 @@ test("Solo shows removed model and effort fallbacks until Reset", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator("html").evaluate((root) => {
     root.dataset.colorMode = "dark";
-    root.style.setProperty("--buzz-text-scale", "2");
+    root.style.setProperty("--colmenis-text-scale", "2");
   });
   await expect(page.locator("html")).toHaveAttribute("data-color-mode", "dark");
   await expectVisibleNoticeInsidePopup(visibleModelNotice, popup);
@@ -588,7 +588,7 @@ test("Solo choice purge waits for already queued saves", async ({ page }) => {
           return (
             window.modelPurgeFinished === true ||
             pending.filter(
-              (lock) => lock.name === "buzz-solo-model-picks:purge",
+              (lock) => lock.name === "colmenis-solo-model-picks:purge",
             ).length === 2
           );
         }),

@@ -271,7 +271,7 @@ createRoot(root).render(
           type="button"
           onClick={() =>
             remote(
-              "Buzzin' between hives all afternoon, so replies may wait until the honey run is done",
+              "Busy between hives all afternoon, so replies may wait until the honey run is done",
               ":bee-intensifies:",
             )
           }
@@ -282,7 +282,7 @@ createRoot(root).render(
           type="button"
           onClick={() =>
             remote(
-              "Buzzin'",
+              "Busy",
               ":bee-intensifies:",
               "https://emoji.test/bee-intensifies.svg",
             )
@@ -290,7 +290,7 @@ createRoot(root).render(
         >
           Uncatalogued Bob with image
         </button>
-        <button type="button" onClick={() => remote("Buzzy", "")}>
+        <button type="button" onClick={() => remote("Honey", "")}>
           Text-only Bob
         </button>
         <button type="button" onClick={() => remote("", "")}>
@@ -299,13 +299,13 @@ createRoot(root).render(
         {/* Other clients can put text, or several emoji, in the emoji tag. */}
         <button
           type="button"
-          onClick={() => remote("Buzzin'", "🐝 working from the office")}
+          onClick={() => remote("Busy", "🐝 working from the office")}
         >
           Free-text Bob
         </button>
         <button
           type="button"
-          onClick={() => remote("Buzzin'", "🐝🏠🎉🚀🌊🔥🍕🎸👩‍💻🏳️‍🌈")}
+          onClick={() => remote("Busy", "🐝🏠🎉🚀🌊🔥🍕🎸👩‍💻🏳️‍🌈")}
         >
           Emoji-run Bob
         </button>

@@ -19,7 +19,7 @@ coverage/
 *.tsbuildinfo
 
 # Local agent/workbench state is not project source.
-.buzz/
+.colmenis/
 .scratch/
 
 # Left by an interrupted tests/integration/flake-check.test.mjs run.
@@ -36,9 +36,9 @@ dist-plugins/
 
 # Leftover generated v1 runtime resources from older checkouts.
 src-tauri/resources/agent-runtime/*
-dist-buzz-mcp/
+dist-colmenis-mcp/
 
-# Staged by scripts/build-{goose-acp,agent-command,buzz-cli}.mjs. The directory
+# Staged by scripts/build-{goose-acp,agent-command,colmenis-cli}.mjs. The directory
 # stays so Tauri always finds its bundled resources.
 src-tauri/resources/bin/*
 !src-tauri/resources/bin/.gitkeep

@@ -7,7 +7,7 @@ import { usePanelTabTitle } from "../../features/panels/PanelWorkspace";
 import { FileTextIcon } from "../../shared/design-system/icons";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { RelaySession } from "../../features/relay/session";
-import { buzzLinkTarget } from "../../features/navigation/buzz-links";
+import { colmenisLinkTarget } from "../../features/navigation/colmenis-links";
 import { CanvasEditor } from "./CanvasEditor";
 import { openFromPanel, PanelPane } from "../../features/panels/opening-pane";
 import { canvasReadOnly } from "../../features/channel-templates/capability";
@@ -48,7 +48,7 @@ export function registerCanvas(ctx: Context) {
       const target =
         origin &&
         viewer &&
-        buzzLinkTarget(url, { viewer, communityOrigin: origin });
+        colmenisLinkTarget(url, { viewer, communityOrigin: origin });
       if (!target) return false;
       openFromPanel(ctx.navigation, target, pane);
       return true;

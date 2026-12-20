@@ -26,6 +26,10 @@ import {
 } from "./agent-config-artifacts";
 import type { AgentConfigStore, ReadResult, Subject } from "./agent-config";
 import type { ConfigFamily } from "./config-channels";
+import {
+  AGENT_INSTRUCTIONS_TYPE,
+  AGENT_SETTINGS_TYPE,
+} from "../../shared/wire-format";
 
 /** Transport-failed reads retry this many times, then wait for the next set
  * or connection. */
@@ -60,8 +64,8 @@ export type ConfigBinding = Readonly<{
 }>;
 
 const TYPES: Record<ConfigFamily, readonly ArtifactType[]> = {
-  "agent-config": ["buzz.agent.settings", "buzz.agent.instructions"],
-  "team-config": ["buzz.team"],
+  "agent-config": [AGENT_SETTINGS_TYPE, AGENT_INSTRUCTIONS_TYPE],
+  "team-config": ["colmenis.team"],
 };
 
 type Artifact = Readonly<{ subject: Subject; expected: Expected }>;

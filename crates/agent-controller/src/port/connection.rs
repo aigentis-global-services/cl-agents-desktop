@@ -45,7 +45,7 @@ pub(super) fn saved(source: PortSource, record: &Value, records: &[Value]) -> Sa
     let command = if harness {
         record["harness"]["command"].as_str().unwrap_or("custom")
     } else {
-        // As old Buzz's effective_agent_command: explicit pin, live persona,
+        // As the classic app's effective_agent_command: explicit pin, live persona,
         // then its bundled runtime. agent_command was only a creation snapshot.
         record["agent_command_override"]
             .as_str()
@@ -63,6 +63,7 @@ pub(super) fn saved(source: PortSource, record: &Value, records: &[Value]) -> Sa
     let (model_env, provider_env, effort_env) = match runtime {
         "goose" => ("GOOSE_MODEL", "GOOSE_PROVIDER", "GOOSE_THINKING_EFFORT"),
         "buzz-agent" => (
+            // The classic app's saved variable names, read as it saved them.
             "BUZZ_AGENT_MODEL",
             "BUZZ_AGENT_PROVIDER",
             "BUZZ_AGENT_THINKING_EFFORT",

@@ -124,7 +124,7 @@ beforeEach(() => {
     if (command === "relay_upload_chunk") {
       const { headers } = options as { headers: Record<string, string> };
       received
-        .get(headers["x-buzz-upload-id"] ?? "")
+        .get(headers["x-colmenis-upload-id"] ?? "")
         ?.push(new Uint8Array(args as ArrayBuffer));
       return null;
     }
@@ -135,7 +135,7 @@ beforeEach(() => {
     if (command === "relay_upload") {
       if (hangUploads) return new Promise(() => {});
       const { headers } = options as { headers: Record<string, string> };
-      const chunks = received.get(headers["x-buzz-upload-id"] ?? "") ?? [];
+      const chunks = received.get(headers["x-colmenis-upload-id"] ?? "") ?? [];
       const bytes = new Uint8Array(
         chunks.reduce((total, chunk) => total + chunk.length, 0),
       );
@@ -146,12 +146,12 @@ beforeEach(() => {
       }
       uploads.push({ bytes, headers });
       const report = progressChannels.get(
-        headers["x-buzz-upload-progress"] ?? "",
+        headers["x-colmenis-upload-progress"] ?? "",
       );
       report?.({ sent: 0, total: 3 });
       report?.({ sent: 2, total: 3 });
       const result = (options as { headers: Record<string, string> }).headers[
-        "x-buzz-preparation"
+        "x-colmenis-preparation"
       ]
         ? (preparedResponse?.() ?? uploadResponse())
         : uploadResponse();
@@ -1598,10 +1598,10 @@ it("routes relay media through the authenticated native scheme only", async () =
   const transport = await connectNativeTransport(community);
   const media = `${community}/media/${hash}.png`;
   expect(transport.media(media)).toBe(
-    `buzz-media://localhost/${encodeURIComponent(media)}`,
+    `colmenis-media://localhost/${encodeURIComponent(media)}`,
   );
   expect(transport.media(media, "small")).toBe(
-    `buzz-media://localhost/${encodeURIComponent(`${community}/media/${hash}.thumb.webp`)}`,
+    `colmenis-media://localhost/${encodeURIComponent(`${community}/media/${hash}.thumb.webp`)}`,
   );
   expect(transport.media("https://images.test/cat.png")).toBe(
     "https://images.test/cat.png",
@@ -1641,9 +1641,9 @@ it("uploads exact bytes natively and validates the relay descriptor", async () =
     {
       bytes: new Uint8Array([1, 2, 3]),
       headers: {
-        "x-buzz-upload-id": expect.stringMatching(/^[0-9a-f-]{36}$/),
-        "x-buzz-community": community,
-        "x-buzz-content-type": "image/png",
+        "x-colmenis-upload-id": expect.stringMatching(/^[0-9a-f-]{36}$/),
+        "x-colmenis-community": community,
+        "x-colmenis-content-type": "image/png",
       },
     },
   ]);
@@ -1702,7 +1702,7 @@ it("reports native upload bytes through a progress channel only when asked", asy
     new AbortController().signal,
     progress,
   );
-  expect(uploads.at(-1)?.headers["x-buzz-upload-progress"]).toMatch(
+  expect(uploads.at(-1)?.headers["x-colmenis-upload-progress"]).toMatch(
     /^__CHANNEL__:\d+$/,
   );
   expect(progress.mock.calls).toEqual([
@@ -1710,7 +1710,9 @@ it("reports native upload bytes through a progress channel only when asked", asy
     [2, 3],
   ]);
   await transport.uploadAttachment(file, new AbortController().signal);
-  expect(uploads.at(-1)?.headers).not.toHaveProperty("x-buzz-upload-progress");
+  expect(uploads.at(-1)?.headers).not.toHaveProperty(
+    "x-colmenis-upload-progress",
+  );
 });
 
 it("settles a cancelled native upload at once and cancels it natively", async () => {
@@ -1730,7 +1732,7 @@ it("settles a cancelled native upload at once and cancels it natively", async ()
   await expect(pending).rejects.toMatchObject({ name: "AbortError" });
   expect(cancels).toEqual([
     (options as { headers: Record<string, string> }).headers[
-      "x-buzz-upload-id"
+      "x-colmenis-upload-id"
     ],
   ]);
 });
@@ -2081,8 +2083,8 @@ it("prepares HEIC and video in the native upload without dev-broker fetches", as
     size: 5,
   });
   expect(uploads.at(-1)?.headers).toMatchObject({
-    "x-buzz-preparation": "image:mov",
-    "x-buzz-community": community,
+    "x-colmenis-preparation": "image:mov",
+    "x-colmenis-community": community,
   });
   preparedResponse = () => ({
     body: {
@@ -2104,7 +2106,7 @@ it("prepares HEIC and video in the native upload without dev-broker fetches", as
     type: "video/mp4",
     size: 7,
   });
-  expect(uploads.at(-1)?.headers["x-buzz-preparation"]).toBe("video:avi");
+  expect(uploads.at(-1)?.headers["x-colmenis-preparation"]).toBe("video:avi");
   expect(fetch).not.toHaveBeenCalled();
 });
 

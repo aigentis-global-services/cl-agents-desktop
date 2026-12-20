@@ -31,7 +31,7 @@ const FAILURES: Record<FindFailure, { message: string; retry: boolean }> = {
     message: "Could not reach the relay. Check your connection and try again.",
     retry: true,
   },
-  "not-buzz": {
+  "not-colmenis": {
     message: "This address isn’t a Colmenis community.",
     retry: false,
   },

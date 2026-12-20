@@ -1,6 +1,6 @@
 # Bestie
 
-Bestie is the account-saved agent pinned in Buzz's left navigation. The
+Bestie is the account-saved agent pinned in Colmenis's left navigation. The
 selection is the private `main-agent` record shared with Solo's default-agent
 owner; this plugin adds presentation and a conversation destination, not another
 selection store.
@@ -37,14 +37,14 @@ move, rename, close and pane-collapse controls. Profile and plugin links open
 in the tab workspace. Thread visits bind to their originating DM. Restoring
 one after the Bestie or canonical DM changes retires incompatible thread visits
 and shows the current Bestie's chat; it never reads an old thread in the new DM.
-⌘F on the page searches this DM, and Search Buzz offers **Search conversation
+⌘F on the page searches this DM, and Search Colmenis offers **Search conversation
 with** the Bestie, as they do in any other conversation.
 While that exact DM is promoted, Messages omits its
 ordinary row and clears any old device-local hidden-DM intent. Replacing or
 deleting the Bestie, disabling the plugin, changing communities, or losing the
 exact roster match releases the promotion and restores the ordinary DM row.
 
-The pinned shortcut and Search Buzz destination show the agent's name and avatar.
+The pinned shortcut and Search Colmenis destination show the agent's name and avatar.
 Search adds **Bestie** as supporting text and matches either name, so the pinned
 DM remains recognizable without presenting a placeholder identity. Agent rows
 remain separate **New chat** actions; namesakes stay distinct by exact public key
@@ -166,7 +166,7 @@ are there.
   "Now" section in `mem/memory`, and adds a short reflection to the day's
   notes. It never sends a message. It does not need Hourly notes.
 
-The timers run while Buzz is open and the Watching plugin is on: this plugin
+The timers run while Colmenis is open and the Watching plugin is on: this plugin
 doesn't call `controlAttention()`, so turning Watching off still turns
 Attention off for every agent. While a timer can't run, its row says it is
 paused, and a timer paused on its own in the Attention tab says to turn the
@@ -227,7 +227,7 @@ Once the account read confirms no saved Bestie and inventory/archive reads settl
 the rotating shortcut reads **Create an agent**, even when the shared
 inventory offers existing agents. When no eligible agents are available, the page
 shows **Create your first agent**, with matching character artwork, the description
-“Buzz is better with your agents. Create one to get started.” and a **Create an
+“Colmenis is better with your agents. Create one to get started.” and a **Create an
 agent** action. That opens the shared creation form for name, avatar and provider
 settings—not a separate onboarding creation path. When that form was opened
 with a complete, empty identity inventory, finishing creation records local
@@ -236,7 +236,7 @@ and account-save retries retain it. Existing-agent choices, replacements and
 archived identities do not establish first-agent provenance.
 
 After the created agent is selected and its exact DM is verified, a local welcome
-introduces the sidebar shortcut and Buzz help. It uses the incoming-message
+introduces the sidebar shortcut and Colmenis help. It uses the incoming-message
 layout, the agent’s avatar and the normal received bubble, without a visible
 local-content disclaimer. It is still local decoration, not a sent message:
 no relay event, model turn, unread state, timestamp or message actions.

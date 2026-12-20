@@ -1,4 +1,9 @@
 import { hasEventProof, type EventData } from "./events";
+import {
+  WORKFLOW_MENTION_TAG,
+  WORKFLOW_OWNER_TAG,
+  WORKFLOW_TAG,
+} from "../../shared/wire-format";
 
 /** Verified ownership attribution. Callers must enforce recipients and permissions.
  * Authority must be the configured community's explicit NIP-11 self, not its contact key. */
@@ -7,8 +12,8 @@ export function workflowOwner(
   authority: string | undefined,
 ): string | undefined {
   if (!authority || event.pubkey !== authority || event.kind !== 9) return;
-  const markers = event.tags.filter(([name]) => name === "buzz:workflow");
-  const owners = event.tags.filter(([name]) => name === "buzz:workflow-owner");
+  const markers = event.tags.filter(([name]) => name === WORKFLOW_TAG);
+  const owners = event.tags.filter(([name]) => name === WORKFLOW_OWNER_TAG);
   const owner = owners[0]?.[1];
   if (
     markers.length !== 1 ||
@@ -41,7 +46,7 @@ export function workflowMentionOwner(
   if (!owner) return;
   const targets = new Set<string>();
   for (const tag of event.tags.filter(
-    ([name]) => name === "buzz:workflow-mention",
+    ([name]) => name === WORKFLOW_MENTION_TAG,
   )) {
     const target = tag[1];
     if (

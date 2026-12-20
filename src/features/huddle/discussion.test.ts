@@ -53,7 +53,7 @@ function harness(room = "room", delivery: "failed" | "unknown" = "failed") {
     viewer,
     relayAuthor: authority.pubkey,
     media: (url: string) =>
-      `http://buzz-media.localhost/${encodeURIComponent(url)}`,
+      `http://colmenis-media.localhost/${encodeURIComponent(url)}`,
     read,
     messages: { ...owner.session.messages, send },
     outbox: {
@@ -400,7 +400,7 @@ it("preserves sent attachment metadata and resolved media in the window presenta
     expect(row.attachments).toEqual(
       folded.attachments.map((attachment) => ({
         ...attachment,
-        source: `http://buzz-media.localhost/${encodeURIComponent(attachment.url)}`,
+        source: `http://colmenis-media.localhost/${encodeURIComponent(attachment.url)}`,
         previewSource: null,
       })),
     );
@@ -429,7 +429,8 @@ it("preserves sent attachment metadata and resolved media in the window presenta
     expect(projected?.attachments[0]).toEqual({
       url: "https://example.test/file",
       kind: "file",
-      source: "http://buzz-media.localhost/https%3A%2F%2Fexample.test%2Ffile",
+      source:
+        "http://colmenis-media.localhost/https%3A%2F%2Fexample.test%2Ffile",
       previewSource: null,
     });
     expect(row.attachments.map((attachment) => attachment.kind)).toEqual([
@@ -525,7 +526,7 @@ it("preserves signed mention evidence and edit boundaries while bounding discuss
       picture: "https://example.test/avatar.png",
     });
     expect(h.discussion.snapshot().rows[0]?.picture).toBe(
-      "http://buzz-media.localhost/https%3A%2F%2Fexample.test%2Favatar.png",
+      "http://colmenis-media.localhost/https%3A%2F%2Fexample.test%2Favatar.png",
     );
     expect(h.discussion.snapshot().rows[0]).toMatchObject({
       pictureUrl: "https://example.test/avatar.png",

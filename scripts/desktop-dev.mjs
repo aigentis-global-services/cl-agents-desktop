@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadEnv } from "vite";
+import { adoptLegacyEnv, loadCurrentEnv } from "./legacy-env.mjs";
 import {
   desktopOverlay,
   launchEnvironment,
@@ -8,6 +9,9 @@ import {
 } from "./desktop-config.mjs";
 import { prepareCredentialHelper } from "./dev-credential-helper.mjs";
 import { worktreePort } from "./worktree-port.mjs";
+
+// TODO(rename-cleanup): see legacy-env.mjs.
+adoptLegacyEnv(process.env);
 
 // `me` (from `just desktop me`) signs in with the release build's key, read-only.
 // Only this argument sets the variable: .env.local is copied into every
@@ -40,23 +44,23 @@ const port = values.port === undefined ? undefined : Number(values.port);
 const help = forwarded.some((arg) => arg === "--help" || arg === "-h");
 const root = fileURLToPath(new URL("../", import.meta.url));
 const env = launchEnvironment(root);
-delete env.BUZZ_DEV_RELEASE_KEY;
-if (me) env.BUZZ_DEV_RELEASE_KEY = "1";
+delete env.COLMENIS_DEV_RELEASE_KEY;
+if (me) env.COLMENIS_DEV_RELEASE_KEY = "1";
 // On macOS `me` also routes Keychain items through a helper it installs once,
 // so approvals survive rebuilds. Like the release key, only `me` turns it on.
 for (const name of [
-  "BUZZ_DEV_CREDENTIAL_HELPER",
-  "BUZZ_DEV_CREDENTIAL_HELPER_AUTHORIZE",
-  "BUZZ_DEV_HELPER_SIGNING",
+  "COLMENIS_DEV_CREDENTIAL_HELPER",
+  "COLMENIS_DEV_CREDENTIAL_HELPER_AUTHORIZE",
+  "COLMENIS_DEV_HELPER_SIGNING",
 ])
   delete env[name];
 if (me && !help && process.platform === "darwin") {
   try {
     const { helper, identity } = prepareCredentialHelper(root);
-    env.BUZZ_DEV_CREDENTIAL_HELPER = helper;
+    env.COLMENIS_DEV_CREDENTIAL_HELPER = helper;
     // Any item may still need its one approval, so a dialog may show.
-    env.BUZZ_DEV_CREDENTIAL_HELPER_AUTHORIZE = "1";
-    env.BUZZ_DEV_HELPER_SIGNING = identity;
+    env.COLMENIS_DEV_CREDENTIAL_HELPER_AUTHORIZE = "1";
+    env.COLMENIS_DEV_HELPER_SIGNING = identity;
     // `tauri dev` starts the app with `cargo run`, which starts it through this.
     const runner = fileURLToPath(new URL("./dev-sign-run.sh", import.meta.url));
     for (const triple of ["AARCH64_APPLE_DARWIN", "X86_64_APPLE_DARWIN"])
@@ -70,8 +74,9 @@ if (me && !help && process.platform === "darwin") {
 // Give Rust the development frontend's effective public pin (including an
 // explicit empty override), so native agent starts select the signer the
 // frontend actually uses.
-env.BUZZ_DEV_VIEWER =
-  loadEnv("development", root, "BUZZ_DEV_VIEWER").BUZZ_DEV_VIEWER ?? "";
+env.COLMENIS_DEV_VIEWER =
+  loadCurrentEnv(loadEnv, "development", root, "COLMENIS_DEV_VIEWER")
+    .COLMENIS_DEV_VIEWER ?? "";
 // Stage the bundled helpers before Tauri compiles, outside its dev-server timeout.
 if (!help) {
   // Stage for the target Tauri is given, as Tauri tells beforeBuildCommand.
@@ -109,7 +114,10 @@ if (!help) {
     console.warn("goose-acp did not stage; Goose agents will not start.");
   const cli = spawnSync(
     process.execPath,
-    [fileURLToPath(new URL("./build-buzz-cli.mjs", import.meta.url)), "--dev"],
+    [
+      fileURLToPath(new URL("./build-colmenis-cli.mjs", import.meta.url)),
+      "--dev",
+    ],
     {
       stdio: "inherit",
       env: triple ? { ...env, TAURI_ENV_TARGET_TRIPLE: triple } : env,
@@ -118,7 +126,9 @@ if (!help) {
   if (cli.error) console.error(cli.error.message);
   if (cli.signal) process.kill(process.pid, cli.signal);
   if (cli.status !== 0)
-    console.warn("buzz did not stage; the bundled buzz CLI will be missing.");
+    console.warn(
+      "colmenis did not stage; the bundled colmenis CLI will be missing.",
+    );
 }
 const config = desktopOverlay(root);
 // Tauri's own --port controls its static-file server, not our Vite server.

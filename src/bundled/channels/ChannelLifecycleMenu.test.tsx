@@ -138,7 +138,7 @@ it("offers permitted actions on first render, without a relay read, and keeps th
   ).toBeNull();
   for (const item of screen.getAllByRole("menuitem"))
     expect(
-      item.querySelector('.buzz-menu-icon[aria-hidden="true"] svg'),
+      item.querySelector('.colmenis-menu-icon[aria-hidden="true"] svg'),
     ).not.toBeNull();
   expect(lifecycle.load).not.toHaveBeenCalled();
   await user.click(screen.getByRole("menuitem", { name: "Delete channel" }));
@@ -535,7 +535,7 @@ it.each(
     expect(close).not.toHaveBeenCalled();
     if (dismissal === "backdrop")
       await user.click(
-        document.querySelector(".buzz-dialog-backdrop") as Element,
+        document.querySelector(".colmenis-dialog-backdrop") as Element,
       );
     else if (dismissal === "escape") await user.keyboard("{Escape}");
     else

@@ -134,7 +134,7 @@ export function IdentitySetup({
       {(macDesktop || integratedWindowControls) && (
         <header
           className={styles.titlebar}
-          data-buzz-window-drag=""
+          data-colmenis-window-drag=""
           data-tauri-drag-region={integratedWindowControls || undefined}
           {...(macDesktop ? macTitleBarDragHandlers : {})}
         >

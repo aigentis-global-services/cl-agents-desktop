@@ -27,7 +27,7 @@ export function SidebarFrame({
       as="aside"
       aria-label={label}
       aria-busy={busy}
-      data-buzz-launch-pending={launchPending}
+      data-colmenis-launch-pending={launchPending}
     >
       <div
         className={styles.sidebar}

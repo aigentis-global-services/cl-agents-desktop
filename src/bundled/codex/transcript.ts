@@ -1,6 +1,6 @@
 // A conversation's Codex thread, read back through app-server and shown in the
 // host's turn-transcript model. Codex owns the history; nothing here is saved.
-import { isMessageTool } from "../../buzz-mcp/session-tools";
+import { isMessageTool } from "../../colmenis-mcp/session-tools";
 import {
   postedAs,
   promptSections,
@@ -12,7 +12,7 @@ import {
 import type { AgentKey } from "../../features/agents/membership";
 import { sessionTag, sessionTitle } from "./prompt";
 import { AppServer, Oversized, type Spawn } from "./rpc";
-import { READ_LIMIT } from "../../buzz-mcp/app-client";
+import { READ_LIMIT } from "../../colmenis-mcp/app-client";
 import {
   recordedLines,
   recordedTurnStart,
@@ -59,7 +59,7 @@ export function shellCommand(command: string) {
     : (quoted[2] ?? "").replace(/\\([\\"$`])/g, "$1");
 }
 
-/** Who sent a Buzz turn input: its event, the first line of a section. */
+/** Who sent a Colmenis turn input: its event, the first line of a section. */
 function sender(sections: readonly { body: string }[]) {
   for (const { body } of sections) {
     try {
@@ -70,7 +70,7 @@ function sender(sections: readonly { body: string }[]) {
   return undefined;
 }
 
-/** The owner's request inside a Buzz turn input; other framing stays in sections. */
+/** The owner's request inside a Colmenis turn input; other framing stays in sections. */
 function request(text: string) {
   const quoted = [...text.matchAll(/^Request: (".*")$/gm)].pop()?.[1];
   try {
@@ -173,7 +173,7 @@ function item(
         .map((part: Json) => str(part.text))
         .join("\n");
       if (
-        value.namespace === "buzz" &&
+        value.namespace === "colmenis" &&
         isMessageTool(value.tool) &&
         value.success === true &&
         str(args.text).trim()
@@ -761,7 +761,7 @@ export async function readTranscript(
         if (!thread?.path)
           throw new Error("The local session file is unavailable.");
         paths.push(thread.path);
-        // Codex supplies the rollout in Buzz's own home. Use its directory:
+        // Codex supplies the rollout in Colmenis's own home. Use its directory:
         // the desktop host rejects a relative process cwd, including ".".
         const directory = thread.path.slice(0, thread.path.lastIndexOf("/"));
         restoreRecordedTools(

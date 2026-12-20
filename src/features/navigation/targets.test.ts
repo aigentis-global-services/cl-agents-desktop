@@ -37,7 +37,7 @@ describe("open target boundary", () => {
       version: 1,
       kind: "settings",
       section: "agents",
-      provider: "buzz.codex/codex",
+      provider: "colmenis.codex/codex",
       scope: { viewer, communityOrigin: "https://relay.example" },
     } as const;
     expect(parseOpenTarget(target)).toEqual(target);
@@ -179,7 +179,7 @@ describe("open target boundary", () => {
     for (const bad of [
       { inline: "thread" },
       { layer: {} },
-      { layer: { messageId: "b".repeat(64), target: "buzz:x" } },
+      { layer: { messageId: "b".repeat(64), target: "colmenis:x" } },
       { layer: { messageId: "b".repeat(64), threadId: "a".repeat(64) } },
       { layer: { target: "with space" } },
       { layer: { messageId: "b".repeat(64), rootId: "invalid" } },
@@ -379,7 +379,7 @@ it("bounds a join presentation to its viewer and community address, never a code
   const page = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.channels",
+    pluginId: "colmenis.channels",
     pageId: "channels",
   } as const;
   const joining = parseOpenTarget({
@@ -468,7 +468,7 @@ it("keeps Settings' view beneath a join, never a card's one-shot route or a plug
   const page = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.channels",
+    pluginId: "colmenis.channels",
     pageId: "channels",
   } as const;
   expect(joinBeneath({ ...page, join })).toEqual(page);
@@ -642,8 +642,33 @@ it("restores routed bundled Docs visits alongside the external Docs page", () =>
   };
   expect(parseOpenTarget(bundled)).toEqual({
     ...bundled,
-    pluginId: "buzz.docs",
+    pluginId: "colmenis.docs",
   });
   expect(parseOpenTarget(marketplace)).toEqual(marketplace);
   expect(parseOpenTarget(unqualified)).toEqual(unqualified);
+});
+
+it("reads targets saved before the rename under the bundled plugins' new ids", () => {
+  expect(
+    parseOpenTarget({ version: 1, kind: "plugin", pluginId: "buzz.github" }),
+  ).toMatchObject({ pluginId: "colmenis.github" });
+  expect(
+    parseOpenTarget({
+      version: 1,
+      kind: "page",
+      pluginId: "buzz.inbox",
+      pageId: "inbox",
+    }),
+  ).toMatchObject({ pluginId: "colmenis.inbox" });
+  expect(
+    parseOpenTarget({
+      version: 1,
+      kind: "settings",
+      section: "agents",
+      provider: "buzz.codex/codex",
+    }),
+  ).toMatchObject({ provider: "colmenis.codex/codex" });
+  expect(
+    parseOpenTarget({ version: 1, kind: "plugin", pluginId: "buzz.other" }),
+  ).toMatchObject({ pluginId: "buzz.other" });
 });

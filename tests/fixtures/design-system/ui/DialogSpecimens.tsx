@@ -144,7 +144,7 @@ function ScrollToEdgeExample() {
       <ExamplePreview
         label="Footerless scrolling list"
         code={
-          'const [open, setOpen] = useState(false);\n\n<Button onClick={() => setOpen(true)}>Open footerless scrolling list</Button>\n<Dialog\n  open={open}\n  onOpenChange={setOpen}\n  title="Scrolling list"\n  height="stable"\n  bodyLayout="flex"\n  footerGap="none"\n>\n  <div className="buzz-thin-scrollbar min-h-0 overflow-auto pb-6">\n    {Array.from(\n      { length: 24 },\n      (_, index) => "List item " + (index + 1),\n    ).map((label) => (\n      <p className="py-3 text-body" key={label}>\n        {label}\n      </p>\n    ))}\n  </div>\n</Dialog>'
+          'const [open, setOpen] = useState(false);\n\n<Button onClick={() => setOpen(true)}>Open footerless scrolling list</Button>\n<Dialog\n  open={open}\n  onOpenChange={setOpen}\n  title="Scrolling list"\n  height="stable"\n  bodyLayout="flex"\n  footerGap="none"\n>\n  <div className="colmenis-thin-scrollbar min-h-0 overflow-auto pb-6">\n    {Array.from(\n      { length: 24 },\n      (_, index) => "List item " + (index + 1),\n    ).map((label) => (\n      <p className="py-3 text-body" key={label}>\n        {label}\n      </p>\n    ))}\n  </div>\n</Dialog>'
         }
       >
         <div className="flex w-full justify-center">
@@ -161,7 +161,7 @@ function ScrollToEdgeExample() {
         bodyLayout="flex"
         footerGap="none"
       >
-        <div className="buzz-thin-scrollbar min-h-0 overflow-auto pb-6">
+        <div className="colmenis-thin-scrollbar min-h-0 overflow-auto pb-6">
           {Array.from(
             { length: 24 },
             (_, index) => `List item ${index + 1}`,

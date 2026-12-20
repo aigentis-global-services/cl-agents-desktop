@@ -53,7 +53,7 @@ impl MeshHost {
             }
         }
         self.lease.clear();
-        // Same as block/buzz desktop: stop on a runtime task and cap the wait with an
+        // Same as aigentis-global-services/cl-agents-core desktop: stop on a runtime task and cap the wait with an
         // OS timer. Blocking the AppKit thread on a Tokio timer hung Quit indefinitely.
         let lifecycle = std::sync::Arc::clone(&self.lifecycle);
         let (done, stopped) = std::sync::mpsc::channel();
@@ -247,8 +247,8 @@ async fn start_with_evidence(
             evidence,
         );
         let mut targets = targets.into_iter();
-        let api_port = mesh_port("BUZZ_MESH_API_PORT", 19337)?;
-        let console_port = mesh_port("BUZZ_MESH_CONSOLE_PORT", 13131)?;
+        let api_port = mesh_port("COLMENIS_MESH_API_PORT", 19337)?;
+        let console_port = mesh_port("COLMENIS_MESH_CONSOLE_PORT", 13131)?;
         ensure_ports_free(&[api_port, console_port])?;
         let node = crate::config::ClientConfig {
             api_port,
@@ -294,7 +294,7 @@ async fn start_with_evidence(
 fn mesh_owner_path() -> Result<std::path::PathBuf, String> {
     crate::identity::default_owner_path().map_err(|error| error.to_string())
 }
-/// Fails closed when another mesh-llm (standalone or another Buzz) already
+/// Fails closed when another mesh-llm (standalone or another Colmenis) already
 /// holds a port, rather than adopting its listener as ours.
 fn ensure_ports_free(ports: &[u16]) -> Result<(), String> {
     for port in ports {

@@ -3,8 +3,8 @@ import type { Context } from "@deepseek-ai/cordis";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AddedTool } from "../../buzz-mcp/session-tools";
-import type { BuzzClient } from "../../buzz-mcp/client";
+import type { AddedTool } from "../../colmenis-mcp/session-tools";
+import type { ColmenisClient } from "../../colmenis-mcp/client";
 import {
   AttentionSources,
   type AttentionSource,
@@ -20,7 +20,8 @@ import { AuthorSettings } from "./AuthorSettings";
 
 const agent = "a".repeat(64);
 const root = "f".repeat(64);
-const url = "https://github.com/block/buzz-app/pull/7";
+const url =
+  "https://github.com/aigentis-global-services/cl-agents-desktop/pull/7";
 
 type Comment = { id: string; login: string; body: string };
 type Pull = ReturnType<typeof answer>;
@@ -328,7 +329,7 @@ function setup(
       instructions: "Land the pull request",
     };
     return tool.call(
-      { key, pubkey: agent, attention: attention(key) } as BuzzClient,
+      { key, pubkey: agent, attention: attention(key) } as ColmenisClient,
       topLevel ? { channel: "c", topLevel } : { channel: "c", root },
       { interest: "pr", ...args },
     );
@@ -472,7 +473,8 @@ describe("github_watch_pr", () => {
       },
     });
     await vi.advanceTimersByTimeAsync(0);
-    const next = "https://github.com/block/buzz-app/pull/8";
+    const next =
+      "https://github.com/aigentis-global-services/cl-agents-desktop/pull/8";
     app.gh(
       answer({
         head: "2222222222",
@@ -559,12 +561,12 @@ describe("github_watch_pr", () => {
 
   it("drops watches saved before Attention instead of importing them", async () => {
     localStorage.setItem(
-      "buzz.github.pull-watches.v1",
+      "colmenis.github.pull-watches.v1",
       JSON.stringify([{ agent, url, channel: "c", root, wakes: 2 }]),
     );
     const app = setup();
     await vi.advanceTimersByTimeAsync(POLL_MS);
-    expect(localStorage.getItem("buzz.github.pull-watches.v1")).toBeNull();
+    expect(localStorage.getItem("colmenis.github.pull-watches.v1")).toBeNull();
     expect(app.records).toEqual({});
     expect(app.github).not.toHaveBeenCalled();
     app.dispose();
@@ -752,7 +754,7 @@ describe("github_watch_pr", () => {
     await app.call({ url, stop: true }, false, other);
     expect(
       JSON.parse(
-        localStorage.getItem("buzz.github.attention-cursors.v1") ?? "[]",
+        localStorage.getItem("colmenis.github.attention-cursors.v1") ?? "[]",
       ).map((watch: { agent: string }) => watch.agent),
     ).toEqual([agent]);
     app.dispose();
@@ -848,7 +850,7 @@ describe("github_watch_pr", () => {
     const full = vi
       .spyOn(Storage.prototype, "setItem")
       .mockImplementation(function (this: Storage, key, value) {
-        if (key === "buzz.github.attention-cursors.v1")
+        if (key === "colmenis.github.attention-cursors.v1")
           throw new DOMException(
             "The quota has been exceeded.",
             "QuotaExceededError",
@@ -959,14 +961,14 @@ describe("github_watch_pr", () => {
       respond(
         answer({ checks: [{ name: "unit", conclusion: "SUCCESS" }] }),
         "viewer{login}",
-        { o0: "block", n0: "buzz-app", p0: 7 },
+        { o0: "block", n0: "colmenis-app", p0: 7 },
       ),
     );
     await vi.advanceTimersByTimeAsync(0);
     expect(old.woke).not.toHaveBeenCalled();
     expect(
       JSON.parse(
-        localStorage.getItem("buzz.github.attention-cursors.v1") ?? "",
+        localStorage.getItem("colmenis.github.attention-cursors.v1") ?? "",
       ),
     ).toEqual([]);
     next.dispose();
@@ -1368,7 +1370,7 @@ describe("github_watch_pr", () => {
 
   it("holds feedback while saved rules no longer parse, and tells it once they are fixed", async () => {
     localStorage.setItem(
-      "buzz.github.author-policy.v2",
+      "colmenis.github.author-policy.v2",
       JSON.stringify({
         version: 2,
         text: "allow author:/^(?!eve$)[a-z]+$/",
@@ -1559,7 +1561,11 @@ allow org:example-org author:/^ada_/`);
     const app = setup();
     await expect(
       app.tool.call(
-        { key: agent, pubkey: agent, attention: app.attention } as BuzzClient,
+        {
+          key: agent,
+          pubkey: agent,
+          attention: app.attention,
+        } as ColmenisClient,
         { channel: "c" },
         { url, interest: "pr" },
       ),

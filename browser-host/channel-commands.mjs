@@ -33,7 +33,7 @@ export function validChannelCommand(event) {
   if (h?.length !== 2 || h[0] !== "h" || !uuid.test(h[1])) return false;
   if (event.kind === 9007) {
     const expected = ["h", "name", "visibility", "channel_type"];
-    // block/buzz#8421: up to 32 distinct `p` tags after the labels name the
+    // aigentis-global-services/cl-agents-core#8421: up to 32 distinct `p` tags after the labels name the
     // first members.
     const firstMember = tags.findIndex(([name]) => name === "p");
     const members = firstMember < 0 ? [] : tags.slice(firstMember);
@@ -93,7 +93,7 @@ export function validChannelCommand(event) {
     );
   }
   if (event.kind === 9000) {
-    // block/buzz#8575: up to 100 distinct `p` tags. An invitation may name
+    // aigentis-global-services/cl-agents-core#8575: up to 100 distinct `p` tags. An invitation may name
     // the participant role, or the read-only guest role Bestie joins private
     // channels with. Several people may share the Bot role a single agent
     // enrollment already signs; one agent keeps that exact enrollment shape.

@@ -1,5 +1,5 @@
 //! Styled QR codes for pairing and community invites.
-//! Visual geometry matches the original Buzz StyledQrCode component.
+//! Visual geometry matches the original Colmenis StyledQrCode component.
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use qrcode::{Color, EcLevel, QrCode};
 use serde::Deserialize;
@@ -55,7 +55,7 @@ pub(crate) fn render(value: &str, variant: Variant) -> Result<String, ()> {
             let finder = (row < 7 && (col < 7 || col >= size - 7)) || (row >= size - 7 && col < 7);
             let logo = (start..end).contains(&row) && (start..end).contains(&col);
             if code[(col, row)] == Color::Dark && !finder && !logo {
-                write!(svg, r#"<circle class="buzz-qr-cell-reveal" style="--buzz-qr-reveal-delay:{delay}ms" cx="{}.5" cy="{}.5" r="0.4"/>"#, col, row).unwrap();
+                write!(svg, r#"<circle class="colmenis-qr-cell-reveal" style="--colmenis-qr-reveal-delay:{delay}ms" cx="{}.5" cy="{}.5" r="0.4"/>"#, col, row).unwrap();
             }
         }
     }
@@ -78,7 +78,7 @@ mod tests {
         assert!(svg.contains("viewBox=\"-4 -4 "));
         assert!(svg.contains(r#"fill="white"/><g fill="black">"#));
         assert!(svg.contains("<circle"));
-        assert!(svg.contains("--buzz-qr-reveal-delay:0ms"));
+        assert!(svg.contains("--colmenis-qr-reveal-delay:0ms"));
         assert!(svg.contains("prefers-reduced-motion: reduce"));
         assert_eq!(svg.matches("width=\"7\" height=\"7\"").count(), 3);
         assert!(svg.contains("data:image/png;base64,"));

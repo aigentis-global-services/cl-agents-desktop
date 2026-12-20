@@ -210,8 +210,8 @@ export function SoloToolbar({
                 ?.slice()
                 .sort(
                   (a, b) =>
-                    Number(a.pluginId === "buzz.huddles") -
-                    Number(b.pluginId === "buzz.huddles"),
+                    Number(a.pluginId === "colmenis.huddles") -
+                    Number(b.pluginId === "colmenis.huddles"),
                 )
                 .map(({ key, component: Item }) => (
                   <Item key={key} session={session} channelId={channel.id} />

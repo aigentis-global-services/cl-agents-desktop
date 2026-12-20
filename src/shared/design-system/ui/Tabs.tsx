@@ -126,10 +126,14 @@ export function Tabs<Value extends string>({
   const list = useScrollEdges("inline");
   const strip = (
     <>
-      <BaseTabs.List ref={list} className="buzz-tabs-list" aria-label={label}>
+      <BaseTabs.List
+        ref={list}
+        className="colmenis-tabs-list"
+        aria-label={label}
+      >
         {showSelection && variant !== "navigation" && variant !== "dock" && (
           <BaseTabs.Indicator
-            className="buzz-tabs-indicator"
+            className="colmenis-tabs-indicator"
             render={
               variant === "segmented" || iconOnly
                 ? (props, state) => (
@@ -159,7 +163,10 @@ export function Tabs<Value extends string>({
                       <>
                         <TabAttention request={item.attentionRequest} />
                         {item.icon && (
-                          <span className="buzz-tabs-icon" aria-hidden="true">
+                          <span
+                            className="colmenis-tabs-icon"
+                            aria-hidden="true"
+                          >
                             {item.icon}
                           </span>
                         )}
@@ -201,7 +208,7 @@ export function Tabs<Value extends string>({
                   item.onMove(event.key === "ArrowLeft" ? -1 : 1);
                 }
               }}
-              className="buzz-tabs-tab"
+              className="colmenis-tabs-tab"
               /* Base UI spells the selected tab `data-active`; every other
                selectable thing in this codebase is styled on `data-selected`.
                Restating it here keeps one spelling in the stylesheet rather than
@@ -217,12 +224,12 @@ export function Tabs<Value extends string>({
               data-tab-value={item.value}
             >
               {variant === "workspace" && item.value === arrivalValue ? (
-                <span className="buzz-tabs-arrival" aria-hidden="true" />
+                <span className="colmenis-tabs-arrival" aria-hidden="true" />
               ) : null}
               {variant !== "navigation" && (
                 <>
                   {iconOnly ? (
-                    <span className="buzz-tabs-icon" aria-hidden="true">
+                    <span className="colmenis-tabs-icon" aria-hidden="true">
                       {item.icon}
                     </span>
                   ) : (
@@ -232,7 +239,7 @@ export function Tabs<Value extends string>({
                     {item.label}
                   </span>
                   {variant === "dock" && item.trailing ? (
-                    <span className="buzz-tabs-badge">{item.trailing}</span>
+                    <span className="colmenis-tabs-badge">{item.trailing}</span>
                   ) : (
                     item.trailing
                   )}
@@ -294,8 +301,8 @@ export function Tabs<Value extends string>({
     <BaseTabs.Root
       orientation={orientation}
       data-orientation={orientation}
-      data-buzz-ui=""
-      className={renderPanel ? "buzz-tab-panels" : "buzz-tabs"}
+      data-colmenis-ui=""
+      className={renderPanel ? "colmenis-tab-panels" : "colmenis-tabs"}
       data-variant={variant}
       data-size={size}
       data-selection-hidden={!showSelection || undefined}
@@ -304,7 +311,7 @@ export function Tabs<Value extends string>({
     >
       {renderPanel ? (
         <div
-          className="buzz-tabs"
+          className="colmenis-tabs"
           data-variant={variant}
           data-size={size}
           data-selection-hidden={!showSelection || undefined}
@@ -319,7 +326,7 @@ export function Tabs<Value extends string>({
           <BaseTabs.Panel
             key={item.value}
             value={item.value}
-            className="buzz-tabs-panel"
+            className="colmenis-tabs-panel"
           >
             {renderPanel(item.value)}
           </BaseTabs.Panel>
@@ -382,7 +389,7 @@ export function TabMenu({
   const afterClose = useRef<() => void>(undefined);
   // Middle-click closes a closable tab, without the browser's own default.
   const item = {
-    className: "buzz-tabs-item",
+    className: "colmenis-tabs-item",
     "data-closable": !!onClose || undefined,
     onMouseDown: (event: MouseEvent) => {
       if (event.button === 1 && onClose) event.preventDefault();
@@ -488,14 +495,14 @@ function TabRename({
     if (done.current) return;
     done.current = true;
     const tab = input
-      .closest(".buzz-tabs-item")
+      .closest(".colmenis-tabs-item")
       ?.querySelector<HTMLElement>('[role="tab"]');
     onDone(name?.trim() === initial.current ? undefined : name);
     // Enter and Escape return to the tab; leaving keeps focus where it went.
     if (input === document.activeElement) tab?.focus();
   };
   return (
-    <span className="buzz-tabs-rename">
+    <span className="colmenis-tabs-rename">
       <Input
         controlSize="sm"
         aria-label="Tab name"
@@ -565,7 +572,7 @@ function TabAttention({ request }: { request: number | undefined }) {
     <span
       key={active}
       ref={overlay}
-      className="buzz-tabs-attention"
+      className="colmenis-tabs-attention"
       aria-hidden="true"
     />
   );

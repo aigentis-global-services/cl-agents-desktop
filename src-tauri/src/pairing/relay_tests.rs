@@ -1,5 +1,5 @@
 use super::relay::*;
-use buzz_pairing::PairingSession;
+use colmenis_pairing::PairingSession;
 use futures_util::{SinkExt, StreamExt};
 use tokio_tungstenite::{tungstenite::Message, WebSocketStream};
 use url::Url;

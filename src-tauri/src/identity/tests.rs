@@ -206,7 +206,7 @@ fn a_linked_legacy_key_is_saved_from_the_one_read_that_signed() {
         .template(1_700_000_000, &[])
         .unwrap();
     owner.sign_legacy(template).unwrap();
-    // Old Buzz's storage changing after the link can't change what is saved.
+    // The classic app's storage changing after the link can't change what is saved.
     *store.legacy.lock().unwrap() = Some(Key::new(Zeroizing::new([2; 32])).nsec().unwrap());
     assert_eq!(
         owner.import_legacy(None).unwrap(),
@@ -390,9 +390,9 @@ fn development_and_release_items_are_separate() {
     assert_eq!(
         credentials::HUMAN_SERVICE,
         if cfg!(debug_assertions) {
-            "com.colmenis.buzz.desktop.identity.debug"
+            "com.colmenis.desktop.identity.debug"
         } else {
-            "com.colmenis.buzz.desktop.identity"
+            "com.colmenis.desktop.identity"
         }
     );
     assert_eq!(credentials::HUMAN_ACCOUNT, "human");
@@ -530,9 +530,9 @@ fn builderlab_binding_signs_the_reference_kind_24243_shape() {
         ["challenge_id", "550e8400-e29b-41d4-a716-446655440000"],
         ["nonce", "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghi01234_-7"],
         ["verification_code", "123456"],
-        ["audience", "buzz:nostr-identity"],
+        ["audience", "colmenis:nostr-identity"],
         ["action", "bind_nostr_identity"],
-        ["protocol", "buzz-nostr-identity"],
+        ["protocol", "colmenis-nostr-identity"],
         ["version", "1"],
         ["origin", "https://builderlab.colmenis.ai"],
         ["expires_at", "2999-01-01T00:00:00Z"],
@@ -651,7 +651,7 @@ fn builderlab_binding_reaches_signer_through_production_ipc() {
     let mut foreign = builderlab_challenge();
     foreign["origin"] = "https://example.com".into();
     assert!(invoke(foreign).is_err());
-    // Old Buzz's key signs only while no key is saved here; this host has one.
+    // The classic app's key signs only while no key is saved here; this host has one.
     assert!(invoke_with(
         serde_json::json!({ "challenge": builderlab_challenge(), "legacy": true })
     )

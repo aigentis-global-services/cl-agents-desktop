@@ -16,7 +16,7 @@ use crate::host_command::{
     effective_path, load_login_shell_environment, login_shell_environment, resolve_program,
 };
 use crate::{with_manager, PluginManager};
-use buzzodz_plugins::{HostProcess, ProcessArtifact};
+use colmenisodz_plugins::{HostProcess, ProcessArtifact};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::ffi::{OsStr, OsString};
@@ -84,7 +84,7 @@ struct Entry {
     group: Option<u32>,
     stdin: Option<Arc<tokio::sync::Mutex<ChildStdin>>>,
     stop: Option<oneshot::Sender<()>>,
-    /// Its Buzz credential, revoked once it exits and this entry goes.
+    /// Its Colmenis credential, revoked once it exits and this entry goes.
     credential: Option<Arc<Issued>>,
     /// Tokens for its agents' tools, never its own environment; revoked with it.
     tools: Arc<ToolCredentials>,
@@ -390,7 +390,7 @@ enum Stream {
 
 /// Starts the declared process `process_id` with `args` after its declared
 /// arguments. `env` adds variables (`null` removes one) to the app's own
-/// environment, less any Buzz identity: an agent's key never leaves the app.
+/// environment, less any Colmenis identity: an agent's key never leaves the app.
 /// `secrets` names native-held secrets, each only for the processes it belongs
 /// to; a secret that is not saved is left unset. `agent-env`, the device's list
 /// then the local agent `env_agent`'s, is set before `env` so the harness's
@@ -478,9 +478,9 @@ pub(crate) async fn plugin_host_process_spawn<R: tauri::Runtime>(
     let helper = if mcp.is_some() {
         let resources = app.path().resource_dir().map_err(|_| "No app resources")?;
         Some(resources.join("bin").join(if cfg!(windows) {
-            "buzz-agent-command.exe"
+            "colmenis-agent-command.exe"
         } else {
-            "buzz-agent-command"
+            "colmenis-agent-command"
         }))
     } else {
         None
@@ -591,7 +591,7 @@ pub(crate) async fn plugin_host_process_spawn<R: tauri::Runtime>(
     }
     if let Some(mcp) = mcp {
         command.env(
-            "BUZZ_AGENT_CONNECTION",
+            "COLMENIS_AGENT_CONNECTION",
             serde_json::to_string(&mcp).map_err(|error| error.to_string())?,
         );
     }
@@ -641,11 +641,11 @@ pub(crate) async fn plugin_host_process_spawn<R: tauri::Runtime>(
 
 /// Sets a process's environment: the app's own, less any AppImage bundle
 /// paths, plus the `login_shell` variables it forwards and then the agent's
-/// `agent_env`, less any Buzz identity these hold, plus the plugin's
+/// `agent_env`, less any Colmenis identity these hold, plus the plugin's
 /// `environment` (`None` removes a variable), which wins over `agent_env`
 /// except for an Anthropic API key the agent's own list sets.
-/// `BUZZ_VERSION` is always this app's version, so a command can tell it runs
-/// under Buzz.
+/// `COLMENIS_VERSION` is always this app's version, so a command can tell it runs
+/// under Colmenis.
 pub(crate) fn set_environment(
     command: &mut Command,
     login_shell: &[(std::ffi::OsString, std::ffi::OsString)],
@@ -684,7 +684,11 @@ pub(crate) fn set_environment(
     if let Some((name, value)) = agent_env.own_key() {
         command.env(name, value);
     }
-    command.env("BUZZ_VERSION", version);
+    command.env("COLMENIS_VERSION", version);
+    // TODO(rename-cleanup): helpers that still read the names from before the
+    // Colmenis rename get the values the app set under those names too.
+    let legacy = colmenis_legacy_env::legacy_copies(command.as_std().get_envs());
+    command.envs(legacy);
     Ok(())
 }
 
@@ -730,7 +734,8 @@ fn set_claude_key(
 
 pub(crate) fn is_identity_variable(name: &OsStr) -> bool {
     let name = name.to_string_lossy().to_ascii_uppercase();
-    name.starts_with("BUZZ_") || name.starts_with("NOSTR_")
+    // TODO(rename-cleanup): `BUZZ_` is the prefix from before the Colmenis rename.
+    name.starts_with("COLMENIS_") || name.starts_with("BUZZ_") || name.starts_with("NOSTR_")
 }
 
 pub(crate) fn remove_bundle_environment(command: &mut Command) {
@@ -1033,7 +1038,7 @@ fn take_text(pending: &mut Vec<u8>) -> String {
 /// protected workers, such as its file reader, print arbitrary output.
 fn runs_protected_claude(plugin: &str, process_id: &str, protected: bool) -> bool {
     protected
-        && plugin == "buzz.claude-code"
+        && plugin == "colmenis.claude-code"
         && matches!(
             process_id,
             "claude-protected-arm64" | "claude-protected-x64"
@@ -1049,11 +1054,11 @@ pub(crate) fn verified_artifact(mut artifact: ProcessArtifact) -> Result<PathBuf
 
 /// Process `process_id` as the grants of plugin `id` at `revision` declare it.
 pub(crate) fn declared_process(
-    manager: &buzzodz_plugins::Manager,
+    manager: &colmenisodz_plugins::Manager,
     id: &str,
     revision: &str,
     process_id: &str,
-) -> buzzodz_plugins::Result<HostProcess> {
+) -> colmenisodz_plugins::Result<HostProcess> {
     manager
         .host_grants(id, revision)?
         .processes
@@ -1114,7 +1119,8 @@ pub(crate) fn expand_home(directory: &str) -> Result<PathBuf, String> {
     let path = if directory == "~" {
         home()?
     } else if let Some(rest) = under_home(directory) {
-        home()?.join(rest)
+        let home = home()?;
+        crate::workspace_folder::previous_home_folder(home.join(rest), &home)
     } else {
         PathBuf::from(directory)
     };

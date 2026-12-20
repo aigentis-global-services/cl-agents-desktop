@@ -14,7 +14,7 @@ import {
 
 const scope = {
   viewer: "a".repeat(64),
-  communityOrigin: "https://buzz.example",
+  communityOrigin: "https://colmenis.example",
 };
 const active = (channelId: string, threadRootId?: string): OpenTarget => ({
   version: 1,
@@ -41,7 +41,7 @@ function setup(
     foreground,
   });
   const work = activity.begin({
-    scope: `https://buzz.example:${scope.viewer}`,
+    scope: `https://colmenis.example:${scope.viewer}`,
     agent: "agent",
     channelId: "chat",
     messageId: "message",
@@ -127,7 +127,7 @@ describe("agent completion notifications", () => {
       foreground,
     });
     const work = activity.begin({
-      scope: `https://buzz.example:${scope.viewer}`,
+      scope: `https://colmenis.example:${scope.viewer}`,
       agent: "agent",
       channelId: "chat",
       messageId: "message",
@@ -161,7 +161,7 @@ describe("agent completion notifications", () => {
       foreground: vi.fn(),
     });
     const first = activity.begin({
-      scope: `https://buzz.example:${scope.viewer}`,
+      scope: `https://colmenis.example:${scope.viewer}`,
       agent: "agent",
       channelId: "chat",
       messageId: "message",
@@ -171,7 +171,7 @@ describe("agent completion notifications", () => {
     first.started();
     first.finish({ ok: false, error: "Provider unavailable" });
     activity.begin({
-      scope: `https://buzz.example:${scope.viewer}`,
+      scope: `https://colmenis.example:${scope.viewer}`,
       agent: "agent",
       channelId: "chat",
       messageId: "message",
@@ -196,7 +196,7 @@ describe("agent completion notifications", () => {
       foreground: vi.fn(),
     });
     const work = activity.begin({
-      scope: `https://buzz.example:${scope.viewer}`,
+      scope: `https://colmenis.example:${scope.viewer}`,
       agent: "agent",
       channelId: "chat",
       messageId: "message",

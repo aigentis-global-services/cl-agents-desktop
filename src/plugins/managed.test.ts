@@ -101,7 +101,7 @@ afterEach(() => {
 
 it("offers selected advisory bootstraps only until any copy is installed", async () => {
   vi.stubEnv(
-    "VITE_BUZZ_INSTALL_ONLY_RECOMMENDATIONS",
+    "VITE_COLMENIS_INSTALL_ONLY_RECOMMENDATIONS",
     JSON.stringify([{ source: "Example Org", id: "example.bootstrap" }]),
   );
   vi.resetModules();

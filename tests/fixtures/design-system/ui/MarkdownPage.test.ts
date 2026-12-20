@@ -68,7 +68,7 @@ it("resolves source-relative documents and preserves viewer section links", () =
     screen.getByRole("link", { name: "system documentation" }),
   ).toHaveAttribute(
     "href",
-    "https://github.com/block/buzz-app/blob/main/docs/browser-testing.md",
+    "https://github.com/aigentis-global-services/cl-agents-desktop/blob/main/docs/browser-testing.md",
   );
   expect(screen.getByRole("link", { name: "Identity" })).toHaveAttribute(
     "href",

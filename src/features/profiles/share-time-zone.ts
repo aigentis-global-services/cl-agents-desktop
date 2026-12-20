@@ -23,7 +23,7 @@ export function withDeviceTimeZone(
 // Community and viewer pairs already settled. A pair whose profile was read
 // is remembered on this device, so sharing by default happens at most once per
 // device: a later missing `tz` (another app rewrote the profile) stays alone.
-const storageKey = "buzz-shared-time-zones.v1";
+const storageKey = "colmenis-shared-time-zones.v1";
 let settled: Set<string> | undefined;
 function settledPairs() {
   if (settled) return settled;

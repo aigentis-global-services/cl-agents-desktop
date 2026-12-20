@@ -1,7 +1,7 @@
 // The attention prompts every harness shows its agent, so a watch or timer
 // turn reads the same in Claude, Codex or any other agent type: Janet's
 // end-of-turn review, and the one-off turn a watch or timer starts. How to use
-// the attention tools is in their own descriptions (buzz-mcp/attention), which
+// the attention tools is in their own descriptions (colmenis-mcp/attention), which
 // a harness that loads tools on demand shows only once the agent needs them.
 import type { ClassifierOutcome } from "../agents/service";
 import type { EventData } from "../relay/events";
@@ -76,7 +76,7 @@ export function timerPrompt(
 ) {
   return [
     section(
-      "buzz-timer",
+      "colmenis-timer",
       [
         `Timer: ${input.id}`,
         `Time: ${new Date().toISOString()}`,

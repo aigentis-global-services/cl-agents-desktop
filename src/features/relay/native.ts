@@ -85,6 +85,7 @@ import {
 } from "./transport";
 import { nativeSidebar } from "./native-sidebar";
 import { readApiFailure, type CommunityRefusal } from "./http-admission";
+import { SOLO_MEMBER_ROLE_EXTENSION } from "../../shared/wire-format";
 
 async function nativeReadInvoke<T>(
   command: string,
@@ -190,21 +191,21 @@ function nativeResponse(result: {
   );
 }
 
-/** Relay media through the native `buzz-media` scheme (`src-tauri/src/relay.rs`),
+/** Relay media through the native `colmenis-media` scheme (`src-tauri/src/relay.rs`),
  * which signs each Blossom `get`, including every `Range` request. An image is
  * saved with its `channel`, which forgets it when the channel's messages go. */
 export function nativeMediaUrl(url: string, channel?: string): string {
-  const source = convertFileSrc(url, "buzz-media");
+  const source = convertFileSrc(url, "colmenis-media");
   return channel ? `${source}?channel=${encodeURIComponent(channel)}` : source;
 }
 
-/** Forgets the images the native `buzz-media` scheme saved for a community. */
+/** Forgets the images the native `colmenis-media` scheme saved for a community. */
 export async function clearNativeMedia(community: string) {
   if (!nativeIdentityEnabled()) return;
   await nativeReadInvoke("media_cache_clear", { community });
 }
 
-/** Forgets the images the native `buzz-media` scheme saved from a community's
+/** Forgets the images the native `colmenis-media` scheme saved from a community's
  * channels; undefined where images are not saved. */
 export function nativeChannelMedia(
   community: string,
@@ -263,8 +264,8 @@ async function nativeUpload(
         signal.throwIfAborted();
         await invoke("relay_upload_chunk", bytes, {
           headers: {
-            "x-buzz-upload-id": id,
-            "x-buzz-upload-offset": String(offset),
+            "x-colmenis-upload-id": id,
+            "x-colmenis-upload-offset": String(offset),
           },
         });
       }
@@ -278,12 +279,12 @@ async function nativeUpload(
         {},
         {
           headers: {
-            "x-buzz-upload-id": id,
-            "x-buzz-community": origin,
-            "x-buzz-content-type": file.type || "application/octet-stream",
-            ...(preparation ? { "x-buzz-preparation": preparation } : {}),
+            "x-colmenis-upload-id": id,
+            "x-colmenis-community": origin,
+            "x-colmenis-content-type": file.type || "application/octet-stream",
+            ...(preparation ? { "x-colmenis-preparation": preparation } : {}),
             ...(progress && {
-              "x-buzz-upload-progress": new Channel<{
+              "x-colmenis-upload-progress": new Channel<{
                 sent: number;
                 total: number;
               }>(({ sent, total }) => {
@@ -498,13 +499,13 @@ export async function connectNativeTransport(
     info.supported_extensions.includes("nip-cl");
   const soloMemberRoleUpdates =
     Array.isArray(info.supported_extensions) &&
-    info.supported_extensions.includes("buzz-solo-member-role");
+    info.supported_extensions.includes(SOLO_MEMBER_ROLE_EXTENSION);
   const artifactSupport =
     Array.isArray(info.supported_extensions) &&
     info.supported_extensions.includes("nip-ar");
   const searchSort =
     Array.isArray(info.supported_extensions) &&
-    info.supported_extensions.includes("buzz-search-sort");
+    info.supported_extensions.includes("colmenis-search-sort");
   const artifacts = info.artifacts as
     | { sync?: { version?: unknown } }
     | undefined;

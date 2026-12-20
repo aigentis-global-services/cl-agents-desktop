@@ -7,7 +7,7 @@ import { animationsSettled } from "./animations.mjs";
 // Browser-only boundary: real shared-menu focus/dismissal, production broker,
 // IndexedDB reload and app-global preference startup. Policy matrices live in Vitest.
 test.use({
-  enabledPlugins: ["buzz.workflows"],
+  enabledPlugins: ["colmenis.workflows"],
   productionBroker: true,
   readState: true,
   savedSidebar: true,
@@ -19,7 +19,7 @@ test("channel menu mute/read persist without selecting the row; failed mute rema
   app,
 }, testInfo) => {
   await page.addInitScript(() => {
-    localStorage.setItem("buzz-appearance.v1", "dark");
+    localStorage.setItem("colmenis-appearance.v1", "dark");
   });
   // Sidebar actions and reload must not read the selected conversation.
   await holdReadingFocus(page);
@@ -62,7 +62,7 @@ test("channel menu mute/read persist without selecting the row; failed mute rema
     await expect(
       menu
         .getByRole("menuitem", { name, exact: true })
-        .locator(".buzz-menu-icon"),
+        .locator(".colmenis-menu-icon"),
     ).toHaveAttribute("aria-hidden", "true");
   }
   await expect(

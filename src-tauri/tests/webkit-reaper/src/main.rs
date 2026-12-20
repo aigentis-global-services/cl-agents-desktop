@@ -17,13 +17,13 @@ fn main() {
     }
 
     let storage = tempfile::Builder::new()
-        .prefix("buzz-webkit-reaper-test-")
+        .prefix("colmenis-webkit-reaper-test-")
         .tempdir()
         .expect("temporary WebKit storage");
     let root = CString::new(storage.path().to_str().expect("UTF-8 temporary path")).unwrap();
     let mut context = tauri::test::mock_context(tauri::test::noop_assets());
-    context.config_mut().identifier = "org.example.buzz.webkit-reaper-test".into();
-    // This host loads only the watcher, not Buzz's services or identity startup.
+    context.config_mut().identifier = "org.example.colmenis.webkit-reaper-test".into();
+    // This host loads only the watcher, not Colmenis's services or identity startup.
     let app = tauri::Builder::default()
         .enable_macos_default_menu(false)
         .setup(move |app| {

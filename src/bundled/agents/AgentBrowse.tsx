@@ -542,7 +542,7 @@ export function SharedImportDialog({
         ),
       );
   const [error, setError] = useState("");
-  // What block/buzz refuses, such as hidden characters in what is shown here.
+  // What aigentis-global-services/cl-agents-core refuses, such as hidden characters in what is shown here.
   let refused = "";
   try {
     checkText(shared.name, instructions);

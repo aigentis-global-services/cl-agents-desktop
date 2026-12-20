@@ -7,8 +7,8 @@ import { LinkSettings } from "./LinkSettings";
 import type { GitHubCli } from "./gh";
 import { GitHubSettings } from "./GitHubSettings";
 import {
-  openGitHubLinksInBuzz,
-  setOpenGitHubLinksInBuzz,
+  openGitHubLinksInColmenis,
+  setOpenGitHubLinksInColmenis,
 } from "./link-preference";
 
 afterEach(() => {
@@ -26,7 +26,7 @@ it("defaults to Colmenis and persists browser opening across settings remounts",
   expect(toggle).toBeChecked();
   await user.click(toggle);
   expect(toggle).not.toBeChecked();
-  expect(openGitHubLinksInBuzz()).toBe(false);
+  expect(openGitHubLinksInColmenis()).toBe(false);
   view.unmount();
   render(<LinkSettings active={() => true} />);
   const restored = screen.getByRole("switch");
@@ -34,12 +34,12 @@ it("defaults to Colmenis and persists browser opening across settings remounts",
   restored.focus();
   await user.keyboard(" ");
   expect(restored).toBeChecked();
-  expect(openGitHubLinksInBuzz()).toBe(true);
+  expect(openGitHubLinksInColmenis()).toBe(true);
 });
 
 it("updates mounted controls for another window's saved choice and storage clear", () => {
   render(<LinkSettings active={() => true} />);
-  act(() => setOpenGitHubLinksInBuzz(false));
+  act(() => setOpenGitHubLinksInColmenis(false));
   expect(screen.getByRole("switch")).not.toBeChecked();
   const key = localStorage.key(0);
   if (!key) throw new Error("Preference was not saved");
@@ -50,7 +50,7 @@ it("updates mounted controls for another window's saved choice and storage clear
     );
   });
   expect(screen.getByRole("switch")).toBeChecked();
-  act(() => setOpenGitHubLinksInBuzz(false));
+  act(() => setOpenGitHubLinksInColmenis(false));
   act(() => {
     localStorage.clear();
     window.dispatchEvent(
@@ -69,7 +69,7 @@ it("retains the saved choice on write failure and allows retry", async () => {
     });
   await userEvent.click(screen.getByRole("switch"));
   expect(screen.getByRole("switch")).toBeChecked();
-  expect(openGitHubLinksInBuzz()).toBe(true);
+  expect(openGitHubLinksInColmenis()).toBe(true);
   expect(screen.getByRole("alert")).toHaveTextContent(
     "Your choice could not be saved",
   );
@@ -87,15 +87,15 @@ it("does not save through an inactive settings contribution", async () => {
 });
 
 it("preserves the default when storage cannot be read or has an unknown value", () => {
-  setOpenGitHubLinksInBuzz(false);
+  setOpenGitHubLinksInColmenis(false);
   const key = localStorage.key(0);
   if (!key) throw new Error("Preference was not saved");
   localStorage.setItem(key, "invalid");
-  expect(openGitHubLinksInBuzz()).toBe(true);
+  expect(openGitHubLinksInColmenis()).toBe(true);
   vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
     throw new Error("Storage unavailable");
   });
-  expect(openGitHubLinksInBuzz()).toBe(true);
+  expect(openGitHubLinksInColmenis()).toBe(true);
 });
 
 it("groups links and comment authors under a single GitHub heading", async () => {

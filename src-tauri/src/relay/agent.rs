@@ -3,7 +3,7 @@ use super::{origin, send, Result};
 use crate::federated_identity::FederatedIdentity;
 use crate::identity::IdentityHost;
 use base64::{engine::general_purpose::STANDARD, Engine};
-use buzz_agent_controller::AppAgents;
+use colmenis_agent_controller::AppAgents;
 use hmac::{Hmac, Mac};
 use nostr::key::{PublicKey as NostrPublicKey, SecretKey as NostrSecretKey};
 use nostr::nips::nip44::{self, v2::ConversationKey};
@@ -101,7 +101,7 @@ pub(crate) async fn relay_agent_log_proof(
         signature(
             secret,
             &format!(
-                "buzz-app:harness-log:v1:{}:{}:{}:{}",
+                "colmenis-app:harness-log:v1:{}:{}:{}:{}",
                 target.id, target.pubkey, expected, target.nonce
             ),
         )
@@ -1177,7 +1177,7 @@ mod tests {
     }
     #[test]
     fn snapshot_memory_events_round_trip_through_native_owner_reader() {
-        let agent_key = buzz_agent_controller::Secret::generate().unwrap();
+        let agent_key = colmenis_agent_controller::Secret::generate().unwrap();
         let agent = agent_key.pubkey().to_owned();
         let owner_bytes = [2; 32];
         let owner = signed_event(&owner_bytes, 1, vec![], String::new()).pubkey;
@@ -1206,7 +1206,7 @@ mod tests {
 
     #[test]
     fn a_deleted_entry_reports_its_tombstone_so_a_recreation_can_follow_it() {
-        let agent_key = buzz_agent_controller::Secret::generate().unwrap();
+        let agent_key = colmenis_agent_controller::Secret::generate().unwrap();
         let agent = agent_key.pubkey().to_owned();
         let owner_bytes = [2; 32];
         let owner = signed_event(&owner_bytes, 1, vec![], String::new()).pubkey;

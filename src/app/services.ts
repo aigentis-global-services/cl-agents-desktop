@@ -142,9 +142,9 @@ export function createServices() {
   const identity = nativeIdentityEnabled() ? createIdentity() : undefined;
   const communities = createCommunities(
     ctx,
-    import.meta.env.VITE_BUZZ_LIVE === "1",
+    import.meta.env.VITE_COLMENIS_LIVE === "1",
     identityNames,
-    import.meta.env.VITE_BUZZ_OPEN_RELAY ?? "",
+    import.meta.env.VITE_COLMENIS_OPEN_RELAY ?? "",
     localAgents.agents,
     identity?.ready,
     identity ? connectNativeTransport : undefined,
@@ -282,7 +282,7 @@ export function createServices() {
       void navigation.open({
         version: 1,
         kind: "page",
-        pluginId: "buzz.channels",
+        pluginId: "colmenis.channels",
         pageId: "channels",
         scope: { viewer, communityOrigin: invite.community },
       });
@@ -391,9 +391,9 @@ export function createServices() {
     inbox: {
       status: () =>
         plugins.startup() === "loading" ||
-        plugins.snapshot().activation["buzz.inbox"]?.status === "starting"
+        plugins.snapshot().activation["colmenis.inbox"]?.status === "starting"
           ? ("loading" as const)
-          : pages.snapshot().some((page) => page.key === "buzz.inbox/inbox")
+          : pages.snapshot().some((page) => page.key === "colmenis.inbox/inbox")
             ? ("on" as const)
             : ("off" as const),
       // Both producers emit mid-update: reconciliation before every plugin is

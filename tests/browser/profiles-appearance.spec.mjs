@@ -49,7 +49,7 @@ test("Profiles keeps controls contained and keyboard reachable across text size 
       copy.evaluate((element) => {
         const button = element.getBoundingClientRect();
         const label = element
-          .querySelector(".buzz-button-label")
+          .querySelector(".colmenis-button-label")
           .getBoundingClientRect();
         return (
           button.height > 32 &&

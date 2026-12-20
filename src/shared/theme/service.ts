@@ -12,12 +12,12 @@ import {
 /** Host-owned, device-local appearance. Never depends on plugin/relay readiness. */
 export type ColorMode = "light" | "dark";
 export type ColorModePreference = ColorMode | "system";
-export const APPEARANCE_KEY = "buzz-appearance.v1";
+export const APPEARANCE_KEY = "colmenis-appearance.v1";
 export type MessageWidth = "narrow" | "wide";
-export const MESSAGE_WIDTH_KEY = "buzz-message-width.v1";
+export const MESSAGE_WIDTH_KEY = "colmenis-message-width.v1";
 export const parseMessageWidth = (value: unknown): MessageWidth =>
   value === "wide" ? "wide" : "narrow";
-export const FONT_SCALE_KEY = "buzz-font-scale.v1";
+export const FONT_SCALE_KEY = "colmenis-font-scale.v1";
 export const MIN_FONT_SCALE = 0.8;
 export const MAX_FONT_SCALE = 2;
 export function parseFontScale(value: unknown): number {
@@ -38,7 +38,7 @@ export const parseColorModePreference = (
   value === "light" || value === "dark" ? value : "system";
 /** Vertical rhythm of conversation rows; text size stays with the font scale. */
 export type MessageDensity = "default" | "compact";
-export const DENSITY_KEY = "buzz-message-density.v1";
+export const DENSITY_KEY = "colmenis-message-density.v1";
 export const parseMessageDensity = (value: unknown): MessageDensity =>
   value === "compact" ? "compact" : "default";
 
@@ -113,11 +113,11 @@ export function createAppearance(
       );
     }
     root.style.setProperty(
-      "--buzz-message-width",
+      "--colmenis-message-width",
       state.messageWidth === "wide" ? "78rem" : "52rem",
     );
     root.dataset.messageDensity = state.density;
-    root.style.setProperty("--buzz-text-scale", String(state.fontScale));
+    root.style.setProperty("--colmenis-text-scale", String(state.fontScale));
     // CSS owns the palette; browser chrome derives from the same canvas token.
     host.document
       .querySelector('meta[name="theme-color"]')

@@ -30,7 +30,7 @@ export async function messagePerson(
 
 /** A New message draft addressed to `pubkey`. */
 export const newMessageLink = (pubkey: string) =>
-  `buzz://dm/new?to=${encodeURIComponent(pubkey)}`;
+  `colmenis://dm/new?to=${encodeURIComponent(pubkey)}`;
 
 /** `messagePerson`, as a link for hosts that open links. */
 export async function messagePersonLink(
@@ -40,6 +40,6 @@ export async function messagePersonLink(
 ) {
   const destination = await messagePerson(session, pubkey, signal);
   return "channelId" in destination
-    ? `buzz://channel/${encodeURIComponent(destination.channelId)}`
+    ? `colmenis://channel/${encodeURIComponent(destination.channelId)}`
     : newMessageLink(destination.draftTo);
 }

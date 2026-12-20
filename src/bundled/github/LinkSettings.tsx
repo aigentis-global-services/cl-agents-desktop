@@ -3,12 +3,12 @@ import { InlineHeader } from "../../shared/design-system/ui/Header";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
 import { SwitchPreferenceRow } from "../../shared/design-system/ui/SwitchPreferenceRow";
 import {
-  setOpenGitHubLinksInBuzz,
-  useOpenGitHubLinksInBuzz,
+  setOpenGitHubLinksInColmenis,
+  useOpenGitHubLinksInColmenis,
 } from "./link-preference";
 
 export function LinkSettings({ active }: { active(): boolean }) {
-  const enabled = useOpenGitHubLinksInBuzz();
+  const enabled = useOpenGitHubLinksInColmenis();
   const [error, setError] = useState(false);
   return (
     <section aria-label="GitHub link settings">
@@ -21,7 +21,7 @@ export function LinkSettings({ active }: { active(): boolean }) {
           onCheckedChange={(next) => {
             if (!active()) return;
             try {
-              setOpenGitHubLinksInBuzz(next);
+              setOpenGitHubLinksInColmenis(next);
               setError(false);
             } catch {
               setError(true);

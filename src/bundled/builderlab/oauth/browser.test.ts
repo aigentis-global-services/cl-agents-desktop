@@ -13,7 +13,7 @@ it("uses the configured public URL without a deployment default", () => {
   expect(oauthTarget("https://login.example:8443/deployment/")).toBe(
     "https://login.example:8443/deployment/api/goose",
   );
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "");
   expect(() => oauthTarget()).toThrow("not configured");
 });
 it.each([

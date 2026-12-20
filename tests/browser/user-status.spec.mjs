@@ -295,9 +295,9 @@ test("statuses edit, synchronize, clear, reject stale traffic and retain failed 
     await page
       .getByRole("button", { name: "Uncatalogued Bob", exact: true })
       .click();
-    const buzzin =
-      "Buzzin' between hives all afternoon, so replies may wait until the honey run is done";
-    const unresolved = `[aria-label=":bee-intensifies: ${buzzin}"]`;
+    const colmenisin =
+      "Busy between hives all afternoon, so replies may wait until the honey run is done";
+    const unresolved = `[aria-label=":bee-intensifies: ${colmenisin}"]`;
     await expect(dmName.locator(unresolved)).toHaveText("💬");
     await expectStatusBesideName();
     await expect(bobByline.locator(unresolved)).toHaveText("💬");
@@ -307,7 +307,7 @@ test("statuses edit, synchronize, clear, reject stale traffic and retain failed 
       const size = (locator) =>
         locator.evaluate((element) => getComputedStyle(element).fontSize);
       expect(await size(code(scope))).toBe(
-        await size(scope.getByText(buzzin, { exact: true })),
+        await size(scope.getByText(colmenisin, { exact: true })),
       );
     };
     await expectTextSized(
@@ -331,9 +331,7 @@ test("statuses edit, synchronize, clear, reject stale traffic and retain failed 
       .getByRole("button", { name: "Uncatalogued Bob with image", exact: true })
       .click();
     for (const status of [dmName, bobByline]) {
-      const image = status.locator(
-        `[aria-label=":bee-intensifies: Buzzin'"] img`,
-      );
+      const image = status.locator(`[aria-label=":bee-intensifies: Busy"] img`);
       await expect(image).toHaveAttribute(
         "src",
         "https://emoji.test/bee-intensifies.svg",
@@ -345,21 +343,21 @@ test("statuses edit, synchronize, clear, reject stale traffic and retain failed 
     await page
       .getByRole("button", { name: "Text-only Bob", exact: true })
       .click();
-    await expect(dmName.locator('[aria-label="Buzzy"]')).toHaveText("💬");
-    await dmName.locator('[aria-label="Buzzy"]').hover();
+    await expect(dmName.locator('[aria-label="Honey"]')).toHaveText("💬");
+    await dmName.locator('[aria-label="Honey"]').hover();
     await expect(page.locator('[role="tooltip"][data-open]')).toContainText(
-      "Buzzy",
+      "Honey",
     );
-    await expect(bobByline.locator('[aria-label="Buzzy"]')).toHaveText("💬");
-    await bobByline.locator('[aria-label="Buzzy"]').hover();
+    await expect(bobByline.locator('[aria-label="Honey"]')).toHaveText("💬");
+    await bobByline.locator('[aria-label="Honey"]').hover();
     await expect(page.locator('[role="tooltip"][data-open]')).toContainText(
-      "Buzzy",
+      "Honey",
     );
-    await expect(navigation.getByText("Buzzy", { exact: true })).toHaveCount(0);
+    await expect(navigation.getByText("Honey", { exact: true })).toHaveCount(0);
     await expect(
       page
         .getByRole("region", { name: "Profile", exact: true })
-        .getByText("Buzzy", { exact: true }),
+        .getByText("Honey", { exact: true }),
     ).toBeVisible();
     await page.getByRole("button", { name: "Clear Bob", exact: true }).click();
     await page.getByRole("button", { name: "Replay older Bob" }).click();
@@ -370,10 +368,10 @@ test("statuses edit, synchronize, clear, reject stale traffic and retain failed 
     // byline's room, then truncate inside the status before the one-word
     // author gives up any width. Only the inline axis clips, so emoji ink
     // beyond the line box still paints.
-    const freeText = "🐝 working from the office Buzzin'";
+    const freeText = "🐝 working from the office Busy";
     for (const [button, label] of [
       ["Free-text Bob", freeText],
-      ["Emoji-run Bob", "🐝🏠🎉🚀🌊🔥🍕🎸👩‍💻🏳️‍🌈 Buzzin'"],
+      ["Emoji-run Bob", "🐝🏠🎉🚀🌊🔥🍕🎸👩‍💻🏳️‍🌈 Busy"],
     ]) {
       await page.setViewportSize({ width: 1440, height: 950 });
       await page.getByRole("button", { name: button, exact: true }).click();

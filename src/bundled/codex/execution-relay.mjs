@@ -31,7 +31,7 @@ const server = createServer(async (request, response) => {
       pending.delete(id);
     });
     send({
-      buzzCodexHook: "request",
+      colmenisCodexHook: "request",
       id,
       token: request.url?.slice(1),
       body: JSON.parse(body),
@@ -42,11 +42,11 @@ const server = createServer(async (request, response) => {
 });
 server.listen(0, "127.0.0.1", () => {
   send({
-    buzzCodexHook: "ready",
+    colmenisCodexHook: "ready",
     url: `http://127.0.0.1:${server.address().port}`,
   });
 });
-const child = spawn("codex", ["app-server", ...BUZZ_CODEX_ARGS], {
+const child = spawn("codex", ["app-server", ...COLMENIS_CODEX_ARGS], {
   stdio: ["pipe", "pipe", "pipe"],
 });
 createInterface({ input: child.stdout }).on("line", (line) => {
@@ -61,7 +61,7 @@ child.on("exit", (code) => process.exit(code ?? 1));
 const lines = createInterface({ input: process.stdin });
 lines.on("line", (line) => {
   const wire = JSON.parse(line);
-  if (wire.buzzCodexHook === "response") {
+  if (wire.colmenisCodexHook === "response") {
     const held = pending.get(wire.id);
     if (!held) return;
     pending.delete(wire.id);

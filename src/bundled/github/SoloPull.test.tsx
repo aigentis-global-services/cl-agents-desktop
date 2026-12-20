@@ -6,10 +6,10 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import type { RelayData } from "../../features/relay/service";
 import type { RelaySession } from "../../features/relay/session";
-import type { AddedTool } from "../../buzz-mcp/session-tools";
-import type { BuzzClient } from "../../buzz-mcp/client";
+import type { AddedTool } from "../../colmenis-mcp/session-tools";
+import type { ColmenisClient } from "../../colmenis-mcp/client";
 import { apply } from "./index";
-import { setOpenGitHubLinksInBuzz } from "./link-preference";
+import { setOpenGitHubLinksInColmenis } from "./link-preference";
 import type { SoloPull, SoloPulls } from "./solo-pull";
 import {
   SoloPullIcon,
@@ -42,7 +42,8 @@ afterEach(() => {
 const chat = "11111111-1111-4111-8111-111111111111";
 const team = "22222222-2222-4222-8222-222222222222";
 const viewer = "c".repeat(64);
-const pull = "https://github.com/block/buzz-app/pull/7";
+const pull =
+  "https://github.com/aigentis-global-services/cl-agents-desktop/pull/7";
 
 function fakePulls(initial: Record<string, SoloPull> = {}) {
   const links = new Map(Object.entries(initial));
@@ -210,7 +211,7 @@ it("gives agents a github_link_pr tool for the Solo chat they work in", async ()
   const client = {
     key: "a".repeat(64),
     pubkey: "a".repeat(64),
-  } as BuzzClient;
+  } as ColmenisClient;
   expect(inject).toHaveBeenCalledWith(
     ["agents", "host", "navigation"],
     expect.any(Function),
@@ -258,7 +259,7 @@ it("lets github_link_pr link a Solo chat its agent started for the owner", async
     inject: vi.fn(),
     provide: () => {},
   } as never);
-  const client = { key: agent, pubkey: agent } as BuzzClient;
+  const client = { key: agent, pubkey: agent } as ColmenisClient;
   expect(await tool?.call(client, { channel: started }, { url: pull })).toBe(
     `Linked ${pull}. The sidebar shows its state for this chat.`,
   );
@@ -434,7 +435,7 @@ it("opens the current linked PR from the header and removes the shortcut on unli
 });
 
 it("keeps the linked PR shortcut usable in browser mode and switches back live", () => {
-  setOpenGitHubLinksInBuzz(false);
+  setOpenGitHubLinksInColmenis(false);
   const open = vi.fn(() => true);
   render(
     <SessionPullLauncher
@@ -449,7 +450,7 @@ it("keeps the linked PR shortcut usable in browser mode and switches back live",
   expect(link).toHaveAttribute("target", "_blank");
   expect(link).toHaveAttribute("rel", "noopener noreferrer");
   expect(open).not.toHaveBeenCalled();
-  act(() => setOpenGitHubLinksInBuzz(true));
+  act(() => setOpenGitHubLinksInColmenis(true));
   expect(screen.queryByRole("link")).not.toBeInTheDocument();
   expect(
     screen.getByRole("button", { name: "Open linked pull request" }),

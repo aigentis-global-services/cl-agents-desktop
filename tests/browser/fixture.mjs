@@ -140,7 +140,7 @@ export const test = base.extend({
   installOnlyRecommendations: [[], { option: true, scope: "worker" }],
   localAgentActivity: [false, { option: true, scope: "worker" }],
   pairingFixture: [false, { option: true, scope: "worker" }],
-  // A build whose startup throws where `window.__buzzFixtureStartupFailure`
+  // A build whose startup throws where `window.__colmenisFixtureStartupFailure`
   // says: "services" in createServices, "render" in App, and "running" in
   // the app's content the next time it renders.
   startupFailureFixture: [false, { option: true, scope: "worker" }],
@@ -2500,7 +2500,7 @@ export const test = base.extend({
           const streamId = randomBytes(16).toString("hex");
           response.useChunkedEncodingByDefault = false;
           response.writeHead(200, {
-            "X-Buzz-Live-ID": streamId,
+            "X-Colmenis-Live-ID": streamId,
             "Content-Type": "text/event-stream",
             "Cache-Control": "no-store",
             Connection: "close",
@@ -2679,7 +2679,7 @@ export const test = base.extend({
                     });
                   if (req.url?.endsWith("/stream"))
                     res.once("close", () => {
-                      retiredStreams.add(res.getHeader("x-buzz-live-id"));
+                      retiredStreams.add(res.getHeader("x-colmenis-live-id"));
                     });
                   next();
                 });
@@ -2775,13 +2775,13 @@ export const test = base.extend({
       if (!launchAnimation)
         await page.addInitScript(() => {
           const observer = new MutationObserver(() => {
-            const launch = document.getElementById("buzz-launch");
+            const launch = document.getElementById("colmenis-launch");
             if (!launch) return;
             launch.remove();
             const root = document.getElementById("root");
             root?.removeAttribute("inert");
             root?.removeAttribute("aria-hidden");
-            const toastRoot = document.getElementById("buzz-toast-root");
+            const toastRoot = document.getElementById("colmenis-toast-root");
             toastRoot?.removeAttribute("inert");
             toastRoot?.removeAttribute("aria-hidden");
             observer.disconnect();
@@ -2793,7 +2793,7 @@ export const test = base.extend({
       if (!threadIntro)
         await page.addInitScript((viewer) => {
           localStorage.setItem(
-            `buzz.seen.v1:${viewer}:buzz.channels/inline-thread-intro`,
+            `colmenis.seen.v1:${viewer}:colmenis.channels/inline-thread-intro`,
             "1",
           );
         }, viewer);
@@ -2807,19 +2807,19 @@ export const test = base.extend({
         }) => {
           // Model fresh plugin choices before seeding an existing community.
           // Feature journeys opt in once; reloads retain later user choices.
-          if (!localStorage.getItem("buzzodz.plugins.v1"))
+          if (!localStorage.getItem("colmenisodz.plugins.v1"))
             localStorage.setItem(
-              "buzzodz.plugins.v1",
+              "colmenisodz.plugins.v1",
               JSON.stringify({
                 version: 3,
                 enabled: {
-                  "buzz.reminders": false,
-                  "buzz.workflows": false,
+                  "colmenis.reminders": false,
+                  "colmenis.workflows": false,
                   ...Object.fromEntries(enabledPlugins.map((id) => [id, true])),
                 },
               }),
             );
-          const key = `buzz-client.v1:${viewer}`;
+          const key = `colmenis-client.v1:${viewer}`;
           if (!localStorage.getItem(key))
             localStorage.setItem(
               key,

@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { appClient } from "../../buzz-mcp/app-client";
-import { callSessionTool, type AddedTool } from "../../buzz-mcp/session-tools";
+import { appClient } from "../../colmenis-mcp/app-client";
+import {
+  callSessionTool,
+  type AddedTool,
+} from "../../colmenis-mcp/session-tools";
 import {
   createLocalAgentActivity,
   stepText,
@@ -16,7 +19,7 @@ import {
 } from "./claude-testing";
 
 const launch = {
-  cwd: "~/.buzz",
+  cwd: "~/.colmenis",
   systemPrompt: "<base>be useful</base>",
 };
 
@@ -50,7 +53,7 @@ it("starts Claude as the SDK does and initializes it with the system prompt", as
     "new-session",
   ]);
   expect(fake?.options).toMatchObject({
-    cwd: "~/.buzz",
+    cwd: "~/.colmenis",
     env: {
       CLAUDECODE: null,
       CLAUDE_CODE_SESSION_ID: null,
@@ -429,7 +432,7 @@ it("settles a stopped turn that Claude ends as aborted tools as stopped, not fai
   expect(claude.busy).toBe(false);
 });
 
-/** A Claude whose Buzz tools run through the real app client: its first
+/** A Claude whose Colmenis tools run through the real app client: its first
  * `mem_get` of `later` holds until `release`, and other reads answer at once.
  * With `holdStops`, Claude answers a Stop only when the test does. */
 async function heldTurns(
@@ -515,7 +518,7 @@ async function heldTurns(
       request_id: requestId,
       request: {
         subtype: "mcp_message",
-        server_name: "buzz",
+        server_name: "colmenis",
         message: {
           jsonrpc: "2.0",
           id: requestId,
@@ -642,7 +645,7 @@ it("answers a turn of its own after a Stop, while a call held across the Stop st
     abortTools(t.fake);
     await expect(stopped).resolves.toEqual({ ok: true, stopped: true });
 
-    // A finished background task starts a turn with no message from Buzz.
+    // A finished background task starts a turn with no message from Colmenis.
     sessionState(t.fake, "running");
     t.ask("r2", "core");
     t.ask("r3");
@@ -930,7 +933,7 @@ it("cancels a Colmenis tool still running when its turn settles, failed or not, 
       request_id: id,
       request: {
         subtype: "mcp_message",
-        server_name: "buzz",
+        server_name: "colmenis",
         message: { jsonrpc: "2.0", id: 3, method: "tools/call" },
       },
     });
@@ -987,7 +990,7 @@ it("gives each Colmenis tool call its session's context size, from its last mode
       request_id: `r${++id}`,
       request: {
         subtype: "mcp_message",
-        server_name: "buzz",
+        server_name: "colmenis",
         message: { jsonrpc: "2.0", id, method: "tools/call" },
       },
     });
@@ -1063,7 +1066,7 @@ it.each([
         request_id: id,
         request: {
           subtype: "mcp_message",
-          server_name: "buzz",
+          server_name: "colmenis",
           message: { jsonrpc: "2.0", id: 3, method: "tools/call" },
         },
       });
@@ -1099,7 +1102,7 @@ it("cancels a Colmenis tool that is still running when its process stops", async
     request_id: "r1",
     request: {
       subtype: "mcp_message",
-      server_name: "buzz",
+      server_name: "colmenis",
       message: { jsonrpc: "2.0", id: 3, method: "tools/call" },
     },
   });
@@ -1128,16 +1131,16 @@ it("serves the Colmenis tools over the pipe and ends a turn on a final send or s
     fake.options.args?.[fake.options.args.indexOf("--mcp-config") + 1];
   expect(JSON.parse(config ?? "{}")).toEqual({
     // Each tool says whether it loads up front, not the server.
-    mcpServers: { buzz: { type: "sdk", name: "buzz" } },
+    mcpServers: { colmenis: { type: "sdk", name: "colmenis" } },
   });
   expect(fake.received[0]).toMatchObject({
     request: {
-      sdkMcpServers: ["buzz"],
+      sdkMcpServers: ["colmenis"],
       hooks: {
         PostToolUse: [
-          { hookCallbackIds: ["buzz:PostToolUse"] },
+          { hookCallbackIds: ["colmenis:PostToolUse"] },
           {
-            matcher: "mcp__buzz__(send|reply_in_subthread)",
+            matcher: "mcp__colmenis__(send|reply_in_subthread)",
             hookCallbackIds: ["final"],
           },
         ],
@@ -1150,7 +1153,7 @@ it("serves the Colmenis tools over the pipe and ends a turn on a final send or s
   fake.emit({
     type: "control_request",
     request_id: "r1",
-    request: { subtype: "mcp_message", server_name: "buzz", message: call },
+    request: { subtype: "mcp_message", server_name: "colmenis", message: call },
   });
   const hook = (final: boolean, tool = "send") => ({
     type: "control_request",
@@ -1159,7 +1162,7 @@ it("serves the Colmenis tools over the pipe and ends a turn on a final send or s
       subtype: "hook_callback",
       callback_id: "final",
       input: {
-        tool_name: `mcp__buzz__${tool}`,
+        tool_name: `mcp__colmenis__${tool}`,
         tool_input: { text: "done", final },
         tool_response: [{ type: "text", text: "sent" }],
       },
@@ -1257,16 +1260,18 @@ describe("stepLabel", () => {
       ),
     ).toEqual({ tool: "Bash", target: "List files" });
     expect(
-      stepLabel(msg([{ type: "tool_use", name: "mcp__buzz__send_message" }])),
-    ).toEqual({ tool: "send_message", origin: "buzz" });
-    // A Buzz tool is reported by its bare name and its origin, which the
+      stepLabel(
+        msg([{ type: "tool_use", name: "mcp__colmenis__send_message" }]),
+      ),
+    ).toEqual({ tool: "send_message", origin: "colmenis" });
+    // A Colmenis tool is reported by its bare name and its origin, which the
     // step text titles.
-    const buzz = stepLabel(
-      msg([{ type: "tool_use", name: "mcp__buzz__search" }]),
+    const colmenis = stepLabel(
+      msg([{ type: "tool_use", name: "mcp__colmenis__search" }]),
     );
-    expect(buzz).toEqual({ tool: "search", origin: "buzz" });
-    expect(buzz && stepText(buzz)).toBe("Search messages");
-    // Another server's tool of the same name is not Buzz's.
+    expect(colmenis).toEqual({ tool: "search", origin: "colmenis" });
+    expect(colmenis && stepText(colmenis)).toBe("Search messages");
+    // Another server's tool of the same name is not Colmenis's.
     const docs = stepLabel(
       msg([
         {
@@ -1310,7 +1315,7 @@ it("dispatches SDK callbacks using the process session, independent of payload c
     request_id: "hook1",
     request: {
       subtype: "hook_callback",
-      callback_id: "buzz:PreToolUse",
+      callback_id: "colmenis:PreToolUse",
       input: { session_id: "forged", tool_name: "Bash" },
     },
   });

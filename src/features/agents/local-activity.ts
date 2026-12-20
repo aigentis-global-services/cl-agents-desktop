@@ -1,4 +1,4 @@
-import { toolTitle } from "../../buzz-mcp/tool-titles";
+import { toolTitle } from "../../colmenis-mcp/tool-titles";
 import type { AgentSessionAssociation } from "./session-admission";
 import type { MentionRefusal } from "./owner-attestation";
 
@@ -17,9 +17,9 @@ export type WorkOutcome = Readonly<{
   error?: string;
   stopped?: true;
 }>;
-/** Where a step's tool comes from, when its harness can tell: the Buzz
+/** Where a step's tool comes from, when its harness can tell: the Colmenis
  * server. Any other tool has none. */
-export type StepOrigin = "buzz";
+export type StepOrigin = "colmenis";
 /** A harness step: its own tool name and, when known, what it acts on and
  * where the tool comes from. */
 export type WorkStep = Readonly<{
@@ -657,7 +657,7 @@ export function createLocalAgentActivity() {
             update("working", undefined, {
               tool: name,
               ...(on ? { target: on } : {}),
-              ...(origin === "buzz" ? { origin } : {}),
+              ...(origin === "colmenis" ? { origin } : {}),
             });
         },
         finish: (result: WorkOutcome) => {
@@ -862,10 +862,11 @@ export function stepText(step: WorkStep) {
   if (phrase && step.target) return phrase(step.target);
   const known = untargeted[step.tool] ?? verbs[step.tool];
   if (known) return known;
-  // A Buzz tool's bare name is the same string as another server's `search`
+  // A Colmenis tool's bare name is the same string as another server's `search`
   // or a harness's own file `edit`, so only a step its harness identified as
-  // Buzz is titled. Any other shows the name as reported.
+  // Colmenis is titled. Any other shows the name as reported.
   const name =
-    (step.origin === "buzz" ? toolTitle(step.tool) : undefined) ?? step.tool;
+    (step.origin === "colmenis" ? toolTitle(step.tool) : undefined) ??
+    step.tool;
   return step.target ? `${name} · ${step.target}` : name;
 }

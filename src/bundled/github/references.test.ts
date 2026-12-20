@@ -3,36 +3,39 @@ import { parseGitHubReference } from "./references";
 
 it("recognizes typed GitHub references while refusing lookalike hosts and invalid targets", () => {
   for (const [path, kind] of [
-    ["block/buzz", "repository"],
-    ["block/buzz/pull/23", "pull"],
-    ["block/buzz/issues/12", "issue"],
-    ["block/buzz/commit/abcdef1234", "commit"],
-    ["block/buzz/pull/2147483647", "pull"],
+    ["aigentis-global-services/cl-agents-core", "repository"],
+    ["aigentis-global-services/cl-agents-core/pull/23", "pull"],
+    ["aigentis-global-services/cl-agents-core/issues/12", "issue"],
+    ["aigentis-global-services/cl-agents-core/commit/abcdef1234", "commit"],
+    ["aigentis-global-services/cl-agents-core/pull/2147483647", "pull"],
   ]) {
     expect(parseGitHubReference(`https://github.com/${path}`)?.kind).toBe(kind);
   }
   for (const url of [
-    "https://github.com.evil.test/block/buzz/pull/23",
-    "https://someone@github.com/block/buzz",
-    "http://github.com/block/buzz",
-    "https://github.com/block/buzz/tree/main",
-    "https://github.com/block/buzz/blob/main/README.md",
-    "https://github.com/block/buzz/pull/0",
-    "https://github.com/block/buzz/pull/2147483648",
-    "https://github.com/block/buzz/issues/99999999999",
-    "https://github.com/block/buzz/commit/nope",
+    "https://github.com.evil.test/aigentis-global-services/cl-agents-core/pull/23",
+    "https://someone@github.com/aigentis-global-services/cl-agents-core",
+    "http://github.com/aigentis-global-services/cl-agents-core",
+    "https://github.com/aigentis-global-services/cl-agents-core/tree/main",
+    "https://github.com/aigentis-global-services/cl-agents-core/blob/main/README.md",
+    "https://github.com/aigentis-global-services/cl-agents-core/pull/0",
+    "https://github.com/aigentis-global-services/cl-agents-core/pull/2147483648",
+    "https://github.com/aigentis-global-services/cl-agents-core/issues/99999999999",
+    "https://github.com/aigentis-global-services/cl-agents-core/commit/nope",
   ])
     expect(parseGitHubReference(url)).toBeUndefined();
 });
 
 it("claims only PR and issue links whose target the pane can show", () => {
-  const pull = "https://github.com/block/buzz-app/pull/838";
+  const pull =
+    "https://github.com/aigentis-global-services/cl-agents-desktop/pull/838";
   expect(parseGitHubReference(`${pull}?view=all`)?.url).toBe(pull);
   expect(
-    parseGitHubReference("https://github.com/block/buzz-app/issues/12"),
+    parseGitHubReference(
+      "https://github.com/aigentis-global-services/cl-agents-desktop/issues/12",
+    ),
   ).toEqual({
-    url: "https://github.com/block/buzz-app/issues/12",
-    repository: "block/buzz-app",
+    url: "https://github.com/aigentis-global-services/cl-agents-desktop/issues/12",
+    repository: "aigentis-global-services/cl-agents-desktop",
     kind: "issue",
     label: "#12",
   });
@@ -56,13 +59,14 @@ it("claims only PR and issue links whose target the pane can show", () => {
     `${pull}/conflicts`,
     `${pull}/changes`,
     `${pull}/activity`,
-    "https://github.com/block/buzz-app/issues/12#issuecomment-123",
+    "https://github.com/aigentis-global-services/cl-agents-desktop/issues/12#issuecomment-123",
   ])
     expect(parseGitHubReference(url), url).toBeUndefined();
 });
 
 it("identifies the parent pull request for badges without claiming its navigation target", () => {
-  const pull = "https://github.com/block/buzz-app/pull/2043";
+  const pull =
+    "https://github.com/aigentis-global-services/cl-agents-desktop/pull/2043";
   for (const suffix of [
     "#top",
     "#issuecomment-123",
@@ -82,15 +86,15 @@ it("identifies the parent pull request for badges without claiming its navigatio
     ).toEqual(parseGitHubReference(pull));
   }
   for (const url of [
-    "https://github.com.evil.test/block/buzz/pull/23/checks",
-    "https://someone@github.com/block/buzz/pull/23#top",
-    "https://github.com:123/block/buzz/pull/23/checks",
-    "http://github.com/block/buzz/pull/23#top",
-    "https://github.com/block/buzz/pull/0/checks",
-    "https://github.com/block/buzz/pull/2147483648#top",
-    "https://github.com/block/buzz/pull/23oops/checks",
-    "https://github.com/block/buzz/issues/12#issuecomment-123",
-    "https://github.com/block/buzz/issues/12/checks",
+    "https://github.com.evil.test/aigentis-global-services/cl-agents-core/pull/23/checks",
+    "https://someone@github.com/aigentis-global-services/cl-agents-core/pull/23#top",
+    "https://github.com:123/aigentis-global-services/cl-agents-core/pull/23/checks",
+    "http://github.com/aigentis-global-services/cl-agents-core/pull/23#top",
+    "https://github.com/aigentis-global-services/cl-agents-core/pull/0/checks",
+    "https://github.com/aigentis-global-services/cl-agents-core/pull/2147483648#top",
+    "https://github.com/aigentis-global-services/cl-agents-core/pull/23oops/checks",
+    "https://github.com/aigentis-global-services/cl-agents-core/issues/12#issuecomment-123",
+    "https://github.com/aigentis-global-services/cl-agents-core/issues/12/checks",
   ])
     expect(
       parseGitHubReference(url, { pullSubtargets: true }),

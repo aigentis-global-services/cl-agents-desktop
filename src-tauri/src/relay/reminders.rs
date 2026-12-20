@@ -26,7 +26,7 @@ fn text(value: &Value, max: usize) -> bool {
         .is_some_and(|s| s.encode_utf16().count() <= max)
 }
 
-/// The Buzz target dialect shared with beta desktop and mobile: `{eventId, channelId, preview, authorPubkey}`.
+/// The Colmenis target dialect shared with beta desktop and mobile: `{eventId, channelId, preview, authorPubkey}`.
 fn validate_content(content: &Value, status: &str) -> Result<()> {
     let invalid = || "Invalid reminder".to_owned();
     let data = content.as_object().ok_or_else(invalid)?;

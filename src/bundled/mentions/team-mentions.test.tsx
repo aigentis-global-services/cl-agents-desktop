@@ -258,8 +258,8 @@ it("late teams preserve the highlighted recipient and all 50 installed people", 
   );
   const provider: Contribution<ComposerCompletion> = {
     id: "typeahead",
-    key: "buzz.mentions/typeahead",
-    pluginId: "buzz.mentions",
+    key: "colmenis.mentions/typeahead",
+    pluginId: "colmenis.mentions",
     revision: "1",
     title: "Mention",
     match: ({ text, start }) => mentionQuery(text, start),

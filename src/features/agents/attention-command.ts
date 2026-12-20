@@ -3,8 +3,12 @@ import type { AttentionSource } from "./attention-sources";
 /** Saved identities belong to their bundled owners, including legacy aliases. */
 export const bundledAttention = {
   providers: [
-    { plugin: "buzz.agents", id: "command", provider: "attention/command" },
-    { plugin: "buzz.github", id: "github-pr", provider: "attention/github-pr" },
+    { plugin: "colmenis.agents", id: "command", provider: "attention/command" },
+    {
+      plugin: "colmenis.github",
+      id: "github-pr",
+      provider: "attention/github-pr",
+    },
   ],
 } as const;
 

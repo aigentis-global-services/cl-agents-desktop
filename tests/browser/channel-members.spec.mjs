@@ -78,7 +78,7 @@ test("channel members opens from the header, fits each viewport, and returns key
     await expect
       .poll(async () => (await dialog.boundingBox()).height)
       .toBe(box.height);
-    const body = dialog.locator(".buzz-dialog-body");
+    const body = dialog.locator(".colmenis-dialog-body");
     await expect(body).toHaveCSS("overflow-y", "hidden");
     const list = dialog.getByRole("region", {
       name: "Member list",
@@ -155,7 +155,8 @@ test("Members closes passively on Back, restores on Forward, and retires on expl
     name: "Message #Beta",
     exact: true,
   });
-  const entry = () => page.evaluate(() => history.state.buzzNavigationV1.entry);
+  const entry = () =>
+    page.evaluate(() => history.state.colmenisNavigationV1.entry);
   const canGoForward = () =>
     page.evaluate(() => window.fixtureNavigation.snapshot().canGoForward);
   const length = () => page.evaluate(() => history.length);
@@ -286,7 +287,7 @@ test.describe("scoped Members history", () => {
     await page.goto(app.origin);
     await openPage(page, "Messages");
     const origin = await page.evaluate(
-      () => history.state.buzzNavigationV1.entry,
+      () => history.state.colmenisNavigationV1.entry,
     );
     const target = {
       version: 1,
@@ -316,7 +317,7 @@ test.describe("scoped Members history", () => {
       )
       .toBe("opened");
     const entry = await page.evaluate(
-      () => history.state.buzzNavigationV1.entry,
+      () => history.state.colmenisNavigationV1.entry,
     );
     expect(entry.target).toEqual({ ...target, panel: "members" });
     await page.reload();
@@ -330,7 +331,8 @@ test.describe("scoped Members history", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
     expect(
-      (await page.evaluate(() => history.state.buzzNavigationV1.entry)).target,
+      (await page.evaluate(() => history.state.colmenisNavigationV1.entry))
+        .target,
     ).toEqual(target);
     await expect(
       page
@@ -342,7 +344,8 @@ test.describe("scoped Members history", () => {
     await expect
       .poll(
         async () =>
-          (await page.evaluate(() => history.state.buzzNavigationV1.entry)).id,
+          (await page.evaluate(() => history.state.colmenisNavigationV1.entry))
+            .id,
       )
       .toBe(origin.id);
     await expect(dialog).toHaveCount(0);
@@ -394,7 +397,8 @@ test.describe("Members on an unsupported Solo chat destination", () => {
     await expect(row).toBeFocused();
     await expect(dialog).toHaveCount(0);
     expect(
-      (await page.evaluate(() => history.state.buzzNavigationV1.entry)).target,
+      (await page.evaluate(() => history.state.colmenisNavigationV1.entry))
+        .target,
     ).toEqual(target);
     await page.reload();
     await expect
@@ -405,7 +409,8 @@ test.describe("Members on an unsupported Solo chat destination", () => {
     await expect(row).toBeFocused();
     await expect(dialog).toHaveCount(0);
     expect(
-      (await page.evaluate(() => history.state.buzzNavigationV1.entry)).target,
+      (await page.evaluate(() => history.state.colmenisNavigationV1.entry))
+        .target,
     ).toEqual(target);
   });
 });

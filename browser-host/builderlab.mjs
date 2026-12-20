@@ -1,5 +1,5 @@
 // Dev-only Builderlab account broker for the Hosted communities plugin, mirroring
-// block/buzz desktop's builderlab.rs. The session credential and the signing key stay
+// aigentis-global-services/cl-agents-core desktop's builderlab.rs. The session credential and the signing key stay
 // in this Node process; the page only sees account metadata and API results.
 import { execFile } from "node:child_process";
 import { createServer } from "node:http";
@@ -62,7 +62,7 @@ function callbackPage(status) {
       )
       .replace(
         "{{message}}",
-        status === 200 ? "" : "Return to Buzz to retry sign-in.",
+        status === 200 ? "" : "Return to Colmenis to retry sign-in.",
       ),
     policy: `default-src 'none'; img-src data:; font-src data:; style-src 'sha256-${hash(style)}'; script-src 'sha256-${hash(script)}'; base-uri 'none'; frame-ancestors 'none'`,
   };
@@ -70,20 +70,20 @@ function callbackPage(status) {
 
 /** Account routes forwarded with allowlisted string fields only. */
 const ROUTES = {
-  identity: ["/v1/buzz/nostr-identities/current", []],
-  unbind: ["/v1/buzz/nostr-identities/delete", []],
-  list: ["/v1/buzz/communities/list", []],
-  availability: ["/v1/buzz/communities/availability", ["name"]],
-  create: ["/v1/buzz/communities", ["name"]],
-  archive: ["/v1/buzz/communities/archive", ["community_id"]],
-  unarchive: ["/v1/buzz/communities/unarchive", ["community_id"]],
+  identity: ["/v1/colmenis/nostr-identities/current", []],
+  unbind: ["/v1/colmenis/nostr-identities/delete", []],
+  list: ["/v1/colmenis/communities/list", []],
+  availability: ["/v1/colmenis/communities/availability", ["name"]],
+  create: ["/v1/colmenis/communities", ["name"]],
+  archive: ["/v1/colmenis/communities/archive", ["community_id"]],
+  unarchive: ["/v1/colmenis/communities/unarchive", ["community_id"]],
   delete: [
-    "/v1/buzz/communities/delete",
+    "/v1/colmenis/communities/delete",
     ["community_id", "host", "request_id", "acknowledgement_version"],
   ],
   // Builderlab's transfer endpoint takes camelCase keys.
   transfer: [
-    "/v1/buzz/communities/transfer",
+    "/v1/colmenis/communities/transfer",
     ["communityId", "transfereeNpub"],
   ],
 };
@@ -92,7 +92,7 @@ const ROUTES = {
 export const builderlabResponseStatus = (value) =>
   value?.[RESPONSE_STATUS] ?? 200;
 
-/** Signs the kind 24243 challenge exactly as block/buzz desktop does, after the same checks. */
+/** Signs the kind 24243 challenge exactly as aigentis-global-services/cl-agents-core desktop does, after the same checks. */
 export function bindingEvent(
   key,
   challenge,
@@ -124,9 +124,9 @@ export function bindingEvent(
         ["challenge_id", challenge_id],
         ["nonce", nonce],
         ["verification_code", verification_code],
-        ["audience", "buzz:nostr-identity"],
+        ["audience", "colmenis:nostr-identity"],
         ["action", "bind_nostr_identity"],
-        ["protocol", "buzz-nostr-identity"],
+        ["protocol", "colmenis-nostr-identity"],
         ["version", "1"],
         ["origin", origin],
         ["expires_at", expires_at],
@@ -214,7 +214,7 @@ function awaitCallback(signal, open, api, verifier) {
       const returnTo = `http://127.0.0.1:${server.address().port}/callback/${nonce}`;
       const login = new URL(`${api}/v1/auth/login`);
       login.searchParams.set("type", "cli");
-      login.searchParams.set("product", "buzz");
+      login.searchParams.set("product", "colmenis");
       login.searchParams.set("state", state);
       login.searchParams.set(
         "code_challenge",
@@ -232,8 +232,8 @@ const capabilityFlags = (capabilities) => ({
   can_use_remote_agents: capabilities?.can_use_remote_agents === true,
   can_use_builderlab_decisions:
     capabilities?.can_use_builderlab_decisions === true,
-  can_delete_buzz_communities:
-    capabilities?.can_delete_buzz_communities === true,
+  can_delete_colmenis_communities:
+    capabilities?.can_delete_colmenis_communities === true,
   can_use_hosted_transcription:
     capabilities?.can_use_hosted_transcription === true,
   // An absent field is false. The runtime enforces the capability itself.
@@ -551,7 +551,7 @@ export function createBuilderlab({
             ].includes(path)
           : apps
             ? /^\/v1\/agent\//.test(path)
-            : /^\/(?:v3\/beekeeper\/|v1\/buzz\/known-communities\/(?:list|add|remove)$|v1\/colmenis\/admin\/[a-z]+\/[a-z-]+$)/.test(
+            : /^\/(?:v3\/beekeeper\/|v1\/colmenis\/known-communities\/(?:list|add|remove)$|v1\/colmenis\/admin\/[a-z]+\/[a-z-]+$)/.test(
                 path,
               ))
       )
@@ -583,7 +583,7 @@ export function createBuilderlab({
           input.community.length > 253
         )
           throw new Error("Invalid decision community");
-        headers["X-Buzz-Community"] = input.community;
+        headers["X-Colmenis-Community"] = input.community;
       }
       let body = input.body;
       if (input.file) {
@@ -648,7 +648,7 @@ export function createBuilderlab({
         const session = credential;
         const started = generation;
         const challenge = await request(
-          "/v1/buzz/nostr-identities/challenge",
+          "/v1/colmenis/nostr-identities/challenge",
           { origin: new URL(api).origin },
           session,
         );
@@ -664,7 +664,7 @@ export function createBuilderlab({
           new URL(api).origin,
         );
         return request(
-          "/v1/buzz/nostr-identities/verify",
+          "/v1/colmenis/nostr-identities/verify",
           {
             challenge_id: challenge.challenge_id,
             nonce: challenge.nonce,

@@ -11,7 +11,7 @@ export function SidebarNavigation({
 }) {
   return (
     <div
-      className="buzz-sidebar-navigation"
+      className="colmenis-sidebar-navigation"
       data-wrap-sections={wrapSections || undefined}
     >
       {children}

@@ -566,8 +566,8 @@ function untouchedDraft(draft: MentionDraft) {
 /** The link that opens a conversation, or a thread in it. */
 function conversationLink(channelId: string, threadRootId?: string) {
   return threadRootId
-    ? `buzz://message?${new URLSearchParams({ channel: channelId, id: threadRootId, thread: threadRootId })}`
-    : `buzz://channel/${encodeURIComponent(channelId)}`;
+    ? `colmenis://message?${new URLSearchParams({ channel: channelId, id: threadRootId, thread: threadRootId })}`
+    : `colmenis://channel/${encodeURIComponent(channelId)}`;
 }
 
 function sameAttachmentSelection(
@@ -3450,7 +3450,7 @@ function Composer({
           fromPill,
         ));
       } else if (recipients.length) {
-        // An agent only an earlier Buzz runs would not answer; offer it here first.
+        // An agent only an earlier Colmenis runs would not answer; offer it here first.
         const lookup = oldAgents.find(captured.recipients);
         const old = lookup instanceof Promise ? await lookup : lookup;
         if (old.length) {

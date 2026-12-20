@@ -12,7 +12,7 @@ import "../../src/shared/styles/globals.css";
 const viewer = "a".repeat(64);
 const community = { id: "https://fixture.example", name: "Fixture community" };
 localStorage.setItem(
-  `buzz-client.v1:${viewer}`,
+  `colmenis-client.v1:${viewer}`,
   JSON.stringify({
     profile: { name: "Fixture viewer", picture: "" },
     memberships: [community],

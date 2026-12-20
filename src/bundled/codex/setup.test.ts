@@ -6,7 +6,7 @@ import type {
 import script from "./codex.sh?raw";
 import type { Spawn, Wire } from "./rpc";
 import {
-  buzzHome,
+  colmenisHome,
   checkCodex,
   CodexSetup,
   explainTurn,
@@ -20,12 +20,12 @@ it("declares protected file reads through the bundled helper with a positional p
     manifest.host.processes.find((process) => process.id === "read-protected"),
   ).toEqual({
     id: "read-protected",
-    program: "buzz-agent-command",
+    program: "colmenis-agent-command",
     bundled: true,
     args: [
       "--shell",
       `case "$1" in "~/"*) set -- "$HOME/\${1:2}";; esac; exec /usr/bin/base64 -i "$1"`,
-      "buzz-read",
+      "colmenis-read",
     ],
   });
 });
@@ -101,7 +101,7 @@ function scripted(output: Record<string, Partial<Result>>, account?: Account) {
   return { spawn, calls };
 }
 
-it("finds Codex missing when Buzz has no copy", async () => {
+it("finds Codex missing when Colmenis has no copy", async () => {
   const { spawn } = scripted({ "codex --version": { code: 127 } });
   await expect(checkCodex(spawn)).resolves.toEqual({ state: "missing" });
 });
@@ -227,7 +227,7 @@ it("explains that it needs the desktop app", async () => {
 const CHECKSUM = "a".repeat(64);
 const ASSET = "codex-package-aarch64-apple-darwin.tar.gz";
 
-/** Buzz's copy on a fake disk, and releases.openai.com offering `latest`. */
+/** Colmenis's copy on a fake disk, and releases.openai.com offering `latest`. */
 function releases(
   latest: string,
   {
@@ -247,7 +247,7 @@ function releases(
   };
   const spawn = async (id: string, options: HostProcessOptions = {}) => {
     const args = options.args ?? [];
-    const version = options.env?.BUZZ_CODEX_VERSION ?? state.current;
+    const version = options.env?.COLMENIS_CODEX_VERSION ?? state.current;
     if (id === "app-server") {
       const server = Object.assign(
         appServer(version === broken ? 0 : 1, options),
@@ -316,7 +316,7 @@ it("keeps the copy in use when a new release fails its test", async () => {
   expect(state.used).toEqual([]);
   expect(setup.snapshot()).toMatchObject({
     notice:
-      "Codex 0.163.0 failed its test: it did not list its models. Buzz keeps using 0.162.1.",
+      "Codex 0.163.0 failed its test: it did not list its models. Colmenis keeps using 0.162.1.",
     status: { state: "ready", version: "0.162.1" },
   });
   // A refused release is not downloaded again, unless the person asks.
@@ -372,19 +372,23 @@ it("starts Codex, its app server and install steps as steps of codex.sh", async 
   ]);
 });
 
-it("looks up Buzz's homes, and refuses a step that prints no home", async () => {
+it("looks up Colmenis's homes, and refuses a step that prints no home", async () => {
   const good = scripted({
-    home: { stdout: "/buzz/codex-home\n" },
-    review: { stdout: "/buzz/review-home\n/buzz/review-state\nworkspace-1\n" },
+    home: { stdout: "/colmenis/codex-home\n" },
+    review: {
+      stdout: "/colmenis/review-home\n/colmenis/review-state\nworkspace-1\n",
+    },
   });
-  await expect(buzzHome(good.spawn)).resolves.toBe("/buzz/codex-home");
+  await expect(colmenisHome(good.spawn)).resolves.toBe("/colmenis/codex-home");
   await expect(reviewHome(good.spawn)).resolves.toEqual({
-    home: "/buzz/review-home",
-    state: "/buzz/review-state",
+    home: "/colmenis/review-home",
+    state: "/colmenis/review-state",
     workspace: "workspace-1",
   });
   const empty = scripted({ home: { stdout: "" }, review: { stdout: "/a\n" } });
-  await expect(buzzHome(empty.spawn)).rejects.toThrow("home is unavailable");
+  await expect(colmenisHome(empty.spawn)).rejects.toThrow(
+    "home is unavailable",
+  );
   await expect(reviewHome(empty.spawn)).rejects.toThrow(
     "review is unavailable",
   );
@@ -484,7 +488,8 @@ it("tries the first download again when a mention finds no copy", async () => {
   expect(disk.state.used).toEqual(["0.163.0"]);
 });
 
-const SETTINGS = "buzz://settings?section=agents&provider=buzz.codex%2Fcodex";
+const SETTINGS =
+  "colmenis://settings?section=agents&provider=colmenis.codex%2Fcodex";
 const NOT_SIGNED_IN = `Codex isn't signed in. Head to [Settings](${SETTINGS}) to sign in.`;
 
 it("quotes Codex's words after the link, without the notice around them", () => {
@@ -527,11 +532,13 @@ it("asks for no agent environment variables to install, use, sign in or find hom
   await new CodexSetup(watched(spawn), request).run("install");
   expect(state.used).toEqual(["0.163.0"]);
   const steps = scripted({
-    home: { stdout: "/buzz/codex-home\n" },
-    review: { stdout: "/buzz/review-home\n/buzz/review-state\nworkspace-1\n" },
+    home: { stdout: "/colmenis/codex-home\n" },
+    review: {
+      stdout: "/colmenis/review-home\n/colmenis/review-state\nworkspace-1\n",
+    },
   });
   await new CodexSetup(watched(steps.spawn)).run("login");
-  await buzzHome(watched(steps.spawn));
+  await colmenisHome(watched(steps.spawn));
   await reviewHome(watched(steps.spawn));
   expect(steps.calls.map((call) => call.id)).toEqual(
     expect.arrayContaining(["login", "home", "review"]),

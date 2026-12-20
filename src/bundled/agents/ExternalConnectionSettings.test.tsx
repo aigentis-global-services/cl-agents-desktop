@@ -19,7 +19,7 @@ afterEach(cleanup);
 const request = (client = "Test client", state = "A") => ({
   version: 1 as const,
   client,
-  callback: "http://127.0.0.1:1234/buzz/authorize",
+  callback: "http://127.0.0.1:1234/colmenis/authorize",
   state: state.repeat(43),
   scope: ["agent" as const],
   code_challenge: "A".repeat(43),

@@ -20,21 +20,21 @@ export function EmptyState({
   const Heading = level === 4 ? "h4" : "h3";
   return (
     <div
-      data-buzz-ui=""
+      data-colmenis-ui=""
       data-frame={frame === "none" ? "none" : undefined}
-      className="buzz-empty-state"
+      className="colmenis-empty-state"
     >
-      <div className="buzz-empty-state-content">
-        <span className="buzz-empty-state-icon" aria-hidden="true">
+      <div className="colmenis-empty-state-content">
+        <span className="colmenis-empty-state-icon" aria-hidden="true">
           {icon}
         </span>
-        <div className="buzz-empty-state-copy">
-          <Heading className="buzz-empty-state-title">{title}</Heading>
+        <div className="colmenis-empty-state-copy">
+          <Heading className="colmenis-empty-state-title">{title}</Heading>
           {description != null && (
-            <p className="buzz-empty-state-description">{description}</p>
+            <p className="colmenis-empty-state-description">{description}</p>
           )}
         </div>
-        {action && <div className="buzz-empty-state-action">{action}</div>}
+        {action && <div className="colmenis-empty-state-action">{action}</div>}
       </div>
     </div>
   );

@@ -28,7 +28,7 @@ it("round trips only an explicit forward locator, keeping fallback text inert", 
   ).toEqual(reference);
   expect(
     pastedForward({
-      getData: () => `buzz://message?channel=source&id=${reference.id}`,
+      getData: () => `colmenis://message?channel=source&id=${reference.id}`,
     }),
   ).toBeUndefined();
   expect(

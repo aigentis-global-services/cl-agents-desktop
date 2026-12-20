@@ -1,7 +1,7 @@
 use super::{now, template, Call, Channel, IdentityHost, Result, Update};
 use crate::federated_identity::{agent::Admission, assertion, FederatedIdentity};
-use buzz_agent_controller::{AppAgent, Secret};
-use buzz_audio_client::{
+use colmenis_agent_controller::{AppAgent, Secret};
+use colmenis_audio_client::{
     connection::{self, AudioSocket as Socket},
     encoder::AudioEncoder,
     jitter::PeerJitterBuffer,
@@ -482,7 +482,7 @@ pub(super) async fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use buzz_audio_client::encoder::FRAME_SAMPLES;
+    use colmenis_audio_client::encoder::FRAME_SAMPLES;
     use futures_util::Sink;
     use std::{
         pin::Pin,
@@ -1470,7 +1470,7 @@ mod tests {
 
     #[tokio::test]
     async fn outbound_recovers_after_a_stalled_write() {
-        use buzz_audio_client::wire::FrameHeader;
+        use colmenis_audio_client::wire::FrameHeader;
         let (mut relay, socket) = stalled().await;
         let (mic, pcm) = mpsc::channel(1);
         let (stop, stopped) = watch::channel(false);

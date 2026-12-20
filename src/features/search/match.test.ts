@@ -14,11 +14,11 @@ const marked = (label: string, needle: string) => {
 
 describe("matchName", () => {
   it.each([
-    ["buzz-team", "buzz-team", MatchRank.exact, "[buzz-team]"],
-    ["buzz-team-notes", "buzz-team", MatchRank.prefix, "[buzz-team]-notes"],
-    ["old buzz-team", "buzz-team", MatchRank.wordStart, "old [buzz-team]"],
-    ["mybuzz-team", "buzz-team", MatchRank.substring, "my[buzz-team]"],
-    ["buzz-hive-team", "buzz-team", MatchRank.wordRuns, "[buzz-]hive-[team]"],
+    ["fizz-team", "fizz-team", MatchRank.exact, "[fizz-team]"],
+    ["fizz-team-notes", "fizz-team", MatchRank.prefix, "[fizz-team]-notes"],
+    ["old fizz-team", "fizz-team", MatchRank.wordStart, "old [fizz-team]"],
+    ["myfizz-team", "fizz-team", MatchRank.substring, "my[fizz-team]"],
+    ["fizz-hive-team", "fizz-team", MatchRank.wordRuns, "[fizz-]hive-[team]"],
     [
       "team-launch-planning",
       "tlp",
@@ -26,14 +26,14 @@ describe("matchName", () => {
       "[t]eam-[l]aunch-[p]lanning",
     ],
     [
-      "buzz-community",
-      "buzz community",
+      "fizz-community",
+      "fizz community",
       MatchRank.wordRuns,
-      "[buzz]-[community]",
+      "[fizz]-[community]",
     ],
-    ["buzz-hive-team", "team buzz", MatchRank.words, "[buzz]-hive-[team]"],
-    ["buzz-steam-team", "zz-team", MatchRank.words, "bu[zz]-steam-[team]"],
-    ["mybuzz-steam", "buzz-team", MatchRank.words, "my[buzz]-s[team]"],
+    ["fizz-hive-team", "team fizz", MatchRank.words, "[fizz]-hive-[team]"],
+    ["fizz-steam-team", "zz-team", MatchRank.words, "fi[zz]-steam-[team]"],
+    ["myfizz-steam", "fizz-team", MatchRank.words, "my[fizz]-s[team]"],
     ["q-and-a", "a q", MatchRank.words, "[q]-and-[a]"],
     ["काम-की", "की काम", MatchRank.words, "[काम]-[की]"],
   ])("%s for %s", (label, needle, rank, underlined) => {
@@ -42,9 +42,9 @@ describe("matchName", () => {
   });
 
   it.each([
-    ["buzz-internal-investments", "buzz-team"],
-    ["Colmenis-alerts monitor false alarm tuning", "buzz-team"],
-    ["https://github.com/example-org/buzz-app/pulls", "buzz-team"],
+    ["fizz-internal-investments", "fizz-team"],
+    ["Colmenis-alerts monitor false alarm tuning", "fizz-team"],
+    ["https://github.com/example-org/fizz-app/pulls", "fizz-team"],
     ["general", "gnrl"],
     ["general", "-"],
     ["quality", "q&a"],

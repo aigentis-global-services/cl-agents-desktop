@@ -67,7 +67,7 @@ impl Bundle {
             }
             // Only absence in a successfully loaded bundle permits migration, or
             // a copy from the service before 1.0, whose bundle wins as there.
-            // Never consult old Buzz or substitute another identity/community.
+            // Never consult the classic app or substitute another identity/community.
             let key = match individual(keychain, SERVICE, account, pubkey)? {
                 Some(key) => key,
                 None => match load(keychain, PREVIOUS_SERVICE)?.0.get(account) {

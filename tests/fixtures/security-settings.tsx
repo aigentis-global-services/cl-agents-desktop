@@ -17,7 +17,7 @@ const now = Math.floor(Date.now() / 1000),
 let tools = [
   {
     id: "p1",
-    client: "buzz-cli",
+    client: "colmenis-cli",
     relay,
     created: now - 12 * day,
     lastUsed: now - day,

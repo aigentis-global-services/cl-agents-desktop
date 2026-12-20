@@ -1,5 +1,5 @@
 use crate::{with_manager, PluginManager};
-use buzzodz_plugins::{
+use colmenisodz_plugins::{
     HostCommand, DEFAULT_HOST_COMMAND_OUTPUT_BYTES, MAX_HOST_COMMAND_OUTPUT_BYTES,
 };
 use std::ffi::{OsStr, OsString};
@@ -245,11 +245,11 @@ static LOGIN_SHELL_PROBE_GROUP: AtomicI32 = AtomicI32::new(0);
 #[cfg(target_os = "macos")]
 const LOGIN_SHELL_DEADLINE: Duration = Duration::from_secs(10);
 #[cfg(target_os = "macos")]
-const LOGIN_SHELL_ENVIRONMENT_MARKER: &str = "__BUZZ_LOGIN_SHELL_ENVIRONMENT__";
+const LOGIN_SHELL_ENVIRONMENT_MARKER: &str = "__COLMENIS_LOGIN_SHELL_ENVIRONMENT__";
 /// Names, in the login shell, more variables to forward: comma-separated
 /// patterns where `*` matches any run of characters and a leading `!` excludes.
 #[cfg(target_os = "macos")]
-const LOGIN_SHELL_ADDITIONAL_EXPORTS: &str = "BUZZ_LOGIN_SHELL_ADDITIONAL_EXPORTS";
+const LOGIN_SHELL_ADDITIONAL_EXPORTS: &str = "COLMENIS_LOGIN_SHELL_ADDITIONAL_EXPORTS";
 
 /// Reads the user's login-shell environment once, so later calls to
 /// [`effective_path`] see its PATH and [`login_shell_environment`] the
@@ -261,7 +261,7 @@ pub(crate) async fn load_login_shell_environment() {
     LOGIN_SHELL_ENVIRONMENT
         .get_or_init(|| async {
             use std::io::IsTerminal as _;
-            // Started from a terminal, Buzz already has that shell's environment,
+            // Started from a terminal, Colmenis already has that shell's environment,
             // and an interactive probe would stop on the terminal it cannot take over.
             if std::io::stdin().is_terminal() {
                 return None;
@@ -284,7 +284,7 @@ pub(crate) async fn load_login_shell_environment() {
 }
 
 /// The login-shell variables processes get: PATH and those
-/// `BUZZ_LOGIN_SHELL_ADDITIONAL_EXPORTS` names. Empty until
+/// `COLMENIS_LOGIN_SHELL_ADDITIONAL_EXPORTS` names. Empty until
 /// [`load_login_shell_environment`] has read them, or when it could not.
 pub(crate) fn login_shell_environment() -> &'static [(OsString, OsString)] {
     #[cfg(target_os = "macos")]
@@ -324,11 +324,11 @@ async fn login_shell_exports(
     let script = format!(
         "/usr/bin/printf {marker}; /usr/bin/env -0; /usr/bin/printf {marker}; /usr/bin/printenv PATH; /usr/bin/printf {marker}"
     );
-    // Profiles can check BUZZ_RESOLVING_ENVIRONMENT to skip slow setup, and
+    // Profiles can check COLMENIS_RESOLVING_ENVIRONMENT to skip slow setup, and
     // DISABLE_AUTO_UPDATE stops Oh My Zsh from prompting to update.
     let args = [
         "DISABLE_AUTO_UPDATE=true",
-        "BUZZ_RESOLVING_ENVIRONMENT=1",
+        "COLMENIS_RESOLVING_ENVIRONMENT=1",
         &shell.to_string_lossy(),
         "-l",
         "-i",
@@ -507,7 +507,7 @@ pub(crate) fn resolve_program(program: &str, effective_path: &OsStr) -> PathBuf 
 }
 
 /// Runs a declared host command with the app's environment, the login-shell
-/// variables `login_shell` forwards less any Buzz identity, as processes get
+/// variables `login_shell` forwards less any Colmenis identity, as processes get
 /// them, and the composed PATH.
 async fn run_command(
     command: &HostCommand,
@@ -516,15 +516,13 @@ async fn run_command(
     input: Option<&str>,
     deadline: Duration,
 ) -> Option<String> {
-    if command
-        .max_input_bytes
-        .is_some_and(|limit| !(1..=buzzodz_plugins::MAX_HOST_COMMAND_INPUT_BYTES).contains(&limit))
-        || input.is_some_and(|value| {
-            command
-                .max_input_bytes
-                .is_none_or(|limit| value.len() as u64 > limit)
-        })
-    {
+    if command.max_input_bytes.is_some_and(|limit| {
+        !(1..=colmenisodz_plugins::MAX_HOST_COMMAND_INPUT_BYTES).contains(&limit)
+    }) || input.is_some_and(|value| {
+        command
+            .max_input_bytes
+            .is_none_or(|limit| value.len() as u64 > limit)
+    }) {
         return None;
     }
     let path = effective_path();
@@ -547,12 +545,15 @@ async fn run_command(
         .iter()
         .filter(|(name, _)| {
             let name = name.as_encoded_bytes();
-            !name.starts_with(b"BUZZ_") && !name.starts_with(b"NOSTR_")
+            // TODO(rename-cleanup): `BUZZ_` is the prefix from before the rename.
+            !name.starts_with(b"COLMENIS_")
+                && !name.starts_with(b"BUZZ_")
+                && !name.starts_with(b"NOSTR_")
         })
         .cloned()
         // After the filter, so a login shell cannot supply it: the command learns which
         // plugin called it from the host, not from the plugin's own input.
-        .chain([("BUZZ_PLUGIN_ID".into(), plugin_id.into())])
+        .chain([("COLMENIS_PLUGIN_ID".into(), plugin_id.into())])
         .collect::<Vec<_>>();
     run(
         &program,
@@ -777,11 +778,11 @@ mod tests {
         use std::os::unix::ffi::OsStrExt as _;
 
         let (_directory, shell) = executable(
-            "[ \"$DISABLE_AUTO_UPDATE$BUZZ_RESOLVING_ENVIRONMENT\" = true1 ] || exit\n\
+            "[ \"$DISABLE_AUTO_UPDATE$COLMENIS_RESOLVING_ENVIRONMENT\" = true1 ] || exit\n\
              echo 'Last login: Tue'; export PATH=/opt/homebrew/bin:/usr/bin\n\
              export TOOL_FLOW='a=b\nc' TOOL_SECRET=hidden SHLVL=7 UNLISTED=dropped\n\
-             export TOOL_MARK='__BUZZ_LOGIN_SHELL_ENVIRONMENT__'\n\
-             export BUZZ_LOGIN_SHELL_ADDITIONAL_EXPORTS='!*_SECRET,TOOL_*, SHLVL'\n\
+             export TOOL_MARK='__COLMENIS_LOGIN_SHELL_ENVIRONMENT__'\n\
+             export COLMENIS_LOGIN_SHELL_ADDITIONAL_EXPORTS='!*_SECRET,TOOL_*, SHLVL'\n\
              eval \"$4\"; echo 'Goodbye'; exit 1",
         );
         let mut exports =
@@ -798,7 +799,7 @@ mod tests {
             [
                 ("PATH", &b"/opt/homebrew/bin:/usr/bin"[..]),
                 ("TOOL_FLOW", b"a=b\nc"),
-                ("TOOL_MARK", b"__BUZZ_LOGIN_SHELL_ENVIRONMENT__"),
+                ("TOOL_MARK", b"__COLMENIS_LOGIN_SHELL_ENVIRONMENT__"),
             ]
         );
         let (_directory, shell) = executable("echo 'no environment here'");
@@ -812,7 +813,7 @@ mod tests {
     #[tokio::test]
     async fn login_shell_wildcard_leaves_out_what_describes_the_probe() {
         let (_directory, shell) = executable(
-            "cd /; export PROFILE_SETTING=kept BUZZ_LOGIN_SHELL_ADDITIONAL_EXPORTS='*'\n\
+            "cd /; export PROFILE_SETTING=kept COLMENIS_LOGIN_SHELL_ADDITIONAL_EXPORTS='*'\n\
              eval \"$4\"",
         );
         let exports =
@@ -834,7 +835,7 @@ mod tests {
     async fn login_shell_path_survives_an_env_without_nul_output() {
         // macOS before 12.3: `env -0` fails, but `printenv PATH` works.
         let (_directory, shell) = executable(
-            "export PATH=/opt/homebrew/bin:/usr/bin TOOL_FLOW=a BUZZ_LOGIN_SHELL_ADDITIONAL_EXPORTS='*'\n\
+            "export PATH=/opt/homebrew/bin:/usr/bin TOOL_FLOW=a COLMENIS_LOGIN_SHELL_ADDITIONAL_EXPORTS='*'\n\
              eval \"$(/usr/bin/printf %s \"$4\" | /usr/bin/sed 's|/usr/bin/env -0|/usr/bin/false|')\"",
         );
         let exports =
@@ -907,7 +908,7 @@ mod tests {
     #[tokio::test]
     async fn host_commands_get_forwarded_login_shell_variables_and_only_the_host_plugin_id() {
         let (_directory, path) =
-            executable("printf '%s|%s|%s|%s' \"$TOOL_FLOW\" \"$BUZZ_LISTED\" \"$NOSTR_LISTED\" \"$BUZZ_PLUGIN_ID\"");
+            executable("printf '%s|%s|%s|%s' \"$TOOL_FLOW\" \"$COLMENIS_LISTED\" \"$NOSTR_LISTED\" \"$COLMENIS_PLUGIN_ID\"");
         let command = super::HostCommand {
             id: "status".into(),
             program: path.to_string_lossy().into_owned(),
@@ -918,9 +919,9 @@ mod tests {
         };
         let login_shell = [
             ("TOOL_FLOW", "forwarded"),
-            ("BUZZ_LISTED", "from-profile"),
+            ("COLMENIS_LISTED", "from-profile"),
             ("NOSTR_LISTED", "from-profile"),
-            ("BUZZ_PLUGIN_ID", "com.example.forged"),
+            ("COLMENIS_PLUGIN_ID", "com.example.forged"),
         ]
         .map(|(name, value)| (name.into(), value.into()));
         assert_eq!(
@@ -1074,10 +1075,11 @@ mod tests {
     async fn undeclared_and_oversized_input_do_not_launch_the_command() {
         let directory = tempfile::tempdir().unwrap();
         let marker = directory.path().join("executed");
-        let mut command: buzzodz_plugins::HostCommand = serde_json::from_value(serde_json::json!({
-            "id": "review", "program": "touch", "args": [marker]
-        }))
-        .unwrap();
+        let mut command: colmenisodz_plugins::HostCommand =
+            serde_json::from_value(serde_json::json!({
+                "id": "review", "program": "touch", "args": [marker]
+            }))
+            .unwrap();
         assert_eq!(
             super::run_command(
                 &command,

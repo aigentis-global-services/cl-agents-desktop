@@ -4,7 +4,7 @@ import { isNativeMediaSource } from "./attachment-source";
 
 /** `http://127.0.0.1:<port>/<token>/`, where `<video>` and `<audio>` load
  * relay media (`src-tauri/src/relay/media_stream.rs`): WebKitGTK cannot play
- * `buzz-media`, and a closed player's connection lets native code release its
+ * `colmenis-media`, and a closed player's connection lets native code release its
  * spool. `null` if the listener did not start or its address cannot be
  * read; `undefined` until known. */
 let base: string | null | undefined;
@@ -33,7 +33,7 @@ function subscribe(listener: () => void) {
 
 /** A media element's `src` for `source`. A native relay source waits for the
  * listener's address; without a listener it is `unavailable`, which callers
- * show as failed playback. `buzz-media` is no fallback: its reads cannot be
+ * show as failed playback. `colmenis-media` is no fallback: its reads cannot be
  * cancelled when the player closes, so they would keep spools alive. */
 export function useMediaElementSource(source: string | undefined): {
   src: string | undefined;
@@ -43,7 +43,7 @@ export function useMediaElementSource(source: string | undefined): {
   if (!source || !isNativeMediaSource(source))
     return { src: source, unavailable: false };
   if (!current) return { src: undefined, unavailable: current === null };
-  // `buzz-media` carries the encoded relay URL as its whole path.
+  // `colmenis-media` carries the encoded relay URL as its whole path.
   return {
     src: current + new URL(source).pathname.slice(1),
     unavailable: false,

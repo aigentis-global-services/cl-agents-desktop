@@ -1,4 +1,20 @@
-// Structural sanitizers mirror old Buzz's media_gif/media_animated helpers.
+import {
+  LEGACY_AGENT_SNAPSHOT_CHUNK,
+  LEGACY_TEAM_SNAPSHOT_CHUNK,
+} from "../../shared/wire-format";
+
+/** The PNG text chunk of an exported agent. */
+export const AGENT_SNAPSHOT_CHUNK = "colmenis_agent_snapshot";
+/** The PNG text chunk of an exported team. */
+export const TEAM_SNAPSHOT_CHUNK = "colmenis_team_snapshot";
+/** Every snapshot chunk keyword a PNG may carry, the current ones first. */
+export const SNAPSHOT_CHUNKS = [
+  AGENT_SNAPSHOT_CHUNK,
+  TEAM_SNAPSHOT_CHUNK,
+  LEGACY_AGENT_SNAPSHOT_CHUNK,
+  LEGACY_TEAM_SNAPSHOT_CHUNK,
+];
+// Structural sanitizers mirror the classic app's media_gif/media_animated helpers.
 // Pixel/frame bytes are copied, never flattened. Relay validation remains final.
 const text = (b: Uint8Array, a: number, z: number) =>
   String.fromCharCode(...b.subarray(a, z));
@@ -28,8 +44,8 @@ export function snapshotChunk(chunks: Chunk[]): Uint8Array | undefined {
   return chunks.find(
     ({ kind, payload }) =>
       kind === "tEXt" &&
-      ["buzz_agent_snapshot\0", "buzz_team_snapshot\0"].some(
-        (key) => text(payload, 0, key.length) === key,
+      SNAPSHOT_CHUNKS.some(
+        (name) => text(payload, 0, name.length + 1) === `${name}\0`,
       ),
   )?.raw;
 }

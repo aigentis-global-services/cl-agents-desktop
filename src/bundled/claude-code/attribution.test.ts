@@ -67,7 +67,7 @@ describe("readSettings", () => {
             ANTHROPIC_AUTH_TOKEN: "secret",
           },
           localSettings: { ANTHROPIC_CUSTOM_HEADERS: "x-local: 1" },
-          flagSettings: { ANTHROPIC_CUSTOM_HEADERS: "x-buzz: 1" },
+          flagSettings: { ANTHROPIC_CUSTOM_HEADERS: "x-colmenis: 1" },
         }),
       ),
     ).toEqual({
@@ -188,7 +188,7 @@ describe("customHeaders", () => {
 });
 
 describe("ClaudeProcess.attribute", () => {
-  const launch = { cwd: "~/.buzz", systemPrompt: "", sessionId: "s1" };
+  const launch = { cwd: "~/.colmenis", systemPrompt: "", sessionId: "s1" };
   const subtypes = (received: Record<string, unknown>[]) =>
     received
       .map((message) => (message.request as { subtype?: string })?.subtype)
@@ -258,7 +258,7 @@ describe("ClaudeProcess.attribute", () => {
     fake.env.ANTHROPIC_CUSTOM_HEADERS = "x-keep: rotated";
     await claude.attribute(attribution("2".repeat(64)));
     await claude.send("rotated");
-    // Then moves Claude elsewhere: Buzz's headers are removed, not carried.
+    // Then moves Claude elsewhere: Colmenis's headers are removed, not carried.
     fake.env.ANTHROPIC_BASE_URL = "https://other.example/v1";
     await expect(claude.attribute(attribution("3".repeat(64)))).resolves.toBe(
       ELSEWHERE,
@@ -281,7 +281,7 @@ describe("ClaudeProcess.attribute", () => {
     await expect(foreign.claude.attribute(attribution(null))).resolves.toBe(
       FOREIGN,
     );
-    // Headers a launch put in the flag layer look like Buzz's: left alone,
+    // Headers a launch put in the flag layer look like Colmenis's: left alone,
     // for the whole process.
     const launched = await started(ON_GATEWAY);
     launched.fake.flagEnv = { ANTHROPIC_CUSTOM_HEADERS: "x-launch: 1" };
@@ -317,7 +317,7 @@ describe("ClaudeProcess.attribute", () => {
   it("restores in two steps, and says which state a partial failure leaves", async () => {
     const { claude, fake } = await started(ON_GATEWAY);
     await claude.attribute(attribution("1".repeat(64)));
-    // Unread: Buzz's headers may still be in effect.
+    // Unread: Colmenis's headers may still be in effect.
     fake.withhold = "get_settings";
     await expect(timedOut(() => claude.attribute(undefined))).resolves.toBe(
       STALE,

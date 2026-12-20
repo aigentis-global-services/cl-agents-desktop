@@ -2,7 +2,7 @@ import { openPage, pageChoices, pageChoice } from "./navigation.mjs";
 import { test, expect } from "./fixture.mjs";
 import { open } from "./timeline.mjs";
 test.use({
-  enabledPlugins: ["buzz.workflows"],
+  enabledPlugins: ["colmenis.workflows"],
   pluginFixtures: true,
   historyCounts: { alpha: 1, beta: 0 },
 });
@@ -36,7 +36,7 @@ test("cold destination waits for its enabled provider to activate", async ({
   };
   try {
     await page.goto(
-      `${app.origin}/#buzz=${encodeURIComponent(JSON.stringify(target))}`,
+      `${app.origin}/#colmenis=${encodeURIComponent(JSON.stringify(target))}`,
     );
     await expect
       .poll(() => page.evaluate(() => window.delayFixture.started))
@@ -82,7 +82,7 @@ test("cold Settings provider waits for its plugin activation", async ({
   };
   try {
     await page.goto(
-      `${app.origin}/#buzz=${encodeURIComponent(JSON.stringify(target))}`,
+      `${app.origin}/#colmenis=${encodeURIComponent(JSON.stringify(target))}`,
     );
     await expect
       .poll(() => page.evaluate(() => window.delayFixture.started))
@@ -155,11 +155,11 @@ test("Messages default resolution returns opened to cold and warm callers withou
   app,
 }) => {
   await page.goto(
-    `${app.origin}/#buzz=${encodeURIComponent(
+    `${app.origin}/#colmenis=${encodeURIComponent(
       JSON.stringify({
         version: 1,
         kind: "page",
-        pluginId: "buzz.repos",
+        pluginId: "colmenis.repos",
         pageId: "repos",
       }),
     )}`,
@@ -177,7 +177,7 @@ test("Messages default resolution returns opened to cold and warm callers withou
       const pending = nav.open({
         version: 1,
         kind: "page",
-        pluginId: "buzz.channels",
+        pluginId: "colmenis.channels",
         pageId: "channels",
       });
       const visit = nav.snapshot().entry.id;

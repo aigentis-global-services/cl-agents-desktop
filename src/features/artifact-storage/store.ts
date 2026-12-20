@@ -15,6 +15,7 @@ import type {
   SavedArtifact,
 } from "./types";
 
+// Storage name, kept so saved data stays readable.
 const DB = "buzz-artifacts-v1";
 const STORES = ["records", "preferences", "entries", "metadata"];
 type Row = {

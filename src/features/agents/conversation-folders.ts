@@ -23,7 +23,7 @@ export const ALREADY_STARTED =
   "This conversation already started in the agent's workspace";
 
 const storageKey = (scope: string, agent: AgentKey, conversation: string) =>
-  `buzz.agents.conversation-folder.v1:${JSON.stringify([scope, agent, conversation])}`;
+  `colmenis.agents.conversation-folder.v1:${JSON.stringify([scope, agent, conversation])}`;
 
 /** The folder the conversation was given, as it was resolved then; it may no
  * longer exist. */

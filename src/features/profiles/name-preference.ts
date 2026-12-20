@@ -3,8 +3,8 @@ import type { VerifiedProfile } from "../relay/verified-profile";
 
 /** How this device shows people a community has verified. */
 export type NamePreference = "username" | "full-name";
-const preferenceKey = "buzz-name-preference.v1";
-const changedEvent = "buzz-name-preference-changed";
+const preferenceKey = "colmenis-name-preference.v1";
+const changedEvent = "colmenis-name-preference-changed";
 let unsavedPreference: NamePreference | undefined;
 
 /** Device-local; the community's verified display name (the username) by default. */

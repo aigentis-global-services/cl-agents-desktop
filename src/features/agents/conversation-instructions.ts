@@ -5,7 +5,7 @@ import type { AgentKey } from "./membership";
 import type { AgentStore } from "./store";
 import type { TurnInstructions } from "./service";
 
-const PREFIX = "buzz.agents.conversation-instructions.v1:";
+const PREFIX = "colmenis.agents.conversation-instructions.v1:";
 const storageKey = (scope: string, agent: AgentKey, conversation: string) =>
   `${PREFIX}${JSON.stringify([scope, agent, conversation])}`;
 

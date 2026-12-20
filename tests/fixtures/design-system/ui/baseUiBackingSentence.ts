@@ -8,7 +8,7 @@ export type SentenceSegment =
   | { kind: "text"; value: string }
   | { kind: "link"; value: string; href: string; external: boolean };
 
-/** Direct Base UI imports link upstream; inherited backing links to its Buzz owner. */
+/** Direct Base UI imports link upstream; inherited backing links to its Colmenis owner. */
 export function baseUiBackingSentence(slug: string): SentenceSegment[] {
   const { own, inherited } = resolveBaseUiBacking(slug);
   const links: Extract<SentenceSegment, { kind: "link" }>[] = own.map(

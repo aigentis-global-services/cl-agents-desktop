@@ -1,6 +1,6 @@
 // What an agent may do with this device's plugins. Reading is direct; a
 // change that starts or deletes plugin code is a request the person using
-// Buzz confirms on a card in the agent's conversation, or in Settings, since
+// Colmenis confirms on a card in the agent's conversation, or in Settings, since
 // plugins are not sandboxed.
 import { gitScope } from "./git-scope";
 import { installOnly } from "./managed";
@@ -28,7 +28,7 @@ declare module "@deepseek-ai/cordis" {
 export type PluginRequests = ReturnType<typeof createPluginRequests>;
 
 export type PluginRequestAction = "install" | "update" | "enable" | "remove";
-/** A change an agent asked for, waiting for the person using Buzz. */
+/** A change an agent asked for, waiting for the person using Colmenis. */
 export type PluginRequest = Readonly<{
   id: string;
   requester: Readonly<{ pubkey: string; name: string }>;
@@ -67,18 +67,18 @@ const PENDING_MAX = 16;
 const SETTLED_MAX = 64;
 const REASON_MAX = 500;
 /** Settings enables these only after checking admin access. */
-const ADMIN_PLUGINS = ["buzz.moderation", "buzz.relay-staff"];
-/** The native import signs a Buzz-hosted repository's read with the owner's
+const ADMIN_PLUGINS = ["colmenis.moderation", "colmenis.relay-staff"];
+/** The native import signs a Colmenis-hosted repository's read with the owner's
  * key (see `relay::git_repository`), which an agent must not trigger. */
-const BUZZ_HOSTED = /^\/git\/[0-9a-f]{64}\/[^/]+\/?$/i;
+const COLMENIS_HOSTED = /^\/git\/[0-9a-f]{64}\/[^/]+\/?$/i;
 /** Native code trims Unicode whitespace, U+0085 among it, which `new URL`
- * does not. A string this side cannot read as Buzz-hosted could be one there. */
+ * does not. A string this side cannot read as Colmenis-hosted could be one there. */
 const UNTRIMMED = /[\s\p{Cc}]/u;
 /** An absolute local folder, which installs as Settings' Browse does. */
 const LOCAL_FOLDER = /^(?:[/~]|[a-z]:[\\/])/i;
-const buzzHosted = (repository: string) => {
+const colmenisHosted = (repository: string) => {
   try {
-    return BUZZ_HOSTED.test(new URL(repository).pathname);
+    return COLMENIS_HOSTED.test(new URL(repository).pathname);
   } catch {
     return false;
   }
@@ -161,7 +161,7 @@ export function createPluginRequests({
       throw new Error(
         "repository must not contain whitespace or control characters",
       );
-    if (buzzHosted(repository))
+    if (colmenisHosted(repository))
       throw new Error(
         "Ask your owner to add plugins from Colmenis-hosted repositories in Settings",
       );
@@ -339,7 +339,7 @@ export function createPluginRequests({
       // no review.
       async disable(id: string) {
         installed(id);
-        if (id === "buzz.channels")
+        if (id === "colmenis.channels")
           throw new Error("Channels is required and cannot be disabled");
         await apply("disable", id);
         console.info("plugin_disable", {

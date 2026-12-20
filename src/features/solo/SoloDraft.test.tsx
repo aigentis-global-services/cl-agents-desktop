@@ -1170,7 +1170,7 @@ it("a refused linked start gives its source and workspace back to the New chat o
   const linkedId = "22222222-2222-4222-8222-222222222222";
   const source: LinkedChat = {
     channelId: "design",
-    link: "buzz://channel/design",
+    link: "colmenis://channel/design",
   };
   writeView("test", linkedDraftKey(linkedId), source);
   const view = () => (
@@ -1443,7 +1443,9 @@ it("edits draft settings before creation, restores them, and applies Canvas once
   await user.clear(canvas);
   await user.type(canvas, "Keep the change small");
   // A stray outside click keeps the dialog and the typed instructions.
-  const backdrop = document.querySelector(".buzz-dialog-backdrop") as Element;
+  const backdrop = document.querySelector(
+    ".colmenis-dialog-backdrop",
+  ) as Element;
   fireEvent.pointerDown(backdrop);
   fireEvent.mouseDown(backdrop);
   fireEvent.click(backdrop);
@@ -1932,8 +1934,8 @@ it("`#` chooses New chat's workspace without leaving text, and Send files the ch
   const completions: readonly Contribution<ComposerCompletion>[] = [
     {
       id: "channel-typeahead",
-      key: "buzz.channels/channel-typeahead",
-      pluginId: "buzz.channels",
+      key: "colmenis.channels/channel-typeahead",
+      pluginId: "colmenis.channels",
       revision: "1",
       title: "Channel",
       match: ({ text, start }) => channelQuery(text, start),
@@ -2257,7 +2259,7 @@ it.each([false, true])(
       "real-creation",
       "solo:new-draft",
       taggedDraft(
-        "Original [\\#design](buzz://channel/design) prompt",
+        "Original [\\#design](colmenis://channel/design) prompt",
         viewer.pubkey,
         "Viewer",
       ),
@@ -2371,7 +2373,7 @@ it.each([false, true])(
         9007, 9,
       ]);
       expect(publish.mock.calls[1]?.[0].content).toContain(
-        "[\\#design](buzz://channel/design)",
+        "[\\#design](colmenis://channel/design)",
       );
       expect(screen.queryByRole("alert")).toBeNull();
     } finally {
@@ -2386,7 +2388,7 @@ it("starts a new chat with a session card and no caption", async () => {
   const h = setup(),
     started = vi.fn(),
     user = userEvent.setup();
-  const link = "[Session: Fix](buzz://channel/session-id)";
+  const link = "[Session: Fix](colmenis://channel/session-id)";
   writeView("test", "solo:new-draft", taggedDraft(link));
   render(<SoloDraft session={h.session} scope="test" onStarted={started} />);
   const send = screen.getByRole("button", { name: "Send message" });
@@ -2958,7 +2960,7 @@ it.each(["before Send", "after notification", "during upload"])(
           expect(
             screen
               .getByRole("form")
-              .querySelector('.buzz-loading-region[aria-busy="true"]'),
+              .querySelector('.colmenis-loading-region[aria-busy="true"]'),
           ).toBeNull(),
         );
         await user.click(send);
@@ -3600,7 +3602,7 @@ it("shows an editable ordinary source link and sends it to the pill's default ag
   const linkedId = "22222222-2222-4222-8222-222222222222";
   const source: LinkedChat = {
     channelId: "design",
-    link: `buzz://message?channel=design&id=${"c".repeat(64)}&thread=${"b".repeat(64)}`,
+    link: `colmenis://message?channel=design&id=${"c".repeat(64)}&thread=${"b".repeat(64)}`,
   };
   writeView("test", linkedDraftKey(linkedId), source);
   const started = vi.fn();
@@ -3642,7 +3644,7 @@ it("types prose after a seeded source link instead of extending it", async () =>
   const linkedId = "22222222-2222-4222-8222-222222222222";
   const source: LinkedChat = {
     channelId: "design",
-    link: `buzz://message?channel=design&id=${"c".repeat(64)}`,
+    link: `colmenis://message?channel=design&id=${"c".repeat(64)}`,
   };
   writeView("test", linkedDraftKey(linkedId), source);
   render(
@@ -3668,7 +3670,7 @@ it("starting again from a sent source seeds its link and the pill's default agen
   const linkedId = "22222222-2222-4222-8222-222222222222";
   const source: LinkedChat = {
     channelId: "design",
-    link: "buzz://channel/design",
+    link: "colmenis://channel/design",
   };
   const start = () => {
     writeView("test", linkedDraftKey(linkedId), source);
@@ -3700,7 +3702,7 @@ it("keeps the pill's default agent out of the text when the linked draft is reop
   const linkedId = "22222222-2222-4222-8222-222222222222";
   const source: LinkedChat = {
     channelId: "design",
-    link: "buzz://channel/design",
+    link: "colmenis://channel/design",
   };
   writeView("test", linkedDraftKey(linkedId), source);
   const draft = () => (
@@ -3742,7 +3744,7 @@ it("keeps an edited linked draft instead of reinserting its removed source", asy
   const linkedId = "22222222-2222-4222-8222-222222222222";
   const source: LinkedChat = {
     channelId: "design",
-    link: "buzz://channel/design",
+    link: "colmenis://channel/design",
   };
   writeView(
     "test",
@@ -3787,8 +3789,8 @@ function soloDraftWithInventory(
   const completions: readonly Contribution<ComposerCompletion>[] = [
     {
       id: "typeahead",
-      key: "buzz.mentions/typeahead",
-      pluginId: "buzz.mentions",
+      key: "colmenis.mentions/typeahead",
+      pluginId: "colmenis.mentions",
       revision: "1",
       title: "Mention",
       match: ({ text, start }) => mentionQuery(text, start),

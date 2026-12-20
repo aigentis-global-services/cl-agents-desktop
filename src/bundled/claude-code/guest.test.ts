@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { BuzzClient } from "../../buzz-mcp/client";
+import type { ColmenisClient } from "../../colmenis-mcp/client";
 import { guestScope } from "./guest";
 
 const channel = "3a5e82ef-e1e8-4ea8-9193-b4efc1b6d23a";
@@ -24,7 +24,7 @@ const holding = (home: string) =>
         ? [{ id: root, tags: [["h", home]] }]
         : [],
     ),
-  }) as unknown as BuzzClient;
+  }) as unknown as ColmenisClient;
 
 it("answers in the requester's thread only when its root is in the turn's channel", async () => {
   expect(await guestScope(reply, channel, holding(channel))).toEqual({

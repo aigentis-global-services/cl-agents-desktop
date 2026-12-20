@@ -16,9 +16,10 @@ import {
   type SnapshotRead,
 } from "./agent-config-artifacts";
 import type { ConfigHistory } from "./service";
+import { AGENT_SETTINGS_TYPE } from "../../shared/wire-format";
 
 /** Revisions per page: well under the relay's 1,000 so each "Load older"
- * stays a short list. The offset ceiling is the relay's (`buzz-core`
+ * stays a short list. The offset ceiling is the relay's (`colmenis-core`
  * artifact.rs `MAX_OFFSET`), so at most `HISTORY_LIMIT` revisions load. */
 export const HISTORY_PAGE = 100;
 export const HISTORY_MAX_OFFSET = 10_000;
@@ -296,7 +297,7 @@ export function revisionProblem(
   const problem = artifactProblem(event, expected);
   if (
     problem ||
-    expected.type !== "buzz.agent.settings" ||
+    expected.type !== AGENT_SETTINGS_TYPE ||
     artifactOp(event) === "delete"
   )
     return problem;
@@ -341,7 +342,7 @@ export function revertTemplate(
     restore || revisionProblem(expected, head, settings) ? target : head;
   const title = base.tags.find((t) => t[0] === "title")?.[1] ?? "";
   let content = target.content;
-  if (expected.type === "buzz.team")
+  if (expected.type === "colmenis.team")
     content = JSON.stringify({
       ...parse(target.content),
       name: parse(base.content)?.name,
@@ -349,7 +350,7 @@ export function revertTemplate(
   // Going back keeps the head's plugin notes: a plugin's memory of the agent
   // isn't a setting to undo.
   const reverted = parse(content);
-  if (expected.type === "buzz.agent.settings" && reverted) {
+  if (expected.type === AGENT_SETTINGS_TYPE && reverted) {
     const { pluginNotes: _, ...rest } = reverted;
     // A deleted or unreadable head has none to keep: the target's stay.
     const current = restore ? undefined : parse(head.content);

@@ -99,7 +99,7 @@ export function Checking() {
     return () => clearTimeout(timer);
   }, []);
   return (
-    <span className="buzz-uses-line inline-flex items-center">
+    <span className="colmenis-uses-line inline-flex items-center">
       {shown ? "Checking this computer…" : "\u00a0"}
     </span>
   );

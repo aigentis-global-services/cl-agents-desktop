@@ -147,7 +147,7 @@ export function MeshAgentTab({ agent, save }: AgentViewProps<MeshAgentConfig>) {
         </Field>
       )}
       {error && (
-        <p role="alert" className="buzz-field-error">
+        <p role="alert" className="colmenis-field-error">
           {error}
         </p>
       )}

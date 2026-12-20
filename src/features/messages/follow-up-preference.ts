@@ -2,8 +2,8 @@ import { useSyncExternalStore } from "react";
 import type { DeviceSetting } from "../../shared/device-settings";
 
 export type FollowUpBehavior = "immediate" | "queue";
-const preferenceKey = "buzz-follow-up-behavior.v1";
-const changedEvent = "buzz-follow-up-behavior-changed";
+const preferenceKey = "colmenis-follow-up-behavior.v1";
+const changedEvent = "colmenis-follow-up-behavior-changed";
 let unsavedPreference: FollowUpBehavior | undefined;
 
 /** Device-local Solo follow-up behavior; immediate sending remains the default. */

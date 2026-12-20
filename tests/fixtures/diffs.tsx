@@ -25,7 +25,7 @@ import "../../src/shared/styles/globals.css";
 const ctx = new Context();
 const plugins = createPluginManager(ctx, {
   bundled: bundledPlugins.filter(
-    ({ manifest }) => manifest.id === "buzz.diffs",
+    ({ manifest }) => manifest.id === "colmenis.diffs",
   ),
 });
 const extensions = new ConversationService(ctx);
@@ -138,7 +138,7 @@ function Preview() {
         <Button
           onClick={() => {
             const next = !enabled;
-            void plugins.change(next ? "enable" : "disable", "buzz.diffs");
+            void plugins.change(next ? "enable" : "disable", "colmenis.diffs");
             setEnabled(next);
           }}
         >

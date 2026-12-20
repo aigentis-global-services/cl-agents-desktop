@@ -1,7 +1,7 @@
 // goose on the shared ACP client: one `goose-acp` process, with goose's
 // extensions for the system prompt, steering, and per-turn provider and model
-// picks. Each session's Buzz tools reach goose over HTTP MCP, never a Buzz key.
-import { sessionTools } from "../../buzz-mcp/session-tools";
+// picks. Each session's Colmenis tools reach goose over HTTP MCP, never a Colmenis key.
+import { sessionTools } from "../../colmenis-mcp/session-tools";
 import {
   AcpProcess,
   REQUEST_TIMEOUT_MS,
@@ -54,7 +54,7 @@ const DEVELOPER: PlatformExtension = { type: "platform", name: "developer" };
 /** goose's provider id for the provider and model its config picks. */
 const CONFIGURED = "goose";
 
-/** What every `goose-acp` runs with: tools run without asking, and no Buzz
+/** What every `goose-acp` runs with: tools run without asking, and no Colmenis
  * identity reaches it from the app's environment. Nor does a provider or
  * model, which goose would prefer to each session's. */
 export const ENV: Readonly<Record<string, string | null>> = {
@@ -62,8 +62,12 @@ export const ENV: Readonly<Record<string, string | null>> = {
   GOOSE_TOOL_DEFERRAL: "lookup",
   GOOSE_TOOL_DEFERRAL_ALWAYS_LOAD: sessionTools()
     .filter((tool) => tool.load === "always")
-    .map((tool) => `buzz__${tool.name}`)
+    .map((tool) => `colmenis__${tool.name}`)
     .join(","),
+  COLMENIS_PRIVATE_KEY: null,
+  COLMENIS_AUTH_TAG: null,
+  COLMENIS_RELAY_URL: null,
+  // TODO(rename-cleanup): the names from before the Colmenis rename.
   BUZZ_PRIVATE_KEY: null,
   BUZZ_AUTH_TAG: null,
   BUZZ_RELAY_URL: null,
@@ -78,7 +82,7 @@ export const ENV: Readonly<Record<string, string | null>> = {
 
 /** A packaged Databricks workspace, which goose prefers to its own config. */
 const databricks = (): Record<string, string> => {
-  const host = import.meta.env.VITE_BUZZ_DATABRICKS_HOST;
+  const host = import.meta.env.VITE_COLMENIS_DATABRICKS_HOST;
   return host ? { DATABRICKS_HOST: host } : {};
 };
 
@@ -117,16 +121,16 @@ export const GOOSE: AcpHooks = {
         },
         () => true,
       ),
-  newSessionMeta: (buzz, { title, provider, platform, tags }) => ({
-    // The session's whole tool set: goose's developer tools and the Buzz
+  newSessionMeta: (colmenis, { title, provider, platform, tags }) => ({
+    // The session's whole tool set: goose's developer tools and the Colmenis
     // tools, so extensions in the owner's goose config and plugins never load
-    // into a Buzz agent. The pinned Goose persists this list, including the
-    // Buzz MCP token; aaif-goose/goose#12908 is not in v1.61.0. Keep the entry
+    // into a Colmenis agent. The pinned Goose persists this list, including the
+    // Colmenis MCP token; aaif-goose/goose#12908 is not in v1.61.0. Keep the entry
     // until upstream supports client MCP servers alongside this allowlist.
     // The non-persistence acceptance test remains a known failure.
     // Mesh sessions pass a narrower `platform` set (see mesh-compute).
-    enabledExtensions: buzz
-      ? [...(platform ?? [DEVELOPER]), { type: "mcp", server: buzz }]
+    enabledExtensions: colmenis
+      ? [...(platform ?? [DEVELOPER]), { type: "mcp", server: colmenis }]
       : [],
     ...(title ? { sessionTitle: title } : {}),
     // On the provider's default model, whatever goose's config holds.
@@ -146,7 +150,7 @@ export const GOOSE: AcpHooks = {
             mode: "set",
             text: `{% raw %}${text.replace(/{%-?\s*endraw\s*-?%}/g, "")}{% endraw %}`,
           }
-        : { sessionId, mode: "append", key: "buzz", text },
+        : { sessionId, mode: "append", key: "colmenis", text },
       untimed ? undefined : REQUEST_TIMEOUT_MS,
     );
   },
@@ -218,7 +222,7 @@ export const GOOSE: AcpHooks = {
   },
 };
 
-/** Starts `goose-acp` and checks it can reach the Buzz tools. */
+/** Starts `goose-acp` and checks it can reach the Colmenis tools. */
 export const GooseProcess = {
   start: async (
     spawn: Spawn,
@@ -233,7 +237,7 @@ export const GooseProcess = {
       onProcess?: (goose: AcpProcess) => void;
       agent?: Readonly<{ pubkey: string; relay: string }>;
       /** Native-held secrets: a local agent's own launch asks for
-       * `agent-env`, and a goose Buzz starts briefly for its device list. */
+       * `agent-env`, and a goose Colmenis starts briefly for its device list. */
       secrets?: HostProcessOptions["secrets"];
     }>,
   ) => {
@@ -255,17 +259,17 @@ export const GooseProcess = {
       launch.signal?.throwIfAborted();
       if (launch.protected) {
         const capability = (await goose.request(
-          "_buzz/security/capabilities",
+          "_colmenis/security/capabilities",
           {},
           REQUEST_TIMEOUT_MS,
         )) as { version?: number; enabled?: boolean };
         if (capability.version !== 2)
           throw new Error("This Goose build lacks mandatory security hooks");
-        // The engine gates exactly when Buzz gives it the security bridge.
+        // The engine gates exactly when Colmenis gives it the security bridge.
         // Engines released before it reported this omit `enabled`.
         if (
           capability.enabled !== undefined &&
-          capability.enabled !== (launch.env?.BUZZ_SECURITY_URL != null)
+          capability.enabled !== (launch.env?.COLMENIS_SECURITY_URL != null)
         )
           throw new Error(
             "Protected Goose's security gate is in the wrong state",

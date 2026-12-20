@@ -68,7 +68,7 @@ it("copies an original-Colmenis message link that opens with the recipient's com
   );
   if (!link) throw new Error("Expected a message link");
   expect(link).toBe(
-    `buzz://message?channel=general&id=${row.id}&thread=${"d".repeat(64)}`,
+    `colmenis://message?channel=general&id=${row.id}&thread=${"d".repeat(64)}`,
   );
   expect(
     deepLinkStep(link, { viewer: person, selected: "https://recipient.test" }),

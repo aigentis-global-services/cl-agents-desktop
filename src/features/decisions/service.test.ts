@@ -127,7 +127,7 @@ it("uses the default after a plugin retires its saved provider, including after 
 it.each([
   "example.other/retired",
   "example.plugin/current",
-  "buzz.typesafe/typesafe",
+  "colmenis.typesafe/typesafe",
 ])(
   "preserves the saved choice %s when a plugin retires another provider",
   async (chosen) => {
@@ -179,14 +179,14 @@ it("requires a plugin scope and a local provider ID for retirement", async () =>
 it("asks the provider plugins register, through the injected ctx.decisions", async () => {
   const { service, plugin } = setup();
   const decide = vi.fn<DecisionProvider["decide"]>(async () => reply);
-  const fiber = await plugin("buzz.typesafe", { id: "typesafe", decide });
+  const fiber = await plugin("colmenis.typesafe", { id: "typesafe", decide });
   expect(service.providers().map((provider) => provider.key)).toEqual([
-    "buzz.typesafe/typesafe",
+    "colmenis.typesafe/typesafe",
   ]);
-  expect(service.backend()).toBe("buzz.typesafe/typesafe");
+  expect(service.backend()).toBe("colmenis.typesafe/typesafe");
   await expect(service.decide(request)).resolves.toEqual({
     ...reply,
-    backend: "buzz.typesafe/typesafe",
+    backend: "colmenis.typesafe/typesafe",
   });
   // The deadline is filled in, and the provider is told when to stop.
   expect(decide).toHaveBeenCalledWith(
@@ -202,7 +202,7 @@ it("asks the provider plugins register, through the injected ctx.decisions", asy
 it("lists only providers of active plugin revisions", async () => {
   let active = false;
   const { service, plugin, changed } = setup(memory(), () => active);
-  await plugin("buzz.typesafe", {});
+  await plugin("colmenis.typesafe", {});
   expect(service.providers()).toEqual([]);
   active = true;
   changed();
@@ -215,7 +215,7 @@ it("uses TypeSafe until the user chooses, even when another provider is ready fi
   const typesafe = settable("needs-setup");
   // Sorts ahead of TypeSafe, by order and by key, and is ready.
   await plugin("acme.helper", { id: "p", order: -1 });
-  await plugin("buzz.typesafe", { id: "typesafe", ...typesafe });
+  await plugin("colmenis.typesafe", { id: "typesafe", ...typesafe });
   expect(service.backend()).toBe(DEFAULT_DECISION_PROVIDER);
   expect(service.status()).toBe("needs-setup");
   const listener = vi.fn();
@@ -266,7 +266,7 @@ it("never sends decisions elsewhere while the chosen provider is missing", async
 it("uses Builderlab while it is registered, unless the user chose another", async () => {
   const storage = memory();
   const { service, plugin } = setup(storage);
-  const typesafe = await plugin("buzz.typesafe", { id: "typesafe" });
+  const typesafe = await plugin("colmenis.typesafe", { id: "typesafe" });
   expect(service.backend()).toBe(DEFAULT_DECISION_PROVIDER);
   // Builderlab registers only for a signed-in account it allows.
   let builderlab = await plugin("block.builderlab", { id: "builderlab" });
@@ -294,7 +294,7 @@ it("routes to the first default that can answer, else TypeSafe", async () => {
   const { service, plugin } = setup();
   const builderlab = settable("needs-setup");
   const typesafe = settable("needs-setup");
-  await plugin("buzz.typesafe", { id: "typesafe", ...typesafe });
+  await plugin("colmenis.typesafe", { id: "typesafe", ...typesafe });
   await plugin("block.builderlab", { id: "builderlab", ...builderlab });
   // When no default can answer, TypeSafe shows: the user can set it up.
   expect(service.backend()).toBe(DEFAULT_DECISION_PROVIDER);
@@ -321,7 +321,7 @@ it("routes a request once a checking default knows whether it can answer", async
   const builderlab = settable("checking");
   const fromBuilderlab = vi.fn(async () => reply);
   const fromTypesafe = vi.fn(async () => reply);
-  await plugin("buzz.typesafe", {
+  await plugin("colmenis.typesafe", {
     id: "typesafe",
     ...settable("needs-setup"),
     decide: fromTypesafe,
@@ -361,7 +361,7 @@ it("does not hold a request for a checking default when another can answer", asy
   const { service, plugin } = setup();
   const fromBuilderlab = vi.fn(async () => reply);
   const fromTypesafe = vi.fn(async () => reply);
-  await plugin("buzz.typesafe", { id: "typesafe", decide: fromTypesafe });
+  await plugin("colmenis.typesafe", { id: "typesafe", decide: fromTypesafe });
   await plugin("block.builderlab", {
     id: "builderlab",
     ...settable("checking"),
@@ -378,7 +378,7 @@ it("removes a provider when the plugin asks, before its scope ends", async () =>
   const { root, service } = setup();
   let remove = () => {};
   const fiber = root
-    .extend({ pluginOwner: { id: "buzz.typesafe", revision: "one" } })
+    .extend({ pluginOwner: { id: "colmenis.typesafe", revision: "one" } })
     .plugin((ctx) => {
       remove = ctx.decisions.registerProvider(fake({ id: "typesafe" }));
     });
@@ -408,7 +408,7 @@ it("says decisions can be answered while the provider they go to isn't waiting f
   await flush();
   expect(seen).toEqual([]);
   // A default install: TypeSafe registered without a key.
-  const keyless = await plugin("buzz.typesafe", {
+  const keyless = await plugin("colmenis.typesafe", {
     id: "typesafe",
     status: () => "needs-setup",
   });
@@ -430,7 +430,7 @@ it("says decisions can be answered while the provider they go to isn't waiting f
   await flush();
   expect(seen).toEqual(["on 1", "off"]);
   await keyless.dispose();
-  await plugin("buzz.typesafe", { id: "typesafe" });
+  await plugin("colmenis.typesafe", { id: "typesafe" });
   await flush();
   expect(seen).toEqual(["on 1", "off", "on 1"]);
   await builderlab.dispose();
@@ -442,7 +442,7 @@ it("restores a saved choice once its provider registers, and survives unreadable
   const { service, plugin } = setup(
     memory({ [DECISION_BACKEND_KEY]: "b/main" }),
   );
-  await plugin("buzz.typesafe", { id: "typesafe", order: 0 });
+  await plugin("colmenis.typesafe", { id: "typesafe", order: 0 });
   // Not registered yet: unavailable, not TypeSafe.
   expect(service.backend()).toBeUndefined();
   await plugin("b", { order: 1, status: () => "needs-setup" });
@@ -456,7 +456,7 @@ it("restores a saved choice once its provider registers, and survives unreadable
     },
   } as unknown as Storage;
   const other = setup(broken);
-  await other.plugin("buzz.typesafe", { id: "typesafe" });
+  await other.plugin("colmenis.typesafe", { id: "typesafe" });
   await other.plugin("b", { order: 1 });
   expect(other.service.backend()).toBe(DEFAULT_DECISION_PROVIDER);
   other.service.setBackend("b/main");
@@ -466,7 +466,7 @@ it("restores a saved choice once its provider registers, and survives unreadable
 it("checks requests before any provider sees them", async () => {
   const { service, plugin } = setup();
   const decide = vi.fn<DecisionProvider["decide"]>(async () => reply);
-  await plugin("buzz.typesafe", { id: "typesafe", decide });
+  await plugin("colmenis.typesafe", { id: "typesafe", decide });
   for (const bad of [
     { ...request, state: " " },
     { ...request, questions: {} },
@@ -514,14 +514,14 @@ it("checks answers against the questions", async () => {
   };
   let answers: unknown = good;
   const { service, plugin } = setup();
-  await plugin("buzz.typesafe", {
+  await plugin("colmenis.typesafe", {
     id: "typesafe",
     decide: async () => ({ outcome: "answered", model: "m", answers }) as never,
   });
   const result = await service.decide({ ...request, questions });
   expect(result).toEqual({
     outcome: "answered",
-    backend: "buzz.typesafe/typesafe",
+    backend: "colmenis.typesafe/typesafe",
     model: "m",
     answers: {
       urgent: good.urgent,
@@ -559,7 +559,7 @@ it("keeps every question name as the answer's own key, even __proto__", async ()
     '{"__proto__":{"type":"yes_no","probability":0.3},"urgent":{"type":"yes_no","probability":0.8}}',
   );
   const { service, plugin } = setup();
-  await plugin("buzz.typesafe", {
+  await plugin("colmenis.typesafe", {
     id: "typesafe",
     decide: async () => ({ outcome: "answered", model: "m", answers }) as never,
   });
@@ -579,13 +579,13 @@ it("turns provider failures, throws and wrong replies into failures", async () =
     throw new Error("down");
   };
   const { service, plugin } = setup();
-  await plugin("buzz.typesafe", {
+  await plugin("colmenis.typesafe", {
     id: "typesafe",
     decide: (...args) => decide(...args),
   });
   const failed = (reason: string) => ({
     outcome: "failed",
-    backend: "buzz.typesafe/typesafe",
+    backend: "colmenis.typesafe/typesafe",
     reason,
   });
   await expect(service.decide(request)).resolves.toEqual(
@@ -605,7 +605,7 @@ it("turns provider failures, throws and wrong replies into failures", async () =
 it("stops waiting at the deadline and aborts the provider", async () => {
   const { service, plugin, timers } = setup();
   let signal: AbortSignal | undefined;
-  await plugin("buzz.typesafe", {
+  await plugin("colmenis.typesafe", {
     id: "typesafe",
     decide: (_request, options) => {
       signal = options.signal;
@@ -619,7 +619,7 @@ it("stops waiting at the deadline and aborts the provider", async () => {
   timers[0]?.run();
   await expect(result).resolves.toEqual({
     outcome: "failed",
-    backend: "buzz.typesafe/typesafe",
+    backend: "colmenis.typesafe/typesafe",
     reason: "timeout",
   });
   expect(signal?.aborted).toBe(true);

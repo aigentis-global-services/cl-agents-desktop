@@ -38,8 +38,8 @@ export type ApiFailure = Readonly<{
 export type CommunityRefusal = "sign-in" | "access";
 /** The development broker's mark on a response whose relay request the
  * community refused (`relay-broker.mjs`). */
-export const BROKER_REFUSAL_HEADER = "x-buzz-refusal";
-/** The relay's exact NIP-FI denial bodies (buzz-auth `nip_fi/denial.rs`): plain
+export const BROKER_REFUSAL_HEADER = "x-colmenis-refusal";
+/** The relay's exact NIP-FI denial bodies (colmenis-auth `nip_fi/denial.rs`): plain
  * text with one trailing LF, decided before any route. Exact bytes and status
  * only; any other text, such as an edge proxy's page, stays untrusted. Each maps
  * to its Nostr wording so logs and the broker's JSON carry the same reason.
@@ -74,9 +74,9 @@ const COMMUNITY_REFUSALS: ReadonlyMap<
   ],
 ]);
 /** A community without NIP-FI refuses a key it doesn't admit with JSON, before
- * any route (buzz-relay `api/mod.rs` `admit_member`): one that isn't a member,
+ * any route (colmenis-relay `api/mod.rs` `admit_member`): one that isn't a member,
  * or one it banned. Its media routes refuse both with their own spelling
- * (buzz-relay `api/media.rs` `membership_denial`). Exact status and `error`
+ * (colmenis-relay `api/media.rs` `membership_denial`). Exact status and `error`
  * only, keyed by that `error`. */
 const MEMBERSHIP_REFUSALS: ReadonlyMap<
   string,

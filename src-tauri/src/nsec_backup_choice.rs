@@ -70,10 +70,21 @@ pub(crate) fn root() -> Option<PathBuf> {
     let home = dirs::home_dir();
     #[cfg(not(any(unix, windows)))]
     let home: Option<PathBuf> = None;
-    home.filter(|path| path.is_absolute()).map(|path| {
-        path.join(".buzz-foundation/nsec-backups")
-            .join(buzz_credential_store::HUMAN_STORE)
-    })
+    home.filter(|path| path.is_absolute())
+        .map(|home| root_in(&home))
+}
+
+/// The records under `home`, first copying the ones a build from before the
+/// Colmenis rename kept under `.buzz-foundation` while there are none here.
+fn root_in(home: &Path) -> PathBuf {
+    let store = colmenis_credential_store::HUMAN_STORE;
+    let root = home.join(".colmenis-foundation/nsec-backups").join(store);
+    // TODO(rename-cleanup): drop the copy once installs have moved.
+    let previous = home.join(".buzz-foundation/nsec-backups").join(store);
+    if let Err(error) = colmenis_credential_store::copy_previous(&previous, &root) {
+        eprintln!("colmenis: copy key backup records: {error}");
+    }
+    root
 }
 
 fn path() -> Result<PathBuf> {
@@ -84,8 +95,8 @@ fn path() -> Result<PathBuf> {
 
 fn config() -> Result<Option<Config>> {
     crate::nsec_backup_config::configured(
-        option_env!("BUZZ_NSEC_BACKUP_SERVICE_URL"),
-        option_env!("BUZZ_NSEC_BACKUP_NAMESPACE"),
+        option_env!("COLMENIS_NSEC_BACKUP_SERVICE_URL"),
+        option_env!("COLMENIS_NSEC_BACKUP_NAMESPACE"),
     )
 }
 

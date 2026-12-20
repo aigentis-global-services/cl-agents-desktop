@@ -46,8 +46,8 @@ for (const variant of [
   }) => {
     await page.setViewportSize({ width: variant.width, height: 1000 });
     await page.addInitScript(({ theme, scale }) => {
-      localStorage.setItem("buzz-appearance.v1", theme);
-      localStorage.setItem("buzz-font-scale.v1", String(scale));
+      localStorage.setItem("colmenis-appearance.v1", theme);
+      localStorage.setItem("colmenis-font-scale.v1", String(scale));
     }, variant);
     await page.goto(
       `${app.origin}/?solo-region-fixture&compose-workspaces&workspace-hit-targets`,

@@ -99,7 +99,7 @@ it("replaces the default context through the page adapter and restores its slots
     sidebar: function Replacement() {
       useLayoutEffect(() => {
         pendingAtMount.push(
-          !!document.querySelector('[data-buzz-launch-pending="required"]'),
+          !!document.querySelector('[data-colmenis-launch-pending="required"]'),
         );
       }, []);
       return (
@@ -127,7 +127,7 @@ it("replaces the default context through the page adapter and restores its slots
   expect(screen.queryByRole("button", { name: "Default item" })).toBeNull();
   expect(mounted).not.toHaveBeenCalled();
   expect(
-    document.querySelector('[data-buzz-launch-pending="required"]'),
+    document.querySelector('[data-colmenis-launch-pending="required"]'),
   ).toBeNull();
   applicable = true;
   view.rerender(tree());
@@ -151,7 +151,7 @@ it("replaces the default context through the page adapter and restores its slots
   ).not.toBeNull();
   expect(pendingAtMount).toEqual([true]);
   expect(
-    document.querySelector('[data-buzz-launch-pending="required"]'),
+    document.querySelector('[data-colmenis-launch-pending="required"]'),
   ).toBeNull();
   view.rerender(tree());
   expect(screen.getByRole("button", { name: "Default item" })).toBeVisible();

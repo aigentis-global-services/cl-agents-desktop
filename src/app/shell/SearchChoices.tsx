@@ -1264,7 +1264,10 @@ export function SearchChoices({
                               {summary}
                             </span>
                           )}
-                          <div className="navigation-section" data-buzz-ui="">
+                          <div
+                            className="navigation-section"
+                            data-colmenis-ui=""
+                          >
                             {!hideLabel && (
                               <div
                                 className="navigation-section-heading"

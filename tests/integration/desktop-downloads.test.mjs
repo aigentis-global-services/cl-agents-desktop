@@ -13,7 +13,7 @@ import {
 
 const version = "1.0.1";
 const previousVersion = "1.0.0";
-const repository = "block/buzz-app";
+const repository = "aigentis-global-services/cl-agents-desktop";
 const script = fileURLToPath(
   new URL("../../scripts/publish-desktop-downloads.mjs", import.meta.url),
 );
@@ -131,7 +131,7 @@ const workflow = (name) =>
 
 // The Colmenis feed promotion (S3 + CloudFront, colmenis-v releases) does not
 // publish this catalog: publish-desktop-downloads.mjs still describes Block's
-// v* releases on block/buzz-app and reads its GitHub-hosted stable-feed, so
+// v* releases on aigentis-global-services/cl-agents-desktop and reads its GitHub-hosted stable-feed, so
 // running it from the Colmenis promotion would advertise the wrong installers.
 test("feed promotion runs in one approved job and never publishes the upstream website catalog", () => {
   const { jobs, concurrency } = workflow("desktop-stable-feed.yml");
@@ -147,7 +147,7 @@ test("feed promotion runs in one approved job and never publishes the upstream w
   assert.equal(jobs.promote.permissions.contents, "read");
   assert.equal(concurrency["cancel-in-progress"], false);
   // Neither the stable/beta feed promotion nor upstream previews move the
-  // block/buzz-app website catalog.
+  // aigentis-global-services/cl-agents-desktop website catalog.
   const promotions = [
     ...steps,
     ...workflow("release.yml").jobs.promote_preview.steps,

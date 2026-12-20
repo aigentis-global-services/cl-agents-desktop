@@ -328,7 +328,7 @@ function Fixture() {
               channelId={channelId}
               trigger={trigger}
               close={() => setOpen(false)}
-              shareLink="buzz://plugin?id=example.records&record=design"
+              shareLink="colmenis://plugin?id=example.records&record=design"
               memberActions={{
                 canAdd: true,
                 pending: false,

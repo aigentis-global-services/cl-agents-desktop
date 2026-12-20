@@ -26,7 +26,7 @@ vi.mock("./image-copy", () => ({
 }));
 
 const url = `https://relay.test/media/${"a".repeat(64)}.png`;
-const source = `buzz-media://localhost/${encodeURIComponent(url)}`;
+const source = `colmenis-media://localhost/${encodeURIComponent(url)}`;
 const proxy = `/api/relay/primary/media?url=${encodeURIComponent(url)}`;
 const props = { url, source, name: "photo.png", kind: "image" as const };
 
@@ -161,7 +161,7 @@ it("tracks pending downloads separately when the selected attachment changes", a
     .mockReturnValueOnce(first.promise)
     .mockReturnValueOnce(second.promise);
   const secondUrl = `https://relay.test/media/${"b".repeat(64)}.png`;
-  const secondSource = `buzz-media://localhost/${encodeURIComponent(secondUrl)}`;
+  const secondSource = `colmenis-media://localhost/${encodeURIComponent(secondUrl)}`;
   const rendered = render(menu());
   const download = async () => {
     await open();

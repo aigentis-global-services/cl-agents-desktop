@@ -50,8 +50,8 @@ test("account menu choices remain reachable across themes, widths and enlarged t
   // Boot in Light instead of reloading over a booting app, which WebKit can
   // fail with an internal error.
   await page.addInitScript(() => {
-    if (!localStorage.getItem("buzz-appearance.v1"))
-      localStorage.setItem("buzz-appearance.v1", "light");
+    if (!localStorage.getItem("colmenis-appearance.v1"))
+      localStorage.setItem("colmenis-appearance.v1", "light");
   });
   await page.goto(app.origin);
   const trigger = page.getByRole("button", {
@@ -67,7 +67,7 @@ test("account menu choices remain reachable across themes, widths and enlarged t
   for (const mode of ["light", "dark"]) {
     if (mode === "dark") {
       await page.evaluate(() =>
-        localStorage.setItem("buzz-appearance.v1", "dark"),
+        localStorage.setItem("colmenis-appearance.v1", "dark"),
       );
       await page.reload();
     }
@@ -113,7 +113,7 @@ test("account menu choices remain reachable across themes, widths and enlarged t
     }
   }
   await page.evaluate(() => {
-    localStorage.setItem("buzz-font-scale.v1", "2");
+    localStorage.setItem("colmenis-font-scale.v1", "2");
   });
   await page.reload();
   await trigger.focus();

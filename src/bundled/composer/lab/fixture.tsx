@@ -34,8 +34,8 @@ const channelList = {
   status: "ready" as const,
   channels: [
     {
-      id: "buzz-design",
-      name: "buzz-design",
+      id: "colmenis-design",
+      name: "colmenis-design",
       members: [alice, honey, otherAlice, otherHoney],
     },
   ],
@@ -119,8 +119,8 @@ const session = {
 const tools: readonly Contribution<ComposerTool>[] = [
   {
     id: "mentions",
-    key: "buzz.mentions/picker",
-    pluginId: "buzz.mentions",
+    key: "colmenis.mentions/picker",
+    pluginId: "colmenis.mentions",
     revision: "preview",
     title: "Mentions",
     order: -10,
@@ -136,8 +136,8 @@ const tools: readonly Contribution<ComposerTool>[] = [
   },
   {
     id: "emoji",
-    key: "buzz.emoji/picker",
-    pluginId: "buzz.emoji",
+    key: "colmenis.emoji/picker",
+    pluginId: "colmenis.emoji",
     revision: "preview",
     title: "Emoji",
     component: ({ session, scope, disabled, insertText }) => (
@@ -153,8 +153,8 @@ const tools: readonly Contribution<ComposerTool>[] = [
 const completions: readonly Contribution<ComposerCompletion>[] = [
   {
     id: "typeahead",
-    key: "buzz.mentions/typeahead",
-    pluginId: "buzz.mentions",
+    key: "colmenis.mentions/typeahead",
+    pluginId: "colmenis.mentions",
     revision: "preview",
     title: "Mention",
     order: -10,
@@ -178,7 +178,7 @@ export function useComposerFixture(
     if (initialDraft !== undefined)
       writeView(
         scope,
-        `draft:${props.channelId ?? "buzz-design"}`,
+        `draft:${props.channelId ?? "colmenis-design"}`,
         initialDraft,
       );
   });
@@ -186,8 +186,8 @@ export function useComposerFixture(
     session,
     extensions,
     scope,
-    channelId: "buzz-design",
-    channelName: "buzz-design",
+    channelId: "colmenis-design",
+    channelName: "colmenis-design",
     ...props,
   };
 }

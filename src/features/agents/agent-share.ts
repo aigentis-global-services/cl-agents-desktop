@@ -1,9 +1,13 @@
 // What an agent shares to its community's catalog (NIP-AP kind 30175) and
-// exports as a buzz-agent-snapshot v1 file, the format block/buzz writes. Both
+// exports as a buzz-agent-snapshot v1 file, the format aigentis-global-services/cl-agents-core writes. Both
 // are built from an explicit allowlist: no key, workspace, environment or
 // memory crosses this boundary.
 import { avatarSource } from "../../shared/avatar-source";
-import { cleanPng, pngChunks } from "../messages/image-metadata";
+import {
+  AGENT_SNAPSHOT_CHUNK,
+  cleanPng,
+  pngChunks,
+} from "../messages/image-metadata";
 import { newer, type EventData } from "../relay/events";
 import type { RelaySession } from "../relay/session";
 import { AGENT_CATALOG_KIND, object } from "./catalog-envelope";
@@ -11,6 +15,10 @@ import { delivered } from "./relay-removal";
 import { sharedModel, sharedRoute } from "./synced-route";
 import type { Agent, RegisteredAgentType } from "./service";
 import type { SharedAgent } from "./shared-agents";
+import {
+  AGENT_SNAPSHOT_FORMAT,
+  LEGACY_AGENT_SNAPSHOT_CHUNK,
+} from "../../shared/wire-format";
 
 /** A shared agent apart from who shared it. */
 export type SharedDefinition = Omit<SharedAgent, "id" | "owner">;
@@ -18,7 +26,9 @@ export type SharedDefinition = Omit<SharedAgent, "id" | "owner">;
 const MAX_JSON_BYTES = 5 * 1024 * 1024;
 export const MAX_PNG_BYTES = 10 * 1024 * 1024;
 const PNG = [137, 80, 78, 71, 13, 10, 26, 10];
-const KEYWORD = new TextEncoder().encode("buzz_agent_snapshot\0");
+const KEYWORDS = [AGENT_SNAPSHOT_CHUNK, LEGACY_AGENT_SNAPSHOT_CHUNK].map(
+  (name) => new TextEncoder().encode(`${name}\0`),
+);
 const decoder = new TextDecoder("utf-8", { fatal: true });
 
 /** Heuristic only; free text can still hold what it misses. */
@@ -27,7 +37,7 @@ const credentialLike = (value: string) =>
     value,
   );
 
-// What block/buzz `validate_agent_definition_text` admits: what a person
+// What aigentis-global-services/cl-agents-core `validate_agent_definition_text` admits: what a person
 // reviews is what the agent receives, so text without a visible glyph is
 // refused, apart from the joiners and selectors that compose an emoji. These
 // are the Unicode Default_Ignorable_Code_Point ranges.
@@ -81,7 +91,7 @@ function visible(value: string, label: string, layout: boolean) {
   });
 }
 
-/** Refuses a name or instructions block/buzz would refuse. */
+/** Refuses a name or instructions aigentis-global-services/cl-agents-core would refuse. */
 export function checkText(name: string, instructions: string) {
   const chars = Array.from(name).length;
   if (chars > 128)
@@ -121,7 +131,7 @@ export function shareable(
   const instructions = type.carry?.(agent.config).instructions ?? "";
   checkText(agent.name, instructions);
   // A query or fragment can carry a token, so such a picture stays behind
-  // whole, as in earlier Buzz, rather than cut into a broken URL.
+  // whole, as in earlier Colmenis, rather than cut into a broken URL.
   const source = https(agent.picture);
   const picture = source && !/[?#]/.test(source) ? source : undefined;
   const definition = {
@@ -250,7 +260,7 @@ export function snapshotJson(definition: SharedDefinition): string {
   const { model, route } = sharedRoute(definition.model);
   return JSON.stringify(
     {
-      format: "buzz-agent-snapshot",
+      format: AGENT_SNAPSHOT_FORMAT,
       version: 1,
       definition: {
         name,
@@ -285,7 +295,7 @@ function crc32(bytes: Uint8Array) {
 }
 
 /** A buzz-agent-snapshot v1 `.agent.png`: `artwork`, a PNG, with the manifest
- * in a `buzz_agent_snapshot` tEXt chunk and none of the artwork's metadata. */
+ * in a `colmenis_agent_snapshot` tEXt chunk and none of the artwork's metadata. */
 export function snapshotPng(
   definition: SharedDefinition,
   artwork = bytesOf(atob(BLANK)),
@@ -295,7 +305,9 @@ export function snapshotPng(
     Array.from(manifest, (byte) => String.fromCharCode(byte)).join(""),
   );
   // Length, type and data, then the CRC of the type and data.
-  const typed = new TextEncoder().encode(`tEXtbuzz_agent_snapshot\0${base64}`);
+  const typed = new TextEncoder().encode(
+    `tEXt${AGENT_SNAPSHOT_CHUNK}\0${base64}`,
+  );
   const chunk = new Uint8Array(typed.length + 8);
   const view = new DataView(chunk.buffer);
   view.setUint32(0, typed.length - 4);
@@ -307,7 +319,9 @@ export function snapshotPng(
   return png;
 }
 
-/** The base64 manifest in a snapshot PNG's `buzz_agent_snapshot` tEXt chunk. */
+/** The base64 manifest in a snapshot PNG's `colmenis_agent_snapshot` tEXt
+ * chunk, or the `buzz_agent_snapshot` one of a snapshot from before the
+ * Colmenis rename. */
 function pngManifest(bytes: Uint8Array): Uint8Array {
   let chunks: ReturnType<typeof pngChunks>;
   try {
@@ -315,14 +329,25 @@ function pngManifest(bytes: Uint8Array): Uint8Array {
   } catch {
     throw new Error("Invalid PNG snapshot.");
   }
-  const chunk = chunks.find(
-    ({ kind, payload }) =>
-      kind === "tEXt" && KEYWORD.every((byte, i) => payload[i] === byte),
-  );
-  if (!chunk)
-    throw new Error("PNG does not contain a buzz_agent_snapshot tEXt chunk.");
+  let found: { payload: Uint8Array; keyword: Uint8Array } | undefined;
+  for (const { kind, payload } of chunks) {
+    if (kind !== "tEXt") continue;
+    const keyword = KEYWORDS.find((name) =>
+      name.every((byte, i) => payload[i] === byte),
+    );
+    if (keyword) {
+      found = { payload, keyword };
+      break;
+    }
+  }
+  if (!found)
+    throw new Error(
+      `PNG does not contain a ${AGENT_SNAPSHOT_CHUNK} tEXt chunk.`,
+    );
   try {
-    const encoded = decoder.decode(chunk.payload.subarray(KEYWORD.length));
+    const encoded = decoder.decode(
+      found.payload.subarray(found.keyword.length),
+    );
     return bytesOf(atob(encoded));
   } catch {
     throw new Error("Invalid PNG snapshot.");
@@ -330,7 +355,7 @@ function pngManifest(bytes: Uint8Array): Uint8Array {
 }
 
 /** Reads an `.agent.json` or `.agent.png` snapshot, refusing an oversized one
- * before reading it in. What a Buzz agent has no place for, such as memory or
+ * before reading it in. What a Colmenis agent has no place for, such as memory or
  * an inline avatar, stays behind. */
 export async function readSnapshot(file: Blob): Promise<SharedDefinition> {
   const head = new Uint8Array(await file.slice(0, PNG.length).arrayBuffer());
@@ -344,7 +369,7 @@ export async function readSnapshot(file: Blob): Promise<SharedDefinition> {
     snapshot = object(decoder.decode(manifest));
   } catch {}
   if (!snapshot) throw new Error("Invalid snapshot JSON.");
-  if (snapshot.format !== "buzz-agent-snapshot")
+  if (snapshot.format !== AGENT_SNAPSHOT_FORMAT)
     throw new Error("Unsupported snapshot format.");
   if (snapshot.version !== 1) throw new Error("Unsupported snapshot version.");
   const definition = record(snapshot.definition);

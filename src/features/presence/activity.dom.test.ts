@@ -111,7 +111,7 @@ it.each([null, "auto", "unrecognized"])(
     vi.useFakeTimers();
     vi.stubGlobal("BroadcastChannel", undefined);
     const viewer = "c".repeat(64);
-    const key = `buzz-presence.v1:${viewer}`;
+    const key = `colmenis-presence.v1:${viewer}`;
     if (saved === null) localStorage.removeItem(key);
     else localStorage.setItem(key, saved);
     const activity = createPresenceActivity();
@@ -139,7 +139,7 @@ it("persists viewer-local manual choices, isolates identities, follows storage c
   const activity = createPresenceActivity();
   const viewer = "a".repeat(64),
     other = "b".repeat(64);
-  const key = `buzz-presence.v1:${viewer}`;
+  const key = `colmenis-presence.v1:${viewer}`;
   try {
     activity.setViewer(viewer);
     activity.setPreference("offline");

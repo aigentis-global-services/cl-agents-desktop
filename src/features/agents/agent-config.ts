@@ -3,6 +3,7 @@
 // evidence (NIP-AP "Artifact state"), fences every writer so a late or stale
 // result never replaces newer state, and resolves start inputs synchronously
 // from storage.
+import { canonicalPluginRef } from "../../plugins/legacy-ids";
 import { notesOf, type PluginNotes } from "./plugin-notes";
 import { PRESET } from "./recommended";
 import { routedSettings } from "./synced-route";
@@ -15,7 +16,7 @@ import {
   type ArtifactType,
 } from "./agent-config-artifacts";
 
-export const CONFIG_STORAGE_KEY = "buzz.agents.config.v1";
+export const CONFIG_STORAGE_KEY = "colmenis.agents.config.v1";
 
 export type ArtifactState = "present" | "invalid" | "deleted" | "unavailable";
 export type Subject = Readonly<{
@@ -342,7 +343,13 @@ export function syncedSettings(
     preset?: unknown;
     modelRoute?: unknown;
   };
-  if (body.agentType !== undefined && body.agentType !== agentType)
+  // TODO(rename-cleanup): settings synced before the Colmenis rename name
+  // bundled types by their `buzz.` ids.
+  if (
+    body.agentType !== undefined &&
+    (typeof body.agentType !== "string" ||
+      canonicalPluginRef(body.agentType) !== agentType)
+  )
     return {
       problem: "These settings are for another agent type",
       typeMismatch: true,

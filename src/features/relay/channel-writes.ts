@@ -843,7 +843,7 @@ export function createChannelWrites(
     },
     /** Starts a Solo chat whose create names its `members`. It lists at once
      * as pending; `ready` settles once the relay OKs the create, which adds the
-     * members (block/buzz#8421), and a background read then confirms the chat.
+     * members (aigentis-global-services/cl-agents-core#8421), and a background read then confirms the chat.
      * The chat's own events publish after `ready` (see `starting`). A refused
      * create (see `failed`) drops the pending chat. */
     start(

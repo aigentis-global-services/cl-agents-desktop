@@ -8,17 +8,18 @@ import { Button } from "../../shared/design-system/ui/Button";
 import { useRelayConnection } from "../../features/relay/react";
 import { HuddleAvatarStack } from "./HuddleAvatarStack";
 import styles from "./HuddleCard.module.css";
+import { canonicalAppLink } from "../../features/navigation/colmenis-links";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export const huddleTarget = (parent: string, room: string) =>
-  `buzz://huddle/${room}?parent=${parent}`;
+  `colmenis://huddle/${room}?parent=${parent}`;
 export function parseHuddleTarget(target: string) {
   try {
-    const url = new URL(target),
+    const url = new URL(canonicalAppLink(target)),
       room = url.pathname.slice(1),
       parent = url.searchParams.get("parent") ?? "";
     if (
-      url.protocol === "buzz:" &&
+      url.protocol === "colmenis:" &&
       url.hostname === "huddle" &&
       uuid.test(room) &&
       uuid.test(parent) &&

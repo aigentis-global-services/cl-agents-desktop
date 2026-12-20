@@ -39,7 +39,7 @@ test("middle-click closes a content tab without selecting it", async ({
   const link = app.append(
     "primary",
     "alpha",
-    "[Open Beta](buzz://channel/beta)",
+    "[Open Beta](colmenis://channel/beta)",
   );
   await main
     .locator(`[data-message-id="${link.id}"]`)
@@ -98,7 +98,7 @@ test("Open in channel takes a content tab to its conversation with its composer 
   const link = app.append(
     "primary",
     "alpha",
-    "[Open Beta](buzz://channel/beta)",
+    "[Open Beta](colmenis://channel/beta)",
   );
   await main
     .locator(`[data-message-id="${link.id}"]`)
@@ -113,7 +113,7 @@ test("Open in channel takes a content tab to its conversation with its composer 
     .click();
   await expect(page.getByRole("menu")).toHaveCount(0);
   await expect(
-    page.evaluate(() => history.state.buzzNavigationV1.entry.target),
+    page.evaluate(() => history.state.colmenisNavigationV1.entry.target),
   ).resolves.toMatchObject({ kind: "conversation", channelId: "beta" });
   // The menu hands focus back before navigating, so the destination takes it.
   await expect(
@@ -141,7 +141,7 @@ test("content-opened tabs restore drafts without offering blank-tab creation", a
   const link = app.append(
     "primary",
     "alpha",
-    "[Open Beta](buzz://channel/beta)",
+    "[Open Beta](colmenis://channel/beta)",
   );
   const chip = main
     .locator(`[data-message-id="${link.id}"]`)
@@ -279,7 +279,7 @@ test("content-opened tabs restore drafts without offering blank-tab creation", a
   await expect(reply).toHaveText("Alpha reply draft");
   await workspace
     .locator(
-      '.buzz-tabs-item:has([data-tab-value^="thread:alpha:"][aria-selected="true"]) > button:not([role="tab"])',
+      '.colmenis-tabs-item:has([data-tab-value^="thread:alpha:"][aria-selected="true"]) > button:not([role="tab"])',
     )
     .click();
   await workspace.getByRole("tab", { name: "Beta", exact: true }).click();
@@ -356,7 +356,7 @@ test.describe("crowded content tabs", () => {
       "alpha",
       ids
         .slice(1)
-        .map((id) => `[${id}](buzz://channel/${id})`)
+        .map((id) => `[${id}](colmenis://channel/${id})`)
         .join(" "),
     );
     const row = main.locator(`[data-message-id="${link.id}"]`);
@@ -578,7 +578,7 @@ test.describe("archived Canvas", () => {
     await page.goto(app.origin);
     await openPage(page, "Messages");
     const scope = await page.evaluate(
-      () => history.state.buzzNavigationV1.entry.target.scope,
+      () => history.state.colmenisNavigationV1.entry.target.scope,
     );
     const target = {
       version: 1,
@@ -587,7 +587,7 @@ test.describe("archived Canvas", () => {
       scope,
     };
     await page.goto(
-      `${app.origin}/#buzz=${encodeURIComponent(JSON.stringify(target))}`,
+      `${app.origin}/#colmenis=${encodeURIComponent(JSON.stringify(target))}`,
     );
     await page
       .getByRole("button", { name: "Channel actions", exact: true })

@@ -60,7 +60,7 @@ it("changes appearance as its own controls do: live, saved and announced", () =>
   expect(document.documentElement.dataset.colorMode).toBe("dark");
   expect(set(settings, "appearance.interface_size", 120).value).toBe(120);
   expect(
-    document.documentElement.style.getPropertyValue("--buzz-text-scale"),
+    document.documentElement.style.getPropertyValue("--colmenis-text-scale"),
   ).toBe("1.2");
   expect(set(settings, "appearance.accent", "cobalt").value).toBe("cobalt");
   expect(set(settings, "appearance.vibe", "high").value).toBe("high");
@@ -122,7 +122,7 @@ it("changes nothing after the appearance it was made with is disposed", () => {
   const settings = deviceSettings(appearance);
   appearance.dispose();
   expect(() => set(settings, "appearance.mode", "dark")).toThrow(
-    "Buzz is closing",
+    "Colmenis is closing",
   );
   expect(localStorage.length).toBe(0);
 });
@@ -131,7 +131,7 @@ it("moves new threads, saved and announced to open settings screens", () => {
   const appearance = createAppearance(window);
   const settings = deviceSettings(appearance);
   const changed = vi.fn();
-  window.addEventListener("buzz-thread-placement-changed", changed);
+  window.addEventListener("colmenis-thread-placement-changed", changed);
   expect(set(settings, "conversations.thread_placement", "main")).toEqual({
     key: "conversations.thread_placement",
     description: expect.any(String),
@@ -141,8 +141,8 @@ it("moves new threads, saved and announced to open settings screens", () => {
     saved: true,
   });
   expect(changed).toHaveBeenCalledOnce();
-  expect(localStorage.getItem("buzz-thread-placement.v1")).toBe("main");
-  window.removeEventListener("buzz-thread-placement-changed", changed);
+  expect(localStorage.getItem("colmenis-thread-placement.v1")).toBe("main");
+  window.removeEventListener("colmenis-thread-placement-changed", changed);
   appearance.dispose();
 });
 
@@ -151,9 +151,9 @@ it("changes the message and agent preferences through their own setters", () => 
   const settings = deviceSettings(appearance);
   const changed = vi.fn();
   const events = [
-    "buzz-follow-up-behavior-changed",
-    "buzz-message-autocorrect-changed",
-    "buzz-remember-mentioned-agents-changed",
+    "colmenis-follow-up-behavior-changed",
+    "colmenis-message-autocorrect-changed",
+    "colmenis-remember-mentioned-agents-changed",
   ];
   for (const event of events) window.addEventListener(event, changed);
   expect(set(settings, "conversations.follow_up_behavior", "queue").value).toBe(
@@ -162,9 +162,11 @@ it("changes the message and agent preferences through their own setters", () => 
   expect(set(settings, "conversations.autocorrect", true).value).toBe(true);
   expect(set(settings, "agents.remember_mentioned", false).value).toBe(false);
   expect(changed).toHaveBeenCalledTimes(3);
-  expect(localStorage.getItem("buzz-follow-up-behavior.v1")).toBe("queue");
-  expect(localStorage.getItem("buzz-message-autocorrect.v1")).toBe("on");
-  expect(localStorage.getItem("buzz-remember-mentioned-agents.v1")).toBe("off");
+  expect(localStorage.getItem("colmenis-follow-up-behavior.v1")).toBe("queue");
+  expect(localStorage.getItem("colmenis-message-autocorrect.v1")).toBe("on");
+  expect(localStorage.getItem("colmenis-remember-mentioned-agents.v1")).toBe(
+    "off",
+  );
   // Booleans take only true or false, not their stored spelling.
   for (const value of ["on", "off", 1, 0])
     expect(() => set(settings, "agents.remember_mentioned", value)).toThrow(

@@ -1000,7 +1000,9 @@ it.each([false, true])(
                 interest_id: "release",
                 enabled: true,
                 provider: "attention/github-pr",
-                config: { pr: "https://github.com/block/buzz-app/pull/1578" },
+                config: {
+                  pr: "https://github.com/aigentis-global-services/cl-agents-desktop/pull/1578",
+                },
                 channel,
               },
             },
@@ -1043,7 +1045,7 @@ it.each([false, true])(
     const channels = {
       channels: [
         { id: channel, name: "Berd-call", channelType: "solo" },
-        { id: "listen", name: "buzz-github-prs", channelType: "stream" },
+        { id: "listen", name: "colmenis-github-prs", channelType: "stream" },
       ],
     };
     let changed = () => {};
@@ -1054,10 +1056,10 @@ it.each([false, true])(
           watch.provider === "attention/github-pr"
             ? {
                 type: "GitHub PR",
-                target: "buzz-app#1578",
+                target: "colmenis-app#1578",
                 subtitle: "Release checks",
                 link: {
-                  href: "https://github.com/block/buzz-app/pull/1578",
+                  href: "https://github.com/aigentis-global-services/cl-agents-desktop/pull/1578",
                   title: "Open on GitHub",
                 },
                 details: () => React.createElement("p", null, "Who wakes it"),
@@ -1080,7 +1082,7 @@ it.each([false, true])(
     expect(
       screen.getByRole("button", { name: "Source details for Release checks" })
         .textContent,
-    ).toContain("buzz-app#1578");
+    ).toContain("colmenis-app#1578");
     expect(disclosure.classList.contains("attention-heading")).toBe(true);
     expect(disclosure.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(
@@ -1097,7 +1099,7 @@ it.each([false, true])(
         .getByRole("button", { name: `Open destination ${name}` })
         .querySelector("path")
         ?.getAttribute("d");
-    const discussionIcon = icon("buzz-github-prs");
+    const discussionIcon = icon("colmenis-github-prs");
     expect(discussionIcon).toBeTruthy();
     expect(screen.getByText("Messages")).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Watch details for Release checks"));
@@ -1108,7 +1110,7 @@ it.each([false, true])(
     expect(icon("Berd-call")).toBeTruthy();
     expect(icon("Berd-call")).not.toBe(discussionIcon);
     expect(screen.getByText("GitHub PR")).toBeTruthy();
-    expect(screen.getByText("buzz-app#1578")).toBeTruthy();
+    expect(screen.getByText("colmenis-app#1578")).toBeTruthy();
     expect(
       screen.getByRole("button", { name: "Watch status for Release checks" })
         .textContent,
@@ -1129,10 +1131,10 @@ it.each([false, true])(
     );
     expect(screen.getByText("Who wakes it")).toBeTruthy();
     expect(screen.getByText(/The release is ready/)).toBeTruthy();
-    const link = screen.getByRole("link", { name: "Open buzz-app#1578" });
+    const link = screen.getByRole("link", { name: "Open colmenis-app#1578" });
     expect(disclosure.contains(link)).toBe(false);
     expect(link.getAttribute("href")).toBe(
-      "https://github.com/block/buzz-app/pull/1578",
+      "https://github.com/aigentis-global-services/cl-agents-desktop/pull/1578",
     );
     expect(screen.queryByText("Show raw")).toBeNull();
     expect(screen.getByText(/can't run message filters/)).toBeTruthy();
@@ -1510,7 +1512,7 @@ it("shows a minimal activity timeline with full message and output previews", ()
       ).toBe("person");
       expect(
         screen.getByRole("link", { name: "#Beta" }).getAttribute("href"),
-      ).toBe("buzz://channel/beta");
+      ).toBe("colmenis://channel/beta");
     } else if (index === 1) {
       expect(screen.getByText("v2").tagName).toBe("CODE");
     } else {

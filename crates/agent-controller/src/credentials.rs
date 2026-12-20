@@ -13,9 +13,11 @@ mod platform;
 #[cfg(test)]
 mod tests;
 
-const SERVICE: &str = buzz_credential_store::keychain::AGENTS;
-/// The service before 1.0. Reads copy a key found only there; deletes remove it too.
-const PREVIOUS_SERVICE: &str = buzz_credential_store::keychain::LEGACY_AGENTS;
+const SERVICE: &str = colmenis_credential_store::keychain::AGENTS;
+/// The service before the Colmenis rename. Reads copy a key found only there;
+/// deletes remove it too.
+// TODO(rename-cleanup): drop once every install has copied its agent keys.
+const PREVIOUS_SERVICE: &str = colmenis_credential_store::keychain::PREVIOUS_AGENTS;
 const MAX_BLOB: usize = 2 * 1024 * 1024;
 /// Another operation, in this app or another, holds the store; it may be retried.
 pub const BUSY: &str = "Credentials are busy; retry after the current operation finishes";
@@ -70,7 +72,7 @@ trait Keychain: Send + Sync {
     fn add(&self, service: &str, account: &str, value: &[u8]) -> std::result::Result<(), Failure>;
     fn delete(&self, service: &str, account: &str) -> std::result::Result<(), Failure>;
     /// Copy an item create-only under the lock deleting it takes; see
-    /// `buzz_credential_store::copy`. The macOS bundle has its own lock.
+    /// `colmenis_credential_store::copy`. The macOS bundle has its own lock.
     fn copy(&self, _: &str, _: &str, _: &str) -> std::result::Result<(), Failure> {
         Err(Failure::Unavailable)
     }
@@ -176,7 +178,7 @@ impl Credentials for PlatformCredentials {
             Err(Failure::Absent) => Ok(None),
             Err(error) => Err(error),
         };
-        let bytes = buzz_credential_store::read_or_copy(
+        let bytes = colmenis_credential_store::read_or_copy(
             || saved(SERVICE),
             || self.keychain.copy(PREVIOUS_SERVICE, SERVICE, &account),
         )

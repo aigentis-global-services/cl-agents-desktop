@@ -70,7 +70,11 @@ function initialFocus(anchor: RefObject<HTMLSpanElement | null>) {
           ?.querySelector(region)
           ?.querySelectorAll<HTMLElement>(tabbable) ?? []),
       ].find(focusable);
-    return first(".buzz-dialog-body") ?? first(".buzz-dialog-actions") ?? true;
+    return (
+      first(".colmenis-dialog-body") ??
+      first(".colmenis-dialog-actions") ??
+      true
+    );
   };
 }
 

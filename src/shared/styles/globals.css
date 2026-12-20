@@ -62,7 +62,7 @@
   --text-8xl--line-height: var(--text-display--line-height);
   --text-9xl: var(--text-display);
   --text-9xl--line-height: var(--text-display--line-height);
-  --font-mono: var(--buzz-mono-family);
+  --font-mono: var(--colmenis-mono-family);
   --font-legacy-sans: var(--font-sans);
   --radius-xs: var(--radius-chip);
   --radius-sm: var(--radius-chip);
@@ -118,7 +118,7 @@
     letter-spacing: var(--text-body--letter-spacing);
     margin: 0;
   }
-  button:not(:where([data-buzz-ui], [data-buzz-ui] *)) {
+  button:not(:where([data-colmenis-ui], [data-colmenis-ui] *)) {
     cursor: pointer;
     border: 1px solid var(--border);
     border-radius: var(--radius-pill);
@@ -131,53 +131,53 @@
     letter-spacing: var(--text-label--letter-spacing);
     font-weight: var(--text-label--font-weight);
   }
-  input:not(:where([data-buzz-ui], [data-buzz-ui] *)),
-  textarea:not(:where([data-buzz-ui], [data-buzz-ui] *)),
-  select:not(:where([data-buzz-ui], [data-buzz-ui] *)) {
+  input:not(:where([data-colmenis-ui], [data-colmenis-ui] *)),
+  textarea:not(:where([data-colmenis-ui], [data-colmenis-ui] *)),
+  select:not(:where([data-colmenis-ui], [data-colmenis-ui] *)) {
     color: inherit;
     accent-color: var(--primary);
   }
-  input:not(:where([data-buzz-ui], [data-buzz-ui] *))::placeholder,
-  textarea:not(:where([data-buzz-ui], [data-buzz-ui] *))::placeholder {
+  input:not(:where([data-colmenis-ui], [data-colmenis-ui] *))::placeholder,
+  textarea:not(:where([data-colmenis-ui], [data-colmenis-ui] *))::placeholder {
     color: var(--text-muted);
     opacity: 1;
   }
-  button:not(:where([data-buzz-ui], [data-buzz-ui] *)):hover {
+  button:not(:where([data-colmenis-ui], [data-colmenis-ui] *)):hover {
     background: var(--surface-accent);
   }
   html[data-keyboard-navigation]
     :where(button, a, input, textarea, select, summary, [tabindex]):not(
-      :where([data-buzz-ui], [data-buzz-ui] *)
+      :where([data-colmenis-ui], [data-colmenis-ui] *)
     ):focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 3px;
   }
-  button:not(:where([data-buzz-ui], [data-buzz-ui] *)):disabled {
+  button:not(:where([data-colmenis-ui], [data-colmenis-ui] *)):disabled {
     opacity: 0.5;
     cursor: default;
   }
-  h1:not(:where([data-buzz-ui], [data-buzz-ui] *)) {
+  h1:not(:where([data-colmenis-ui], [data-colmenis-ui] *)) {
     font-size: var(--text-title);
     line-height: var(--text-title--line-height);
     letter-spacing: var(--text-title--letter-spacing);
     font-weight: var(--text-title--font-weight);
     margin: var(--space-2) 0 var(--space-8);
   }
-  h2:not(:where([data-buzz-ui], [data-buzz-ui] *)) {
+  h2:not(:where([data-colmenis-ui], [data-colmenis-ui] *)) {
     font-size: var(--text-heading);
     line-height: var(--text-heading--line-height);
     letter-spacing: var(--text-heading--letter-spacing);
     margin: var(--space-section-gap) 0 var(--space-4);
     font-weight: var(--type-weight-medium);
   }
-  h3:not(:where([data-buzz-ui], [data-buzz-ui] *)) {
+  h3:not(:where([data-colmenis-ui], [data-colmenis-ui] *)) {
     font-size: var(--text-label);
     line-height: var(--text-label--line-height);
     letter-spacing: var(--text-label--letter-spacing);
     margin: 0 0 var(--space-1h);
     font-weight: var(--type-weight-medium);
   }
-  p:not(:where([data-buzz-ui], [data-buzz-ui] *)) {
+  p:not(:where([data-colmenis-ui], [data-colmenis-ui] *)) {
     line-height: var(--text-body--line-height);
     margin: var(--space-2) 0;
     overflow-wrap: anywhere;
@@ -236,10 +236,10 @@
     justify-self: center;
     container-type: inline-size;
   }
-  .shell-background .shell-menu-search > .buzz-button {
+  .shell-background .shell-menu-search > .colmenis-button {
     width: 100%;
   }
-  .shell-background .shell-menu-search .buzz-button-label {
+  .shell-background .shell-menu-search .colmenis-button-label {
     width: 100%;
     justify-content: flex-start;
   }
@@ -418,7 +418,7 @@
     gap: var(--space-2);
   }
   .shell-header
-    .buzz-button[data-icon-variant]:not(
+    .colmenis-button[data-icon-variant]:not(
       [data-icon-variant="prominent"],
       [data-icon-size="xs"]
     ) {
@@ -426,7 +426,7 @@
     height: var(--size-control-sm);
   }
   .shell-header
-    .buzz-button[data-icon-variant="ghost"]:not(
+    .colmenis-button[data-icon-variant="ghost"]:not(
       :hover,
       :focus-visible,
       :active,
@@ -436,7 +436,7 @@
     box-shadow: none;
   }
   .shell-header
-    .buzz-button[data-icon-variant]:not([data-icon-variant="prominent"])
+    .colmenis-button[data-icon-variant]:not([data-icon-variant="prominent"])
     svg {
     width: 1rem;
     height: 1rem;
@@ -446,7 +446,7 @@
     margin-inline-start: auto;
   }
   /* The hint fits the small capsule's text line instead of growing the topbar. */
-  .shell-search-shortcut .buzz-keyboard-shortcut {
+  .shell-search-shortcut .colmenis-keyboard-shortcut {
     padding-block: 0;
   }
   @container (width < 10rem) {
@@ -476,7 +476,9 @@
     display: flex;
     justify-content: center;
   }
-  .shell-header[data-search-wrapped="true"] .shell-menu-search > .buzz-button {
+  .shell-header[data-search-wrapped="true"]
+    .shell-menu-search
+    > .colmenis-button {
     max-width: 32rem;
   }
   /* Keep this in sync with AppShell's matchMedia navigation owner. */
@@ -540,11 +542,11 @@
    * :has() is on its own subject: a selector that continues past :has()
    * (or a :has() list the minifier wraps in :is()) restyles the whole panel
    * subtree on every DOM mutation inside it. */
-  .buzz-tabs-panel:has(> * > .page-status) {
+  .colmenis-tabs-panel:has(> * > .page-status) {
     display: flex;
     flex-direction: column;
   }
-  .buzz-tabs-panel > :has(> .page-status) {
+  .colmenis-tabs-panel > :has(> .page-status) {
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -571,9 +573,9 @@
 /* Apply the saved scale once at the root so type, icons and spacing grow together.
    Keep the existing preference token for persisted settings and fixed-pixel plugins. */
 :root {
-  font-size: calc(100% * var(--buzz-text-scale, 1));
-  --buzz-mono-family: var(--font-system-mono);
-  --default-mono-font-family: var(--buzz-mono-family);
+  font-size: calc(100% * var(--colmenis-text-scale, 1));
+  --colmenis-mono-family: var(--font-system-mono);
+  --default-mono-font-family: var(--colmenis-mono-family);
 }
 
 @layer base {
@@ -585,7 +587,7 @@
 }
 
 @layer base {
-  :where([data-buzz-ui]) {
+  :where([data-colmenis-ui]) {
     color: var(--text-primary);
   }
 }
@@ -593,8 +595,8 @@
 @layer components {
   /* Components carry the boundary themselves, including portal roots. Product
      compositions can opt in with the same marker without copying component CSS. */
-  :where([data-buzz-ui]) {
-    --buzz-mono-family: var(--font-system-mono);
+  :where([data-colmenis-ui]) {
+    --colmenis-mono-family: var(--font-system-mono);
     font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
@@ -604,7 +606,7 @@
     text-rendering: optimizeLegibility;
   }
 
-  .inline-chip[data-buzz-ui] {
+  .inline-chip[data-colmenis-ui] {
     font: inherit;
   }
 
@@ -617,7 +619,7 @@
 
 @layer base {
   :where(code, kbd, pre, samp) {
-    font-family: var(--buzz-mono-family);
+    font-family: var(--colmenis-mono-family);
     font-variant-numeric: tabular-nums;
   }
 }
@@ -653,23 +655,24 @@
   }
 }
 
-body:has(.shell-header-mac) .buzz-toast-viewport {
-  --buzz-toast-top-offset: calc(var(--space-3) - var(--space-2));
+body:has(.shell-header-mac) .colmenis-toast-viewport {
+  --colmenis-toast-top-offset: calc(var(--space-3) - var(--space-2));
 }
 
 /* Keep window controls and the workspace header usable during recovery. */
-body:has(.shell-header:not(.shell-header-mac)) .buzz-toast-viewport {
-  --buzz-toast-top-offset: calc(
-    var(--buzz-toast-top-clearance, 0px) +
+body:has(.shell-header:not(.shell-header-mac)) .colmenis-toast-viewport {
+  --colmenis-toast-top-offset: calc(
+    var(--colmenis-toast-top-clearance, 0px) +
     var(--size-panel-header) +
     var(--space-2)
   );
 }
 
 /* Integrated window chrome: align the card with the content divider. */
-body:has(.shell-header[data-integrated-window-controls]) .buzz-toast-viewport {
-  --buzz-toast-top-offset: calc(
-    var(--buzz-toast-top-clearance, 0px) +
+body:has(.shell-header[data-integrated-window-controls])
+.colmenis-toast-viewport {
+  --colmenis-toast-top-offset: calc(
+    var(--colmenis-toast-top-clearance, 0px) +
     var(--size-panel-header) -
     var(--space-2)
   );

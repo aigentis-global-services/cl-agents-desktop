@@ -166,7 +166,12 @@ export function RemindersPage({
   return (
     <div className="h-full min-h-0">
       <FullPageSurface aria-label="Reminders">
-        <div ref={page} tabIndex={-1} data-buzz-ui="" className={styles.page}>
+        <div
+          ref={page}
+          tabIndex={-1}
+          data-colmenis-ui=""
+          className={styles.page}
+        >
           <PanelHeader
             title={
               <PanelHeaderLabel

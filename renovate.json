@@ -33,7 +33,7 @@
       "allowedVersions": "<0.13"
     },
     {
-      "description": "Huddle audio passes WebSocket streams to buzz-audio-client, so tokio-tungstenite must match the version it uses.",
+      "description": "Huddle audio passes WebSocket streams to colmenis-audio-client, so tokio-tungstenite must match the version it uses.",
       "matchManagers": ["cargo"],
       "matchPackageNames": ["tokio-tungstenite"],
       "allowedVersions": "<0.30"

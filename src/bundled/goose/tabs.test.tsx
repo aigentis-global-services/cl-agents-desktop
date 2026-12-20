@@ -82,7 +82,7 @@ const PROVIDERS = [
       { name: "DATABRICKS_TOKEN", required: false, secret: true },
     ],
   },
-  // A provider Buzz has no mark for.
+  // A provider Colmenis has no mark for.
   {
     providerId: "openrouter",
     providerName: "OpenRouter",
@@ -187,8 +187,8 @@ function gooseDefaults(setup: GooseSetup) {
   const types = [
     {
       defaults: () => ({ config: DEFAULT_CONFIG }),
-      key: "buzz.goose/goose",
-      pluginId: "buzz.goose",
+      key: "colmenis.goose/goose",
+      pluginId: "colmenis.goose",
       revision: "test",
       id: "goose",
       title: "Goose",
@@ -377,7 +377,7 @@ it("saves a key on Enter in Settings, and only an absolute or ~/ workspace", asy
           key: "c".repeat(64),
           pubkey: "c".repeat(64),
           name: "Gander",
-          type: "buzz.goose/goose",
+          type: "colmenis.goose/goose",
           owner: "a".repeat(64),
           config: DEFAULT_CONFIG,
         } as Agent<Config>
@@ -443,7 +443,7 @@ it("saves a thinking level goose lists for the model, and marks one it does not"
       key: "c".repeat(64),
       pubkey: "c".repeat(64),
       name: "Gander",
-      type: "buzz.goose/goose",
+      type: "colmenis.goose/goose",
       owner: "a".repeat(64),
       config,
     }) as Agent<Config>;
@@ -572,7 +572,7 @@ it("reads Thinking levels for a chosen model when goose's config names a provide
           key: "c".repeat(64),
           pubkey: "c".repeat(64),
           name: "Gander",
-          type: "buzz.goose/goose",
+          type: "colmenis.goose/goose",
           owner: "a".repeat(64),
           config,
         } as Agent<Config>
@@ -682,7 +682,7 @@ it("splits Settings as the profile does: choices under Identity, the rest apart"
     key: "c".repeat(64),
     pubkey: "c".repeat(64),
     name: "Gander",
-    type: "buzz.goose/goose",
+    type: "colmenis.goose/goose",
     owner: "a".repeat(64),
     config: { ...DEFAULT_CONFIG, provider: "anthropic" },
   } as Agent<Config>;
@@ -738,7 +738,7 @@ it("says in Settings when goose cannot list providers, and tries again", async (
           key: "c".repeat(64),
           pubkey: "c".repeat(64),
           name: "Gander",
-          type: "buzz.goose/goose",
+          type: "colmenis.goose/goose",
           owner: "a".repeat(64),
           config: { ...DEFAULT_CONFIG, provider: "anthropic" },
         } as Agent<Config>
@@ -809,7 +809,7 @@ it("shows no other provider's models when a provider's models fail to load", asy
           key: "c".repeat(64),
           pubkey: "c".repeat(64),
           name: "Gander",
-          type: "buzz.goose/goose",
+          type: "colmenis.goose/goose",
           owner: "a".repeat(64),
           config: DEFAULT_CONFIG,
         } as Agent<Config>
@@ -902,9 +902,9 @@ function gooseHistory(ids: readonly string[] = ["s1"], page?: number) {
     `Agent: ${GANDER}`,
     "</context>",
     "",
-    '<buzz-event type="@mention">',
+    '<colmenis-event type="@mention">',
     "Content: @Gander what's up?",
-    "</buzz-event>",
+    "</colmenis-event>",
   ].join("\n");
   return fakeSpawn({
     home: "/home/test",
@@ -912,9 +912,12 @@ function gooseHistory(ids: readonly string[] = ["s1"], page?: number) {
     history: ids.map((sessionId) => ({
       sessionId,
       title: `Gander · #general · ${sessionId}`,
-      cwd: "/home/test/.buzz",
+      cwd: "/home/test/.colmenis",
       updatedAt: "2027-01-15T08:00:00Z",
-      tags: { "buzz.agent": GANDER, "buzz.conversation": `chan/${ROOT}` },
+      tags: {
+        "colmenis.agent": GANDER,
+        "colmenis.conversation": `chan/${ROOT}`,
+      },
       conversation: [
         {
           role: "user",
@@ -932,7 +935,7 @@ function gooseHistory(ids: readonly string[] = ["s1"], page?: number) {
               toolCall: {
                 status: "success",
                 value: {
-                  name: "buzz__send",
+                  name: "colmenis__send",
                   arguments: {
                     text: `Hi from ${sessionId === "s1" ? "goose" : sessionId}`,
                     final: true,
@@ -1013,7 +1016,7 @@ function activity(
           key: GANDER,
           pubkey: GANDER,
           name: "Gander",
-          type: "buzz.goose/goose",
+          type: "colmenis.goose/goose",
           owner: "a".repeat(64),
           config: { ...DEFAULT_CONFIG, scope: world.scope ?? "thread" },
         } as Agent<Config>
@@ -1111,10 +1114,13 @@ it("finds a conversation with no saved session by its goose tags", async () => {
   expect(done).toHaveBeenCalledTimes(1);
   expect(listings(fake).map((message) => message.params)).toEqual([
     {
-      cwd: "/home/test/.buzz",
+      cwd: "/home/test/.colmenis",
       _meta: {
         types: ["acp"],
-        tags: { "buzz.agent": GANDER, "buzz.conversation": `chan/${ROOT}` },
+        tags: {
+          "colmenis.agent": GANDER,
+          "colmenis.conversation": `chan/${ROOT}`,
+        },
       },
     },
   ]);
@@ -1674,7 +1680,7 @@ it("refreshes the Settings model and thinking after saving provider credentials"
     key: "c".repeat(64),
     pubkey: "c".repeat(64),
     name: "Gander",
-    type: "buzz.goose/goose",
+    type: "colmenis.goose/goose",
     owner: "a".repeat(64),
     config: { ...DEFAULT_CONFIG, provider: "anthropic" },
   } as Agent<Config>;
@@ -1908,7 +1914,7 @@ it.each([false, true])(
 it("shows the good saved records when others are damaged", () => {
   const data = new Map<string, string>([
     [
-      "buzz.goose.sessions.v1",
+      "colmenis.goose.sessions.v1",
       JSON.stringify({
         [GANDER]: {
           chan: { at: 2, sessions: ["s1", 7, "s1"] },
@@ -2014,7 +2020,7 @@ describe("Recommended", () => {
     label: "Model B",
   };
   beforeEach(() =>
-    vi.stubEnv("VITE_BUZZ_RECOMMENDED_AGENT", JSON.stringify([candidate])),
+    vi.stubEnv("VITE_COLMENIS_RECOMMENDED_AGENT", JSON.stringify([candidate])),
   );
   afterEach(() => vi.unstubAllEnvs());
   const settings = (config: Config, supported = ["goose-model-b"]) => {
@@ -2038,7 +2044,7 @@ describe("Recommended", () => {
             key: "c".repeat(64),
             pubkey: "c".repeat(64),
             name: "Agent A",
-            type: "buzz.goose/goose",
+            type: "colmenis.goose/goose",
             owner: "a".repeat(64),
             config,
           } as Agent<Config>
@@ -2132,7 +2138,7 @@ describe("Recommended", () => {
 
   it("takes a card's model pick off Recommended", async () => {
     vi.stubEnv(
-      "VITE_BUZZ_RECOMMENDED_AGENT",
+      "VITE_COLMENIS_RECOMMENDED_AGENT",
       JSON.stringify([
         { ...candidate, provider: "anthropic", model: "claude-opus-5-5" },
       ]),
@@ -2211,7 +2217,7 @@ describe("Recommended", () => {
 
   it("keeps the agent's harness when another is recommended first", async () => {
     vi.stubEnv(
-      "VITE_BUZZ_RECOMMENDED_AGENT",
+      "VITE_COLMENIS_RECOMMENDED_AGENT",
       JSON.stringify([
         {
           harness: "codex",
@@ -2233,7 +2239,7 @@ describe("Recommended", () => {
   });
 
   it("shows today's settings in a build without a recommendation", () => {
-    vi.stubEnv("VITE_BUZZ_RECOMMENDED_AGENT", "");
+    vi.stubEnv("VITE_COLMENIS_RECOMMENDED_AGENT", "");
     settings({ ...DEFAULT_CONFIG, preset: "recommended" } as Config);
     expect(
       screen.queryByRole("combobox", { name: "AI setup" }),
@@ -2295,7 +2301,7 @@ it("blocks an unsupported proposal effort and lets the owner clear it", async ()
           key: "c".repeat(64),
           pubkey: "c".repeat(64),
           name: "Gander",
-          type: "buzz.goose/goose",
+          type: "colmenis.goose/goose",
           owner: "a".repeat(64),
           config: {
             ...DEFAULT_CONFIG,

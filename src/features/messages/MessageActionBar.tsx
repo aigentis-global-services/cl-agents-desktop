@@ -99,7 +99,7 @@ type Props = {
 // row under the press.
 type RowMenus = { rows: Map<string, Props>; changed: (id: string) => void };
 const RowMenus = createContext<RowMenus | undefined>(undefined);
-const SELECTION_HIGHLIGHT = "buzz-message-highlight";
+const SELECTION_HIGHLIGHT = "colmenis-message-highlight";
 
 /** The context menu of the toolbar message rows rendered inside `children`. */
 export function MessageContextMenus({ children }: { children: ReactElement }) {

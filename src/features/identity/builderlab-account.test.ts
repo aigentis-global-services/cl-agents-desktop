@@ -110,7 +110,7 @@ const untouched: BackupIdentity = {
 };
 // The trailing slash checks that routes and Origin use the canonical origin.
 beforeEach(() => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://t.example/");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://t.example/");
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -129,7 +129,7 @@ describe("linkedKey", () => {
     expect(await account.linkedKey()).toBe(pubkey);
     expect(sent).toEqual([
       {
-        url: "https://t.example/api/goose/v1/buzz/nostr-identities/current",
+        url: "https://t.example/api/goose/v1/colmenis/nostr-identities/current",
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -215,7 +215,7 @@ describe("linkedKey", () => {
     await expect(account.linkedKey()).rejects.toThrow(/HTTP 403/);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0]?.join(" ")).toBe(
-      "Builderlab account check: POST /v1/buzz/nostr-identities/current answered HTTP 403 Builderlab account check failed (HTTP 403: not JSON).",
+      "Builderlab account check: POST /v1/colmenis/nostr-identities/current answered HTTP 403 Builderlab account check failed (HTTP 403: not JSON).",
     );
     expect(warn.mock.calls[0]?.join(" ")).not.toContain("secret body");
   });
@@ -227,7 +227,7 @@ describe("communityList", () => {
       answer(200, {
         communities: [
           { id: "1", normalized_host: "wss://Design.Example.com" },
-          { id: "2", normalized_host: "buzz.example.org:8443" },
+          { id: "2", normalized_host: "colmenis.example.org:8443" },
           {
             id: "3",
             normalized_host: "old.example.org",
@@ -242,10 +242,13 @@ describe("communityList", () => {
     const account = forwardedAccount(credential, request, untouched);
     expect((await account.communityList()).owned).toEqual([
       { host: "design.example.com", url: "https://design.example.com" },
-      { host: "buzz.example.org:8443", url: "https://buzz.example.org:8443" },
+      {
+        host: "colmenis.example.org:8443",
+        url: "https://colmenis.example.org:8443",
+      },
     ]);
     expect(sent[0]?.url).toBe(
-      "https://t.example/api/goose/v1/buzz/communities/list",
+      "https://t.example/api/goose/v1/colmenis/communities/list",
     );
   });
 
@@ -311,22 +314,22 @@ describe("hosted community creation", () => {
       answer(200, {
         community: {
           id: "1",
-          normalized_host: "north-star.communities.buzz.xyz",
+          normalized_host: "north-star.relay.colmenis.ai",
         },
       }),
     );
     const account = forwardedAccount(credential, request, untouched);
     expect(await account.communityAvailable("north-star")).toBe(true);
     expect(await account.createCommunity("north-star")).toBe(
-      "https://north-star.communities.buzz.xyz",
+      "https://north-star.relay.colmenis.ai",
     );
     expect(sent.map(({ url, body }) => [url, body])).toEqual([
       [
-        "https://t.example/api/goose/v1/buzz/communities/availability",
+        "https://t.example/api/goose/v1/colmenis/communities/availability",
         '{"name":"north-star"}',
       ],
       [
-        "https://t.example/api/goose/v1/buzz/communities",
+        "https://t.example/api/goose/v1/colmenis/communities",
         '{"name":"north-star"}',
       ],
     ]);
@@ -375,7 +378,7 @@ describe("knownCommunities", () => {
       answer(200, {
         communities: [
           { community_url: "wss://Design.Example.com/" },
-          { community_url: "wss://buzz.example.org:8443" },
+          { community_url: "wss://colmenis.example.org:8443" },
           // Rows this device could never save are dropped, as the sync drops them.
           { community_url: "ws://plain.example" },
           { community_url: "wss://bad host" },
@@ -386,11 +389,11 @@ describe("knownCommunities", () => {
     const account = forwardedAccount(credential, request, untouched);
     expect(await account.knownCommunities()).toEqual([
       "wss://design.example.com",
-      "wss://buzz.example.org:8443",
+      "wss://colmenis.example.org:8443",
     ]);
     expect(sent).toEqual([
       {
-        url: "https://t.example/api/goose/v1/buzz/known-communities/list",
+        url: "https://t.example/api/goose/v1/colmenis/known-communities/list",
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -414,7 +417,7 @@ describe("knownCommunities", () => {
     const urls = Array.from(
       { length: 1000 },
       (_, index) =>
-        `wss://community-${String(index).padStart(4, "0")}.buzz.block.builderlab.example.com`,
+        `wss://community-${String(index).padStart(4, "0")}.colmenis.block.builderlab.example.com`,
     );
     const reply = answer(200, {
       communities: urls.map((community_url) => ({ community_url })),
@@ -492,7 +495,7 @@ describe("knownCommunities", () => {
 
 describe("saveCommunity", () => {
   const add = (origin: string) => ({
-    url: `${origin}/api/goose/v1/buzz/known-communities/add`,
+    url: `${origin}/api/goose/v1/colmenis/known-communities/add`,
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -606,7 +609,7 @@ describe("bind", () => {
     );
     const account = forwardedAccount(credential, request, untouched);
     await account.bind(pubkey);
-    const api = "https://t.example/api/goose/v1/buzz/nostr-identities";
+    const api = "https://t.example/api/goose/v1/colmenis/nostr-identities";
     expect(sent).toEqual([
       { url: `${api}/current`, ...at("https://t.example"), body: "{}" },
       {
@@ -633,7 +636,7 @@ describe("bind", () => {
     const { request, sent } = kgoose(bound(pubkey));
     await forwardedAccount(credential, request, untouched).bind(pubkey);
     expect(sent.map(({ url }) => url)).toEqual([
-      "https://t.example/api/goose/v1/buzz/nostr-identities/current",
+      "https://t.example/api/goose/v1/colmenis/nostr-identities/current",
     ]);
     expect(invoke).not.toHaveBeenCalled();
   });
@@ -815,7 +818,7 @@ describe("bind", () => {
       expect((failed as Error).message).not.toContain(correlationId);
       expect(failed).toMatchObject({ correlationId });
       expect(warn.mock.calls.map((call) => call.join(" "))).toEqual([
-        `Builderlab account link: POST /v1/buzz/nostr-identities/verify answered HTTP ${status} (correlation ID ${correlationId}) ${message}`,
+        `Builderlab account link: POST /v1/colmenis/nostr-identities/verify answered HTTP ${status} (correlation ID ${correlationId}) ${message}`,
       ]);
     }
   });
@@ -1045,7 +1048,7 @@ describe("unbind", () => {
   it("reads the bound key, then deletes the old key's binding at the build URL through the NIP-FI forwarder and Origin", async () => {
     const { request, sent } = kgoose(bound(old), bound(old));
     await forwardedAccount(credential, request, untouched).unbind(old, pubkey);
-    const api = "https://t.example/api/goose/v1/buzz/nostr-identities";
+    const api = "https://t.example/api/goose/v1/colmenis/nostr-identities";
     expect(sent).toEqual([
       { url: `${api}/current`, ...at("https://t.example") },
       { url: `${api}/delete`, ...at("https://t.example") },
@@ -1060,7 +1063,7 @@ describe("unbind", () => {
     const { request, sent } = kgoose(reply);
     await forwardedAccount(credential, request, untouched).unbind(old, pubkey);
     expect(sent.map(({ url }) => url)).toEqual([
-      "https://t.example/api/goose/v1/buzz/nostr-identities/current",
+      "https://t.example/api/goose/v1/colmenis/nostr-identities/current",
     ]);
   });
 
@@ -1079,7 +1082,7 @@ describe("unbind", () => {
     );
     expect((failed as { retryable?: unknown }).retryable).toBeUndefined();
     expect(sent.map(({ url }) => url)).toEqual([
-      "https://t.example/api/goose/v1/buzz/nostr-identities/current",
+      "https://t.example/api/goose/v1/colmenis/nostr-identities/current",
     ]);
   });
 
@@ -1316,7 +1319,7 @@ describe("backup", () => {
     );
     expect(await backupOfferedFor(refused.identity.backup)).toBe(false);
     // A build without a Builderlab URL offers no backup.
-    vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "");
+    vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "");
     expect(await offered(true)).toBe(false);
   });
 
@@ -1324,7 +1327,7 @@ describe("backup", () => {
     const other = "cd".repeat(32);
     /** An account where backup is offered: native backup is running. */
     const offeredWith = (...replies: Parameters<typeof kgoose>) => {
-      vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example/");
+      vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example/");
       const native = host(status(1, 0));
       const { request, sent } = kgoose(...replies);
       return {
@@ -1343,7 +1346,7 @@ describe("backup", () => {
       expect(await account.backupStatus()).toEqual([pubkey, other]);
       expect(sent).toEqual([
         {
-          url: "https://builderlab.example/api/goose/v1/buzz/nsec-backups/status",
+          url: "https://builderlab.example/api/goose/v1/colmenis/nsec-backups/status",
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -1463,19 +1466,19 @@ describe("federatedBuilderlabAccount", () => {
     };
     expect(fi.request.mock.calls.map(([input]) => input)).toEqual([
       {
-        path: "/api/goose/v1/buzz/nostr-identities/current",
+        path: "/api/goose/v1/colmenis/nostr-identities/current",
         method: "POST",
         headers,
         body: "{}",
       },
       {
-        path: "/api/goose/v1/buzz/nostr-identities/challenge",
+        path: "/api/goose/v1/colmenis/nostr-identities/challenge",
         method: "POST",
         headers,
         body: JSON.stringify({ origin: "https://t.example" }),
       },
       expect.objectContaining({
-        path: "/api/goose/v1/buzz/nostr-identities/verify",
+        path: "/api/goose/v1/colmenis/nostr-identities/verify",
       }),
     ]);
   });
@@ -1531,7 +1534,7 @@ describe("federatedBuilderlabAccount", () => {
     expect(await account.backupStatus()).toEqual([pubkey]);
     expect(fi.request.mock.calls.map(([input]) => input)).toEqual([
       {
-        path: "/api/goose/v1/buzz/nsec-backups/status",
+        path: "/api/goose/v1/colmenis/nsec-backups/status",
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -1623,8 +1626,8 @@ describe("builderlabPhone", () => {
       fi.request.mock.calls.map(([input]) => (input as { path: string }).path),
     ).toEqual(
       expect.arrayContaining([
-        "/api/goose/v1/buzz/nostr-identities/current",
-        "/api/goose/v1/buzz/nsec-backups/status",
+        "/api/goose/v1/colmenis/nostr-identities/current",
+        "/api/goose/v1/colmenis/nsec-backups/status",
       ]),
     );
   });

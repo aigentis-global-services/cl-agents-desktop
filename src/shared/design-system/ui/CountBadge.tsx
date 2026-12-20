@@ -17,8 +17,8 @@ export function CountBadge({
   if (count <= 0) return null;
   return (
     <span
-      data-buzz-ui=""
-      className="buzz-count-badge"
+      data-colmenis-ui=""
+      className="colmenis-count-badge"
       role="img"
       aria-label={label}
     >

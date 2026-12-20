@@ -56,7 +56,7 @@ it.each([
     );
     const trigger = screen.getByRole("button", { name: /^Model:/ });
     expect(trigger.querySelector("svg")?.innerHTML).toBe(artwork);
-    expect(trigger.querySelector(".buzz-select-leading")).toContainElement(
+    expect(trigger.querySelector(".colmenis-select-leading")).toContainElement(
       trigger.querySelector("svg"),
     );
     await user.click(trigger);
@@ -209,9 +209,9 @@ it("shows the Claude mark for a Fable model whose ID omits claude", () => {
       onChange={vi.fn()}
     />,
   );
-  expect(control().querySelector(".buzz-select-leading svg")?.innerHTML).toBe(
-    artwork,
-  );
+  expect(
+    control().querySelector(".colmenis-select-leading svg")?.innerHTML,
+  ).toBe(artwork);
 });
 
 it("picks a listed model", async () => {
@@ -341,7 +341,7 @@ it("keeps loading inside the disabled picker and restores the selected value", (
   const picker = control();
   expect(picker).toBeDisabled();
   expect(picker).toContainElement(screen.getByText("Loading models…"));
-  expect(picker.querySelector(".buzz-select-leading")).toBeNull();
+  expect(picker.querySelector(".colmenis-select-leading")).toBeNull();
   view.rerender(
     <ModelPicker
       models={models}
@@ -826,7 +826,7 @@ it.each([false, true])(
         : control();
     expect(trigger()).toHaveTextContent(/^Opus · Default$/);
     expect(
-      trigger().querySelector(".buzz-select-value-suffix"),
+      trigger().querySelector(".colmenis-select-value-suffix"),
     ).toHaveTextContent("· Default");
     await user.click(trigger());
     const options = await screen.findAllByRole(
@@ -837,7 +837,7 @@ it.each([false, true])(
     await user.keyboard("{Escape}");
     view.rerender(<ModelPicker {...props} value="opus" />);
     expect(trigger()).toHaveTextContent(/^Opus$/);
-    expect(trigger().querySelector(".buzz-select-value-suffix")).toBeNull();
+    expect(trigger().querySelector(".colmenis-select-value-suffix")).toBeNull();
     expect(onChange).not.toHaveBeenCalled();
   },
 );
@@ -890,7 +890,7 @@ it.each([false, true])(
         ? screen.getByRole("button", { name: /^Model:/ })
         : control();
     expect(trigger()).toHaveTextContent(/^Loading models…$/);
-    expect(trigger().querySelector(".buzz-select-value-suffix")).toBeNull();
+    expect(trigger().querySelector(".colmenis-select-value-suffix")).toBeNull();
     view.rerender(
       <ModelPicker {...props} models={models} defaultModel="opus" />,
     );

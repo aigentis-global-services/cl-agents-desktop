@@ -1,4 +1,4 @@
-//! The `BUZZ_AGENT_GATEWAY` build descriptor, version 2: the agent gateway's
+//! The `COLMENIS_AGENT_GATEWAY` build descriptor, version 2: the agent gateway's
 //! origin, the communities that route through it and the names its context
 //! headers and upstream paths take. It holds no credential. The values come
 //! only from a private build input; this repository knows none of them.
@@ -120,7 +120,7 @@ impl Invalid {
 }
 impl std::fmt::Display for Invalid {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "BUZZ_AGENT_GATEWAY is invalid ({})", self.code())
+        write!(f, "COLMENIS_AGENT_GATEWAY is invalid ({})", self.code())
     }
 }
 
@@ -173,7 +173,7 @@ pub fn parse(raw: &str) -> Result<Option<(Native, String)>, Invalid> {
     }
     descriptor
         .entry("launcher_client")
-        .or_insert_with(|| Value::String("buzz".into()));
+        .or_insert_with(|| Value::String("colmenis".into()));
     if !exactly(descriptor, &KEYS) {
         return Err(Invalid::Keys);
     }
@@ -231,10 +231,10 @@ pub fn parse(raw: &str) -> Result<Option<(Native, String)>, Invalid> {
 const ORG_GATEWAY_LIMIT: usize = 8;
 
 /// The build's descriptor, as the frontend's `selectGatewayDescriptor`
-/// chooses it: an explicit `BUZZ_AGENT_GATEWAY` when one is set, else the
+/// chooses it: an explicit `COLMENIS_AGENT_GATEWAY` when one is set, else the
 /// entry of `src/bundled/org-gateways.json` (an organization's packaged
 /// descriptors, `[]` in open-source builds) that lists the build's
-/// `BUZZ_DEFAULT_COMMUNITY_URL`, else none. Every listed entry is checked
+/// `COLMENIS_DEFAULT_COMMUNITY_URL`, else none. Every listed entry is checked
 /// even when none is chosen, and no community may be listed twice, so a bad
 /// file fails every build that carries it.
 pub fn select(

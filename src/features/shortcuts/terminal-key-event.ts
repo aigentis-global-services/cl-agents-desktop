@@ -1,5 +1,5 @@
 /** Private DOM handoff for xterm, not an injected/exported plugin capability. */
-export const TERMINAL_KEY_EVENT = "buzz:terminal-keydown";
+export const TERMINAL_KEY_EVENT = "colmenis:terminal-keydown";
 
 /**
  * xterm calls this before translating a key into PTY input. Keep the original

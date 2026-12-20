@@ -1,5 +1,5 @@
 {
-  "id": "buzz.agent-activity",
+  "id": "colmenis.agent-activity",
   "name": "Agent Activity",
   "apiVersion": 1,
   "description": "Show live and recent agent work alongside conversations.",

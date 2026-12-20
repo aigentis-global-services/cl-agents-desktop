@@ -96,7 +96,7 @@ for (const journal of ["indexeddb", "legacy"])
         };
         if (journal === "legacy")
           localStorage.setItem(
-            `buzz-outbox-v1:${scope}`,
+            `colmenis-outbox-v1:${scope}`,
             JSON.stringify([operation]),
           );
         else await aStore.save([operation]);
@@ -310,7 +310,7 @@ test("a window that loaded a legacy journal cannot retire a row another window m
     const scope = `legacy-retire-${crypto.randomUUID()}`;
     const row = (id) => ({ event: { id }, delivery: "failed" });
     localStorage.setItem(
-      `buzz-outbox-v1:${scope}`,
+      `colmenis-outbox-v1:${scope}`,
       JSON.stringify([row("old"), row("other")]),
     );
     const first = browserOutboxStorage(scope);

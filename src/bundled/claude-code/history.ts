@@ -1,5 +1,5 @@
 // The session files in an agent's Claude Code project directory, and where in
-// Buzz each was started, kept while the app runs. Claude Code owns the files;
+// Colmenis each was started, kept while the app runs. Claude Code owns the files;
 // nothing here writes them. A later look lists the directory again and
 // searches only the files new since.
 import { limited } from "../../features/agents/session-usage";
@@ -16,7 +16,7 @@ const SEARCHES = 8;
 
 const searching = limited(SEARCHES);
 
-/** Where in Buzz a session was started, from its first prompt's context. */
+/** Where in Colmenis a session was started, from its first prompt's context. */
 export type Start = Readonly<{
   channelId: string;
   /** Absent from prompts written before agents were named. */
@@ -38,7 +38,7 @@ export type Project = {
   subagents: ReadonlyMap<string, readonly string[]>;
   /** Where each session file's first prompt says it was started. */
   starts: Map<string, Start>;
-  /** Session files searched that Buzz did not start, searched again once
+  /** Session files searched that Colmenis did not start, searched again once
    * changed. */
   unstarted: Set<string>;
   /** Why the latest listing could not search some session files, which are

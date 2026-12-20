@@ -671,7 +671,7 @@ if (new URLSearchParams(location.search).has("settingsRecovery")) {
           configBase: { settings: head.id },
           ...("problem" in checked
             ? {
-                configProblem: `These agent settings aren't compatible with this version of Buzz: ${checked.problem}`,
+                configProblem: `These agent settings aren't compatible with this version of Colmenis: ${checked.problem}`,
               }
             : { config: { ...(agent.config as object), ...checked.settings } }),
         };

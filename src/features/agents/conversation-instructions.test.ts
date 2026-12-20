@@ -77,7 +77,7 @@ describe("conversation instructions", () => {
 
   it("read as none when the saved value is unreadable", async () => {
     const store = memory();
-    const key = `buzz.agents.conversation-instructions.v1:${JSON.stringify(["scope", "agent", "c"])}`;
+    const key = `colmenis.agents.conversation-instructions.v1:${JSON.stringify(["scope", "agent", "c"])}`;
     for (const saved of ["{", "{}", JSON.stringify({ plugin: 1, text: "A" })]) {
       await store.set(key, saved);
       expect(

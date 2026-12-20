@@ -12,7 +12,7 @@ export class JournalError extends Error {}
 
 /** Public progress only: invite codes, policy receipts and keys are never journaled. */
 export function createJoinJournal(viewer: string) {
-  const key = `buzz-community-joins.v1:${viewer}`;
+  const key = `colmenis-community-joins.v1:${viewer}`;
   function read(): PendingJoin[] {
     try {
       const entries: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");

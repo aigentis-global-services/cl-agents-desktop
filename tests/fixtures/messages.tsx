@@ -603,7 +603,7 @@ function Fixture() {
   const [selected, select] = useState(0),
     [scope, setScope] = useState(forwarded ? owner.session.scope : "fixture"),
     [tableMarkdown, setTableMarkdown] = useState(
-      "| Path | Purpose |\n| --- | --- |\n| `~/.local/share/xyz.block.buzz` | App data and plugin storage |",
+      "| Path | Purpose |\n| --- | --- |\n| `~/.local/share/xyz.block.colmenis` | App data and plugin storage |",
     ),
     [review, setReview] = useState<Attachment>();
   const reviewTrigger = useRef<HTMLButtonElement>(null);
@@ -642,7 +642,7 @@ function Fixture() {
                 // Wider than any message bubble.
                 [
                   "c",
-                  "| What | Before | After |\n| --- | --- | --- |\n| App data, local data and plugin storage | `~/.local/share/xyz.block.buzz/old` | `~/.local/share/xyz.block.buzz/new` |\n| Config | `~/.config/old` | `~/.config/new` |",
+                  "| What | Before | After |\n| --- | --- | --- |\n| App data, local data and plugin storage | `~/.local/share/xyz.block.colmenis/old` | `~/.local/share/xyz.block.colmenis/new` |\n| Config | `~/.config/old` | `~/.config/new` |",
                 ],
                 // Fits this feed, but not a narrow one.
                 ["d", tableMarkdown],

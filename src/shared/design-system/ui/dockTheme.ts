@@ -10,7 +10,7 @@ import type { DockviewTheme } from "dockview-react";
  * role is.
  *
  * We keep dockview's vendor class as the base layer so every `--dv-*` variable
- * we do not override still resolves to something sane, and `.buzz-dockview` in
+ * we do not override still resolves to something sane, and `.colmenis-dockview` in
  * `product.css` restates the ones that must speak our language.
  *
  * `gap` is the real workspace gutter. Dockview feeds it to the splitview as a
@@ -76,7 +76,7 @@ export function dockTheme(
 ): DockviewTheme {
   return {
     ...BASE,
-    name: `buzz-${scheme}`,
+    name: `colmenis-${scheme}`,
     className: `dockview-theme-${scheme}`,
     colorScheme: scheme,
     gap,

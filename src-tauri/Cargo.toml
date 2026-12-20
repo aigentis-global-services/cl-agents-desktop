@@ -1,7 +1,7 @@
 [package]
-name = "Buzz"
+name = "Colmenis"
 version = "0.0.0"
-description = "Buzz application foundation"
+description = "Colmenis application foundation"
 license = "Apache-2.0"
 edition = "2021"
 rust-version = "1.90"
@@ -15,10 +15,11 @@ name = "build_config"
 path = "build_test.rs"
 
 [lib]
-name = "buzz_foundation_lib"
+name = "colmenis_foundation_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
+colmenis-legacy-env = { path = "../crates/legacy-env" }
 dotenvy = "0.15"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -26,9 +27,10 @@ url = "2"
 tauri-build = { version = "2.7.2", features = [] }
 
 [dependencies]
-buzz-mesh-compute = { path = "../src/bundled/mesh-compute/compute" }
-buzz-nsec-backup = { path = "../crates/nsec-backup" }
-buzz-pairing = { path = "../crates/pairing" }
+colmenis-legacy-env = { path = "../crates/legacy-env" }
+colmenis-mesh-compute = { path = "../src/bundled/mesh-compute/compute" }
+colmenis-nsec-backup = { path = "../crates/nsec-backup" }
+colmenis-pairing = { path = "../crates/pairing" }
 tokio-util = "0.7"
 tokio-tungstenite = { version = "0.29", features = ["rustls-tls-native-roots"] }
 futures-util = { version = "0.3", features = ["sink"] }
@@ -40,12 +42,12 @@ qrcode = { version = "0.14", default-features = false, features = ["svg"] }
 # Cmd shortcuts straight to the menu, so the page never sees Cmd+Z (tauri#9426).
 tauri = { version = "=2.12.4", features = [] }
 wry = { version = "=0.57.0", default-features = false, features = ["os-webview"] }
-buzzodz-plugins = { path = "../crates/plugin-manager", features = ["app"] }
-buzz-credential-store = { path = "../crates/credential-store" }
-buzz-agent-controller = { path = "../crates/agent-controller" }
+colmenisodz-plugins = { path = "../crates/plugin-manager", features = ["app"] }
+colmenis-credential-store = { path = "../crates/credential-store" }
+colmenis-agent-controller = { path = "../crates/agent-controller" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["raw_value"] }
-buzz-audio-client = { git = "https://github.com/block/buzz.git", rev = "e21606bf968b561106d6ca7272d1c6be4031366d" }
+colmenis-audio-client = { path = "../crates/audio-client" }
 rustls-native-certs = "0.8"
 tokio = { version = "1", features = ["sync", "time", "macros", "process", "io-util", "net", "signal"] }
 sha2 = "0.10"
@@ -83,7 +85,7 @@ rusqlite = { version = "0.40", features = ["bundled"] }
 
 [dev-dependencies]
 # Test-only Apps control plane fixture (`https://controlled.example`).
-buzzodz-plugins = { path = "../crates/plugin-manager", features = ["test-control-plane"] }
+colmenisodz-plugins = { path = "../crates/plugin-manager", features = ["test-control-plane"] }
 hex = "0.4"
 tokio = { version = "1", features = ["test-util"] }
 secp256k1 = { version = "0.31", features = ["std"] }

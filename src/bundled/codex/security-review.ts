@@ -7,7 +7,7 @@ import type {
 
 /** The review home, which the plugin keeps read-only to contained workers,
  * the state folder its writable names link to, and the ChatGPT workspace a
- * Buzz sign-in recorded there. */
+ * Colmenis sign-in recorded there. */
 export type ReviewHomes = () => Promise<{
   home: string;
   state: string;
@@ -32,7 +32,7 @@ async function worker(spawn: ProtectedSpawn, homes: ReviewHomes) {
   const { home, state, workspace } = await homes();
   if (!workspace || !/^[\w-]+$/.test(workspace))
     throw new Error(
-      "Codex security reviews need a ChatGPT sign-in made in Buzz, which Settings → Agent setup → Harness defaults → Codex offers while Codex is signed out. API key and keyring sign-ins can't run reviews.",
+      "Codex security reviews need a ChatGPT sign-in made in Colmenis, which Settings → Agent setup → Harness defaults → Codex offers while Codex is signed out. API key and keyring sign-ins can't run reviews.",
     );
   const known = workers.get(spawn);
   if (known?.workspace === workspace) return known.ready;
@@ -54,7 +54,7 @@ async function worker(spawn: ProtectedSpawn, homes: ReviewHomes) {
             'forced_login_method="chatgpt"',
           ],
           env: {
-            BUZZ_SECURITY_REVIEW_ONLY: "1",
+            COLMENIS_SECURITY_REVIEW_ONLY: "1",
             HOME: home,
             CODEX_HOME: home,
             CODEX_SQLITE_HOME: state,

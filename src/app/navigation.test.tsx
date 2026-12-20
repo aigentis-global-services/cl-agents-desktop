@@ -47,7 +47,11 @@ const activation = vi.hoisted(() => {
 vi.mock("../bundled", async () => ({
   bundledPlugins: [
     {
-      manifest: { id: "buzz.moderation", name: "Moderation", apiVersion: 1 },
+      manifest: {
+        id: "colmenis.moderation",
+        name: "Moderation",
+        apiVersion: 1,
+      },
       module: await import("../bundled/moderation"),
     },
     {
@@ -78,7 +82,7 @@ vi.mock("../bundled", async () => ({
       },
     },
     {
-      manifest: { id: "buzz.pairing", name: "Pair mobile", apiVersion: 1 },
+      manifest: { id: "colmenis.pairing", name: "Pair mobile", apiVersion: 1 },
       module: await import("../bundled/pairing"),
     },
   ],
@@ -118,7 +122,7 @@ it("waits for a starting plugin before opening its addressed Settings card", asy
   window.history.replaceState(
     null,
     "",
-    `/#buzz=${encodeURIComponent(JSON.stringify(target))}`,
+    `/#colmenis=${encodeURIComponent(JSON.stringify(target))}`,
   );
   const current = createServices();
   services = current;
@@ -156,7 +160,7 @@ it("waits for a cold Settings provider address until its plugin registers", asyn
   window.history.replaceState(
     null,
     "",
-    `/#buzz=${encodeURIComponent(JSON.stringify(target))}`,
+    `/#colmenis=${encodeURIComponent(JSON.stringify(target))}`,
   );
   const current = createServices();
   services = current;
@@ -257,7 +261,7 @@ it("reports a settled plugin's absent Settings provider as unavailable", async (
   window.history.replaceState(
     null,
     "",
-    `/#buzz=${encodeURIComponent(JSON.stringify(target))}`,
+    `/#colmenis=${encodeURIComponent(JSON.stringify(target))}`,
   );
   const current = createServices();
   services = current;
@@ -287,11 +291,11 @@ it("leaves the app's own navigation as the way out when Messages itself is unava
   window.history.replaceState(
     null,
     "",
-    `/#buzz=${encodeURIComponent(
+    `/#colmenis=${encodeURIComponent(
       JSON.stringify({
         version: 1,
         kind: "page",
-        pluginId: "buzz.channels",
+        pluginId: "colmenis.channels",
         pageId: "channels",
         scope: null,
       }),
@@ -319,13 +323,13 @@ it("opens Pair mobile in Personal space with no saved communities", async () => 
   const target = {
     version: 1,
     kind: "settings",
-    section: "buzz.pairing/mobile",
+    section: "colmenis.pairing/mobile",
     scope: null,
   };
   window.history.replaceState(
     null,
     "",
-    `/#buzz=${encodeURIComponent(JSON.stringify(target))}`,
+    `/#colmenis=${encodeURIComponent(JSON.stringify(target))}`,
   );
   const current = createServices();
   services = current;
@@ -358,7 +362,7 @@ const secondary = "https://membership-b.example";
 const membershipTarget = {
   version: 1 as const,
   kind: "settings" as const,
-  section: "buzz.moderation/membership",
+  section: "colmenis.moderation/membership",
   scope: { viewer: viewer.pubkey, communityOrigin: primary },
 };
 function membershipFixture() {
@@ -371,9 +375,9 @@ function membershipFixture() {
       disconnect() {}
     },
   );
-  vi.stubEnv("VITE_BUZZ_LIVE", "1");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "1");
   localStorage.setItem(
-    `buzz-client.v1:${viewer.pubkey}`,
+    `colmenis-client.v1:${viewer.pubkey}`,
     JSON.stringify({
       profile: { name: "Fixture", picture: "" },
       memberships: [
@@ -448,7 +452,7 @@ function restoreMembership() {
   window.history.replaceState(
     null,
     "",
-    `/#buzz=${encodeURIComponent(JSON.stringify(membershipTarget))}`,
+    `/#colmenis=${encodeURIComponent(JSON.stringify(membershipTarget))}`,
   );
   const current = createServices();
   services = current;
@@ -621,7 +625,7 @@ it("keeps the confirmed departure mounted through removal, then opens Personal P
   window.history.replaceState(
     null,
     "",
-    `/#buzz=${encodeURIComponent(JSON.stringify(target))}`,
+    `/#colmenis=${encodeURIComponent(JSON.stringify(target))}`,
   );
   const current = createServices();
   services = current;
@@ -694,12 +698,12 @@ it("opens removed Messages settings links at Appearance without adding a navigat
   const target = {
     version: 1,
     kind: "settings",
-    section: "buzz.channels/messages",
+    section: "colmenis.channels/messages",
   };
   window.history.replaceState(
     null,
     "",
-    `/#buzz=${encodeURIComponent(JSON.stringify(target))}`,
+    `/#colmenis=${encodeURIComponent(JSON.stringify(target))}`,
   );
   services = createServices();
   render(<App services={services} />);
@@ -740,7 +744,7 @@ it("keeps a return path for addressed plugin settings through Back and Forward",
     version: 1,
     kind: "settings",
     section: "plugins",
-    pluginId: "buzz.pairing",
+    pluginId: "colmenis.pairing",
     scope: null,
   } as const;
   const list = {
@@ -793,7 +797,7 @@ it("retires every visit to addressed plugin settings on Close", async () => {
     version: 1,
     kind: "settings",
     section: "plugins",
-    pluginId: "buzz.pairing",
+    pluginId: "colmenis.pairing",
     scope: null,
   } as const;
   const list = {
@@ -1063,7 +1067,7 @@ it("focuses Community sign-ins when a link opens Settings there, and the dialog'
   onTestFinished(() => {
     Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
   });
-  // Identity shows the section to a Buzz viewer.
+  // Identity shows the section to a Colmenis viewer.
   membershipFixture();
   const { current, errors } = await startedApp((services) => {
     const signedIn: SessionSnapshot = {

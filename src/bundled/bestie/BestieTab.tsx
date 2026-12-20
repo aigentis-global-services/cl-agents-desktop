@@ -403,7 +403,7 @@ function FeatureSwitch({
       });
     });
   const alert = error && (
-    <p role="alert" className="buzz-field-error">
+    <p role="alert" className="colmenis-field-error">
       {error}
     </p>
   );

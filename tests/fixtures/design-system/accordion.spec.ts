@@ -13,7 +13,7 @@ const divider = (row: Locator) =>
     const style = getComputedStyle(node, "::after");
     const bounds = node.getBoundingClientRect();
     const label = node
-      .querySelector(".buzz-accordion-trigger > span")
+      .querySelector(".colmenis-accordion-trigger > span")
       ?.getBoundingClientRect();
     const start = Number.parseFloat(style.insetInlineStart);
     const end = Number.parseFloat(style.insetInlineEnd);
@@ -42,7 +42,7 @@ test("popout works as a standalone list and allows multiple open rows", async ({
     exact: true,
   });
   const access = list.getByRole("button", { name: "Access", exact: true });
-  const accessRow = list.locator(".buzz-accordion-item").filter({
+  const accessRow = list.locator(".colmenis-accordion-item").filter({
     has: page.getByRole("button", { name: "Access", exact: true }),
   });
   await expect
@@ -59,8 +59,8 @@ test("popout works as a standalone list and allows multiple open rows", async ({
   await expect
     .poll(() =>
       accessRow.evaluate((row) => {
-        const trigger = row.querySelector(".buzz-accordion-trigger");
-        const body = row.querySelector(".buzz-accordion-content p");
+        const trigger = row.querySelector(".colmenis-accordion-trigger");
+        const body = row.querySelector(".colmenis-accordion-content p");
         if (!trigger || !body) return false;
         const textEdges = (element: Element) => {
           const bounds = element.getBoundingClientRect();
@@ -79,9 +79,9 @@ test("popout works as a standalone list and allows multiple open rows", async ({
       }),
     )
     .toBe(true);
-  const expanded = list.locator(".buzz-accordion-item[data-open]");
+  const expanded = list.locator(".colmenis-accordion-item[data-open]");
   await expect(expanded).toHaveCount(2);
-  const longContent = expanded.first().locator(".buzz-accordion-content");
+  const longContent = expanded.first().locator(".colmenis-accordion-content");
   await expect
     .poll(() =>
       longContent.evaluate((node) => node.scrollWidth <= node.clientWidth),
@@ -117,10 +117,10 @@ test("expanded Settings cards own adjacent borders and support caller-owned scro
     name: "Popout accordion in Settings",
   });
   const publishing = example.getByRole("button", { name: "Publishing" });
-  const notes = example.locator(".buzz-accordion").filter({
+  const notes = example.locator(".colmenis-accordion").filter({
     has: page.getByRole("button", { name: "Working notes" }),
   });
-  const card = example.locator(".buzz-accordion-item").filter({
+  const card = example.locator(".colmenis-accordion-item").filter({
     has: page.getByRole("button", { name: "Publishing" }),
   });
   const cardStyle = (property: string) =>
@@ -191,7 +191,7 @@ test("expanded Settings cards own adjacent borders and support caller-owned scro
   await expect
     .poll(() =>
       readingArea.evaluate((area) => {
-        const panel = area.closest(".buzz-accordion-panel");
+        const panel = area.closest(".colmenis-accordion-panel");
         if (!panel) return false;
         const bounds = area.getBoundingClientRect();
         const clip = panel.getBoundingClientRect();

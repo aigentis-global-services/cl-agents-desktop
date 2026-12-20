@@ -120,7 +120,7 @@ test("outside people survive Close and send reference-only with Send anyway", as
     name: "Mention people outside this channel?",
   });
   await expect(dialog).toBeVisible();
-  // block/buzz parity: this fixture cannot add members, so no Invite or Cancel.
+  // aigentis-global-services/cl-agents-core parity: this fixture cannot add members, so no Invite or Cancel.
   await expect(dialog.getByRole("button", { name: "Invite" })).toHaveCount(0);
   await expect(dialog.getByRole("button", { name: "Cancel" })).toHaveCount(0);
   await dialog.getByRole("button", { name: "Close", exact: true }).click();

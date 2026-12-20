@@ -15,7 +15,7 @@ let server, directory, fixture;
 // as mentions.spec.mjs does.
 test.beforeAll(async () => {
   const root = fileURLToPath(new URL("../../", import.meta.url));
-  directory = await mkdtemp(join(tmpdir(), "buzz-channel-completion-"));
+  directory = await mkdtemp(join(tmpdir(), "colmenis-channel-completion-"));
   const config = {
     root,
     configFile: false,
@@ -104,7 +104,7 @@ test("channel completion preserves native editing, focus, popup geometry and sig
   await expect(input).toBeFocused();
   await expect(input).toHaveJSProperty(
     "value",
-    "[\\#Other](buzz://channel/other) ",
+    "[\\#Other](colmenis://channel/other) ",
   );
   await input.press("ControlOrMeta+z");
   await expect(input).toHaveJSProperty("value", "#");
@@ -115,7 +115,7 @@ test("channel completion preserves native editing, focus, popup geometry and sig
   await input.press("Enter");
   await expect(input).toHaveJSProperty(
     "value",
-    "[\\#General](buzz://channel/c) ",
+    "[\\#General](colmenis://channel/c) ",
   );
   await expect(input.locator("[data-link-renderer]")).toHaveText("General");
   await expect(
@@ -130,7 +130,7 @@ test("channel completion preserves native editing, focus, popup geometry and sig
   await page.reload();
   await expect(input).toHaveJSProperty(
     "value",
-    "[\\#General](buzz://channel/c) ",
+    "[\\#General](colmenis://channel/c) ",
   );
   // The restored link edits as one chip with native keys: arrows step over
   // it, Delete removes it whole without exposing Markdown, undo restores it.
@@ -139,14 +139,14 @@ test("channel completion preserves native editing, focus, popup geometry and sig
   await input.press("ArrowLeft");
   await expect(input).toHaveJSProperty(
     "value",
-    "[\\#General](buzz://channel/c) ",
+    "[\\#General](colmenis://channel/c) ",
   );
   await input.press("Delete");
   await expect(input).toHaveJSProperty("value", " ");
   await input.press("ControlOrMeta+z");
   await expect(input).toHaveJSProperty(
     "value",
-    "[\\#General](buzz://channel/c) ",
+    "[\\#General](colmenis://channel/c) ",
   );
   await expect(input.locator("[data-link-renderer]")).toHaveText("General");
   await input.press("Enter");
@@ -154,7 +154,7 @@ test("channel completion preserves native editing, focus, popup geometry and sig
     .poll(() => page.evaluate(() => window.mentionFixture.publications.length))
     .toBe(1);
   const sent = await page.evaluate(() => window.mentionFixture.publications[0]);
-  expect(sent.content).toBe("[\\#General](buzz://channel/c)");
+  expect(sent.content).toBe("[\\#General](colmenis://channel/c)");
   expect(sent.tags).toContainEqual(["h", "c"]);
   expect(sent.tags.filter(([name]) => name === "p")).toEqual([]);
   await page.getByRole("button", { name: "Toggle thread" }).click();
@@ -163,7 +163,7 @@ test("channel completion preserves native editing, focus, popup geometry and sig
   await expect(input).toBeFocused();
   await expect(input).toHaveJSProperty(
     "value",
-    "[\\#Other](buzz://channel/other) ",
+    "[\\#Other](colmenis://channel/other) ",
   );
   await input.press("Enter");
   await expect
@@ -172,7 +172,7 @@ test("channel completion preserves native editing, focus, popup geometry and sig
   const reply = await page.evaluate(
     () => window.mentionFixture.publications[1],
   );
-  expect(reply.content).toBe("[\\#Other](buzz://channel/other)");
+  expect(reply.content).toBe("[\\#Other](colmenis://channel/other)");
   expect(reply.tags).toContainEqual(["e", "a".repeat(64), "", "reply"]);
   expect(reply.tags.filter(([name]) => name === "p")).toEqual([]);
   // Rich marks and autocomplete share one native transaction owner.
@@ -183,7 +183,7 @@ test("channel completion preserves native editing, focus, popup geometry and sig
     await input.press("Enter");
     await expect(input).toHaveJSProperty(
       "value",
-      "[\\#General](buzz://channel/c) ",
+      "[\\#General](colmenis://channel/c) ",
     );
     await expect(input.locator("[data-link-renderer]")).toHaveText("General");
     await expect(
@@ -239,7 +239,7 @@ test("channel completion finds an open channel the viewer has not joined", async
   await input.press("Enter");
   await expect(input).toHaveJSProperty(
     "value",
-    "[\\#Gemstones](buzz://channel/open) ",
+    "[\\#Gemstones](colmenis://channel/open) ",
   );
   // Each edit remounts the completion. While the next lookup is held, the
   // still-matching open row stays, so Enter completes instead of sending.
@@ -257,7 +257,7 @@ test("channel completion finds an open channel the viewer has not joined", async
   await input.press("Enter");
   await expect(input).toHaveJSProperty(
     "value",
-    "[\\#Gemstones](buzz://channel/open) ",
+    "[\\#Gemstones](colmenis://channel/open) ",
   );
   expect(await page.evaluate(() => window.mentionFixture.publications)).toEqual(
     [],

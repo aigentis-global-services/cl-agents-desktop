@@ -6,8 +6,8 @@
 //   and an open subscription streams it.
 //
 // A channel reported without continuity is caught up by a read, so the oracle
-// then counts every stored message as held. The relay model follows block/buzz
-// (`crates/buzz-relay`): it accepts `created_at` up to 900 s in the past,
+// then counts every stored message as held. The relay model follows aigentis-global-services/cl-agents-core
+// (`crates/colmenis-relay`): it accepts `created_at` up to 900 s in the past,
 // replays stored events per filter, newest first, up to the filter's limit,
 // and fans each new event out to every open subscription it matches. It does
 // not model the relay gaps the docs list as known (a send-buffer drop, filters
@@ -42,7 +42,7 @@ class ModelRelay {
   downUntil = 0;
   /** Channels the viewer may read. A REQ leaves out a channel it cannot read,
    * with no CLOSED, and access lost later leaves it out too; only a new REQ
-   * after a grant includes it again (block/buzz `bridge.rs`). */
+   * after a grant includes it again (aigentis-global-services/cl-agents-core `bridge.rs`). */
   access = new Set<string>();
   /** Called for each REQ with the time until its replay ends. */
   onReq?: (socket: ModelSocket, id: string, delay: number) => void;

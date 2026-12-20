@@ -1390,7 +1390,7 @@ export function createTabs({
       setError("");
       const next = {
         ...draft,
-        workspace: draft.workspace.trim() || "~/.buzz",
+        workspace: draft.workspace.trim() || "~/.colmenis",
       };
       // A Custom agent's save drops a mark left from before, which a later
       // blank synced model would otherwise turn back on.
@@ -1604,7 +1604,7 @@ export function createTabs({
         }}
       >
         {execution?.error && (
-          <p role="alert" className="buzz-field-error">
+          <p role="alert" className="colmenis-field-error">
             {execution.error}
           </p>
         )}
@@ -1619,7 +1619,7 @@ export function createTabs({
             ref={saveErrorRef}
             tabIndex={-1}
             role="alert"
-            className="buzz-field-error"
+            className="colmenis-field-error"
           >
             {error}
           </p>

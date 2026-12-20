@@ -95,7 +95,7 @@ export function browserReadPublisherLock(
   if (typeof navigator === "undefined" || !navigator.locks) return;
   return (signal, work) =>
     navigator.locks.request(
-      `buzz-read-state:${scope}`,
+      `colmenis-read-state:${scope}`,
       { mode: "exclusive", signal },
       work,
     );

@@ -4,14 +4,14 @@ import type { Host, HostResponse } from "../../../features/host/service";
 import { createKnownCommunitiesClient } from "./client";
 
 beforeEach(() => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
 });
 afterEach(() => {
   vi.unstubAllEnvs();
 });
 const url = "wss://primary.example";
 const route = (path: string) =>
-  `https://builderlab.example/api/goose/v1/buzz/known-communities/${path}`;
+  `https://builderlab.example/api/goose/v1/colmenis/known-communities/${path}`;
 const response = (body: unknown, status = 200): HostResponse => ({
   status,
   headers: {},

@@ -69,7 +69,7 @@ it("keeps account verification non-cancellable after the browser guidance deadli
 });
 
 it("sends FI account recovery to Identity without ending the shared session", () => {
-  vi.stubEnv("VITE_BUZZ_FEDERATED_IDENTITY", "1");
+  vi.stubEnv("VITE_COLMENIS_FEDERATED_IDENTITY", "1");
   const session = createTestSession(async () => credential);
   const signOut = vi.spyOn(session, "signOut");
   const openIdentity = vi.fn();
@@ -425,7 +425,7 @@ it("stays absent for an existing account and returns on explicit sign-out", asyn
 });
 
 it("loads the pane after a late sign-in without waiting for focus return", async () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   const signedIn = deferred<Credential>();
   const started = deferred<void>();
   const pubkey = "ab".repeat(32);

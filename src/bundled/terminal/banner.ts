@@ -1,16 +1,16 @@
-/** Compact three-cell strokes on a staggered hexagon field. Decoration only. */
+/** Compact three-cell strokes on a staggered hexagon field. Decoration only.
+ * The mark is a honeycomb cell: a flat-topped hexagon outline, 38 x 12 cells. */
 const WORDMARK = Array.from({ length: 12 }, (_, y) =>
-  [..."buzz"].flatMap((letter, index) => [
-    ...Array.from({ length: 8 }, (_, x) => {
-      if (y < 3) return letter === "b" && x < 3;
-      const bar = y < 5 || y >= 10;
-      if (letter === "b") return x < 3 || x >= 5 || bar;
-      if (letter === "u") return x < 3 || x >= 5 || y >= 10;
-      const diagonal = Math.round(5 * (1 - (y - 3) / 8));
-      return bar || (x >= diagonal && x < diagonal + 3);
-    }),
-    ...(index < 3 ? [false, false] : []),
-  ]),
+  Array.from({ length: 38 }, (_, x) => {
+    const inside = (halfWidth: number, halfHeight: number) => {
+      const dy = Math.abs(y - 5.5);
+      const dx = Math.abs(x - 18.5);
+      return (
+        dy <= halfHeight && dx <= halfWidth - (dy * halfWidth) / 2 / halfHeight
+      );
+    };
+    return inside(16, 6) && !inside(11, 3.5);
+  }),
 );
 
 export function buildTerminalBanner(width: number, height: number) {

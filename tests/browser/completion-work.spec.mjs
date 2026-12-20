@@ -136,7 +136,7 @@ test("qualified names preserve keyboard selection and completed-name dismissal",
   page,
 }) => {
   await page.addInitScript(() => {
-    localStorage.setItem("buzz-remember-mentioned-agents.v1", "off");
+    localStorage.setItem("colmenis-remember-mentioned-agents.v1", "off");
   });
   await page.goto("/tests/fixtures/mentions.html?identity-names");
   const input = page.getByRole("textbox", { name: "Message #General" });
@@ -320,7 +320,7 @@ for (const row of ["people", "supplement"]) {
     page,
   }) => {
     await page.addInitScript(() => {
-      localStorage.setItem("buzz-remember-mentioned-agents.v1", "off");
+      localStorage.setItem("colmenis-remember-mentioned-agents.v1", "off");
     });
     await page.goto("/tests/fixtures/mentions.html?supplement");
     const input = page.getByRole("textbox", { name: "Message #General" });

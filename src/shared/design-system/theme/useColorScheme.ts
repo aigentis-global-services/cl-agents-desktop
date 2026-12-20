@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from "react";
 
-const STORAGE_KEY = "buzz-design-viewer-color-scheme";
+const STORAGE_KEY = "colmenis-design-viewer-color-scheme";
 let persistenceError = false;
 
 export type ColorScheme = "light" | "dark";

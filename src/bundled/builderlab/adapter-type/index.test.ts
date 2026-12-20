@@ -24,7 +24,7 @@ const response = (value: unknown): HostResponse => ({
   body: JSON.stringify(value),
 });
 beforeEach(() => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   const storage = new Map<string, string>();
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => storage.get(key) ?? null,
@@ -177,7 +177,7 @@ it.each(["account", "server"])(
     await first.remote.provision(provision);
     first.session.dispose();
     if (changed === "server")
-      vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://other.example");
+      vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://other.example");
     const other = await fixture(
       changed === "account" ? "account-b" : "account-a",
     );
@@ -258,7 +258,7 @@ it.each(["activation", "creation"])(
       h.request.mock.calls.map(([input]) => input.url.split("/").at(-1)),
     ).toEqual(operation === "activation" ? [] : ["register-agent"]);
     expect(
-      localStorage.getItem(`buzz.builderlab.adapter-identity.v1:${pubkey}`),
+      localStorage.getItem(`colmenis.builderlab.adapter-identity.v1:${pubkey}`),
     ).toBeNull();
   },
 );

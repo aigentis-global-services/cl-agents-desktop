@@ -14,6 +14,8 @@ import {
   unreadCoordinate,
   type ReadState,
 } from "./read-state-model";
+// Storage name, kept so saved data stays readable.
+const DATABASE = "buzz-read-state-v1";
 
 import {
   markMessage,
@@ -446,7 +448,7 @@ export function readJournal(raw: unknown, viewer: string): ReadJournal {
 }
 function openDatabase() {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open("buzz-read-state-v1", 1);
+    const request = indexedDB.open(DATABASE, 1);
     request.onupgradeneeded = () =>
       request.result.createObjectStore("partitions");
     request.onsuccess = () => {

@@ -22,7 +22,7 @@ afterEach(() => {
 
 test("native GIF search follows only the advertised relay route, never the broker", async () => {
   vi.stubGlobal("navigator", { platform: "MacIntel", language: "en-US" });
-  vi.stubEnv("VITE_BUZZ_LIVE", "0");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "0");
   vi.stubGlobal(
     "fetch",
     vi.fn(() => {
@@ -46,7 +46,7 @@ test("native GIF search follows only the advertised relay route, never the broke
         status,
         headers: {},
         body: JSON.stringify({
-          supported_extensions: ["buzz-gif"],
+          supported_extensions: ["colmenis-gif"],
           gif: { provider: "klipy", search },
         }),
       };
@@ -92,7 +92,7 @@ test.each(["http", "transport", "provider"])(
   "native GIF search forgets a stale route after a %s failure",
   async (failure) => {
     vi.stubGlobal("navigator", { platform: "MacIntel", language: "en-US" });
-    vi.stubEnv("VITE_BUZZ_LIVE", "0");
+    vi.stubEnv("VITE_COLMENIS_LIVE", "0");
     const community = `https://gif-${failure}-failure.test`;
     const paths: string[] = [];
     let supported = true;
@@ -104,7 +104,7 @@ test.each(["http", "transport", "provider"])(
           status: 200,
           headers: {},
           body: JSON.stringify({
-            supported_extensions: supported ? ["buzz-gif"] : [],
+            supported_extensions: supported ? ["colmenis-gif"] : [],
             gif: { provider: "klipy", search: "/gifs/search" },
           }),
         };
@@ -152,7 +152,7 @@ test.each(["http", "transport", "provider"])(
 
 test("canceling a native GIF search cancels it natively and retains the shared capability", async () => {
   vi.stubGlobal("navigator", { platform: "MacIntel", language: "en-US" });
-  vi.stubEnv("VITE_BUZZ_LIVE", "0");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "0");
   const community = "https://gif-canceled-search.test";
   const paths: string[] = [];
   const ids: (string | undefined)[] = [];
@@ -172,7 +172,7 @@ test("canceling a native GIF search cancels it natively and retains the shared c
         status: 200,
         headers: {},
         body: JSON.stringify({
-          supported_extensions: ["buzz-gif"],
+          supported_extensions: ["colmenis-gif"],
           gif: { provider: "klipy", search: "/gifs/search" },
         }),
       };
@@ -206,7 +206,7 @@ describe("relay KLIPY capability", () => {
   test("accepts only the advertised relay-relative provider path", () => {
     expect(
       relayKlipySearchPath({
-        supported_extensions: ["buzz-gif"],
+        supported_extensions: ["colmenis-gif"],
         gif: { provider: "klipy", search: "/gifs/search" },
       }),
     ).toBe("/gifs/search");
@@ -219,7 +219,7 @@ describe("relay KLIPY capability", () => {
     ])
       expect(
         relayKlipySearchPath({
-          supported_extensions: ["buzz-gif"],
+          supported_extensions: ["colmenis-gif"],
           gif: { provider: "klipy", search },
         }),
       ).toBeNull();
@@ -234,7 +234,7 @@ describe("relay KLIPY capability", () => {
     ).toBeNull();
     expect(
       relayKlipySearchPath({
-        supported_extensions: ["buzz-gif"],
+        supported_extensions: ["colmenis-gif"],
         gif: { provider: "other", search: "/gifs/search" },
       }),
     ).toBeNull();
@@ -243,10 +243,10 @@ describe("relay KLIPY capability", () => {
 
 test("communityFromScope separates an HTTPS community from its viewer", () => {
   const viewer = "a".repeat(64);
-  expect(communityFromScope(`https://buzz.example:${viewer}`)).toBe(
-    "https://buzz.example",
+  expect(communityFromScope(`https://colmenis.example:${viewer}`)).toBe(
+    "https://colmenis.example",
   );
-  expect(communityFromScope(`http://buzz.example:${viewer}`)).toBeNull();
+  expect(communityFromScope(`http://colmenis.example:${viewer}`)).toBeNull();
   expect(communityFromScope("not-a-session-scope")).toBeNull();
 });
 

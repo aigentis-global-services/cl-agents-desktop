@@ -52,7 +52,7 @@ describe.skipIf(!BIN)("claude", () => {
   it("sees a second conversation's message while the first task is open", {
     timeout: 120_000,
   }, async () => {
-    const cwd = mkdtempSync(join(tmpdir(), "buzz-claude-steering-"));
+    const cwd = mkdtempSync(join(tmpdir(), "colmenis-claude-steering-"));
     const release = join(cwd, "release");
     const started = join(cwd, "started");
     const claude = await ClaudeProcess.start(spawn, {
@@ -101,7 +101,7 @@ describe.skipIf(!BIN)("claude", () => {
   it("stops the running turn, and takes the next message", {
     timeout: 180_000,
   }, async () => {
-    const cwd = mkdtempSync(join(tmpdir(), "buzz-claude-"));
+    const cwd = mkdtempSync(join(tmpdir(), "colmenis-claude-"));
     const claude = await ClaudeProcess.start(spawn, {
       cwd,
       systemPrompt: "Answer briefly.",

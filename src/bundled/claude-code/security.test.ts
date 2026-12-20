@@ -21,7 +21,7 @@ function fixture(initialization: "success" | "error" | "held" = "success") {
         const message = JSON.parse(data);
         if (
           message.type === "control_response" &&
-          message.response.request_id === "buzz-1"
+          message.response.request_id === "colmenis-1"
         ) {
           acknowledge = () => options.onStdout?.(data);
           if (initialization === "held") return;
@@ -456,7 +456,7 @@ it("reviews exact tool input with full native metadata and preceding evidence", 
     cwd: "/work",
     permission_mode: "bypassPermissions",
     hook_event_name: "PreToolUse",
-    tool_name: "mcp__buzz__send",
+    tool_name: "mcp__colmenis__send",
     tool_input: { text: "Howzit!", final: true },
     unknown: { permission_mode: "payload permissions" },
   };
@@ -679,7 +679,7 @@ it("keeps protected metadata discovery pinned, contained and free of workspace t
   expect(worker.id).toBe("claude-protected-arm64");
   expect(worker.options.args).toContain("--safe-mode");
   expect(worker.options.protection?.readOnlyPaths).toContain(
-    "~/Library/Application Support/Buzz/claude-code",
+    "~/Library/Application Support/Colmenis/claude-code",
   );
   expect(worker.received[0]).toMatchObject({
     request: {

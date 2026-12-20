@@ -4,8 +4,8 @@ export const inject = ["agents"];
 export function apply({ agents }) {
   agents.addAttentionSource({
     id: "command",
-    description: "Run a command using the scheduling agent's Buzz identity",
-    configExample: { command: ["bash", "-c", "buzz tools"] },
+    description: "Run a command using the scheduling agent's Colmenis identity",
+    configExample: { command: ["bash", "-c", "colmenis tools"] },
     async run({ watch, signal, emit, spawn }) {
       const command = watch.config.command;
       if (

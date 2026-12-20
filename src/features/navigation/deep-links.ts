@@ -6,7 +6,12 @@ import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import { parseInviteLink, type InviteLink } from "../communities/invite-link";
 import { communityDestination } from "../communities/destination";
 import type { ClientSnapshot } from "../communities/service";
-import { agentCardTarget, parseBuzzLink, settingsTarget } from "./buzz-links";
+import {
+  agentCardTarget,
+  canonicalAppLink,
+  parseColmenisLink,
+  settingsTarget,
+} from "./colmenis-links";
 import { newMessageTarget } from "../channel-navigation/new-message-route";
 import { entityTarget } from "../repos/routes";
 import type { Navigation, OpenFailure, OpenResult } from "./controller";
@@ -29,7 +34,7 @@ export type DeepLinkHost = Readonly<{
   navigation: Pick<Navigation, "open" | "snapshot" | "subscribe">;
   /** Host-only: record an ingress that produced no destination. */
   fail(reason: OpenFailure, retry?: () => Promise<OpenResult>): void;
-  /** Explain a link that names no Buzz destination. */
+  /** Explain a link that names no Colmenis destination. */
   rejected(): void;
   /** A newer link names a destination, so an earlier rejection's notice is stale. */
   accepted(): void;
@@ -46,25 +51,25 @@ type Client = Pick<ClientSnapshot, "status" | "viewer" | "selected">;
 
 // Require the canonical scheme here. The native URL parser may already have
 // normalized its case before this bridge receives it. Every address outside the
-// Buzz link grammar, unknown hosts included, parses to null. Beyond the Buzz
-// forms, the app answers only bare `buzz://` and `buzz://sign-in`, and only at
+// Colmenis link grammar, unknown hosts included, parses to null. Beyond the Colmenis
+// forms, the app answers only bare `colmenis://` and `colmenis://sign-in`, and only at
 // OS ingress (`bindDeepLinks`); they parse to null too, so content keeps them as
 // plain text.
-const buzzLink = (url: unknown) =>
-  typeof url === "string" && url.startsWith("buzz:")
-    ? parseBuzzLink(url)
+const colmenisLink = (url: unknown) =>
+  typeof url === "string" && canonicalAppLink(url).startsWith("colmenis:")
+    ? parseColmenisLink(url)
     : null;
 
 /** Decide what one OS URL means for the signed-in client. The OS ingress accepts
- * the Buzz link forms, `buzz://message?channel=&id=[&thread=]` and
- * `buzz://channel/<id>`, which carry no community and so bind to the selected one.
+ * the Colmenis link forms, `colmenis://message?channel=&id=[&thread=]` and
+ * `colmenis://channel/<id>`, which carry no community and so bind to the selected one.
  * A bound target still passes the usual viewer, membership and channel checks;
  * nothing here grants access. */
 export function deepLinkStep(
   url: string,
   client: Pick<Client, "viewer" | "selected">,
 ): DeepLinkStep {
-  const link = buzzLink(url);
+  const link = colmenisLink(url);
   if (!link) return { fail: "invalid-target" };
   try {
     if (link.format === "plugin-install")
@@ -83,7 +88,7 @@ export function deepLinkStep(
         open: {
           version: 1,
           kind: "page",
-          pluginId: "buzz.repos",
+          pluginId: "colmenis.repos",
           pageId: "repos",
           scope: {
             viewer: client.viewer,
@@ -134,9 +139,9 @@ export function deepLinkStep(
   }
 }
 
-// Bare `buzz://`, with Windows' optional root path; any query or fragment is
-// ignored, as unknown parameters are on Buzz links.
-const OPEN_APP_LINK = /^buzz:\/\/\/?(?:[?#].*)?$/;
+// Bare `colmenis://`, with Windows' optional root path; any query or fragment is
+// ignored, as unknown parameters are on Colmenis links.
+const OPEN_APP_LINK = /^colmenis:\/\/\/?(?:[?#].*)?$/;
 
 /** Latest intent wins, as with a user's navigation. At most one unbound URL is
  * retained. Once bound, the ordinary controller owns presentation and retry. */
@@ -193,7 +198,7 @@ export function bindDeepLinks(
       return host.navigation.open({
         version: 1,
         kind: "page",
-        pluginId: "buzz.inbox",
+        pluginId: "colmenis.inbox",
         pageId: "inbox",
         scope,
       });
@@ -287,7 +292,11 @@ export function bindDeepLinks(
         const launch = !running;
         let urls: readonly string[];
         try {
-          urls = await shell.take();
+          // Legacy `buzz:` links open the app too; everything below reads
+          // them as `colmenis:` links.
+          urls = (await shell.take()).map((url) =>
+            typeof url === "string" ? canonicalAppLink(url) : url,
+          );
         } catch (error) {
           if (!closed)
             console.error("Could not read pending deep links", error);
@@ -297,10 +306,10 @@ export function bindDeepLinks(
           continue;
         // Two ingress-only links name no destination; neither is held, bound
         // or rejected, and they follow different selection rules:
-        // - Bare `buzz://` (Builderlab's "Open Buzz app") only asks for the
+        // - Bare `colmenis://` (Builderlab's "Open Colmenis app") only asks for the
         //   app, which native has already brought forward. Selection skips it,
         //   so it never displaces a real link, in this batch or already held.
-        // - `buzz://sign-in` (the account pages' "Open Buzz") wins selection
+        // - `colmenis://sign-in` (the account pages' "Open Colmenis") wins selection
         //   like any other latest link, so earlier links in this batch are
         //   dropped, then asks first-run to sign in again
         //   (`identity/sign-in-requests.ts`). A link already held stays held.
@@ -317,7 +326,7 @@ export function bindDeepLinks(
           requestSignIn();
           continue;
         }
-        const plugin = parseBuzzLink(url)?.format === "plugin-install";
+        const plugin = parseColmenisLink(url)?.format === "plugin-install";
         if (epoch !== clientEpoch && !plugin) continue;
         const client = communities.snapshot();
         const invite = parseInviteLink(url);
@@ -327,7 +336,7 @@ export function bindDeepLinks(
           invite,
           authorization,
           plugin,
-          invalid: !invite && !authorization && !buzzLink(url),
+          invalid: !invite && !authorization && !colmenisLink(url),
           launch,
           viewer: client.viewer,
           selected: client.selected,

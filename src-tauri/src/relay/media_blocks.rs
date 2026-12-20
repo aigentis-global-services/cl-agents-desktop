@@ -1,4 +1,4 @@
-//! Ranged `buzz-media` reads served from aligned, shared blocks.
+//! Ranged `colmenis-media` reads served from aligned, shared blocks.
 //!
 //! WebKit hands custom-scheme `<video>` loads to AVFoundation, which reads the
 //! file in exact, mostly 8-byte to 4 KiB, ranges. One signed relay GET per read

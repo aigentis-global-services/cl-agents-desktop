@@ -101,19 +101,19 @@ const allCodeBlocks: readonly Contribution<CodeBlockRenderer>[] = [
     action: MermaidExpand,
   },
   {
-    id: "buzz-chart",
-    key: "gallery/buzz-chart",
+    id: "colmenis-chart",
+    key: "gallery/colmenis-chart",
     pluginId: "gallery",
     revision: "1",
     title: "Chart",
-    matches: (language) => language.toLowerCase() === "buzz-chart",
+    matches: (language) => language.toLowerCase() === "colmenis-chart",
     component: Chart,
     action: ChartExpand,
   },
 ];
 const codeBlocks =
   new URLSearchParams(location.search).get("charts") === "off"
-    ? allCodeBlocks.filter((block) => block.id !== "buzz-chart")
+    ? allCodeBlocks.filter((block) => block.id !== "colmenis-chart")
     : allCodeBlocks;
 const emptyTools: ReturnType<ConversationExtensions["tools"]["snapshot"]> = [];
 const subscribe = () => () => {};
@@ -135,7 +135,7 @@ function Specimen({ example }: { example: Example }) {
       className="message-gallery-example"
       aria-labelledby={`label-${example.id}`}
     >
-      <header data-buzz-ui="">
+      <header data-colmenis-ui="">
         <h3 id={`label-${example.id}`} className="text-label">
           {example.title}
         </h3>
@@ -203,7 +203,7 @@ function Specimen({ example }: { example: Example }) {
             aria-label="Sample thread replies"
             className="message-gallery-thread"
           >
-            <p data-buzz-ui="" className="text-body-sm text-tertiary">
+            <p data-colmenis-ui="" className="text-body-sm text-tertiary">
               Sample thread replies
             </p>
             {[
@@ -232,7 +232,7 @@ function Specimen({ example }: { example: Example }) {
         )}
         {action && (
           <p
-            data-buzz-ui=""
+            data-colmenis-ui=""
             role="status"
             className="text-body-sm text-tertiary"
           >
@@ -253,7 +253,7 @@ function Gallery() {
   const [revision, setRevision] = useState(0);
   return (
     <div className="message-gallery">
-      <div data-buzz-ui="" className="message-gallery-controls">
+      <div data-colmenis-ui="" className="message-gallery-controls">
         <fieldset
           aria-label="Message categories"
           className="message-gallery-options"
@@ -306,7 +306,7 @@ function Gallery() {
               aria-labelledby={`group-${item.id}`}
               className="message-gallery-group"
             >
-              <header data-buzz-ui="">
+              <header data-colmenis-ui="">
                 <h2 id={`group-${item.id}`} className="text-heading">
                   {item.title}
                 </h2>
@@ -318,7 +318,7 @@ function Gallery() {
             </section>
           ))}
       </div>
-      <footer data-buzz-ui="" className="text-body-sm text-tertiary">
+      <footer data-colmenis-ui="" className="text-body-sm text-tertiary">
         Rendered by MessageRow, MessageMarkdown, MembershipRow, DeliveryNotice,
         the bundled link and diff renderers, and the app’s attachment
         components. Composer, presence, unread tracking, history loading, and

@@ -341,7 +341,7 @@ test("closing a profile beside a main thread preserves the thread destination", 
   page,
 }) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-thread-placement.v1", "main"),
+    localStorage.setItem("colmenis-thread-placement.v1", "main"),
   );
   await page.goto("/tests/fixtures/profiles.html");
   await page
@@ -690,14 +690,14 @@ test("profile plumbing: exact avatar/mention targets, thread enrichment, lifecyc
   );
   await page
     .locator(
-      '.buzz-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
+      '.colmenis-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
     )
     .click();
   await expect(mention).toBeFocused();
   await mention.press("Space");
   await expect(key).toHaveText(npubs.mic);
   await page.evaluate(() =>
-    window.profilesFixture.change("disable", "buzz.profiles"),
+    window.profilesFixture.change("disable", "colmenis.profiles"),
   );
   await expect(panel).toHaveCount(0);
   await expect(mention).toHaveCount(0);
@@ -707,7 +707,7 @@ test("profile plumbing: exact avatar/mention targets, thread enrichment, lifecyc
       .locator('span[data-mention-kind="person"][data-mention-name="Mic"]'),
   ).toBeVisible();
   await page.evaluate(() =>
-    window.profilesFixture.change("enable", "buzz.profiles"),
+    window.profilesFixture.change("enable", "colmenis.profiles"),
   );
   await expect(mention).toHaveCount(1);
   await expect(panel).toHaveCount(0);
@@ -774,7 +774,7 @@ test("profile plumbing: exact avatar/mention targets, thread enrichment, lifecyc
   );
   await page
     .locator(
-      '.buzz-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
+      '.colmenis-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
     )
     .click();
   await expect(
@@ -784,7 +784,7 @@ test("profile plumbing: exact avatar/mention targets, thread enrichment, lifecyc
   ).toBeFocused();
   await page
     .locator(
-      '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button[aria-label^="Close "]',
+      '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button[aria-label^="Close "]',
     )
     .click();
   const missingKey = await page.evaluate(
@@ -908,7 +908,7 @@ test("contextual panel callbacks retire with opening, channel, contribution and 
   expect(await invoke()).toBe(false);
   await page
     .locator(
-      '.buzz-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
+      '.colmenis-tabs-item:not(:has([data-tab-value^="thread:"])) > button[aria-label^="Close "]',
     )
     .click();
   await capture();
@@ -1003,8 +1003,8 @@ test("member rows hand off to Profiles without trapping or losing keyboard focus
     includeHidden: true,
   });
   // The popup owns modal semantics; the active step owns the visible card.
-  const surface = dialog.locator(".buzz-dialog-step:not([inert])");
-  const body = dialog.locator(".buzz-dialog-body");
+  const surface = dialog.locator(".colmenis-dialog-step:not([inert])");
+  const body = dialog.locator(".colmenis-dialog-body");
   const group = dialog.getByRole("region", { name: "People", exact: true });
   const list = dialog.getByRole("region", { name: "Member list", exact: true });
   const search = dialog.getByRole("searchbox");
@@ -1029,7 +1029,7 @@ test("member rows hand off to Profiles without trapping or losing keyboard focus
       await expect(body).toHaveCSS("overflow-y", "hidden");
       const bodyBounds = await list.locator("..").boundingBox();
       const footerBounds = await dialog
-        .locator(".buzz-dialog-actions")
+        .locator(".colmenis-dialog-actions")
         .boundingBox();
       // The roster scrolls inside the body, above the Copy link / Done footer.
       expect(bodyBounds.y + bodyBounds.height).toBeLessThanOrEqual(
@@ -1046,7 +1046,7 @@ test("member rows hand off to Profiles without trapping or losing keyboard focus
       await expect(group).toHaveCSS("overflow-y", "visible");
       const member = group.getByRole("listitem").first();
       await expect(member).toHaveCSS("padding-inline-end", "0px");
-      const header = dialog.locator(".buzz-dialog-header");
+      const header = dialog.locator(".colmenis-dialog-header");
       await expect(
         dialog.getByRole("button", { name: "Refresh member data" }),
       ).toHaveCount(0);
@@ -1287,7 +1287,7 @@ test("member rows hand off to Profiles without trapping or losing keyboard focus
   }
   await dialog.getByRole("button", { name: "Close" }).click();
   await page.evaluate(() =>
-    window.profilesFixture.change("disable", "buzz.profiles"),
+    window.profilesFixture.change("disable", "colmenis.profiles"),
   );
   await members.click();
   await expect(
@@ -1473,14 +1473,14 @@ test("profile preview fits enlarged text and stops its status with reduced motio
 }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 600 });
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-font-scale.v1", "2"),
+    localStorage.setItem("colmenis-font-scale.v1", "2"),
   );
   await page.goto("/tests/fixtures/profiles.html?long-status");
   const avatar = page.getByRole("button", {
     name: "View Viewer profile",
     exact: true,
   });
-  await expect(page.locator("html")).toHaveCSS("--buzz-text-scale", "2");
+  await expect(page.locator("html")).toHaveCSS("--colmenis-text-scale", "2");
   await expect(avatar).toBeVisible();
   await page.getByRole("button", { name: "Toggle appearance" }).focus();
   for (let i = 0; i < 20; i++) {
@@ -1569,7 +1569,7 @@ test("profile preview names its status emoji above the card and stays open over 
   await expect(preview).toBeVisible();
   await preview.getByText("🇺🇸", { exact: true }).first().hover();
   await page.clock.runFor(300);
-  const hint = page.locator(".buzz-tooltip[data-open]");
+  const hint = page.locator(".colmenis-tooltip[data-open]");
   await expect(hint).toHaveText(":us:");
   // The hint covers the card's name row. Assert paint order, not visibility:
   // Base UI makes a non-hoverable hint pass the pointer through, so restore

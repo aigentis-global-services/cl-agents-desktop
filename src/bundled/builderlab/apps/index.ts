@@ -1,6 +1,6 @@
 // Builderlab Apps for local agents: tools that create, deploy and share a
 // web app with the plugin's Builderlab sign-in, and a side panel that
-// shows a deployed app in Buzz's browser view.
+// shows a deployed app in Colmenis's browser view.
 import { createElement, useSyncExternalStore } from "react";
 import type { PluginModule } from "../../../plugins/api";
 import type { PanelProps } from "../../../features/panels/service";

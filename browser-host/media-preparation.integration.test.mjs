@@ -6,7 +6,7 @@ import { Readable } from "node:stream";
 import { expect, test } from "vitest";
 import { prepareMedia } from "./media-preparation.mjs";
 
-// Match block/buzz: real conversion tests return early when optional host tools
+// Match aigentis-global-services/cl-agents-core: real conversion tests return early when optional host tools
 // are absent. Installed tools must still succeed; conversion failures are not skipped.
 function mediaToolVersion(name) {
   try {
@@ -60,7 +60,7 @@ test("tiled HEIC preparation preserves the full image dimensions", async () => {
 test("video preparation shrinks Retina screen recordings into the relay envelope", async () => {
   if (mediaToolVersion("ffmpeg") === null) return;
   if (mediaToolVersion("ffprobe") === null) return;
-  const directory = await mkdtemp(join(tmpdir(), "buzz-envelope-"));
+  const directory = await mkdtemp(join(tmpdir(), "colmenis-envelope-"));
   try {
     // A full-screen Retina capture: short edge 2234 > 2160, and a naive
     // scale would give an odd 3341 width that padding blackens.

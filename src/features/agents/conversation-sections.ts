@@ -13,7 +13,7 @@ import type { AgentKey } from "./membership";
 import type { AgentStore } from "./store";
 
 export const CONVERSATION_SECTIONS_PREFIX =
-  "buzz.agents.conversation-sections.v1:";
+  "colmenis.agents.conversation-sections.v1:";
 /** The most UTF-8 bytes one conversation's texts have together. */
 export const CONVERSATION_SECTIONS_BYTES = 12 * 1024;
 const storageKey = (scope: string, agent: AgentKey, conversation: string) =>

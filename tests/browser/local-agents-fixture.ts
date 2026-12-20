@@ -15,8 +15,8 @@ import type { RelayData } from "../../src/features/relay/service";
 // the agent's memory.
 export const localAgentKey =
   "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798";
-const resumable = import.meta.env.VITE_BUZZ_TEST_RESUME_AGENTS === true;
-const identityKey = "buzz-test-resumable-agent";
+const resumable = import.meta.env.VITE_COLMENIS_TEST_RESUME_AGENTS === true;
+const identityKey = "colmenis-test-resumable-agent";
 let identities: AgentIdentity[] = resumable
   ? JSON.parse(sessionStorage.getItem(identityKey) ?? "[]")
   : [];

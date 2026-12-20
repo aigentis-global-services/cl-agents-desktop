@@ -1,9 +1,9 @@
-use buzzodz_plugins::{bundled_manifests, sign_release, Manager};
+use colmenisodz_plugins::{bundled_manifests, sign_release, Manager};
 use image::{codecs::png::PngEncoder, ExtendedColorType, ImageEncoder as _};
 use nostr::key::SecretKey;
 use std::{fs, path::PathBuf};
 
-// Public, synthetic fixture key; never read a saved Buzz identity in these tests.
+// Public, synthetic fixture key; never read a saved Colmenis identity in these tests.
 const TEST_KEY: &str = "0000000000000000000000000000000000000000000000000000000000000001";
 
 fn sign(source: &std::path::Path) {
@@ -186,14 +186,14 @@ fn fixture() -> (tempfile::TempDir, Manager, PathBuf) {
 
 #[test]
 fn unsigned_external_packages_are_rejected_without_affecting_bundled_plugins() {
-    if std::env::var("BUZZ_REQUIRE_PLUGIN_SIGNATURES").as_deref() != Ok("1") {
+    if std::env::var("COLMENIS_REQUIRE_PLUGIN_SIGNATURES").as_deref() != Ok("1") {
         let output = std::process::Command::new(std::env::current_exe().unwrap())
             .args([
                 "--exact",
                 "unsigned_external_packages_are_rejected_without_affecting_bundled_plugins",
                 "--nocapture",
             ])
-            .env("BUZZ_REQUIRE_PLUGIN_SIGNATURES", "1")
+            .env("COLMENIS_REQUIRE_PLUGIN_SIGNATURES", "1")
             .output()
             .unwrap();
         assert!(
@@ -214,7 +214,7 @@ fn unsigned_external_packages_are_rejected_without_affecting_bundled_plugins() {
     assert!(catalog
         .plugins
         .iter()
-        .any(|plugin| plugin.manifest.id == "buzz.channels" && plugin.enabled));
+        .any(|plugin| plugin.manifest.id == "colmenis.channels" && plugin.enabled));
     sign(&source);
     manager.install(&source).unwrap();
     manager.change("enable", "example.page").unwrap();
@@ -223,7 +223,7 @@ fn unsigned_external_packages_are_rejected_without_affecting_bundled_plugins() {
 #[test]
 fn unsigned_plugins_work_by_default_without_disabling_verification() {
     use std::process::Command;
-    const FLAG: &str = "BUZZ_REQUIRE_PLUGIN_SIGNATURES";
+    const FLAG: &str = "COLMENIS_REQUIRE_PLUGIN_SIGNATURES";
     // Isolate the launch environment from the other tests in this process.
     if std::env::var_os(FLAG).is_some() {
         let output = Command::new(std::env::current_exe().unwrap())
@@ -253,7 +253,7 @@ fn unsigned_plugins_work_by_default_without_disabling_verification() {
         r#"{"id":"example.page","name":"Example","apiVersion":1,"host":{"files":true}}"#,
     )
     .unwrap();
-    let preview = buzzodz_plugins::imports::prepare_folder(&source).unwrap();
+    let preview = colmenisodz_plugins::imports::prepare_folder(&source).unwrap();
     assert_eq!(preview.preview.candidates.len(), 1);
     assert!(preview.preview.candidates[0].publisher.is_none());
     let revision = preview.preview.candidates[0].revision.clone();
@@ -283,7 +283,7 @@ fn unsigned_plugins_work_by_default_without_disabling_verification() {
         Some("false"),
         Some("true"),
     ] {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_buzzodz"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_colmenisodz"));
         command.args([
             "--home",
             temp.path().to_str().unwrap(),
@@ -665,7 +665,7 @@ fn accepting_reload_permissions_does_not_accept_a_different_publisher() {
         .unwrap()
         .contains("Publisher changed"));
     let after = manager.catalog().unwrap();
-    let plugin = |catalog: buzzodz_plugins::Catalog| {
+    let plugin = |catalog: colmenisodz_plugins::Catalog| {
         catalog
             .plugins
             .into_iter()
@@ -752,7 +752,7 @@ fn reload_rejects_invalid_sources_without_changing_revision() {
         .unwrap()
         .revision
         .clone();
-    assert!(manager.reload("buzz.channels").is_err());
+    assert!(manager.reload("colmenis.channels").is_err());
     assert!(manager.reload("missing.page").is_err());
     manager.change("enable", "example.page").unwrap();
     assert!(manager.reload("example.page").is_err());
@@ -980,7 +980,7 @@ fn reload_from_exact_folder(name: &str, with_trimmed_sibling: bool) {
         fs::write(folder.join("plugin.js"), code).unwrap();
         sign(&folder);
     }
-    let prepared = buzzodz_plugins::imports::prepare_folder(&root).unwrap();
+    let prepared = colmenisodz_plugins::imports::prepare_folder(&root).unwrap();
     let first = prepared
         .install(&manager, &prepared.preview.token, name)
         .unwrap()
@@ -1080,7 +1080,7 @@ fn corrupt_settings_require_recovery_and_are_backed_up() {
     let root = temp.path().join("profiles/test");
     fs::write(root.join("registry.json"), "{broken}").unwrap();
     assert!(manager.catalog().is_err());
-    assert!(manager.change("disable", "buzz.channels").is_err());
+    assert!(manager.change("disable", "colmenis.channels").is_err());
     manager.recover().unwrap();
     assert!(manager.catalog().is_ok());
     let backup = fs::read_dir(root)
@@ -1140,7 +1140,7 @@ fn concurrent_changes_do_not_lose_installs() {
         for _ in 0..8 {
             scope.spawn(|| {
                 for _ in 0..5 {
-                    manager.change("disable", "buzz.github").unwrap();
+                    manager.change("disable", "colmenis.github").unwrap();
                     manager.change("enable", "example.page").unwrap();
                 }
             });
@@ -1151,7 +1151,7 @@ fn concurrent_changes_do_not_lose_installs() {
         !catalog
             .plugins
             .iter()
-            .find(|p| p.manifest.id == "buzz.github")
+            .find(|p| p.manifest.id == "colmenis.github")
             .unwrap()
             .enabled
     );
@@ -1200,13 +1200,13 @@ fn bundled_plugins_have_independent_flags_and_all_ids_are_reserved() {
     for name in ["plugin.artifact.json", "plugin.signature.json"] {
         fs::remove_file(source.join(name)).unwrap();
     }
-    manager.change("disable", "buzz.github").unwrap();
+    manager.change("disable", "colmenis.github").unwrap();
     let catalog = manager.catalog().unwrap();
     assert!(
         catalog
             .plugins
             .iter()
-            .find(|p| p.manifest.id == "buzz.channels")
+            .find(|p| p.manifest.id == "colmenis.channels")
             .unwrap()
             .enabled
     );
@@ -1214,17 +1214,17 @@ fn bundled_plugins_have_independent_flags_and_all_ids_are_reserved() {
         !catalog
             .plugins
             .iter()
-            .find(|p| p.manifest.id == "buzz.github")
+            .find(|p| p.manifest.id == "colmenis.github")
             .unwrap()
             .enabled
     );
     for id in [
-        "buzz.identity-naming",
-        "buzz.terminal",
-        "buzz.inbox",
-        "buzz.repos",
-        "buzz.voice-notes",
-        "buzz.links",
+        "colmenis.identity-naming",
+        "colmenis.terminal",
+        "colmenis.inbox",
+        "colmenis.repos",
+        "colmenis.voice-notes",
+        "colmenis.links",
     ] {
         assert!(
             manager
@@ -1250,7 +1250,7 @@ fn bundled_plugins_have_independent_flags_and_all_ids_are_reserved() {
             reloaded
                 .plugins
                 .iter()
-                .find(|p| p.manifest.id == "buzz.channels")
+                .find(|p| p.manifest.id == "colmenis.channels")
                 .unwrap()
                 .enabled
         );
@@ -1268,14 +1268,14 @@ fn bundled_plugins_have_independent_flags_and_all_ids_are_reserved() {
             !reloaded
                 .plugins
                 .iter()
-                .find(|p| p.manifest.id == "buzz.github")
+                .find(|p| p.manifest.id == "colmenis.github")
                 .unwrap()
                 .enabled
         );
         assert!(manager.change("remove", id).is_err());
     }
-    assert!(manager.change("remove", "buzz.channels").is_err());
-    for manifest in buzzodz_plugins::bundled_manifests() {
+    assert!(manager.change("remove", "colmenis.channels").is_err());
+    for manifest in colmenisodz_plugins::bundled_manifests() {
         fs::write(
             source.join("manifest.json"),
             serde_json::to_vec(&manifest).unwrap(),
@@ -1283,7 +1283,7 @@ fn bundled_plugins_have_independent_flags_and_all_ids_are_reserved() {
         .unwrap();
         assert!(manager.install(&source).is_err());
     }
-    for id in ["buzz.emoji", "buzz.mentions"] {
+    for id in ["colmenis.emoji", "colmenis.mentions"] {
         fs::write(
             source.join("manifest.json"),
             serde_json::to_vec(&serde_json::json!({
@@ -1306,13 +1306,13 @@ fn retired_notes_reader_can_be_installed_with_old_bundled_settings() {
         let (root, manager, source) = fixture();
         assert!(!bundled_manifests()
             .iter()
-            .any(|m| m.id == "buzz.relay-notes"));
+            .any(|m| m.id == "colmenis.relay-notes"));
         manager.catalog().unwrap();
         let path = root.path().join("profiles/test/registry.json");
         let mut saved: serde_json::Value =
             serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
         if let Some(enabled) = enabled {
-            saved["bundledOverrides"]["buzz.relay-notes"] = serde_json::json!(enabled);
+            saved["bundledOverrides"]["colmenis.relay-notes"] = serde_json::json!(enabled);
         }
         fs::write(&path, serde_json::to_vec(&saved).unwrap()).unwrap();
         let reopened = Manager::open(Some(root.path().into()), "test", false).unwrap();
@@ -1321,10 +1321,10 @@ fn retired_notes_reader_can_be_installed_with_old_bundled_settings() {
             .unwrap()
             .plugins
             .iter()
-            .any(|p| p.manifest.id == "buzz.relay-notes"));
+            .any(|p| p.manifest.id == "colmenis.relay-notes"));
         fs::write(
             source.join("manifest.json"),
-            r#"{"id":"buzz.relay-notes","name":"Notes reader","apiVersion":1}"#,
+            r#"{"id":"colmenis.relay-notes","name":"Notes reader","apiVersion":1}"#,
         )
         .unwrap();
         sign(&source);
@@ -1333,42 +1333,44 @@ fn retired_notes_reader_can_be_installed_with_old_bundled_settings() {
             .unwrap()
             .plugins
             .into_iter()
-            .find(|p| p.manifest.id == "buzz.relay-notes")
+            .find(|p| p.manifest.id == "colmenis.relay-notes")
             .unwrap();
         assert_eq!(installed.source, "external");
         assert!(installed.publisher.is_some());
         assert!(!installed.enabled);
-        reopened.change("enable", "buzz.relay-notes").unwrap();
+        reopened.change("enable", "colmenis.relay-notes").unwrap();
         let again = Manager::open(Some(root.path().into()), "test", false).unwrap();
         assert!(again
             .catalog()
             .unwrap()
             .plugins
             .iter()
-            .any(|p| p.manifest.id == "buzz.relay-notes" && p.enabled));
+            .any(|p| p.manifest.id == "colmenis.relay-notes" && p.enabled));
     }
 }
 
 #[test]
 fn feedback_is_in_native_catalog() {
     let (root, manager, _source) = fixture();
-    assert!(bundled_manifests().iter().any(|m| m.id == "buzz.feedback"));
+    assert!(bundled_manifests()
+        .iter()
+        .any(|m| m.id == "colmenis.feedback"));
     assert!(manager
         .catalog()
         .unwrap()
         .plugins
         .iter()
-        .any(|p| p.manifest.id == "buzz.feedback" && p.enabled));
+        .any(|p| p.manifest.id == "colmenis.feedback" && p.enabled));
     drop(root);
 }
 
 #[test]
 fn channels_is_required_even_with_saved_disabled_settings() {
     let (root, manager, _source) = fixture();
-    manager.change("disable", "buzz.github").unwrap();
+    manager.change("disable", "colmenis.github").unwrap();
     let path = root.path().join("profiles/test/registry.json");
     let mut saved: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
-    saved["bundledOverrides"]["buzz.channels"] = serde_json::json!(false);
+    saved["bundledOverrides"]["colmenis.channels"] = serde_json::json!(false);
     let bytes = serde_json::to_vec(&saved).unwrap();
     fs::write(&path, &bytes).unwrap();
     for _ in 0..2 {
@@ -1378,7 +1380,7 @@ fn channels_is_required_even_with_saved_disabled_settings() {
             catalog
                 .plugins
                 .iter()
-                .find(|p| p.manifest.id == "buzz.channels")
+                .find(|p| p.manifest.id == "colmenis.channels")
                 .unwrap()
                 .enabled
         );
@@ -1386,25 +1388,25 @@ fn channels_is_required_even_with_saved_disabled_settings() {
             !catalog
                 .plugins
                 .iter()
-                .find(|p| p.manifest.id == "buzz.github")
+                .find(|p| p.manifest.id == "colmenis.github")
                 .unwrap()
                 .enabled
         );
         assert!(reopened
-            .change("disable", "buzz.channels")
+            .change("disable", "colmenis.channels")
             .err()
             .unwrap()
             .contains("Channels is required"));
         assert_eq!(fs::read(&path).unwrap(), bytes);
     }
-    manager.change("enable", "buzz.github").unwrap();
+    manager.change("enable", "colmenis.github").unwrap();
     assert!(
         manager
             .catalog()
             .unwrap()
             .plugins
             .iter()
-            .find(|p| p.manifest.id == "buzz.channels")
+            .find(|p| p.manifest.id == "colmenis.channels")
             .unwrap()
             .enabled
     );
@@ -1417,26 +1419,26 @@ fn bundled_defaults_preserve_saved_choices_and_only_channels_is_required() {
     assert!(catalog
         .plugins
         .iter()
-        .any(|plugin| plugin.manifest.id == "buzz.inbox"));
+        .any(|plugin| plugin.manifest.id == "colmenis.inbox"));
     for plugin in &catalog.plugins {
         let id = plugin.manifest.id.as_str();
         let default = !matches!(
             id,
-            "buzz.docs"
-                | "buzz.pi"
-                | "buzz.usage"
-                | "buzz.reminders"
-                | "buzz.workflows"
-                | "buzz.mesh-compute"
-                | "buzz.focus"
-                | "buzz.finder"
-                | "buzz.drafts-and-sent"
-                | "buzz.changesets"
-                | "buzz.charts"
-                | "buzz.performance-diagnostics"
+            "colmenis.docs"
+                | "colmenis.pi"
+                | "colmenis.usage"
+                | "colmenis.reminders"
+                | "colmenis.workflows"
+                | "colmenis.mesh-compute"
+                | "colmenis.focus"
+                | "colmenis.finder"
+                | "colmenis.drafts-and-sent"
+                | "colmenis.changesets"
+                | "colmenis.charts"
+                | "colmenis.performance-diagnostics"
         );
         assert_eq!(plugin.enabled, default, "{id}");
-        if id == "buzz.channels" {
+        if id == "colmenis.channels" {
             assert!(manager.change("disable", id).is_err());
         } else {
             for enabled in [true, false] {
@@ -1460,10 +1462,10 @@ fn bundled_defaults_preserve_saved_choices_and_only_channels_is_required() {
     }
     // Saved choices override current defaults even across process restarts.
     for id in [
-        "buzz.docs",
-        "buzz.bestie",
-        "buzz.reminders",
-        "buzz.workflows",
+        "colmenis.docs",
+        "colmenis.bestie",
+        "colmenis.reminders",
+        "colmenis.workflows",
     ] {
         for enabled in [true, false] {
             manager
@@ -1500,10 +1502,10 @@ fn bundled_defaults_are_pinned_for_fresh_and_untouched_existing_profiles() {
             let manager = Manager::open(Some(home.path().into()), "test", false).unwrap();
             let catalog = manager.catalog().unwrap();
             for (id, expected) in [
-                ("buzz.reminders", existing),
-                ("buzz.workflows", existing),
-                ("buzz.bestie", !existing),
-                ("buzz.docs", false),
+                ("colmenis.reminders", existing),
+                ("colmenis.workflows", existing),
+                ("colmenis.bestie", !existing),
+                ("colmenis.docs", false),
             ] {
                 assert_eq!(
                     catalog
@@ -1526,25 +1528,25 @@ fn bundled_defaults_are_pinned_for_fresh_and_untouched_existing_profiles() {
             }
         }
         let manager = Manager::open(Some(home.path().into()), "test", false).unwrap();
-        manager.change("disable", "buzz.workflows").unwrap();
+        manager.change("disable", "colmenis.workflows").unwrap();
         assert!(
             !manager
                 .catalog()
                 .unwrap()
                 .plugins
                 .iter()
-                .find(|p| p.manifest.id == "buzz.workflows")
+                .find(|p| p.manifest.id == "colmenis.workflows")
                 .unwrap()
                 .enabled
         );
-        manager.change("enable", "buzz.docs").unwrap();
+        manager.change("enable", "colmenis.docs").unwrap();
         manager.recover().unwrap();
         let reopened = Manager::open(Some(home.path().into()), "test", false).unwrap();
         for (id, expected) in [
-            ("buzz.reminders", false),
-            ("buzz.workflows", false),
-            ("buzz.bestie", true),
-            ("buzz.docs", false),
+            ("colmenis.reminders", false),
+            ("colmenis.workflows", false),
+            ("colmenis.bestie", true),
+            ("colmenis.docs", false),
         ] {
             assert_eq!(
                 reopened
@@ -1576,7 +1578,7 @@ fn failed_default_snapshot_does_not_block_untouched_upgrades() {
         let original = saved_workflows.map(|enabled| {
             let bytes = serde_json::to_vec(&serde_json::json!({
                 "version": 2, "bundledEnabled": true,
-                "bundledOverrides": { "buzz.workflows": enabled }, "installed": {}
+                "bundledOverrides": { "colmenis.workflows": enabled }, "installed": {}
             }))
             .unwrap();
             fs::write(&settings, &bytes).unwrap();
@@ -1587,7 +1589,7 @@ fn failed_default_snapshot_does_not_block_untouched_upgrades() {
         fs::set_permissions(&root, fs::Permissions::from_mode(0o555)).unwrap();
         let first = manager.catalog();
         let second = manager.catalog();
-        let edit = manager.change("disable", "buzz.reminders");
+        let edit = manager.change("disable", "colmenis.reminders");
         // Restore before asserting, so a failing test can clean up its profile.
         fs::set_permissions(&root, permissions).unwrap();
         assert!(edit.is_err(), "explicit edits must report the failed write");
@@ -1595,9 +1597,9 @@ fn failed_default_snapshot_does_not_block_untouched_upgrades() {
         for result in [first, second] {
             let catalog = result.expect("a failed snapshot must not block launch");
             for (id, enabled) in [
-                ("buzz.reminders", true),
-                ("buzz.workflows", saved_workflows.unwrap_or(true)),
-                ("buzz.bestie", false),
+                ("colmenis.reminders", true),
+                ("colmenis.workflows", saved_workflows.unwrap_or(true)),
+                ("colmenis.bestie", false),
             ] {
                 assert_eq!(
                     catalog
@@ -1615,10 +1617,10 @@ fn failed_default_snapshot_does_not_block_untouched_upgrades() {
         manager.catalog().unwrap();
         let saved: serde_json::Value =
             serde_json::from_slice(&fs::read(settings).unwrap()).unwrap();
-        assert_eq!(saved["bundledOverrides"]["buzz.reminders"], true);
-        assert_eq!(saved["bundledOverrides"]["buzz.bestie"], false);
+        assert_eq!(saved["bundledOverrides"]["colmenis.reminders"], true);
+        assert_eq!(saved["bundledOverrides"]["colmenis.bestie"], false);
         assert_eq!(
-            saved["bundledOverrides"]["buzz.workflows"],
+            saved["bundledOverrides"]["colmenis.workflows"],
             saved_workflows.unwrap_or(true)
         );
     }
@@ -1630,9 +1632,13 @@ fn legacy_plugin_settings_preserve_choices_while_missing_flags_keep_old_defaults
         let home = tempfile::tempdir().unwrap();
         let root = home.path().join("profiles/test");
         fs::create_dir_all(&root).unwrap();
-        let mut flags = serde_json::json!({ "buzz.github": false });
+        let mut flags = serde_json::json!({ "colmenis.github": false });
         if let Some(enabled) = saved {
-            for id in ["buzz.bestie", "buzz.reminders", "buzz.workflows"] {
+            for id in [
+                "colmenis.bestie",
+                "colmenis.reminders",
+                "colmenis.workflows",
+            ] {
                 flags[id] = enabled.into();
             }
         }
@@ -1648,7 +1654,11 @@ fn legacy_plugin_settings_preserve_choices_while_missing_flags_keep_old_defaults
         for _launch in 0..2 {
             let manager = Manager::open(Some(home.path().into()), "test", false).unwrap();
             let catalog = manager.catalog().unwrap();
-            for id in ["buzz.bestie", "buzz.reminders", "buzz.workflows"] {
+            for id in [
+                "colmenis.bestie",
+                "colmenis.reminders",
+                "colmenis.workflows",
+            ] {
                 assert_eq!(
                     catalog
                         .plugins
@@ -1656,7 +1666,7 @@ fn legacy_plugin_settings_preserve_choices_while_missing_flags_keep_old_defaults
                         .find(|p| p.manifest.id == id)
                         .unwrap()
                         .enabled,
-                    saved.unwrap_or(id != "buzz.bestie"),
+                    saved.unwrap_or(id != "colmenis.bestie"),
                     "{id}, saved={saved:?}"
                 );
             }
@@ -1664,7 +1674,7 @@ fn legacy_plugin_settings_preserve_choices_while_missing_flags_keep_old_defaults
                 !catalog
                     .plugins
                     .iter()
-                    .find(|p| p.manifest.id == "buzz.github")
+                    .find(|p| p.manifest.id == "colmenis.github")
                     .unwrap()
                     .enabled
             );
@@ -1681,7 +1691,7 @@ fn built_in_conversation_features_are_absent_even_with_old_disabled_flags() {
         serde_json::to_vec(&serde_json::json!({
             "version": 2,
             "bundledEnabled": true,
-            "bundledOverrides": { "buzz.emoji": false, "buzz.mentions": false },
+            "bundledOverrides": { "colmenis.emoji": false, "colmenis.mentions": false },
             "installed": {}
         }))
         .unwrap(),
@@ -1689,7 +1699,7 @@ fn built_in_conversation_features_are_absent_even_with_old_disabled_flags() {
     .unwrap();
     let reopened = Manager::open(Some(root.path().to_path_buf()), "test", false).unwrap();
     let catalog = reopened.catalog().unwrap();
-    for id in ["buzz.emoji", "buzz.mentions"] {
+    for id in ["colmenis.emoji", "colmenis.mentions"] {
         assert!(!catalog
             .plugins
             .iter()
@@ -1713,7 +1723,7 @@ fn built_in_conversation_features_are_absent_even_with_old_disabled_flags() {
 
 #[test]
 fn registry_cannot_restore_plugins_with_built_in_conversation_ids() {
-    for id in ["buzz.emoji", "buzz.mentions"] {
+    for id in ["colmenis.emoji", "colmenis.mentions"] {
         let (_root, manager, source) = fixture();
         manager.install(&source).unwrap();
         let path = manager.storage_root().join("registry.json");
@@ -1733,7 +1743,7 @@ fn registry_cannot_restore_plugins_with_built_in_conversation_ids() {
 
 #[test]
 fn managed_policy_lives_beside_profiles_and_never_installs() {
-    use buzzodz_plugins::managed::{Managed, ManagedState};
+    use colmenisodz_plugins::managed::{Managed, ManagedState};
     let home = tempfile::tempdir().unwrap();
     let manager = Manager::open(Some(home.path().into()), "test", false).unwrap();
     let catalog = manager.catalog().unwrap();
@@ -1782,7 +1792,7 @@ fn trusted_publishers_restrict_install_load_and_unsigned_overrides() {
         .unwrap()
         .revision;
     let cli = |args: &[&str], unsigned: bool| {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_buzzodz"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_colmenisodz"));
         command
             .args([
                 "--home",
@@ -1792,10 +1802,10 @@ fn trusted_publishers_restrict_install_load_and_unsigned_overrides() {
                 "plugin",
             ])
             .args(args)
-            .env_remove("BUZZ_PLUGIN_TRUST")
-            .env_remove("BUZZ_REQUIRE_PLUGIN_SIGNATURES");
+            .env_remove("COLMENIS_PLUGIN_TRUST")
+            .env_remove("COLMENIS_REQUIRE_PLUGIN_SIGNATURES");
         if unsigned {
-            command.env("BUZZ_REQUIRE_PLUGIN_SIGNATURES", "0");
+            command.env("COLMENIS_REQUIRE_PLUGIN_SIGNATURES", "0");
         }
         let output = command.output().unwrap();
         (
@@ -1869,7 +1879,7 @@ fn trusted_publishers_restrict_install_load_and_unsigned_overrides() {
     assert!(manager.module("example.page", &revision).is_ok());
     manager.install(&source).unwrap();
     // Toggle self-developed only while every installed publisher is listed, so these tests
-    // never read the saved Buzz identity; the trust unit tests cover that check.
+    // never read the saved Colmenis identity; the trust unit tests cover that check.
     let (ok, output) = cli(&["trust", "self-developed", "on"], false);
     assert!(ok && output.contains("Self-developed: allowed"), "{output}");
     let (ok, output) = cli(&["trust", "self-developed", "off"], false);
@@ -1903,7 +1913,7 @@ fn trusted_publishers_restrict_install_load_and_unsigned_overrides() {
 
     // An unusable file blocks every external plugin and refuses edits until fixed.
     fs::write(
-        temp.path().join(buzzodz_plugins::trust::FILE_NAME),
+        temp.path().join(colmenisodz_plugins::trust::FILE_NAME),
         r#"{"version":1,"trustedPublisher":[]}"#,
     )
     .unwrap();
@@ -1917,7 +1927,7 @@ fn trusted_publishers_restrict_install_load_and_unsigned_overrides() {
     );
 
     // Removing the file restores the default: any valid signature runs.
-    fs::remove_file(temp.path().join(buzzodz_plugins::trust::FILE_NAME)).unwrap();
+    fs::remove_file(temp.path().join(colmenisodz_plugins::trust::FILE_NAME)).unwrap();
     assert!(blocked(&manager).is_none());
 }
 
@@ -1927,7 +1937,7 @@ fn explicit_trust_path_fails_closed_when_its_file_is_missing() {
     let (temp, _manager, source) = fixture();
     let policy = temp.path().join("deployed").join("policy.json");
     let cli = |args: &[&str], unsigned: bool| {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_buzzodz"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_colmenisodz"));
         command
             .args([
                 "--home",
@@ -1937,10 +1947,10 @@ fn explicit_trust_path_fails_closed_when_its_file_is_missing() {
                 "plugin",
             ])
             .args(args)
-            .env("BUZZ_PLUGIN_TRUST", &policy)
-            .env_remove("BUZZ_REQUIRE_PLUGIN_SIGNATURES");
+            .env("COLMENIS_PLUGIN_TRUST", &policy)
+            .env_remove("COLMENIS_REQUIRE_PLUGIN_SIGNATURES");
         if unsigned {
-            command.env("BUZZ_REQUIRE_PLUGIN_SIGNATURES", "0");
+            command.env("COLMENIS_REQUIRE_PLUGIN_SIGNATURES", "0");
         }
         let output = command.output().unwrap();
         (
@@ -2015,9 +2025,9 @@ fn bundled_docs_upgrade_preserves_the_signed_external_install_and_bundled_choice
         let mut registry: serde_json::Value =
             serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
         let overrides = registry["bundledOverrides"].as_object_mut().unwrap();
-        overrides.remove("buzz.docs");
+        overrides.remove("colmenis.docs");
         if let Some(enabled) = new_override {
-            overrides.insert("buzz.docs".into(), enabled.into());
+            overrides.insert("colmenis.docs".into(), enabled.into());
         }
         overrides.insert("com.squareup.docs".into(), bundled_enabled.into());
         let installed = registry["installed"].clone();
@@ -2029,7 +2039,7 @@ fn bundled_docs_upgrade_preserves_the_signed_external_install_and_bundled_choice
             let bundled = catalog
                 .plugins
                 .iter()
-                .find(|p| p.manifest.id == "buzz.docs")
+                .find(|p| p.manifest.id == "colmenis.docs")
                 .unwrap();
             assert_eq!(bundled.source, "bundled");
             assert_eq!(bundled.enabled, new_override.unwrap_or(bundled_enabled));
@@ -2047,7 +2057,7 @@ fn bundled_docs_upgrade_preserves_the_signed_external_install_and_bundled_choice
             let saved: serde_json::Value =
                 serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
             assert_eq!(saved["installed"], installed);
-            assert_eq!(saved["bundledOverrides"]["buzz.docs"], bundled.enabled);
+            assert_eq!(saved["bundledOverrides"]["colmenis.docs"], bundled.enabled);
             assert!(saved["bundledOverrides"].get("com.squareup.docs").is_none());
         }
     }

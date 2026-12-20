@@ -136,7 +136,7 @@ export function AdminPanel({
         <InlineHeader level={3} title={org.alias} />
       )}
       {/* Seven sections outgrow a narrow settings column: let the strip wrap. */}
-      <div className="grid [&_.buzz-tabs-list]:max-w-full [&_.buzz-tabs-list]:flex-wrap">
+      <div className="grid [&_.colmenis-tabs-list]:max-w-full [&_.colmenis-tabs-list]:flex-wrap">
         <Tabs<Tab>
           variant="capsule"
           label="Organization sections"

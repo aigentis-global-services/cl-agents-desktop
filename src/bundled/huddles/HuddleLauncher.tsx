@@ -239,9 +239,9 @@ function ActiveHuddle({
     available() &&
     huddles.snapshot().id === callId &&
     huddles.snapshot().phase === "connected";
-  // Existing Buzz channel links preserve membership checks. Joining remains an
+  // Existing Colmenis channel links preserve membership checks. Joining remains an
   // explicit headphone click in the destination, never automatic mic capture.
-  const link = `buzz://channel/${encodeURIComponent(context.channelId)}`;
+  const link = `colmenis://channel/${encodeURIComponent(context.channelId)}`;
   return (
     <>
       <fieldset

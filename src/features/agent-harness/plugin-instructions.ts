@@ -13,7 +13,7 @@ const body = (text: string) =>
       .trim()
       .replace(/<(plugin|owner)-instructions/gi, "<\\$1-instructions")
       .replace(
-        /<\/(plugin-instructions|owner-instructions|buzz-event|new-message-arrived-while-you-were-working)/gi,
+        /<\/(plugin-instructions|owner-instructions|colmenis-event|new-message-arrived-while-you-were-working)/gi,
         "<\\/$1",
       ),
   );

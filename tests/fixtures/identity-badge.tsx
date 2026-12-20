@@ -120,7 +120,7 @@ function Fixture() {
         size="expanded"
         onOpenChange={setOpen}
       >
-        <div className="buzz-settings-page">
+        <div className="colmenis-settings-page">
           <IdentitySettings
             viewer={viewer}
             identity={identity}

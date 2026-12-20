@@ -575,14 +575,14 @@ test("long recovery actions reflow without squeezing the message", async ({
     await expect
       .poll(() =>
         card
-          .locator(".buzz-toast-heading")
+          .locator(".colmenis-toast-heading")
           .evaluate((el) => el.getBoundingClientRect().width),
       )
       .toBeGreaterThan(180);
     await expect
       .poll(() => card.evaluate((el) => el.scrollWidth <= el.clientWidth))
       .toBe(true);
-    const heading = await card.locator(".buzz-toast-heading").boundingBox();
+    const heading = await card.locator(".colmenis-toast-heading").boundingBox();
     const action = await card
       .getByRole("button", { name: "Retry saving spelling correction" })
       .boundingBox();

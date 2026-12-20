@@ -33,11 +33,11 @@
   padding-inline-end: var(--space-2);
 }
 
-:root[data-find-on-screen] ::highlight(buzz-find) {
+:root[data-find-on-screen] ::highlight(colmenis-find) {
   background-color: var(--surface-find-match);
   color: var(--text-on-find-match);
 }
-:root[data-find-on-screen] ::highlight(buzz-find-active) {
+:root[data-find-on-screen] ::highlight(colmenis-find-active) {
   background-color: var(--surface-find-match-active);
   color: var(--text-on-find-match);
 }

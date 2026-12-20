@@ -195,7 +195,7 @@ export function PairingSettings({
               {!available ? (
                 <p role="status" className="text-body-sm text-muted">
                   {isTauri()
-                    ? "Pairing uses this app’s native identity and is unavailable with the development broker. Restart with BUZZ_DEV_VIEWER empty to use native sign-in."
+                    ? "Pairing uses this app’s native identity and is unavailable with the development broker. Restart with COLMENIS_DEV_VIEWER empty to use native sign-in."
                     : "Open the Colmenis desktop app to pair your phone."}
                 </p>
               ) : (

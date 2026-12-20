@@ -9,8 +9,10 @@ import {
 } from "./history";
 import { parseOpenTarget, targetKey, type OpenTarget } from "./targets";
 
-const KEY = "buzzNavigationV1";
-const PREFIX = "#buzz=";
+const KEY = "colmenisNavigationV1";
+const PREFIX = "#colmenis=";
+// TODO(rename-cleanup): addresses copied before the Colmenis rename.
+const LEGACY_PREFIX = "#buzz=";
 type Stamp = {
   chain: string;
   index: number;
@@ -56,10 +58,12 @@ export function createBrowserHistory(host: Window): NavigationHistory {
     }
   };
   function urlTarget(): OpenTarget | null | undefined {
-    if (!host.location.hash.startsWith(PREFIX)) return;
+    const { hash } = host.location;
+    const prefix = [PREFIX, LEGACY_PREFIX].find((p) => hash.startsWith(p));
+    if (!prefix) return;
     try {
       return parseOpenTarget(
-        JSON.parse(decodeURIComponent(host.location.hash.slice(PREFIX.length))),
+        JSON.parse(decodeURIComponent(hash.slice(prefix.length))),
       );
     } catch {
       return null;
@@ -109,7 +113,7 @@ export function createBrowserHistory(host: Window): NavigationHistory {
       copied.add(opener);
     }
   }
-  const dismissedKey = () => `buzz-navigation-dismissed:${stamp.chain}`;
+  const dismissedKey = () => `colmenis-navigation-dismissed:${stamp.chain}`;
   function readDismissed() {
     try {
       const value: unknown = JSON.parse(
@@ -132,7 +136,7 @@ export function createBrowserHistory(host: Window): NavigationHistory {
       /* Dismissal still holds for this document. */
     }
   }
-  const endKey = () => `buzz-navigation-end:${stamp.chain}`;
+  const endKey = () => `colmenis-navigation-end:${stamp.chain}`;
   // The saved targets are the largest record and the only optional one, so a
   // full storage drops them to make room for the floor, end and dismissals.
   function store(key: string, value: string) {
@@ -153,8 +157,8 @@ export function createBrowserHistory(host: Window): NavigationHistory {
   } catch {
     /* Restoration of forward affordance is best effort. */
   }
-  const identitiesKey = () => `buzz-navigation-identities:${stamp.chain}`;
-  const floorKey = () => `buzz-navigation-floor:${stamp.chain}`;
+  const identitiesKey = () => `colmenis-navigation-identities:${stamp.chain}`;
+  const floorKey = () => `colmenis-navigation-floor:${stamp.chain}`;
   let floor = Math.max(0, end - HISTORY_CAPACITY + 1);
   let identities = new Map<number, string>();
   function readWindow() {
@@ -377,7 +381,9 @@ export function createBrowserHistory(host: Window): NavigationHistory {
         end = Math.max(
           end,
           Number(
-            host.sessionStorage.getItem(`buzz-navigation-end:${next.chain}`),
+            host.sessionStorage.getItem(
+              `colmenis-navigation-end:${next.chain}`,
+            ),
           ) || 0,
         );
       } catch {

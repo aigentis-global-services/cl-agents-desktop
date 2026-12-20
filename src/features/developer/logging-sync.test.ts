@@ -7,7 +7,7 @@ afterEach(() => {
 });
 async function client(supported = true) {
   vi.resetModules();
-  vi.stubEnv("BUZZ_DEV_SETTINGS", supported ? "1" : "0");
+  vi.stubEnv("COLMENIS_DEV_SETTINGS", supported ? "1" : "0");
   const requests: { resolve: (response: Response) => void }[] = [];
   const fetcher = vi.fn(() => {
     return new Promise<Response>((resolve) => {
@@ -41,7 +41,7 @@ it("does not subscribe or fetch without the serving capability (including produc
   expect(c.fetcher).not.toHaveBeenCalled();
   expect(c.handlers.size).toBe(0);
   vi.stubEnv("DEV", false);
-  vi.stubEnv("BUZZ_DEV_SETTINGS", "1");
+  vi.stubEnv("COLMENIS_DEV_SETTINGS", "1");
   c.connectDeveloperSettings({} as ViteHotContext);
   await expect(c.developerSettings()).rejects.toThrow("unavailable");
   expect(c.fetcher).not.toHaveBeenCalled();

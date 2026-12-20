@@ -75,7 +75,7 @@ async function nativeImports(
     const plugins =
       saved ??
       ["channels", "github", "bestie", "repos", "workflows"].map((name) => ({
-        manifest: { id: `buzz.${name}`, name, apiVersion: 1 },
+        manifest: { id: `colmenis.${name}`, name, apiVersion: 1 },
         source: "bundled",
         enabled: true,
         revision: "bundled",
@@ -411,7 +411,7 @@ test("scrolling a long update review keeps its heading readable", async ({
       .getByRole("listitem"),
   ).toHaveCount(32);
   await settleDialogMotion(review);
-  const heading = review.locator(".buzz-dialog-heading");
+  const heading = review.locator(".colmenis-dialog-heading");
   const before = await heading.screenshot();
   await review.screenshot({
     path: info.outputPath("update-review-before.png"),
@@ -427,7 +427,7 @@ test("scrolling a long update review keeps its heading readable", async ({
   });
   expect(after.equals(before)).toBe(true);
   const material = review.locator(
-    ".buzz-dialog-header > .buzz-dialog-bar-material",
+    ".colmenis-dialog-header > .colmenis-dialog-bar-material",
   );
   const bounds = await material.boundingBox();
   expect(bounds).not.toBeNull();
@@ -437,7 +437,7 @@ test("scrolling a long update review keeps its heading readable", async ({
     width: 20,
     height: 2,
   };
-  const body = review.locator(":scope > .buzz-dialog-content");
+  const body = review.locator(":scope > .colmenis-dialog-content");
   for (const colorScheme of ["light", "dark"]) {
     await page.emulateMedia({ colorScheme });
     await body.evaluate((node) => {
@@ -490,11 +490,11 @@ test("Settings controls scale together and keep enlarged labels reachable", asyn
           const failures = [];
           const bounds = root.getBoundingClientRect();
           for (const label of root.querySelectorAll(
-            ".buzz-choice-label, .buzz-field-label, .buzz-content-header-title",
+            ".colmenis-choice-label, .colmenis-field-label, .colmenis-content-header-title",
           )) {
             // Theme choices have intentionally clipped spoken labels; measure
             // their visible thumbnails instead of the unclipped text range.
-            const thumbnail = label.querySelector(".buzz-theme-thumbnail");
+            const thumbnail = label.querySelector(".colmenis-theme-thumbnail");
             if (thumbnail) {
               const box = thumbnail.getBoundingClientRect();
               if (box.left < bounds.left || box.right > bounds.right)
@@ -519,10 +519,12 @@ test("Settings controls scale together and keep enlarged labels reachable", asyn
               }
             }
           }
-          for (const button of root.querySelectorAll("button.buzz-button")) {
+          for (const button of root.querySelectorAll(
+            "button.colmenis-button",
+          )) {
             const box = button.getBoundingClientRect();
-            if (button.closest(".buzz-empty-state")) {
-              const label = button.querySelector(".buzz-button-label");
+            if (button.closest(".colmenis-empty-state")) {
+              const label = button.querySelector(".colmenis-button-label");
               const context = document.createElement("canvas").getContext("2d");
               context.font = getComputedStyle(label).font;
               if (
@@ -545,8 +547,8 @@ test("Settings controls scale together and keep enlarged labels reachable", asyn
             // includes hidden glyphs. Check the painted boxes and full-value
             // hint instead, without exempting lost clipping or escaping icons.
             const selectValue = button
-              .closest('.buzz-select[data-variant="compact"]')
-              ?.querySelector(".buzz-select-value");
+              .closest('.colmenis-select[data-variant="compact"]')
+              ?.querySelector(".colmenis-select-value");
             if (selectValue) {
               const style = getComputedStyle(selectValue);
               if (
@@ -565,7 +567,7 @@ test("Settings controls scale together and keep enlarged labels reachable", asyn
             const content = selectValue
               ? [
                   ...button.querySelectorAll(
-                    ".buzz-select-value, .buzz-dropdown-chevron",
+                    ".colmenis-select-value, .colmenis-dropdown-chevron",
                   ),
                 ].map((node) => node.getBoundingClientRect())
               : [...text.getClientRects()];
@@ -587,7 +589,7 @@ test("Settings controls scale together and keep enlarged labels reachable", asyn
               visibleBounds.right > bounds.right
             )
               failures.push(
-                `${button.textContent}: button [${visibleBounds.left}, ${visibleBounds.right}] overflows section [${bounds.left}, ${bounds.right}]; group inset ${getComputedStyle(button.closest(".buzz-settings-group") ?? root).getPropertyValue("--settings-group-inset")}`,
+                `${button.textContent}: button [${visibleBounds.left}, ${visibleBounds.right}] overflows section [${bounds.left}, ${bounds.right}]; group inset ${getComputedStyle(button.closest(".colmenis-settings-group") ?? root).getPropertyValue("--settings-group-inset")}`,
               );
           }
           return failures;
@@ -1199,7 +1201,7 @@ test("folder/Git preview selects the exact subfolder and preserves enabled state
       rollback.getByRole("button", { name: "Roll back", exact: true }),
     ).toBeFocused();
     await expect(rollback).not.toContainText("enabled or disabled");
-    const scrim = page.locator(".buzz-dialog-backdrop[data-alert-dialog]");
+    const scrim = page.locator(".colmenis-dialog-backdrop[data-alert-dialog]");
     await expect(scrim).toBeVisible();
     // The confirmation scrim must cover Settings, rather than sit behind it.
     const parentBox = await page
@@ -1369,11 +1371,11 @@ test("leaving Settings discards a late preview without installing", async ({
   await page.keyboard.press("Escape");
   await expect(dialog).toBeVisible();
   await page.evaluate(() => {
-    location.hash = `buzz=${encodeURIComponent(
+    location.hash = `colmenis=${encodeURIComponent(
       JSON.stringify({
         version: 1,
         kind: "page",
-        pluginId: "buzz.workflows",
+        pluginId: "colmenis.workflows",
         pageId: "workflows",
       }),
     )}`;
@@ -1699,7 +1701,9 @@ test("Add keeps a rejected install reachable and retries the same preview", asyn
       node.scrollTop = 0;
     });
     await details
-      .locator("xpath=ancestor::*[contains(@class, 'buzz-accordion-item')][1]")
+      .locator(
+        "xpath=ancestor::*[contains(@class, 'colmenis-accordion-item')][1]",
+      )
       .screenshot({
         path: info.outputPath(`plugin-scope-details-${mode}.png`),
       });
@@ -1708,7 +1712,7 @@ test("Add keeps a rejected install reachable and retries the same preview", asyn
   await expect(details).toHaveAttribute("aria-expanded", "false");
   // Pointer expansion uses the shared height transition and Motion content fade.
   await details.click();
-  const panel = summaryList.locator(".buzz-accordion-panel").first();
+  const panel = summaryList.locator(".colmenis-accordion-panel").first();
   await expect(panel).toHaveCSS("transition-property", "height");
   await expect(panel.locator(":scope > div")).toHaveCSS("opacity", "1");
   await expect(codeRegion).toBeVisible();
@@ -1867,7 +1871,7 @@ for (const mode of ["Light", "Dark"]) {
   }, info) => {
     const repository = "ssh://git@github.com/example/plugin.git";
     const reference = "release/stable";
-    const link = `buzz://plugin-install?repository=${encodeURIComponent(repository)}&ref=${encodeURIComponent(reference)}`;
+    const link = `colmenis://plugin-install?repository=${encodeURIComponent(repository)}&ref=${encodeURIComponent(reference)}`;
     await nativeImports(
       page,
       [
@@ -1960,7 +1964,7 @@ test("a linked preview can close during acquisition and a later link still opens
   page,
   app,
 }) => {
-  const link = "buzz://plugin-install?repository=org%2Frepo&ref=first";
+  const link = "colmenis://plugin-install?repository=org%2Frepo&ref=first";
   await nativeImports(
     page,
     [
@@ -2075,7 +2079,7 @@ for (const source of ["folder", "git"]) {
     await expect(
       button(page, "View Refresh example details")
         .locator("xpath=ancestor::article/..")
-        .locator(".buzz-loading-region"),
+        .locator(".colmenis-loading-region"),
     ).toHaveCount(0);
     await page.evaluate(() => window.dispatchEvent(new Event("focus")));
     expect(await sourceReads()).toBe(readsBeforeOpen);
@@ -2299,7 +2303,7 @@ test("an artifact link reviews and installs the pinned URL", async ({
   app,
 }) => {
   await page.clock.install();
-  const link = `buzz://plugin-install?id=example.artifact&url=${encodeURIComponent(artifactUrl)}&sha256=${artifactSha}`;
+  const link = `colmenis://plugin-install?id=example.artifact&url=${encodeURIComponent(artifactUrl)}&sha256=${artifactSha}`;
   await nativeImports(page, artifactPlugin, { warnings: [] }, [link]);
   await servesArtifact(page);
   await page.goto(app.origin);
@@ -2354,7 +2358,7 @@ test("a new pinned URL link updates a URL installation without Git discovery", a
 }) => {
   await page.clock.install();
   const link = (sha256) =>
-    `buzz://plugin-install?id=example.artifact&url=${encodeURIComponent(artifactUrl)}&sha256=${sha256}`;
+    `colmenis://plugin-install?id=example.artifact&url=${encodeURIComponent(artifactUrl)}&sha256=${sha256}`;
   await nativeImports(page, artifactPlugin, { warnings: [] }, [
     link(artifactSha),
   ]);
@@ -2490,7 +2494,7 @@ test("a failed update check stays on its Settings row, and Check again clears it
   });
   const again = button(page, "Check again");
   const checking = settingsDialog(page).locator(
-    '[data-buzz-ui][aria-busy="true"]',
+    '[data-colmenis-ui][aria-busy="true"]',
   );
   await again.click();
   await expect(status).toHaveCount(0);
@@ -3019,7 +3023,7 @@ test("installed documents reuse host Markdown, workspace tabs and persisted spli
     .fill("javascript:alert(1)");
   await linkDialog.getByRole("button", { name: "Save", exact: true }).click();
   await expect(linkDialog).toContainText(
-    "Use an HTTP(S) URL or a valid buzz:// link.",
+    "Use an HTTP(S) URL or a valid colmenis:// link.",
   );
   const destination = linkDialog.getByRole("combobox", {
     name: "Link destination",
@@ -3031,7 +3035,7 @@ test("installed documents reuse host Markdown, workspace tabs and persisted spli
     .click();
   await expect(
     linkDialog.getByRole("textbox", { name: "URL", exact: true }),
-  ).toHaveValue("buzz://plugin?id=example.documents&document=reference");
+  ).toHaveValue("colmenis://plugin?id=example.documents&document=reference");
   await linkDialog.getByRole("button", { name: "Save", exact: true }).click();
   await expect(linkDialog).toBeHidden();
   await expect(richEditor).toBeFocused();
@@ -3148,7 +3152,7 @@ test("installed documents reuse host Markdown, workspace tabs and persisted spli
       html: data.getData("text/html"),
     };
   });
-  expect(copied.html).toContain('data-buzz-copy="document"');
+  expect(copied.html).toContain('data-colmenis-copy="document"');
   for (const rich of [true, false]) {
     await richEditor.fill("Paste here");
     await richEditor.evaluate(
@@ -3702,7 +3706,7 @@ test("nested document table paste stays source through save and reopen", async (
   await source.fill(smallTable);
   await formatted.click();
   const { html } = await tableClipboard(rich, "copy", { placement: "all" });
-  expect(html).toContain('data-buzz-copy="document"');
+  expect(html).toContain('data-colmenis-copy="document"');
   for (const [index, prefix, htmlPaste] of [
     [1, "- ", ""],
     [2, "> ", html],

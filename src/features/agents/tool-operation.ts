@@ -1,5 +1,5 @@
-import type { BuzzClient, Context } from "../../buzz-mcp/client";
-import type { AddedTool } from "../../buzz-mcp/session-tools";
+import type { ColmenisClient, Context } from "../../colmenis-mcp/client";
+import type { AddedTool } from "../../colmenis-mcp/session-tools";
 
 declare const operationBrand: unique symbol;
 declare const proofBrand: unique symbol;
@@ -9,7 +9,7 @@ export type AgentToolOperation = Readonly<{ [operationBrand]: true }>;
 /** Proof for one checked operation and its exact arguments. */
 export type AgentToolProof = Readonly<{ [proofBrand]: true }>;
 export type AgentToolAuthority = Readonly<{
-  client: BuzzClient;
+  client: ColmenisClient;
   context: Context;
   signal: AbortSignal;
   viewer: string;
@@ -33,12 +33,12 @@ type Binding = Readonly<{
   check(): void;
   release(): void;
 }>;
-const clients = new WeakMap<BuzzClient, NativeCall>();
+const clients = new WeakMap<ColmenisClient, NativeCall>();
 const operations = new WeakMap<
   AgentToolOperation,
   Readonly<{
     name: string;
-    bind(client: BuzzClient, context: Context, tool: AddedTool): Binding;
+    bind(client: ColmenisClient, context: Context, tool: AddedTool): Binding;
   }>
 >();
 const proofs = new WeakMap<
@@ -52,13 +52,13 @@ const proofs = new WeakMap<
 >();
 
 /** Only native runtime call sites register clients here. */
-export function nativeToolClient(client: BuzzClient, call: NativeCall) {
+export function nativeToolClient(client: ColmenisClient, call: NativeCall) {
   clients.set(client, call);
 }
 
 export function createToolOperation(
   name: string,
-  bind: (client: BuzzClient, context: Context, tool: AddedTool) => Binding,
+  bind: (client: ColmenisClient, context: Context, tool: AddedTool) => Binding,
 ): AgentToolProvider {
   const operation = Object.freeze({}) as AgentToolOperation;
   operations.set(operation, { name, bind });
@@ -110,7 +110,7 @@ function exactArgs(value: unknown): string {
 }
 
 export async function callToolOperation(
-  client: BuzzClient,
+  client: ColmenisClient,
   context: Context,
   args: Record<string, unknown>,
   tool: AddedTool,

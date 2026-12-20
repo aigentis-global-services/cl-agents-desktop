@@ -23,18 +23,18 @@ export function Switch({
     <BaseSwitch.Root
       {...props}
       id={controlId}
-      data-buzz-ui=""
+      data-colmenis-ui=""
       aria-label={ariaLabel ?? label}
-      className="buzz-switch-control"
+      className="colmenis-switch-control"
     >
-      <BaseSwitch.Thumb className="buzz-switch-thumb" />
+      <BaseSwitch.Thumb className="colmenis-switch-thumb" />
     </BaseSwitch.Root>
   );
   // Some product rows already own a visible label. They reuse the same control
   // with an accessible name rather than reimplementing its track and thumb.
   if (label === undefined) return control;
   return (
-    <div data-buzz-ui="" className="buzz-switch text-body-sm">
+    <div data-colmenis-ui="" className="colmenis-switch text-body-sm">
       <label htmlFor={controlId}>{label}</label>
       {control}
     </div>

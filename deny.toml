@@ -1,6 +1,6 @@
 [advisories]
 ignore = [
-    # Match the pinned buzz-audio-client's audit: NetEQ =0.8.3 declares ringbuf
+    # Match the pinned colmenis-audio-client's audit: NetEQ =0.8.3 declares ringbuf
     # but its published Rust sources never use it. Consumer::skip/clear and
     # their panic-unsafe Drop path are therefore unreachable. NetEQ 0.9.1 still
     # declares ringbuf 0.3; ringbuf itself is fixed in 0.5.2. Keep the exact
@@ -9,32 +9,32 @@ ignore = [
     { id = "RUSTSEC-2026-0293", reason = "unused dependency of audited, exactly pinned neteq 0.8.3; no Rust references to ringbuf; other consumers forbidden by bans.deny" },
     # chrono's maintainers announced it is unmaintained (chronotope/chrono#1768)
     # and humantime is flagged with it. Neither advisory reports a
-    # vulnerability, no maintained release exists, and Buzz, mesh-llm and
+    # vulnerability, no maintained release exists, and Colmenis, mesh-llm and
     # hf-xet all depend on them. Remove when the ecosystem moves off chrono.
-    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, not vulnerable; no replacement release; used by Buzz, mesh-llm and hf-xet" },
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, not vulnerable; no replacement release; used by Colmenis, mesh-llm and hf-xet" },
     { id = "RUSTSEC-2026-0542", reason = "humantime unmaintained because it wraps chrono, not vulnerable; via hf-xet" },
     { id = "RUSTSEC-2024-0436", reason = "paste via iroh 1.3.0 → netwatch/netdev/netlink-packet-core (mesh-llm-sdk); archived proc-macro, unmaintained, not vulnerable" },
     # libsqlite3-sys 0.38.2 bundles SQLite 3.53.2 (CVE-2026-119375): opening a
     # database next to a `-wal` file with a different page size can return
     # uninitialised page-cache memory. rusqlite 0.40 pins libsqlite3-sys 0.38,
     # mesh-llm-log-store (mesh-llm-sdk rev 5d19ca6) requires rusqlite 0.40, and
-    # only one libsqlite3-sys may link sqlite3, so Buzz cannot move to 0.41
-    # alone. Every database Buzz or mesh-llm opens sits in a per-user directory
-    # the same code created: the archive under app_data_dir, old Buzz's own
+    # only one libsqlite3-sys may link sqlite3, so Colmenis cannot move to 0.41
+    # alone. Every database Colmenis or mesh-llm opens sits in a per-user directory
+    # the same code created: the archive under app_data_dir, the classic app's own
     # WebKit localStorage (read-only) and mesh-llm's log store under its
     # app-state root. A less-trusted party writing a sibling `-wal` there is
     # outside the threat model. Remove when mesh-llm moves to rusqlite >= 0.41
-    # and Buzz follows.
-    { id = "RUSTSEC-2026-0459", reason = "libsqlite3-sys 0.38.2 via rusqlite 0.40 (Buzz, mesh-llm-log-store at mesh-llm-sdk rev 5d19ca6); every database is in a per-user directory the same code created; remove when mesh-llm moves to rusqlite >= 0.41" },
+    # and Colmenis follows.
+    { id = "RUSTSEC-2026-0459", reason = "libsqlite3-sys 0.38.2 via rusqlite 0.40 (Colmenis, mesh-llm-log-store at mesh-llm-sdk rev 5d19ca6); every database is in a per-user directory the same code created; remove when mesh-llm moves to rusqlite >= 0.41" },
     # zbus 5 D-Bus crates — unmaintained, not vulnerable. Linux only:
-    # Buzz, tauri-plugin-opener and tauri-plugin-single-instance →
+    # Colmenis, tauri-plugin-opener and tauri-plugin-single-instance →
     # zbus 5. Remove when those move off zbus 5.
-    { id = "RUSTSEC-2026-0370", reason = "zvariant via zbus 5 (Buzz, tauri-plugin-opener, tauri-plugin-single-instance); unmaintained, not vulnerable" },
-    { id = "RUSTSEC-2026-0371", reason = "zbus_names via zbus 5 (Buzz, tauri-plugin-opener, tauri-plugin-single-instance); unmaintained, not vulnerable" },
-    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive via zbus 5 (Buzz, tauri-plugin-opener, tauri-plugin-single-instance); unmaintained, not vulnerable" },
+    { id = "RUSTSEC-2026-0370", reason = "zvariant via zbus 5 (Colmenis, tauri-plugin-opener, tauri-plugin-single-instance); unmaintained, not vulnerable" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names via zbus 5 (Colmenis, tauri-plugin-opener, tauri-plugin-single-instance); unmaintained, not vulnerable" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive via zbus 5 (Colmenis, tauri-plugin-opener, tauri-plugin-single-instance); unmaintained, not vulnerable" },
     # mach 0.1.2/0.3.2 — unmaintained, not vulnerable. macOS only: user-idle 0.6
     # → mach, and user-idle → IOKit-sys/CoreFoundation-sys → mach.
-    # Remove when user-idle moves to mach2 or buzz-app replaces user-idle.
+    # Remove when user-idle moves to mach2 or colmenis-app replaces user-idle.
     { id = "RUSTSEC-2020-0168", reason = "mach via user-idle (and its IOKit-sys/CoreFoundation-sys); unmaintained, not vulnerable" },
     # proc-macro-error 1.0.4 — unmaintained, not vulnerable. Linux GTK, build-time
     # proc macro: tauri → gtk 0.18 → glib-macros/gtk3-macros.

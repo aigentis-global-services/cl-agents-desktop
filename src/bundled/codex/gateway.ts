@@ -1,7 +1,7 @@
-// Gateway mode for Codex: the Buzz context on a turn whose membership routes
+// Gateway mode for Codex: the Colmenis context on a turn whose membership routes
 // through the agent gateway. Routing is the person's own: their Codex
 // `config.toml`, which the gateway's setup controls, points a local Codex at
-// the gateway, and Buzz never changes it. Every thread start or resume of a
+// the gateway, and Colmenis never changes it. Every thread start or resume of a
 // local agent's gateway turn replaces the active provider's headers with its
 // own plus the turn's whole inference bundle. Context validation and session
 // lifecycle belong to the shared gateway module.
@@ -82,7 +82,7 @@ export type GatewayProvider = Readonly<{
   headers: Readonly<Record<string, string>>;
 }>;
 
-/** Only an active provider on the configured gateway origin receives Buzz
+/** Only an active provider on the configured gateway origin receives Colmenis
  * context. Codex still owns the mount path and credentials. */
 export function gatewayProvider(
   config: ProviderConfig,
@@ -105,7 +105,7 @@ export function gatewayProvider(
 }
 
 /** A thread's config override for `provider`: its whole header table, as the
- * person configured it with every Buzz-reserved header replaced by the
+ * person configured it with every Colmenis-reserved header replaced by the
  * turn's bundle. A role with no value is absent, never empty. */
 export const threadConfig = (
   gateway: Pick<CodexGateway, "route">,
@@ -120,9 +120,9 @@ export const threadConfig = (
 });
 
 export const ELSEWHERE =
-  "Ran without the Buzz context: Codex's model provider isn't on the agent gateway.";
+  "Ran without the Colmenis context: Codex's model provider isn't on the agent gateway.";
 export const REMOTE_UNATTRIBUTED =
-  "Ran without the Buzz context: Codex on another machine doesn't send the gateway headers yet.";
-/** Why a turn ran without the Buzz context it was routed with. */
+  "Ran without the Colmenis context: Codex on another machine doesn't send the gateway headers yet.";
+/** Why a turn ran without the Colmenis context it was routed with. */
 export const unattributed = (reason: string) =>
-  `Ran without the Buzz context: ${reason}`;
+  `Ran without the Colmenis context: ${reason}`;

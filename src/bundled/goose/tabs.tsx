@@ -258,7 +258,7 @@ export function recentRows(
     )
     .sort(order);
 }
-/** Buzz titles a session `Agent · place · root`; the agent's name is the
+/** Colmenis titles a session `Agent · place · root`; the agent's name is the
  * profile's own. */
 const titled = (name: string, title: string) =>
   title.startsWith(`${name} · `) ? title.slice(name.length + 3) : title;
@@ -654,7 +654,7 @@ export function createTabs({
         {listing.status === "error" && (
           <div className="flex flex-wrap items-center gap-3">
             <Button onClick={reload}>Try again</Button>
-            <p role="alert" className="buzz-field-error m-0">
+            <p role="alert" className="colmenis-field-error m-0">
               {listing.error}
             </p>
           </div>
@@ -702,7 +702,9 @@ export function createTabs({
         {tested && tested !== "testing" && (
           <p
             role={tested.ok ? "status" : "alert"}
-            className={tested.ok ? "m-0 text-body-sm" : "buzz-field-error m-0"}
+            className={
+              tested.ok ? "m-0 text-body-sm" : "colmenis-field-error m-0"
+            }
           >
             {tested.message}
           </p>
@@ -916,7 +918,7 @@ export function createTabs({
               Save to goose
             </Button>
             {error && (
-              <p role="alert" className="buzz-field-error m-0">
+              <p role="alert" className="colmenis-field-error m-0">
                 {error}
               </p>
             )}
@@ -1563,7 +1565,7 @@ export function createTabs({
             ref={saveErrorRef}
             tabIndex={-1}
             role="alert"
-            className="buzz-field-error"
+            className="colmenis-field-error"
           >
             {error}
           </p>

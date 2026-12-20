@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import type { AddedTool } from "../../buzz-mcp/session-tools";
-import type { BuzzClient } from "../../buzz-mcp/client";
+import type { AddedTool } from "../../colmenis-mcp/session-tools";
+import type { ColmenisClient } from "../../colmenis-mcp/client";
 import { GitHubError, type GitHubCli } from "./gh";
 import { addPullStateTool } from "./pull-state-tool";
 import { createPullStates, PULL_REFRESH_MS } from "./pull-states";
 
-const url = "https://github.com/block/buzz-app/pull/7";
+const url =
+  "https://github.com/aigentis-global-services/cl-agents-desktop/pull/7";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -20,7 +21,7 @@ function setup(gh: GitHubCli) {
   return {
     states,
     call: (args: Record<string, unknown>) =>
-      tool.call({} as BuzzClient, { channel: "c" }, args),
+      tool.call({} as ColmenisClient, { channel: "c" }, args),
   };
 }
 
@@ -101,7 +102,9 @@ it("says why it could not read a pull request, and refuses other links", async (
   );
   // The store reads issues for links, but this tool is pull requests'.
   await expect(
-    call({ url: "https://github.com/block/buzz-app/issues/7" }),
+    call({
+      url: "https://github.com/aigentis-global-services/cl-agents-desktop/issues/7",
+    }),
   ).rejects.toThrow("url must be a GitHub pull request URL");
 });
 
@@ -153,9 +156,13 @@ it("gives what the panel shows with details, from the panel's read when it has o
         baseRefName: "main",
         headRefName: "fix",
         headRefOid: "abc123",
-        headRepository: { nameWithOwner: "block/buzz-app" },
+        headRepository: {
+          nameWithOwner: "aigentis-global-services/cl-agents-desktop",
+        },
         headRepositoryOwner: { login: "block" },
-        baseRepository: { nameWithOwner: "block/buzz-app" },
+        baseRepository: {
+          nameWithOwner: "aigentis-global-services/cl-agents-desktop",
+        },
         additions: 3,
         deletions: 1,
         changedFiles: 2,

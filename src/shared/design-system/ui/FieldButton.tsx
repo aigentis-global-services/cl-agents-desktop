@@ -22,18 +22,18 @@ export function FieldButton({
     <BaseButton
       {...props}
       type={type}
-      data-buzz-ui=""
+      data-colmenis-ui=""
       data-appearance={appearance === "field" ? undefined : appearance}
-      className="buzz-input buzz-select-trigger"
+      className="colmenis-input colmenis-select-trigger"
     >
-      <span className="buzz-select-value">
-        {prefix && <span className="buzz-select-prefix">{prefix}</span>}
+      <span className="colmenis-select-value">
+        {prefix && <span className="colmenis-select-prefix">{prefix}</span>}
         {children}
       </span>
       {dropdown && (
         <CaretDownIcon
           size={16}
-          className="buzz-dropdown-chevron"
+          className="colmenis-dropdown-chevron"
           aria-hidden="true"
         />
       )}

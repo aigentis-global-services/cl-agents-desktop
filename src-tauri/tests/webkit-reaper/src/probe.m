@@ -1,4 +1,4 @@
-// This fixture uses only its temporary data store. It never starts Buzz services.
+// This fixture uses only its temporary data store. It never starts Colmenis services.
 #import <AppKit/AppKit.h>
 #import <WebKit/WebKit.h>
 #import <objc/runtime.h>

@@ -4,8 +4,28 @@ This repository is an enterprise fork of Block's `buzz-app`
 (Apache-2.0, "Copyright 2026 Block, Inc."). `LICENSE`, `NOTICE.md` and all
 upstream copyright headers are unchanged.
 
-Modified by aiGentis - Gentis Global Services, 2026. Changes so far, kept to
-configuration and branding so upstream merges stay cheap:
+Derived from Block, Inc.'s Buzz (Apache-2.0); renamed and modified by aiGentis.
+
+Modified by aiGentis - Gentis Global Services, 2026. The entries below are a
+history: names in earlier entries are the ones in use at the time.
+
+- Rename to Colmenis (2026-12-19): the product, packages, crates, binaries,
+  code identifiers, CSS classes, environment variables, docs and text are
+  named Colmenis instead of Buzz (`colmenis-*` crates, the `Colmenis` app and
+  binary, `colmenis_foundation_lib`, `src/colmenis-mcp`, `COLMENIS_*`
+  variables, `colmenis://` links, `colmenis.*` bundled plugin ids, identifier
+  `com.colmenis.desktop`, data folders `~/.colmenis*`, BuilderLab routes
+  `/api/goose/v1/colmenis/` and header `x-colmenis-community`). The vendored
+  `buzz-audio-client` is `crates/audio-client` (`colmenis-audio-client`).
+  Earlier names keep working, each marked `TODO(rename-cleanup)`: `BUZZ_*`
+  variables are read when the `COLMENIS_*` one is unset, with a deprecation
+  warning; `buzz://` links open; saved `buzz.*` plugin ids, settings and
+  local storage are read under their new names; data folders and keychain
+  items of `com.colmenis.buzz.desktop` are moved or copied on first use; the
+  CLI is also installed as `buzz`. Values already stored on relays or in saved
+  files (Nostr tags such as `buzz-channel` and `buzz:workflow`, NIP-AP types
+  `buzz.agent.*`, signature markers, IndexedDB names) keep their names behind
+  named constants. `docs/REBRAND_KEEP.md` lists every remaining "Buzz".
 
 - Application identifier `xyz.block.buzz.desktop` is now `com.colmenis.buzz.desktop`
   (Tauri identifier, keychain service names, development helpers). Data folders
@@ -93,7 +113,7 @@ configuration and branding so upstream merges stay cheap:
   `allowed_channels` of the Beekeeper routes `list-agents` and `update-agent`.
   Each is offered only by servers that list the field.
 - Desktop release pipeline (REQ-004): release workflows run only in
-  `aigentis-global-services/buzz-app`, from protected `colmenis-v*` tags, and
+  `aigentis-global-services/cl-agents-desktop`, from protected `colmenis-v*` tags, and
   publish `Colmenis_*` artifacts. macOS apps are ad-hoc signed (no Developer ID
   or notarization yet) and the Windows installer is unsigned. The Tauri updater
   key is read from AWS Secrets Manager through GitHub OIDC in the

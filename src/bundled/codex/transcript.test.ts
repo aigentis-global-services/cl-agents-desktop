@@ -26,7 +26,7 @@ import {
 
 const root = "c".repeat(64);
 const conversation = { channelId: "channel", root };
-const input = `<context>\n{"channel_id":"channel"}\n</context>\n<buzz-event>\n{"id":"e","pubkey":"sam"}\nRequest: "fix the \\u003ctests\\u003e"\n</buzz-event>`;
+const input = `<context>\n{"channel_id":"channel"}\n</context>\n<colmenis-event>\n{"id":"e","pubkey":"sam"}\nRequest: "fix the \\u003ctests\\u003e"\n</colmenis-event>`;
 const turn = (patch: Record<string, unknown> = {}) => ({
   id: "turn-1",
   status: "completed",
@@ -67,7 +67,7 @@ const turn = (patch: Record<string, unknown> = {}) => ({
     {
       type: "dynamicToolCall",
       id: "d1",
-      namespace: "buzz",
+      namespace: "colmenis",
       tool: "send",
       arguments: { text: "Done" },
       status: "completed",
@@ -102,7 +102,7 @@ it("shows a Codex turn's request, steering, tools and reply in the shared transc
       steer: false,
       sections: [
         expect.objectContaining({ tag: "context" }),
-        expect.objectContaining({ tag: "buzz-event" }),
+        expect.objectContaining({ tag: "colmenis-event" }),
       ],
     }),
     expect.objectContaining({ type: "thought", text: "Looking at tests" }),
@@ -182,7 +182,7 @@ it("shows a reply posted in a subthread as the agent's message", () => {
           {
             type: "dynamicToolCall",
             id: "d1",
-            namespace: "buzz",
+            namespace: "colmenis",
             tool: "reply_in_subthread",
             arguments: { parent: root, text: "Nested" },
             status: "completed",
@@ -203,7 +203,7 @@ it("keeps a send that failed or has not finished as a tool call", () => {
   const send = (id: string, patch: Record<string, unknown>) => ({
     type: "dynamicToolCall",
     id,
-    namespace: "buzz",
+    namespace: "colmenis",
     tool: "send",
     arguments: { text: "Done" },
     ...patch,
@@ -230,13 +230,13 @@ it("keeps a send that failed or has not finished as a tool call", () => {
   expect(mapped?.items).toEqual([
     expect.objectContaining({
       type: "tool",
-      title: "buzz.send",
+      title: "colmenis.send",
       status: "failed",
       output: "channel not found",
     }),
     expect.objectContaining({
       type: "tool",
-      title: "buzz.send",
+      title: "colmenis.send",
       status: "in_progress",
     }),
   ]);
@@ -1043,7 +1043,7 @@ it("remembers a rollout while a thread found by name is in progress", async () =
 
 it("merges the threads other builds started, found by tag or by their earlier name", async () => {
   const tag = sessionTag(agent.key, lookup);
-  const title = `Buzz #dev · thread ${root.slice(0, 8)} · Sol`;
+  const title = `Colmenis #dev · thread ${root.slice(0, 8)} · Sol`;
   const threads = [
     { id: "tagged", name: `Renamed · ${tag}`, updatedAt: 3 },
     { id: "legacy", name: title, updatedAt: 2 },
@@ -1051,7 +1051,7 @@ it("merges the threads other builds started, found by tag or by their earlier na
     { id: "same-name", name: title, updatedAt: 9 },
     {
       id: "other-agent",
-      name: `${title} · buzz:0000000000000000`,
+      name: `${title} · colmenis:0000000000000000`,
       updatedAt: 4,
     },
   ];

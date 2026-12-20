@@ -144,17 +144,17 @@ export const COMPOSE_VECTORS: readonly Readonly<{
     },
   },
   {
-    name: "unreserved x-gw headers are not Buzz's to remove",
+    name: "unreserved x-gw headers are not Colmenis's to remove",
     assembled: {
       "x-gw-request-id": "keep",
       "x-gw-launcher": "keep",
-      "x-gw-buzz": "keep",
+      "x-gw-colmenis": "keep",
     },
     bundle: {},
     composed: {
       "x-gw-request-id": "keep",
       "x-gw-launcher": "keep",
-      "x-gw-buzz": "keep",
+      "x-gw-colmenis": "keep",
     },
   },
 ];

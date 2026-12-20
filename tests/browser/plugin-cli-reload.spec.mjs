@@ -21,14 +21,14 @@ test("signature enforcement applies signed CLI updates and withdraws an unsigned
   page,
 }) => {
   const root = fileURLToPath(new URL("../../", import.meta.url));
-  const temp = await mkdtemp(join(tmpdir(), "buzz-cli-reload-"));
-  const previousPolicy = process.env.BUZZ_REQUIRE_PLUGIN_SIGNATURES;
+  const temp = await mkdtemp(join(tmpdir(), "colmenis-cli-reload-"));
+  const previousPolicy = process.env.COLMENIS_REQUIRE_PLUGIN_SIGNATURES;
   let server;
   try {
     // The CLI and catalog bridge must use the same opt-in launch policy.
-    process.env.BUZZ_REQUIRE_PLUGIN_SIGNATURES = "1";
+    process.env.COLMENIS_REQUIRE_PLUGIN_SIGNATURES = "1";
     const bridge = nativeFixture();
-    const cli = nativeFixture("buzzodz");
+    const cli = nativeFixture("colmenisodz");
     const home = join(temp, "home");
     const source = join(temp, "dist");
     await mkdir(source);
@@ -159,8 +159,8 @@ test("signature enforcement applies signed CLI updates and withdraws an unsigned
   } finally {
     await server?.close();
     if (previousPolicy === undefined)
-      delete process.env.BUZZ_REQUIRE_PLUGIN_SIGNATURES;
-    else process.env.BUZZ_REQUIRE_PLUGIN_SIGNATURES = previousPolicy;
+      delete process.env.COLMENIS_REQUIRE_PLUGIN_SIGNATURES;
+    else process.env.COLMENIS_REQUIRE_PLUGIN_SIGNATURES = previousPolicy;
     await rm(temp, { recursive: true, force: true });
   }
 });

@@ -3,7 +3,7 @@ import { usageOn } from "../../features/agents/standalone-sessions";
 // Pi agents: an agent type whose agents run on Pi durable on this computer,
 // with any provider Pi supports. One Pi host runs them all, each with its own
 // storage; each conversation the agent is in is one continuing, durable Pi
-// conversation. Pi answers with the in-process Buzz tools.
+// conversation. Pi answers with the in-process Colmenis tools.
 import { isTauri } from "@tauri-apps/api/core";
 import { pubkeyOf } from "../../features/agents/membership";
 import {
@@ -38,7 +38,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   // Only the desktop app can start the Pi host; no unusable type elsewhere.
   if (!isTauri()) return;
   const { agents, host } = ctx;
-  const typeKey = `${ctx.pluginOwner?.id ?? "buzz.pi"}/${TYPE_ID}`;
+  const typeKey = `${ctx.pluginOwner?.id ?? "colmenis.pi"}/${TYPE_ID}`;
   const runtime = new PiRuntime(
     host,
     (key) =>

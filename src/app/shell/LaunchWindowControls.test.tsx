@@ -28,7 +28,7 @@ it.each([
     vi.mocked(isTauri).mockReturnValue(native);
     vi.spyOn(navigator, "platform", "get").mockReturnValue(platform);
     document.body.innerHTML =
-      '<div id="buzz-launch"></div><div id="root" inert aria-hidden="true"></div>';
+      '<div id="colmenis-launch"></div><div id="root" inert aria-hidden="true"></div>';
     const root = document.getElementById("root");
     if (!root) throw new Error("Missing test root");
     const mounted = render(<LaunchWindowControls />, { container: root });
@@ -51,7 +51,7 @@ it("removes the portal after fading without mutating root isolation itself", asy
     return 0;
   });
   document.body.innerHTML =
-    '<div id="buzz-launch"></div><div id="root" inert aria-hidden="true"></div>';
+    '<div id="colmenis-launch"></div><div id="root" inert aria-hidden="true"></div>';
   const root = document.getElementById("root");
   if (!root) throw new Error("Missing test root");
   render(<LaunchWindowControls />, { container: root });
@@ -84,12 +84,12 @@ it("provides chrome during a later restore without a parser overlay", () => {
 it("applies the native policy on the very first launch render", () => {
   vi.mocked(isTauri).mockReturnValue(true);
   vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
-  vi.stubGlobal("__BUZZ_WINDOW_CONTROLS__", {
+  vi.stubGlobal("__COLMENIS_WINDOW_CONTROLS__", {
     minimize: false,
     maximize: false,
   });
   document.body.innerHTML =
-    '<div id="buzz-launch"></div><div id="root" inert aria-hidden="true"></div>';
+    '<div id="colmenis-launch"></div><div id="root" inert aria-hidden="true"></div>';
   const root = document.getElementById("root");
   if (!root) throw new Error("Missing test root");
   render(<LaunchWindowControls />, { container: root });

@@ -70,7 +70,7 @@ it("withholds a body-bearing preview and does not reopen its exact reader on rec
     <ConversationPresentation value={active}>
       <div hidden={!active} inert={!active}>
         <MessageLink
-          url={`buzz://channel/channel/${id}`}
+          url={`colmenis://channel/channel/${id}`}
           registry={undefined}
           onOpenLink={() => false}
           session={session}
@@ -99,7 +99,7 @@ it("keeps a failed message preview the link's destination, and reads again when 
     this.style.display = "block";
   };
   const user = userEvent.setup();
-  const url = `buzz://message?channel=channel&id=${"a".repeat(64)}`;
+  const url = `colmenis://message?channel=channel&id=${"a".repeat(64)}`;
   const failed: ThreadSnapshot = {
     status: "error",
     replies: [],

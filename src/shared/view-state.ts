@@ -1,6 +1,7 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { traceDraft } from "./draft-diagnostics";
+import { VIEW_STATE_PREFIX } from "./wire-format";
 
 // View intent is durable and explicitly partitioned; connection generations are not storage keys.
 type RemovedView = { key: string; revision: string };
@@ -66,7 +67,7 @@ export function subscribeView(
       }
       const prefix = event.key.startsWith(draftRetirementPrefix)
         ? draftRetirementPrefix
-        : "buzz-view.v1:";
+        : VIEW_STATE_PREFIX;
       if (!event.key.startsWith(prefix)) return;
       const pair: unknown = JSON.parse(event.key.slice(prefix.length));
       if (Array.isArray(pair) && pair[0] === scope) {
@@ -74,7 +75,7 @@ export function subscribeView(
         if (key) traceDraft(scope, key, "storage");
         notify(
           key,
-          prefix === "buzz-view.v1:" &&
+          prefix === VIEW_STATE_PREFIX &&
             key &&
             event.newValue === null &&
             event.oldValue !== null
@@ -104,7 +105,9 @@ export function readView<T>(scope: string, key: string, fallback: T): T {
 /** Exact serialized revision; undefined means storage could not be read. */
 export function viewRevision(scope: string, key: string) {
   try {
-    return localStorage.getItem(`buzz-view.v1:${JSON.stringify([scope, key])}`);
+    return localStorage.getItem(
+      `${VIEW_STATE_PREFIX}${JSON.stringify([scope, key])}`,
+    );
   } catch {
     return undefined;
   }
@@ -127,7 +130,7 @@ function writeViewRevision(
   let phase: "write-failed" | "notify-failed" = "write-failed";
   try {
     traceDraft(scope, key, "write");
-    const storageKey = `buzz-view.v1:${JSON.stringify([scope, key])}`;
+    const storageKey = `${VIEW_STATE_PREFIX}${JSON.stringify([scope, key])}`;
     localStorage.setItem(storageKey, revision);
     const current = viewRevision(scope, key);
     if (current !== revision) {
@@ -234,7 +237,7 @@ export function listDraftViews(
   limited: boolean;
   unavailable: number;
 }> {
-  const prefix = "buzz-view.v1:";
+  const prefix = VIEW_STATE_PREFIX;
   const drafts: { key: string; value: unknown }[] = [];
   let limited = false;
   let unavailable = 0;
@@ -295,13 +298,13 @@ export function listDraftViews(
   return { entries: drafts, limited, unavailable };
 }
 
-const conflictDraftPrefix = "buzz-draft-conflict.v1:";
-const draftRetirementPrefix = "buzz-ret.v1:";
+const conflictDraftPrefix = "colmenis-draft-conflict.v1:";
+const draftRetirementPrefix = "colmenis-ret.v1:";
 const draftRetirementKey = (scope: string, key: string) =>
   `${draftRetirementPrefix}${JSON.stringify([scope, key])}`;
 const maxRetiredRevisions = 32;
 const viewScopePurgeKey = (scope: string) =>
-  `buzz-view-purge.v1:${JSON.stringify(scope)}`;
+  `colmenis-view-purge.v1:${JSON.stringify(scope)}`;
 
 /** A leave invalidates window-local recovery even when its editor is closed. */
 export function viewScopePurgeToken(scope: string) {
@@ -392,7 +395,7 @@ export function clearViewScope(scope: string) {
     // Removing the old scope can free enough quota to record the purge.
     retry = true;
   }
-  clearScopedStorage(localStorage, `buzz-view.v1:${keyPrefix}`);
+  clearScopedStorage(localStorage, `${VIEW_STATE_PREFIX}${keyPrefix}`);
   clearScopedStorage(localStorage, `${draftRetirementPrefix}${keyPrefix}`);
   try {
     if (retry) localStorage.setItem(purgeKey, token);
@@ -411,10 +414,10 @@ export function clearViewValue(key: string, value: unknown) {
   try {
     for (let index = 0; index < localStorage.length; index++) {
       const storageKey = localStorage.key(index);
-      if (!storageKey?.startsWith("buzz-view.v1:")) continue;
+      if (!storageKey?.startsWith(VIEW_STATE_PREFIX)) continue;
       let pair: unknown;
       try {
-        pair = JSON.parse(storageKey.slice("buzz-view.v1:".length));
+        pair = JSON.parse(storageKey.slice(VIEW_STATE_PREFIX.length));
       } catch {
         continue;
       }
@@ -427,7 +430,9 @@ export function clearViewValue(key: string, value: unknown) {
         scopes.push(pair[0]);
     }
     for (const scope of scopes)
-      localStorage.removeItem(`buzz-view.v1:${JSON.stringify([scope, key])}`);
+      localStorage.removeItem(
+        `${VIEW_STATE_PREFIX}${JSON.stringify([scope, key])}`,
+      );
   } catch {
     /* Storage unavailable; nothing was saved to forget. */
   }
@@ -438,7 +443,7 @@ export function clearViewValue(key: string, value: unknown) {
 export function clearView(scope: string, ...keys: string[]) {
   const removed: RemovedView[] = [];
   for (const key of keys) {
-    const storageKey = `buzz-view.v1:${JSON.stringify([scope, key])}`;
+    const storageKey = `${VIEW_STATE_PREFIX}${JSON.stringify([scope, key])}`;
     const revision = localStorage.getItem(storageKey);
     localStorage.removeItem(storageKey);
     if (localStorage.getItem(storageKey) !== null)

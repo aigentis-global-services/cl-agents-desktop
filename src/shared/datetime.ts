@@ -1,5 +1,5 @@
 /**
- * Relative date labels for messages and day groups, ported from Buzz desktop
+ * Relative date labels for messages and day groups, ported from Colmenis desktop
  * (`desktop/src/shared/lib/datetime.ts`) so both apps read the same.
  *
  * The ladder follows the Block writing standard for relative dates, with one

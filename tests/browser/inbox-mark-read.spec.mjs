@@ -241,11 +241,11 @@ test("the toolbar keeps tabs, From and Unread on one row in a 540px list and wra
         fromGap:
           textBox(toolbar.querySelector('button[aria-haspopup="menu"]')).left -
           textBox(tab("Reactions")).right,
-        unreadText: textBox(toolbar.querySelector(".buzz-switch")).left,
+        unreadText: textBox(toolbar.querySelector(".colmenis-switch")).left,
         controls: [
           '[role="tablist"][aria-label="Activity type"]',
           'button[aria-haspopup="menu"]',
-          '.buzz-switch:has([role="switch"])',
+          '.colmenis-switch:has([role="switch"])',
         ].map((selector) => box(toolbar.querySelector(selector))),
       };
     });

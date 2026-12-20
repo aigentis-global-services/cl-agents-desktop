@@ -35,7 +35,7 @@ test("Command arrows traverse empty composers and move the caret in a draft", as
 
   await alpha.fill("first line\nsecond line");
   // Only a macOS host binds Command arrows to line edges; the spoofed platform
-  // above changes Buzz, not the engine's native editing keys.
+  // above changes Colmenis, not the engine's native editing keys.
   if (process.platform === "darwin") {
     // The caret starts on the second line, so the keys must stop at line edges.
     await page.keyboard.press("Meta+ArrowLeft");

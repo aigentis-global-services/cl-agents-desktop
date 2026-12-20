@@ -58,21 +58,21 @@ const identities = [
     name: "Claude",
     managed: true,
     execution: "local",
-    type: "buzz.claude-code/claude-code",
+    type: "colmenis.claude-code/claude-code",
   },
   {
     pubkey: codex,
     name: "Codex",
     managed: true,
     execution: "local",
-    type: "buzz.codex/codex",
+    type: "colmenis.codex/codex",
   },
   {
     pubkey: remote,
     name: "Remote",
     managed: true,
     execution: "remote",
-    type: "buzz.claude-code/claude-code",
+    type: "colmenis.claude-code/claude-code",
   },
   {
     pubkey: plugin,
@@ -99,7 +99,10 @@ const identities = [
   { pubkey: theirs, name: "Theirs", managed: false },
 ];
 const registered = [
-  { key: "buzz.claude-code/claude-code", skillFolders: ["~/.claude/skills"] },
+  {
+    key: "colmenis.claude-code/claude-code",
+    skillFolders: ["~/.claude/skills"],
+  },
   { key: "com.example.plain/plain" },
   { key: "com.example.empty/empty", skillFolders: [] },
 ];

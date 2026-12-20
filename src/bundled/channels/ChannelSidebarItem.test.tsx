@@ -133,12 +133,12 @@ function itemProps(
 
 it("keeps the DM identity avatar and shows only a separate thinking badge", () => {
   const agent = "a".repeat(64);
-  const state = owner(new Map([[agent, { name: "Buzzy", isAgent: true }]]));
+  const state = owner(new Map([[agent, { name: "Honey", isAgent: true }]]));
   render(
     <ChannelSidebarItem
       {...itemProps(state.session, true, {
         id: "alpha",
-        name: "Buzzy",
+        name: "Honey",
         channelType: "dm",
         participants: [agent],
       })}
@@ -146,7 +146,7 @@ it("keeps the DM identity avatar and shows only a separate thinking badge", () =
     />,
   );
   expect(
-    document.querySelectorAll("[data-dm-identity] .buzz-avatar"),
+    document.querySelectorAll("[data-dm-identity] .colmenis-avatar"),
   ).toHaveLength(1);
   expect(
     document.querySelector("[data-dm-identity] .agent-motion-avatar"),
@@ -155,7 +155,7 @@ it("keeps the DM identity avatar and shows only a separate thinking badge", () =
     document.querySelector("[data-dm-identity] .badge-pill-root"),
   ).toBeNull();
   const badge = document.querySelector("[data-channel-working]");
-  expect(badge).toHaveAttribute("aria-label", "Buzzy working in Buzzy");
+  expect(badge).toHaveAttribute("aria-label", "Honey working in Honey");
   expect(badge?.querySelectorAll("[data-state=working] > span")).toHaveLength(
     3,
   );
@@ -359,15 +359,15 @@ it("badges one-to-one DM avatars with live presence and sanitizes their media", 
   };
   const view = render(<ChannelSidebarItem {...props} />);
   const row = screen.getByRole("button", { name: /^Alice$/ });
-  expect(row.querySelector(".buzz-avatar")).toHaveTextContent("A");
-  expect(row.querySelector(".buzz-avatar-status")).not.toHaveAttribute(
+  expect(row.querySelector(".colmenis-avatar")).toHaveTextContent("A");
+  expect(row.querySelector(".colmenis-avatar-status")).not.toHaveAttribute(
     "data-status",
   );
   act(() => {
     status = "away";
     for (const listener of presenceListeners) listener();
   });
-  expect(row.querySelector(".buzz-avatar-status")).toHaveAttribute(
+  expect(row.querySelector(".colmenis-avatar-status")).toHaveAttribute(
     "data-status",
     "away",
   );
@@ -394,14 +394,14 @@ it("badges one-to-one DM avatars with live presence and sanitizes their media", 
   );
   expect(image).toHaveAttribute("loading", "lazy");
   expect(image).toHaveAttribute("referrerpolicy", "no-referrer");
-  expect(row.querySelector(".buzz-avatar")).toHaveAttribute(
+  expect(row.querySelector(".colmenis-avatar")).toHaveAttribute(
     "data-avatar-shape",
     "squircle",
   );
   if (!image) throw new Error("Avatar image is missing");
   fireEvent.error(image);
   expect(row.querySelector("img")).toBeNull();
-  expect(row.querySelector(".buzz-avatar")).toHaveTextContent("A");
+  expect(row.querySelector(".colmenis-avatar")).toHaveTextContent("A");
   view.rerender(
     <ChannelSidebarItem
       {...props}
@@ -409,12 +409,12 @@ it("badges one-to-one DM avatars with live presence and sanitizes their media", 
     />,
   );
   expect(row.querySelector("img")).toBeNull();
-  expect(row.querySelector(".buzz-avatar")).toHaveAttribute(
+  expect(row.querySelector(".colmenis-avatar")).toHaveAttribute(
     "data-avatar-shape",
     "circle",
   );
   view.rerender(<ChannelSidebarItem {...props} profile={undefined} />);
-  expect(row.querySelector(".buzz-avatar")).toHaveTextContent("A");
+  expect(row.querySelector(".colmenis-avatar")).toHaveTextContent("A");
   for (const participants of [[], ["alice", "bob"]]) {
     view.rerender(
       <ChannelSidebarItem
@@ -422,7 +422,7 @@ it("badges one-to-one DM avatars with live presence and sanitizes their media", 
         channel={{ ...props.channel, participants }}
       />,
     );
-    expect(row.querySelector(".buzz-avatar")).toBeNull();
+    expect(row.querySelector(".colmenis-avatar")).toBeNull();
     expect(row).not.toHaveAccessibleDescription();
     expect(row).toHaveAccessibleName("Alice");
     if (participants.length) {
@@ -586,7 +586,7 @@ it("marks a temporary channel with its lifetime and yields the slot to working a
 it("re-renders a working row for its agents' profiles, not every profile", () => {
   const agent = "a".repeat(64);
   let profiles = new Map<string, Profile>([
-    [agent, { name: "Buzzy", isAgent: true }],
+    [agent, { name: "Honey", isAgent: true }],
   ]);
   const listeners = new Set<() => void>();
   const session = {
@@ -611,16 +611,16 @@ it("re-renders a working row for its agents' profiles, not every profile", () =>
     </Profiler>,
   );
   expect(
-    screen.getByRole("img", { name: "Buzzy working in Alpha" }),
+    screen.getByRole("img", { name: "Honey working in Alpha" }),
   ).toBeInTheDocument();
   const settled = commits;
   publish(new Map([...profiles, ["b".repeat(64), { name: "Bystander" }]]));
   expect(commits).toBe(settled);
   publish(
-    new Map([...profiles, [agent, { name: "Buzzy Two", isAgent: true }]]),
+    new Map([...profiles, [agent, { name: "Honey Two", isAgent: true }]]),
   );
   expect(
-    screen.getByRole("img", { name: "Buzzy Two working in Alpha" }),
+    screen.getByRole("img", { name: "Honey Two working in Alpha" }),
   ).toBeInTheDocument();
 });
 

@@ -44,7 +44,7 @@ it.each([["ping"], [null], [[]]])(
 
 it("a sound name this build lacks falls back to the default for its category only", () => {
   // "klaxon" stands in for a name a newer build bundles and this one does not
-  // (what a #2877 build writes as "buzz"); it must never join SOUND_NAMES.
+  // (what a #2877 build writes as "colmenis"); it must never join SOUND_NAMES.
   const { sounds } = parsePreferences({
     ...stored,
     sounds: { mention: "klaxon", direct: 7, thread: null, agent: "doodone" },
@@ -60,9 +60,9 @@ it("a sound name this build lacks falls back to the default for its category onl
 
 it("restore keeps alerts on for an unknown sound name and leaves storage untouched", () => {
   const viewer = "a".repeat(64);
-  const key = `buzz-notification-preferences.v1:${viewer}`;
+  const key = `colmenis-notification-preferences.v1:${viewer}`;
   // Every category saved under a name this build lacks, as a #2877 build
-  // writes its "buzz" default; "klaxon" must never join SOUND_NAMES.
+  // writes its "colmenis" default; "klaxon" must never join SOUND_NAMES.
   const saved = JSON.stringify({
     ...stored,
     sounds: {
@@ -114,7 +114,9 @@ it("the automatic permission request is claimed once per device, and never witho
   first.selectViewer("b".repeat(64));
   expect(first.claimAutomaticRequest()).toBe(false);
   // One device-wide key, apart from each account's saved choices.
-  expect([...store.keys()]).toEqual(["buzz-notification-permission-asked.v1"]);
+  expect([...store.keys()]).toEqual([
+    "colmenis-notification-permission-asked.v1",
+  ]);
   expect(
     createNotificationPreferences(host(storage)).claimAutomaticRequest(),
   ).toBe(false);

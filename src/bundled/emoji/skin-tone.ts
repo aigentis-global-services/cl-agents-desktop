@@ -1,4 +1,4 @@
-export const SKIN_TONE_SLOT = "buzz-skin-tone";
+export const SKIN_TONE_SLOT = "colmenis-skin-tone";
 
 // Mart's skin indexes 1–6; 1 is the default yellow, 2–6 add a Fitzpatrick modifier.
 const MODIFIERS = [

@@ -92,9 +92,9 @@ it.each(["binding-mismatch", "authorization-denied"])(
 );
 
 const memberships = [
-  { id: "wss://buzz.acme.builderlab.xyz", name: "Acme" },
-  { id: "wss://will.communities.buzz.xyz", name: "will" },
-  { id: "wss://kalvin.communities.buzz.xyz", name: "kalvin" },
+  { id: "wss://colmenis.acme.builderlab.xyz", name: "Acme" },
+  { id: "wss://will.relay.colmenis.ai", name: "will" },
+  { id: "wss://kalvin.relay.colmenis.ai", name: "kalvin" },
 ];
 function publicServer() {
   const h = federatedFixture("public", "will@example.com");
@@ -107,7 +107,7 @@ function publicServer() {
       apiBasePath: "/api/goose/",
       signIn: "on-demand",
       organization: "Builderlab",
-      communityHosts: ["*.communities.buzz.xyz", "communities.buzz.xyz"],
+      communityHosts: ["*.relay.colmenis.ai", "relay.colmenis.ai"],
     },
   });
   return h;
@@ -125,7 +125,7 @@ it.each(["binding-mismatch", "authorization-denied"])(
         identity={pub.service}
         error={failure}
         retry={retry}
-        relay="wss://kalvin.communities.buzz.xyz"
+        relay="wss://kalvin.relay.colmenis.ai"
         memberships={memberships}
       />,
     );
@@ -161,7 +161,7 @@ it("closes the switch prompt on Not now without changing any session", async () 
       identity={pub.service}
       error="authorization-denied"
       retry={retry}
-      relay="wss://kalvin.communities.buzz.xyz"
+      relay="wss://kalvin.relay.colmenis.ai"
       memberships={memberships}
     />,
   );
@@ -200,7 +200,7 @@ it("keeps the switch's controls through sign-out, a pending sign-in, Cancel and 
       identity={pub.service}
       error="authorization-denied"
       retry={retry}
-      relay="wss://kalvin.communities.buzz.xyz"
+      relay="wss://kalvin.relay.colmenis.ai"
       memberships={memberships}
     />,
   );

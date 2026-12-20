@@ -145,11 +145,11 @@ export function BrowserHostView({
     if (!element) return;
     const back = (event: Event) => historyAction(event, "back");
     const forward = (event: Event) => historyAction(event, "forward");
-    element.addEventListener("buzz:history-back", back);
-    element.addEventListener("buzz:history-forward", forward);
+    element.addEventListener("colmenis:history-back", back);
+    element.addEventListener("colmenis:history-forward", forward);
     return () => {
-      element.removeEventListener("buzz:history-back", back);
-      element.removeEventListener("buzz:history-forward", forward);
+      element.removeEventListener("colmenis:history-back", back);
+      element.removeEventListener("colmenis:history-forward", forward);
     };
   }, []);
 

@@ -40,7 +40,10 @@ export function PrimarySidebar(props: Props) {
     });
     const registry = new SidebarSectionsService(root);
     const owner = root.extend({
-      pluginOwner: bundledOwner({ id: "buzz.channels", revision: "bundled" }),
+      pluginOwner: bundledOwner({
+        id: "colmenis.channels",
+        revision: "bundled",
+      }),
     });
     owner.sidebarSections?.registerSource?.(soloSidebarSource);
     owner.sidebarSections?.registerSource?.(teamSidebarSource);

@@ -23,7 +23,7 @@ const lines = (value: string) => {
   return split;
 };
 
-/** Line rows from the current Canvas to a revision, as old Buzz showed them:
+/** Line rows from the current Canvas to a revision, as the classic app showed them:
  * added lines are the revision's, removed lines are current lines it drops, unchanged runs collapsed to context, or
  * undefined when the comparison exceeds its bounds. */
 export function canvasDiffRows(current: string, revision: string) {

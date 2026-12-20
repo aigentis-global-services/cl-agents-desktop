@@ -105,7 +105,7 @@ it.each([
     apply({
       settingsCards: { register: vi.fn() },
       agentProtection: { registerModels: vi.fn() },
-      pluginOwner: { id: "buzz.test", revision: "r1" },
+      pluginOwner: { id: "colmenis.test", revision: "r1" },
       host: { spawn: vi.fn(), readFile: vi.fn(), request: vi.fn() },
       agents: {
         register: vi.fn(),

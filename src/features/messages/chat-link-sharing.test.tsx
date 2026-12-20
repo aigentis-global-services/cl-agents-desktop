@@ -189,7 +189,7 @@ async function fixture(
     owner.session.scope,
     key,
     options.draft ??
-      `${[source, ...(options.multiple ? [second] : [])].map((id) => (options.labeled ? `[Shared work](buzz://channel/${id})` : `buzz://channel/${id}`)).join("\n\n")}\n\nPlease look at this`,
+      `${[source, ...(options.multiple ? [second] : [])].map((id) => (options.labeled ? `[Shared work](colmenis://channel/${id})` : `colmenis://channel/${id}`)).join("\n\n")}\n\nPlease look at this`,
   );
   const view = render(
     <MessageComposer
@@ -507,7 +507,7 @@ it("confirms mixed Private and View only links without rewriting the View only c
     expect(f.published.map((event) => event.kind)).toEqual([9002, 9]),
   );
   expect(f.published[0]?.tags).toContainEqual(["h", source]);
-  expect(f.published[1]?.content).toContain(`buzz://channel/${second}`);
+  expect(f.published[1]?.content).toContain(`colmenis://channel/${second}`);
   expect(f.members.get(second)).toEqual([f.viewer.pubkey]);
 });
 
@@ -588,7 +588,7 @@ it("confirms access for a title-only inline chat link and sends it in place", as
     expect(f.published.map((event) => event.kind)).toEqual([9002, 9]),
   );
   expect(f.published[1]?.content).toBe(
-    `[Shared work](buzz://channel/${source})\n\nPlease look at this`,
+    `[Shared work](colmenis://channel/${source})\n\nPlease look at this`,
   );
   expect(f.members.get(source)).toEqual([f.viewer.pubkey]);
 });
@@ -598,7 +598,7 @@ it.each([
   ["a bullet list", "- "],
   ["an ordered list", "1. "],
 ])("binds consent to the link destination in %s", async (_, prefix) => {
-  const draft = `${prefix}Review [**[Planning]** buzz://channel/${second}](buzz://channel/${source})`;
+  const draft = `${prefix}Review [**[Planning]** colmenis://channel/${second}](colmenis://channel/${source})`;
   const f = await fixture(false, { multiple: true, draft });
   await send();
   const dialog = await screen.findByRole("alertdialog", {
@@ -612,5 +612,5 @@ it.each([
   );
   expect(f.published[0]?.tags).toContainEqual(["h", source]);
   expect(f.published[1]?.content.startsWith(`${prefix}Review `)).toBe(true);
-  expect(f.published[1]?.content).toContain(`](buzz://channel/${source})`);
+  expect(f.published[1]?.content).toContain(`](colmenis://channel/${source})`);
 });

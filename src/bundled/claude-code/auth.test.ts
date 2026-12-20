@@ -224,7 +224,7 @@ it("asks again until a key is saved, then once until it is saved or checked", as
   store(false);
   const auth = new ClaudeAuth(spawn);
   await expect(auth.check()).resolves.toBeUndefined();
-  // No key is not kept: another Buzz on this computer may save one.
+  // No key is not kept: another Colmenis on this computer may save one.
   state.saved = true;
   await auth.authorize(spawn, true)("claude");
   expect(state.asked).toBe(2);
@@ -311,7 +311,7 @@ it("preserves authorization on a failed removal and notifies only after retry su
 
 it("links a turn that failed for want of a working key to Settings", async () => {
   const auth = new ClaudeAuth(undefined);
-  const settings = "buzz://settings?section=agents";
+  const settings = "colmenis://settings?section=agents";
   const missing = await auth
     .authorize(async () => {
       throw new Error("unreachable");
@@ -342,7 +342,7 @@ it("points a refusal at both the saved key and the own setup while protected lau
     env: ENV,
     args: ["--setting-sources", ""],
   });
-  const settings = "buzz://settings?section=agents";
+  const settings = "colmenis://settings?section=agents";
   for (const error of [
     "Invalid API key",
     "Invalid API key · Please run /login",
@@ -484,7 +484,7 @@ it("points a refused own setup at the Claude CLI rather than a key", async () =>
   const { spawn } = host(SIGNED_IN);
   const auth = new ClaudeAuth(spawn);
   await auth.check();
-  const settings = "buzz://settings?section=agents";
+  const settings = "colmenis://settings?section=agents";
   for (const error of [
     "Invalid API key · Please run /login",
     "OAuth token has expired. Please run /login",

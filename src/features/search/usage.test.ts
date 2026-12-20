@@ -148,7 +148,7 @@ it("counts every completed open once, but not the destination restored at startu
     const personal = host.navigation.open({
       version: 1,
       kind: "page",
-      pluginId: "buzz.todos",
+      pluginId: "colmenis.todos",
       pageId: "todos",
       scope: null,
     });
@@ -164,7 +164,7 @@ it("counts every completed open once, but not the destination restored at startu
     const unscoped = host.navigation.open({
       version: 1,
       kind: "page",
-      pluginId: "buzz.todos",
+      pluginId: "colmenis.todos",
       pageId: "todos",
     });
     host.complete(host.navigation.snapshot().attempt, { status: "opened" });
@@ -179,7 +179,7 @@ it("counts every completed open once, but not the destination restored at startu
     expect(usage.boost("channel:general")).toBeCloseTo((MAX_BOOST * 1) / 5, 3);
     expect(usage.boost("channel:gone")).toBe(0);
     expect(usage.boost("channel:restored")).toBe(0);
-    expect(usage.boost("buzz.todos/todos")).toBe(0);
+    expect(usage.boost("colmenis.todos/todos")).toBe(0);
     expect(usage.boost("settings")).toBeCloseTo((MAX_BOOST * 1) / 5, 3);
   } finally {
     stop();

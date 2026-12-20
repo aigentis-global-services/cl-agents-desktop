@@ -4,7 +4,7 @@ export const browserLoginAvailable = () => isTauri();
 
 /** The configured HTTPS origin is granted to this plugin at build time. */
 export function oauthTarget(
-  value = import.meta.env.VITE_BUZZ_BUILDERLAB_URL ?? "",
+  value = import.meta.env.VITE_COLMENIS_BUILDERLAB_URL ?? "",
 ) {
   let url: URL;
   try {

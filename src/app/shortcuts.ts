@@ -65,7 +65,7 @@ export function registerAppShortcuts(
   overrides?: BindingOverrides,
 ) {
   const apple = isApplePlatform(navigator.platform);
-  // macOS Buzz → Settings… owns ⌘, as Close owns ⌘W, so the page leaves the
+  // macOS Colmenis → Settings… owns ⌘, as Close owns ⌘W, so the page leaves the
   // default chord to the menu and handles only a rebound one.
   const menuSettings = isTauri() && apple;
   let fromMenu = false;
@@ -200,7 +200,7 @@ export function registerAppShortcuts(
         // Only ever closes a tab: with nothing to close, the window stays.
         run: () => {
           window.dispatchEvent(
-            new Event("buzz:close-active-tab", { cancelable: true }),
+            new Event("colmenis:close-active-tab", { cancelable: true }),
           );
         },
       }),
@@ -223,13 +223,15 @@ export function registerAppShortcuts(
           allowInEditable: true,
           repeat: true,
           run: () => {
-            window.dispatchEvent(new Event(`buzz:${id}`, { cancelable: true }));
+            window.dispatchEvent(
+              new Event(`colmenis:${id}`, { cancelable: true }),
+            );
           },
         }),
       ),
     );
   }
-  // macOS Buzz → Settings… runs the Open Settings shortcut, with its own
+  // macOS Colmenis → Settings… runs the Open Settings shortcut, with its own
   // eligibility.
   const settings = () => {
     fromMenu = true;
@@ -239,8 +241,10 @@ export function registerAppShortcuts(
       fromMenu = false;
     }
   };
-  window.addEventListener("buzz:open-settings", settings);
-  remove.push(() => window.removeEventListener("buzz:open-settings", settings));
+  window.addEventListener("colmenis:open-settings", settings);
+  remove.push(() =>
+    window.removeEventListener("colmenis:open-settings", settings),
+  );
   return () => {
     for (const dispose of remove) dispose();
   };
@@ -449,11 +453,11 @@ export function registerNavigationShortcuts(
   };
   const historyBack = history("navigation-back");
   const historyForward = history("navigation-forward");
-  window.addEventListener("buzz:history-back", historyBack);
-  window.addEventListener("buzz:history-forward", historyForward);
+  window.addEventListener("colmenis:history-back", historyBack);
+  window.addEventListener("colmenis:history-forward", historyForward);
   return () => {
-    window.removeEventListener("buzz:history-back", historyBack);
-    window.removeEventListener("buzz:history-forward", historyForward);
+    window.removeEventListener("colmenis:history-back", historyBack);
+    window.removeEventListener("colmenis:history-forward", historyForward);
     for (const dispose of remove) dispose();
   };
 }

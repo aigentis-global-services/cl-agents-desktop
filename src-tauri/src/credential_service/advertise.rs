@@ -1,18 +1,30 @@
 //! The advertisement a command-line tool discovers this app by:
-//! `~/.buzz-foundation/credential-providers/<instance>.json`, `{instance,url}`.
-//! It holds no secret; written atomically, removed on quit.
+//! `~/.colmenis-foundation/credential-providers/<instance>.json`, `{instance,url}`.
+//! It holds no secret; written atomically, removed on quit. A copy goes under
+//! `~/.buzz-foundation` too, where CLIs built before the Colmenis rename look.
 use std::path::{Path, PathBuf};
 
 pub(crate) fn path(home: &Path, instance: &str) -> PathBuf {
+    home.join(".colmenis-foundation/credential-providers")
+        .join(format!("{instance}.json"))
+}
+
+// TODO(rename-cleanup): stop writing it once the bundled CLI reads `.colmenis-foundation`.
+fn previous_path(home: &Path, instance: &str) -> PathBuf {
     home.join(".buzz-foundation/credential-providers")
         .join(format!("{instance}.json"))
 }
 
 #[cfg(unix)]
 pub(crate) fn write(home: &Path, instance: &str, url: &str) -> std::io::Result<()> {
+    write_at(&path(home, instance), instance, url)?;
+    write_at(&previous_path(home, instance), instance, url)
+}
+
+#[cfg(unix)]
+fn write_at(file: &Path, instance: &str, url: &str) -> std::io::Result<()> {
     use std::io::Write;
     use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt, PermissionsExt};
-    let file = path(home, instance);
     let dir = file.parent().ok_or(std::io::ErrorKind::InvalidInput)?;
     std::fs::DirBuilder::new()
         .recursive(true)
@@ -29,9 +41,10 @@ pub(crate) fn write(home: &Path, instance: &str, url: &str) -> std::io::Result<(
         .open(&temp)?;
     out.write_all(body.as_bytes())?;
     out.sync_all()?;
-    std::fs::rename(&temp, &file)
+    std::fs::rename(&temp, file)
 }
 
 pub(crate) fn remove(home: &Path, instance: &str) {
     let _ = std::fs::remove_file(path(home, instance));
+    let _ = std::fs::remove_file(previous_path(home, instance));
 }

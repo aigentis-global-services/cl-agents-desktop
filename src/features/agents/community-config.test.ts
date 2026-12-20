@@ -750,8 +750,8 @@ describe("a team roster changed elsewhere", () => {
     const head = sign(
       artifactTemplate({
         channel: teamChannel,
-        type: "buzz.team",
-        d: await artifactD("buzz.team", teamChannel),
+        type: "colmenis.team",
+        d: await artifactD("colmenis.team", teamChannel),
         op: "create",
         title: "Team",
         content: JSON.stringify({ version: 1, name: "Crew", instructions: "" }),
@@ -780,11 +780,11 @@ describe("team history", () => {
   it("lists a discovered team's instructions and reverts them online", async () => {
     const id = "6f1c2b9e-3d4a-4f5b-8c7d-1e2f3a4b5c6d";
     const teamChannel = "2c8e7a1d-5b4f-4e3a-9d2c-7f6e5d4c3b2a";
-    const d = await artifactD("buzz.team", teamChannel);
+    const d = await artifactD("colmenis.team", teamChannel);
     const head = sign(
       artifactTemplate({
         channel: teamChannel,
-        type: "buzz.team",
+        type: "colmenis.team",
         d,
         op: "create",
         title: "Team",
@@ -810,14 +810,14 @@ describe("team history", () => {
     await vi.waitFor(() =>
       expect(f.configs.teamHistory(id)).toMatchObject({
         side: "instructions",
-        expected: { channel: teamChannel, type: "buzz.team", d, team: id },
+        expected: { channel: teamChannel, type: "colmenis.team", d, team: id },
         head: { id: head.id },
       }),
     );
     expect(f.configs.teamHistory("another")).toBeUndefined();
     const revert = artifactTemplate({
       channel: teamChannel,
-      type: "buzz.team",
+      type: "colmenis.team",
       d,
       op: "update",
       prev: head.id,
@@ -840,8 +840,8 @@ describe("team history", () => {
       const event = sign(
         artifactTemplate({
           channel,
-          type: "buzz.team",
-          d: await artifactD("buzz.team", channel),
+          type: "colmenis.team",
+          d: await artifactD("colmenis.team", channel),
           op: "create",
           title: "Team",
           content: JSON.stringify({

@@ -74,7 +74,7 @@ it("changes the trailing switch inline but opens and highlights the setting from
   const { Palette, open, close, updatePreferences } = fixture();
   const target = document.createElement("div");
   target.id = "setting-sound";
-  target.className = "buzz-preference-row";
+  target.className = "colmenis-preference-row";
   document.body.append(target);
   try {
     render(<Palette />);
@@ -104,7 +104,7 @@ it("disables only the switch while Desktop alerts are off, so the row still open
   const { Palette, open, close } = fixture({ enabled: false });
   render(<Palette />);
   const row = screen.getByRole("row", { name: "Sound — Notifications" });
-  expect(row.querySelector(".buzz-preference-row")).not.toHaveAttribute(
+  expect(row.querySelector(".colmenis-preference-row")).not.toHaveAttribute(
     "data-disabled",
   );
   expect(screen.getByRole("switch", { name: "Sound" })).toHaveAttribute(
@@ -302,7 +302,7 @@ it("announces selected rows and lets arrows leave inline switches", () => {
   expect(input).toHaveAttribute("aria-activedescendant", page.id);
 });
 
-it.each(["buzz.moderation", "buzz.relay-staff"])(
+it.each(["colmenis.moderation", "colmenis.relay-staff"])(
   "gates restricted enablement for %s",
   (id) => {
     const change = vi.fn();
@@ -497,7 +497,7 @@ it("leads plugin switches with Manage plugins and notification switches with the
         plugins: [
           {
             manifest: {
-              id: "buzz.profiles",
+              id: "colmenis.profiles",
               name: "Profiles",
               description: "Profile cards",
             },
@@ -543,8 +543,8 @@ it("leads plugin switches with Manage plugins and notification switches with the
 
 it("lists only Personal space and app sections without a selected community", () => {
   const cards = [
-    { key: "buzz.emoji/custom-emoji", title: "Custom emoji" },
-    { key: "buzz.pairing/mobile", title: "Pair mobile", personal: true },
+    { key: "colmenis.emoji/custom-emoji", title: "Custom emoji" },
+    { key: "colmenis.pairing/mobile", title: "Pair mobile", personal: true },
   ].map((card) => ({
     ...card,
     id: card.key.split("/")[1] ?? "",
@@ -634,8 +634,8 @@ it("lists a gated admin card only once visible, retaining visibility while open"
  * name, which is stated separately and can drift from what is shown. */
 function shown(row: HTMLElement) {
   return [
-    row.querySelector(".buzz-preference-row-label")?.textContent,
-    row.querySelector(".buzz-preference-row-description")?.textContent,
+    row.querySelector(".colmenis-preference-row-label")?.textContent,
+    row.querySelector(".colmenis-preference-row-description")?.textContent,
   ];
 }
 
@@ -656,7 +656,7 @@ function namedRows({ developmentPaused = false } = {}) {
           },
           {
             manifest: {
-              id: "buzz.channels",
+              id: "colmenis.channels",
               name: "Channels",
               description: "Channel conversations",
               discovery: { category: "communication" },

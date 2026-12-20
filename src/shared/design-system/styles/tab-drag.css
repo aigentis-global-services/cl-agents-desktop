@@ -1,6 +1,6 @@
 @layer components {
   /* Panel Swap's title pill and insertion line, shared with product tabs. */
-  .buzz-tab-drag-title {
+  .colmenis-tab-drag-title {
     position: fixed;
     top: 0;
     left: 0;
@@ -17,7 +17,7 @@
     text-overflow: ellipsis;
     user-select: none;
   }
-  .buzz-tab-drag-insertion {
+  .colmenis-tab-drag-insertion {
     position: fixed;
     z-index: 1000;
     pointer-events: none;
@@ -26,7 +26,7 @@
     border-radius: var(--radius-pill);
     background: var(--border-accent);
   }
-  .buzz-tab-drag-edge {
+  .colmenis-tab-drag-edge {
     position: fixed;
     z-index: 1000;
     pointer-events: none;
@@ -36,7 +36,7 @@
     border-radius: var(--radius-pill);
     background: var(--affordance-prominent-mark);
   }
-  .buzz-tabs-tab[data-draggable] {
+  .colmenis-tabs-tab[data-draggable] {
     cursor: grab;
   }
 }

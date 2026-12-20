@@ -1,5 +1,5 @@
 import { HuddleMinimizeIcon } from "./HuddleMinimizeIcon";
-import { isBuzzLink } from "../../features/navigation/buzz-links";
+import { isColmenisLink } from "../../features/navigation/colmenis-links";
 import { useHuddleRequestFocus } from "./useHuddleRequestFocus";
 import { HuddleAudioSettings } from "./HuddleAudioSettings";
 import { LayoutGroup } from "motion/react";
@@ -139,7 +139,7 @@ function HuddleWindowContent({ view, act, error }: WindowProps) {
     >
       <main
         ref={call}
-        data-buzz-ui=""
+        data-colmenis-ui=""
         className={styles.window}
         style={hold ? { flex: "0 0 auto", width: hold.width } : undefined}
       >
@@ -229,7 +229,7 @@ function HuddleWindowContent({ view, act, error }: WindowProps) {
                 allowImageCopy={false}
                 discussion={view.discussion}
                 openLink={(url) => {
-                  if (!isBuzzLink(url)) return false;
+                  if (!isColmenisLink(url)) return false;
                   act("openLink", url);
                   return true;
                 }}

@@ -181,7 +181,7 @@ export function SecuritySettings({
         <EmptyState
           icon={<LockIcon />}
           title="No paired tools"
-          description="Run buzz auth desktop pair in a terminal to let a command-line tool use Colmenis as you."
+          description="Run colmenis auth desktop pair in a terminal to let a command-line tool use Colmenis as you."
         />
       ) : (
         tools && (
@@ -214,7 +214,7 @@ export function SecuritySettings({
       {confirming && (
         <AlertDialog
           title={`Revoke ${confirming.client}?`}
-          description="It stops working until you pair it again with buzz auth desktop pair."
+          description="It stops working until you pair it again with colmenis auth desktop pair."
           pending={revoking}
           initialFocus={cancel}
           finalFocus={() =>

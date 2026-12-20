@@ -1,9 +1,9 @@
 //! Host side of the bundled Mesh plugin (`src/bundled/mesh-compute/compute`):
 //! lends it the signed-in identity and the authenticated relay client.
 use crate::{identity, relay};
-use buzz_mesh_compute::desktop::host::{AppIdentity, BoxFuture, EventTemplate, Identity};
+use colmenis_mesh_compute::desktop::host::{AppIdentity, BoxFuture, EventTemplate, Identity};
 
-pub(crate) use buzz_mesh_compute::desktop::MeshHost;
+pub(crate) use colmenis_mesh_compute::desktop::MeshHost;
 
 struct AppHost(identity::IdentityHost);
 
@@ -13,7 +13,7 @@ impl AppIdentity for AppHost {
     }
     /// Signs Mesh member status only; the plugin gets no general signing.
     fn sign(&self, event: EventTemplate) -> BoxFuture<'_, Result<serde_json::Value, String>> {
-        if u64::from(event.kind) != buzz_mesh_compute::discovery_types::MESH_STATUS_KIND {
+        if u64::from(event.kind) != colmenis_mesh_compute::discovery_types::MESH_STATUS_KIND {
             return Box::pin(async { Err("Mesh may only sign its status event".into()) });
         }
         Box::pin(self.0.sign(identity::EventTemplate {
@@ -56,7 +56,7 @@ pub(crate) fn setup<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
 
 /// The plugin's `mesh_compute_*` commands, routed by prefix in `lib.rs`.
 pub(crate) fn commands() -> fn(tauri::ipc::Invoke<tauri::Wry>) -> bool {
-    use buzz_mesh_compute::desktop::{self as mesh, agent, sharing, widget};
+    use colmenis_mesh_compute::desktop::{self as mesh, agent, sharing, widget};
     tauri::generate_handler![
         mesh::mesh_compute_inventory,
         mesh::mesh_compute_status,

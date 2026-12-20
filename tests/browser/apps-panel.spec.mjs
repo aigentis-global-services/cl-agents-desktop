@@ -145,7 +145,7 @@ for (const mode of ["light", "dark"]) {
       await page.keyboard.press("Enter");
       await expect
         .poll(() => page.evaluate(() => window.appsPanelCalls.profilesOpened))
-        .toEqual(["buzz://profile/nthilly"]);
+        .toEqual(["colmenis://profile/nthilly"]);
       await expect(preview).toHaveCount(0);
     });
   }

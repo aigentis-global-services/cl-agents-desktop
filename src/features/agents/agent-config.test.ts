@@ -286,5 +286,17 @@ describe("synced settings", () => {
         schema,
       ),
     ).toEqual({ settings: {} });
+    // Settings synced before the rename name the bundled type by its old id.
+    expect(
+      syncedSettings(
+        JSON.stringify({
+          version: 1,
+          agentType: "buzz.goose/goose",
+          settings: {},
+        }),
+        "colmenis.goose/goose",
+        schema,
+      ),
+    ).toEqual({ settings: {} });
   });
 });

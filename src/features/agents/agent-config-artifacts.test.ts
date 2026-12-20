@@ -157,8 +157,8 @@ describe("artifact validation", () => {
   });
 
   it("requires the team name to match its title and one team tag", async () => {
-    const d = await artifactD("buzz.team", channel);
-    const expected = { channel, type: "buzz.team" as const, d, team: "t1" };
+    const d = await artifactD("colmenis.team", channel);
+    const expected = { channel, type: "colmenis.team" as const, d, team: "t1" };
     const team = (title: string, extra: string[][], instructions = "") =>
       sign(
         artifactTemplate({
@@ -182,13 +182,13 @@ describe("artifact validation", () => {
   });
 
   it("rejects a valid team envelope whose team id belongs to another channel", async () => {
-    const d = await artifactD("buzz.team", channel);
+    const d = await artifactD("colmenis.team", channel);
     const label = await teamLabel("builtin-team:core");
     expect(label).toMatch(/^team-[0-9a-f]{59}$/);
     const id = await expectedTeam("builtin-team:core", label);
     await expect(expectedTeam("WRONG-TEAM", label)).rejects.toThrow();
     await expect(expectedTeam("has space", label)).rejects.toThrow();
-    const expected = { channel, type: "buzz.team" as const, d, team: id };
+    const expected = { channel, type: "colmenis.team" as const, d, team: id };
     const team = (tag: string[]) =>
       sign(
         artifactTemplate({
@@ -248,7 +248,7 @@ describe("artifact validation", () => {
 });
 
 describe("snapshot reads", () => {
-  // `parse_query` in block/buzz `crates/buzz-core/src/artifact.rs`: any key
+  // `parse_query` in aigentis-global-services/cl-agents-core `crates/colmenis-core/src/artifact.rs`: any key
   // other than these and `#<tag>` is "unsupported artifact predicate".
   const relayArtifactKeys = ["artifact", "kinds", "limit", "offset"];
   const relayAccepts = (filter: object) =>

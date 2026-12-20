@@ -1,8 +1,8 @@
 //! Quits on SIGTERM, SIGINT or SIGHUP as Quit does. Unhandled, the signal ends
-//! Buzz before `shut_down` runs, and each agent, alone in its own process group,
+//! Colmenis before `shut_down` runs, and each agent, alone in its own process group,
 //! outlives it with its input closed: Claude Code then cancels every remaining
 //! tool call as if the owner had declined it, and keeps writing to the session
-//! the next Buzz resumes.
+//! the next Colmenis resumes.
 
 use std::{future::poll_fn, task::Poll, time::Duration};
 
@@ -11,7 +11,7 @@ use tokio::signal::unix::{signal, Signal, SignalKind};
 
 use crate::host_process::HostProcesses;
 
-/// How long Quit may take before a signal ends Buzz anyway.
+/// How long Quit may take before a signal ends Colmenis anyway.
 const QUIT_GRACE: Duration = Duration::from_secs(10);
 const SIGNALS: [i32; 3] = [libc::SIGTERM, libc::SIGINT, libc::SIGHUP];
 
@@ -24,13 +24,13 @@ pub(crate) fn install<R: Runtime>(app: &AppHandle<R>) {
             .map(|number| Ok((number, signal(SignalKind::from_raw(number))?)))
             .collect::<std::io::Result<Vec<_>>>()
         else {
-            eprintln!("Buzz cannot quit on a termination signal");
+            eprintln!("Colmenis cannot quit on a termination signal");
             return;
         };
         let number = next(&mut signals).await;
         app.exit(0);
         // A second signal, or a Quit that does not finish, still stops the
-        // agents before Buzz goes.
+        // agents before Colmenis goes.
         let _ = tokio::time::timeout(QUIT_GRACE, next(&mut signals)).await;
         app.state::<HostProcesses>().shutdown();
         // SAFETY: as after Mesh shutdown in `run`, skip only global destructors.
@@ -38,7 +38,7 @@ pub(crate) fn install<R: Runtime>(app: &AppHandle<R>) {
     });
 }
 
-/// Whether whoever launched Buzz asked it to ignore the signal, as `nohup`
+/// Whether whoever launched Colmenis asked it to ignore the signal, as `nohup`
 /// does SIGHUP. Handling it would override that.
 fn ignored(number: i32) -> bool {
     // SAFETY: with no new action, sigaction only reads the current one.

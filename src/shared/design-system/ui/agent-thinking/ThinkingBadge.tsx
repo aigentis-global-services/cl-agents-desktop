@@ -133,7 +133,7 @@ export function ThinkingBadge({
         <span
           ref={measure}
           aria-hidden="true"
-          className="buzz-button badge-pill-measure"
+          className="colmenis-button badge-pill-measure"
           data-size="sm"
           data-variant="prominent"
         >

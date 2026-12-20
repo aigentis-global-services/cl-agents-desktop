@@ -21,7 +21,7 @@ const harness = (id: string, title: string, ready: () => boolean) => ({
 });
 
 beforeEach(() =>
-  vi.stubEnv("VITE_BUZZ_RECOMMENDED_AGENT", JSON.stringify(candidates)),
+  vi.stubEnv("VITE_COLMENIS_RECOMMENDED_AGENT", JSON.stringify(candidates)),
 );
 afterEach(() => vi.unstubAllEnvs());
 

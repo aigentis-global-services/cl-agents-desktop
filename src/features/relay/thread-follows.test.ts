@@ -28,14 +28,14 @@ it("ignores malformed entries and keeps only the newest choices", () => {
     (_, index) => [`c:${index}`, true],
   );
   localStorage.setItem(
-    `buzz.thread-follows.v1:${alice}`,
+    `colmenis.thread-follows.v1:${alice}`,
     JSON.stringify([["bad", "yes"], 7, ...entries]),
   );
   const read = browserThreadFollows(alice).read();
   expect(read.size).toBe(THREAD_FOLLOW_LIMIT);
   expect(read.has("c:0")).toBe(false);
   expect(read.get(`c:${THREAD_FOLLOW_LIMIT}`)).toBe(true);
-  localStorage.setItem(`buzz.thread-follows.v1:${alice}`, "{");
+  localStorage.setItem(`colmenis.thread-follows.v1:${alice}`, "{");
   expect(browserThreadFollows(alice).read().size).toBe(0);
 });
 
@@ -44,12 +44,12 @@ it("hears only its own scope's saves from other windows", () => {
   const stop = browserThreadFollows(alice).subscribe(listener);
   const save = (key: string | null) =>
     window.dispatchEvent(new StorageEvent("storage", { key }));
-  save(`buzz.thread-follows.v1:${bob}`);
+  save(`colmenis.thread-follows.v1:${bob}`);
   expect(listener).not.toHaveBeenCalled();
-  save(`buzz.thread-follows.v1:${alice}`);
+  save(`colmenis.thread-follows.v1:${alice}`);
   save(null);
   expect(listener).toHaveBeenCalledTimes(2);
   stop();
-  save(`buzz.thread-follows.v1:${alice}`);
+  save(`colmenis.thread-follows.v1:${alice}`);
   expect(listener).toHaveBeenCalledTimes(2);
 });

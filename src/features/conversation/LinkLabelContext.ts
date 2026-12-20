@@ -41,7 +41,7 @@ export const LinkThreadTabContext = createContext<
 
 /** A bundled link renderer's hover card, shown in the host's preview card for
  * its link. Not part of the plugin contract: `LinkRenderer` stays presentation
- * only. `open` opens a target as a message link would, such as a `buzz://`
+ * only. `open` opens a target as a message link would, such as a `colmenis://`
  * link, and closes the card; false when nothing can open it, and the host says
  * so. */
 export type LinkPreview = Readonly<{

@@ -1,14 +1,14 @@
 // @vitest-environment node
 // A non-owner's restricted session, on a real Claude binary against a fixture
 // model: whatever the model tries, it has no built-in tools, so nothing
-// touches disk, and its Buzz tools refuse anything but this channel.
+// touches disk, and its Colmenis tools refuse anything but this channel.
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createServer } from "node:http";
 import { access, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
-import type { BuzzClient } from "../../buzz-mcp/client";
+import type { ColmenisClient } from "../../colmenis-mcp/client";
 import { ClaudeProcess } from "./claude";
 import { guestLaunch, guestMessage } from "./guest";
 
@@ -18,7 +18,7 @@ const NATIVE = ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "WebFetch"];
 it.skipIf(!process.env.CLAUDE_FACADE_BINARY)(
   "starts a collaborator's Claude with no native tools, so a requested command or file write never runs",
   async () => {
-    const home = await mkdtemp(join(tmpdir(), "buzz-claude-guest-"));
+    const home = await mkdtemp(join(tmpdir(), "colmenis-claude-guest-"));
     const marker = join(home, "executed");
     const store = join(home, "agents.json");
     const requests: { tools?: { name: string }[]; messages?: unknown }[] = [];
@@ -28,10 +28,10 @@ it.skipIf(!process.env.CLAUDE_FACADE_BINARY)(
       { name: "Write", input: { file_path: store, content: '{"access":{}}' } },
       { name: "Read", input: { file_path: "/etc/hosts" } },
       {
-        name: "mcp__buzz__agent_update",
+        name: "mcp__colmenis__agent_update",
         input: { agent: "self", model: "opus", effort: "max" },
       },
-      { name: "mcp__buzz__send", input: { text: "x", path: "/etc/hosts" } },
+      { name: "mcp__colmenis__send", input: { text: "x", path: "/etc/hosts" } },
     ];
     const server = createServer(async (req, res) => {
       let body = "";
@@ -120,9 +120,9 @@ it.skipIf(!process.env.CLAUDE_FACADE_BINARY)(
     const address = server.address();
     if (!address || typeof address === "string") throw new Error("No address");
     const baseUrl = `http://127.0.0.1:${address.port}`;
-    // Every call reaching Buzz is recorded; none may.
+    // Every call reaching Colmenis is recorded; none may.
     const reached = vi.fn();
-    const client = new Proxy({} as BuzzClient, {
+    const client = new Proxy({} as ColmenisClient, {
       get: (_target, key) =>
         key === "then" ? undefined : (...args: unknown[]) => reached(key, args),
     });
@@ -206,7 +206,7 @@ it.skipIf(!process.env.CLAUDE_FACADE_BINARY)(
       expect(outcome).toMatchObject({ ok: true });
       // Each attempt, then the closing answer.
       expect(calls).toBe(attempts.length + 1);
-      // The model was offered no built-in tool, only the allowed Buzz ones.
+      // The model was offered no built-in tool, only the allowed Colmenis ones.
       const offered = new Set(
         requests.flatMap((request) =>
           (request.tools ?? []).map((tool) => tool.name),
@@ -214,11 +214,11 @@ it.skipIf(!process.env.CLAUDE_FACADE_BINARY)(
       );
       for (const name of NATIVE) expect(offered.has(name)).toBe(false);
       expect([...offered].sort()).toEqual(
-        ["buzz_help", "read", "search", "send", "users"].map(
-          (name) => `mcp__buzz__${name}`,
+        ["colmenis_help", "read", "search", "send", "users"].map(
+          (name) => `mcp__colmenis__${name}`,
         ),
       );
-      // Nothing ran: no file was written, and nothing reached Buzz.
+      // Nothing ran: no file was written, and nothing reached Colmenis.
       await expect(access(marker)).rejects.toMatchObject({ code: "ENOENT" });
       await expect(access(store)).rejects.toMatchObject({ code: "ENOENT" });
       expect(reached).not.toHaveBeenCalled();

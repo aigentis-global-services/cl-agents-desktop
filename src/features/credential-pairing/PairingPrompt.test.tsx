@@ -31,9 +31,9 @@ afterEach(() => {
 
 const request: PairRequest = {
   id: "r1",
-  client: "buzz-cli",
+  client: "colmenis-cli",
   relay: "wss://relay.example/",
-  process: "/usr/local/bin/buzz",
+  process: "/usr/local/bin/colmenis",
   expiresIn: 120,
 };
 const ask = async (payload: PairRequest) => {
@@ -79,9 +79,9 @@ it("names the tool, community and process, with Deny focused", async () => {
   await ask(request);
   const dialog = await screen.findByRole("alertdialog");
   expect(dialog).toHaveTextContent(
-    "buzz-cli wants to use Colmenis as you on wss://relay.example/",
+    "colmenis-cli wants to use Colmenis as you on wss://relay.example/",
   );
-  expect(dialog).toHaveTextContent("Requested by /usr/local/bin/buzz");
+  expect(dialog).toHaveTextContent("Requested by /usr/local/bin/colmenis");
   await vi.waitFor(() =>
     expect(screen.getByRole("button", { name: "Deny" })).toHaveFocus(),
   );

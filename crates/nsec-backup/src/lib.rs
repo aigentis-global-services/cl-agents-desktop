@@ -12,7 +12,7 @@ use serde::{Deserialize, Deserializer};
 use url::{Host, Url};
 use zeroize::Zeroizing;
 
-const BACKUPS: &str = "v1/buzz/nsec-backups";
+const BACKUPS: &str = "v1/colmenis/nsec-backups";
 const MAX_JSON_BYTES: usize = 4096;
 const MAX_RECOVERY_BYTES: usize = 64 * 1024;
 

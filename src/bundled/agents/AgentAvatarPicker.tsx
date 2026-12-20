@@ -54,7 +54,7 @@ import { SurfaceButton } from "../../shared/design-system/ui/SurfaceButton";
 import { PackedAgentAvatar } from "./PackedAgentAvatar";
 import styles from "./AgentCreate.module.css";
 
-// Avatar artwork colors: Buzz blue/purple/green/amber plus Tailwind hues.
+// Avatar artwork colors: Colmenis blue/purple/green/amber plus Tailwind hues.
 // These are exported into image pixels, so they stay stable across theme changes.
 const backgrounds = [
   "#F43F5E",

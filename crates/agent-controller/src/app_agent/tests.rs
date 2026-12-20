@@ -1903,3 +1903,31 @@ fn the_last_membership_ignores_unfinished_joins_and_counts_live_ones() {
     assert!(!agents.is_last_membership(&agent.pubkey, RELAY).unwrap());
     assert!(!agents.is_last_membership(&agent.pubkey, OTHER).unwrap());
 }
+
+#[test]
+fn reads_bundled_plugin_types_saved_before_the_rename_under_their_new_ids() {
+    let dir = tempfile::tempdir().unwrap();
+    let credentials = Memory::default();
+    let (agents, _) = created(dir.path(), &credentials);
+    let mut rows: Vec<serde_json::Value> =
+        serde_json::from_slice(&std::fs::read(&agents.path).unwrap()).unwrap();
+    rows[0]["type"] = "buzz.claude-code/claude-code".into();
+    let mut other = rows[0].clone();
+    other["relay"] = "wss://other.example".into();
+    other["type"] = "buzz.someone-elses/agent".into();
+    rows.push(other);
+    std::fs::write(&agents.path, serde_json::to_vec(&rows).unwrap()).unwrap();
+    let types: Vec<_> = agents
+        .list()
+        .unwrap()
+        .into_iter()
+        .map(|row| row.agent_type)
+        .collect();
+    assert_eq!(
+        types,
+        [
+            "colmenis.claude-code/claude-code",
+            "buzz.someone-elses/agent"
+        ]
+    );
+}

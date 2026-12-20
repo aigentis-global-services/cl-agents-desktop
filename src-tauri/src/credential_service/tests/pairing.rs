@@ -2,7 +2,7 @@ use super::*;
 use crate::federated_identity::testing;
 use std::sync::atomic::Ordering;
 
-const CLIENT: &str = "buzz-cli";
+const CLIENT: &str = "colmenis-cli";
 
 async fn pair_request(service: &CredentialService, params: &[&str]) -> (StatusCode, Value) {
     let body = json!({ "id": "p", "method": "pair", "params": params }).to_string();
@@ -202,7 +202,7 @@ async fn one_request_waits_at_a_time_and_three_per_window() {
     assert!(fourth.1["retry_after"].as_u64().is_some());
 }
 
-/// A tool that names no relay pairs for the community open in Buzz, and is
+/// A tool that names no relay pairs for the community open in Colmenis, and is
 /// refused without asking while none is open.
 #[tokio::test]
 async fn a_pairing_without_a_relay_uses_the_open_community() {
@@ -279,7 +279,7 @@ async fn a_pairing_survives_a_restart_once_the_session_restores() {
     assert_eq!(reply.1["result"], human_pubkey().await);
 }
 
-/// The sign-in expired and was removed, then Buzz restarted: signed out with
+/// The sign-in expired and was removed, then Colmenis restarted: signed out with
 /// no sign-out, so the pairing waits for the sign-in instead of being deleted.
 #[tokio::test]
 async fn a_pairing_survives_a_lapsed_sign_in_and_a_restart() {
@@ -492,7 +492,7 @@ async fn a_paired_token_signs_only_what_the_policy_allows() {
 /// by its complete event, not by the 64 KiB other kinds are signed under.
 #[tokio::test]
 async fn a_paired_token_signs_a_canvas_within_the_canvas_bounds() {
-    use buzz_agent_controller::LIVE_CANVAS_BYTES;
+    use colmenis_agent_controller::LIVE_CANVAS_BYTES;
     let fixture = fixture();
     let token = paired(&fixture).await;
     let sign = |kind: u16, content: String| {
@@ -535,10 +535,10 @@ async fn a_paired_token_signs_a_canvas_within_the_canvas_bounds() {
         .unwrap()
         .len()
     };
-    let target = buzz_agent_controller::CANVAS_MAX_EVENT_BYTES - 100 - commitment("");
+    let target = colmenis_agent_controller::CANVAS_MAX_EVENT_BYTES - 100 - commitment("");
     let content = "\u{1}".repeat(target / 6) + &"a".repeat(target % 6);
     assert!(content.len() <= LIVE_CANVAS_BYTES);
-    assert!(commitment(&content) <= buzz_agent_controller::CANVAS_MAX_EVENT_BYTES);
+    assert!(commitment(&content) <= colmenis_agent_controller::CANVAS_MAX_EVENT_BYTES);
     let framed = json!({ "kind": 40100, "tags": [["h", "channel"]], "content": content, "created_at": created_at })
         .to_string();
     let reply = ask(&fixture, &token, "sign_event", &[&framed]).await;
@@ -557,7 +557,7 @@ async fn revocation_while_a_paired_request_runs_withholds_the_result() {
         for method in ["sign_event", "nip44_decrypt"] {
             let fixture = fixture();
             let token = paired(&fixture).await;
-            let peer = buzz_agent_controller::Secret::generate().unwrap();
+            let peer = colmenis_agent_controller::Secret::generate().unwrap();
             let human = human_pubkey().await;
             let params = match method {
                 "sign_event" => vec![unsigned(9, json!([]), now())],
@@ -618,8 +618,8 @@ async fn the_listener_and_its_advertisement_start_without_agents() {
         .await
         .unwrap()
         .clone();
-    super::super::advertise::write(home.path(), "xyz.block.buzz.test", &url).unwrap();
-    let file = super::super::advertise::path(home.path(), "xyz.block.buzz.test");
+    super::super::advertise::write(home.path(), "xyz.block.colmenis.test", &url).unwrap();
+    let file = super::super::advertise::path(home.path(), "xyz.block.colmenis.test");
     use std::os::unix::fs::PermissionsExt;
     assert_eq!(
         std::fs::metadata(&file).unwrap().permissions().mode() & 0o777,
@@ -636,10 +636,19 @@ async fn the_listener_and_its_advertisement_start_without_agents() {
     let body: Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
     assert_eq!(
         body,
-        json!({ "instance": "xyz.block.buzz.test", "url": url })
+        json!({ "instance": "xyz.block.colmenis.test", "url": url })
     );
-    super::super::advertise::remove(home.path(), "xyz.block.buzz.test");
+    // Tools built before the Colmenis rename look under `.buzz-foundation`.
+    let previous = home
+        .path()
+        .join(".buzz-foundation/credential-providers/xyz.block.colmenis.test.json");
+    assert_eq!(
+        std::fs::read(&previous).unwrap(),
+        std::fs::read(&file).unwrap()
+    );
+    super::super::advertise::remove(home.path(), "xyz.block.colmenis.test");
     assert!(!file.exists());
+    assert!(!previous.exists());
 }
 
 /// A sign-out the keychain refuses to save, after which the same account
@@ -1005,7 +1014,7 @@ async fn a_second_app_over_the_same_pairings_serves_none_of_them() {
 async fn only_the_app_that_advertised_removes_the_advertisement() {
     let fixture = fixture();
     let home = tempfile::tempdir().unwrap();
-    let file = super::super::advertise::path(home.path(), "xyz.block.buzz.test");
+    let file = super::super::advertise::path(home.path(), "xyz.block.colmenis.test");
     fixture
         .service
         .start_in(Some(home.path().to_owned()))
@@ -1199,7 +1208,7 @@ async fn a_removal_during_the_process_lookup_asks_nothing() {
         .await;
     let lookup = || async {
         pairings.set_communities(vec![RELAY.into()]).await;
-        Some("buzz".to_owned())
+        Some("colmenis".to_owned())
     };
     let removed = pairings
         .pair(CLIENT, REMOVED, lookup, || fixture.service.human())

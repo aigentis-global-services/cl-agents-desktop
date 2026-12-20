@@ -224,14 +224,14 @@ it("keeps chip edits only from a provider a bundled plugin registered, for that 
       id,
       title: "Mention",
       order: -10,
-      pluginId: "buzz.mentions",
+      pluginId: "colmenis.mentions",
       revision: "bundled",
       bundled: true,
       match: () => null,
       component: () => null,
     }) as ComposerCompletion;
   const modules: Record<string, PluginModule> = {
-    "buzz.mentions": {
+    "colmenis.mentions": {
       inject: ["conversation"],
       apply(ctx) {
         ctx.conversation.registerCompletion(lookalike("typeahead"));
@@ -244,7 +244,7 @@ it("keeps chip edits only from a provider a bundled plugin registered, for that 
         // A child scope can claim the bundled id and revision, not its owner.
         const forged = ctx.extend({
           pluginOwner: Object.freeze({
-            id: "buzz.mentions",
+            id: "colmenis.mentions",
             revision: "bundled",
             agentHooks: Object.freeze([]),
           }),
@@ -262,7 +262,7 @@ it("keeps chip edits only from a provider a bundled plugin registered, for that 
     reloadable: source !== "bundled",
     error: null,
   });
-  const bundled = info("buzz.mentions", "bundled");
+  const bundled = info("colmenis.mentions", "bundled");
   const external = info("example.forger", "external");
   const root = new Context();
   const runtime = new PluginRuntime(root, async (plugin) => {
@@ -287,11 +287,11 @@ it("keeps chip edits only from a provider a bundled plugin registered, for that 
     );
     const first = service.completions
       .snapshot()
-      .find((entry) => entry.key === "buzz.mentions/typeahead");
+      .find((entry) => entry.key === "colmenis.mentions/typeahead");
     expect(kept()).toEqual({
-      "buzz.mentions/typeahead": ["notes", "text"],
+      "colmenis.mentions/typeahead": ["notes", "text"],
       "example.forger/typeahead": ["text"],
-      "buzz.mentions/forged": ["text"],
+      "colmenis.mentions/forged": ["text"],
     });
     const token = first && completionResult(offered, first).items[0]?.edit;
     expect(token && "token" in token && token.token).toEqual(folder);
@@ -315,12 +315,12 @@ it("keeps chip edits only from a provider a bundled plugin registered, for that 
     );
     const second = service.completions
       .snapshot()
-      .find((entry) => entry.key === "buzz.mentions/typeahead");
+      .find((entry) => entry.key === "colmenis.mentions/typeahead");
     expect(second).not.toBe(first);
     expect(kept()).toEqual({
-      "buzz.mentions/typeahead": ["notes", "text"],
+      "colmenis.mentions/typeahead": ["notes", "text"],
       "example.forger/typeahead": ["text"],
-      "buzz.mentions/forged": ["text"],
+      "colmenis.mentions/forged": ["text"],
     });
   } finally {
     await runtime.dispose();

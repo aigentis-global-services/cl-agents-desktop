@@ -14,7 +14,7 @@ const settings = {
   section: "appearance",
 } as const;
 const hash = (target: unknown) =>
-  `#buzz=${encodeURIComponent(JSON.stringify(target))}`;
+  `#colmenis=${encodeURIComponent(JSON.stringify(target))}`;
 function browser(initialHash = "", deferredTraversal = false) {
   const events = new EventTarget();
   const pending: number[] = [];
@@ -260,7 +260,7 @@ it("adopts a hash edit exactly once, preserves visits and restores forward after
   reloaded.dispose();
 });
 it("invalid addresses settle failure, including retry, until explicit navigation leaves them", async () => {
-  const b = browser("#buzz=%7B");
+  const b = browser("#colmenis=%7B");
   const controller = createNavigationController(createBrowserHistory(b.host));
   expect(controller.navigation.snapshot()).toMatchObject({
     status: "failed",
@@ -602,7 +602,7 @@ it("an explicit close after reload retires every retained visit it covers", () =
 /** Rewrites the saved window as an older build saved it, with ids and no targets. */
 function dropSavedTargets(fixture: ReturnType<typeof browser>, visits: number) {
   const storage = fixture.host.sessionStorage;
-  const key = `buzz-navigation-identities:${fixture.host.history.state.buzzNavigationV1.chain}`;
+  const key = `colmenis-navigation-identities:${fixture.host.history.state.colmenisNavigationV1.chain}`;
   const saved: [number, string][] = JSON.parse(storage.getItem(key) ?? "[]");
   // A key the driver does not use reads back empty, and the rewrite would do nothing.
   expect(saved).toHaveLength(visits);
@@ -718,5 +718,16 @@ it("full storage drops saved targets so a close survives reload", () => {
   const driver = createBrowserHistory(fixture.host);
   driver.forward();
   expect(driver.snapshot().current.target).toEqual(beta);
+  driver.dispose();
+});
+it("opens addresses copied before the rename, under the bundled plugins' new ids", () => {
+  const old = `#buzz=${encodeURIComponent(
+    JSON.stringify({ version: 1, kind: "plugin", pluginId: "buzz.github" }),
+  )}`;
+  const driver = createBrowserHistory(browser(old).host);
+  expect(driver.snapshot().current.target).toMatchObject({
+    kind: "plugin",
+    pluginId: "colmenis.github",
+  });
   driver.dispose();
 });

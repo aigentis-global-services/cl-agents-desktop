@@ -114,7 +114,7 @@ it("offers the repositories folder's folders as chips, listed once per query; a 
     ]),
   );
   expect(invoke).toHaveBeenCalledExactlyOnceWith("repositories_folder_list", {
-    path: "~/.buzz/REPOS",
+    path: "~/.colmenis/REPOS",
   });
   // The host remounts the provider per keystroke; the query keeps its listing.
   first.remount("not");

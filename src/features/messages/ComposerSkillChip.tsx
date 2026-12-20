@@ -30,7 +30,7 @@ export function ComposerSkillChip({
     <PopoverRoot>
       <PopoverTrigger
         ref={trigger}
-        data-buzz-ui=""
+        data-colmenis-ui=""
         className="inline-chip"
         aria-label={composerTokenName(token)}
       >

@@ -1,4 +1,4 @@
-/* The portrait-color foil and motion follow block/buzz PR #5790. */
+/* The portrait-color foil and motion follow aigentis-global-services/cl-agents-core PR #5790. */
 @property --card-x {
   syntax: "<number>";
   inherits: true;

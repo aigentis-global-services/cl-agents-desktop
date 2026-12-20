@@ -21,7 +21,7 @@ type Pending = {
 // Agents the owner chose to send to without importing; not asked again this run.
 const declined = new Set<string>();
 
-/** Offers to import a mentioned agent that only an earlier Buzz on this
+/** Offers to import a mentioned agent that only an earlier Colmenis on this
  * machine runs, before the send that would otherwise go unanswered. */
 export function useOldAgentMentions(
   agents: Agents | undefined,
@@ -78,7 +78,7 @@ export function useOldAgentMentions(
     }
   }
   return {
-    /** The mentioned agents an earlier Buzz on this machine still runs;
+    /** The mentioned agents an earlier Colmenis on this machine still runs;
      * at once when none can be, so an ordinary send stays synchronous. */
     find(
       people: readonly MentionRecipient[],

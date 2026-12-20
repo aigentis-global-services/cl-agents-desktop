@@ -16,9 +16,9 @@ import type {
 } from "../../features/navigation/controller";
 import type { NavigationScope } from "../../features/navigation/targets";
 import {
-  buzzLinkTarget,
-  isBuzzLink,
-} from "../../features/navigation/buzz-links";
+  colmenisLinkTarget,
+  isColmenisLink,
+} from "../../features/navigation/colmenis-links";
 import { useRelayConnection, useChannelList } from "../../features/relay/react";
 import { useReauthorizedRetry } from "../../features/relay/RecoveryNotice";
 import {
@@ -64,6 +64,7 @@ import {
 import type { MarkdownProfile } from "../../features/markdown/profiles";
 import "./repos.css";
 import { writeClipboardText } from "../../shared/clipboard";
+import { CHANNEL_TAG } from "../../shared/wire-format";
 
 type Open = Navigation["open"];
 const labels = {
@@ -253,7 +254,7 @@ function Destination({
       const repository = detail.entity;
       try {
         if (!session.projectGit) throw new EntityFailure("unavailable");
-        const gitChannel = value(repository.event, "buzz-channel");
+        const gitChannel = value(repository.event, CHANNEL_TAG);
         if (gitChannel) {
           await session.channels.resolve?.([gitChannel], { signal });
           if (!session.channels.get?.(gitChannel))
@@ -669,9 +670,9 @@ const COMPONENTS: Components = {
         target="_blank"
         rel="noopener noreferrer"
         onClick={(event) => {
-          if (links && href && isBuzzLink(href)) {
+          if (links && href && isColmenisLink(href)) {
             event.preventDefault();
-            const target = buzzLinkTarget(href, links.scope);
+            const target = colmenisLinkTarget(href, links.scope);
             if (target) void links.open(target);
           }
         }}
@@ -704,9 +705,10 @@ export function Body({
       <MarkdownDocument
         content={text}
         profile={PROFILE}
-        // Buzz links are admitted only in the current scope.
+        // Colmenis links are admitted only in the current scope.
         urlTransform={(url) => {
-          if (isBuzzLink(url)) return buzzLinkTarget(url, scope) ? url : "";
+          if (isColmenisLink(url))
+            return colmenisLinkTarget(url, scope) ? url : "";
           return /^(https?:|mailto:)/i.test(url) ? url : "";
         }}
         components={COMPONENTS}

@@ -132,7 +132,8 @@ mod tests {
         };
         assert!(protection.profile(&[]).is_err());
         // A missing read-only leaf needs an existing parent other than `/`.
-        protection.read_only_paths = vec![PathBuf::from("/path-that-does-not-exist-buzz-security")];
+        protection.read_only_paths =
+            vec![PathBuf::from("/path-that-does-not-exist-colmenis-security")];
         assert!(protection.profile(&[]).is_err());
         let dir = tempfile::tempdir().unwrap();
         protection.read_only_paths = vec![dir.path().join("missing").join("leaf")];
@@ -297,7 +298,7 @@ mod tests {
         let leaf = folder.join("nested").join("managed-plugins.json");
         assert!(protectable(&leaf));
         assert!(!protectable(Path::new(
-            "/no-such-buzz-folder/managed-plugins.json"
+            "/no-such-colmenis-folder/managed-plugins.json"
         )));
         let profile = ProcessProtection {
             read_only_paths: vec![leaf.clone()],

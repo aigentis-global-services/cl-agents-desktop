@@ -441,12 +441,14 @@ export async function probe({
 function parseKey(value) {
   if (!value)
     throw new Error(
-      "Set BUZZ_PRIVATE_KEY (nsec or hex) for the probe identity.",
+      "Set COLMENIS_PRIVATE_KEY (nsec or hex) for the probe identity.",
     );
   if (value.startsWith("nsec1")) return nip19.decode(value).data;
   if (/^[0-9a-f]{64}$/i.test(value))
     return Uint8Array.from(Buffer.from(value, "hex"));
-  throw new Error("BUZZ_PRIVATE_KEY must be an nsec or 64-character hex key.");
+  throw new Error(
+    "COLMENIS_PRIVATE_KEY must be an nsec or 64-character hex key.",
+  );
 }
 function option(args, name, fallback) {
   const index = args.indexOf(`--${name}`);
@@ -457,17 +459,16 @@ async function main(args) {
     console.log(`Usage: pnpm probe:live [--relay wss://…] [--channels id,…|@file] [--limit N]
        [--strategies idle,client:1,client:${SETUP_CONCURRENCY},client:16,client:all,filters:10,multi-h:all]
        [--runs 3] [--pause 10000] [--timeout 30000] [--json out.json]
-Identity: BUZZ_PRIVATE_KEY (nsec or hex). Relay: --relay or BUZZ_RELAY_URL.
+Identity: COLMENIS_PRIVATE_KEY (nsec or hex). Relay: --relay or COLMENIS_RELAY_URL.
 Without --channels, probes every channel the identity is a member of.`);
     return;
   }
-  const key = parseKey(process.env.BUZZ_PRIVATE_KEY);
-  const url = (option(args, "relay", process.env.BUZZ_RELAY_URL) ?? "").replace(
-    /^http/,
-    "ws",
-  );
+  const key = parseKey(process.env.COLMENIS_PRIVATE_KEY);
+  const url = (
+    option(args, "relay", process.env.COLMENIS_RELAY_URL) ?? ""
+  ).replace(/^http/, "ws");
   if (!/^wss?:\/\//.test(url))
-    throw new Error("Set --relay or BUZZ_RELAY_URL.");
+    throw new Error("Set --relay or COLMENIS_RELAY_URL.");
   const strategies = option(
     args,
     "strategies",

@@ -32,10 +32,10 @@ afterEach(async () => {
 const HOST = `
 import { createInterface } from "node:readline";
 createInterface({ input: process.stdin }).once("line", (line) => {
-  console.log(JSON.stringify({ cwd: process.cwd(), data: process.argv[1], host: process.env.BUZZ_PI_HOST, line }));
+  console.log(JSON.stringify({ cwd: process.cwd(), data: process.argv[1], host: process.env.COLMENIS_PI_HOST, line }));
   process.exit(0);
 });`;
-const PACKAGE = '{"name":"buzz-pi-host","private":true}';
+const PACKAGE = '{"name":"colmenis-pi-host","private":true}';
 const LOCK = '{"lockfileVersion":3}';
 
 type Failed = Error & { code: number; stderr: string };
@@ -66,7 +66,7 @@ function run(
 }
 
 async function disk(npm = "mkdirSync(join(prefix, 'node_modules'))") {
-  const home = await mkdtemp(join(tmpdir(), "buzz-pi-"));
+  const home = await mkdtemp(join(tmpdir(), "colmenis-pi-"));
   homes.push(home);
   const bin = join(home, "bin");
   await mkdir(bin);
@@ -87,13 +87,13 @@ ${body}
   await fakeNpm(npm);
   const dir =
     process.platform === "darwin"
-      ? join(home, "Library/Application Support/Buzz/pi")
-      : join(home, ".local/share/buzz/pi");
+      ? join(home, "Library/Application Support/Colmenis/pi")
+      : join(home, ".local/share/colmenis/pi");
   const env = {
     PATH: `${bin}:/usr/bin:/bin`,
     HOME: home,
     SHELL: "/bin/false",
-    BUZZ_PI_NPM: fake,
+    COLMENIS_PI_NPM: fake,
   };
   const payload = (lock: string) =>
     `${JSON.stringify({ host: HOST, package: PACKAGE, lock })}\nhello\n`;

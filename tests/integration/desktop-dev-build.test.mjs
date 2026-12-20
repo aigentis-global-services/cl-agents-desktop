@@ -23,7 +23,9 @@ const inputs = dev.on.workflow_dispatch.inputs;
 function descriptor() {
   const line = read("config/colmenis/dev.conf")
     .split("\n")
-    .find((entry) => entry.startsWith("BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG="));
+    .find((entry) =>
+      entry.startsWith("COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG="),
+    );
   return JSON.parse(line.slice(line.indexOf("=") + 1).replace(/^'|'$/g, ""));
 }
 
@@ -129,11 +131,11 @@ test("collects every installer under one checksum file", () => {
 
 test("backs keys up to the dev BuilderLab the build signs in to", () => {
   const env = dev.env;
-  assert.equal(env.BUZZ_NSEC_BACKUP_NAMESPACE, "buzz");
-  assert.equal(env.BUZZ_NSEC_BACKUP_CONSENT, "managed");
+  assert.equal(env.COLMENIS_NSEC_BACKUP_NAMESPACE, "colmenis");
+  assert.equal(env.COLMENIS_NSEC_BACKUP_CONSENT, "managed");
   // Runtime `service_allowed_for`: same origin and API base path as sign-in.
   const { identityOrigin, apiBasePath } = descriptor();
-  const service = new URL(env.BUZZ_NSEC_BACKUP_SERVICE_URL);
+  const service = new URL(env.COLMENIS_NSEC_BACKUP_SERVICE_URL);
   assert.equal(service.origin, identityOrigin);
   assert.equal(`${service.pathname.replace(/\/$/, "")}/`, apiBasePath);
   assert.equal(service.origin, "https://builderlab.dev.colmenis.ai");
@@ -142,8 +144,8 @@ test("backs keys up to the dev BuilderLab the build signs in to", () => {
 test("builds from the dev profile without the updater", () => {
   for (const job of Object.values(builds)) {
     const env = { ...dev.env, ...job.env };
-    assert.equal(env.BUZZ_UPDATER_PUBLIC_KEY, undefined);
-    assert.equal(env.BUZZ_UPDATER_ENDPOINT, undefined);
+    assert.equal(env.COLMENIS_UPDATER_PUBLIC_KEY, undefined);
+    assert.equal(env.COLMENIS_UPDATER_ENDPOINT, undefined);
     const script = runs(job);
     assert.match(script, /cp config\/colmenis\/dev\.conf \.env\.local/);
     assert.match(script, /pnpm tauri build --ci --no-sign/);
@@ -151,29 +153,29 @@ test("builds from the dev profile without the updater", () => {
     // repository or runner that injects either one.
     assert.match(
       script,
-      /test -z "\$\{BUZZ_UPDATER_PUBLIC_KEY:-\}\$\{BUZZ_UPDATER_ENDPOINT:-\}"/,
+      /test -z "\$\{COLMENIS_UPDATER_PUBLIC_KEY:-\}\$\{COLMENIS_UPDATER_ENDPOINT:-\}"/,
     );
   }
   assert.match(
     read("src-tauri/build.rs"),
-    /configured\("BUZZ_UPDATER_PUBLIC_KEY"\) && configured\("BUZZ_UPDATER_ENDPOINT"\)/,
+    /configured\("COLMENIS_UPDATER_PUBLIC_KEY"\) && configured\("COLMENIS_UPDATER_ENDPOINT"\)/,
   );
 });
 
 test("checks that each installer embeds the dev backup service", () => {
   for (const job of Object.values(builds)) {
-    assert.match(runs(job), /BUZZ_NSEC_BACKUP_SERVICE_URL/);
+    assert.match(runs(job), /COLMENIS_NSEC_BACKUP_SERVICE_URL/);
   }
 });
 
 test("keeps production builds on explicit consent", () => {
   const production = workflow("desktop-build.yml");
   const all = JSON.stringify(production);
-  assert.doesNotMatch(all, /BUZZ_NSEC_BACKUP_CONSENT/);
+  assert.doesNotMatch(all, /COLMENIS_NSEC_BACKUP_CONSENT/);
   for (const profile of ["prod.conf", "local.conf", "dev.conf"]) {
     assert.doesNotMatch(
       read(join("config/colmenis", profile)),
-      /BUZZ_NSEC_BACKUP_CONSENT=/,
+      /COLMENIS_NSEC_BACKUP_CONSENT=/,
     );
   }
 });
@@ -181,7 +183,7 @@ test("keeps production builds on explicit consent", () => {
 test("derives the bundle path from the pilot config, not a product name", () => {
   assert.doesNotMatch(
     scripts,
-    /Buzz\.app|Colmenis\.app|Colmenis Pilot|MacOS\/Buzz\b|Buzz\.exe|Colmenis\.exe/,
+    /Colmenis\.app|Colmenis\.app|Colmenis Pilot|MacOS\/Colmenis\b|Colmenis\.exe|Colmenis\.exe/,
   );
   assert.match(runs(builds.macos), /pilot\.tauri\.json[^\n]*productName/);
 });
@@ -192,7 +194,7 @@ const pilot = JSON.parse(read("config/colmenis/pilot.tauri.json"));
 const production = JSON.parse(read("src-tauri/tauri.conf.json"));
 
 test("builds the pilot under its own identifier and name", () => {
-  assert.equal(pilot.identifier, "com.colmenis.buzz.desktop.pilot");
+  assert.equal(pilot.identifier, "com.colmenis.desktop.pilot");
   assert.notEqual(pilot.identifier, production.identifier);
   assert.equal(pilot.productName, "Colmenis Pilot");
   // The version is the dispatch input, never a stale value in the file.
@@ -215,12 +217,12 @@ test("fails a Mac build whose bundle has the production identifier or another ve
 });
 
 test("names every Keychain item under the pilot prefix and proves it in each binary", () => {
-  assert.equal(dev.env.BUZZ_KEYCHAIN_PREFIX, pilot.identifier);
+  assert.equal(dev.env.COLMENIS_KEYCHAIN_PREFIX, pilot.identifier);
   for (const job of Object.values(builds)) {
-    assert.equal(job.env?.BUZZ_KEYCHAIN_PREFIX, undefined);
+    assert.equal(job.env?.COLMENIS_KEYCHAIN_PREFIX, undefined);
     assert.match(
       runs(job),
-      /scripts\/pilot-keychain-guard\.sh "\$BUZZ_KEYCHAIN_PREFIX" [^\n]*\| tee -a "\$GITHUB_STEP_SUMMARY"/,
+      /scripts\/pilot-keychain-guard\.sh "\$COLMENIS_KEYCHAIN_PREFIX" [^\n]*\| tee -a "\$GITHUB_STEP_SUMMARY"/,
     );
   }
   // The guard runs on the whole bundle: the app and every sidecar it ships.
@@ -231,7 +233,7 @@ test("names every Keychain item under the pilot prefix and proves it in each bin
   // The credential store reads the override at build time.
   assert.match(
     read("crates/credential-store/build.rs"),
-    /rerun-if-env-changed=BUZZ_KEYCHAIN_PREFIX/,
+    /rerun-if-env-changed=COLMENIS_KEYCHAIN_PREFIX/,
   );
 });
 

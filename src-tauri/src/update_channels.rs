@@ -4,13 +4,13 @@ use tauri::{Manager, State};
 use tauri_plugin_updater::UpdaterExt;
 
 pub(crate) fn compiled_config() -> Option<Config> {
-    if tauri::is_dev() || !cfg!(buzz_updater_enabled) {
+    if tauri::is_dev() || !cfg!(colmenis_updater_enabled) {
         return None;
     }
     parse(
-        option_env!("BUZZ_UPDATER_CHANNELS"),
-        option_env!("BUZZ_UPDATER_ENDPOINT"),
-        option_env!("BUZZ_UPDATER_PUBLIC_KEY").is_some_and(|key| !key.trim().is_empty()),
+        option_env!("COLMENIS_UPDATER_CHANNELS"),
+        option_env!("COLMENIS_UPDATER_ENDPOINT"),
+        option_env!("COLMENIS_UPDATER_PUBLIC_KEY").is_some_and(|key| !key.trim().is_empty()),
     )
     .expect("Invalid compiled update channel configuration")
 }

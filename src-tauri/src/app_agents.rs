@@ -2,7 +2,7 @@
 //! and owner attestation never enter the WebView; it asks for one bounded
 //! event, read, upload or memory write at a time, and native signs and sends it
 //! to the agent's community.
-use buzz_agent_controller::{
+use colmenis_agent_controller::{
     inline_picture, AppAgent, AppAgents, Carry, Credentials, OldStores, PlatformCredentials,
     PortSource, Portables, ProtectionBinding, ProtectionDefaults, Published, Removal, Secret,
     CREDENTIALS_BUSY,
@@ -242,7 +242,7 @@ impl AppAgentHost {
     /// deletion refuses it even after another import of the same key.
     async fn install(
         &self,
-        prepared: buzz_agent_controller::NewAppAgent,
+        prepared: colmenis_agent_controller::NewAppAgent,
         auth: Vec<String>,
     ) -> Result<(AppAgent, Arc<Secret>, Stamp), String> {
         let host = self.clone();
@@ -798,7 +798,7 @@ pub(crate) async fn app_agent_port(
         .await?;
     let (mut agent, key, incarnation) = state.install(prepared, auth).await?;
     let mut notes = vec![];
-    // Old Buzz kept some pictures inline; the community serves the upload. The
+    // The classic app kept some pictures inline; the community serves the upload. The
     // agent comes over without it if that fails, which the import reports.
     let inline = found
         .picture
@@ -1395,7 +1395,7 @@ pub(crate) async fn app_agent_media(
     url: String,
 ) -> Result<AgentMedia, String> {
     use base64::Engine;
-    let dir = std::env::temp_dir().join("buzz-agent-media");
+    let dir = std::env::temp_dir().join("colmenis-agent-media");
     let (agent, key, evidence) = state.signer(pubkey, relay).await?;
     let url = agent.media_url(&url)?;
     let auth =
@@ -1764,7 +1764,7 @@ mod tests {
     impl Credentials for Busy {
         fn read_legacy(
             &self,
-            _: buzz_agent_controller::LegacySource,
+            _: colmenis_agent_controller::LegacySource,
             _: &str,
         ) -> Result<Secret, String> {
             unreachable!()
@@ -1919,7 +1919,7 @@ mod tests {
     impl Credentials for Gated {
         fn read_legacy(
             &self,
-            _: buzz_agent_controller::LegacySource,
+            _: colmenis_agent_controller::LegacySource,
             _: &str,
         ) -> Result<Secret, String> {
             unreachable!()

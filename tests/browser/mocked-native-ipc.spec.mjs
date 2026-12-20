@@ -22,7 +22,7 @@ test("mocked native IPC admission and uncertain delivery survive page reload wit
     configFile: false,
     envFile: false,
     plugins: [react()],
-    define: { "import.meta.env.VITE_BUZZ_LIVE": '"0"' },
+    define: { "import.meta.env.VITE_COLMENIS_LIVE": '"0"' },
     server: { host: "127.0.0.1", port: 0 },
   });
   const key = generateSecretKey();

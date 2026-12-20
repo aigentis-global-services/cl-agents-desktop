@@ -43,7 +43,7 @@ it.each([true, false])(
     root.provide("navigation", navigation);
     const cards = new SettingsCardsService(root);
     const scope = root.extend({
-      pluginOwner: { id: "buzz.claude-code", revision: "r1" },
+      pluginOwner: { id: "colmenis.claude-code", revision: "r1" },
     });
     const fiber = scope.plugin({ apply, inject });
     try {
@@ -52,7 +52,7 @@ it.each([true, false])(
         settings
           ? [
               {
-                key: "buzz.claude-code/credentials",
+                key: "colmenis.claude-code/credentials",
                 title: "Claude",
                 group: "Plugins",
               },
@@ -63,7 +63,7 @@ it.each([true, false])(
         const parent = {
           version: 1,
           kind: "settings",
-          section: "buzz.claude-code/credentials",
+          section: "colmenis.claude-code/credentials",
           scope: null,
         } as const;
         const Card = cards.snapshot()[0]?.component as FunctionComponent<
@@ -137,7 +137,7 @@ it("observes saved sessions with the live status of running ones", () => {
   apply({
     settingsCards: { register: vi.fn() },
     agentProtection: { registerModels: vi.fn() },
-    pluginOwner: { id: "buzz.claude-code", revision: "r1" },
+    pluginOwner: { id: "colmenis.claude-code", revision: "r1" },
     host: { request: vi.fn() },
     agents: {
       register: (registered: AgentType) => {
@@ -162,7 +162,7 @@ it("declares its harness to the gateway for attribution only, so the route never
   apply({
     settingsCards: { register: vi.fn() },
     agentProtection: { registerModels: vi.fn() },
-    pluginOwner: { id: "buzz.claude-code", revision: "r1" },
+    pluginOwner: { id: "colmenis.claude-code", revision: "r1" },
     host: { request: vi.fn() },
     agents: {
       register: (registered: AgentType) => {
@@ -184,7 +184,7 @@ it("shares a Claude agent's model as the claude runtime and imports it back", ()
   apply({
     settingsCards: { register: vi.fn() },
     agentProtection: { registerModels: vi.fn() },
-    pluginOwner: { id: "buzz.claude-code", revision: "r1" },
+    pluginOwner: { id: "colmenis.claude-code", revision: "r1" },
     host: { request: vi.fn() },
     agents: {
       register: (registered: AgentType) => {
@@ -199,7 +199,7 @@ it("shares a Claude agent's model as the claude runtime and imports it back", ()
   expect(shared).toEqual({ runtime: "claude", model: "opus" });
   expect(type?.importShared?.(shared ?? { model: "" })).toMatchObject({
     model: "opus",
-    workspace: "~/.buzz",
+    workspace: "~/.colmenis",
   });
   expect(
     type?.importShared?.({ runtime: "goose", model: "opus" }),
@@ -220,7 +220,7 @@ it.each([
   apply({
     settingsCards: { register: vi.fn() },
     agentProtection: { registerModels },
-    pluginOwner: { id: "buzz.claude-code", revision: "r1" },
+    pluginOwner: { id: "colmenis.claude-code", revision: "r1" },
     host: { request: vi.fn() },
     agents: { register: vi.fn(), relay: () => undefined },
     effect: vi.fn(),
@@ -256,7 +256,7 @@ it.each([true, false])(
     apply({
       settingsCards: { register: vi.fn() },
       agentProtection: { registerModels: vi.fn() },
-      pluginOwner: { id: "buzz.claude-code", revision: "r1" },
+      pluginOwner: { id: "colmenis.claude-code", revision: "r1" },
       host: { request: vi.fn() },
       agents: {
         register: (registered: AgentType) => {
@@ -268,8 +268,8 @@ it.each([true, false])(
     } as never);
     type?.sessions?.list("a".repeat(64));
     const settings = keySettings
-      ? "buzz://settings?section=buzz.claude-code%2Fcredentials"
-      : "buzz://settings?section=agents&provider=buzz.claude-code%2Fclaude-code";
+      ? "colmenis://settings?section=colmenis.claude-code%2Fcredentials"
+      : "colmenis://settings?section=agents&provider=colmenis.claude-code%2Fclaude-code";
     const missing = await new ClaudeAuth(undefined)
       .authorize(async () => {
         throw new Error("unreachable");
@@ -278,7 +278,7 @@ it.each([true, false])(
         () => "",
         (error: unknown) => String(error),
       );
-    // Buzz refused to start Claude: there are no words of Claude's to quote.
+    // Colmenis refused to start Claude: there are no words of Claude's to quote.
     expect(runtime?.explain(missing)).toBe(
       `Claude is missing an API key. Head to [Settings](${settings}) to add one.`,
     );
@@ -315,7 +315,7 @@ it("recommends a candidate only when Claude is signed in and lists its model and
   apply({
     settingsCards: { register: vi.fn() },
     agentProtection: { registerModels: vi.fn() },
-    pluginOwner: { id: "buzz.claude-code", revision: "r1" },
+    pluginOwner: { id: "colmenis.claude-code", revision: "r1" },
     host: { request: vi.fn() },
     agents: {
       register: (registered: AgentType) => {
@@ -413,7 +413,7 @@ it("waits for a refresh under way instead of answering from the last check", asy
 
 it("runs an agent on Recommended on the candidate, else on the device default", async () => {
   vi.stubEnv(
-    "VITE_BUZZ_RECOMMENDED_AGENT",
+    "VITE_COLMENIS_RECOMMENDED_AGENT",
     JSON.stringify([
       { harness: "claude-code", model: "model-a", effort: "high", label: "A" },
     ]),
@@ -463,7 +463,7 @@ it("runs an agent on Recommended on the candidate, else on the device default", 
 
 it("finds what an agent on Recommended runs on before its first run here", async () => {
   vi.stubEnv(
-    "VITE_BUZZ_RECOMMENDED_AGENT",
+    "VITE_COLMENIS_RECOMMENDED_AGENT",
     JSON.stringify([
       { harness: "claude-code", model: "model-a", effort: "high", label: "A" },
     ]),

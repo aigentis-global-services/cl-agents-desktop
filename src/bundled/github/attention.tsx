@@ -19,7 +19,7 @@ export function presentPull(
         void navigation.open({
           version: 1,
           kind: "settings",
-          section: "buzz.github/authors",
+          section: "colmenis.github/authors",
         })
       }
     >

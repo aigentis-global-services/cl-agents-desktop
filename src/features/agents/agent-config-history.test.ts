@@ -242,7 +242,11 @@ describe("revert", () => {
     ]);
   });
 
-  const teamExpected = { ...expected, type: "buzz.team" as const, team: "t1" };
+  const teamExpected = {
+    ...expected,
+    type: "colmenis.team" as const,
+    team: "t1",
+  };
   const team = (
     id: string,
     prev: string | undefined,
@@ -251,7 +255,7 @@ describe("revert", () => {
     title = name,
   ) =>
     rev(id, prev, {
-      type: "buzz.team",
+      type: "colmenis.team",
       title,
       content: JSON.stringify({ version: 1, name, instructions }),
       tags: [["team", "t1"]],

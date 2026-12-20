@@ -41,7 +41,7 @@ type Props = {
   name: string;
   community?: string | undefined;
   shape?: "circle" | "squircle";
-  /** A person's own profile, which keeps an emoji avatar saved by Buzz mobile. */
+  /** A person's own profile, which keeps an emoji avatar saved by Colmenis mobile. */
   personal?: boolean;
   size?: "compact" | "default";
   /** Reuse the active session's already-authorized cached thumbnail in compact previews. */
@@ -359,7 +359,7 @@ export function AvatarEditor(props: Props) {
             >
               <Popover.Popup
                 ref={popupElement}
-                data-buzz-ui=""
+                data-colmenis-ui=""
                 className={`popover-surface ${styles.popup}`}
               >
                 <Popover.Title className="sr-only">Edit avatar</Popover.Title>

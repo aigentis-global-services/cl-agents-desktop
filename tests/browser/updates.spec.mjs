@@ -47,7 +47,7 @@ async function nativeUpdater(
       window.updaterCalls = [];
       window.checkResults = checkResults;
       const plugins = ["channels", "github", "bestie", "repos"].map((name) => ({
-        manifest: { id: `buzz.${name}`, name, apiVersion: 1 },
+        manifest: { id: `colmenis.${name}`, name, apiVersion: 1 },
         source: "bundled",
         enabled: true,
         revision: "bundled",
@@ -229,7 +229,7 @@ test("update checks recover from failure, download, and restart from the top bar
     name: "Software updates",
     exact: true,
   });
-  const card = settings.locator(".buzz-empty-state");
+  const card = settings.locator(".colmenis-empty-state");
   const disclosure = settings.getByRole("button", { name: "Build details" });
   await expect(disclosure).toHaveAttribute("aria-expanded", "false");
   await expect(settings.getByText(/^Native image source:/)).toHaveCount(0);

@@ -41,7 +41,7 @@
    subject such as `.emojiRemove + *` is matched against every element and
    makes every list insertion restyle its siblings. */
 /* biome-ignore lint/correctness/noUnknownPseudoClass: CSS Modules global selector targets the shared Tabs root. */
-.emojiContent > :global(.buzz-tab-panels),
+.emojiContent > :global(.colmenis-tab-panels),
 .emojiContent [role="tabpanel"] {
   display: flex;
   flex-direction: column;
@@ -52,7 +52,7 @@
   display: none;
 }
 /* biome-ignore lint/correctness/noUnknownPseudoClass: CSS Modules global selector targets the shared Tabs root. */
-.emojiContent:not([data-tabs]) > :global(.buzz-tab-panels) {
+.emojiContent:not([data-tabs]) > :global(.colmenis-tab-panels) {
   gap: 0;
 }
 .emojiContent:not([data-tabs]) [role="tablist"] {

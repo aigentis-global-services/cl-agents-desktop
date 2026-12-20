@@ -1,10 +1,10 @@
 import { communityDestination } from "./destination";
 import { splitPartition } from "../relay/partition";
 
-export const DEFAULT_REPOSITORIES_FOLDER = "~/.buzz/REPOS";
+export const DEFAULT_REPOSITORIES_FOLDER = "~/.colmenis/REPOS";
 export function repositoriesKey(community: string, viewer: string) {
   if (!/^[a-f0-9]{64}$/.test(viewer)) throw new Error("Account unavailable");
-  return `buzz-community-repositories.v1:${JSON.stringify([communityDestination(community).url, viewer])}`;
+  return `colmenis-community-repositories.v1:${JSON.stringify([communityDestination(community).url, viewer])}`;
 }
 
 /** Paths are data, never shell fragments or prompt markup. Native save also checks the directory. */

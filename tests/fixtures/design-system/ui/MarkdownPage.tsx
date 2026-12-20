@@ -4,7 +4,8 @@ import { PageHeader } from "./primitives";
 const DOCUMENT_ROUTES: Record<string, string> = {
   "src/shared/design-system/DESIGN.md": "/design/design-guide",
 };
-const REPOSITORY = "https://github.com/block/buzz-app/blob/main/";
+const REPOSITORY =
+  "https://github.com/aigentis-global-services/cl-agents-desktop/blob/main/";
 
 function linkDestination(destination: string, documentPath: string) {
   const resolved = new URL(destination, `${REPOSITORY}${documentPath}`);

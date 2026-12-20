@@ -438,7 +438,7 @@ test("community picker uses keyboard, proxy thumbnails, event-local history and 
       .locator('em-emoji-picker .category button[aria-label="😀"]')
       .first()
       .hover();
-    await expect(footer).toHaveAttribute("data-buzz-previewing", "");
+    await expect(footer).toHaveAttribute("data-colmenis-previewing", "");
     expect((await footer.boundingBox()).height).toBe(footerBox.height);
     // Crossing the space between emoji keeps the preview; leaving the grid clears it.
     const gap = await page
@@ -452,9 +452,9 @@ test("community picker uses keyboard, proxy thumbnails, event-local history and 
       });
     expect(gap).not.toBeNull();
     await page.mouse.move(gap.x, gap.y, { steps: 2 });
-    await expect(footer).toHaveAttribute("data-buzz-previewing", "");
+    await expect(footer).toHaveAttribute("data-colmenis-previewing", "");
     await page.getByRole("searchbox", { name: "Search emoji" }).hover();
-    await expect(footer).not.toHaveAttribute("data-buzz-previewing", "");
+    await expect(footer).not.toHaveAttribute("data-colmenis-previewing", "");
     const skinToneBox = await skinTone.boundingBox();
     expect(skinToneBox.y).toBeGreaterThanOrEqual(footerBox.y);
     expect(skinToneBox.x + skinToneBox.width).toBeGreaterThan(
@@ -1038,7 +1038,7 @@ test("community picker uses keyboard, proxy thumbnails, event-local history and 
       "ready",
     );
     await expect(
-      page.locator('em-emoji-picker [data-id="buzz-custom"]'),
+      page.locator('em-emoji-picker [data-id="colmenis-custom"]'),
     ).toHaveCount(1);
     await search.fill("grinning");
     await page.getByRole("button", { name: "😀", exact: true }).click();
@@ -1089,9 +1089,12 @@ test("community picker uses keyboard, proxy thumbnails, event-local history and 
         "ready",
       );
       await expect(region.getByRole("alert")).toHaveCount(0);
-      await expect(search).toHaveAttribute("data-buzz-search-ready", "true");
+      await expect(search).toHaveAttribute(
+        "data-colmenis-search-ready",
+        "true",
+      );
       await expect(
-        page.locator('em-emoji-picker [data-id="buzz-custom"]'),
+        page.locator('em-emoji-picker [data-id="colmenis-custom"]'),
       ).toHaveCount(1);
     } finally {
       await page.evaluate(() => window.emojiFixture.releaseCatalog());
@@ -1102,9 +1105,9 @@ test("community picker uses keyboard, proxy thumbnails, event-local history and 
     // Status-only publishes do not remount Emoji Mart.
     expect(await mounted.evaluate((element) => element.isConnected)).toBe(true);
     await expect(
-      page.locator('em-emoji-picker [data-id="buzz-custom"]'),
+      page.locator('em-emoji-picker [data-id="colmenis-custom"]'),
     ).toHaveCount(1);
-    await expect(search).toHaveAttribute("data-buzz-search-ready", "true");
+    await expect(search).toHaveAttribute("data-colmenis-search-ready", "true");
     await search.fill("party");
     await expect(insert).toBeVisible();
     await draft().fill(":broken: readable");
@@ -1135,7 +1138,7 @@ test("community picker uses keyboard, proxy thumbnails, event-local history and 
     await expect(search).toHaveValue("party");
     await expect(insert).toHaveCount(0);
     await expect(
-      page.locator('em-emoji-picker [data-id="buzz-custom"]'),
+      page.locator('em-emoji-picker [data-id="colmenis-custom"]'),
     ).toHaveCount(0);
     await expect(historic).toHaveAttribute("src", originalSrc);
     await search.fill("");
@@ -1233,7 +1236,7 @@ test("community picker uses keyboard, proxy thumbnails, event-local history and 
       .toBe("error");
     await picker.click();
     await expect(
-      page.locator('em-emoji-picker [data-id="buzz-custom"]'),
+      page.locator('em-emoji-picker [data-id="colmenis-custom"]'),
     ).toHaveCount(1);
     await expect(page.getByRole("alert")).toHaveCount(0);
     expect(errors.unexplained()).toEqual([]);
@@ -1312,7 +1315,7 @@ test("emoji picker recovers from repeated catalog timeouts in place and across r
       await page.evaluate(() => window.emojiFixture.releaseCatalog());
     }
     await expect(
-      page.locator('em-emoji-picker [data-id="buzz-custom"]'),
+      page.locator('em-emoji-picker [data-id="colmenis-custom"]'),
     ).toHaveCount(1);
     await expect(loading).toHaveCount(0);
     await expect(region.getByRole("alert")).toHaveCount(0);
@@ -1356,7 +1359,7 @@ test("the first toned pick asks for a default skin tone", async ({ page }) => {
       page.evaluate(() => localStorage.getItem("emoji-mart.skin"));
     const usage = () =>
       page.evaluate(() =>
-        JSON.parse(localStorage.getItem("buzz.emoji-usage.v1") ?? "{}"),
+        JSON.parse(localStorage.getItem("colmenis.emoji-usage.v1") ?? "{}"),
       );
     const grid = (label) =>
       page

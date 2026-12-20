@@ -11,7 +11,7 @@ export type FocusPreferences = Readonly<{
   /** The length the dialog starts with and the shortcut focuses for. */
   length: FocusLength;
 }>;
-export const FOCUS_PREFERENCES_KEY = "buzz-focus-preferences.v1";
+export const FOCUS_PREFERENCES_KEY = "colmenis-focus-preferences.v1";
 export const DEFAULT_PREFERENCES: FocusPreferences = Object.freeze({
   length: "3600",
 });

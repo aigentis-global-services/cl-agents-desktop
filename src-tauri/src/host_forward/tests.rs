@@ -6,7 +6,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio::sync::mpsc;
 
-const PLUGIN: &str = "buzz.agents";
+const PLUGIN: &str = "colmenis.agents";
 const SESSION: &str = "5dd650cf-d3a5-4d70-b06f-d84a67ff523a";
 
 /// One request the fake gateway received.

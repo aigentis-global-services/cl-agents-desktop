@@ -349,7 +349,7 @@
 .bee:nth-child(5n) .beeArrival {
   animation-delay: 950ms;
 }
-/* buzz.xyz hero: 94% → 100%, 700ms, its shared entrance easing. */
+/* colmenis.xyz hero: 94% → 100%, 700ms, its shared entrance easing. */
 @keyframes welcome-logo-enter {
   from {
     opacity: 0;

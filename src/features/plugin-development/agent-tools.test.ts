@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Context } from "@deepseek-ai/cordis";
-import type { AddedTool } from "../../buzz-mcp/session-tools";
+import type { AddedTool } from "../../colmenis-mcp/session-tools";
 import { createPluginManager, type PluginManager } from "../../plugins/manager";
 import type { PluginState } from "../../plugins/runtime";
 import type { PluginInfo, StorageResult } from "../../plugins/types";
@@ -366,11 +366,11 @@ it("runs parallel reloads one after another", async () => {
   expect(plugin().enabled).toBe(true);
 });
 
-it("names a plugin built into Buzz as not changeable", async () => {
-  const { manager } = fakeManager({}, { builtIn: "buzz.emoji" });
+it("names a plugin built into Colmenis as not changeable", async () => {
+  const { manager } = fakeManager({}, { builtIn: "colmenis.emoji" });
   const call = tools(manager);
-  await expect(call("plugin_reload", { id: "buzz.emoji" })).rejects.toThrow(
-    /built into Buzz/,
+  await expect(call("plugin_reload", { id: "colmenis.emoji" })).rejects.toThrow(
+    /built into Colmenis/,
   );
 });
 

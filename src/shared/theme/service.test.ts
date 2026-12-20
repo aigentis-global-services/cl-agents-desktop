@@ -267,7 +267,7 @@ it.each([
     document: b.host.document,
   });
   expect(b.root.style.setProperty).toHaveBeenLastCalledWith(
-    "--buzz-text-scale",
+    "--colmenis-text-scale",
     String(parseFontScale(value)),
   );
   const app = createAppearance(b.host);
@@ -293,7 +293,7 @@ it("font writes clamp, round, recover from failure, sync and preserve color stor
   app.setFontScale(1.4);
   expect(app.snapshot().fontError).toContain("could not be saved");
   expect(b.root.style.setProperty).toHaveBeenLastCalledWith(
-    "--buzz-text-scale",
+    "--colmenis-text-scale",
     "1.4",
   );
   app.setFontScale(1.4);
@@ -397,7 +397,7 @@ it.each(["neutral", "touch", "more", "full"])(
   "ignores retired vibe preference %s before and after startup",
   (level) => {
     const b = browser();
-    b.values.set("buzz-color-level.v1", level);
+    b.values.set("colmenis-color-level.v1", level);
     b.values.set(ACCENT_KEY, "cobalt");
     runInNewContext(readFileSync("public/appearance-init.js", "utf8"), {
       localStorage: b.storage,
@@ -408,7 +408,7 @@ it.each(["neutral", "touch", "more", "full"])(
     const app = createAppearance(b.host);
     expect(b.root.dataset.colorLevel).toBe("touch");
     expect(app.snapshot().accent).toBe("cobalt");
-    b.change("buzz-color-level.v1");
+    b.change("colmenis-color-level.v1");
     expect(b.root.dataset.colorLevel).toBe("touch");
     app.dispose();
   },
@@ -418,7 +418,7 @@ it.each(["quiet", "low", "high"] as const)(
   "restores %s contrast before paint and after startup",
   (contrast) => {
     const b = browser();
-    b.values.set("buzz-contrast.v1", contrast);
+    b.values.set("colmenis-contrast.v1", contrast);
     runInNewContext(readFileSync("public/appearance-init.js", "utf8"), {
       localStorage: b.storage,
       document: b.host.document,
@@ -443,10 +443,10 @@ it("keeps contrast active on storage failure, retries, and follows other windows
   expect(b.root.dataset.colorLevel).toBe("high");
   expect(app.snapshot().contrastError).not.toBeNull();
   app.setContrast("high");
-  expect(b.values.get("buzz-contrast.v1")).toBe("high");
+  expect(b.values.get("colmenis-contrast.v1")).toBe("high");
   expect(app.snapshot().contrastError).toBeNull();
-  b.values.set("buzz-contrast.v1", "low");
-  b.change("buzz-contrast.v1");
+  b.values.set("colmenis-contrast.v1", "low");
+  b.change("colmenis-contrast.v1");
   expect(app.snapshot().contrast).toBe("low");
   app.dispose();
   app.setContrast("high");
@@ -464,7 +464,7 @@ it.each([null, "narrow", "wide", "invalid"])(
     });
     const measure = saved === "wide" ? "78rem" : "52rem";
     expect(b.root.style.setProperty).toHaveBeenCalledWith(
-      "--buzz-message-width",
+      "--colmenis-message-width",
       measure,
     );
     b.root.style.setProperty.mockClear();
@@ -473,7 +473,7 @@ it.each([null, "narrow", "wide", "invalid"])(
       saved === "wide" ? "wide" : "narrow",
     );
     expect(b.root.style.setProperty).toHaveBeenCalledWith(
-      "--buzz-message-width",
+      "--colmenis-message-width",
       measure,
     );
     app.dispose();
@@ -486,7 +486,7 @@ it("applies message width immediately, persists it, and follows storage changes"
   app.setMessageWidth("wide");
   expect(b.values.get(MESSAGE_WIDTH_KEY)).toBe("wide");
   expect(b.root.style.setProperty).toHaveBeenCalledWith(
-    "--buzz-message-width",
+    "--colmenis-message-width",
     "78rem",
   );
   app.dispose();
@@ -513,7 +513,7 @@ it("keeps message width active when saving fails and clears the error on retry",
   expect(app.snapshot().messageWidth).toBe("wide");
   expect(app.snapshot().messageWidthError).toContain("could not be saved");
   expect(b.root.style.setProperty).toHaveBeenCalledWith(
-    "--buzz-message-width",
+    "--colmenis-message-width",
     "78rem",
   );
   app.setMessageWidth("wide");
@@ -532,7 +532,7 @@ it.each([
   "bootstrap and service agree on stored density %j",
   (stored, density) => {
     const b = browser();
-    if (stored !== null) b.values.set("buzz-message-density.v1", stored);
+    if (stored !== null) b.values.set("colmenis-message-density.v1", stored);
     runInNewContext(readFileSync("public/appearance-init.js", "utf8"), {
       localStorage: b.storage,
       document: b.host.document,
@@ -556,10 +556,10 @@ it("keeps density active on storage failure, retries, and follows other windows"
   expect(b.root.dataset.messageDensity).toBe("compact");
   expect(app.snapshot().densityError).not.toBeNull();
   app.setDensity("compact");
-  expect(b.values.get("buzz-message-density.v1")).toBe("compact");
+  expect(b.values.get("colmenis-message-density.v1")).toBe("compact");
   expect(app.snapshot().densityError).toBeNull();
-  b.values.set("buzz-message-density.v1", "default");
-  b.change("buzz-message-density.v1");
+  b.values.set("colmenis-message-density.v1", "default");
+  b.change("colmenis-message-density.v1");
   expect(b.root.dataset.messageDensity).toBe("default");
   app.dispose();
   app.setDensity("compact");

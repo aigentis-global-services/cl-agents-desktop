@@ -6,7 +6,7 @@ export type UpdateChannelConfig = {
   channels: UpdateChannel[];
   default: string;
 };
-const CHANNEL_KEY = "buzz-update-channel.v1";
+const CHANNEL_KEY = "colmenis-update-channel.v1";
 
 export type UpdateStatus =
   | { state: "idle" }

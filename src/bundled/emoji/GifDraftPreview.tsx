@@ -22,7 +22,8 @@ export function useGifDraftPreview(
           tools
             .snapshot()
             .some(
-              (tool) => tool.pluginId === "buzz.emoji" && tool.id === "picker",
+              (tool) =>
+                tool.pluginId === "colmenis.emoji" && tool.id === "picker",
             )
       : emptyTools.snapshot,
     emptyTools.snapshot,

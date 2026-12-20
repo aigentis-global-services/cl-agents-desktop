@@ -1,4 +1,4 @@
-//! Legacy discovery readers ported from block/buzz 5fdb2e536.
+//! Legacy discovery readers ported from aigentis-global-services/cl-agents-core 5fdb2e536.
 //! Callers must validate signed events and relay membership authority first.
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -12,7 +12,7 @@ use super::discovery_types::{
 /// Running-node status notes are refreshed every 45 seconds. Routing ignores
 /// notes older than two minutes so crashed/offline devices stop contributing
 /// compute without a relay-side cleanup job. Admission intentionally does not:
-/// Buzz membership, rather than device liveness, is the trust boundary.
+/// Colmenis membership, rather than device liveness, is the trust boundary.
 pub(super) const STATUS_FRESHNESS_SECS: u64 = 120;
 pub const MESH_STATUS_PAGE_SIZE: usize = 100;
 
@@ -308,7 +308,7 @@ pub fn availability_from_events(events: Vec<nostr::event::Event>) -> MeshAvailab
 pub fn mesh_status_filter() -> serde_json::Value {
     serde_json::json!({
         "kinds": [MESH_STATUS_KIND],
-        "#k": ["buzz-mesh-status"],
+        "#k": ["colmenis-mesh-status"],
         "limit": MESH_STATUS_PAGE_SIZE
     })
 }
@@ -345,7 +345,7 @@ pub fn verify_evidence(
                     event.tags.iter().any(|tag| {
                         let values = tag.as_slice();
                         values.first().map(String::as_str) == Some("k")
-                            && values.get(1).map(String::as_str) == Some("buzz-mesh-status")
+                            && values.get(1).map(String::as_str) == Some("colmenis-mesh-status")
                     }) && serde_json::from_str::<serde_json::Value>(&event.content)
                         .is_ok_and(|value| value.is_object())
                 }
@@ -420,7 +420,7 @@ mod tests {
             .finalize(&relay)
             .unwrap();
         let status = EventBuilder::new(Kind::Custom(30003), content.to_string())
-            .tags([Tag::parse(["k", "buzz-mesh-status"]).unwrap()])
+            .tags([Tag::parse(["k", "colmenis-mesh-status"]).unwrap()])
             .finalize(&member)
             .unwrap();
         let mut tampered = status.clone();

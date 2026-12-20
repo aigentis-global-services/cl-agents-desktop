@@ -28,11 +28,11 @@ export type Settled = Readonly<{
   error?: string;
   /** The JSON-RPC code of the harness's error answer behind `error`. */
   code?: number;
-  /** What the harness wrote, when it answered nowhere in Buzz. Nobody saw it. */
+  /** What the harness wrote, when it answered nowhere in Colmenis. Nobody saw it. */
   text?: string;
   /** The message gave up before any turn took it in. */
   undelivered?: true;
-  /** A successful Buzz answer tool ran, rather than a merely empty response. */
+  /** A successful Colmenis answer tool ran, rather than a merely empty response. */
   answered?: true;
   /** The owner's interrupt ended the turn. */
   stopped?: true;
@@ -49,7 +49,7 @@ export type ActivityReceipt = Readonly<{
   accepted?: () => void;
   /** Steps show on the latest acknowledged message of each scope. */
   activityScope?: string;
-  step?: (tool: string, target?: string, origin?: "buzz") => void;
+  step?: (tool: string, target?: string, origin?: "colmenis") => void;
   action?: (eventId: string) => void;
   acknowledged?: () => void;
   superseded?: () => void;
@@ -96,7 +96,7 @@ export type AcpHooks = Readonly<{
    * 126 or 127 before `initialize` answers as `missing`: for a program the
    * owner launches through `env`. */
   diagnoseStartup?: boolean;
-  /** Its environment, under the launch's own. The Buzz identity is always
+  /** Its environment, under the launch's own. The Colmenis identity is always
    * removed, whatever either says. */
   env: Readonly<Record<string, string | null>>;
   /** Whether the harness names an untitled session itself, read once per
@@ -108,7 +108,7 @@ export type AcpHooks = Readonly<{
   acceptSessionUpdate?(update: Record<string, unknown>): boolean;
   /** `session/new`'s `_meta`. */
   newSessionMeta?(
-    buzz: McpServer | undefined,
+    colmenis: McpServer | undefined,
     open: Readonly<{
       title?: string;
       provider: string;

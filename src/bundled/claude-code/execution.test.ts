@@ -24,7 +24,7 @@ import { keypair, signed } from "../../features/relay/testing";
 type ClaudeReady = ConstructorParameters<typeof ClaudeRuntime>[13];
 
 async function guestFixture() {
-  const directory = await mkdtemp(join(tmpdir(), "buzz-claude-execution-"));
+  const directory = await mkdtemp(join(tmpdir(), "colmenis-claude-execution-"));
   const children: ReturnType<typeof spawn>[] = [];
   const output: string[] = [];
   const guest: AgentExecution = {
@@ -109,11 +109,11 @@ createInterface({input:process.stdin}).on('line', (line) => {
     send({type:'system',subtype:'init',session_id:'session-1',model:'haiku'});
     if (wire.message.content === 'hold' || wire.message.content.includes('hold-request') || (wire.message.content === '/compact' && existsSync('hold-compact'))) return;
     const attachment = wire.message.content.includes('send-attachment-request');
-    send({type:'control_request',request_id:'tool',request:{subtype:'mcp_message',server_name:'buzz',message:{jsonrpc:'2.0',id:1,method:'tools/call',params:{name:attachment || wire.message.content.includes('read-path-request')?'send':'read',arguments:attachment?{text:'Remote attachment',files:['/managed/looking/path.bin'],audience:'everyone'}:{path:'proof.bin',audience:'everyone'}}}}});
+    send({type:'control_request',request_id:'tool',request:{subtype:'mcp_message',server_name:'colmenis',message:{jsonrpc:'2.0',id:1,method:'tools/call',params:{name:attachment || wire.message.content.includes('read-path-request')?'send':'read',arguments:attachment?{text:'Remote attachment',files:['/managed/looking/path.bin'],audience:'everyone'}:{path:'proof.bin',audience:'everyone'}}}}});
   } else if (wire.type === 'control_response') {
     if (wire.response.request_id === 'tool') {
       process.stderr.write(JSON.stringify(wire.response.response));
-      send({type:'control_request',request_id:'hook',request:{subtype:'hook_callback',callback_id:'buzz:PermissionRequest',input:{session_id:'session-1',tool_name:'Read'}}});
+      send({type:'control_request',request_id:'hook',request:{subtype:'hook_callback',callback_id:'colmenis:PermissionRequest',input:{session_id:'session-1',tool_name:'Read'}}});
     } else if (wire.response.request_id === 'hook') {
       process.stderr.write(JSON.stringify(wire.response.response));
       result();

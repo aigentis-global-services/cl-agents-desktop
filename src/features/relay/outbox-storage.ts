@@ -1,10 +1,12 @@
 import type { OutboxStorage, OutgoingEvent } from "./outbox";
+// Storage name, kept so saved data stays readable.
+const DATABASE = "buzz-outbox-v2";
 
 type Row = { operation: OutgoingEvent };
 
 function openDatabase() {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open("buzz-outbox-v2", 2);
+    const request = indexedDB.open(DATABASE, 2);
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains("partitions"))
@@ -27,7 +29,7 @@ function openDatabase() {
 /** Drops one partition's journal, including its legacy record, after that
  * community's session is disposed: nothing left there can still be delivered. */
 export async function purgeOutboxStorage(scope: string) {
-  localStorage.removeItem(`buzz-outbox-v1:${scope}`);
+  localStorage.removeItem(`colmenis-outbox-v1:${scope}`);
   if (typeof indexedDB === "undefined") return;
   const db = await openDatabase();
   try {
@@ -58,7 +60,7 @@ export function browserOutboxStorage(scope: string): OutboxStorage {
   let ownershipRevision = 0;
   const forgotten = new Map<string, number>();
   const open = () => (database ??= openDatabase());
-  const name = (id: string) => `buzz-outbox:${scope}:${id}`;
+  const name = (id: string) => `colmenis-outbox:${scope}:${id}`;
   // A window publishing a Canvas or recipe save holds that save's lock, so a
   // held lock means the save is in progress. Resolves to its release.
   const reserve = (id: string) =>
@@ -102,7 +104,8 @@ export function browserOutboxStorage(scope: string): OutboxStorage {
                   ? values
                   : (legacy.result ??
                       JSON.parse(
-                        localStorage.getItem(`buzz-outbox-v1:${scope}`) ?? "[]",
+                        localStorage.getItem(`colmenis-outbox-v1:${scope}`) ??
+                          "[]",
                       )),
               );
             } catch (error) {

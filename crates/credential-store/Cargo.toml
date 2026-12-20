@@ -1,5 +1,5 @@
 [package]
-name = "buzz-credential-store"
+name = "colmenis-credential-store"
 version = "0.1.0"
 license = "Apache-2.0"
 edition = "2021"
@@ -25,3 +25,6 @@ tempfile = "3"
 
 [target.'cfg(unix)'.dependencies]
 nix = { version = "0.31", features = ["user", "poll"] }
+
+[build-dependencies]
+colmenis-legacy-env = { path = "../legacy-env" }

@@ -24,7 +24,7 @@ import { MessageTimestamp } from "../../features/messages/MessageTimestamp";
 import { useReferenceDirectory } from "../../features/messages/ReferenceText";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { avatarMedia } from "../../shared/avatar-source";
-import { buzzLinkTarget } from "../../features/navigation/buzz-links";
+import { colmenisLinkTarget } from "../../features/navigation/colmenis-links";
 import {
   usePinnedMessages,
   usePinnedRows,
@@ -317,7 +317,7 @@ export function registerPins(ctx: Context) {
               channelId={channelContext.channelId}
               scope={state.scope}
               openLink={(url) => {
-                const target = buzzLinkTarget(url, {
+                const target = colmenisLinkTarget(url, {
                   viewer: state.viewer ?? "",
                   communityOrigin: state.origin ?? "",
                 });

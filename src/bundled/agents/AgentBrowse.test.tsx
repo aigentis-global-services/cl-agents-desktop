@@ -462,7 +462,7 @@ it("offers to open an agent you already have rather than copy it", async () => {
   await vi.waitFor(() => expect(props.onImported).toHaveBeenCalledOnce());
 });
 
-it("refuses a shared agent whose instructions block/buzz would refuse", async () => {
+it("refuses a shared agent whose instructions aigentis-global-services/cl-agents-core would refuse", async () => {
   const read = vi.fn().mockResolvedValue([
     {
       ...shared,

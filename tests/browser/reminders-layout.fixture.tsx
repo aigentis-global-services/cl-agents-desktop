@@ -185,8 +185,8 @@ if (dock) {
       register(page: Page) {
         pages.push({
           ...page,
-          key: `buzz.reminders/${page.id}`,
-          pluginId: "buzz.reminders",
+          key: `colmenis.reminders/${page.id}`,
+          pluginId: "colmenis.reminders",
           revision: "fixture",
         });
       },

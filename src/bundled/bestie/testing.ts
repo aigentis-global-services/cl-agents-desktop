@@ -98,8 +98,8 @@ export async function bestieFixture(
     throw new Error(`Unexpected command ${command}`);
   });
   // An FI build: Builderlab signs in with the native NIP-FI session.
-  vi.stubEnv("VITE_BUZZ_FEDERATED_IDENTITY", "1");
-  vi.stubEnv("VITE_BUZZ_LIVE", "0");
+  vi.stubEnv("VITE_COLMENIS_FEDERATED_IDENTITY", "1");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "0");
   const federated = federatedFixture("owner", "owner@example.com");
   const signIn = vi.mocked(federated.service.signIn);
   const signedIn = signIn.getMockImplementation();
@@ -243,7 +243,7 @@ export async function bestieFixture(
     const tag = (name: string) =>
       event.tags.find(([key]) => key === name)?.[1] ?? "";
     if (event.kind === 9007)
-      // The relay adds the create's `p` members (block/buzz#8421).
+      // The relay adds the create's `p` members (aigentis-global-services/cl-agents-core#8421).
       channels.set(tag("h"), {
         members: [
           identity.pubkey,

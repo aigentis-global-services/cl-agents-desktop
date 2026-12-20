@@ -13,7 +13,7 @@ let url;
 
 test.beforeAll(async () => {
   const root = fileURLToPath(new URL("../../", import.meta.url));
-  directory = await mkdtemp(join(tmpdir(), "buzz-reminders-layout-"));
+  directory = await mkdtemp(join(tmpdir(), "colmenis-reminders-layout-"));
   const config = {
     root,
     configFile: false,
@@ -135,7 +135,7 @@ for (const width of [480, 390]) {
     await expect.poll(dashOffset).not.toBe(initialOffset);
     await page.emulateMedia({ reducedMotion: "reduce" });
     const border = await snooze.evaluate((el) => {
-      const outline = el.querySelector(".buzz-button-attention");
+      const outline = el.querySelector(".colmenis-button-attention");
       const stroke = getComputedStyle(outline.querySelector("rect"));
       return {
         animation: stroke.animationName,
@@ -318,7 +318,7 @@ test("due reminder counts fit the dock at every supported text size", async ({
           const geometry = await badge.evaluate((el) => {
             const rect = el.getBoundingClientRect();
             const wrapper = el
-              .closest(".buzz-tabs-badge")
+              .closest(".colmenis-tabs-badge")
               .getBoundingClientRect();
             const tab = el.closest('[role="tab"]');
             const tile = tab.getBoundingClientRect();

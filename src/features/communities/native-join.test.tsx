@@ -48,7 +48,7 @@ beforeEach(() => {
   publish = async () => {};
   readProfile = async () => {};
   query = async () => {};
-  vi.stubEnv("VITE_BUZZ_LIVE", "0");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "0");
   vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
   vi.stubGlobal(
     "WebSocket",
@@ -218,7 +218,7 @@ it("resumes after an uncertain claim, saves the profile, and restores only the s
   );
   expect(first.communities.snapshot().memberships).toEqual([]);
   const saved = localStorage.getItem(
-    `buzz-community-joins.v1:${viewer.pubkey}`,
+    `colmenis-community-joins.v1:${viewer.pubkey}`,
   );
   expect(saved).toContain(community);
   expect(saved).not.toMatch(/v2.fixture|fixture-receipt/);
@@ -246,7 +246,7 @@ it("resumes after an uncertain claim, saves the profile, and restores only the s
   await second.stop();
   calls.length = 0;
   const stored = JSON.parse(
-    localStorage.getItem(`buzz-client.v1:${viewer.pubkey}`) ?? "null",
+    localStorage.getItem(`colmenis-client.v1:${viewer.pubkey}`) ?? "null",
   );
   // The completed join queued its upload in the same device record.
   expect(stored.sync).toEqual({
@@ -255,7 +255,7 @@ it("resumes after an uncertain claim, saves the profile, and restores only the s
   });
   stored.memberships.push({ id: "https://unopened.test", name: "Unopened" });
   localStorage.setItem(
-    `buzz-client.v1:${viewer.pubkey}`,
+    `colmenis-client.v1:${viewer.pubkey}`,
     JSON.stringify(stored),
   );
   const third = await open();
@@ -299,7 +299,7 @@ it("retains submitted profile progress through publication and local membership-
   const writes = vi
     .spyOn(Storage.prototype, "setItem")
     .mockImplementation(function (this: Storage, key, value) {
-      if (key.startsWith("buzz-client.v1:")) throw new Error("Full disk");
+      if (key.startsWith("colmenis-client.v1:")) throw new Error("Full disk");
       setItem.call(this, key, value);
     });
   await user.click(screen.getByRole("button", { name: "Continue" }));

@@ -67,7 +67,7 @@ vi.mock("../../features/messages/MessageComposer", () => ({
 }));
 
 afterEach(cleanup);
-it.each(["buzz.profiles/profile", "example.profiles/enriched"])(
+it.each(["colmenis.profiles/profile", "example.profiles/enriched"])(
   "%s keeps a profile's content mounted while its version address changes",
   (key) => {
     const channels = [{ id: "alpha", name: "Alpha" }];
@@ -78,7 +78,7 @@ it.each(["buzz.profiles/profile", "example.profiles/enriched"])(
     const panel: RegisteredPanel = {
       key,
       id: "profile",
-      pluginId: "buzz.profiles",
+      pluginId: "colmenis.profiles",
       revision: "1",
       title: "Profile",
       matches: () => true,
@@ -128,7 +128,7 @@ it.each(["buzz.profiles/profile", "example.profiles/enriched"])(
       );
     }
     render(<Harness />);
-    const base = `buzz:agent-profile:${"a".repeat(64)}`;
+    const base = `colmenis:agent-profile:${"a".repeat(64)}`;
     const open = (target: string) =>
       act(() => workspace.open({ channelId: "alpha", panel, target }));
     open(base);
@@ -148,7 +148,7 @@ it.each(["buzz.profiles/profile", "example.profiles/enriched"])(
       expect(reader).toHaveTextContent(target);
       expect(workspace.items).toHaveLength(1);
     }
-    open(`buzz:agent-profile:${"c".repeat(64)}`);
+    open(`colmenis:agent-profile:${"c".repeat(64)}`);
     expect(screen.getByLabelText("Profile reader")).not.toBe(reader);
     expect(screen.getByRole("textbox", { name: "Profile draft" })).toHaveValue(
       "",
@@ -471,20 +471,20 @@ it("gives a panel the thread its link was opened from, retargeting a reopened ta
     return (item.content as { props: { context: PanelContext } }).props.context;
   };
   act(() => {
-    h.result.current.openConversationLink("alpha", "buzz://profile", {
+    h.result.current.openConversationLink("alpha", "colmenis://profile", {
       rootId: "first",
     });
   });
   expect(context()).toMatchObject({ channelId: "alpha", rootId: "first" });
   act(() => {
-    h.result.current.openConversationLink("alpha", "buzz://profile", {
+    h.result.current.openConversationLink("alpha", "colmenis://profile", {
       rootId: "second",
     });
   });
   expect(h.result.current.items).toHaveLength(1);
   expect(context()).toMatchObject({ rootId: "second" });
   act(() => {
-    h.result.current.openConversationLink("alpha", "buzz://profile");
+    h.result.current.openConversationLink("alpha", "colmenis://profile");
   });
   expect(context()).not.toHaveProperty("rootId");
 });
@@ -543,8 +543,8 @@ it.each([
 );
 
 it.each([
-  "buzz.profiles/profile",
-  "buzz.github/object",
+  "colmenis.profiles/profile",
+  "colmenis.github/object",
   "example.profiles/enriched",
 ])(
   "%s replaces transient details, preserves explicit pushes, and reports X without visiting its neighbour",
@@ -598,13 +598,13 @@ it.each([
       channelId: "alpha",
       panel,
       target: profile
-        ? `buzz:agent-profile:${"a".repeat(64)}`
+        ? `colmenis:agent-profile:${"a".repeat(64)}`
         : "content:first",
     };
     const second = {
       ...first,
       target: profile
-        ? `buzz:agent-profile:${"b".repeat(64)}`
+        ? `colmenis:agent-profile:${"b".repeat(64)}`
         : "content:second",
     };
     act(() => h.result.current.open(first));
@@ -1261,7 +1261,7 @@ it.each(["side", "main"] as const)(
     const open = screen.getByRole("button", { name: "Open thread" });
     fireEvent.click(open);
     const tab = screen.getByRole("tab", { name: "Thread · Alpha" });
-    const cue = () => tab.querySelector(".buzz-tabs-attention");
+    const cue = () => tab.querySelector(".colmenis-tabs-attention");
     expect(cue()).toBeNull();
     const editor = screen.getByRole("textbox", { name: "Retained reply" });
     fireEvent.change(editor, { target: { value: "Keep my reply" } });
@@ -1289,20 +1289,20 @@ it.each(["side", "main"] as const)(
     await user.click(tab);
     expect(tab).toHaveAttribute("aria-selected", "true");
     expect(cue()).toBeNull();
-    expect(other.querySelector(".buzz-tabs-attention")).toBeNull();
+    expect(other.querySelector(".colmenis-tabs-attention")).toBeNull();
     // Retained session counters are not a new request when the page remounts.
     mounted.unmount();
     mount();
     expect(
       screen
         .getByRole("tab", { name: "Thread · Alpha" })
-        .querySelector(".buzz-tabs-attention"),
+        .querySelector(".colmenis-tabs-attention"),
     ).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Open thread" }));
     expect(
       screen
         .getByRole("tab", { name: "Thread · Alpha" })
-        .querySelector(".buzz-tabs-attention"),
+        .querySelector(".colmenis-tabs-attention"),
     ).not.toBeNull();
   },
 );
@@ -1622,7 +1622,7 @@ it.each([
   undefined,
   "conversation",
   "thread:alpha:first",
-  "buzz.profiles/profile:profile",
+  "colmenis.profiles/profile:profile",
 ])(
   "bulk close reports the entire closed set once after selection settles (keep=%s)",
   (keep) => {
@@ -1632,9 +1632,9 @@ it.each([
       channels: { list: () => ({ channels }), window: () => ({ rows: [] }) },
     } as unknown as RelaySession;
     const panel = {
-      key: "buzz.profiles/profile",
+      key: "colmenis.profiles/profile",
       id: "profile",
-      pluginId: "buzz.profiles",
+      pluginId: "colmenis.profiles",
       revision: "1",
       title: "Profile",
       matches: () => true,
@@ -1655,7 +1655,9 @@ it.each([
       expect(state.getMainSelected()).toBe(
         keep === "thread:alpha:first" ? keep : undefined,
       );
-      expect(state.getSelected()).toBe(keep?.startsWith("buzz.") ? keep : "");
+      expect(state.getSelected()).toBe(
+        keep?.startsWith("colmenis.") ? keep : "",
+      );
     });
     const h = renderHook(() => {
       state = useChannelTabState(session, "alpha");
@@ -1699,7 +1701,7 @@ it.each([
             expect.objectContaining({ messageId: "first" }),
             expect.objectContaining({ messageId: "second" }),
           ],
-      keep?.startsWith("buzz.") ? [] : [expect.objectContaining(entry)],
+      keep?.startsWith("colmenis.") ? [] : [expect.objectContaining(entry)],
       keep,
     );
     expect(onCloseThread).not.toHaveBeenCalled();
@@ -2232,7 +2234,7 @@ it("keeps contextual, unrelated and malformed plugin targets out of profile hist
   const entry = {
     panel,
     channelId: "alpha",
-    target: `buzz:agent-profile:${"a".repeat(64)}`,
+    target: `colmenis:agent-profile:${"a".repeat(64)}`,
   };
   expect(historyPanel(entry)).toBe(true);
   expect(
@@ -2250,7 +2252,7 @@ it("keeps contextual, unrelated and malformed plugin targets out of profile hist
   for (const target of [
     "https://example.org",
     "nostr:invalid",
-    "buzz:agent-profile:invalid",
+    "colmenis:agent-profile:invalid",
   ])
     expect(historyPanel({ ...entry, target })).toBe(false);
   expect(
@@ -2275,7 +2277,7 @@ it("does not treat an unmarked catch-all as a native profile history reader", ()
     historyPanel({
       panel,
       channelId: "alpha",
-      target: `buzz:agent-profile:${"a".repeat(64)}`,
+      target: `colmenis:agent-profile:${"a".repeat(64)}`,
     }),
   ).toBe(false);
 });

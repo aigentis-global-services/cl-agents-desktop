@@ -134,7 +134,7 @@ it("mounts artwork the request warmer loaded eagerly", async () => {
       }
     },
   );
-  const src = "buzz-media://localhost/warmed-avatar";
+  const src = "colmenis-media://localhost/warmed-avatar";
   createMediaPreparation().prepare([src]);
   await act(async () => warmed[0]?.onload?.());
   vi.unstubAllGlobals();

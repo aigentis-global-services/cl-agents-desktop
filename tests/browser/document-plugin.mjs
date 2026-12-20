@@ -5,7 +5,7 @@ export function documentPlugin(ctx, clipGuide = false) {
   function Reader({ name, session }) {
     ctx.panels.useTabTitle(name);
     const [content, setContent] = React.useState(
-      `## ${name}\n\n**Host Markdown**\n\n| Status | Detail |\n| :--- | ---: |\n| Open | A long value with enough words to overflow in the narrow document pane |\n\n![Tracking image](https://tracker.example/p.gif)\n\n[Unsafe](javascript:alert%281%29)\n\n<buzz://channel/alpha>\n\n[the **alpha** room](buzz://channel/alpha)\n\n\`\`\`ts\n${Array.from({ length: 40 }, (_, line) => `const line${line} = ${line};`).join("\n")}\n\`\`\``,
+      `## ${name}\n\n**Host Markdown**\n\n| Status | Detail |\n| :--- | ---: |\n| Open | A long value with enough words to overflow in the narrow document pane |\n\n![Tracking image](https://tracker.example/p.gif)\n\n[Unsafe](javascript:alert%281%29)\n\n<colmenis://channel/alpha>\n\n[the **alpha** room](colmenis://channel/alpha)\n\n\`\`\`ts\n${Array.from({ length: 40 }, (_, line) => `const line${line} = ${line};`).join("\n")}\n\`\`\``,
     );
     const [editing, setEditing] = React.useState(false);
     const [source, setSource] = React.useState(false);
@@ -29,7 +29,7 @@ export function documentPlugin(ctx, clipGuide = false) {
       destinations: [
         {
           label: "Reference document",
-          href: "buzz://plugin?id=example.documents&document=reference",
+          href: "colmenis://plugin?id=example.documents&document=reference",
         },
       ],
       children: h(ctx.conversation.ui.Markdown, {

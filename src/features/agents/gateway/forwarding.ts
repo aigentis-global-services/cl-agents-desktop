@@ -26,7 +26,7 @@ import {
   bindingAdmits,
   discoveryBundle,
   inferenceBundle,
-  isBuzzUuid,
+  isColmenisUuid,
   isHex64,
   type GatewayBinding,
   type TurnContext,
@@ -180,7 +180,7 @@ export const compactRefusal = (notice: string) =>
  * thread's session; it carries no message. */
 export const controlTurn = (place: SessionPlace, scope: string): TurnContext =>
   Object.freeze({
-    channel_id: isBuzzUuid(place.channelId) ? place.channelId : null,
+    channel_id: isColmenisUuid(place.channelId) ? place.channelId : null,
     message_id: null,
     thread_id: scope !== "channel" && isHex64(place.root) ? place.root : null,
   });

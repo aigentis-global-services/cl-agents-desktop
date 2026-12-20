@@ -101,8 +101,8 @@ function declaredValue(element: Element, property: string): string | null {
       if (!value) continue;
       // Specificity first, then source order — the actual cascade. Ranking by
       // source order alone was wrong the moment a variant rule outranked a
-      // shared one: `.buzz-tabs[data-variant="panel"] .buzz-tabs-tab:not(...)`
-      // beats `.buzz-tabs-tab[data-selected]`, so a selected tab was reported
+      // shared one: `.colmenis-tabs[data-variant="panel"] .colmenis-tabs-tab:not(...)`
+      // beats `.colmenis-tabs-tab[data-selected]`, so a selected tab was reported
       // as the unselected colour. The table looked plausible and was wrong,
       // which is the failure mode it exists to prevent.
       const rank = specificity(rule.selector) * 100000 + index;

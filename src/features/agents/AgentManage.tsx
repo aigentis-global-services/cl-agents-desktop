@@ -49,7 +49,7 @@ export function AgentDelete({
   const cancel = useRef<HTMLButtonElement>(null);
   const [confirming, setConfirming] = useState(false);
   const [removing, setRemoving] = useState(false);
-  // Removing it from Buzz without its provider.
+  // Removing it from Colmenis without its provider.
   const [dropping, setDropping] = useState(false);
   const busy = removing || dropping;
   const [error, setError] = useState("");
@@ -76,11 +76,11 @@ export function AgentDelete({
       setRemoving(false);
     }
   };
-  const removeFromBuzz = async () => {
+  const removeFromColmenis = async () => {
     setDropping(true);
     setError("");
     try {
-      await agents.removeFromBuzz(agent.key);
+      await agents.removeFromColmenis(agent.key);
       setConfirming(false);
       onRemoved();
     } catch (reason) {
@@ -208,7 +208,7 @@ export function AgentDelete({
                     variant="destructive"
                     loading={dropping}
                     disabled={removing}
-                    onClick={() => void removeFromBuzz()}
+                    onClick={() => void removeFromColmenis()}
                   >
                     Remove from Colmenis anyway
                   </Button>

@@ -70,7 +70,7 @@ const response = (): HostResponse => ({
   }),
 });
 beforeEach(() =>
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example"),
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example"),
 );
 afterEach(() => {
   cleanup();
@@ -195,7 +195,7 @@ it("automatically signs in on Identity without provider reads before verificatio
     name: "Cancel sign-in",
   });
   expect(inlineSignIn.parentElement).toBe(
-    harness.closest(".buzz-select")?.parentElement,
+    harness.closest(".colmenis-select")?.parentElement,
   );
   expect(inlineSignIn).toHaveAttribute("aria-busy", "true");
   expect(
@@ -242,10 +242,10 @@ it.each(["cancel", "timeout"] as const)(
         name: "Change harness from Builderlab",
       });
       expect(cancel.parentElement).toBe(
-        harness.closest(".buzz-select")?.parentElement,
+        harness.closest(".colmenis-select")?.parentElement,
       );
       expect(screen.queryByRole("region")).toBeNull();
-      const row = harness.closest(".buzz-preference-row");
+      const row = harness.closest(".colmenis-preference-row");
       expect(screen.queryByText(/Finish signing in/)).toBeNull();
       expect(screen.queryByText(/Sign in to edit settings/)).toBeNull();
       if (outcome === "cancel") fireEvent.click(cancel);
@@ -368,9 +368,11 @@ it.each([false, true])(
       );
       expect(region).toHaveAttribute("aria-busy", "true");
       expect(region?.querySelector(".sr-only")).toBeInTheDocument();
-      expect(region?.querySelector(".buzz-loading-region-feedback")).toBeNull();
+      expect(
+        region?.querySelector(".colmenis-loading-region-feedback"),
+      ).toBeNull();
       expect(model).toBeDisabled();
-      expect(model.querySelector(".buzz-select-leading")).toBeNull();
+      expect(model.querySelector(".colmenis-select-leading")).toBeNull();
       expect(thinking).toBeDisabled();
       expect(field).toBeDisabled();
       expect(field).toHaveValue("");
@@ -403,7 +405,7 @@ it.each([false, true])(
         expect(await screen.findByRole("alert")).toHaveTextContent("HTTP 400");
         expect(model).toHaveTextContent("—");
         expect(thinking).toHaveTextContent("—");
-        expect(model.querySelector(".buzz-select-leading")).toBeNull();
+        expect(model.querySelector(".colmenis-select-leading")).toBeNull();
         expect(model).toBeDisabled();
         expect(thinking).toBeDisabled();
         h.request.mockImplementation(request);
@@ -492,9 +494,9 @@ it.each([
   "signs out before opening browser logout and preserves a mismatched draft ($activation, remote access: $canUseRemoteAgents)",
   async ({ canUseRemoteAgents, activation }) => {
     // Browser logout is the development broker's account switch.
-    vi.stubEnv("VITE_BUZZ_LIVE", "1");
+    vi.stubEnv("VITE_COLMENIS_LIVE", "1");
     vi.stubEnv(
-      "VITE_BUZZ_BUILDERLAB_URL",
+      "VITE_COLMENIS_BUILDERLAB_URL",
       "https://staging.builderlab.example:8443/api",
     );
     const h = await fixture();
@@ -585,7 +587,7 @@ it.each([
 it.each(["deadline", "cancel"] as const)(
   "shows a spinner after browser logout, then Retry on %s before checking the new account",
   async (finish) => {
-    vi.stubEnv("VITE_BUZZ_LIVE", "1");
+    vi.stubEnv("VITE_COLMENIS_LIVE", "1");
     const h = await fixture(false);
     h.prepareAccount({
       subject: "wrong",
@@ -648,7 +650,7 @@ it.each(["deadline", "cancel"] as const)(
 );
 
 it("recovers an unloaded no-access account through logout and normal sign-in, retaining ordinary Retry", async () => {
-  vi.stubEnv("VITE_BUZZ_LIVE", "1");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "1");
   const h = await fixture(false);
   h.prepareAccount({
     subject: "account-b",
@@ -741,7 +743,7 @@ it("recovers an unloaded no-access account through logout and normal sign-in, re
 });
 
 it("offers account recovery instead of Retry when settings return HTTP 403", async () => {
-  vi.stubEnv("VITE_BUZZ_LIVE", "1");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "1");
   const h = await fixture();
   h.request.mockResolvedValueOnce({ status: 403, headers: {}, body: "{}" });
   render(<h.Tab agent={agent()} save={vi.fn()} />);
@@ -770,7 +772,7 @@ it("offers account recovery instead of Retry when settings return HTTP 403", asy
 });
 
 it("opens Identity for native account recovery without ending the shared sign-in", async () => {
-  vi.stubEnv("VITE_BUZZ_FEDERATED_IDENTITY", "1");
+  vi.stubEnv("VITE_COLMENIS_FEDERATED_IDENTITY", "1");
   const openIdentity = vi.fn();
   const h = await fixture(true, openIdentity);
   const signOut = vi.spyOn(h.session, "signOut");
@@ -1133,7 +1135,7 @@ it("shows the remote execution hint only while the shared account is signed in",
 it.each(["https://builderlab.example", "https://login.example/deployment/"])(
   "links usage and billing in the remote hint to %s",
   async (server) => {
-    vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", server);
+    vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", server);
     const h = await fixture();
     renderTabs(h);
     await loadedInstructions();
@@ -1143,7 +1145,9 @@ it.each(["https://builderlab.example", "https://login.example/deployment/"])(
     expect(link).toHaveAttribute("href", server);
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
-    expect(link.parentElement).toHaveClass("buzz-preference-row-description");
+    expect(link.parentElement).toHaveClass(
+      "colmenis-preference-row-description",
+    );
     expect(link.parentElement).toHaveTextContent(
       "Runs on a Builderlab machine. See usage and billing.",
     );
@@ -1190,7 +1194,7 @@ it("keeps hosted instructions on cancellation and resets a confirmed discard", a
   const harness = within(identity).getByRole("button", {
     name: "Change harness from Builderlab",
   });
-  const container = harness.closest(".buzz-settings-group");
+  const container = harness.closest(".colmenis-settings-group");
   if (!container) throw new Error("Harness settings container is missing");
   expect(container).not.toContainElement(note);
   expect(
@@ -1247,14 +1251,16 @@ it("keeps hosted instructions on cancellation and resets a confirmed discard", a
   expect(screen.queryByRole("note")).not.toBeInTheDocument();
   const runtime = screen.getByRole("link", { name: "Builderlab" });
   expect(runtime).toHaveAttribute("href", "https://builderlab.example");
-  expect(runtime.closest(".buzz-preference-row-description")).toHaveTextContent(
-    "Hosted and managed by Builderlab.",
+  expect(
+    runtime.closest(".colmenis-preference-row-description"),
+  ).toHaveTextContent("Hosted and managed by Builderlab.");
+  expect(runtime.closest(".colmenis-settings-group")).toHaveTextContent(
+    "Runtime",
   );
-  expect(runtime.closest(".buzz-settings-group")).toHaveTextContent("Runtime");
-  expect(runtime.closest(".buzz-settings-group")).toHaveTextContent(
+  expect(runtime.closest(".colmenis-settings-group")).toHaveTextContent(
     "Workspace",
   );
-  expect(runtime.closest(".buzz-settings-group")).toHaveTextContent(
+  expect(runtime.closest(".colmenis-settings-group")).toHaveTextContent(
     "Session scope",
   );
   expect(screen.queryByRole("button", { name: /^Model:/ })).toBeNull();

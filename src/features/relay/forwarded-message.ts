@@ -5,6 +5,7 @@ import type { CustomEmoji } from "./emoji";
 import { workflowLabel } from "./workflow-attribution";
 import type { EventData } from "./events";
 
+// Wire format, kept for compatibility with stored events.
 export const FORWARD_TAG = "buzz:forward";
 /** Display attribution supplied by the forwarder, not proof of authorship. */
 export type ForwardSnapshot = Readonly<{

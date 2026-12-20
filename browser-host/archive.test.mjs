@@ -29,7 +29,7 @@ afterEach(() => {
     rmSync(dir, { recursive: true, force: true });
 });
 function path() {
-  const dir = mkdtempSync(join(tmpdir(), "buzz-archive-"));
+  const dir = mkdtempSync(join(tmpdir(), "colmenis-archive-"));
   dirs.push(dir);
   return join(dir, "events.sqlite3");
 }

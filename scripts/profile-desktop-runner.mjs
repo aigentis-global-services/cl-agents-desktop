@@ -2,13 +2,13 @@
 import { spawnSync } from "node:child_process";
 import process from "node:process";
 
-const trace = process.env.BUZZ_PROFILE_TRACE;
+const trace = process.env.COLMENIS_PROFILE_TRACE;
 const separator = process.argv.indexOf("--", 2);
 const runnerArgs = process.argv.slice(2, separator < 0 ? undefined : separator);
 const appArgs = separator < 0 ? [] : process.argv.slice(separator + 1);
 if (!trace || runnerArgs[0] !== "run") {
   console.error(
-    "Desktop profiler runner requires a Cargo run command and BUZZ_PROFILE_TRACE.",
+    "Desktop profiler runner requires a Cargo run command and COLMENIS_PROFILE_TRACE.",
   );
   process.exit(1);
 }

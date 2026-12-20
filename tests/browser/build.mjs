@@ -45,7 +45,7 @@ export async function buildApp(
   },
   use,
 ) {
-  const directory = await mkdtemp(join(tmpdir(), "buzz-browser-build-"));
+  const directory = await mkdtemp(join(tmpdir(), "colmenis-browser-build-"));
   let pairingSwapped = false;
   try {
     const config = {
@@ -106,26 +106,26 @@ export async function buildApp(
           : []),
       ],
       define: {
-        "import.meta.env.VITE_BUZZ_INSTALL_ONLY_RECOMMENDATIONS":
+        "import.meta.env.VITE_COLMENIS_INSTALL_ONLY_RECOMMENDATIONS":
           JSON.stringify(JSON.stringify(installOnlyRecommendations)),
         ...(builderlabLogin
           ? {
-              "import.meta.env.VITE_BUZZ_BUILDERLAB_URL":
+              "import.meta.env.VITE_COLMENIS_BUILDERLAB_URL":
                 '"https://app.builderlab.xyz"',
             }
           : {}),
         ...(federatedIdentity
-          ? { "import.meta.env.VITE_BUZZ_FEDERATED_IDENTITY": '"1"' }
+          ? { "import.meta.env.VITE_COLMENIS_FEDERATED_IDENTITY": '"1"' }
           : {}),
         ...(developmentReact ? { "import.meta.env.DEV": "true" } : {}),
-        "import.meta.env.VITE_BUZZ_LIVE": '"1"',
-        "import.meta.env.VITE_BUZZ_TEST_DIAGNOSTICS": diagnostics
+        "import.meta.env.VITE_COLMENIS_LIVE": '"1"',
+        "import.meta.env.VITE_COLMENIS_TEST_DIAGNOSTICS": diagnostics
           ? '"1"'
           : '"0"',
-        "import.meta.env.VITE_BUZZ_TEST_RESUME_AGENTS": JSON.stringify(
+        "import.meta.env.VITE_COLMENIS_TEST_RESUME_AGENTS": JSON.stringify(
           localAgentActivity === "resumable",
         ),
-        "import.meta.env.VITE_BUZZ_COMMUNITY_ALIASES":
+        "import.meta.env.VITE_COLMENIS_COMMUNITY_ALIASES":
           JSON.stringify(fixtureAliases),
         ...(developmentReact
           ? { "process.env.NODE_ENV": '"development"' }
@@ -181,7 +181,7 @@ export async function buildApp(
               throw new Error(`Missing startup failure seam in ${id}`);
             code = code.replace(
               line,
-              `${line}\n  if (window.__buzzFixtureStartupFailure === ${JSON.stringify(where)}) throw new Error(${JSON.stringify(message)});`,
+              `${line}\n  if (window.__colmenisFixtureStartupFailure === ${JSON.stringify(where)}) throw new Error(${JSON.stringify(message)});`,
             );
           }
           return code;

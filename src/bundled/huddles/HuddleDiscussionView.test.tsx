@@ -47,7 +47,7 @@ function discussion(delivery: "failed" | "unknown"): HuddleDiscussion {
   };
 }
 
-it.each(["buzz-media://localhost/authorized-avatar", null])(
+it.each(["colmenis-media://localhost/authorized-avatar", null])(
   "renders a profile avatar only through its resolved media source (%s)",
   (source) => {
     const value = discussion("failed");
@@ -176,7 +176,7 @@ it("keeps a surviving focus target across load retry success and failure", () =>
 it("renders Markdown and downloads the resolved attachment, without falling back when media is unavailable", async () => {
   const value = discussion("failed");
   const url = `https://relay.example/media/${"a".repeat(64)}`;
-  const source = `http://buzz-media.localhost/${encodeURIComponent(url)}`;
+  const source = `http://colmenis-media.localhost/${encodeURIComponent(url)}`;
   const row = value.rows[0];
   assert(row);
   value.rows[0] = {
@@ -230,7 +230,7 @@ it("routes internal links and signed mentions while leaving unbound or edited na
   assert(value.rows[0]);
   value.rows[0] = {
     ...value.rows[0],
-    text: "@Taylor and @Unbound [Channel](buzz://channel/test)",
+    text: "@Taylor and @Unbound [Channel](colmenis://channel/test)",
     mentions: [key],
     mentionNames: { [key]: "Taylor" },
   };
@@ -247,7 +247,7 @@ it("routes internal links and signed mentions while leaving unbound or edited na
   );
   const mounted = render(view());
   fireEvent.click(screen.getByRole("link", { name: "Channel" }));
-  expect(openLink).toHaveBeenCalledWith("buzz://channel/test");
+  expect(openLink).toHaveBeenCalledWith("colmenis://channel/test");
   // A chip splits its first character from the rest of the name.
   const chip = () =>
     [...document.querySelectorAll("[data-mention-kind]")].find(

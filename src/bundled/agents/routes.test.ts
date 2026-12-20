@@ -27,7 +27,7 @@ it("admits provider-shaped routes and preserves the Agents page scope", () => {
   const base = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
     scope: null,
   } as const;
@@ -97,7 +97,7 @@ it("admits team routes and their version addresses", () => {
   const base = {
     version: 1,
     kind: "page",
-    pluginId: "buzz.agents",
+    pluginId: "colmenis.agents",
     pageId: "agents",
     scope: null,
   } as const;

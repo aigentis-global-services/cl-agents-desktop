@@ -1,6 +1,6 @@
 //! Child process for tests/cross_node/run.py; never opens the desktop or Keychain.
 use anyhow::{bail, Context, Result};
-use buzz_mesh_compute::{
+use colmenis_mesh_compute::{
     config::{ClientConfig, ServeConfig},
     identity::ensure_owner_at,
     lifecycle::{Lifecycle, Phase},
@@ -13,7 +13,7 @@ use std::{
 };
 
 fn main() -> Result<()> {
-    let root = PathBuf::from(std::env::var("BUZZ_MESH_TEST_HOME")?);
+    let root = PathBuf::from(std::env::var("COLMENIS_MESH_TEST_HOME")?);
     anyhow::ensure!(
         root.is_absolute() && root.join("SMOKE_ONLY").is_file(),
         "isolated test home required"
@@ -23,7 +23,7 @@ fn main() -> Result<()> {
         "HOME must be isolated"
     );
     anyhow::ensure!(
-        std::env::var("BUZZ_MESH_IROH_RELAYS")? == "0",
+        std::env::var("COLMENIS_MESH_IROH_RELAYS")? == "0",
         "public relays must be disabled"
     );
     let runtime = tokio::runtime::Builder::new_multi_thread()
@@ -39,7 +39,7 @@ fn main() -> Result<()> {
                 Ok(value) => json!({"ok": value}),
                 Err(error) => json!({"error": format!("{error:#}")}),
             };
-            println!("BUZZ_SMOKE {}", response);
+            println!("COLMENIS_SMOKE {}", response);
             std::io::stdout().flush()?;
         }
         Ok(())

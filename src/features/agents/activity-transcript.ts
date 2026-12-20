@@ -1,7 +1,7 @@
 /** Owner-only display projection of observer telemetry into turns and items.
  * Raw session retention is unchanged; this reads allowlisted ACP fields only. */
-import { isMessageTool } from "../../buzz-mcp/message-tools";
-import { namedToolTitle } from "../../buzz-mcp/tool-titles";
+import { isMessageTool } from "../../colmenis-mcp/message-tools";
+import { namedToolTitle } from "../../colmenis-mcp/tool-titles";
 import { readEventBody } from "../agent-harness/turn-records";
 import { terminalOutcome } from "./observer";
 import { freshTurnTriggers, turnTriggerIds } from "./turn-triggers";
@@ -22,9 +22,9 @@ type Base = { id: string; at: number };
 export type ToolDiff = { path: string; oldText?: string; newText: string };
 /** Tool names and inputs are adapter-specific, so they are shown as sent;
  * only ACP's standard `kind`, `status`, `locations` and content are read.
- * One exception is a Buzz tool, which is labeled with its title
- * (`buzzToolTitle`). The other is a Buzz message tool, recognized by a title of
- * `buzz__<tool>` or `mcp__buzz__<tool>`: when it completes with a
+ * One exception is a Colmenis tool, which is labeled with its title
+ * (`colmenisToolTitle`). The other is a Colmenis message tool, recognized by a title of
+ * `colmenis__<tool>` or `mcp__colmenis__<tool>`: when it completes with a
  * `rawInput.text` and no `rawOutput.isError`, it is shown as the agent's
  * posted message instead of as a tool. Renaming those titles or fields in an
  * adapter turns its sends back into tool rows. */
@@ -60,7 +60,7 @@ export type TranscriptItem =
       type: "message" | "thought";
       text: string;
       messageId?: string;
-      /** Posted to Buzz, rather than said only in the session. */
+      /** Posted to Colmenis, rather than said only in the session. */
       posted?: boolean;
     })
   | ToolItem
@@ -99,16 +99,17 @@ const object = (value: unknown): Json | undefined =>
     ? (value as Json)
     : undefined;
 const str = (value: unknown) => (typeof value === "string" ? value : "");
-/** Whether a tool title names a Buzz message tool, as goose (and so kgoose)
- * names it, `buzz__send`, or as Claude Code does, `mcp__buzz__send`. */
+/** Whether a tool title names a Colmenis message tool, as goose (and so kgoose)
+ * names it, `colmenis__send`, or as Claude Code does, `mcp__colmenis__send`. */
 const postsMessage = (title: string) => {
-  const name = /^(?:mcp__)?buzz__(\w+)$/.exec(title.trim())?.[1];
+  // TODO(rename-cleanup): remote harnesses still name the server `buzz`.
+  const name = /^(?:mcp__)?(?:colmenis|buzz)__(\w+)$/.exec(title.trim())?.[1];
   return !!name && isMessageTool(name);
 };
-/** The title of the Buzz tool a call's title names, for a call whose `kind`
- * is not one of ACP's own. Only an exact Buzz tool name has one: any other
+/** The title of the Colmenis tool a call's title names, for a call whose `kind`
+ * is not one of ACP's own. Only an exact Colmenis tool name has one: any other
  * tool keeps the title its adapter sent, and is never given a readable one. */
-export const buzzToolTitle = (tool: Pick<ToolItem, "title" | "kind">) => {
+export const colmenisToolTitle = (tool: Pick<ToolItem, "title" | "kind">) => {
   if (tool.kind && tool.kind !== "other") return undefined;
   return namedToolTitle(tool.title);
 };
@@ -135,8 +136,8 @@ const TITLES = new Map(
     "recent-notes": "Recent notes",
     context: "Context",
     mention: "Mention",
-    "buzz-event": "Colmenis event",
-    "buzz-events": "Colmenis events",
+    "colmenis-event": "Colmenis event",
+    "colmenis-events": "Colmenis events",
     "thread-context": "Thread context",
     "conversation-context": "Conversation context",
     "turn-context": "Turn context",
@@ -149,7 +150,7 @@ export const sectionTitle = (tag: string) => TITLES.get(tag) ?? tag;
 
 /** A steer's section holds its event, or before exact records, a whole turn. */
 export const STEER = "new-message-arrived-while-you-were-working";
-const EVENT_TAGS = new Set(["buzz-event", STEER]);
+const EVENT_TAGS = new Set(["colmenis-event", STEER]);
 
 /** Wrappers inside a base section's text: part of that text, not framing. */
 const INLINE = new Set(["owner-section", "plugin-section"]);
@@ -179,7 +180,7 @@ export function promptSections(text: string): PromptSection[] {
   return sections;
 }
 
-/** The triggering Buzz event(s): author label and content, without tags.
+/** The triggering Colmenis event(s): author label and content, without tags.
  * An event sent as an exact record names its author by `name`, if known. */
 export function promptMessage(
   sections: PromptSection[],
@@ -197,7 +198,7 @@ export function promptMessage(
       if (author) authors.push(author);
       continue;
     }
-    if (tag !== "buzz-event" && tag !== "buzz-events") continue;
+    if (tag !== "colmenis-event" && tag !== "colmenis-events") continue;
     // Turns from before exact records serialized the event as escaped JSON.
     // Never parse its decoded content again as framing; older saved
     // transcripts use the lines below.
@@ -236,7 +237,7 @@ export function promptMessage(
   };
 }
 
-/** The ids of the Buzz events a tool result reports sending, as Buzz's
+/** The ids of the Colmenis events a tool result reports sending, as Colmenis's
  * message tools answer, `sent <event-id>`. */
 export const sentEventIds = (output: string) =>
   [...output.matchAll(/\bsent ([0-9a-f]{64})\b/g)].flatMap(
@@ -249,7 +250,7 @@ export const postedAs = (output: string) => {
   return { posted: true, ...(messageId ? { messageId } : {}) };
 };
 
-/** The ids of the Buzz events a prompt was for: an exact record's first line,
+/** The ids of the Colmenis events a prompt was for: an exact record's first line,
  * or an older turn's escaped event. */
 export function promptEventIds(sections: readonly PromptSection[]) {
   return sections.flatMap(({ tag, body }) => {
@@ -589,7 +590,7 @@ function buildTranscript(
           id,
           at,
           type: "prompt",
-          // Non-Buzz prompts (heartbeats, other hosts) keep their unframed text.
+          // Non-Colmenis prompts (heartbeats, other hosts) keep their unframed text.
           text:
             message.text ||
             sections.find((section) => section.tag === "text")?.body ||
@@ -765,7 +766,7 @@ function buildTranscript(
         promptThread: prompt,
         ...turn
       } = draft;
-      // A Buzz message a tool posted reads as the agent's reply, as the local
+      // A Colmenis message a tool posted reads as the agent's reply, as the local
       // harnesses' transcripts show it. A failed, erroring or unfinished send
       // stays a tool, with its error.
       turn.items = turn.items.map((item) => {

@@ -15,7 +15,7 @@ export type ChannelTemplate = Readonly<{
 }>;
 export type ChannelTemplateChange = Omit<ChannelTemplate, "id"> &
   Readonly<{ id?: string }>;
-export const TEMPLATES_KEY = "buzz.channel-templates.v1";
+export const TEMPLATES_KEY = "colmenis.channel-templates.v1";
 
 function parse(raw: string | null): readonly ChannelTemplate[] {
   let stored: unknown;

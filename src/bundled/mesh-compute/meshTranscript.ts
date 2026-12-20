@@ -51,7 +51,7 @@ const KINDS: Record<string, string> = {
   read_image: "read",
 };
 
-/** A Buzz prompt, or a steer wrapping one, as the turn's opening item. */
+/** A Colmenis prompt, or a steer wrapping one, as the turn's opening item. */
 function prompt(id: string, at: number, raw: string, steered: boolean) {
   let sections = promptSections(raw);
   const steer = sections.find((section) => section.tag === STEER);
@@ -78,7 +78,7 @@ function result(value: unknown) {
   return { failed: call?.isError === true, text: texts(content) };
 }
 
-/** A session's messages as turns, each opened by a Buzz prompt. Messages goose
+/** A session's messages as turns, each opened by a Colmenis prompt. Messages goose
  * hides from its own UI (the turn context it adds) are left out. */
 export function gooseTurns(
   messages: readonly Message[],
@@ -171,7 +171,10 @@ export function gooseTurns(
         const name = str(value.name);
         const input = object(value.arguments) ?? {};
         const callId = str(block.id);
-        if (name === "buzz__send" && str(input.text).trim()) {
+        if (
+          (name === "colmenis__send" || name === "buzz__send") &&
+          str(input.text).trim()
+        ) {
           const message: TranscriptItem & { posted?: boolean } = {
             id: key,
             at,
@@ -188,7 +191,7 @@ export function gooseTurns(
           at,
           type: "tool",
           toolCallId: callId,
-          // Extension tools as Codex names them: buzz.read, not buzz__read.
+          // Extension tools as Codex names them: colmenis.read, not colmenis__read.
           title: str(input.command) || name.replace("__", ".") || "Tool",
           kind: KINDS[name.split("__").at(-1) ?? name] ?? "other",
           status: call?.status === "error" ? "failed" : "in_progress",

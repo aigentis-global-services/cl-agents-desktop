@@ -617,7 +617,7 @@ it("shows the card and what it does before exporting it", async () => {
   // Its name and stats; the echo type has no summary, so its default model.
   expect(text).toEqual(
     expect.arrayContaining([
-      "BUZZ AGENT",
+      "COLMENIS AGENT",
       "ADA",
       "HARNESS",
       "Echo",
@@ -790,7 +790,7 @@ it("names a desktop export so every platform accepts it", async () => {
         await screen.findByText(`Saved an agent card for ${name}.`),
       ).toBeInTheDocument();
       expect(desktop.invoke.mock.lastCall?.[2]).toEqual({
-        headers: { "x-buzz-file-name": file },
+        headers: { "x-colmenis-file-name": file },
       });
       cleanup();
     }
@@ -882,7 +882,7 @@ it("saves an .agent.png natively on desktop, never through a blob link", async (
     const [command, bytes, options] = desktop.invoke.mock.calls[0] ?? [];
     expect(command).toBe("file_download");
     expect(options).toEqual({
-      headers: { "x-buzz-file-name": "Ada.agent.png" },
+      headers: { "x-colmenis-file-name": "Ada.agent.png" },
     });
     expect(await readSnapshot(new Blob([bytes]))).toEqual({
       name: "Ada",

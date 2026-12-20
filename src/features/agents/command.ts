@@ -25,7 +25,7 @@ export async function spawnAgentCommand(
 ): Promise<HostProcess> {
   signal.throwIfAborted();
   for (const name of Object.keys(options.env ?? {}))
-    if (/^(BUZZ_|NOSTR_)/i.test(name))
+    if (/^(COLMENIS_|NOSTR_)/i.test(name))
       throw new Error(
         "Agent command identity variables are supplied by Colmenis",
       );

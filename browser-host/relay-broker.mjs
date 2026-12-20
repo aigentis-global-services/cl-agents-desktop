@@ -126,9 +126,9 @@ import {
   validEmojiSetTemplate,
   validReactionContent,
 } from "../src/features/relay/emoji.ts";
-// Dev-only relay broker. Holds the local Buzz identity in this Node process and signs NIP-98 reads
+// Dev-only relay broker. Holds the local Colmenis identity in this Node process and signs NIP-98 reads
 // for the browser, so no key ever reaches page JavaScript. The dev server loads it whenever
-// BUZZ_DEV_VIEWER is configured; production builds and tests never load it.
+// COLMENIS_DEV_VIEWER is configured; production builds and tests never load it.
 // Scoped writes support basic messages, profile setup and invite admission; signing remains here.
 import {
   liveChannels,
@@ -167,8 +167,8 @@ import { finalizeEvent, getPublicKey, nip19, verifyEvent } from "nostr-tools";
 import { Agent, fetch as upstreamHttp, interceptors } from "undici";
 import { schnorr } from "@noble/curves/secp256k1.js";
 
-/** The app's profile save policy: an HTTPS URL, or old Buzz's emoji avatar
- * that Buzz mobile still writes, never other inline or SVG data. */
+/** The app's profile save policy: an HTTPS URL, or the classic app's emoji avatar
+ * that Colmenis mobile still writes, never other inline or SVG data. */
 function validProfilePicture(value) {
   if (!value || legacyEmojiPicture(value.trim())) return true;
   if (value.length > 2048) return false;
@@ -268,10 +268,10 @@ function loadIdentity(authorizedViewer) {
   }
   if (!expected)
     throw new Error(
-      "Set BUZZ_DEV_VIEWER in .env.local to your existing Buzz public key (hex or npub, never nsec). See CONTRIBUTING.md#run-it.",
+      "Set COLMENIS_DEV_VIEWER in .env.local to your existing Colmenis public key (hex or npub, never nsec). See CONTRIBUTING.md#run-it.",
     );
-  // The installed Buzz desktop keeps its secrets blob in the OS credential
-  // store under service `buzz-desktop`, username `secrets`: the macOS Keychain,
+  // The classic desktop app keeps its secrets blob in the OS credential
+  // store under service `buzz-desktop` (its own name), username `secrets`: the macOS Keychain,
   // or the freedesktop secret service on Linux (read through libsecret's
   // `secret-tool`). Both reads are the OS's own tools; there is no file or
   // environment fallback on any platform.
@@ -292,7 +292,7 @@ function loadIdentity(authorizedViewer) {
       command: "secret-tool",
       args: ["lookup", "service", "buzz-desktop", "username", "secrets"],
       failure:
-        "Secret service read unavailable (needs libsecret-tools, an unlocked keyring in this desktop session, and Buzz desktop signed in); no credential fallback",
+        "Secret service read unavailable (needs libsecret-tools, an unlocked keyring in this desktop session, and Colmenis desktop signed in); no credential fallback",
     },
   };
   const reader = readers[process.platform];
@@ -323,7 +323,7 @@ function loadIdentity(authorizedViewer) {
   if (getPublicKey(decoded.data) !== expected) {
     decoded.data.fill(0);
     throw new Error(
-      "Keychain identity does not match BUZZ_DEV_VIEWER. Check the public key of your existing Buzz account; do not replace or delete its credential.",
+      "Keychain identity does not match COLMENIS_DEV_VIEWER. Check the public key of your existing Colmenis account; do not replace or delete its credential.",
     );
   }
   return decoded.data;
@@ -360,7 +360,7 @@ async function relayAuthority(fetch, relay) {
     // Bridge search accepts `search_sort: "newest"`.
     searchSort:
       Array.isArray(nip11.supported_extensions) &&
-      nip11.supported_extensions.includes("buzz-search-sort"),
+      nip11.supported_extensions.includes("colmenis-search-sort"),
     // NIP-PM is not advertised: a relay without it refuses the commands. Its
     // lists are verified by `self`, so without it no pin can be shown.
     pins: nip11.self === author,
@@ -726,7 +726,7 @@ function validAgentRecord(event, viewer) {
   }
 }
 
-/** Base Buzz agent delete: only removal of one member, relay-authorized. */
+/** Base Colmenis agent delete: only removal of one member, relay-authorized. */
 /** The owner's NIP-09 deletion of one of their own kind 30177 agent records. */
 export function validAgentRecordDeletion(event, owner) {
   const hex = /^[0-9a-f]{64}$/;
@@ -938,7 +938,7 @@ export function relayBrokerPlugin({
   const aliases = parseCommunityAliases(communityAliases);
   const defaultRelay = relayUrl?.trim() ? relayOrigin(relayUrl) : undefined;
   return {
-    name: "buzz-relay-broker",
+    name: "colmenis-relay-broker",
     configResolved(config) {
       if (
         publicOrigin &&
@@ -1170,7 +1170,7 @@ export function relayBrokerPlugin({
                 ],
                 viewer: [
                   "/v1/auth/hosted-site/native-session",
-                  "x-buzz-builderlab-revision",
+                  "x-colmenis-builderlab-revision",
                 ],
                 // Native speech posts a WebRTC offer the same way.
                 "transcription/calls": [
@@ -1186,7 +1186,7 @@ export function relayBrokerPlugin({
                     path,
                     method: "POST",
                     body: raw,
-                    community: req.headers["x-buzz-community"],
+                    community: req.headers["x-colmenis-community"],
                   },
                   cancel.signal,
                   true,
@@ -1320,7 +1320,7 @@ export function relayBrokerPlugin({
             return json(res, 400, {
               error: scoped
                 ? "Register this community first"
-                : "Select a community or configure BUZZ_RELAY_URL for unscoped requests",
+                : "Select a community or configure COLMENIS_RELAY_URL for unscoped requests",
             });
           const route = scoped ? `/api/relay/${parts[3]}` : url.pathname;
           if (route === "/api/relay/identity" && req.method === "GET")
@@ -1330,7 +1330,7 @@ export function relayBrokerPlugin({
             return json(res, 200, {
               ...(gifSearchPath
                 ? {
-                    supported_extensions: ["buzz-gif"],
+                    supported_extensions: ["colmenis-gif"],
                     gif: { provider: "klipy", search: gifSearchPath },
                   }
                 : {}),
@@ -1384,7 +1384,7 @@ export function relayBrokerPlugin({
               policy: policy ?? null,
               ...(gifSearchPath
                 ? {
-                    supported_extensions: ["buzz-gif"],
+                    supported_extensions: ["colmenis-gif"],
                     gif: { provider: "klipy", search: gifSearchPath },
                   }
                 : {}),
@@ -1555,7 +1555,7 @@ export function relayBrokerPlugin({
             }
             // Mute belongs to this requesting live session; never fall back to HTTP.
             const stream = muting
-              ? streams.get(req.headers["x-buzz-live-id"])
+              ? streams.get(req.headers["x-colmenis-live-id"])
               : undefined;
             if (muting && (!stream || stream.relay !== relay))
               return json(res, 503, {
@@ -1745,7 +1745,7 @@ export function relayBrokerPlugin({
             } catch {
               return json(res, 503, {
                 error:
-                  "Current Buzz agent library unavailable; no files were changed",
+                  "Current Colmenis agent library unavailable; no files were changed",
               });
             }
           }
@@ -2064,7 +2064,7 @@ export function relayBrokerPlugin({
             // write (which can otherwise delay establishment until the heartbeat).
             res.useChunkedEncodingByDefault = false;
             res.writeHead(200, {
-              "X-Buzz-Live-ID": streamId,
+              "X-Colmenis-Live-ID": streamId,
               "Content-Type": "text/event-stream",
               "Cache-Control": "no-store",
               Connection: "close",
@@ -2420,7 +2420,7 @@ export function relayBrokerPlugin({
               {
                 kind: 24242,
                 created_at: now,
-                content: "Get buzz-media",
+                content: "Get colmenis-media",
                 tags: [
                   ["t", "get"],
                   [
@@ -2740,7 +2740,7 @@ export function relayBrokerPlugin({
                 error: "Invalid harness log authorization",
               });
             cancel.signal.throwIfAborted();
-            const message = `buzz-app:harness-log:v1:${filters.id}:${filters.pubkey}:${wssRelay}:${filters.nonce}`;
+            const message = `colmenis-app:harness-log:v1:${filters.id}:${filters.pubkey}:${wssRelay}:${filters.nonce}`;
             const signature = Buffer.from(
               schnorr.sign(createHash("sha256").update(message).digest(), key),
             ).toString("hex");
@@ -3296,7 +3296,7 @@ export function relayBrokerPlugin({
           )
             return json(res, 400, { error: "Read filter rejected" });
           if (publishing || readPublishing) {
-            const stream = streams.get(req.headers["x-buzz-live-id"]);
+            const stream = streams.get(req.headers["x-colmenis-live-id"]);
             // This route has already validated the signed event. Do not log its
             // content, tags, signature, or the browser's private stream handle.
             const publication = `publication id=${filters.id} kind=${filters.kind}`;
@@ -3363,7 +3363,7 @@ export function relayBrokerPlugin({
           if (route === "/api/relay/query")
             if (log.level >= 5)
               log.debug(
-                `query ${req.headers["x-buzz-read-priority"] === "background" ? "background" : "foreground"} ${filterSummary(filters)}`,
+                `query ${req.headers["x-colmenis-read-priority"] === "background" ? "background" : "foreground"} ${filterSummary(filters)}`,
               );
           const gifSearchPath = gifs ? await getGifSearchPath(relay) : null;
           if (gifs && !gifSearchPath)
@@ -3474,7 +3474,7 @@ export function relayBrokerPlugin({
                   requestSignal,
                   channelActivity ||
                     ((route === "/api/relay/query" || profileSearch) &&
-                      req.headers["x-buzz-read-priority"] === "background")
+                      req.headers["x-colmenis-read-priority"] === "background")
                     ? "background"
                     : "foreground",
                   refusal,

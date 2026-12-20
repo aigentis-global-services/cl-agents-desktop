@@ -112,7 +112,7 @@ export function createSplash(element: HTMLElement, focus: () => void) {
       overlay.setAttribute("aria-hidden", "true");
       canvas = document.createElement("canvas");
       canvas.className = styles.splashArt ?? "";
-      canvas.textContent = "buzz";
+      canvas.textContent = "colmenis";
       overlay.append(canvas);
       element.append(overlay);
       context = canvas.getContext("2d");

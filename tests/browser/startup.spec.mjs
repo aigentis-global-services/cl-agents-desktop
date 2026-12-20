@@ -316,7 +316,7 @@ for (const theme of ["light", "dark"]) {
     app,
   }) => {
     await page.addInitScript(
-      (theme) => localStorage.setItem("buzz-appearance.v1", theme),
+      (theme) => localStorage.setItem("colmenis-appearance.v1", theme),
       theme,
     );
     const gate = held();
@@ -344,12 +344,12 @@ for (const theme of ["light", "dark"]) {
         image.evaluate((element) =>
           element.currentSrc ? new URL(element.currentSrc).pathname : "",
         );
-      await expect(image).toHaveAttribute("src", "/buzz-loading-mark.svg");
-      await expect.poll(displayedAsset).toBe("/buzz-loading-mark.svg");
+      await expect(image).toHaveAttribute("src", "/colmenis-loading-mark.svg");
+      await expect.poll(displayedAsset).toBe("/colmenis-loading-mark.svg");
       await expect(launch).toHaveAttribute("data-started-at", /^\d+(\.\d+)?$/);
       await expect(
         launch.locator('source[media="(prefers-reduced-motion: reduce)"]'),
-      ).toHaveAttribute("srcset", "/buzz-mark.svg");
+      ).toHaveAttribute("srcset", "/colmenis-mark.svg");
       const mark = await image.boundingBox();
       const viewport = page.viewportSize();
       expect(
@@ -359,7 +359,7 @@ for (const theme of ["light", "dark"]) {
         Math.abs(mark.y + mark.height / 2 - viewport.height / 2),
       ).toBeLessThan(1);
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await expect.poll(displayedAsset).toBe("/buzz-mark.svg");
+      await expect.poll(displayedAsset).toBe("/colmenis-mark.svg");
     } finally {
       gate.release();
     }
@@ -395,13 +395,16 @@ test("launch waits for the initial sidebar and message history before revealing 
     await expect(launch).toBeVisible();
     await expect(page.locator("#root")).toHaveAttribute("inert", "");
     await expect(page.locator("#root")).toHaveAttribute("aria-hidden", "true");
-    await expect(page.locator("#buzz-toast-root")).toHaveAttribute("inert", "");
-    await expect(page.locator("#buzz-toast-root")).toHaveAttribute(
+    await expect(page.locator("#colmenis-toast-root")).toHaveAttribute(
+      "inert",
+      "",
+    );
+    await expect(page.locator("#colmenis-toast-root")).toHaveAttribute(
       "aria-hidden",
       "true",
     );
     await expect(
-      page.locator('[aria-label="Sidebar"][data-buzz-launch-pending]'),
+      page.locator('[aria-label="Sidebar"][data-colmenis-launch-pending]'),
     ).toBeAttached();
     await page.clock.runFor(1900);
     await expect(launch).toBeVisible();
@@ -409,14 +412,14 @@ test("launch waits for the initial sidebar and message history before revealing 
     app.relay.releaseUnread();
     await expect.poll(() => requested).toBe(true);
     await expect(
-      page.locator('[aria-label="Sidebar"][data-buzz-launch-pending]'),
+      page.locator('[aria-label="Sidebar"][data-colmenis-launch-pending]'),
     ).toHaveCount(0);
     const composer = page.locator(
       '#root [role="textbox"][contenteditable="true"]',
     );
     await expect(composer).toBeAttached();
     await expect(composer).not.toBeFocused();
-    await expect(page.locator("[data-buzz-launch-pending]")).toBeAttached();
+    await expect(page.locator("[data-colmenis-launch-pending]")).toBeAttached();
     await page.clock.runFor(1900);
     await expect(launch).toBeVisible();
 
@@ -424,13 +427,15 @@ test("launch waits for the initial sidebar and message history before revealing 
     await expect(
       page.getByRole("region", { name: "Channel message history" }),
     ).toContainText("primary alpha message 0");
-    await expect(page.locator("[data-buzz-launch-pending]")).toHaveCount(0);
+    await expect(page.locator("[data-colmenis-launch-pending]")).toHaveCount(0);
     await expect(launch).toHaveCount(0);
     await expect(composer).toBeFocused();
     await expect(page.locator("#root")).not.toHaveAttribute("inert");
     await expect(page.locator("#root")).not.toHaveAttribute("aria-hidden");
-    await expect(page.locator("#buzz-toast-root")).not.toHaveAttribute("inert");
-    await expect(page.locator("#buzz-toast-root")).not.toHaveAttribute(
+    await expect(page.locator("#colmenis-toast-root")).not.toHaveAttribute(
+      "inert",
+    );
+    await expect(page.locator("#colmenis-toast-root")).not.toHaveAttribute(
       "aria-hidden",
     );
   } finally {
@@ -659,7 +664,7 @@ test.describe("pending startup navigation", () => {
         },
       };
       await page.goto(
-        `${app.origin}/#buzz=${encodeURIComponent(JSON.stringify(target))}`,
+        `${app.origin}/#colmenis=${encodeURIComponent(JSON.stringify(target))}`,
       );
       await expect.poll(() => requested).toBe(true);
       const checking = page.getByText("Checking conversation access…", {
@@ -667,13 +672,13 @@ test.describe("pending startup navigation", () => {
       });
       await expect(checking).toBeVisible();
       await expect(checking).toHaveAttribute(
-        "data-buzz-launch-pending",
+        "data-colmenis-launch-pending",
         "required",
       );
       await page.clock.runFor(3700);
-      await expect(page.locator("#buzz-launch")).toBeVisible();
+      await expect(page.locator("#colmenis-launch")).toBeVisible();
       gate.release();
-      await expect(page.locator("#buzz-launch")).toHaveCount(0);
+      await expect(page.locator("#colmenis-launch")).toHaveCount(0);
       await expect(
         page.getByRole("heading", { name: "This page isn’t available" }),
       ).toBeVisible();

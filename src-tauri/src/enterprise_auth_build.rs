@@ -15,26 +15,26 @@ pub(crate) fn validate_enterprise_auth_build_config(
     let adapter = adapter.map(|value| value.trim().trim_end_matches('/').to_owned());
 
     if relays.as_deref() == Some("") {
-        return Err("BUZZ_BUILD_ENTERPRISE_AUTH_RELAYS must not be empty when set".into());
+        return Err("COLMENIS_BUILD_ENTERPRISE_AUTH_RELAYS must not be empty when set".into());
     }
     if adapter.as_deref() == Some("") {
         return Err(
-            "BUZZ_BUILD_ENTERPRISE_AUTH_ADAPTER_BASE_URL must not be empty when set".into(),
+            "COLMENIS_BUILD_ENTERPRISE_AUTH_ADAPTER_BASE_URL must not be empty when set".into(),
         );
     }
     if relays.is_some() && adapter.is_none() {
         return Err(
-            "BUZZ_BUILD_ENTERPRISE_AUTH_ADAPTER_BASE_URL is required when BUZZ_BUILD_ENTERPRISE_AUTH_RELAYS is configured".into(),
+            "COLMENIS_BUILD_ENTERPRISE_AUTH_ADAPTER_BASE_URL is required when COLMENIS_BUILD_ENTERPRISE_AUTH_RELAYS is configured".into(),
         );
     }
     if let Some(relays) = relays.as_deref() {
         parse_enterprise_relay_allowlist(relays).map_err(|_| {
-            "BUZZ_BUILD_ENTERPRISE_AUTH_RELAYS contains an unsupported or unsafe URL"
+            "COLMENIS_BUILD_ENTERPRISE_AUTH_RELAYS contains an unsupported or unsafe URL"
         })?;
     }
     if let Some(adapter) = adapter.as_deref() {
         validate_enterprise_adapter_url(adapter).map_err(|_| {
-            "BUZZ_BUILD_ENTERPRISE_AUTH_ADAPTER_BASE_URL contains an unsupported or unsafe URL"
+            "COLMENIS_BUILD_ENTERPRISE_AUTH_ADAPTER_BASE_URL contains an unsupported or unsafe URL"
         })?;
     }
 
@@ -61,13 +61,13 @@ mod tests {
         for relays in [Some(""), Some(" \t\n ")] {
             assert_eq!(
                 validate_enterprise_auth_build_config(relays, None).unwrap_err(),
-                "BUZZ_BUILD_ENTERPRISE_AUTH_RELAYS must not be empty when set"
+                "COLMENIS_BUILD_ENTERPRISE_AUTH_RELAYS must not be empty when set"
             );
         }
         for adapter in [Some(""), Some(" \t\n ")] {
             assert_eq!(
                 validate_enterprise_auth_build_config(None, adapter).unwrap_err(),
-                "BUZZ_BUILD_ENTERPRISE_AUTH_ADAPTER_BASE_URL must not be empty when set"
+                "COLMENIS_BUILD_ENTERPRISE_AUTH_ADAPTER_BASE_URL must not be empty when set"
             );
         }
     }
@@ -77,7 +77,7 @@ mod tests {
         assert_eq!(
             validate_enterprise_auth_build_config(Some("https://relay.example"), Some("  "))
                 .unwrap_err(),
-            "BUZZ_BUILD_ENTERPRISE_AUTH_ADAPTER_BASE_URL must not be empty when set"
+            "COLMENIS_BUILD_ENTERPRISE_AUTH_ADAPTER_BASE_URL must not be empty when set"
         );
     }
 

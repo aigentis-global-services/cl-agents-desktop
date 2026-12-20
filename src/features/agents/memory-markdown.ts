@@ -1,6 +1,6 @@
 import { isLiteralMarkdownContext } from "../messages/markdown-preparation";
 import { messageLinkParts } from "../messages/message-link-parts";
-import { parseBuzzLink } from "../navigation/buzz-links";
+import { parseColmenisLink } from "../navigation/colmenis-links";
 
 type Node = {
   type: string;
@@ -9,7 +9,7 @@ type Node = {
   children?: Node[];
 };
 
-/** Link bare Buzz destinations in prose, leaving code and authored links alone. */
+/** Link bare Colmenis destinations in prose, leaving code and authored links alone. */
 export function remarkMemoryLinks() {
   return function visit(parent: Node) {
     if (isLiteralMarkdownContext(parent.type) || !parent.children) return;
@@ -22,7 +22,7 @@ export function remarkMemoryLinks() {
       const nodes: Node[] = [];
       let offset = 0;
       messageLinkParts(value, undefined, (start, end, url) => {
-        if (!parseBuzzLink(url) || value.slice(start, end) !== url) return;
+        if (!parseColmenisLink(url) || value.slice(start, end) !== url) return;
         if (start > offset)
           nodes.push({ type: "text", value: value.slice(offset, start) });
         nodes.push({

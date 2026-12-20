@@ -10,7 +10,7 @@ import {
 } from "./audio";
 import styles from "./VoiceNotes.module.css";
 
-/** Recording strip from the original Buzz composer, using the host palette. */
+/** Recording strip from the original Colmenis composer, using the host palette. */
 export function VoiceNoteRecorder({
   elapsedSeconds,
   levels,

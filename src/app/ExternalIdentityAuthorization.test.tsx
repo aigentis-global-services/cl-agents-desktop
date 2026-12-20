@@ -30,7 +30,7 @@ const agent = "cd".repeat(32);
 const tag = ["auth", viewer, "", "ef".repeat(64)];
 beforeEach(() => {
   vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
-  vi.stubEnv("VITE_BUZZ_LIVE", "0");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "0");
   vi.mocked(invoke)
     .mockReset()
     .mockImplementation(async (command) => {

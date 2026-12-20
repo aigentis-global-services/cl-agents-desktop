@@ -1,5 +1,5 @@
 //! The `repository-access.json` schema, shared with `build.rs`, which validates the
-//! `BUZZ_BUILD_REPOSITORY_ACCESS` build input with it.
+//! `COLMENIS_BUILD_REPOSITORY_ACCESS` build input with it.
 use serde_json::{Map, Value};
 use std::path::Path;
 

@@ -8,8 +8,8 @@ import { STORAGE_KEY, TEAMS_KEY } from "./store";
 export function migrateAgentStorage(storage: AgentStore) {
   const moves: Promise<void>[] = [];
   for (const [oldKey, key] of [
-    ["buzz.agents2.v1", STORAGE_KEY],
-    ["buzz.agents2.teams.v1", TEAMS_KEY],
+    ["colmenis.agents2.v1", STORAGE_KEY],
+    ["colmenis.agents2.teams.v1", TEAMS_KEY],
   ] as const) {
     const old = storage.get(oldKey);
     if (old === null) continue;

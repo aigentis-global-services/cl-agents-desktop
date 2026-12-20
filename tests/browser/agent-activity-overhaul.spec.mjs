@@ -194,9 +194,9 @@ test("message activity opens a grouped preview and the agent's profile without l
   await expect(
     bubble
       .locator("xpath=ancestor::*[@data-agent-response-preview]")
-      .locator(".buzz-avatar"),
+      .locator(".colmenis-avatar"),
   ).toHaveCount(2);
-  await expect(bubble.locator(".buzz-avatar-status-dot")).toHaveCount(0);
+  await expect(bubble.locator(".colmenis-avatar-status-dot")).toHaveCount(0);
   await expect(bubble).not.toContainText("working");
   publish(keys[0], 7, "👀", [
     ["h", "alpha"],
@@ -224,7 +224,7 @@ test("message activity opens a grouped preview and the agent's profile without l
   await expect(eyes).toHaveAccessibleName("👀: 2 people");
   await eyes.hover();
   const reactionPreview = page.locator(
-    '.buzz-preview-card[role="tooltip"][data-open]',
+    '.colmenis-preview-card[role="tooltip"][data-open]',
   );
   await expect(reactionPreview).toContainText("Agent 1");
   await expect(reactionPreview).toContainText(getPublicKey(human).slice(0, 10));
@@ -269,7 +269,7 @@ test("message activity opens a grouped preview and the agent's profile without l
       expect(groupBox.y + groupBox.height).toBeLessThanOrEqual(formBox.y);
       const buttonBox = await bubble.boundingBox();
       const artworkBox = await region
-        .locator(".buzz-avatar")
+        .locator(".colmenis-avatar")
         .first()
         .boundingBox();
       expect(artworkBox.x + artworkBox.width).toBeLessThanOrEqual(buttonBox.x);
@@ -322,7 +322,7 @@ test("message activity opens a grouped preview and the agent's profile without l
       });
       await expect(action).toContainText("Read file · Completed");
       const prose = action.getByText("README.md", { exact: true });
-      const avatarBox = await action.locator(".buzz-avatar").boundingBox();
+      const avatarBox = await action.locator(".colmenis-avatar").boundingBox();
       const detailBox = await prose.boundingBox();
       expect(avatarBox.x + avatarBox.width).toBeLessThanOrEqual(detailBox.x);
       await expect(prose).toBeVisible();
@@ -467,7 +467,7 @@ test("message activity opens a grouped preview and the agent's profile without l
     "Activity interrupted or out of date",
   );
   await expect(firstActivity).toHaveCount(0);
-  await expect(channelActivity.locator(".buzz-avatar")).toHaveCount(1);
+  await expect(channelActivity.locator(".colmenis-avatar")).toHaveCount(1);
   await expect(channelActivity).not.toContainText("Couldn’t finish");
   // Uncertainty is retained internally: fresh evidence restores the same agent.
   telemetryTime = await page.evaluate(() => new Date().toISOString());
@@ -480,7 +480,7 @@ test("message activity opens a grouped preview and the agent's profile without l
   await expect(firstActivity).not.toContainText(
     "Activity interrupted or out of date",
   );
-  await expect(channelActivity.locator(".buzz-avatar")).toHaveCount(2);
+  await expect(channelActivity.locator(".colmenis-avatar")).toHaveCount(2);
   await page.keyboard.press("Escape");
   for (const colorScheme of ["light", "dark"]) {
     await page.emulateMedia({ colorScheme });
@@ -494,7 +494,7 @@ test("message activity opens a grouped preview and the agent's profile without l
         3,
       );
       await expect(threadIndicator).toHaveCount(1);
-      const responseAvatars = channelActivity.locator(".buzz-avatar");
+      const responseAvatars = channelActivity.locator(".colmenis-avatar");
       await expect(responseAvatars).toHaveCount(2);
       for (const avatar of await responseAvatars.all()) {
         const bounds = await avatar.boundingBox();
@@ -507,7 +507,7 @@ test("message activity opens a grouped preview and the agent's profile without l
       // The connector extends beyond the button; measure label overflow
       // separately while retaining the connector's viewport bounds.
       const geometry = await summary.evaluate((element) => {
-        const label = element.querySelector(".buzz-button-label");
+        const label = element.querySelector(".colmenis-button-label");
         const box = element.getBoundingClientRect();
         const connector = getComputedStyle(element, "::before");
         const extension = parseFloat(connector.width) || 0;
@@ -537,8 +537,8 @@ test("message activity opens a grouped preview and the agent's profile without l
   send(0, "turn_completed", ++livenessSeq);
   // Public replies do not complete work: both the thread and channel retain
   // the remaining agent's request activity until its lifecycle finishes.
-  await expect(region.locator(".buzz-avatar")).toHaveCount(1);
-  await expect(channelActivity.locator(".buzz-avatar")).toHaveCount(1);
+  await expect(region.locator(".colmenis-avatar")).toHaveCount(1);
+  await expect(channelActivity.locator(".colmenis-avatar")).toHaveCount(1);
   await expect(threadIndicator).toHaveCount(1);
   send(1, "turn_completed", ++livenessSeq);
   await expect(channelActivity).toHaveCount(0);
@@ -600,7 +600,7 @@ test("activity avatar stack stays one height with overflow at every supported wi
     await expect(
       bubble
         .locator("xpath=ancestor::*[@data-agent-response-preview]")
-        .locator(".buzz-avatar"),
+        .locator(".colmenis-avatar"),
     ).toHaveCount(Math.min(3, i + 1));
     const box = await bubble.boundingBox();
     firstHeight ??= box.height;
@@ -622,7 +622,7 @@ test("activity avatar stack stays one height with overflow at every supported wi
       expect(box.x + box.width).toBeLessThanOrEqual(width);
       const artwork = await bubble
         .locator("xpath=ancestor::*[@data-agent-response-preview]")
-        .locator(".buzz-avatar")
+        .locator(".colmenis-avatar")
         .evaluateAll((els) =>
           els.map((el) => {
             const r = el.getBoundingClientRect();
@@ -694,7 +694,7 @@ for (const own of [true, false]) {
         const control = chip.getByRole("button", {
           name: /^View agent activity:/,
         });
-        const avatar = chip.locator(".buzz-avatar").first();
+        const avatar = chip.locator(".colmenis-avatar").first();
         const [controlBox, avatarBox] = await Promise.all([
           control.boundingBox(),
           avatar.boundingBox(),

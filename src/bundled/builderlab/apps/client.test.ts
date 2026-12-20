@@ -52,7 +52,7 @@ it.each(["create", "community"] as const)(
     const pending =
       operation === "create"
         ? client.create("Demo")
-        : client.community("demo", "buzz-alpha", "grant");
+        : client.community("demo", "colmenis-alpha", "grant");
     const rejected = expect(pending).rejects.toThrow(/sign-in changed/);
     session.signOut();
     owner = "B";
@@ -355,8 +355,8 @@ it.each([
       json(200, { lifecycle_id: "life-1", community_grant_revision: 7 }),
       json(200, { ok: true, community_grant_revision: 8 }),
     ]);
-    await client.community("demo", "buzz/alpha", action);
-    const path = `${BASE}/v1/agent/apps/demo/sharing/communities/buzz%2Falpha`;
+    await client.community("demo", "colmenis/alpha", action);
+    const path = `${BASE}/v1/agent/apps/demo/sharing/communities/colmenis%2Falpha`;
     expect(requests).toMatchObject([
       { url: path, method: "GET" },
       {
@@ -379,7 +379,7 @@ it("tells the agent to deploy before sharing an app with no sharing lifecycle", 
   ]) {
     const { client, requests } = await setup([response]);
     await expect(
-      client.community("demo", "buzz-alpha", "grant"),
+      client.community("demo", "colmenis-alpha", "grant"),
     ).rejects.toThrow(
       "This app isn't set up for sharing yet. Deploy it with apps_deploy, then try again.",
     );
@@ -396,7 +396,7 @@ it("changes nothing when the sharing read has no valid revision", async () => {
   ]) {
     const { client, requests } = await setup([json(200, body)]);
     await expect(
-      client.community("demo", "buzz-alpha", "grant"),
+      client.community("demo", "colmenis-alpha", "grant"),
     ).rejects.toThrow(/no valid sharing revision.*nothing was changed/);
     expect(requests).toHaveLength(1);
   }
@@ -413,7 +413,7 @@ it("passes a conflicting community change through unchanged", async () => {
     }),
   ]);
   await expect(
-    client.community("demo", "buzz-alpha", "revoke"),
+    client.community("demo", "colmenis-alpha", "revoke"),
   ).rejects.toThrow(
     "Revoking the community failed (HTTP 409): community_grant_conflict: app sharing state changed; read access and retry",
   );

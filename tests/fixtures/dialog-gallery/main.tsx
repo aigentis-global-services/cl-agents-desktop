@@ -67,10 +67,10 @@ function Gallery() {
     (dialog) => filter === "All dialogs" || dialog.group === filter,
   );
   return (
-    <main className="atlas" data-buzz-ui="">
+    <main className="atlas" data-colmenis-ui="">
       <header className="atlas-header">
         <div>
-          <p className="atlas-eyebrow">BUZZ / POLISH INVENTORY / 01</p>
+          <p className="atlas-eyebrow">COLMENIS / POLISH INVENTORY / 01</p>
           <h1>Dialog atlas</h1>
           <p className="atlas-intro">
             Every modal, in context. An inventory of the current app, rendered
@@ -261,7 +261,7 @@ if (scene) {
   document.documentElement.dataset.colorMode =
     params.get("theme") === "dark" ? "dark" : "light";
   document.documentElement.style.setProperty(
-    "--buzz-text-scale",
+    "--colmenis-text-scale",
     String(Number(params.get("scale") ?? 100) / 100),
   );
 }

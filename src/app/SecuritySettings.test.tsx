@@ -23,7 +23,7 @@ vi.mock("@tauri-apps/api/event", () => ({ listen: vi.fn() }));
 
 const tool = {
   id: "p1",
-  client: "buzz-cli",
+  client: "colmenis-cli",
   relay: "wss://relay.example/",
   created: 1_800_000_000,
   lastUsed: 1_800_000_000,
@@ -53,7 +53,7 @@ async function ask(revoke: HTMLElement | undefined, client: string) {
   expect(invoke).not.toHaveBeenCalledWith(...revoked);
   const dialog = screen.getByRole("alertdialog", { name: `Revoke ${client}?` });
   expect(dialog).toHaveTextContent(
-    "It stops working until you pair it again with buzz auth desktop pair.",
+    "It stops working until you pair it again with colmenis auth desktop pair.",
   );
   await waitFor(() =>
     expect(
@@ -176,12 +176,12 @@ it("lists paired tools and revokes one after asking", async () => {
         }),
   );
   render(<SecuritySettings />);
-  expect(await screen.findByText("buzz-cli")).toBeInTheDocument();
+  expect(await screen.findByText("colmenis-cli")).toBeInTheDocument();
   expect(
     screen.getByText(/wss:\/\/relay\.example\/ · Paired/),
   ).toBeInTheDocument();
   const [first] = screen.getAllByRole("button", { name: "Revoke" });
-  const dialog = await ask(first, "buzz-cli");
+  const dialog = await ask(first, "colmenis-cli");
   const confirm = within(dialog).getByRole("button", { name: "Revoke" });
   await userEvent.click(confirm);
   expect(invoke).toHaveBeenCalledWith("credential_pairing_revoke", {
@@ -191,7 +191,7 @@ it("lists paired tools and revokes one after asking", async () => {
   expect(confirm).toHaveAttribute("aria-busy", "true");
   expect(within(dialog).getByRole("button", { name: "Cancel" })).toBeDisabled();
   release();
-  await waitFor(() => expect(screen.queryByText("buzz-cli")).toBeNull());
+  await waitFor(() => expect(screen.queryByText("colmenis-cli")).toBeNull());
   expect(screen.queryByRole("alertdialog")).toBeNull();
   // Focus moves to the next row's Revoke, not body.
   const next = screen.getByRole("button", { name: "Revoke" });
@@ -207,7 +207,7 @@ it.each(viewers)(
     render(<SecuritySettings viewer={viewer} />);
     const revoke = await screen.findByRole("button", { name: "Revoke" });
     await userEvent.click(
-      within(await ask(revoke, "buzz-cli")).getByRole("button", {
+      within(await ask(revoke, "colmenis-cli")).getByRole("button", {
         name: "Revoke",
       }),
     );
@@ -249,7 +249,7 @@ it("revoking the last-listed tool moves focus to the row just before it", async 
   });
   await waitFor(() => expect(screen.queryByText("notes")).toBeNull());
   expect(screen.queryByRole("alertdialog")).toBeNull();
-  expect(screen.getByText("buzz-cli")).toBeInTheDocument();
+  expect(screen.getByText("colmenis-cli")).toBeInTheDocument();
   await waitFor(() => expect(first).toHaveFocus());
 });
 
@@ -260,18 +260,18 @@ it("cancels without revoking and returns focus to the row's Revoke", async () =>
   render(<SecuritySettings />);
   const revoke = await screen.findByRole("button", { name: "Revoke" });
   await userEvent.click(
-    within(await ask(revoke, "buzz-cli")).getByRole("button", {
+    within(await ask(revoke, "colmenis-cli")).getByRole("button", {
       name: "Cancel",
     }),
   );
   await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   await waitFor(() => expect(revoke).toHaveFocus());
-  await ask(revoke, "buzz-cli");
+  await ask(revoke, "colmenis-cli");
   await userEvent.keyboard("{Escape}");
   await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   await waitFor(() => expect(revoke).toHaveFocus());
   expect(invoke).not.toHaveBeenCalledWith(...revoked);
-  expect(screen.getByText("buzz-cli")).toBeInTheDocument();
+  expect(screen.getByText("colmenis-cli")).toBeInTheDocument();
 });
 
 it("keeps the row and the open dialog, and says why, when revoking fails", async () => {
@@ -281,7 +281,7 @@ it("keeps the row and the open dialog, and says why, when revoking fails", async
   });
   render(<SecuritySettings />);
   const revoke = await screen.findByRole("button", { name: "Revoke" });
-  const dialog = await ask(revoke, "buzz-cli");
+  const dialog = await ask(revoke, "colmenis-cli");
   await userEvent.click(within(dialog).getByRole("button", { name: "Revoke" }));
   expect(await within(dialog).findByRole("alert")).toHaveTextContent(
     "could not be saved",
@@ -289,15 +289,17 @@ it("keeps the row and the open dialog, and says why, when revoking fails", async
   // One alert, inside the dialog; the row stays.
   expect(screen.getAllByRole("alert", { hidden: true })).toHaveLength(1);
   expect(dialog).toBeInTheDocument();
-  expect(screen.getByText("buzz-cli")).toBeInTheDocument();
+  expect(screen.getByText("colmenis-cli")).toBeInTheDocument();
   await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
   await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   // The failure belonged to that confirmation; the list has nothing to say.
   expect(screen.queryByRole("alert")).toBeNull();
-  expect(screen.getByText("buzz-cli")).toBeInTheDocument();
+  expect(screen.getByText("colmenis-cli")).toBeInTheDocument();
   await waitFor(() => expect(revoke).toHaveFocus());
   // Asking again starts clean.
-  expect(within(await ask(revoke, "buzz-cli")).queryByRole("alert")).toBeNull();
+  expect(
+    within(await ask(revoke, "colmenis-cli")).queryByRole("alert"),
+  ).toBeNull();
 });
 
 it("keeps a failed revoke's message through a list refresh while the dialog is open", async () => {
@@ -309,7 +311,7 @@ it("keeps a failed revoke's message through a list refresh while the dialog is o
   render(<SecuritySettings />);
   const revoke = await screen.findByRole("button", { name: "Revoke" });
   const refresh = changedListener();
-  const dialog = await ask(revoke, "buzz-cli");
+  const dialog = await ask(revoke, "colmenis-cli");
   await userEvent.click(within(dialog).getByRole("button", { name: "Revoke" }));
   const failure = await within(dialog).findByRole("alert");
   expect(failure).toHaveTextContent("could not be saved");
@@ -362,10 +364,10 @@ it("does not show a list read failure inside an open revoke dialog", async () =>
   render(<SecuritySettings />);
   const revoke = await screen.findByRole("button", { name: "Revoke" });
   const refresh = changedListener();
-  const dialog = await ask(revoke, "buzz-cli");
+  const dialog = await ask(revoke, "colmenis-cli");
   listed = Promise.reject("Paired tools could not be read from secure storage");
   await refresh();
-  await waitFor(() => expect(screen.queryByText("buzz-cli")).toBeNull());
+  await waitFor(() => expect(screen.queryByText("colmenis-cli")).toBeNull());
   expect(dialog).toBeInTheDocument();
   expect(within(dialog).queryByRole("alert")).toBeNull();
   // The read error is on the list, behind the modal.
@@ -395,9 +397,9 @@ it.each(viewers)(
     };
     // Revoked elsewhere while the dialog is open, then Escape: the heading,
     // not body and not the Authorize form's key field.
-    await ask(revoke, "buzz-cli");
+    await ask(revoke, "colmenis-cli");
     await refresh([]);
-    await waitFor(() => expect(screen.queryByText("buzz-cli")).toBeNull());
+    await waitFor(() => expect(screen.queryByText("colmenis-cli")).toBeNull());
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     await landedOnHeading(viewer);
@@ -406,10 +408,10 @@ it.each(viewers)(
     await refresh([tool]);
     const dialog = await ask(
       await screen.findByRole("button", { name: "Revoke" }),
-      "buzz-cli",
+      "colmenis-cli",
     );
     await refresh([]);
-    await waitFor(() => expect(screen.queryByText("buzz-cli")).toBeNull());
+    await waitFor(() => expect(screen.queryByText("colmenis-cli")).toBeNull());
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Revoke" }),
     );

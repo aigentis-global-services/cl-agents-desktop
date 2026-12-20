@@ -241,7 +241,7 @@ export async function threadSample(
       );
       requests.push({
         filters,
-        priority: String(request.headers["x-buzz-read-priority"]),
+        priority: String(request.headers["x-colmenis-read-priority"]),
         events: events.length,
         bytes: Buffer.byteLength(payload),
       });

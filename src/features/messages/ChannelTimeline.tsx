@@ -2548,7 +2548,7 @@ function Timeline({
       className={styles.feed}
       data-channel-timeline={channelId}
       data-activity-history-scope=""
-      data-buzz-launch-pending={launchPending ? "settling" : undefined}
+      data-colmenis-launch-pending={launchPending ? "settling" : undefined}
       data-jump-visible={jumpVisible || undefined}
       data-trailing={trailing ? "" : undefined}
       onWheel={(event) => gesture(event.deltaY < 0 && !event.ctrlKey)}

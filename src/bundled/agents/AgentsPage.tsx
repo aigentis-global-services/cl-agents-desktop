@@ -144,7 +144,7 @@ import {
 } from "./routes";
 import { AgentCardCreate } from "./AgentCardCreate";
 import { writeClipboardText } from "../../shared/clipboard";
-import { buzzLinkTarget } from "../../features/navigation/buzz-links";
+import { colmenisLinkTarget } from "../../features/navigation/colmenis-links";
 import type { ConversationExtensions } from "../../features/conversation/contracts";
 
 const message = (error: unknown) =>
@@ -243,7 +243,7 @@ export function AgentsPage({
   const newAgentButton = useRef<HTMLButtonElement>(null);
   const newAgentLabel = useRef<HTMLSpanElement>(null);
   const [importing, setImporting] = useState(false);
-  // What old Buzz has to import, read again as the community's agents and
+  // What the classic app has to import, read again as the community's agents and
   // teams change and as a menu opens. Import's entry points hide only once it
   // is known there is nothing, and an owner with no agents yet is offered it
   // first.
@@ -257,7 +257,7 @@ export function AgentsPage({
       () => read === legacyRead.current && setLegacy(null),
     );
   }, [agents]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: What old Buzz has to import changes with the community's agents and teams.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: What the classic app has to import changes with the community's agents and teams.
   useEffect(() => {
     readLegacy();
     return () => {
@@ -291,7 +291,7 @@ export function AgentsPage({
     if (
       navigation.signal.aborted ||
       navigation.target.kind !== "page" ||
-      navigation.target.pluginId !== "buzz.agents" ||
+      navigation.target.pluginId !== "colmenis.agents" ||
       navigation.target.pageId !== "agents" ||
       navigator.snapshot().entry.id !== navigation.entryId
     )
@@ -789,7 +789,7 @@ export function AgentsPage({
                     !connection.origin
                   )
                     return false;
-                  const target = buzzLinkTarget(url, {
+                  const target = colmenisLinkTarget(url, {
                     viewer: connection.viewer,
                     communityOrigin: connection.origin,
                   });
@@ -1825,7 +1825,7 @@ type SharedImport =
   | { team: Team; members: readonly Agent[] };
 
 /** One list of what Import can bring here: the owner's agents from their
- * other communities, which come as they are, and old Buzz's, which come as
+ * other communities, which come as they are, and the classic app's, which come as
  * the type chosen on each. */
 function ImportAgents({
   agents,
@@ -1852,7 +1852,7 @@ function ImportAgents({
   const [found, setFound] = useState<FoundAgents>();
   const [confirming, setConfirming] = useState<SharedImport>();
   const importTrigger = useRef<HTMLButtonElement | null>(null);
-  // The type each old Buzz agent or team comes in as, by pubkey or team id;
+  // The type each the classic app agent or team comes in as, by pubkey or team id;
   // unchosen, the first.
   const [chosenTypes, setChosenTypes] = useState<ReadonlyMap<string, string>>(
     new Map(),
@@ -2050,7 +2050,7 @@ function ImportAgents({
   const notes = [...said.values()].filter((item) => !item.failed);
   const members = (count: number) =>
     `${count} ${count === 1 ? "member" : "members"}`;
-  /** The type menu that comes with old Buzz's import for `id`. */
+  /** The type menu that comes with the classic app's import for `id`. */
   const typeMenu = (id: string) => (
     <MenuRadioGroup
       value={typeFor(id)?.key ?? ""}

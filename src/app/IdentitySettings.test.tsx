@@ -128,7 +128,7 @@ function accountResponse(path: string, key = viewer, backups = [key]) {
 }
 
 function accountFixture(initial: BackupStatus) {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   const host = backupHost(initial);
   const fi = federatedFixture();
   fi.publish({ status: "signed-in", email: "a@example.com" });
@@ -228,7 +228,7 @@ it("shows a copied Colmenis ID in the badge's Copy button, and keeps a refusal's
   act(() => vi.runOnlyPendingTimers());
   expect(screen.getByText("Identity wasn’t copied")).toBeVisible();
   expect(
-    screen.getByText("Couldn’t copy buzz id. Select it and copy manually."),
+    screen.getByText("Couldn’t copy colmenis id. Select it and copy manually."),
   ).toBeVisible();
   expect(screen.getByText(npubEncode(viewer))).toBeVisible();
   expect(copy.querySelector(".tabler-icon-copy")).not.toBeNull();
@@ -598,7 +598,7 @@ it.each([
 ] as const)(
   "links Builderlab from the %o sentence to its Settings page",
   async (progress, kind) => {
-    vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+    vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
     const openBuilderlab = vi.fn();
     await renderBackup(at(1, progress), openBuilderlab).settled();
     await showKeyDetails();
@@ -636,7 +636,7 @@ it.each([
     ] as const
   ).map((kind) => ({ status: "failed", kind }) as const),
 ] as const)("names no Builderlab link for the %o status", async (progress) => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   await renderBackup(at(1, progress), vi.fn()).settled();
   await showKeyDetails();
   const badge = screen.getByRole("region", { name: "Your Colmenis ID" });
@@ -645,7 +645,7 @@ it.each([
 });
 
 it("names Builderlab as plain text where Settings can't open it", async () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   await renderBackup(
     at(1, { status: "waiting", reason: "not_linked" }),
   ).settled();
@@ -697,7 +697,7 @@ it("while backup waits for consent, Back up key opens the backup prompt and save
 });
 
 it("closes the prompt when the consent wait settles without its answer", async () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   const host = renderBackup(at(1, { status: "waiting", reason: "no_consent" }));
   await host.settled();
   await showKeyDetails();
@@ -726,7 +726,7 @@ it.each([
 ] as const)(
   "Consent returns focus to Back when the wait ends %s",
   async (_, waitEndsFirst) => {
-    vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+    vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
     const host = renderBackup(
       at(1, { status: "waiting", reason: "no_consent" }),
     );
@@ -758,7 +758,7 @@ it.each([
 );
 
 it("hides consent actions wherever first run would not offer backup", async () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   await renderBackup(
     at(1, { status: "waiting", reason: "no_consent" }, false),
   ).settled();
@@ -766,7 +766,7 @@ it("hides consent actions wherever first run would not offer backup", async () =
   expect(screen.queryByRole("button", sync)).toBeNull();
   expect(screen.queryByRole("button", { name: "Retry backup" })).toBeNull();
   cleanup();
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "");
   await renderBackup(
     at(1, { status: "waiting", reason: "no_consent" }),
   ).settled();
@@ -776,7 +776,7 @@ it("hides consent actions wherever first run would not offer backup", async () =
 });
 
 it("renders native status transitions and ignores a stale completion", async () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   const host = renderBackup(at(1, { status: "idle" }));
   await host.settled();
   await showKeyDetails();
@@ -839,7 +839,7 @@ it.each([
 ] as const)(
   "shows a confirmed key as backed up through a %o re-check",
   async (progress) => {
-    vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+    vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
     await renderBackup(confirmedAt(1, progress)).settled();
     const badge = within(
       screen.getByRole("region", { name: "Your Colmenis ID" }),
@@ -946,7 +946,7 @@ it.each([
       ] as const,
   ),
 ] as const)("offers no Retry backup for %o", async (progress, copy) => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   await renderBackup(at(1, progress)).settled();
   await showKeyDetails();
   const badge = within(
@@ -967,7 +967,7 @@ function twoServers() {
       apiBasePath: "/api/goose/",
       signIn: "at-launch",
       organization: "Acme",
-      communityHosts: ["buzz.acme.builderlab.xyz"],
+      communityHosts: ["colmenis.acme.builderlab.xyz"],
     },
   });
   pub.publish({
@@ -977,7 +977,7 @@ function twoServers() {
       apiBasePath: "/api/goose/",
       signIn: "on-demand",
       organization: null,
-      communityHosts: ["*.communities.buzz.xyz", "communities.buzz.xyz"],
+      communityHosts: ["*.relay.colmenis.ai", "relay.colmenis.ai"],
     },
   });
   const root: FederatedIdentity = {
@@ -991,10 +991,10 @@ function twoServers() {
   return { block, pub, root, servers };
 }
 const memberships = [
-  { id: "wss://buzz.acme.builderlab.xyz", name: "Acme" },
-  { id: "wss://will.communities.buzz.xyz", name: "will" },
-  { id: "wss://kalvin.communities.buzz.xyz", name: "kalvin" },
-  { id: "wss://buzz.homelab.example", name: "homelab" },
+  { id: "wss://colmenis.acme.builderlab.xyz", name: "Acme" },
+  { id: "wss://will.relay.colmenis.ai", name: "will" },
+  { id: "wss://kalvin.relay.colmenis.ai", name: "kalvin" },
+  { id: "wss://colmenis.homelab.example", name: "homelab" },
 ];
 
 // A listed row has no error popup to take focus: Renew gets it back when a
@@ -1079,7 +1079,7 @@ it("names as using a server only the communities that require its sign-in", asyn
   const { block, pub, root, servers } = twoServers();
   pub.publish({ status: "signed-in", email: "will@example.com" });
   const communityRequiresSignIn = vi.fn(
-    async (relay: string) => relay === "https://kalvin.communities.buzz.xyz",
+    async (relay: string) => relay === "https://kalvin.relay.colmenis.ai",
   );
   const publicSession = { ...pub.service, communityRequiresSignIn };
   render(
@@ -1096,8 +1096,8 @@ it("names as using a server only the communities that require its sign-in", asyn
   );
   expect(await screen.findByRole("img", { name: "kalvin" })).toBeVisible();
   expect(communityRequiresSignIn.mock.calls.map(([relay]) => relay)).toEqual([
-    "https://will.communities.buzz.xyz",
-    "https://kalvin.communities.buzz.xyz",
+    "https://will.relay.colmenis.ai",
+    "https://kalvin.relay.colmenis.ai",
   ]);
   await waitFor(() =>
     expect(screen.queryByRole("img", { name: "will" })).toBeNull(),

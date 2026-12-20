@@ -16,13 +16,13 @@ build tools or runtime dependencies. They use the host's React instance and page
 makes network requests, writes files, nor reads your account. Plugins generally are
 trusted unsandboxed code; these examples do not change that trust model.
 
-These unsigned examples can be installed by default. If you launch Buzz with
-`BUZZ_REQUIRE_PLUGIN_SIGNATURES=1`, first set up your Buzz identity and sign each
-example you want to install with the matching `buzzodz` CLI:
+These unsigned examples can be installed by default. If you launch Colmenis with
+`COLMENIS_REQUIRE_PLUGIN_SIGNATURES=1`, first set up your Colmenis identity and sign each
+example you want to install with the matching `colmenisodz` CLI:
 
 ```sh
-buzzodz plugin sign examples/plugins/counter
-buzzodz plugin sign examples/plugins/notes
+colmenisodz plugin sign examples/plugins/counter
+colmenisodz plugin sign examples/plugins/notes
 ```
 
 1. Open the desktop app → Settings → Plugins → **Load from folder**.

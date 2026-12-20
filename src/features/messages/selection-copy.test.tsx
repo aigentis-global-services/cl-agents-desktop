@@ -34,7 +34,7 @@ vi.mock("./native-download", () => ({
 
 const person = "a".repeat(64);
 const target = `nostr:${npubEncode(person)}`;
-const message = `buzz://message?channel=general&id=${"b".repeat(64)}`;
+const message = `colmenis://message?channel=general&id=${"b".repeat(64)}`;
 const messageHtml = message.replaceAll("&", "&amp;");
 const formats: CopyFormat[] = ["text", "markdown", "html"];
 
@@ -99,10 +99,10 @@ describe("serializeNode", () => {
   it.each([
     [mention(), "Morgan", "@Morgan", `[@Morgan](${target})`],
     [
-      anchor("buzz://channel/design", "#design", "design"),
+      anchor("colmenis://channel/design", "#design", "design"),
       "design",
       "#design",
-      "[#design](buzz://channel/design)",
+      "[#design](colmenis://channel/design)",
     ],
     [
       anchor("http://example.com/docs", "docs"),
@@ -163,12 +163,12 @@ describe("serializeNode", () => {
   it("restores the channel sigil with its locator", () => {
     const link = query(
       "a",
-      mount(row(anchor("buzz://channel/design", "#design", "design"))),
+      mount(row(anchor("colmenis://channel/design", "#design", "design"))),
     );
     expect(each(link)).toEqual({
       text: "#design",
-      markdown: "[#design](buzz://channel/design)",
-      html: '<a href="buzz://channel/design">#design</a>',
+      markdown: "[#design](colmenis://channel/design)",
+      html: '<a href="colmenis://channel/design">#design</a>',
     });
   });
 
@@ -222,7 +222,7 @@ describe("serializeNode", () => {
       "p",
       mount(
         row(
-          `<p>Ask ${mention()} in ${anchor("buzz://channel/design", "#design", "design")} about <strong>${anchor("https://example.com/", "", "example.com")}</strong> or ${anchor(message, "Desktop alias")}</p>`,
+          `<p>Ask ${mention()} in ${anchor("colmenis://channel/design", "#design", "design")} about <strong>${anchor("https://example.com/", "", "example.com")}</strong> or ${anchor(message, "Desktop alias")}</p>`,
         ),
       ),
     );
@@ -248,7 +248,7 @@ describe("serializeNode", () => {
       );
       expect(serializeSelection(selection, "text")).toBe("irst\n\nSec");
       const html = document.createElement("div");
-      html.dataset.buzzCopy = "timeline";
+      html.dataset.colmenisCopy = "timeline";
       html.innerHTML = serializeSelection(selection, "html");
       expect(serializeNode(html, "markdown")).toBe("irst\n\nSec");
     },
@@ -312,7 +312,7 @@ describe("serializeNode", () => {
       expect(serializeSelection(selection, "text")).toBe(expected);
       expect(serializeSelection(selection, "markdown")).toBe(expected);
       const html = document.createElement("template");
-      html.innerHTML = `<div data-buzz-copy="timeline">${serializeSelection(selection, "html")}</div>`;
+      html.innerHTML = `<div data-colmenis-copy="timeline">${serializeSelection(selection, "html")}</div>`;
       expect(serializeNode(html.content, "markdown")).toBe(expected);
     },
   );
@@ -512,12 +512,12 @@ describe("serializeNode", () => {
     // Read back from the clipboard, the delimiters are the mark's, not text,
     // and copying that HTML again does not double them.
     const copied = mount(
-      `<div data-buzz-copy="timeline">${flavors.html}</div>`,
+      `<div data-colmenis-copy="timeline">${flavors.html}</div>`,
     );
     expect(each(query("p", copied))).toEqual(flavors);
-    expect(copyDocument(query("[data-buzz-copy]", copied)).toJSON()).toEqual(
-      parsed,
-    );
+    expect(
+      copyDocument(query("[data-colmenis-copy]", copied)).toJSON(),
+    ).toEqual(parsed);
   });
 
   it("keeps pipe pairs authored inside a spoiler apart from its delimiters", () => {
@@ -551,17 +551,17 @@ describe("serializeNode", () => {
     };
     expect(copyDocument(paragraph).toJSON()).toEqual(parsed);
     const copied = mount(
-      `<div data-buzz-copy="timeline">${flavors.html}</div>`,
+      `<div data-colmenis-copy="timeline">${flavors.html}</div>`,
     );
     expect(each(query("p", copied))).toEqual(flavors);
-    expect(copyDocument(query("[data-buzz-copy]", copied)).toJSON()).toEqual(
-      parsed,
-    );
+    expect(
+      copyDocument(query("[data-colmenis-copy]", copied)).toJSON(),
+    ).toEqual(parsed);
   });
 
   it("copies headings, task states and rules as semantic HTML the composer reads as source", () => {
     const body = mount(
-      `<div data-buzz-copy="timeline">${row(
+      `<div data-colmenis-copy="timeline">${row(
         '<h2>Title <strong>b</strong></h2>\n<ul class="contains-task-list">\n<li class="task-list-item"><input disabled="" type="checkbox"> todo</li>\n<li class="task-list-item"><input disabled="" type="checkbox" checked=""> done</li>\n<li>plain</li>\n</ul>\n<p>above</p>\n<hr>\n<p>below</p>',
       )}</div>`,
     );
@@ -600,7 +600,7 @@ describe("serializeNode", () => {
 
   it("spells a copied rule `***`, which no line above can make a heading", () => {
     const body = mount(
-      `<div data-buzz-copy="timeline">${row("<p>text</p>\n<hr>")}</div>`,
+      `<div data-colmenis-copy="timeline">${row("<p>text</p>\n<hr>")}</div>`,
     );
     const message = query("[data-message-id]", body);
     expect(serializeNode(message, "html")).toBe("<p>text</p><hr>");
@@ -691,7 +691,7 @@ describe("serializeNode", () => {
     });
     // Pasted into the composer, messages keep the blank line between them.
     const copied = document.createElement("template");
-    copied.innerHTML = `<div data-buzz-copy="timeline">${html}</div>`;
+    copied.innerHTML = `<div data-colmenis-copy="timeline">${html}</div>`;
     expect(serializeNode(query("div", copied.content), "markdown")).toBe(
       `**Robin** ${time}\nfirst\n\n**Mic** ${time}\nsure\n\nlater`,
     );
@@ -869,7 +869,7 @@ describe("serializeNode", () => {
     const hosted = `https://relay.test/media/${"a".repeat(64)}.pdf`;
     const external = "https://example.org/media/report.pdf";
     const link = `/api/relay/primary/media?url=${encodeURIComponent(hosted)}`;
-    const button = `buzz-media://localhost/${encodeURIComponent(hosted)}`;
+    const button = `colmenis-media://localhost/${encodeURIComponent(hosted)}`;
     const name = {
       text: `${caption}\nreport.pdf`,
       markdown: `${caption}\nreport.pdf`,
@@ -1015,7 +1015,7 @@ describe("serializeNode", () => {
       "p",
       mount(
         row(
-          `<p>${anchor("javascript:alert(1)", "x")} ${anchor("http://user:pw@example.com/", "plain")} ${anchor("https://user:pw@example.com/", "", "example.com")} ${anchor("buzz://channel/bad id", "#bad")} ${mention("Spoof", "nostr:npub1invalid")} ${mention("Agent", `buzz:agent-profile:${person}`)}</p>`,
+          `<p>${anchor("javascript:alert(1)", "x")} ${anchor("http://user:pw@example.com/", "plain")} ${anchor("https://user:pw@example.com/", "", "example.com")} ${anchor("colmenis://channel/bad id", "#bad")} ${mention("Spoof", "nostr:npub1invalid")} ${mention("Agent", `colmenis:agent-profile:${person}`)}</p>`,
         ),
       ),
     );
@@ -1167,7 +1167,7 @@ describe("useMessageSelectionCopy", () => {
         ],
         [
           "text/html",
-          `<div data-buzz-copy="timeline"><p>Hi <a href="${profileTarget(mic)}">@Mic</a>, see <a href="buzz://channel/design">#design</a> and <a href="https://example.com/docs">https://example.com/docs</a>, <a href="${messageHtml}">${messageHtml}</a> or <a href="${messageHtml}">Alias</a></p></div>`,
+          `<div data-colmenis-copy="timeline"><p>Hi <a href="${profileTarget(mic)}">@Mic</a>, see <a href="colmenis://channel/design">#design</a> and <a href="https://example.com/docs">https://example.com/docs</a>, <a href="${messageHtml}">${messageHtml}</a> or <a href="${messageHtml}">Alias</a></p></div>`,
         ],
       ],
     });
@@ -1214,7 +1214,7 @@ describe("useMessageSelectionCopy", () => {
         ["text/plain", "see example.com/a & bun.sh now"],
         [
           "text/html",
-          '<div data-buzz-copy="timeline"><p>see example.com/a &amp; bun.sh now</p></div>',
+          '<div data-colmenis-copy="timeline"><p>see example.com/a &amp; bun.sh now</p></div>',
         ],
       ],
     });
@@ -1270,7 +1270,7 @@ describe("useMessageSelectionCopy", () => {
         ["text/plain", `Mic ${time}\nWhat next?`],
         [
           "text/html",
-          `<div data-buzz-copy="timeline"><p><strong>Mic</strong> ${time}<br>What next?</p></div>`,
+          `<div data-colmenis-copy="timeline"><p><strong>Mic</strong> ${time}<br>What next?</p></div>`,
         ],
       ]);
       // The message's own text alone still copies without it.
@@ -1311,7 +1311,7 @@ describe("useMessageSelectionCopy", () => {
           ["text/plain", "Party :party: on"],
           [
             "text/html",
-            '<div data-buzz-copy="timeline"><p>Party :party: on</p></div>',
+            '<div data-colmenis-copy="timeline"><p>Party :party: on</p></div>',
           ],
         ],
       });

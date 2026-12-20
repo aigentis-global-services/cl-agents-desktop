@@ -7,7 +7,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { Agent, Agents } from "../../features/agents/service";
-import { settingsTarget } from "../../features/navigation/buzz-links";
+import { settingsTarget } from "../../features/navigation/colmenis-links";
 import type { Navigation } from "../../features/navigation/controller";
 import type { SettingsCards } from "../../features/settings/service";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -16,7 +16,7 @@ import { costText } from "../usage/format";
 import { COST_DAYS, readsUsage, type WeekCost, weekCost } from "./cost";
 
 /** The Usage plugin's settings card, there only while Usage is on. */
-const USAGE = "buzz.usage/usage";
+const USAGE = "colmenis.usage/usage";
 const BAR = 4;
 const GAP = 2;
 const HEIGHT = 20;

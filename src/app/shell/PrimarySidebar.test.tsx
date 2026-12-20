@@ -248,8 +248,8 @@ it("shows only chats under a plugin restriction and restores the other sections 
   const sources: readonly RegisteredSidebarSectionSource[] = [
     {
       ...teamSidebarSource,
-      key: "buzz.channels/team",
-      pluginId: "buzz.channels",
+      key: "colmenis.channels/team",
+      pluginId: "colmenis.channels",
       revision: "bundled",
     },
     {
@@ -346,7 +346,7 @@ it("keeps Solo creation to chats and the New menu above the sections", async () 
   expect(f.open).toHaveBeenLastCalledWith({
     version: 1,
     kind: "page",
-    pluginId: "buzz.channels",
+    pluginId: "colmenis.channels",
     pageId: "channels",
     scope: { viewer, communityOrigin: "https://relay.test" },
     route: { version: 1, params: "new-message" },

@@ -44,7 +44,7 @@ export function createAccessTab(
     if (error)
       return (
         <div className="grid justify-items-start gap-2">
-          <p role="alert" className="buzz-field-error">
+          <p role="alert" className="colmenis-field-error">
             {error}
           </p>
           <Button onClick={retry}>Retry</Button>

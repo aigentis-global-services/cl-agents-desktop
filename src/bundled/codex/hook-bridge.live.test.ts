@@ -28,7 +28,7 @@ const binary = process.env.CODEX_FACADE_BINARY;
 it.skipIf(!binary).each([false, true])(
   "blocks a real Codex native command with subagent=%s",
   async (subagent) => {
-    const home = await mkdtemp(join(tmpdir(), "buzz-hook-facade-"));
+    const home = await mkdtemp(join(tmpdir(), "colmenis-hook-facade-"));
     const marker = join(home, "executed");
     const servers: ReturnType<typeof createServer>[] = [];
     const listen = async (
@@ -342,7 +342,7 @@ it.skipIf(!binary).each([false, true])(
       await completed;
       expect(observed, stderr).toContain("PreToolUse");
       expect(JSON.stringify(modelInputs)).toContain(
-        "[Buzz plugin: policy] Fixture blocks the command",
+        "[Colmenis plugin: policy] Fixture blocks the command",
       );
       expect(observed, stderr).toContain("Stop");
       expect(denied, stderr).toContain("call_parent");

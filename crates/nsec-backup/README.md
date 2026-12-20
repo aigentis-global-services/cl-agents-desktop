@@ -7,7 +7,7 @@ Sign-in, credential custody, HPKE sealing, and key selection/installation remain
 with the caller. This crate has no app or IPC wiring.
 
 ```rust,no_run
-use buzz_nsec_backup::{Client, Error, Recovery, UploadReceipt};
+use colmenis_nsec_backup::{Client, Error, Recovery, UploadReceipt};
 
 async fn backup_and_recover(
     trusted_root: &str,

@@ -287,7 +287,7 @@ it("opens a note-only reminder's notification on its own community's page", asyn
     target: {
       version: 1,
       kind: "page",
-      pluginId: "buzz.reminders",
+      pluginId: "colmenis.reminders",
       pageId: "reminders",
       scope: { viewer, communityOrigin: origin },
     },
@@ -302,7 +302,7 @@ it("opens a reminder's notification on its page when its channel refuses the mes
     async (input: { target: { kind: string } }) => input.target.kind === "page",
   );
   const { connect, dispose } = mount({ register: () => ({ submit }) });
-  stored.set(`buzz-reminders-checked.v1:${origin}:${viewer}`, "40");
+  stored.set(`colmenis-reminders-checked.v1:${origin}:${viewer}`, "40");
   try {
     connect(
       `${origin}:${viewer}`,
@@ -330,7 +330,7 @@ it("opens a reminder's notification on its page when its channel refuses the mes
         target: {
           version: 1,
           kind: "page",
-          pluginId: "buzz.reminders",
+          pluginId: "colmenis.reminders",
           pageId: "reminders",
           scope,
         },
@@ -376,7 +376,7 @@ it("names the channel and the reminder in banners through the real notification 
   };
   runtime.reconcile([
     {
-      manifest: { id: "buzz.reminders", name: "Reminders", apiVersion: 1 },
+      manifest: { id: "colmenis.reminders", name: "Reminders", apiVersion: 1 },
       enabled: true,
       source: "bundled",
       revision: "v1",
@@ -428,10 +428,10 @@ it("names the channel and the reminder in banners through the real notification 
 });
 
 const checked = (origin: string) =>
-  stored.get(`buzz-reminders-checked.v1:${origin}:${viewer}`);
+  stored.get(`colmenis-reminders-checked.v1:${origin}:${viewer}`);
 
 it("seeds a first launch to now and keeps communities apart", async () => {
-  stored.set(`buzz-reminders-checked.v1:b:${viewer}`, "not a time");
+  stored.set(`colmenis-reminders-checked.v1:b:${viewer}`, "not a time");
   const { submit, connect } = mount();
   connect(
     `a:${viewer}`,
@@ -446,7 +446,7 @@ it("seeds a first launch to now and keeps communities apart", async () => {
   expect(submit).not.toHaveBeenCalled();
   expect(checked("a")).toBe("100");
   expect(checked("b")).toBe("100");
-  stored.set(`buzz-reminders-checked.v1:a:${viewer}`, "40");
+  stored.set(`colmenis-reminders-checked.v1:a:${viewer}`, "40");
   const again = mount();
   again.connect(
     `a:${viewer}`,
@@ -619,7 +619,7 @@ async function launch(options: Launch) {
       }),
   };
   const runtime = new PluginRuntime(ctx, async (plugin) =>
-    plugin.manifest.id === "buzz.focus"
+    plugin.manifest.id === "colmenis.focus"
       ? focus
       : {
           inject: [
@@ -690,7 +690,7 @@ async function launch(options: Launch) {
   ).selectViewer(key.pubkey);
   preferences.update({
     enabled: true,
-    categories: { "buzz.reminders/reminders": options.category ?? true },
+    categories: { "colmenis.reminders/reminders": options.category ?? true },
   });
   ctx.provide("relay", connection as never);
   ctx.provide("pages", { register() {} } as never);
@@ -727,7 +727,7 @@ async function launch(options: Launch) {
     },
     scope: { viewer: key.pubkey, communityOrigin: origin },
     pages: ROSTERS[shape],
-    saved: () => stored.get(`buzz-reminders-checked.v1:${scope}`),
+    saved: () => stored.get(`colmenis-reminders-checked.v1:${scope}`),
     emitRoster: () =>
       live?.receive([roster(relayKey, "c0-0", [key.pubkey], 1e6)]),
     /** Revoke a first-page channel mid-scan, then skip the aborted read. */
@@ -782,7 +782,7 @@ async function launch(options: Launch) {
     deliver: (event: RelayEvent) => live?.receive([event], { phase: "live" }),
     /** Any live-state callback, which runs a reminders check. */
     poke: () => live?.state({ status: "connected", routes: [] }),
-    seed: () => stored.set(`buzz-reminders-checked.v1:${scope}`, "100"),
+    seed: () => stored.set(`colmenis-reminders-checked.v1:${scope}`, "100"),
     /** Answer the next roster read and let its commit settle. */
     async nextPage() {
       const page = served++;
@@ -805,8 +805,8 @@ async function launch(options: Launch) {
         error: null,
       });
       runtime.reconcile([
-        plugin("buzz.reminders", "Reminders"),
-        ...(options.focus ? [plugin("buzz.focus", "Focus")] : []),
+        plugin("colmenis.reminders", "Reminders"),
+        ...(options.focus ? [plugin("colmenis.focus", "Focus")] : []),
       ]);
       if (options.first === "list") {
         await flush();
@@ -822,7 +822,7 @@ async function launch(options: Launch) {
     async refresh() {
       preferences.update({
         enabled: true,
-        categories: { "buzz.reminders/reminders": true },
+        categories: { "colmenis.reminders/reminders": true },
       });
       await owner.session.reminders?.refresh();
       await flush();
@@ -914,7 +914,7 @@ it.each<[string, Launch["first"], Launch["banners"], Partial<Launch>]>([
           ? {
               version: 1,
               kind: "page",
-              pluginId: "buzz.reminders",
+              pluginId: "colmenis.reminders",
               pageId: "reminders",
               scope: app.scope,
             }
@@ -1032,7 +1032,7 @@ it("notifies a live reminder decoded after a check passed its due time", async (
 
 it("does not repeat a banner when the same community swaps to a new session", async () => {
   const app = mount();
-  stored.set(`buzz-reminders-checked.v1:a:${viewer}`, "40");
+  stored.set(`colmenis-reminders-checked.v1:a:${viewer}`, "40");
   at(100);
   app.connect(
     `a:${viewer}`,
@@ -1317,7 +1317,7 @@ it("does not run a recovery queued while the connection was not up", async () =>
 });
 
 it("does not save from a ready list while the live connection is down", async () => {
-  stored.set(`buzz-reminders-checked.v1:origin:${viewer}`, "100");
+  stored.set(`colmenis-reminders-checked.v1:origin:${viewer}`, "100");
   const model = session(Promise.resolve([wire("later", 10_000)]));
   liveStatus = "retrying";
   const { connect } = mount();
@@ -1325,11 +1325,13 @@ it("does not save from a ready list while the live connection is down", async ()
   at(200);
   await vi.advanceTimersByTimeAsync(1_000);
   expect(model.capability.snapshot().status).toBe("ready");
-  expect(stored.get(`buzz-reminders-checked.v1:origin:${viewer}`)).toBe("100");
+  expect(stored.get(`colmenis-reminders-checked.v1:origin:${viewer}`)).toBe(
+    "100",
+  );
   liveStatus = "connected";
   model.receive([wire("other", 20_000)]);
   await vi.advanceTimersByTimeAsync(1_000);
-  expect(stored.get(`buzz-reminders-checked.v1:origin:${viewer}`)).not.toBe(
+  expect(stored.get(`colmenis-reminders-checked.v1:origin:${viewer}`)).not.toBe(
     "100",
   );
 });

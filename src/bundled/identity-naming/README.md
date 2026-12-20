@@ -4,7 +4,7 @@ Helps you tell people and agents apart when they share a name, by adding a short
 
 ## Getting started
 
-Names across Buzz are labeled automatically.
+Names across Colmenis are labeled automatically.
 
 ---
 
@@ -19,12 +19,12 @@ view. It prefers humans before agents, then the viewer's identities before other
 identities. It uses owner names before public-key suffixes. It compares only the
 identities relevant to that view, not every identity the client has ever seen.
 
-The `buzz.identity-naming` plugin registers this policy through the shared
+The `colmenis.identity-naming` plugin registers this policy through the shared
 identity-names service. This directory owns the spec and portable fixtures;
 the resolver currently lives in `src/features/identity-names/policy.ts`.
 
 This is an extraction of the behavior merged in
-[buzz-app #167](https://github.com/block/buzz-app/pull/167), at
+[upstream #167](https://github.com/block/buzz-app/pull/167), at
 `82bb3a6`. It is not a new Nostr event kind, ownership protocol, or claim that
 other clients already implement these rules. The normative resolver below and
 [portable fixtures](identity-names.fixtures.json) are independent of React,
@@ -292,12 +292,12 @@ different case-folding rule is a different policy, not byte-identical conformanc
 - Context and fact selection: [directory.ts](../../features/identity-names/directory.ts),
   [react.ts](../../features/identity-names/react.ts), and
   [use-mention-choices.ts](../mentions/use-mention-choices.ts).
-- block/buzz, inspected at `797012ff01a6d499959b45ed2e56f7927c6a4d6b`:
-  [NIP-MP](https://github.com/block/buzz/blob/797012ff01a6d499959b45ed2e56f7927c6a4d6b/docs/nips/NIP-MP.md)
+- aigentis-global-services/cl-agents-core, inspected at `797012ff01a6d499959b45ed2e56f7927c6a4d6b`:
+  [NIP-MP](https://github.com/aigentis-global-services/cl-agents-core/blob/797012ff01a6d499959b45ed2e56f7927c6a4d6b/docs/nips/NIP-MP.md)
   supplies the abstract/non-goals/normative-rules pattern;
-  [fold fixtures](https://github.com/block/buzz/blob/797012ff01a6d499959b45ed2e56f7927c6a4d6b/docs/nips/NIP-MP.fold-fixtures.json)
+  [fold fixtures](https://github.com/aigentis-global-services/cl-agents-core/blob/797012ff01a6d499959b45ed2e56f7927c6a4d6b/docs/nips/NIP-MP.fold-fixtures.json)
   supply the portable semantic-input pattern;
-  [agent profile identity](https://github.com/block/buzz/blob/797012ff01a6d499959b45ed2e56f7927c6a4d6b/docs/agent-profile-identity.md)
+  [agent profile identity](https://github.com/aigentis-global-services/cl-agents-core/blob/797012ff01a6d499959b45ed2e56f7927c6a4d6b/docs/agent-profile-identity.md)
   supplies the exact-key versus persona/control boundary.
 
 This document stays a client contract rather than taking a NIP number because

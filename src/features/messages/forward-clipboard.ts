@@ -40,7 +40,7 @@ export function forwardClipboard(
   text: string,
   note = "",
 ) {
-  const url = `buzz://forward?${new URLSearchParams({ version: "1", origin: reference.origin, channel: reference.channelId, id: reference.id, ...(note ? { note } : {}) })}`;
+  const url = `colmenis://forward?${new URLSearchParams({ version: "1", origin: reference.origin, channel: reference.channelId, id: reference.id, ...(note ? { note } : {}) })}`;
   return {
     text,
     html: `<a href="${escapeHtml(url)}">Forwarded message</a><pre>${escapeHtml(text)}</pre>`,
@@ -55,7 +55,7 @@ export function pastedForward(
   if (!html || html.length > 262144) return;
   const doc = new DOMParser().parseFromString(html, "text/html");
   const links = [...doc.querySelectorAll("a[href]")].filter((a) =>
-    a.getAttribute("href")?.startsWith("buzz://forward?"),
+    a.getAttribute("href")?.startsWith("colmenis://forward?"),
   );
   if (links.length !== 1) return;
   try {

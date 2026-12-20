@@ -82,7 +82,7 @@ describe("macOS title bar dragging", () => {
 describe("window dragging through modal backdrops", () => {
   it("recognizes an empty title bar without starting a drag on press", () => {
     const bar = document.createElement("header");
-    bar.setAttribute("data-buzz-window-drag", "");
+    bar.setAttribute("data-colmenis-window-drag", "");
     bar.setAttribute("data-base-ui-inert", "");
     const backdrop = document.createElement("div");
     const startDragging = vi.fn();
@@ -102,7 +102,7 @@ describe("window dragging through modal backdrops", () => {
   });
   it("keeps underlying buttons out of the native drag region", () => {
     const bar = document.createElement("header");
-    bar.setAttribute("data-buzz-window-drag", "");
+    bar.setAttribute("data-colmenis-window-drag", "");
     const button = document.createElement("button");
     bar.append(button);
     const startDragging = vi.fn();

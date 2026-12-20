@@ -11,7 +11,7 @@ import { expect, it } from "vitest";
 it.skipIf(!process.env.CLAUDE_FACADE_BINARY).each(["deny", "throw"])(
   "handles a real Claude SDK hook decision and recovers (%s)",
   async (mode) => {
-    const home = await mkdtemp(join(tmpdir(), "buzz-claude-hooks-")),
+    const home = await mkdtemp(join(tmpdir(), "colmenis-claude-hooks-")),
       marker = join(home, "executed");
 
     const modelInputs: unknown[] = [];
@@ -195,7 +195,7 @@ it.skipIf(!process.env.CLAUDE_FACADE_BINARY).each(["deny", "throw"])(
                   ? {
                       protocolVersion: "2025-06-18",
                       capabilities: { tools: {} },
-                      serverInfo: { name: "buzz", version: "1" },
+                      serverInfo: { name: "colmenis", version: "1" },
                     }
                   : wire.method === "tools/list"
                     ? { tools: [] }

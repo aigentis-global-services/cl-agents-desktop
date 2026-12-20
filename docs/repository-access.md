@@ -4,7 +4,7 @@ Plugin imports run Git without the user's Git or SSH configuration, credential h
 or prompts, so setups that make `git clone` work in a terminal do not apply to them.
 Examples are an `insteadOf` rule that rewrites HTTPS URLs to SSH, or an `IdentityAgent`
 line that selects an SSH agent. A repository access file declares the same access for
-Buzz: which sources are read over which SSH user and agent socket.
+Colmenis: which sources are read over which SSH user and agent socket.
 
 A rule can change only the scheme, the SSH user and the agent socket. The host, port
 and path stay as entered, the saved plugin source keeps the URL the user entered, and
@@ -14,8 +14,8 @@ no programs, helpers or SSH config are run.
 
 `repository-access.json` lives in the app data folder beside `managed-plugins.json`;
 see [managed plugin sources](managed-plugins.md#file-location) for the folder on each
-OS and for `BUZZODZ_HOME`. `BUZZ_REPOSITORY_ACCESS`, when set and non-empty, is the
-full path of the file and must be absolute. Buzz reads the file on every Git import,
+OS and for `COLMENISODZ_HOME`. `COLMENIS_REPOSITORY_ACCESS`, when set and non-empty, is the
+full path of the file and must be absolute. Colmenis reads the file on every Git import,
 so an edited file applies to the next Add, check or Update.
 
 Write UTF-8 JSON, at most 64 KiB, as a regular file, the same way as the managed plugin
@@ -53,7 +53,7 @@ file. A missing file means only the build's default rules apply.
 | `host` | yes | Lowercase host name, no port. |
 | `pathPrefix` | yes | Starts and ends with `/`; no `%`, `..` segment or whitespace. |
 | `sshUser` | yes | 1 to 64 letters, digits, `.`, `_` or `-`, not starting with `-`. |
-| `sshAgentSocket` | no | Absolute path, or a path starting with `~/`. Not supported on Windows. Without it, the agent in Buzz's inherited `SSH_AUTH_SOCK` is used. |
+| `sshAgentSocket` | no | Absolute path, or a path starting with `~/`. Not supported on Windows. Without it, the agent in Colmenis's inherited `SSH_AUTH_SOCK` is used. |
 | `rewriteHttps` | no, default `true` | Read matching HTTPS sources over SSH. |
 | `platforms` | no, default all | Any of `macos`, `linux`, `windows`. |
 
@@ -86,18 +86,18 @@ later rule, including a default one, would read them over SSH.
 
 ## Default rules
 
-Buzz has no rules of its own. A distributor can compile default rules into its
-build with `BUZZ_BUILD_REPOSITORY_ACCESS`, which holds JSON in the schema above;
+Colmenis has no rules of its own. A distributor can compile default rules into its
+build with `COLMENIS_BUILD_REPOSITORY_ACCESS`, which holds JSON in the schema above;
 `builtInRules` has no effect there. The native build fails when the value is not
 valid JSON of that shape, has no rules, or has a rule with an invalid field.
-`buzzodz plugin access` marks these rules `(built in)`.
+`colmenisodz plugin access` marks these rules `(built in)`.
 
 ## Inspecting rules
 
 ```sh
-buzzodz plugin access
-buzzodz plugin access https://git.example.com/team/plugin.git
-BUZZ_REPOSITORY_ACCESS=/tmp/access.json buzzodz plugin access
+colmenisodz plugin access
+colmenisodz plugin access https://git.example.com/team/plugin.git
+COLMENIS_REPOSITORY_ACCESS=/tmp/access.json colmenisodz plugin access
 ```
 
 The first form prints the file, its status, the rules in the order they are tried and

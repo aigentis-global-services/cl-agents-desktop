@@ -3,7 +3,7 @@ use url::Url;
 pub(crate) fn parse_enterprise_relay_allowlist(raw: &str) -> Result<Vec<String>, String> {
     let raw = raw.trim();
     if raw.is_empty() {
-        return Err("BUZZ_BUILD_ENTERPRISE_AUTH_RELAYS must not be empty when set".into());
+        return Err("COLMENIS_BUILD_ENTERPRISE_AUTH_RELAYS must not be empty when set".into());
     }
     raw.split(',')
         .enumerate()
@@ -11,7 +11,7 @@ pub(crate) fn parse_enterprise_relay_allowlist(raw: &str) -> Result<Vec<String>,
             let value = value.trim();
             if value.is_empty() {
                 return Err(format!(
-                    "BUZZ_BUILD_ENTERPRISE_AUTH_RELAYS entry {} must not be empty",
+                    "COLMENIS_BUILD_ENTERPRISE_AUTH_RELAYS entry {} must not be empty",
                     index + 1
                 ));
             }

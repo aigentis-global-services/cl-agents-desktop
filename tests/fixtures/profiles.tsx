@@ -429,7 +429,7 @@ const manager = createPluginManager(context, {
       ]
     : [
         ...bundledPlugins.filter(
-          ({ manifest }) => manifest.id === "buzz.profiles",
+          ({ manifest }) => manifest.id === "colmenis.profiles",
         ),
         ...(new URLSearchParams(location.search).has("specialized-profile")
           ? [
@@ -454,7 +454,8 @@ const manager = createPluginManager(context, {
                           const Native = ctx.panels
                             .snapshot()
                             .find(
-                              (panel) => panel.key === "buzz.profiles/profile",
+                              (panel) =>
+                                panel.key === "colmenis.profiles/profile",
                             )?.component as
                             | ComponentType<
                                 PanelProps &

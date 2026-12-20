@@ -253,7 +253,7 @@ it("saves a provider's key with Pi's login, needs a model for it, and tests it",
   );
   expect(within(dialog).getByText("Anthropic is set up in Pi.")).toBeVisible();
 
-  // Providers Buzz has a mark for show it.
+  // Providers Colmenis has a mark for show it.
   await user.click(within(dialog).getByRole("combobox", { name: "Provider" }));
   const anthropic = await screen.findByRole("option", { name: /^Anthropic/ });
   expect(anthropic.querySelector("svg")).not.toBeNull();
@@ -362,7 +362,7 @@ it("says when Pi has no provider for the choice", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Pi has no provider databricks",
   );
-  // Only Pi's mark: Buzz has none for this provider.
+  // Only Pi's mark: Colmenis has none for this provider.
   expect(modelButton().querySelectorAll("svg")).toHaveLength(1);
   const dialog = await openChoices();
   const provider = within(dialog).getByRole("combobox", {
@@ -388,7 +388,7 @@ const AGENT = {
   key: "c".repeat(64),
   pubkey: "c".repeat(64),
   name: "pii",
-  type: "buzz.pi/pi",
+  type: "colmenis.pi/pi",
   owner: "a".repeat(64),
   config: DEFAULT_CONFIG,
 } as Agent<Config>;

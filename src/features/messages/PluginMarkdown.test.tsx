@@ -21,9 +21,9 @@ function fixture() {
 }
 
 it.each([
-  `buzz://repo?owner=${"b".repeat(64)}&d=example`,
-  "buzz://agent/new?card=example",
-  "buzz://project",
+  `colmenis://repo?owner=${"b".repeat(64)}&d=example`,
+  "colmenis://agent/new?card=example",
+  "colmenis://project",
 ])(
   "reports unavailable for viewerless internal navigation: %s",
   async (url) => {
@@ -69,7 +69,7 @@ it("injected Markdown preserves safe URLs, formatted Colmenis links and image-as
         session={session}
         openLink={openLink}
         content={
-          "**Safe**\n\n<script>alert(1)</script>\n\n[Unsafe](javascript:alert%281%29)\n\n[Credentials](https://user:pass@example.com)\n\n[Relative](/settings)\n\n[Email](mailto:a@example.com)\n\n![Tracking image](https://tracker.example/p.gif)\n\n[Good](https://example.com)\n\n<buzz://channel/release>\n\n[the **release** room](buzz://channel/release)"
+          "**Safe**\n\n<script>alert(1)</script>\n\n[Unsafe](javascript:alert%281%29)\n\n[Credentials](https://user:pass@example.com)\n\n[Relative](/settings)\n\n[Email](mailto:a@example.com)\n\n![Tracking image](https://tracker.example/p.gif)\n\n[Good](https://example.com)\n\n<colmenis://channel/release>\n\n[the **release** room](colmenis://channel/release)"
         }
       />,
     );
@@ -89,8 +89,8 @@ it("injected Markdown preserves safe URLs, formatted Colmenis links and image-as
     await userEvent.click(raw);
     await userEvent.click(formatted);
     expect(openLink.mock.calls).toEqual([
-      ["buzz://channel/release"],
-      ["buzz://channel/release"],
+      ["colmenis://channel/release"],
+      ["colmenis://channel/release"],
     ]);
   } finally {
     cleanup();
@@ -135,7 +135,7 @@ it("defaults to host Colmenis navigation, lets a local override handle links, an
       subscribeList: () => () => {},
     },
   } as unknown as RelaySession;
-  const content = "[Release](buzz://channel/release)";
+  const content = "[Release](colmenis://channel/release)";
   try {
     const view = render(<Markdown session={session} content={content} />);
     await userEvent.click(screen.getByRole("link", { name: "Release" }));
@@ -153,7 +153,7 @@ it("defaults to host Colmenis navigation, lets a local override handle links, an
       <Markdown session={session} content={content} openLink={override} />,
     );
     await userEvent.click(screen.getByRole("link", { name: "Release" }));
-    expect(override).toHaveBeenCalledWith("buzz://channel/release");
+    expect(override).toHaveBeenCalledWith("colmenis://channel/release");
     expect(open).toHaveBeenCalledTimes(1);
     override.mockReturnValue(false);
     await userEvent.click(screen.getByRole("link", { name: "Release" }));

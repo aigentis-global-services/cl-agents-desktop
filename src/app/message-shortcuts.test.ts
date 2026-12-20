@@ -147,7 +147,7 @@ it("quotes selected message text with Q only when its composer can take it", () 
   vi.mocked(controller.canQuote).mockReturnValue(true);
   expect(press("q")).toBe(true);
   expect(controller.quote).toHaveBeenCalledExactlyOnceWith(
-    '<div data-buzz-copy="timeline">One</div>',
-    [`buzz://message?channel=general&id=${id}`],
+    '<div data-colmenis-copy="timeline">One</div>',
+    [`colmenis://message?channel=general&id=${id}`],
   );
 });

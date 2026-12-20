@@ -423,7 +423,7 @@ function ForwardMessageDialog({
   const forwardCopy = useCopyFeedback();
   const linkCopy = useCopyFeedback();
   const copyLink = async () => {
-    const link = `buzz://message?${new URLSearchParams({ channel: source.channelId, id: source.forward })}`;
+    const link = `colmenis://message?${new URLSearchParams({ channel: source.channelId, id: source.forward })}`;
     if ((await linkCopy.copy(() => writeClipboardText(link))) === "failed")
       setError("Couldn’t copy the link. Try again.");
   };

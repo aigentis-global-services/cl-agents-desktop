@@ -19,14 +19,14 @@ export function ValueChip({
   children: ReactNode;
 }) {
   return (
-    <span data-buzz-ui="" className="buzz-value-chip">
+    <span data-colmenis-ui="" className="colmenis-value-chip">
       {icon && (
-        <span className="buzz-value-chip-icon" aria-hidden="true">
+        <span className="colmenis-value-chip-icon" aria-hidden="true">
           {icon}
         </span>
       )}
       {label && <span className="sr-only">{label}: </span>}
-      <span className="buzz-value-chip-text" title={title}>
+      <span className="colmenis-value-chip-text" title={title}>
         {children}
       </span>
     </span>

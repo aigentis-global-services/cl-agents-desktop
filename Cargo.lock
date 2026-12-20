@@ -3,22 +3,23 @@
 version = 4
 
 [[package]]
-name = "Buzz"
+name = "Colmenis"
 version = "0.0.0"
 dependencies = [
  "arboard",
  "base64 0.22.1",
  "bech32 0.11.1",
  "block2 0.6.2",
- "buzz-agent-controller",
- "buzz-audio-client",
- "buzz-credential-store",
- "buzz-mesh-compute",
- "buzz-nsec-backup",
- "buzz-pairing",
- "buzzodz-plugins",
  "bytes",
  "chrono",
+ "colmenis-agent-controller",
+ "colmenis-audio-client",
+ "colmenis-credential-store",
+ "colmenis-legacy-env",
+ "colmenis-mesh-compute",
+ "colmenis-nsec-backup",
+ "colmenis-pairing",
+ "colmenisodz-plugins",
  "dirs 6.0.0",
  "dotenvy",
  "dunce",
@@ -1054,194 +1055,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72f5acc6cb2ba439de613abc23857ec3d78374d8ed5ac84e9d11336e87da8649"
 
 [[package]]
-name = "buzz-agent-command"
-version = "0.1.0"
-dependencies = [
- "http-body-util",
- "hyper",
- "hyper-util",
- "libc",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "tokio",
- "url",
-]
-
-[[package]]
-name = "buzz-agent-controller"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "bech32 0.11.1",
- "buzz-credential-store",
- "getrandom 0.3.4",
- "hmac 0.12.1",
- "libc",
- "nix 0.31.3",
- "nostr",
- "regex",
- "secp256k1 0.31.1",
- "security-framework",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "url",
- "zeroize",
-]
-
-[[package]]
-name = "buzz-audio-client"
-version = "0.1.0"
-source = "git+https://github.com/block/buzz.git?rev=e21606bf968b561106d6ca7272d1c6be4031366d#e21606bf968b561106d6ca7272d1c6be4031366d"
-dependencies = [
- "futures-util",
- "neteq",
- "opus",
- "serde_json",
- "tokio",
- "tokio-tungstenite 0.29.0",
-]
-
-[[package]]
-name = "buzz-credential-store"
-version = "0.1.0"
-dependencies = [
- "dirs 6.0.0",
- "keyring 3.6.3",
- "nix 0.31.3",
- "security-framework",
- "sha2 0.10.9",
- "tempfile",
- "zeroize",
-]
-
-[[package]]
-name = "buzz-dev-credential-helper"
-version = "0.1.0"
-dependencies = [
- "core-foundation 0.10.1",
- "libc",
- "nix 0.31.3",
- "security-framework",
- "zeroize",
-]
-
-[[package]]
-name = "buzz-ifc"
-version = "0.1.0"
-dependencies = [
- "ifc-core",
- "nostr",
- "thiserror 2.0.20",
- "uuid",
-]
-
-[[package]]
-name = "buzz-mesh-compute"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "axum",
- "base64 0.22.1",
- "ed25519-dalek",
- "futures-util",
- "hex",
- "iroh",
- "mesh-llm-embedded-runtime",
- "mesh-llm-events",
- "mesh-llm-host-runtime",
- "mesh-llm-system",
- "nostr",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
- "reqwest",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tauri",
- "tempfile",
- "tokio",
- "tokio-util",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "buzz-nsec-backup"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "reqwest",
- "serde",
- "serde_json",
- "thiserror 2.0.20",
- "tokio",
- "url",
- "zeroize",
-]
-
-[[package]]
-name = "buzz-pairing"
-version = "0.0.0"
-dependencies = [
- "hex",
- "hkdf 0.12.4",
- "nostr",
- "percent-encoding",
- "rand 0.10.2",
- "secp256k1 0.30.0",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "subtle",
- "thiserror 2.0.20",
- "url",
- "zeroize",
-]
-
-[[package]]
-name = "buzz-webkit-reaper-test"
-version = "0.0.0"
-dependencies = [
- "block2 0.6.2",
- "cc",
- "libc",
- "objc2 0.6.4",
- "objc2-foundation 0.3.2",
- "objc2-web-kit 0.3.2",
- "tauri",
- "tempfile",
-]
-
-[[package]]
-name = "buzzodz-plugins"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "bech32 0.11.1",
- "buzz-credential-store",
- "cap-fs-ext",
- "cap-std",
- "crc32fast",
- "dirs 6.0.0",
- "dotenvy",
- "flate2",
- "image",
- "libc",
- "nostr",
- "reqwest",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tauri",
- "tempfile",
- "url",
-]
-
-[[package]]
 name = "by_address"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1643,6 +1456,200 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0fa961b519f0b462e3a3b4a34b64d119eeaca1d59af726fe450bbba07a9fc0a1"
 dependencies = [
  "thiserror 2.0.20",
+]
+
+[[package]]
+name = "colmenis-agent-command"
+version = "0.1.0"
+dependencies = [
+ "colmenis-legacy-env",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "libc",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "tokio",
+ "url",
+]
+
+[[package]]
+name = "colmenis-agent-controller"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "bech32 0.11.1",
+ "colmenis-credential-store",
+ "getrandom 0.3.4",
+ "hmac 0.12.1",
+ "libc",
+ "nix 0.31.3",
+ "nostr",
+ "regex",
+ "secp256k1 0.31.1",
+ "security-framework",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "url",
+ "zeroize",
+]
+
+[[package]]
+name = "colmenis-audio-client"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "neteq",
+ "opus",
+ "serde_json",
+ "tokio",
+ "tokio-tungstenite 0.29.0",
+]
+
+[[package]]
+name = "colmenis-credential-store"
+version = "0.1.0"
+dependencies = [
+ "colmenis-legacy-env",
+ "dirs 6.0.0",
+ "keyring 3.6.3",
+ "nix 0.31.3",
+ "security-framework",
+ "sha2 0.10.9",
+ "tempfile",
+ "zeroize",
+]
+
+[[package]]
+name = "colmenis-dev-credential-helper"
+version = "0.1.0"
+dependencies = [
+ "core-foundation 0.10.1",
+ "libc",
+ "nix 0.31.3",
+ "security-framework",
+ "zeroize",
+]
+
+[[package]]
+name = "colmenis-ifc"
+version = "0.1.0"
+dependencies = [
+ "ifc-core",
+ "nostr",
+ "thiserror 2.0.20",
+ "uuid",
+]
+
+[[package]]
+name = "colmenis-legacy-env"
+version = "0.1.0"
+
+[[package]]
+name = "colmenis-mesh-compute"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "base64 0.22.1",
+ "ed25519-dalek",
+ "futures-util",
+ "hex",
+ "iroh",
+ "mesh-llm-embedded-runtime",
+ "mesh-llm-events",
+ "mesh-llm-host-runtime",
+ "mesh-llm-system",
+ "nostr",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tauri",
+ "tempfile",
+ "tokio",
+ "tokio-util",
+ "url",
+ "uuid",
+]
+
+[[package]]
+name = "colmenis-nsec-backup"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.20",
+ "tokio",
+ "url",
+ "zeroize",
+]
+
+[[package]]
+name = "colmenis-pairing"
+version = "0.0.0"
+dependencies = [
+ "hex",
+ "hkdf 0.12.4",
+ "nostr",
+ "percent-encoding",
+ "rand 0.10.2",
+ "secp256k1 0.30.0",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "subtle",
+ "thiserror 2.0.20",
+ "url",
+ "zeroize",
+]
+
+[[package]]
+name = "colmenis-webkit-reaper-test"
+version = "0.0.0"
+dependencies = [
+ "block2 0.6.2",
+ "cc",
+ "libc",
+ "objc2 0.6.4",
+ "objc2-foundation 0.3.2",
+ "objc2-web-kit 0.3.2",
+ "tauri",
+ "tempfile",
+]
+
+[[package]]
+name = "colmenisodz-plugins"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "bech32 0.11.1",
+ "cap-fs-ext",
+ "cap-std",
+ "colmenis-credential-store",
+ "colmenis-legacy-env",
+ "crc32fast",
+ "dirs 6.0.0",
+ "dotenvy",
+ "flate2",
+ "image",
+ "libc",
+ "nostr",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tauri",
+ "tempfile",
+ "url",
 ]
 
 [[package]]
@@ -11167,6 +11174,7 @@ dependencies = [
  "tokio",
  "tokio-rustls",
  "tungstenite 0.29.0",
+ "webpki-roots 0.26.11",
 ]
 
 [[package]]

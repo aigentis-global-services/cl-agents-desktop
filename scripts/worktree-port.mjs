@@ -2,11 +2,11 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 
-// block/buzz's formula with the base offset by ten: sha256(absolute worktree
+// aigentis-global-services/cl-agents-core's formula with the base offset by ten: sha256(absolute worktree
 // root) -> 10010 + digest % 55000, so the result lies in [10010, 65009].
 // The one browser-blocked port in this range, 10080, moves to 10081:
 // https://fetch.spec.whatwg.org/#port-blocking
-// block/buzz's scripts/instance-env.sh maps the same input with
+// aigentis-global-services/cl-agents-core's scripts/instance-env.sh maps the same input with
 // 10000 + digest % 55000, then uses base + 1 for HMR and base + 100 for
 // `just web`. Our offset of ten (eleven for that exception) clears all three
 // for the same path. Different paths hash independently and can collide;

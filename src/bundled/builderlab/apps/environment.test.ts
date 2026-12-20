@@ -4,8 +4,8 @@ import { isAppUrl, isViewerTarget, viewerAppDomain } from "./environment";
 afterEach(() => vi.unstubAllEnvs());
 
 it("uses the exact Apps domain paired with the trusted login build configuration", () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://login.example");
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_APPS_DOMAIN", "apps.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://login.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_APPS_DOMAIN", "apps.example");
   expect(viewerAppDomain()).toBe("apps.example");
   expect(isAppUrl("https://counter--workspace.apps.example/report")).toBe(true);
   expect(

@@ -63,7 +63,7 @@ function harness(status: UserStatus) {
     update: (next: UserStatus) => rerender(view(next)),
     full: within(screen.getByRole("region", { name: "Full" })),
     caption: within(screen.getByRole("region", { name: "Caption" })),
-    compact: screen.getByRole("img", { name: `${status.emoji} Buzzin'` }),
+    compact: screen.getByRole("img", { name: `${status.emoji} Busy` }),
     catalogRead,
     async respondCatalog(tags: string[][]) {
       const read = catalogRead();
@@ -83,7 +83,7 @@ function harness(status: UserStatus) {
 }
 const status = (emoji: string, emojiUrl?: string): UserStatus => ({
   userId: other.pubkey,
-  text: "Buzzin'",
+  text: "Busy",
   emoji,
   ...(emojiUrl ? { emojiUrl } : {}),
   updatedAt: 1,
@@ -116,7 +116,7 @@ it("renders a status's own image in every mode without reading the catalog", asy
   await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
   const tip = await tooltip(h.compact);
   expect(tip.querySelector("img")).toHaveAttribute("src", beeUrl);
-  expect(tip).toHaveTextContent(/^Buzzin'$/);
+  expect(tip).toHaveTextContent(/^Busy$/);
   expect(h.catalogRead()).toBeUndefined();
   // A failed image falls back to the catalog, then degrades like an unresolved code.
   if (decorative) fireEvent.error(decorative);
@@ -135,8 +135,8 @@ it("names a Unicode status emoji on hover, as reactions do", async () => {
   // Over the caption ticker's emoji, the name replaces its full-status title.
   expect(h.caption.getByText("🏠")).toHaveAttribute("title", "");
   // The compact slot's hint already shows the whole status, so it stays as is.
-  expect(await tooltip(h.compact)).toHaveTextContent(/^🏠Buzzin'$/);
-  expect(h.compact).toHaveAccessibleName("🏠 Buzzin'");
+  expect(await tooltip(h.compact)).toHaveTextContent(/^🏠Busy$/);
+  expect(h.compact).toHaveAccessibleName("🏠 Busy");
   // A status that changes between a glyph and an image keeps its hint.
   act(() => h.compact.blur());
   await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
@@ -177,10 +177,10 @@ it("gives free text in the emoji slot no name, keeping the ticker's title", asyn
   expect(caption).not.toHaveAttribute("title");
   expect(caption.closest("[title]")).toHaveAttribute(
     "title",
-    "🐝 working from the office Buzzin'",
+    "🐝 working from the office Busy",
   );
   expect(await tooltip(h.compact)).toHaveTextContent(
-    /^🐝 working from the officeBuzzin'$/,
+    /^🐝 working from the officeBusy$/,
   );
 });
 
@@ -212,10 +212,10 @@ it("reserves an unresolved code's space while loading, then shows 💬 when comp
   expect(h.full.getByRole("img", { name: ":wasp:" })).toHaveTextContent(/^$/);
   await h.respondCatalog([["emoji", "bee", beeUrl]]);
   expect(h.compact).toHaveTextContent(/^💬$/);
-  expect(h.compact).toHaveAccessibleName(":wasp: Buzzin'");
+  expect(h.compact).toHaveAccessibleName(":wasp: Busy");
   expect(h.full.queryByRole("img")).toBeNull();
   expect(h.full.getByText(":wasp:")).toBeVisible();
-  expect(h.full.getByText("Buzzin'")).toBeVisible();
+  expect(h.full.getByText("Busy")).toBeVisible();
   const tip = await tooltip(h.compact);
   expect(within(tip).getByText(":wasp:")).toBeVisible();
   expect(within(tip).queryByText("💬")).toBeNull();

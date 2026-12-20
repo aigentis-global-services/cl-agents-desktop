@@ -5,7 +5,7 @@ import type { ActivityFilter, SenderFilter } from "./InboxFilters";
 export const inboxTarget = {
   version: 1,
   kind: "page",
-  pluginId: "buzz.inbox",
+  pluginId: "colmenis.inbox",
   pageId: "inbox",
 } as const;
 
@@ -41,7 +41,7 @@ function inboxRoute(params: JsonValue | undefined): InboxRoute | undefined {
   if (!params || typeof params !== "object" || Array.isArray(params)) return;
   const value = params as { readonly [key: string]: JsonValue };
   const keys = Object.keys(value);
-  // buzz:// plugin links carry every route value as a string.
+  // colmenis:// plugin links carry every route value as a string.
   if (keys.includes("drafts"))
     return keys.length === 1 &&
       (value.drafts === true || value.drafts === "true")

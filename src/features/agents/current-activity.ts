@@ -3,7 +3,7 @@ import type { RelaySession } from "../relay/session";
 import type { TypingEntry } from "../relay/typing";
 import {
   activityTranscript,
-  buzzToolTitle,
+  colmenisToolTitle,
   type ToolItem,
 } from "./activity-transcript";
 
@@ -36,8 +36,8 @@ function toolLabel(tool: ToolItem): string {
   const kind = local ?? tool.kind;
   const verb =
     (Object.hasOwn(verbs, kind) ? verbs[kind] : undefined) ??
-    // A Buzz tool is the one kind=other tool with a label of its own.
-    buzzToolTitle(tool) ??
+    // A Colmenis tool is the one kind=other tool with a label of its own.
+    colmenisToolTitle(tool) ??
     "Running a tool";
   // Compact UI never displays raw arguments, commands, or full local paths.
   let path = tool.paths[0];

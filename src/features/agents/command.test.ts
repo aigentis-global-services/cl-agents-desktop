@@ -56,13 +56,13 @@ describe("agent command lifetime", () => {
       signal: f.controller.signal,
       channel: "destination",
       root: "thread",
-      args: ["-c", "buzz tools"],
+      args: ["-c", "colmenis tools"],
       cwd: "/work",
       env: { MODE: "test" },
       onStdout,
     });
     expect(f.host.spawn).toHaveBeenCalledWith({
-      args: ["-c", "buzz tools"],
+      args: ["-c", "colmenis tools"],
       cwd: "/work",
       env: { MODE: "test" },
       onStdout,
@@ -121,7 +121,7 @@ describe("agent command lifetime", () => {
     await expect(
       spawnAgentCommand(f.host, {
         signal: f.controller.signal,
-        env: { BUZZ_PRIVATE_KEY: "owner" },
+        env: { COLMENIS_PRIVATE_KEY: "owner" },
       }),
     ).rejects.toThrow("identity variables");
     f.controller.abort();

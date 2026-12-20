@@ -153,7 +153,7 @@ for (const kind of ["image", "video"]) {
     await expect(menu).toHaveCount(0);
     await expect(feedback).toHaveText("Couldn’t copy URL. Try again.");
     await expect(viewer).toBeVisible();
-    const toastRoot = page.locator("#buzz-toast-root");
+    const toastRoot = page.locator("#colmenis-toast-root");
     await expect(toastRoot).toHaveAttribute("aria-hidden", "true");
     await expect(
       toastRoot.getByText("Couldn’t copy URL. Try again.", { exact: true }),

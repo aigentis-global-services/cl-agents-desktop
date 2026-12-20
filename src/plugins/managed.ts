@@ -2,7 +2,7 @@ import { parseInstallOnlyRecommendations } from "./managed-config";
 import type { ManagedEntry, ManagedPlugins } from "./types";
 
 const installOnlyRecommendations = parseInstallOnlyRecommendations(
-  import.meta.env.VITE_BUZZ_INSTALL_ONLY_RECOMMENDATIONS ?? "",
+  import.meta.env.VITE_COLMENIS_INSTALL_ONLY_RECOMMENDATIONS ?? "",
 );
 
 export function installOnly(source: string, entry: ManagedEntry) {

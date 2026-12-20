@@ -1,5 +1,5 @@
 [package]
-name = "buzz-dev-credential-helper"
+name = "colmenis-dev-credential-helper"
 version = "0.1.0"
 license = "Apache-2.0"
 edition = "2021"
@@ -8,7 +8,7 @@ description = "macOS development helper that holds Keychain approvals for `just 
 publish = false
 
 [[bin]]
-name = "buzz-dev-credential-helper"
+name = "colmenis-dev-credential-helper"
 path = "src/main.rs"
 
 [dependencies]

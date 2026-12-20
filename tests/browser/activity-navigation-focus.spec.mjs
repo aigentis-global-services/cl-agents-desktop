@@ -181,7 +181,7 @@ for (const destination of ["reply", "off-window root"]) {
       page.getByRole("tab", { name: "Channel settings", exact: true }),
     ).toHaveCount(0);
     const close = page.locator(
-      '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"])',
+      '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"])',
     );
     await close.focus();
     await close.press(destination === "reply" ? "Escape" : "Enter");

@@ -1,5 +1,5 @@
 {
-  "id": "buzz.terminal",
+  "id": "colmenis.terminal",
   "name": "Terminal",
   "apiVersion": 1,
   "description": "Open a native terminal for the current channel.",

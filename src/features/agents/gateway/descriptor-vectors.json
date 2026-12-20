@@ -1,5 +1,5 @@
 {
-  "about": "Neutral shared vectors for BUZZ_AGENT_GATEWAY version 2. The TypeScript and native validators must accept every valid case with these normalized outputs, treat every off case as routing off, and refuse every invalid case with exactly its error code. raw is the literal input; otherwise descriptor is JSON-encoded. Names are folded (ASCII lowercase, _ to -) before comparison with protected. select cases pin how a build chooses its descriptor: an explicit BUZZ_AGENT_GATEWAY (explicit, a descriptor or raw) wins; else the entry of org-gateways.json (listed, or listed_raw for literal text) that lists the community of community_url; else none (expect null), including when community_url is blank or not a secure relay URL. explicit_error is the error code an invalid explicit descriptor fails with. Every listed entry is checked first, so a select case with error fails with exactly that message whatever else is set.",
+  "about": "Neutral shared vectors for COLMENIS_AGENT_GATEWAY version 2. The TypeScript and native validators must accept every valid case with these normalized outputs, treat every off case as routing off, and refuse every invalid case with exactly its error code. raw is the literal input; otherwise descriptor is JSON-encoded. Names are folded (ASCII lowercase, _ to -) before comparison with protected. select cases pin how a build chooses its descriptor: an explicit COLMENIS_AGENT_GATEWAY (explicit, a descriptor or raw) wins; else the entry of org-gateways.json (listed, or listed_raw for literal text) that lists the community of community_url; else none (expect null), including when community_url is blank or not a secure relay URL. explicit_error is the error code an invalid explicit descriptor fails with. Every listed entry is checked first, so a select case with error fails with exactly that message whatever else is set.",
   "protected": {
     "exact": [
       "connection",
@@ -38,7 +38,7 @@
   },
   "valid": [
     {
-      "name": "omitted launcher_client defaults to buzz",
+      "name": "omitted launcher_client defaults to colmenis",
       "descriptor": {
         "version": 2,
         "gateway": "https://gateway.example",
@@ -72,7 +72,7 @@
           }
         ],
         "access_path": "/v9/access",
-        "launcher_client": "buzz",
+        "launcher_client": "colmenis",
         "headers": {
           "launcher_client": "x-gw-launcher-client",
           "launcher_session": "x-gw-launcher-session",
@@ -88,7 +88,7 @@
       },
       "expect_native": {
         "gateway": "https://gateway.example",
-        "launcher_client": "buzz",
+        "launcher_client": "colmenis",
         "headers": {
           "launcher_client": "x-gw-launcher-client",
           "launcher_session": "x-gw-launcher-session",
@@ -4453,7 +4453,7 @@
           }
         ],
         "access_path": "/v9/access",
-        "launcher_client": "buzz",
+        "launcher_client": "colmenis",
         "headers": {
           "launcher_client": "x-gw-launcher-client",
           "launcher_session": "x-gw-launcher-session",
@@ -4529,7 +4529,7 @@
           }
         ],
         "access_path": "/v9/access",
-        "launcher_client": "buzz",
+        "launcher_client": "colmenis",
         "headers": {
           "launcher_client": "x-gw-launcher-client",
           "launcher_session": "x-gw-launcher-session",
@@ -4605,7 +4605,7 @@
           }
         ],
         "access_path": "/v9/access",
-        "launcher_client": "buzz",
+        "launcher_client": "colmenis",
         "headers": {
           "launcher_client": "x-gw-launcher-client",
           "launcher_session": "x-gw-launcher-session",
@@ -4771,7 +4771,7 @@
           }
         ],
         "access_path": "/v9/access",
-        "launcher_client": "buzz",
+        "launcher_client": "colmenis",
         "headers": {
           "launcher_client": "x-gw-launcher-client",
           "launcher_session": "x-gw-launcher-session",
@@ -5296,7 +5296,7 @@
           }
         ],
         "access_path": "/v9/access",
-        "launcher_client": "buzz",
+        "launcher_client": "colmenis",
         "headers": {
           "launcher_client": "x-gw-launcher-client",
           "launcher_session": "x-gw-launcher-session",
@@ -5349,7 +5349,7 @@
           }
         ],
         "access_path": "/v9/access",
-        "launcher_client": "buzz",
+        "launcher_client": "colmenis",
         "headers": {
           "launcher_client": "x-gw-launcher-client",
           "launcher_session": "x-gw-launcher-session",
@@ -5425,7 +5425,7 @@
           }
         ],
         "access_path": "/v9/access",
-        "launcher_client": "buzz",
+        "launcher_client": "colmenis",
         "headers": {
           "launcher_client": "x-gw-launcher-client",
           "launcher_session": "x-gw-launcher-session",

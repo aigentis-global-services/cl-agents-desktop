@@ -1,7 +1,7 @@
 // goose's providers, as its own config holds them: the ones it offers, their
 // models, saving a provider's key, and testing that a provider answers. Each
 // call runs a short-lived `goose-acp`; keys go to goose's secret store, never
-// into Buzz.
+// into Colmenis.
 import type { ModelChoice } from "../../features/agents/ModelPicker";
 import { withProviderWords } from "../../features/agents/failure-words";
 import { routeOf } from "../../features/agents/model-routes";
@@ -217,7 +217,7 @@ export class GooseSetup {
     return this.checking;
   };
 
-  /** Writes Goose's own defaults, never a parallel Buzz preference. */
+  /** Writes Goose's own defaults, never a parallel Colmenis preference. */
   async saveDefaults(
     choice: Choice,
     fields: Readonly<Record<string, string>> = {},
@@ -401,7 +401,7 @@ export class GooseSetup {
         if (!provider || (!id && !model.provider)) throw refused();
         signal.throwIfAborted();
         const result = (await goose.request(
-          "_buzz/security/review",
+          "_colmenis/security/review",
           {
             provider,
             id,
@@ -728,7 +728,7 @@ export async function readNoProxy(spawn: Spawn): Promise<Inherited> {
 }
 
 /** Runs `run` against a `goose-acp` started for it in the home folder, and
- * stops it after. It serves no Buzz tools; `signal` stops its startup. Unless
+ * stops it after. It serves no Colmenis tools; `signal` stops its startup. Unless
  * `deviceEnv` is false it gets the device's environment variables, naming no
  * agent, so a provider key kept only there counts as set up. */
 export async function briefly<T>(
@@ -823,7 +823,7 @@ function needs(provider: Omit<Provider, "needs">) {
  * refuses its key or sign-in ends it with ACP's "Authentication required",
  * which a failed start or handover reports after "goose could not start: " or
  * "Error: ". A turn doesn't say which kind of provider refused, and a sign-in
- * is redone outside Buzz, so the report asks only to check the provider. The
+ * is redone outside Colmenis, so the report asks only to check the provider. The
  * explanation comes first, then goose's own words. */
 export function explainTurn(error: string, settings: string) {
   const missing = /Configuration value not found: (\w*API_KEY)\b/.exec(error);

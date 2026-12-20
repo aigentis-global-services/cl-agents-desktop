@@ -109,7 +109,7 @@ export function WorkspaceControl({
                   <span className={styles.name}>{project.name}</span>
                   <CaretDownIcon
                     size={12}
-                    className="buzz-dropdown-chevron"
+                    className="colmenis-dropdown-chevron"
                     aria-hidden="true"
                   />
                 </>

@@ -150,7 +150,7 @@ const agent = (config: Config = DEFAULT_CONFIG) =>
     key: "c".repeat(64),
     pubkey: "c".repeat(64),
     name: "Claude",
-    type: "buzz.claude-code/claude-code",
+    type: "colmenis.claude-code/claude-code",
     owner: "a".repeat(64),
     config,
   }) as Agent<Config>;
@@ -259,7 +259,7 @@ function applied({
       )
     )
       return listed(name, options);
-    // Buzz's launcher answers 127 when it has no copy.
+    // Colmenis's launcher answers 127 when it has no copy.
     const missing = name === "claude" && args === "--version" && !available;
     const streaming = args.includes("--input-format stream-json");
     let kill: () => void = () => undefined;
@@ -315,7 +315,7 @@ function applied({
     };
   });
   const ctx = {
-    pluginOwner: { id: "buzz.claude-code", revision: "r1" },
+    pluginOwner: { id: "colmenis.claude-code", revision: "r1" },
     navigation: { open: vi.fn(async () => ({ status: "opened" })) },
     settingsCards: { register: vi.fn() },
     agentProtection: { registerModels: vi.fn() },
@@ -398,7 +398,7 @@ async function choose(label: string, option: string) {
 
 it("shows each saved conversation's channel with the sidebar's icon", () => {
   localStorage.setItem(
-    "buzz.claude-code.sessions.v1",
+    "colmenis.claude-code.sessions.v1",
     JSON.stringify({
       [agent().key]: {
         public: { id: "s1", seen: 0, at: 4 },
@@ -441,7 +441,7 @@ it("shows each saved conversation's channel with the sidebar's icon", () => {
 it("lists saved conversations and shows one's transcript, or that it is gone", async () => {
   const thread = `channel/${"e".repeat(64)}`;
   localStorage.setItem(
-    "buzz.claude-code.sessions.v1",
+    "colmenis.claude-code.sessions.v1",
     JSON.stringify({
       [agent().key]: {
         channel: { id: "deleted", seen: 0, at: 1 },
@@ -456,7 +456,7 @@ it("lists saved conversations and shows one's transcript, or that it is gone", a
       timestamp: "2026-10-09T10:00:00Z",
       message: {
         content:
-          "<buzz-event>\nEvent ID: e\nContent: what changed?\nTags: []\n</buzz-event>",
+          "<colmenis-event>\nEvent ID: e\nContent: what changed?\nTags: []\n</colmenis-event>",
       },
     }),
     JSON.stringify({
@@ -467,7 +467,8 @@ it("lists saved conversations and shows one's transcript, or that it is gone", a
     }),
   ].join("\n");
   const Activity = tab(
-    installed({ files: { "./-Users-me--buzz/kept.jsonl": transcript } }).type,
+    installed({ files: { "./-Users-me--colmenis/kept.jsonl": transcript } })
+      .type,
     1,
   );
   const save = vi.fn();
@@ -523,7 +524,7 @@ const sessionPrompt = (text: string, event = text) =>
     type: "user",
     timestamp: "2026-10-09T10:00:00Z",
     message: {
-      content: `<buzz-event>\n${JSON.stringify({ id: event, content: text })}\n</buzz-event>`,
+      content: `<colmenis-event>\n${JSON.stringify({ id: event, content: text })}\n</colmenis-event>`,
     },
   });
 const sessionReply = (text: string) =>
@@ -536,12 +537,12 @@ const sessionReply = (text: string) =>
 
 function longTranscript() {
   localStorage.setItem(
-    "buzz.claude-code.sessions.v1",
+    "colmenis.claude-code.sessions.v1",
     JSON.stringify({
       [agent().key]: { channel: { id: "kept", seen: 0, at: 1 } },
     }),
   );
-  const file = "./-Users-me--buzz/kept.jsonl";
+  const file = "./-Users-me--colmenis/kept.jsonl";
   const gap = JSON.stringify({ type: "progress", data: "x".repeat(2 ** 21) });
   const { home, type, spawn } = installed({
     channels: [{ id: "channel", name: "channel", channelType: "stream" }],
@@ -781,7 +782,7 @@ it("reads canonical history when a 51st turn first appears at stop", async () =>
 
 const reportCall = {
   type: "tool_use",
-  name: "mcp__buzz__send",
+  name: "mcp__colmenis__send",
   id: "s",
   input: { text: "Sample report" },
 };
@@ -1240,7 +1241,7 @@ it("opens the replacement session's preview when its first turn starts while hid
     ].join("\n"),
   );
   localStorage.setItem(
-    "buzz.claude-code.sessions.v1",
+    "colmenis.claude-code.sessions.v1",
     JSON.stringify({
       [agent().key]: { channel: { id: "replacement", seen: 0, at: 2 } },
     }),
@@ -1304,7 +1305,7 @@ it("reads an open transcript again in place when its conversation's session chan
   const thread = `channel/${"e".repeat(64)}`;
   const saved = (id: string) =>
     localStorage.setItem(
-      "buzz.claude-code.sessions.v1",
+      "colmenis.claude-code.sessions.v1",
       JSON.stringify({ [agent().key]: { [thread]: { id, seen: 0, at: 1 } } }),
     );
   const session = (uuid: string, text: string) =>
@@ -1314,7 +1315,7 @@ it("reads an open transcript again in place when its conversation's session chan
         uuid,
         timestamp: "2026-10-09T10:00:00Z",
         message: {
-          content: `<buzz-event>\nEvent ID: e\nContent: ${text}\nTags: []\n</buzz-event>`,
+          content: `<colmenis-event>\nEvent ID: e\nContent: ${text}\nTags: []\n</colmenis-event>`,
         },
       }),
     ].join("\n");
@@ -1322,8 +1323,8 @@ it("reads an open transcript again in place when its conversation's session chan
   const Activity = tab(
     installed({
       files: {
-        "./-Users-me--buzz/first.jsonl": session("u1", "older ask"),
-        "./-Users-me--buzz/second.jsonl": session("u2", "newer ask"),
+        "./-Users-me--colmenis/first.jsonl": session("u1", "older ask"),
+        "./-Users-me--colmenis/second.jsonl": session("u2", "newer ask"),
       },
     }).type,
     1,
@@ -1348,7 +1349,7 @@ it("reads an open transcript again in place when its conversation's session chan
 it("opens the conversation's transcript when opened from its activity, once", async () => {
   const root = "e".repeat(64);
   localStorage.setItem(
-    "buzz.claude-code.sessions.v1",
+    "colmenis.claude-code.sessions.v1",
     JSON.stringify({
       [agent().key]: { [`channel/${root}`]: { id: "kept", seen: 0, at: 2 } },
     }),
@@ -1360,7 +1361,8 @@ it("opens the conversation's transcript when opened from its activity, once", as
     message: { content: [{ type: "text", text: "Two files." }] },
   });
   const Activity = tab(
-    installed({ files: { "./-Users-me--buzz/kept.jsonl": transcript } }).type,
+    installed({ files: { "./-Users-me--colmenis/kept.jsonl": transcript } })
+      .type,
     1,
   );
   const conversation = { channelId: "channel", rootId: root };
@@ -1404,7 +1406,7 @@ it("opens a channel's session transcript when opened from one of its threads' ac
   // A Solo chat, DM or channel-scoped agent keeps one session per channel, so
   // the thread's own lookup finds it only after the profile is shown.
   localStorage.setItem(
-    "buzz.claude-code.sessions.v1",
+    "colmenis.claude-code.sessions.v1",
     JSON.stringify({
       [agent().key]: { channel: { id: "kept", seen: 0, at: 2 } },
     }),
@@ -1416,7 +1418,8 @@ it("opens a channel's session transcript when opened from one of its threads' ac
     message: { content: [{ type: "text", text: "Two files." }] },
   });
   const Activity = tab(
-    installed({ files: { "./-Users-me--buzz/kept.jsonl": transcript } }).type,
+    installed({ files: { "./-Users-me--colmenis/kept.jsonl": transcript } })
+      .type,
     1,
   );
   const done = vi.fn();
@@ -1436,7 +1439,7 @@ it("opens a channel's session transcript when opened from one of its threads' ac
 
 it("shows the transcript and that sessions may be missing when some history cannot be read", async () => {
   localStorage.setItem(
-    "buzz.claude-code.sessions.v1",
+    "colmenis.claude-code.sessions.v1",
     JSON.stringify({
       [agent().key]: {
         [`channel/${"e".repeat(64)}`]: { id: "kept", seen: 0, at: 2 },
@@ -1450,17 +1453,20 @@ it("shows the transcript and that sessions may be missing when some history cann
       timestamp: "2026-10-09T10:00:00Z",
       message: {
         content:
-          "<buzz-event>\nEvent ID: e\nContent: what changed?\nTags: []\n</buzz-event>",
+          "<colmenis-event>\nEvent ID: e\nContent: what changed?\nTags: []\n</colmenis-event>",
       },
     }),
   ].join("\n");
   const { type, home } = installed({
     files: {
-      "./-Users-me--buzz/kept.jsonl": transcript,
-      "./-Users-me--buzz/unreadable.jsonl": transcript,
+      "./-Users-me--colmenis/kept.jsonl": transcript,
+      "./-Users-me--colmenis/unreadable.jsonl": transcript,
     },
   });
-  chmodSync(join(home, ".claude/projects/-Users-me--buzz/unreadable.jsonl"), 0);
+  chmodSync(
+    join(home, ".claude/projects/-Users-me--colmenis/unreadable.jsonl"),
+    0,
+  );
   const Activity = tab(type, 1);
   render(<Activity agent={agent()} save={vi.fn()} />);
   const user = userEvent.setup();
@@ -1484,7 +1490,7 @@ it("shows the transcript and that sessions may be missing when some history cann
 it("sets the conversation the profile was opened from apart from recent conversations", () => {
   const root = "e".repeat(64);
   localStorage.setItem(
-    "buzz.claude-code.sessions.v1",
+    "colmenis.claude-code.sessions.v1",
     JSON.stringify({
       [agent().key]: {
         channel: { id: "channel-session", seen: 0, at: 1 },
@@ -1518,7 +1524,7 @@ it("sets the conversation the profile was opened from apart from recent conversa
 it("lists the opened conversation's channel above newer conversations", () => {
   const [one, two] = ["e".repeat(64), "f".repeat(64)];
   localStorage.setItem(
-    "buzz.claude-code.sessions.v1",
+    "colmenis.claude-code.sessions.v1",
     JSON.stringify({
       [agent().key]: {
         newest: { id: "newest-session", seen: 0, at: 3 },
@@ -1549,11 +1555,11 @@ it("finds the thread's Claude session another build started", async () => {
     uuid: "u1",
     timestamp: "2026-10-09T10:00:00Z",
     message: {
-      content: `<context>\nScope: thread\nSession scope: thread\nChannel: dev (#channel)\nThread root: ${root}\nAgent: ${agent().key}\n</context>\n\n<buzz-event>\nEvent ID: e\nContent: what changed?\nTags: []\n</buzz-event>`,
+      content: `<context>\nScope: thread\nSession scope: thread\nChannel: dev (#channel)\nThread root: ${root}\nAgent: ${agent().key}\n</context>\n\n<colmenis-event>\nEvent ID: e\nContent: what changed?\nTags: []\n</colmenis-event>`,
     },
   });
   const { type, spawn } = installed({
-    files: { "./-Users-me--buzz/elsewhere.jsonl": started },
+    files: { "./-Users-me--colmenis/elsewhere.jsonl": started },
   });
   const Activity = tab(type, 1);
   const open = async () => {
@@ -1590,14 +1596,14 @@ it("shows the channel's current kind for a session another build started", async
     uuid: "u1",
     timestamp: "2026-10-09T10:00:00Z",
     message: {
-      content: `<context>\nScope: thread\nSession scope: thread\nChannel: dev (#channel)\nThread root: ${root}\nAgent: ${agent().key}\n</context>\n\n<buzz-event>\nEvent ID: e\nContent: what changed?\nTags: []\n</buzz-event>`,
+      content: `<context>\nScope: thread\nSession scope: thread\nChannel: dev (#channel)\nThread root: ${root}\nAgent: ${agent().key}\n</context>\n\n<colmenis-event>\nEvent ID: e\nContent: what changed?\nTags: []\n</colmenis-event>`,
     },
   });
   const channels: ChannelSummary[] = [
     { id: "channel", name: "dev", channelType: "stream" },
   ];
   const { type, spawn } = installed({
-    files: { "./-Users-me--buzz/elsewhere.jsonl": started },
+    files: { "./-Users-me--colmenis/elsewhere.jsonl": started },
     channels,
   });
   const Activity = tab(type, 1);
@@ -1820,7 +1826,7 @@ it("keeps the saved default and shows the error while a default could not be sav
   expect(control).toHaveAccessibleName(
     "Claude default model: Default · Follows Claude Code settings, Automatic",
   );
-  expect(storage.get("buzz.claude-code.provider-defaults.v1")).toBeNull();
+  expect(storage.get("colmenis.claude-code.provider-defaults.v1")).toBeNull();
   // The same choice can be saved again.
   failing = false;
   await pick();
@@ -1828,13 +1834,13 @@ it("keeps the saved default and shows the error while a default could not be sav
     expect(screen.queryByRole("alert")).not.toBeInTheDocument(),
   );
   expect(control).toHaveTextContent("Fable 5.1");
-  expect(storage.get("buzz.claude-code.provider-defaults.v1")).toContain(
+  expect(storage.get("colmenis.claude-code.provider-defaults.v1")).toContain(
     "fable",
   );
 });
 
 it("preserves native behavior for invalid defaults and keeps explicit agent models", async () => {
-  localStorage.setItem("buzz.claude-code.provider-defaults.v1", "not json");
+  localStorage.setItem("colmenis.claude-code.provider-defaults.v1", "not json");
   const defaults = new ClaudeDefaults(localStore());
   expect(defaults.resolve(DEFAULT_CONFIG)).toEqual(DEFAULT_CONFIG);
   await defaults.save({ model: "sonnet" });
@@ -2018,7 +2024,7 @@ it("leaves a missing copy to the provider dialog", async () => {
 });
 
 it("updates an outdated copy from the Settings row directly", async () => {
-  // Startup's own update leaves a copy below Buzz's minimum outdated when
+  // Startup's own update leaves a copy below Colmenis's minimum outdated when
   // no newer release is published, so the row offers the update again.
   const { type } = installed({ version: "2.1.168" });
   await waitFor(() =>
@@ -2077,7 +2083,7 @@ it("saves settings as one config", async () => {
   await user.clear(screen.getByLabelText("Workspace"));
   await user.click(screen.getByRole("button", { name: "Save" }));
   expect(save).toHaveBeenCalledWith(
-    { ...DEFAULT_CONFIG, model: "sonnet", workspace: "~/.buzz" },
+    { ...DEFAULT_CONFIG, model: "sonnet", workspace: "~/.colmenis" },
     { base: {} },
   );
 });
@@ -2362,8 +2368,8 @@ it("passes the real Claude Thinking choice through Create agent", async () => {
   if (!type) throw new Error("no type registered");
   const registeredType = {
     ...type,
-    key: "buzz.claude-code/claude-code",
-    pluginId: "buzz.claude-code",
+    key: "colmenis.claude-code/claude-code",
+    pluginId: "colmenis.claude-code",
     revision: "r1",
   } as unknown as RegisteredAgentType;
   let saved: Agent<Config> | undefined;
@@ -2404,7 +2410,7 @@ it("passes the real Claude Thinking choice through Create agent", async () => {
   await waitFor(() => expect(create).toHaveBeenCalledOnce());
   expect(create).toHaveBeenCalledWith(
     expect.objectContaining({
-      type: "buzz.claude-code/claude-code",
+      type: "colmenis.claude-code/claude-code",
       config: expect.objectContaining({ model: "sonnet", effort: "high" }),
     }),
   );
@@ -2673,13 +2679,13 @@ it("offers Set up Claude beside Harness when Claude is picked, then its models",
   const { type, navigation } = installed({ keySaved: false });
   const claude = {
     ...type,
-    key: "buzz.claude-code/claude-code",
-    pluginId: "buzz.claude-code",
+    key: "colmenis.claude-code/claude-code",
+    pluginId: "colmenis.claude-code",
     revision: "r1",
   } as unknown as RegisteredAgentType;
   const other = {
-    key: "buzz.codex/codex",
-    pluginId: "buzz.codex",
+    key: "colmenis.codex/codex",
+    pluginId: "colmenis.codex",
     revision: "r1",
     title: "Codex",
     defaults: () => ({ config: {} }),
@@ -2740,7 +2746,7 @@ it("offers Set up Claude beside Harness when Claude is picked, then its models",
   expect(navigation.open).toHaveBeenCalledWith({
     version: 1,
     kind: "settings",
-    section: "buzz.claude-code/credentials",
+    section: "colmenis.claude-code/credentials",
   });
 });
 
@@ -2782,7 +2788,7 @@ it("gives a host's group its rows alone, still holding the agent without a key",
   );
   expect(screen.getByText("Harness row")).toBeVisible();
   expect(await screen.findByRole("combobox", { name: "Model" })).toBeDisabled();
-  expect(container.querySelector(".buzz-settings-group")).toBeNull();
+  expect(container.querySelector(".colmenis-settings-group")).toBeNull();
   expect(onReadyChange).toHaveBeenLastCalledWith(false);
 });
 
@@ -3005,8 +3011,8 @@ it.each([true, false])(
       version: 1,
       kind: "settings",
       ...(keySettings
-        ? { section: "buzz.claude-code/credentials" }
-        : { section: "agents", provider: "buzz.claude-code/claude-code" }),
+        ? { section: "colmenis.claude-code/credentials" }
+        : { section: "agents", provider: "colmenis.claude-code/claude-code" }),
     });
   },
 );
@@ -3342,7 +3348,7 @@ it("keeps keyboard focus through Claude defaults discovery retries", async () =>
 
 it("keeps same-channel recent threads visibly distinguishable", () => {
   localStorage.setItem(
-    "buzz.claude-code.sessions.v1",
+    "colmenis.claude-code.sessions.v1",
     JSON.stringify({
       [agent().key]: Object.fromEntries(
         ["e", "f"].map((char) => [
@@ -3947,7 +3953,7 @@ it("places separate conflict choices beside their fields and shows the competing
 it("follows the recommended setup in Settings until a manual choice", async () => {
   // A synthetic candidate Claude lists.
   vi.stubEnv(
-    "VITE_BUZZ_RECOMMENDED_AGENT",
+    "VITE_COLMENIS_RECOMMENDED_AGENT",
     JSON.stringify([
       {
         harness: "claude-code",

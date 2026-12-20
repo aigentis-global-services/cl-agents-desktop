@@ -125,7 +125,7 @@ describe("page decoration validation", () => {
     "data:image/png;base64",
     "https://example.com/a.png",
     "/bestie.png",
-    "blob:https://buzz.example/5d1e",
+    "blob:https://colmenis.example/5d1e",
     "javascript:alert(1)",
     " data:image/png,x",
   ])(

@@ -161,7 +161,7 @@ export function DecisionsSettings({
         </p>
       ) : (
         <div
-          data-buzz-ui=""
+          data-colmenis-ui=""
           className="mt-section-gap flex flex-col items-start gap-section-gap"
         >
           {choosable && !combined && (

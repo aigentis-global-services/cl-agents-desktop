@@ -34,7 +34,7 @@ function emojiStatus(tag: string[], time = now) {
   return signed(alice, {
     kind: 30315,
     created_at: time,
-    content: "Buzzin'",
+    content: "Busy",
     tags: [["d", "general"], tag],
   });
 }
@@ -544,8 +544,8 @@ it("saves a catalog code with its original image URL and unicode with a two-valu
   try {
     const { emoji, statuses } = owner.session;
     await emoji.refresh();
-    await statuses.save({ text: "Buzzin'", emoji: ":bee:" });
-    await statuses.save({ text: "Buzzin'", emoji: "🐝" });
+    await statuses.save({ text: "Busy", emoji: ":bee:" });
+    await statuses.save({ text: "Busy", emoji: "🐝" });
     expect(publish.mock.calls.map(([event]) => event.tags)).toEqual([
       [
         ["d", "general"],
@@ -587,8 +587,8 @@ it.each([
       undefined,
       catalog.tags,
     );
-    await queries.save({ text: "Still buzzin'", emoji: ":bee:" });
-    await queries.save({ text: "Still buzzin'", emoji: ":wasp:" });
+    await queries.save({ text: "Still colmenisin'", emoji: ":bee:" });
+    await queries.save({ text: "Still colmenisin'", emoji: ":wasp:" });
     expect(publish.mock.calls.map(([event]) => event.tags[1])).toEqual([
       ["emoji", ":bee:", beeUrl],
       ["emoji", ":wasp:"],
@@ -608,7 +608,7 @@ it("prefers the catalog's current URL over the one a re-save carries forward", a
     undefined,
     catalog.tags,
   );
-  await queries.save({ text: "Still buzzin'", emoji: ":bee:" });
+  await queries.save({ text: "Still colmenisin'", emoji: ":bee:" });
   expect(publish.mock.calls[0]?.[0].tags[1]).toEqual(["emoji", ":bee:", newer]);
   catalog.dispose();
 });

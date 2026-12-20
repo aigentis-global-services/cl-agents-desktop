@@ -34,7 +34,7 @@ beforeEach(() => {
         email: "a@example.com",
         name: "Ada",
         expiresAt: "2030",
-        capabilities: { can_delete_buzz_communities: true },
+        capabilities: { can_delete_colmenis_communities: true },
       },
     }),
     "/api/builderlab/identity": () => ({ identity: { pubkey_hex: local } }),
@@ -183,7 +183,7 @@ it("does not abort a held sign-in on a parent rerender", async () => {
     signIn.release({
       auth: {
         expiresAt: "2030",
-        capabilities: { can_delete_buzz_communities: true },
+        capabilities: { can_delete_colmenis_communities: true },
       },
     }),
   );
@@ -1398,7 +1398,7 @@ it("keeps the uncertain UUID through sign-out and same-owner sign-in", async () 
     auth: {
       email: "a@example.com",
       expiresAt: "2030",
-      capabilities: { can_delete_buzz_communities: true },
+      capabilities: { can_delete_colmenis_communities: true },
     },
   });
   fireEvent.click(
@@ -1906,7 +1906,7 @@ it("shows a stored request for explicit manual checking without background recov
     auth: {
       email: "a@example.com",
       expiresAt: "2030",
-      capabilities: { can_delete_buzz_communities: true },
+      capabilities: { can_delete_colmenis_communities: true },
     },
   });
   renderCard();

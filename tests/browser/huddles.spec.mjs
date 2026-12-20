@@ -809,7 +809,7 @@ test("live participant avatars enter on top and reflow without growing the shell
     }),
   ).toEqual({ rightmost: true, inFront: true });
   const avatarStyle = (el) => {
-    const style = getComputedStyle(el.querySelector(".buzz-avatar"));
+    const style = getComputedStyle(el.querySelector(".colmenis-avatar"));
     return [style.backgroundColor, style.color, style.borderRadius];
   };
   expect(await overflow.evaluate(avatarStyle)).toEqual(
@@ -870,7 +870,7 @@ test("active chat has a split Huddle menu for members and a join-path link", asy
   ).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.dataset.copiedLink),
-  ).toBe("buzz://channel/00000000-0000-4000-8000-000000000001");
+  ).toBe("colmenis://channel/00000000-0000-4000-8000-000000000001");
   await page.getByRole("menuitem", { name: "Add someone" }).click();
   await expect(
     page.getByRole("dialog", { name: "Huddle members" }),

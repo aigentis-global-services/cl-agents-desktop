@@ -458,8 +458,8 @@ let windowAction = (
   _text?: string,
 ) => {};
 const composerExtensions = huddleComposerExtensions({
-  tools: ["buzz.emoji/picker", "buzz.mentions/picker"],
-  completions: ["buzz.emoji/typeahead", "buzz.mentions/typeahead"],
+  tools: ["colmenis.emoji/picker", "colmenis.mentions/picker"],
+  completions: ["colmenis.emoji/typeahead", "colmenis.mentions/typeahead"],
 });
 const companion = createHuddleWindow(
   huddles,
@@ -556,8 +556,8 @@ const cardRenderers = [
   {
     id: "huddle",
     title: "Huddle",
-    key: "buzz.huddles/huddle",
-    pluginId: "buzz.huddles",
+    key: "colmenis.huddles/huddle",
+    pluginId: "colmenis.huddles",
     revision: "fixture",
     matches: (message: ChannelMessage) => !!message.huddle,
     component: ({

@@ -16,7 +16,7 @@ let url;
 // Immutable build/server per worker; each test owns its page and fixture state.
 test.beforeAll(async () => {
   const root = fileURLToPath(new URL("../../", import.meta.url));
-  directory = await mkdtemp(join(tmpdir(), "buzz-conversation-name-"));
+  directory = await mkdtemp(join(tmpdir(), "colmenis-conversation-name-"));
   const config = {
     root,
     configFile: false,

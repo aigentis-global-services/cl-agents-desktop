@@ -24,7 +24,7 @@ import { ManagedPlugins, UrlPluginInstallReview } from "./ManagedPlugins";
 const { bootstrapSource } = vi.hoisted(() => {
   const bootstrapSource = "Bootstrap example";
   vi.stubEnv(
-    "VITE_BUZZ_INSTALL_ONLY_RECOMMENDATIONS",
+    "VITE_COLMENIS_INSTALL_ONLY_RECOMMENDATIONS",
     JSON.stringify([{ source: bootstrapSource, id: "example.managed" }]),
   );
   return { bootstrapSource };

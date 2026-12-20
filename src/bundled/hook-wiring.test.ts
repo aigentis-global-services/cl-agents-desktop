@@ -65,7 +65,7 @@ it.each(["claude", "codex", "pi"] as const)(
         ),
     );
     ({ claude, codex, pi })[name]({
-      pluginOwner: { id: `buzz.${name}`, revision: "r1" },
+      pluginOwner: { id: `colmenis.${name}`, revision: "r1" },
       host: { request: vi.fn(), serveMcp: vi.fn() },
       agents: {
         register: vi.fn(),

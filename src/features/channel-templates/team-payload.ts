@@ -1,3 +1,4 @@
+// Wire format, kept for compatibility with stored events.
 export const TEAM_PAYLOAD_TAG = "buzz-team-payload-v1";
 export const TEAM_MANIFEST_TAG = "buzz-channel-kit-v2";
 export const TEAM_PAYLOAD_BYTES = 8 * 1024 * 1024;

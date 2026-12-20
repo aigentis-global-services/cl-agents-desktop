@@ -1,8 +1,8 @@
 import type { EventData, ReadFilter } from "../../features/relay/events";
 
 export const DOC_KIND = 45010;
-export const DOC_TYPE = "buzz.doc";
-export const DOC_LABEL = "buzz.docs";
+export const DOC_TYPE = "colmenis.doc";
+export const DOC_LABEL = "colmenis.docs";
 export const DOC_PAGE = 100;
 export const MAX_DOC_BYTES = 32_768;
 export const UUID =

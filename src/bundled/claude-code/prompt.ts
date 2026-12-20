@@ -4,7 +4,7 @@ import {
   TOP_LEVEL_MENTION_PROMPT,
   TOP_LEVEL_PROMPT,
   CHANNEL_LEVEL_PROMPT,
-} from "../../buzz-mcp/prompt";
+} from "../../colmenis-mcp/prompt";
 import type { EventData } from "../../features/relay/events";
 import { messageAuthor } from "../../features/relay/fold";
 import { mentionSection } from "../../features/agent-harness/base-prompt";
@@ -233,7 +233,7 @@ export function turnPrompt(input: TurnInput) {
   return parts.join("\n\n");
 }
 
-const EVENT = "buzz-event";
+const EVENT = "colmenis-event";
 const STEER = "new-message-arrived-while-you-were-working";
 /** What a steer ends with, after its turn. */
 export const STEER_NOTE =

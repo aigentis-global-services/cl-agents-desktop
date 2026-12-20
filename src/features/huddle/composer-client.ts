@@ -15,7 +15,7 @@ import type {
 
 /** The detached editor has no relay transport, signer, or outbox of its own. */
 export function createHuddleComposerClient(token: string) {
-  const channel = new BroadcastChannel(`buzz.huddle.composer.${token}`);
+  const channel = new BroadcastChannel(`colmenis.huddle.composer.${token}`);
   const client = crypto.randomUUID();
   let next = 0;
   let data: ComposerSnapshot | undefined;

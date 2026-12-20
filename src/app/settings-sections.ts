@@ -89,8 +89,8 @@ const local: SettingsSection = {
 // Keep frequent destinations first, regardless of plugin activation order.
 // Other community contributions stay together before pairing.
 const communityOrder: Readonly<Record<string, number>> = {
-  "buzz.emoji/custom-emoji": 1,
-  "buzz.pairing/mobile": 4,
+  "colmenis.emoji/custom-emoji": 1,
+  "colmenis.pairing/mobile": 4,
 };
 const builtIn = new Set(
   [

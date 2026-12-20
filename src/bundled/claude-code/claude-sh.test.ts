@@ -1,4 +1,4 @@
-// The real claude.sh switching releases in a throwaway home, as Buzz builds
+// The real claude.sh switching releases in a throwaway home, as Colmenis builds
 // sharing one folder do.
 import {
   type ExecFileOptions,
@@ -16,6 +16,7 @@ import {
   mkdtemp,
   readdir,
   readFile,
+  rename,
   rm,
   symlink,
   writeFile,
@@ -66,14 +67,14 @@ function run(
   return running;
 }
 
-/** Buzz's claude-code folder in a new home, holding fake `releases` with `current`. */
+/** Colmenis's claude-code folder in a new home, holding fake `releases` with `current`. */
 async function disk(releases: readonly string[], current?: string) {
-  const home = await mkdtemp(join(tmpdir(), "buzz-claude-"));
+  const home = await mkdtemp(join(tmpdir(), "colmenis-claude-"));
   homes.push(home);
   const dir =
     process.platform === "darwin"
-      ? join(home, "Library/Application Support/Buzz/claude-code")
-      : join(home, ".local/share/buzz/claude-code");
+      ? join(home, "Library/Application Support/Colmenis/claude-code")
+      : join(home, ".local/share/colmenis/claude-code");
   for (const version of releases) {
     const binary = join(dir, version, "claude");
     await mkdir(dirname(binary), { recursive: true });
@@ -98,6 +99,23 @@ async function disk(releases: readonly string[], current?: string) {
         .sort(),
   };
 }
+
+// TODO(rename-cleanup): drop with the move in claude.sh.
+it("moves the download from before the Colmenis rename into place once", async () => {
+  const previous = await disk(["0.1.0"], "0.1.0");
+  const old = previous.dir.replace(
+    process.platform === "darwin" ? "/Colmenis/" : "/colmenis/",
+    process.platform === "darwin" ? "/Buzz/" : "/buzz/",
+  );
+  await mkdir(dirname(old), { recursive: true });
+  await rename(previous.dir, old);
+  expect(await previous.selected()).toBe("0.1.0");
+  await expect(readFile(join(old, "current"), "utf8")).rejects.toThrow();
+  // An existing folder is never replaced by an older one.
+  await mkdir(join(old, "0.9.0"), { recursive: true });
+  expect(await previous.selected()).toBe("0.1.0");
+  expect(await previous.folders()).toEqual(["0.1.0"]);
+});
 
 // Builds that fetched 0.2.0 and 0.3.0 switch in either order, or at once;
 // none prunes what another made current.
@@ -414,7 +432,7 @@ async function reviewHome() {
   const { home } = await disk([]);
   const review = join(
     home,
-    "Library/Application Support/Buzz/claude-code-review-home",
+    "Library/Application Support/Colmenis/claude-code-review-home",
   );
   return {
     home,

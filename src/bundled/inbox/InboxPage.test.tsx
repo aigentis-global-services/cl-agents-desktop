@@ -1699,7 +1699,7 @@ function visit(params?: InboxRoute): PageNavigation {
       : {
           version: 1,
           kind: "page",
-          pluginId: "buzz.inbox",
+          pluginId: "colmenis.inbox",
           pageId: "inbox",
         },
     signal: new AbortController().signal,
@@ -1834,7 +1834,7 @@ it.each([
         target: {
           version: 1,
           kind: "page",
-          pluginId: "buzz.inbox",
+          pluginId: "colmenis.inbox",
           pageId: "inbox",
           route: { version: 1, params },
         },
@@ -3300,7 +3300,7 @@ it.each([
         .getAllByRole("menuitemradio")
         .map((item) => item.textContent),
     ).toEqual(["Anyone", "People", "Agents"]);
-    expect(menu.querySelector(".buzz-menu-icon")).toBeNull();
+    expect(menu.querySelector(".colmenis-menu-icon")).toBeNull();
     expect(
       within(menu).getByRole("menuitemradio", { name: choice }),
     ).toHaveAttribute("aria-checked", "true");

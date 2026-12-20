@@ -1,4 +1,4 @@
-import { GUEST_TOOLS } from "../../buzz-mcp/guest";
+import { GUEST_TOOLS } from "../../colmenis-mcp/guest";
 import {
   isTextSource,
   snapshotJSON,
@@ -21,10 +21,10 @@ import {
 // One `claude` process driven over its stream-json protocol: the protocol the
 // Claude Agent SDK speaks to the same binary, so no Node runtime is needed. The
 // process stays alive between turns; messages sent while it works are folded
-// into the running turn at its next tool call. Buzz tools are served over the
+// into the running turn at its next tool call. Colmenis tools are served over the
 // same pipe, as the SDK serves an in-process MCP server, so the process holds
-// no Buzz key.
-import { MESSAGE_TOOLS } from "../../buzz-mcp/session-tools";
+// no Colmenis key.
+import { MESSAGE_TOOLS } from "../../colmenis-mcp/session-tools";
 import { ContextMeter } from "../../features/agent-harness/context-meter";
 import { limited } from "../../features/agents/session-usage";
 import type {
@@ -44,7 +44,7 @@ export type ActivityReceipt = Readonly<{
   delivered?: () => void;
   /** Presentation destination; channel-shared sessions may handle several threads. */
   activityScope?: string;
-  step?: (tool: string, target?: string, origin?: "buzz") => void;
+  step?: (tool: string, target?: string, origin?: "colmenis") => void;
   action?: (eventId: string) => void;
   acknowledged?: (input?: Readonly<{ steering?: true }>) => void;
   accepted?: () => void;
@@ -99,7 +99,7 @@ export type ClaudeLaunch = Readonly<{
   /** The in-process MCP server's tools. */
   tools?: ToolServer;
   hook?: ClaudeHook;
-  /** The agent it works for: the `buzz` it runs acts as that agent. */
+  /** The agent it works for: the `colmenis` it runs acts as that agent. */
   agent?: Readonly<{ pubkey: string; relay: string }>;
 }>;
 
@@ -116,8 +116,10 @@ export type ToolServer = (
    * model call; undefined when unknown. */
   contextTokens?: number,
 ) => Promise<unknown>;
-/** Its tools are `mcp__buzz__<name>`. */
-export const TOOL_SERVER = "buzz";
+/** Hook callbacks this app registers are `<prefix><hook event>`. */
+const HOOK_CALLBACK_PREFIX = "colmenis:";
+/** Its tools are `mcp__colmenis__<name>`. */
+export const TOOL_SERVER = "colmenis";
 /** The tools that take `final`, as a hook matcher pattern. */
 const FINAL_TOOL = `mcp__${TOOL_SERVER}__(${MESSAGE_TOOLS.join("|")})`;
 const FINAL_NAME = new RegExp(`^${FINAL_TOOL}$`);
@@ -156,7 +158,7 @@ const STDERR_LIMIT = 4_000;
 export const ENV: Readonly<Record<string, string | null>> = {
   CLAUDE_CODE_ENTRYPOINT: "sdk-ts",
   CLAUDE_CODE_EMIT_SESSION_STATE_EVENTS: "1",
-  // Buzz keeps its own copy current; Claude must not install itself elsewhere.
+  // Colmenis keeps its own copy current; Claude must not install itself elsewhere.
   DISABLE_AUTOUPDATER: "1",
   // Only `ClaudeAuth` gives a key: one in the shell that launched the app
   // would outrank it, and stream-json mode uses it without asking.
@@ -287,12 +289,12 @@ export class ClaudeProcess {
   private inherited: () => Promise<boolean | undefined> = async () => undefined;
   /** The provider `initialize` reported, such as "firstParty". */
   private provider: Promise<string | undefined> = Promise.resolve(undefined);
-  /** The custom headers Buzz last applied; undefined while none of its
+  /** The custom headers Colmenis last applied; undefined while none of its
    * are in effect, null when a change may or may not have taken. */
   private attributed: string | null | undefined;
-  /** Buzz has written its headers to this process at least once. */
+  /** Colmenis has written its headers to this process at least once. */
   private wrote = false;
-  /** Its flag env held something before Buzz's first write. */
+  /** Its flag env held something before Colmenis's first write. */
   private foreign = false;
   readonly exited: Promise<number | null>;
 
@@ -385,7 +387,7 @@ export class ClaudeProcess {
               "--no-session-persistence",
               "--permission-mode",
               "default",
-              // Only the allowed Buzz tools run without asking; nobody is
+              // Only the allowed Colmenis tools run without asking; nobody is
               // there to grant anything else.
               "--allowedTools",
               Object.keys(GUEST_TOOLS)
@@ -527,7 +529,7 @@ export class ClaudeProcess {
       launch.hook,
     );
     claude.protection = launch.protection;
-    // Checked once, only when Buzz first attributes this process.
+    // Checked once, only when Colmenis first attributes this process.
     let inherited: Promise<boolean | undefined> | undefined;
     claude.inherited = () => (inherited ??= setsInheritedHeaders(spawn));
     claude.resuming = !!launch.resume;
@@ -546,7 +548,7 @@ export class ClaudeProcess {
     >,
   ) {
     if (launch.agent)
-      // An inherited token that acts for nobody fails every `buzz` call, so a
+      // An inherited token that acts for nobody fails every `colmenis` call, so a
       // process that cannot act as its agent is stopped, as other harnesses do.
       await this.process.actAs?.(launch.agent).catch((error: unknown) => {
         void this.kill();
@@ -614,7 +616,13 @@ export class ClaudeProcess {
                     : Object.fromEntries(
                         CLAUDE_HOOK_EVENTS.map((event) => [
                           event,
-                          [{ hookCallbackIds: [`buzz:${event}`] }],
+                          [
+                            {
+                              hookCallbackIds: [
+                                `${HOOK_CALLBACK_PREFIX}${event}`,
+                              ],
+                            },
+                          ],
                         ]),
                       )),
                   PostToolUse: [
@@ -625,7 +633,13 @@ export class ClaudeProcess {
                             timeout: 600,
                           },
                         ]
-                      : [{ hookCallbackIds: ["buzz:PostToolUse"] }]),
+                      : [
+                          {
+                            hookCallbackIds: [
+                              `${HOOK_CALLBACK_PREFIX}PostToolUse`,
+                            ],
+                          },
+                        ]),
                     ...(launch.tools
                       ? [{ matcher: FINAL_TOOL, hookCallbackIds: ["final"] }]
                       : []),
@@ -736,7 +750,7 @@ export class ClaudeProcess {
 
   /** Sets the custom headers the turns sent after it carry: `attribution`'s
    * over the person's current own when Claude's current endpoint is the
-   * gateway's, else removes Buzz's. A steer into a running turn keeps the turn's. Resolves with
+   * gateway's, else removes Colmenis's. A steer into a running turn keeps the turn's. Resolves with
    * why the turn isn't attributed, as a notice; never throws, so a failure
    * never stops the turn. */
   async attribute(
@@ -749,8 +763,8 @@ export class ClaudeProcess {
       this.inherited(),
     ]);
     if (!read) return this.attributed === undefined ? UNREADABLE : STALE;
-    // Before Buzz's first write the flag env isn't Buzz's; after it, any
-    // other key there would be erased by Buzz's next write.
+    // Before Colmenis's first write the flag env isn't Colmenis's; after it, any
+    // other key there would be erased by Colmenis's next write.
     if (!this.wrote && read.flag.any) this.foreign = true;
     if (this.wrote && read.flag.others)
       return this.attributed === undefined ? FOREIGN : SHARED;
@@ -767,7 +781,7 @@ export class ClaudeProcess {
       attribution && !reason
         ? customHeaders(attribution.profile, read.headers, attribution.headers)
         : undefined;
-    // Settings can't show what Claude still sends, so Buzz's own record
+    // Settings can't show what Claude still sends, so Colmenis's own record
     // decides; unknown (null) is always written again.
     if (headers === this.attributed) return reason;
     if (headers !== undefined) {
@@ -777,7 +791,7 @@ export class ClaudeProcess {
       return ok ? reason : UNAPPLIED;
     }
     // Removal first sets the person's current headers, or none: with no
-    // settings value to fall back on, Claude would keep sending Buzz's.
+    // settings value to fall back on, Claude would keep sending Colmenis's.
     // Then it clears the flag env, so later settings changes take effect.
     if (!(await this.applyEnv({ [HEADERS]: read.headers ?? "" }))) {
       this.attributed = null;
@@ -793,7 +807,7 @@ export class ClaudeProcess {
 
   /** Replaces the flag layer's env (Claude replaces `env` whole, though it
    * merges top-level flag keys such as effort one by one); whether Claude
-   * confirmed it. A late answer leaves Buzz's record unknown, since it may
+   * confirmed it. A late answer leaves Colmenis's record unknown, since it may
    * undo a newer write. */
   private async applyEnv(env: Record<string, string>) {
     const answer = await this.attributionCall(
@@ -930,7 +944,7 @@ export class ClaudeProcess {
   /** Writes a control request: `written` settles with the write, `answer`
    * with Claude's response. */
   private request(request: Message) {
-    const id = `buzz-${++this.requests}`;
+    const id = `colmenis-${++this.requests}`;
     const answer = new Promise<Message>((resolve) =>
       this.calls.set(id, resolve),
     );
@@ -1224,7 +1238,7 @@ export class ClaudeProcess {
           : { ok: true },
     );
   }
-  /** Answers what Claude asks its host: calls to the Buzz tools, the
+  /** Answers what Claude asks its host: calls to the Colmenis tools, the
    * hook after `send`, and, since permissions are bypassed, anything else only
    * so an unexpected request does not stall the turn. */
   private async answer(message: Message) {
@@ -1442,8 +1456,8 @@ export class ClaudeProcess {
     else if (request.subtype === "hook_callback") {
       const event =
         typeof request.callback_id === "string" &&
-        request.callback_id.startsWith("buzz:")
-          ? request.callback_id.slice(5)
+        request.callback_id.startsWith(HOOK_CALLBACK_PREFIX)
+          ? request.callback_id.slice(HOOK_CALLBACK_PREFIX.length)
           : undefined;
       try {
         response = success(
@@ -1503,11 +1517,11 @@ export function callSize(message: Message) {
 }
 
 /** The last content block of an assistant message as the tool it names and
- * its target. `origin` marks a call to the `buzz` MCP server, the only place
+ * its target. `origin` marks a call to the `colmenis` MCP server, the only place
  * the server in `mcp__<server>__<tool>` survives. */
 export function stepLabel(
   message: Message,
-): { tool: string; target?: string; origin?: "buzz" } | undefined {
+): { tool: string; target?: string; origin?: "colmenis" } | undefined {
   const content = (message.message as { content?: unknown } | undefined)
     ?.content;
   if (!Array.isArray(content)) return undefined;
@@ -1519,8 +1533,8 @@ export function stepLabel(
   if (block?.type === "tool_use" && typeof block.name === "string") {
     const tool = block.name.split("__").at(-1);
     if (!tool) return undefined;
-    const origin = block.name.startsWith("mcp__buzz__")
-      ? { origin: "buzz" as const }
+    const origin = block.name.startsWith("mcp__colmenis__")
+      ? { origin: "colmenis" as const }
       : {};
     const input = block.input ?? {};
     const target = [

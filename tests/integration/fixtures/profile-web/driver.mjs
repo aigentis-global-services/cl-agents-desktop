@@ -10,7 +10,7 @@ console.log = (...args) => {
   if (args[0]?.startsWith("\nProfiling http"))
     process.send({ type: "capturing" });
 };
-const fixture = JSON.parse(process.env.BUZZ_TEST_SCENARIO);
+const fixture = JSON.parse(process.env.COLMENIS_TEST_SCENARIO);
 try {
   await profileWeb({
     directory: `${process.cwd()}/profiles`,

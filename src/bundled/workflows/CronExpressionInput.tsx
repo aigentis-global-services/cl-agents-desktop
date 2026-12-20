@@ -64,7 +64,7 @@ export function CronExpressionInput({
 
   return (
     <fieldset className="workflow-cron">
-      <legend className="buzz-field-label">Cron expression</legend>
+      <legend className="colmenis-field-label">Cron expression</legend>
       <div className="workflow-cron-fields">
         {CRON_FIELD_DEFINITIONS.map((definition, index) => {
           const fieldId = `${id}-${definition.label.toLowerCase()}`;

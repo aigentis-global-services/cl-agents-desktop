@@ -192,7 +192,7 @@ function HoverHints() {
                   session={undefined}
                   channelId="conversation"
                   viewer={"1".repeat(64)}
-                  target="buzz://profile/nthilly"
+                  target="colmenis://profile/nthilly"
                   onOpen={(target) => {
                     calls.profilesOpened.push(target);
                     return true;

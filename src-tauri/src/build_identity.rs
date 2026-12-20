@@ -5,7 +5,7 @@ mod source;
 #[tauri::command]
 pub(crate) fn get_build_identity() -> source::BuildIdentity {
     source::compiled(
-        option_env!("BUZZ_NATIVE_SOURCE_REVISION"),
-        option_env!("BUZZ_NATIVE_SOURCE_STATE"),
+        option_env!("COLMENIS_NATIVE_SOURCE_REVISION"),
+        option_env!("COLMENIS_NATIVE_SOURCE_STATE"),
     )
 }

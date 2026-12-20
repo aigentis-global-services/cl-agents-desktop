@@ -22,7 +22,7 @@ import { deferred, createTestSession } from "../test-helpers";
 import { ToastProvider } from "../../../shared/design-system/ui/Toast";
 
 beforeEach(() =>
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example"),
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example"),
 );
 afterEach(() => {
   cleanup();
@@ -32,8 +32,8 @@ afterEach(() => {
 it.each(["deadline", "cancel"] as const)(
   "waits for broker sign-out before the account-switch spinner and Retry (%s)",
   async (finish) => {
-    vi.stubEnv("VITE_BUZZ_LIVE", "1");
-    vi.stubEnv("VITE_BUZZ_FEDERATED_IDENTITY", "0");
+    vi.stubEnv("VITE_COLMENIS_LIVE", "1");
+    vi.stubEnv("VITE_COLMENIS_FEDERATED_IDENTITY", "0");
     let allowed = false;
     const session = createTestSession(
       async () => ({
@@ -569,7 +569,7 @@ it("checks the live credential before saving even when the displayed session has
 it.each(["save", "catalog"])(
   "recovers from a forbidden %s request through another account without losing the draft",
   async (operation) => {
-    vi.stubEnv("VITE_BUZZ_LIVE", "1");
+    vi.stubEnv("VITE_COLMENIS_LIVE", "1");
     const h = await fixture({
       modelId: "model-one",
       reasoningEffort: "high",

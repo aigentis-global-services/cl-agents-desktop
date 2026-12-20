@@ -1,29 +1,29 @@
 # Plugin trust
 
-Buzz verifies every supplied [NIP-PS](nips/NIP-PS.md) signature. Unsigned plugins
-can run by default unless `BUZZ_REQUIRE_PLUGIN_SIGNATURES=1` is set. A plugin
+Colmenis verifies every supplied [NIP-PS](nips/NIP-PS.md) signature. Unsigned plugins
+can run by default unless `COLMENIS_REQUIRE_PLUGIN_SIGNATURES=1` is set. A plugin
 trust file requires signatures and limits external plugins to
 publishers you register. It can also allow **self-developed** plugins: ones signed
-with your own saved Buzz human identity through `buzzodz plugin sign`, for
+with your own saved Colmenis human identity through `colmenisodz plugin sign`, for
 development and testing.
 
-Plugins built into Buzz are always exempt. Trust controls who may publish code that
+Plugins built into Colmenis are always exempt. Trust controls who may publish code that
 runs; it does not sandbox that code.
 
 ## File location
 
 `plugin-trust.json` lives in the app data folder beside `managed-plugins.json`; see
 [managed plugin sources](managed-plugins.md#file-location) for the folder on each OS
-and for `BUZZODZ_HOME`. `BUZZ_PLUGIN_TRUST`, when set and non-empty, is the full path
-of the file and must be absolute. One file serves every local profile. Buzz reads it
+and for `COLMENISODZ_HOME`. `COLMENIS_PLUGIN_TRUST`, when set and non-empty, is the full path
+of the file and must be absolute. One file serves every local profile. Colmenis reads it
 before each install, reload, enable, rollback and load, and on every catalog refresh,
 so an edit applies to the running app within a second.
 
 | File | Effect |
 | --- | --- |
-| Missing at the default location | Follows `BUZZ_REQUIRE_PLUGIN_SIGNATURES`, which is off by default. Supplied signatures are always verified. |
-| Missing at the `BUZZ_PLUGIN_TRUST` path | No external plugin runs until the file exists or the variable is unset. A mistyped path or an undeployed policy never lifts the restriction. `buzzodz plugin trust add` creates it. |
-| Valid | Only listed publishers run, plus your own identity when `allowSelfDeveloped` is true. Unsigned plugins never run, even with `BUZZ_REQUIRE_PLUGIN_SIGNATURES=0`. |
+| Missing at the default location | Follows `COLMENIS_REQUIRE_PLUGIN_SIGNATURES`, which is off by default. Supplied signatures are always verified. |
+| Missing at the `COLMENIS_PLUGIN_TRUST` path | No external plugin runs until the file exists or the variable is unset. A mistyped path or an undeployed policy never lifts the restriction. `colmenisodz plugin trust add` creates it. |
+| Valid | Only listed publishers run, plus your own identity when `allowSelfDeveloped` is true. Unsigned plugins never run, even with `COLMENIS_REQUIRE_PLUGIN_SIGNATURES=0`. |
 | Unusable, including a symbolic link to a missing file | No external plugin runs. Fix the file in place or remove the policy by removing the default file or unsetting the override. |
 
 Plugins that a policy blocks stay installed and listed with the reason, the same as
@@ -51,9 +51,9 @@ installing code from unexpected publishers, not against software already running
   64-digit hex public key; `name`, optional, is a label of up to 80 characters. A key
   listed twice makes the file unusable.
 - `allowSelfDeveloped`, optional (default `false`), also trusts the public key of the
-  saved Buzz human identity, the one `buzzodz plugin sign` uses. It is read from
+  saved Colmenis human identity, the one `colmenisodz plugin sign` uses. It is read from
   secure storage only when a plugin's publisher is not listed, at most once per
-  process, so restart Buzz after changing your identity. A missing identity or busy
+  process, so restart Colmenis after changing your identity. A missing identity or busy
   storage is retried; other read failures last until restart. The CLI may ask for
   secure storage access the same way `sign` does.
 - Any other field, at either level, makes the file unusable, so a misspelled field
@@ -65,14 +65,14 @@ plugins.
 ## Managing it from the CLI
 
 ```sh
-buzzodz plugin trust                                # show the policy
-buzzodz plugin trust add npub1… "Example publisher" # register or rename a publisher
-buzzodz plugin trust remove npub1…                  # stop trusting a publisher
-buzzodz plugin trust self-developed on              # or off
+colmenisodz plugin trust                                # show the policy
+colmenisodz plugin trust add npub1… "Example publisher" # register or rename a publisher
+colmenisodz plugin trust remove npub1…                  # stop trusting a publisher
+colmenisodz plugin trust self-developed on              # or off
 ```
 
 The first `add` or `self-developed` creates the file and so turns the restriction on.
 Each change prints the resulting policy and any installed plugins that can no longer
 run. The CLI refuses to edit an unusable file. To return to the default policy, remove
-the default file and unset `BUZZ_PLUGIN_TRUST` if you set it. `buzzodz plugin list`
+the default file and unset `COLMENIS_PLUGIN_TRUST` if you set it. `colmenisodz plugin list`
 shows each plugin's publisher key, the value to register.

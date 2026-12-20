@@ -1,5 +1,5 @@
 @layer components {
-  .buzz-empty-state {
+  .colmenis-empty-state {
     container-type: inline-size;
     inline-size: 100%;
     min-inline-size: 0;
@@ -9,10 +9,10 @@
     overflow-wrap: anywhere;
   }
   /* The enclosing surface already supplies the frame. */
-  .buzz-empty-state[data-frame="none"] {
+  .colmenis-empty-state[data-frame="none"] {
     border: 0;
   }
-  .buzz-empty-state-content {
+  .colmenis-empty-state-content {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
@@ -20,32 +20,32 @@
     padding-block: var(--space-8);
     padding-inline: var(--space-6);
   }
-  .buzz-empty-state-icon {
+  .colmenis-empty-state-icon {
     display: flex;
     color: var(--text-subtle);
   }
-  .buzz-empty-state-icon svg {
+  .colmenis-empty-state-icon svg {
     inline-size: var(--space-8);
     block-size: var(--space-8);
   }
-  .buzz-empty-state-copy {
+  .colmenis-empty-state-copy {
     display: grid;
     gap: var(--space-2);
     min-inline-size: 0;
     max-inline-size: 48ch;
   }
-  .buzz-empty-state-title {
+  .colmenis-empty-state-title {
     @apply text-label-sm;
     margin: 0;
     text-wrap: balance;
   }
-  .buzz-empty-state-description {
+  .colmenis-empty-state-description {
     @apply text-body-sm;
     margin: 0;
     color: var(--text-subtle);
     text-wrap: pretty;
   }
-  .buzz-empty-state-action {
+  .colmenis-empty-state-action {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -54,26 +54,26 @@
     margin-block-start: var(--space-2);
   }
   /* Keep actions inside this content card at larger text sizes. */
-  .buzz-empty-state-action .buzz-button {
+  .colmenis-empty-state-action .colmenis-button {
     max-inline-size: 100%;
     white-space: normal;
   }
-  .buzz-empty-state-action .buzz-button-label {
+  .colmenis-empty-state-action .colmenis-button-label {
     flex-wrap: wrap;
   }
   /* Let copy and whole action words keep their measure as text grows. */
   @container (max-width: 16rem) {
-    .buzz-empty-state-content {
+    .colmenis-empty-state-content {
       padding-block: var(--space-6);
       padding-inline: var(--space-2);
     }
-    .buzz-empty-state-action .buzz-button {
+    .colmenis-empty-state-action .colmenis-button {
       padding-inline: var(--space-2);
     }
   }
   @container (max-width: 8rem) {
-    .buzz-empty-state-content,
-    .buzz-empty-state-action .buzz-button {
+    .colmenis-empty-state-content,
+    .colmenis-empty-state-action .colmenis-button {
       padding-inline: var(--space-1);
     }
   }

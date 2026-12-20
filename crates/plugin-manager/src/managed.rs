@@ -1,6 +1,6 @@
 //! Managed plugin sources: a JSON policy that an external tool writes next to the
 //! profile folders. Version 1 only recommends sources; every install goes through the
-//! owner's review of the Git or URL import. Version 2 entries can also ask Buzz to
+//! owner's review of the Git or URL import. Version 2 entries can also ask Colmenis to
 //! install or update their pinned version without that review (see `automatic`), but
 //! only when the policy is signed by the key the build names; otherwise those entries
 //! are recommendations.
@@ -20,11 +20,11 @@ use std::{
 };
 
 pub const FILE_NAME: &str = "managed-plugins.json";
-pub const PATH_ENV: &str = "BUZZ_MANAGED_PLUGINS";
+pub const PATH_ENV: &str = "COLMENIS_MANAGED_PLUGINS";
 /// Where the packager publishes its policy; the desktop keeps the last usable copy.
-pub const PACKAGED_URL: &str = env!("BUZZ_BUILD_MANAGED_PLUGINS_URL");
+pub const PACKAGED_URL: &str = env!("COLMENIS_BUILD_MANAGED_PLUGINS_URL");
 /// The only key whose signature lets a policy install or update without review.
-pub const PACKAGED_SIGNER: &str = env!("BUZZ_BUILD_MANAGED_PLUGINS_SIGNER");
+pub const PACKAGED_SIGNER: &str = env!("COLMENIS_BUILD_MANAGED_PLUGINS_SIGNER");
 /// A policy's detached signature sits beside it under the same name plus this suffix.
 pub const SIGNATURE_SUFFIX: &str = ".sig";
 const MAX_SIGNATURE_BYTES: u64 = 16 * 1024;
@@ -90,7 +90,7 @@ pub enum ManagedState {
     /// Installed from this repository, or from a URL, but not at the pinned version. A
     /// URL entry also counts a Git install as outdated: its update replaces it in place.
     Outdated,
-    /// Installed from a folder, an unrecorded source, another repository or with Buzz itself.
+    /// Installed from a folder, an unrecorded source, another repository or with Colmenis itself.
     Other,
 }
 
@@ -125,7 +125,7 @@ pub enum Managed {
     Absent,
     /// The file as a whole cannot be used; nothing is recommended.
     Invalid { path: String, reason: String },
-    /// The build names a packaged policy that Buzz has not fetched yet.
+    /// The build names a packaged policy that Colmenis has not fetched yet.
     Loading { url: String },
     /// The packaged policy could not be fetched and there is no earlier copy.
     Unavailable { url: String, reason: String },
@@ -138,7 +138,7 @@ pub enum Managed {
         /// The build's signer signed these exact bytes, so automatic entries apply.
         #[serde(skip_serializing_if = "std::ops::Not::not")]
         signed: bool,
-        /// What Buzz installed or updated on its own while this app has run.
+        /// What Colmenis installed or updated on its own while this app has run.
         #[serde(skip_serializing_if = "Vec::is_empty")]
         automatic: Vec<crate::automatic::Change>,
     },
@@ -149,7 +149,7 @@ impl Managed {
     }
 }
 
-/// `BUZZ_MANAGED_PLUGINS` when set, otherwise the file beside the profile folders.
+/// `COLMENIS_MANAGED_PLUGINS` when set, otherwise the file beside the profile folders.
 pub fn path(home: &Path, env: Option<OsString>) -> Result<PathBuf> {
     match env.filter(|value| !value.is_empty()) {
         Some(value) => {
@@ -278,7 +278,7 @@ pub enum PackagedFetch {
 }
 
 /// The file's status, or the last fetched packaged policy when the file is absent
-/// and `BUZZ_MANAGED_PLUGINS` does not name one. `packaged` is `None` when the
+/// and `COLMENIS_MANAGED_PLUGINS` does not name one. `packaged` is `None` when the
 /// build has no packaged policy URL.
 pub fn effective(
     home: &Path,
@@ -306,7 +306,7 @@ pub fn effective(
     }
 }
 
-/// Keeps `bytes` as the packaged policy from `url` if Buzz can use it, with its
+/// Keeps `bytes` as the packaged policy from `url` if Colmenis can use it, with its
 /// signature when the packager published one; otherwise the last good copy stays. A
 /// usable policy replaces copies kept for other URLs. Returns whether the stored copy
 /// changed.
@@ -817,7 +817,7 @@ pub(crate) mod tests {
             r#"[]"#.to_owned(),
             r#"{}"#.to_owned(),
             entry("Not_Valid"),
-            entry("buzz.channels"),
+            entry("colmenis.channels"),
             entry("acme.one").replace("https://github.com/acme/plugins", "/tmp/local"),
             entry("acme.one").replace("https://github.com/acme/plugins", "http://example.com/a"),
             entry("acme.one").replace(r#""reference":"v1""#, r#""reference":"-x""#),
@@ -1092,7 +1092,7 @@ pub(crate) mod tests {
 
     #[test]
     fn locates_the_file_beside_profiles_unless_overridden() {
-        let home = Path::new("/data/com.colmenis.buzz.desktop");
+        let home = Path::new("/data/com.colmenis.desktop");
         assert_eq!(path(home, None).unwrap(), home.join("managed-plugins.json"));
         assert_eq!(
             path(home, Some("".into())).unwrap(),
@@ -1101,8 +1101,8 @@ pub(crate) mod tests {
         #[cfg(unix)]
         {
             assert_eq!(
-                path(home, Some("/etc/buzz/policy.json".into())).unwrap(),
-                Path::new("/etc/buzz/policy.json")
+                path(home, Some("/etc/colmenis/policy.json".into())).unwrap(),
+                Path::new("/etc/colmenis/policy.json")
             );
             assert!(path(home, Some("relative.json".into())).is_err());
         }
@@ -1477,8 +1477,8 @@ pub(crate) mod tests {
             "https://plugins.example/policy.json.sig?v=2"
         );
         assert_eq!(
-            signature_path(Path::new("/etc/buzz/managed-plugins.json")),
-            Path::new("/etc/buzz/managed-plugins.json.sig")
+            signature_path(Path::new("/etc/colmenis/managed-plugins.json")),
+            Path::new("/etc/colmenis/managed-plugins.json.sig")
         );
     }
 

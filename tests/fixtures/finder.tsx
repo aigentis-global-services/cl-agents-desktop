@@ -147,7 +147,7 @@ function App() {
   const [opened, setOpened] = useState<FinderDoc>();
   const currentChannelId = params.get("channel") ?? undefined;
   const [scope, setScope] = useState<FinderScope>(
-    currentChannelId ? "channel" : "buzz",
+    currentChannelId ? "channel" : "colmenis",
   );
   const [revision, setRevision] = useState(0);
   const [sync, setSync] = useState<ReturnType<typeof startFinderSync>>();
@@ -163,9 +163,9 @@ function App() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() === "p" && (event.metaKey || event.ctrlKey)) {
-        // As in the app: ⌘P this channel, ⌘⇧P all of Buzz.
+        // As in the app: ⌘P this channel, ⌘⇧P all of Colmenis.
         event.preventDefault();
-        setScope(event.shiftKey || !currentChannelId ? "buzz" : "channel");
+        setScope(event.shiftKey || !currentChannelId ? "colmenis" : "channel");
         setOpen(true);
       }
     };
@@ -177,7 +177,7 @@ function App() {
       <h1>Finder fixture</h1>
       <p>
         {corpus.size.toLocaleString()} messages indexed. Press ⌘P (Ctrl+P) for
-        this channel, ⌘⇧P (Ctrl+Shift+P) for all of Buzz.
+        this channel, ⌘⇧P (Ctrl+Shift+P) for all of Colmenis.
       </p>
       {opened && (
         <p>

@@ -3,8 +3,8 @@ import { baseName, gitDirectory } from "./paths";
 
 type Spawn = NonNullable<Host["spawn"]>;
 
-const INDEX = "buzz.changesets.index";
-const SCAN_INDEX = "buzz.changesets.scan";
+const INDEX = "colmenis.changesets.index";
+const SCAN_INDEX = "colmenis.changesets.scan";
 
 /** Changed or new files one snapshot takes in; past it, it takes none. */
 export const MAX_FILES = 1_000;

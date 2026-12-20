@@ -8,7 +8,7 @@ import { expect, it } from "vitest";
 import { relayBrokerPlugin } from "./relay-broker.mjs";
 
 it("admits only the configured browser origin through a loopback proxy", async () => {
-  const directory = mkdtempSync(join(tmpdir(), "buzz-broker-origin-"));
+  const directory = mkdtempSync(join(tmpdir(), "colmenis-broker-origin-"));
   const key = new Uint8Array(32).fill(1);
   const browserOrigin = "https://preview.example.org";
   const server = await createServer({

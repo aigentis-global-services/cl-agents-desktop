@@ -1,17 +1,21 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadEnv } from "vite";
+import { adoptLegacyEnv, loadCurrentEnv } from "./legacy-env.mjs";
 import {
   desktopOverlay,
   launchEnvironment,
   options,
 } from "./desktop-config.mjs";
 
+// TODO(rename-cleanup): see legacy-env.mjs.
+adoptLegacyEnv(process.env);
+
 // A debug bundle for the one thing `just desktop` cannot do: macOS routes a URL
 // scheme only to a bundled application, so testing OS deep links there needs a
 // bundle registered with Launch Services. Windows and Linux can also use a debug
 // build for packaged deep-link behavior; ordinary `just desktop` deliberately
-// leaves the OS handler alone. All packaged builds use `buzz`.
+// leaves the OS handler alone. All packaged builds use `colmenis`.
 // Release bundling stays a plain `pnpm tauri build`.
 const args = process.argv.slice(2);
 const { forwarded, rest } = options(args, []);
@@ -69,11 +73,12 @@ const defaults = chose ? ["--debug"] : ["--debug", "--bundles", "app"];
 // overlay gives the bundle the development identifier and any worktree icon.
 const config = desktopOverlay(root);
 if (process.platform === "darwin") {
-  const signingIdentity = loadEnv(
+  const signingIdentity = loadCurrentEnv(
+    loadEnv,
     "development",
     root,
-    "BUZZ_DEV_SIGNING_IDENTITY",
-  ).BUZZ_DEV_SIGNING_IDENTITY;
+    "COLMENIS_DEV_SIGNING_IDENTITY",
+  ).COLMENIS_DEV_SIGNING_IDENTITY;
   if (signingIdentity) {
     config.bundle = {
       ...config.bundle,
@@ -97,7 +102,7 @@ if (result.status !== 0) process.exit(result.status ?? 1);
 if (launch) {
   if (!config.bundle?.macOS?.signingIdentity)
     console.warn(
-      "Warning: this bundle is ad-hoc signed. macOS notifications may reject it; set BUZZ_DEV_SIGNING_IDENTITY to a stable code-signing certificate.",
+      "Warning: this bundle is ad-hoc signed. macOS notifications may reject it; set COLMENIS_DEV_SIGNING_IDENTITY to a stable code-signing certificate.",
     );
   const app = fileURLToPath(
     new URL("../target/debug/bundle/macos/Colmenis.app", import.meta.url),

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
 export const downloadBranch = "download-feed";
-export const downloadRepository = "block/buzz-app";
+export const downloadRepository = "aigentis-global-services/cl-agents-desktop";
 // Only stable releases (X.Y.Z, the version stable-feed serves) are advertised:
 // previews and betas never reach the website catalog.
 export const stableVersionPattern =

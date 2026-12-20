@@ -7,7 +7,7 @@
 //!
 //! `speech_connect` posts the offer to `v3/builderlab/transcription/calls` at
 //! the Builderlab of the community the call bills, with that community in
-//! `x-buzz-community`. An FI build signs in with the community's NIP-FI
+//! `x-colmenis-community`. An FI build signs in with the community's NIP-FI
 //! session (a Builderlab customer's community has its own server, as remote
 //! agents use); live development uses the broker's sign-in. Builderlab
 //! answers with OpenAI's SDP, and audio then streams peer to peer.
@@ -65,7 +65,7 @@ const MIN_TIMEOUT: Duration = Duration::from_secs(1);
 pub(crate) struct ConnectRequest {
     /// The webview's WebRTC SDP offer.
     offer: String,
-    /// The Buzz community (its relay URL) the call bills.
+    /// The Colmenis community (its relay URL) the call bills.
     #[serde(default)]
     community: Option<String>,
     /// How long the caller waits, at most 20 seconds.

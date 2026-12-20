@@ -44,7 +44,7 @@ test("browser command reports timeout even when the child is silent", () => {
 
 test("browser command reports failure to launch", () => {
   assert.throws(
-    () => run("/nonexistent-buzz-browser-command", []),
+    () => run("/nonexistent-colmenis-browser-command", []),
     (error) => {
       assert.equal(error.cause?.code, "ENOENT");
       assert.match(error.message, /ENOENT/);

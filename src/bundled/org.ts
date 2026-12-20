@@ -1,4 +1,4 @@
-// Plugins an organization bundles into its own build of Buzz; none in
+// Plugins an organization bundles into its own build of Colmenis; none in
 // open-source builds. Packagers may replace this file and org.json at build
 // time. org.json lists each plugin's manifest and whether it starts on; the
 // desktop app's native side reads it too, so both agree on what is bundled

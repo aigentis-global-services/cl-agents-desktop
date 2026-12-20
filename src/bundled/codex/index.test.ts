@@ -30,7 +30,7 @@ function applied(binding?: AgentExecutionBinding, applyType = apply) {
   const ctx = {
     agentProtection: { registerModels: vi.fn() },
     settingsCards: { register: vi.fn() },
-    pluginOwner: { id: "buzz.codex", revision: "r1" },
+    pluginOwner: { id: "colmenis.codex", revision: "r1" },
     host: { spawn: vi.fn(), readFile: vi.fn(), request: vi.fn() },
     agents: {
       executionBinding: () => binding,
@@ -162,12 +162,12 @@ it("adopts an agent's instructions and compatible workspace without its model", 
 
 it("stops agents that stop running even when the agent list could not be read", () => {
   const sync = vi.spyOn(CodexRuntime.prototype, "sync");
-  const agent = { pubkey: "agent", type: "buzz.codex/codex" };
+  const agent = { pubkey: "agent", type: "colmenis.codex/codex" };
   let state = { status: "ready", agents: [agent], running: [agent] };
   let notify = () => undefined;
   apply({
     agentProtection: { registerModels: vi.fn() },
-    pluginOwner: { id: "buzz.codex" },
+    pluginOwner: { id: "colmenis.codex" },
     host: { spawn: vi.fn(), request: vi.fn() },
     agents: {
       executionBinding: () => undefined,
@@ -223,7 +223,7 @@ it("starts the server once Codex is updated and checked, only while a Codex agen
   };
   // Every step is a microtask, so a macrotask has seen the chain through.
   const settled = () => new Promise((resolve) => setTimeout(resolve));
-  const agent = { pubkey: "agent", type: "buzz.codex/codex" };
+  const agent = { pubkey: "agent", type: "colmenis.codex/codex" };
   let state = { status: "ready", agents: [agent], running: [agent] };
   let notify = () => undefined;
   const restart = () => {
@@ -235,7 +235,7 @@ it("starts the server once Codex is updated and checked, only while a Codex agen
   let cleanup: () => void = () => undefined;
   apply({
     agentProtection: { registerModels: vi.fn() },
-    pluginOwner: { id: "buzz.codex" },
+    pluginOwner: { id: "colmenis.codex" },
     host: { spawn: vi.fn(), request: vi.fn() },
     agents: {
       executionBinding: () => undefined,

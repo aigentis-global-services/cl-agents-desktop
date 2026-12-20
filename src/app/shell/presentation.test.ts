@@ -29,9 +29,9 @@ function page(key: string, title: string, icon?: string): RegisteredPage {
   };
 }
 
-const messages = page("buzz.channels/channels", "Channels");
-const inbox = page("buzz.inbox/inbox", "Inbox");
-const bestie = page("buzz.bestie/bestie", "Bestie");
+const messages = page("colmenis.channels/channels", "Channels");
+const inbox = page("colmenis.inbox/inbox", "Inbox");
+const bestie = page("colmenis.bestie/bestie", "Bestie");
 const projects = page("fixture.projects/projects", "Projects");
 
 test("bundled page order ignores activation order without mutating the registry", () => {
@@ -78,7 +78,7 @@ test("other pages sort by label then full key and cannot claim bundled slots", (
 
 test("bundled pages get their own icons", () => {
   expect(pagePresentation(inbox).icon).toBe(BellIcon);
-  expect(pagePresentation(page("buzz.agents/agents", "Agents")).icon).toBe(
+  expect(pagePresentation(page("colmenis.agents/agents", "Agents")).icon).toBe(
     RobotIcon,
   );
   expect(pagePresentation(page("example.mail/inbox", "Inbox")).icon).toBe(
@@ -103,20 +103,20 @@ describe("page mark precedence", () => {
     ],
     [
       "bundled Inbox keeps BellIcon and ignores a declared icon",
-      page("buzz.inbox/inbox", "Inbox", owl),
+      page("colmenis.inbox/inbox", "Inbox", owl),
       { label: "Inbox", icon: BellIcon },
     ],
     [
       "the external legacy Notes reader keeps NoteIcon and ignores a declared icon",
       {
-        ...page("buzz.relay-notes/notes", "Shared notes", owl),
+        ...page("colmenis.relay-notes/notes", "Shared notes", owl),
         revision: "external-reader-v1",
       },
       { label: "Shared notes", icon: NoteIcon },
     ],
     [
       "bundled channels stays Messages and ignores a declared icon",
-      page("buzz.channels/channels", "Channels", owl),
+      page("colmenis.channels/channels", "Channels", owl),
       { label: "Messages", icon: ChatsCircleIcon },
     ],
     [

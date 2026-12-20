@@ -128,8 +128,8 @@ async function harness(
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...(live ? { "X-Buzz-Live-ID": live.identity() } : {}),
-          ...(priority ? { "X-Buzz-Read-Priority": priority } : {}),
+          ...(live ? { "X-Colmenis-Live-ID": live.identity() } : {}),
+          ...(priority ? { "X-Colmenis-Read-Priority": priority } : {}),
         },
         body: JSON.stringify(body),
         signal,
@@ -161,7 +161,7 @@ test.each([
     });
     const request = {
       community_id: "11111111-1111-4111-8111-111111111111",
-      host: "north.communities.buzz.xyz",
+      host: "north.relay.colmenis.ai",
       request_id: "22222222-2222-4222-8222-222222222222",
       acknowledgement_version: 1,
     };
@@ -181,7 +181,7 @@ test.each([
             email: "fixture@example.com",
             expires_at: "2030",
           });
-        if (path.endsWith("/v1/buzz/communities/delete")) {
+        if (path.endsWith("/v1/colmenis/communities/delete")) {
           upstream.push(JSON.parse(init.body));
           return Response.json({ ...request, ...result }, { status });
         }
@@ -240,7 +240,7 @@ test("remote agent authorization is owner-bound and works without a community", 
     const agentPubkey = getPublicKey(generateSecretKey());
     const http = globalThis.fetch;
     vi.stubGlobal("fetch", (url, input) => http(new URL(url, h.base), input));
-    vi.stubEnv("VITE_BUZZ_LIVE", "1");
+    vi.stubEnv("VITE_COLMENIS_LIVE", "1");
     const context = new Context();
     const host = new HostService(context);
     const tag = await host.prepareRemoteAgentAuthorization(agentPubkey);
@@ -311,7 +311,9 @@ test("production transport obtains scoped broker harness log proofs for aliases 
       expect(transport.authorizeAgentLog).toBeTypeOf("function");
       const signature = await transport.authorizeAgentLog(target, nonce);
       const digest = createHash("sha256")
-        .update(`buzz-app:harness-log:v1:${id}:${pubkey}:${relayUrl}:${nonce}`)
+        .update(
+          `colmenis-app:harness-log:v1:${id}:${pubkey}:${relayUrl}:${nonce}`,
+        )
         .digest();
       expect(
         schnorr.verify(
@@ -364,7 +366,9 @@ test("harness log proof signs only exact scoped community and agent inputs", asy
     expect(result.status).toBe(200);
     const { signature } = await result.json();
     const digest = createHash("sha256")
-      .update(`buzz-app:harness-log:v1:${id}:${pubkey}:${relayUrl}:${nonce}`)
+      .update(
+        `colmenis-app:harness-log:v1:${id}:${pubkey}:${relayUrl}:${nonce}`,
+      )
       .digest();
     expect(
       schnorr.verify(
@@ -378,7 +382,7 @@ test("harness log proof signs only exact scoped community and agent inputs", asy
         Buffer.from(signature, "hex"),
         createHash("sha256")
           .update(
-            `buzz-app:harness-log:v1:${id}:${pubkey}:wss://secondary.example:${nonce}`,
+            `colmenis-app:harness-log:v1:${id}:${pubkey}:wss://secondary.example:${nonce}`,
           )
           .digest(),
         Buffer.from(viewer, "hex"),
@@ -469,7 +473,7 @@ test("saved community presentation survives join-policy failure without changing
 test("GIF discovery retries unsupported relays and caches confirmed support", async () => {
   let supported = false;
   const descriptor = {
-    supported_extensions: ["buzz-gif"],
+    supported_extensions: ["colmenis-gif"],
     gif: { provider: "klipy", search: "/gifs/search" },
   };
   const h = await harness(() => Response.json(supported ? descriptor : {}));
@@ -495,7 +499,7 @@ test("GIF search follows the relay-advertised KLIPY path with signed, bounded in
   const h = await harness((call) => {
     if (call.url === fixtureRelayUrl)
       return Response.json({
-        supported_extensions: ["buzz-gif"],
+        supported_extensions: ["colmenis-gif"],
         gif: { provider: "klipy", search: "/gifs/search" },
       });
     if (call.url === `${fixtureRelayUrl}/gifs/search`)
@@ -1529,8 +1533,8 @@ test("a queued request's community refusal marks its own response", async () => 
     const first = await held[0];
     const refused = await queued;
     expect(refused.status).toBe(403);
-    expect(refused.headers.get("x-buzz-refusal")).toBe("access");
-    expect(first.headers.get("x-buzz-refusal")).toBeNull();
+    expect(refused.headers.get("x-colmenis-refusal")).toBe("access");
+    expect(first.headers.get("x-colmenis-refusal")).toBeNull();
     await Promise.all([first.text(), refused.text()]);
     releaseAll();
     await Promise.all(
@@ -1990,7 +1994,7 @@ test("member and guest additions work without channel creation, while role eleva
     expect(h.publications[2].tags).toEqual(
       expect.arrayContaining([["role", "guest"]]),
     );
-    // block/buzz#8575: one addition may name several people.
+    // aigentis-global-services/cl-agents-core#8575: one addition may name several people.
     const people = [
       ["p", "b".repeat(64)],
       ["p", "c".repeat(64)],
@@ -2264,12 +2268,12 @@ test("message/reaction deletions pass real signing and publication without admit
   }
 });
 
-test("a profile save keeps a Buzz mobile emoji avatar through the broker, never other SVG", async () => {
+test("a profile save keeps a Colmenis mobile emoji avatar through the broker, never other SVG", async () => {
   const h = await harness(success);
   try {
     const http = globalThis.fetch;
     vi.stubGlobal("fetch", (url, input) => http(new URL(url, h.base), input));
-    // Buzz mobile's emojiAvatarDataUrl("🛹", 0xFFFFB84D).
+    // Colmenis mobile's emojiAvatarDataUrl("🛹", 0xFFFFB84D).
     const svg =
       '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="256" fill="#FFB84D"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="258">🛹</text></svg>';
     const picture = `data:image/svg+xml,${encodeURIComponent(svg)}`;
@@ -4607,7 +4611,7 @@ test("Builderlab HTTP accepts full agent instructions and isolates the fixed nat
       capabilities: {
         can_use_remote_agents: true,
         can_use_builderlab_decisions: false,
-        can_delete_buzz_communities: false,
+        can_delete_colmenis_communities: false,
         can_use_hosted_transcription: false,
         can_administer_organization: false,
       },
@@ -4646,7 +4650,7 @@ test("Builderlab HTTP accepts full agent instructions and isolates the fixed nat
       [
         "viewer",
         "/v1/auth/hosted-site/native-session",
-        "X-Buzz-Builderlab-Revision",
+        "X-Colmenis-Builderlab-Revision",
       ],
       [
         "transcription/calls",
@@ -4663,7 +4667,10 @@ test("Builderlab HTTP accepts full agent instructions and isolates the fixed nat
       });
       const forwarded = await fetch(`${h.base}/api/builderlab/${action}`, {
         method: "POST",
-        headers: { [header]: revision, "X-Buzz-Community": "buzz.example" },
+        headers: {
+          [header]: revision,
+          "X-Colmenis-Community": "colmenis.example",
+        },
         body: JSON.stringify({ fixture: action }),
       });
       expect(forwarded.status).toBe(200);
@@ -4675,8 +4682,12 @@ test("Builderlab HTTP accepts full agent instructions and isolates the fixed nat
       });
     }
     expect(nativeCalls).toHaveLength(3);
-    expect(nativeCalls[0].headers["X-Buzz-Community"]).toBe("buzz.example");
-    expect(nativeCalls[2].headers["X-Buzz-Community"]).toBe("buzz.example");
+    expect(nativeCalls[0].headers["X-Colmenis-Community"]).toBe(
+      "colmenis.example",
+    );
+    expect(nativeCalls[2].headers["X-Colmenis-Community"]).toBe(
+      "colmenis.example",
+    );
   } finally {
     await h.close();
   }

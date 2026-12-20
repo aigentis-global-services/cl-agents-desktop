@@ -83,7 +83,9 @@ test.each(["button", "native menu"])(
       vi.spyOn(HTMLElement.prototype, "getClientRects").mockReturnValue([
         { width: 500, height: 500 },
       ] as unknown as DOMRectList);
-      const request = new Event("buzz:close-active-tab", { cancelable: true });
+      const request = new Event("colmenis:close-active-tab", {
+        cancelable: true,
+      });
       act(() => window.dispatchEvent(request));
       expect(request.defaultPrevented).toBe(true);
     }

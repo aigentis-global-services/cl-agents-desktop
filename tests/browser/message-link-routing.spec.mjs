@@ -57,7 +57,8 @@ async function links(page, app) {
     root.id,
   );
   const plain = app.append("primary", "alpha", "Standalone message");
-  const href = (channel, id) => `buzz://message?channel=${channel}&id=${id}`;
+  const href = (channel, id) =>
+    `colmenis://message?channel=${channel}&id=${id}`;
   const urls = [
     `${href("alpha", reply.id)}&thread=${"f".repeat(64)}`,
     href("alpha", plain.id),
@@ -232,7 +233,7 @@ test("changing tabs cancels offers from retained thread and timeline readers", a
 }) => {
   await page.clock.install();
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-thread-placement.v1", "main"),
+    localStorage.setItem("colmenis-thread-placement.v1", "main"),
   );
   const { activate } = await links(page, app);
   await page.evaluate(() => {
@@ -310,7 +311,7 @@ test("an explicit root link waits for fresh proof when a closed thread has a res
   await expect(row(page, reply.id)).toBeVisible();
   await page
     .locator(
-      '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button[aria-label^="Close "], button[aria-label="Close thread"]',
+      '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button[aria-label^="Close "], button[aria-label="Close thread"]',
     )
     .click();
   await expect(row(page, reply.id)).toHaveCount(0);
@@ -543,10 +544,10 @@ test.describe("Inline thread placement", () => {
     app,
   }) => {
     await page.addInitScript(() => {
-      const key = "buzzodz.plugins.v1";
+      const key = "colmenisodz.plugins.v1";
       const choices = JSON.parse(localStorage.getItem(key) ?? "null") ?? {
         version: 3,
-        enabled: { "buzz.reminders": false, "buzz.workflows": false },
+        enabled: { "colmenis.reminders": false, "colmenis.workflows": false },
       };
       // The catch-all panel fixture claims links opened from the side pane.
       choices.enabled["fixture.notes"] = false;
@@ -568,7 +569,7 @@ test.describe("Inline thread placement", () => {
       false,
       linkedRoot.id,
     );
-    const url = `buzz://message?channel=alpha&id=${linked.id}&thread=${linkedRoot.id}`;
+    const url = `colmenis://message?channel=alpha&id=${linked.id}&thread=${linkedRoot.id}`;
     const source = app.append(
       "primary",
       "alpha",

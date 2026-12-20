@@ -349,7 +349,7 @@ function Fixture() {
           />
         ) : (
           <GitHubBody
-            url="https://github.com/block/buzz-app/pull/1473"
+            url="https://github.com/aigentis-global-services/cl-agents-desktop/pull/1473"
             body="![Tall screenshot](https://user-images.githubusercontent.com/fixture/tall.png)"
           />
         )}
@@ -361,7 +361,7 @@ function Fixture() {
       <p
         style={{ color: "var(--text-subtle)", fontSize: 12, marginBottom: 12 }}
       >
-        BUZZ · MEDIA REVIEW
+        COLMENIS · MEDIA REVIEW
       </p>
       <h1 style={{ fontSize: 28, marginBottom: 12 }}>Video and photo review</h1>
       <p style={{ color: "var(--text-subtle)", marginBottom: 32 }}>

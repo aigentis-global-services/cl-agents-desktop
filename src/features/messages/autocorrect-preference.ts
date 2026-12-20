@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
 import type { DeviceSetting } from "../../shared/device-settings";
 
-const preferenceKey = "buzz-message-autocorrect.v1";
-const changedEvent = "buzz-message-autocorrect-changed";
+const preferenceKey = "colmenis-message-autocorrect.v1";
+const changedEvent = "colmenis-message-autocorrect-changed";
 let unsavedPreference: boolean | undefined;
 
 /** Device-local opt-in to native spelling correction in the message composer. */

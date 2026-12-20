@@ -35,7 +35,8 @@ const samples: [Sample, ...Sample[]] = [
   {
     label: "Information",
     title: "Update available",
-    description: "Restart Buzz when you’re ready to use the latest version.",
+    description:
+      "Restart Colmenis when you’re ready to use the latest version.",
     tone: "info",
     action: "Restart",
     dismissible: true,

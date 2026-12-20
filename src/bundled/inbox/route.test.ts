@@ -17,7 +17,7 @@ it.each([
   { sender: "everyone" },
   { activity: "dms", sender: "agents", show: "archived", attention: "unread" },
   { drafts: true },
-  // buzz:// plugin links carry every route value as a string.
+  // colmenis:// plugin links carry every route value as a string.
   { drafts: "true" },
 ])("accepts the filter params %j", (params) => {
   expect(isInboxRoute(params)).toBe(true);
@@ -55,7 +55,7 @@ it("reads a route only from a version 1 page target", () => {
     routeOf({
       version: 1,
       kind: "page",
-      pluginId: "buzz.inbox",
+      pluginId: "colmenis.inbox",
       pageId: "inbox",
     }),
   ).toBeUndefined();
@@ -63,7 +63,7 @@ it("reads a route only from a version 1 page target", () => {
     routeOf({
       version: 1,
       kind: "page",
-      pluginId: "buzz.inbox",
+      pluginId: "colmenis.inbox",
       pageId: "inbox",
       route: { version: 2, params },
     }),

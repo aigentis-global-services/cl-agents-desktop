@@ -22,17 +22,19 @@ Colmenis never installs a Buzz update.
 | Agents, their settings and secrets | No | Set them up again in Colmenis |
 | Settings, window state, drafts and other local data | No | Set them again |
 
-Colmenis uses the application identifier `com.colmenis.buzz.desktop`, while
-Buzz uses `xyz.block.buzz.desktop`. That identifier names the app's data
+Colmenis uses the application identifier `com.colmenis.desktop` (earlier
+Colmenis builds used `com.colmenis.buzz.desktop`; their data moves on first
+launch), while Buzz uses `xyz.block.buzz.desktop`. That identifier names the app's data
 folders and its secure-storage (keychain) entries, so Colmenis never sees
 Buzz's data. Colmenis reads nothing Buzz saved. The only earlier data it can
 import comes from the much older Buzz Classic app (`xyz.block.buzz.app`), not
 from current Buzz.
 
 Buzz and Colmenis are separate apps, so both can be installed at the same time.
-Installing Colmenis doesn't change or delete anything Buzz saved. Both apps
-open `buzz://` links, so while both are installed, the system may open a link
-in either one.
+Installing Colmenis doesn't change or delete anything Buzz saved. Colmenis
+opens `colmenis://` links and, for links written before its rename, `buzz://`
+links. Buzz opens `buzz://` links too, so while both are installed, the system
+may open a `buzz://` link in either one.
 
 ## Move your identity
 

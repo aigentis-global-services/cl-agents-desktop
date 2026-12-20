@@ -1,5 +1,5 @@
-import type { AddedTool } from "../../buzz-mcp/session-tools";
-import type { BuzzClient } from "../../buzz-mcp/client";
+import type { AddedTool } from "../../colmenis-mcp/session-tools";
+import type { ColmenisClient } from "../../colmenis-mcp/client";
 import {
   DocConflict,
   docAddress,
@@ -22,7 +22,7 @@ const string = (args: Record<string, unknown>, key: string) => {
   return args[key] as string;
 };
 const asReader =
-  (client: BuzzClient): DocRead =>
+  (client: ColmenisClient): DocRead =>
   (filters) =>
     client.query(filters);
 const format = (doc: Doc, community: string) =>
@@ -40,9 +40,9 @@ const format = (doc: Doc, community: string) =>
 /** Reads and content writes always use the caller's custody/relay connection.
  * The owner's coordinator allocates new storage and admits only the verified creating agent. */
 export function docTools(
-  current: (client: BuzzClient) => DocsWorkspace | undefined,
+  current: (client: ColmenisClient) => DocsWorkspace | undefined,
 ): AddedTool[] {
-  function workspace(client: BuzzClient) {
+  function workspace(client: ColmenisClient) {
     const value = current(client);
     if (
       !value ||
@@ -54,9 +54,9 @@ export function docTools(
       );
     return value;
   }
-  const community = (client: BuzzClient) =>
+  const community = (client: ColmenisClient) =>
     workspace(client).session.scope.replace(/:[0-9a-f]{64}$/, "");
-  const requireWrites = (client: BuzzClient) => {
+  const requireWrites = (client: ColmenisClient) => {
     const value = workspace(client);
     if (!value.session.configArtifactWriter)
       throw new Error(

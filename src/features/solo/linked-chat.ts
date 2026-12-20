@@ -1,4 +1,4 @@
-import { parseBuzzLink } from "../navigation/buzz-links";
+import { parseColmenisLink } from "../navigation/colmenis-links";
 import { readView } from "../../shared/view-state";
 
 /** One unsent shortcut; the link itself is ordinary editable message content. */
@@ -17,7 +17,7 @@ export function readLinkedChat(
     typeof value.channelId !== "string"
   )
     return;
-  const target = parseBuzzLink(value.link);
+  const target = parseColmenisLink(value.link);
   if (target?.format !== "legacy" || target.channelId !== value.channelId)
     return;
   return value as LinkedChat;

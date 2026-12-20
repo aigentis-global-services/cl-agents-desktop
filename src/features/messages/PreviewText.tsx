@@ -12,7 +12,10 @@ import {
   LinkContentContext,
 } from "../conversation/LinkLabelContext";
 import { useChannelIdentityNames } from "../identity-names/react";
-import { buzzLinkKind, parseBuzzLink } from "../navigation/buzz-links";
+import {
+  colmenisLinkKind,
+  parseColmenisLink,
+} from "../navigation/colmenis-links";
 import { spoilerText } from "../notifications/content";
 import { profileKey } from "../profiles/target";
 import { PROFILE_CACHE_BASE } from "../relay/budget";
@@ -93,7 +96,8 @@ const flatChip = (text: string) => {
 
 /** A link that names a channel or a message in one, which previews show by
  * the channel's name as the conversation does. */
-const channelLink = (url: string) => parseBuzzLink(url)?.format === "legacy";
+const channelLink = (url: string) =>
+  parseColmenisLink(url)?.format === "legacy";
 
 const unsubscribed = () => () => {};
 
@@ -116,7 +120,7 @@ function ChannelName({
   const chat = useSyncExternalStore(
     channels?.subscribeList ?? unsubscribed,
     () => {
-      const link = parseBuzzLink(url);
+      const link = parseColmenisLink(url);
       return link?.format === "legacy"
         ? linkedSoloChatName(link, channels?.list().channels)
         : "";
@@ -139,7 +143,7 @@ function ChannelName({
           {/* The label shows a channel's "#" as its icon, which is hidden
             from readers, so they still hear the "#" once. */}
           {kind !== "chat" &&
-            buzzLinkKind(url) === "channel" &&
+            colmenisLinkKind(url) === "channel" &&
             label.startsWith("#") && <span className="sr-only">#</span>}
           <LinkLabel href={url} label={label} />
         </LinkChannelKindContext>
@@ -316,7 +320,7 @@ export function PreviewText({
     if (!shown.near) return [{ text }];
     const parsed: Labels = edited ? [] : JSON.parse(labels);
     const named = parsed.length > 0 && mayName(text, parsed);
-    if (!named && !/buzz:\/\//i.test(text)) return [{ text }];
+    if (!named && !/(?:colmenis|buzz):\/\//i.test(text)) return [{ text }];
     const bound = named ? parsed : [];
     const key = JSON.stringify([bound, seams, content, full, text, start]);
     return recentParts(key, () => {

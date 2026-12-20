@@ -19,8 +19,8 @@ import type { ShortcutsService } from "../../features/shortcuts/service";
 import { HOST_SHORTCUT_ORDER } from "../shortcuts";
 import styles from "./FindInPage.module.css";
 
-const MATCHES = "buzz-find";
-const ACTIVE = "buzz-find-active";
+const MATCHES = "colmenis-find";
+const ACTIVE = "colmenis-find-active";
 /** Typing waits this long; arriving messages recount after a longer pause. */
 const TYPING_DELAY = 100;
 const MUTATION_DELAY = 250;

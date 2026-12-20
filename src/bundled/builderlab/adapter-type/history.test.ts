@@ -17,12 +17,12 @@ const prompt = [
   "Scope: thread",
   "</context>",
   "",
-  '<buzz-event type="@mention">',
+  '<colmenis-event type="@mention">',
   `Event ID: ${mention}`,
   "Channel: alpha",
   "From: Ada. This sender is your owner.",
   "Content: fix &lt;this&gt; &amp; ship",
-  "</buzz-event>",
+  "</colmenis-event>",
 ].join("\n");
 const text = (value: string) => ({
   type: "MESSAGE_TYPE_TEXT",
@@ -76,7 +76,7 @@ it("groups stored messages into the turns that started before them", () => {
         content: [
           { type: "MESSAGE_TYPE_THINKING", thinking: { thinking: "Plan" } },
           request("c1", "developer__shell", { command: "ls" }),
-          request("c2", "buzz__send", { text: "Shipped" }),
+          request("c2", "colmenis__send", { text: "Shipped" }),
         ],
       },
       {
@@ -470,10 +470,10 @@ it("names an exact event record's sender when the server read none", () => {
   const ada = "a".repeat(64);
   const record = (pubkey: string) =>
     [
-      "<buzz-event>",
+      "<colmenis-event>",
       JSON.stringify({ id: mention, pubkey, content: "fix it" }),
       `Request: ${JSON.stringify("fix it")}`,
-      "</buzz-event>",
+      "</colmenis-event>",
     ].join("\n");
   const read = (raw: string, name?: (pubkey: string) => string | undefined) =>
     sessionTurns(

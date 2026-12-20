@@ -97,7 +97,7 @@ it("adds no Settings tab when the host has nothing to set", () => {
 it("moves both synced histories into a collapsed Settings disclosure", async () => {
   const side = (name: "settings" | "instructions") => ({
     side: name,
-    expected: { channel: "c", d: name, type: `buzz.agent.${name}` },
+    expected: { channel: "c", d: name, type: `colmenis.agent.${name}` },
     head: undefined,
     version: 0,
   });
@@ -143,8 +143,8 @@ it("moves both synced histories into a collapsed Settings disclosure", async () 
 it("adds plugin tabs to each agent shown unless their `when` says otherwise, alongside Settings and Memory", () => {
   const tab = (id: string, when?: (agent: Agent) => boolean) => ({
     id,
-    key: `buzz.example/${id}`,
-    pluginId: "buzz.example",
+    key: `colmenis.example/${id}`,
+    pluginId: "colmenis.example",
     revision: "1",
     title: id,
     component: ({
@@ -185,14 +185,14 @@ it("adds plugin tabs to each agent shown unless their `when` says otherwise, alo
     }).map((tab) => tab.value);
   expect(values("here")).toEqual([
     "agent:settings",
-    "agent:added:buzz.example/every",
-    "agent:added:buzz.example/local",
+    "agent:added:colmenis.example/every",
+    "agent:added:colmenis.example/local",
     "agent:access",
     "agent:memory",
   ]);
   // Settings (version history) stays local; a tab without `when` is for hosted agents too.
   expect(values("hosted")).toEqual([
-    "agent:added:buzz.example/every",
+    "agent:added:colmenis.example/every",
     "agent:memory",
   ]);
   expect(values("elsewhere")).toEqual([]);
@@ -206,7 +206,7 @@ it("adds plugin tabs to each agent shown unless their `when` says otherwise, alo
       memories: undefined,
       openLink: (target) => opened.push(target) > 0,
     })
-      .find((tab) => tab.value === "agent:added:buzz.example/every")
+      .find((tab) => tab.value === "agent:added:colmenis.example/every")
       ?.render(),
   );
   screen.getByText("every Ada").click();

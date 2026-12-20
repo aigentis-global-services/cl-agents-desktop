@@ -325,7 +325,7 @@ for (const platform of ["MacIntel", "Linux x86_64"]) {
         await page.evaluate((key) => {
           localStorage.setItem(key, "on");
           window.dispatchEvent(new StorageEvent("storage", { key }));
-        }, "buzz-terminal-option-meta.v1");
+        }, "colmenis-terminal-option-meta.v1");
         await page.keyboard.press("Alt+KeyB");
         expected.push({ data: "\x1bb", source: "user" });
         await expect.poll(generated).toEqual(expected);
@@ -595,7 +595,7 @@ test("real xterm retains output across detach, handles input and resize, and doe
     await expect(splash).toBeVisible();
     await expect(input).toHaveText('""');
     await page.screenshot({
-      path: test.info().outputPath("buzzterm-light.png"),
+      path: test.info().outputPath("colmenis-terminal-light.png"),
     });
     const xterm = page.locator(".xterm-scrollable-element");
     const assertAnsiContrast = async () => {
@@ -641,7 +641,7 @@ test("real xterm retains output across detach, handles input and resize, and doe
     await assertAnsiContrast();
     const assertSystemAppearance = async () => {
       const actual = await xterm.evaluate((viewport) => {
-        const element = viewport.closest("[data-buzz-ui]");
+        const element = viewport.closest("[data-colmenis-ui]");
         const css = getComputedStyle(element);
         const probe = document.createElement("span");
         probe.style.backgroundColor = "var(--bg-panel)";
@@ -679,7 +679,7 @@ test("real xterm retains output across detach, handles input and resize, and doe
     await assertAnsiContrast();
     expect(await assertSystemAppearance()).toBe(12);
     await page.screenshot({
-      path: test.info().outputPath("buzzterm-dark.png"),
+      path: test.info().outputPath("colmenis-terminal-dark.png"),
     });
     expect(
       await page.evaluate(
@@ -688,7 +688,7 @@ test("real xterm retains output across detach, handles input and resize, and doe
     ).toBe(true);
 
     await expect(page.locator(".xterm-rows")).toContainText(
-      "BUZZ_RENDERER_READY",
+      "COLMENIS_RENDERER_READY",
     );
     await page.locator(".xterm-helper-textarea").focus();
     await page.keyboard.type("hello");
@@ -699,7 +699,7 @@ test("real xterm retains output across detach, handles input and resize, and doe
     await expect(input).toHaveText('"hello\\u0003"');
     await button("Alternate screen").click();
     await expect(page.locator(".xterm-rows")).toContainText(
-      "BUZZ_RENDERER_READY",
+      "COLMENIS_RENDERER_READY",
     );
     await button("Enlarge text").click();
     await expect(page.locator("html")).toHaveCSS("font-size", "24px");
@@ -713,7 +713,7 @@ test("real xterm retains output across detach, handles input and resize, and doe
     await button("Toggle theme").click(); // Reopen must pick up hidden appearance changes.
     await button("Toggle mount").click();
     await expect(page.locator(".xterm-rows")).toContainText(
-      "BUZZ_RENDERER_READY",
+      "COLMENIS_RENDERER_READY",
     );
     await expect(splash).toHaveCount(0);
     await expect
@@ -743,7 +743,7 @@ test("real xterm retains output across detach, handles input and resize, and doe
     await expect(splash).toHaveCount(0); // 3s, not the old 4.5s.
     await page.clock.resume();
     await expect(page.locator(".xterm-rows")).toContainText(
-      "BUZZ_RENDERER_READY",
+      "COLMENIS_RENDERER_READY",
     );
     // Small terminals retain readable branding instead of clipped block art.
     await page.setViewportSize({ width: 400, height: 600 });
@@ -784,7 +784,7 @@ test("terminal shared controls keep focus, recovery and layout in both modes", a
     );
     const button = (name) => page.getByRole("button", { name, exact: true });
     const launcher = button("Toggle channel terminal");
-    await expect(launcher).toHaveAttribute("data-buzz-ui", "");
+    await expect(launcher).toHaveAttribute("data-colmenis-ui", "");
     await expect(launcher).toHaveCSS("padding-left", "0px");
     await expect(launcher).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await launcher.hover();
@@ -817,7 +817,7 @@ test("terminal shared controls keep focus, recovery and layout in both modes", a
     await expectToken(launcher, "color", "--text-standard");
     await expectToken(launcher, "background-color", "--interaction-pressed");
     const restart = button("Restart");
-    await expect(restart).toHaveClass("buzz-button");
+    await expect(restart).toHaveClass("colmenis-button");
     await expect(restart).toHaveCSS("border-top-width", "0px");
     const hide = button("Hide terminal");
     // Pointer focus is quiet; keyboard navigation paints the actual control.
@@ -954,7 +954,7 @@ test("terminal shared controls keep focus, recovery and layout in both modes", a
       `http://127.0.0.1:${server.httpServer.address().port}/tests/fixtures/terminal-panel.html?short`,
     );
     await page.evaluate(() =>
-      document.documentElement.style.setProperty("--buzz-text-scale", "2"),
+      document.documentElement.style.setProperty("--colmenis-text-scale", "2"),
     );
     await launcher.click();
     await expect(drawer.locator(".xterm-rows")).toContainText("FIXTURE");

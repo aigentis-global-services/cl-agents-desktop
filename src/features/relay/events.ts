@@ -31,7 +31,7 @@ export type ReadFilter = Readonly<{
   "#h"?: readonly string[];
   "#d"?: readonly string[];
   "#p"?: readonly string[];
-  /** Buzz relay extensions for channel history windows. */
+  /** Colmenis relay extensions for channel history windows. */
   top_level?: boolean;
   include_aux?: boolean;
   include_summaries?: boolean;
@@ -39,7 +39,7 @@ export type ReadFilter = Readonly<{
   /** HTTP bridge finite search, home-feed, and thread traversal extensions. */
   search?: string;
   search_mode?: "prefix" | "fulltext";
-  /** Only for relays advertising `buzz-search-sort`. */
+  /** Only for relays advertising `colmenis-search-sort`. */
   search_sort?: "newest";
   page?: number;
   feed_types?: readonly string[];

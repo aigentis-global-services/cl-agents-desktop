@@ -9,7 +9,7 @@ test.use({
   threadUnreadMentions: true,
   inboxDm: true,
   historyCounts: { alpha: 2, beta: 1 },
-  enabledPlugins: ["buzz.reminders"],
+  enabledPlugins: ["colmenis.reminders"],
 });
 
 // Real shell/plugin routing and visible retained reader, beyond direct remount tests.

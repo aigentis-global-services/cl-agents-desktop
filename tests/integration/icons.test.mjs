@@ -84,7 +84,7 @@ test("real local linter rejects upstream imports outside the gateway", () => {
     "@phosphor-icons/react/dist/csr/House",
     "@phosphor-icons/core/assets/regular/house.svg?raw",
   ]) {
-    const dir = mkdtempSync(join(tmpdir(), "buzz-icon-policy-"));
+    const dir = mkdtempSync(join(tmpdir(), "colmenis-icon-policy-"));
     const file = join(dir, "probe.ts");
     writeFileSync(
       file,

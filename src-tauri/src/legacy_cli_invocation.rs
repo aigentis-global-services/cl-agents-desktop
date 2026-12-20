@@ -1,4 +1,4 @@
-//! An old bundle's `buzz` CLI path can resolve to this app's `Buzz` on macOS.
+//! An old bundle's `colmenis` CLI path can resolve to this app's `Colmenis` on macOS.
 //! Recognize only its command names and options, leaving OS launch arguments
 //! and deep links to the desktop host. Never inspect or log command payloads.
 use std::ffi::OsStr;
@@ -105,10 +105,10 @@ mod tests {
     #[test]
     fn preserves_deep_links_and_unrecognized_launch_arguments() {
         for arg in [
-            "buzz://message?channel=messages&id=help",
-            "buzz://channel/general",
-            "buzz://channel/gifs",
-            "buzz://join?relay=wss://example.com&code=notes",
+            "colmenis://message?channel=messages&id=help",
+            "colmenis://channel/general",
+            "colmenis://channel/gifs",
+            "colmenis://join?relay=wss://example.com&code=notes",
             "-psn_0_12345",
             "-NSDocumentRevisionsDebugMode",
             "--allow-file-access-from-files",

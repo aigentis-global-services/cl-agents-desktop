@@ -21,7 +21,7 @@ test.describe("held setup", () => {
       window.__bannerSeen = [];
       window.__bannerObserver = new MutationObserver(() => {
         for (const status of document.querySelectorAll(
-          '[role="status"][aria-label="Live updates limited"], .buzz-toast',
+          '[role="status"][aria-label="Live updates limited"], .colmenis-toast',
         )) {
           window.__bannerSeen.push(status.textContent);
         }
@@ -117,7 +117,7 @@ for (const target of ["alpha", "profiles"]) {
     await page.clock.install();
     if (target === "profiles")
       await page.addInitScript(() =>
-        localStorage.setItem("buzz-appearance.v1", "dark"),
+        localStorage.setItem("colmenis-appearance.v1", "dark"),
       );
     await page.goto(app.origin);
     await openPage(page, "Messages");
@@ -178,7 +178,7 @@ for (const target of ["alpha", "profiles"]) {
       await expect
         .poll(() =>
           page
-            .locator(".buzz-toast")
+            .locator(".colmenis-toast")
             .evaluate((node) => node.getBoundingClientRect().top),
         )
         .toBe(12);

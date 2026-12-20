@@ -18,7 +18,7 @@ test.use({ productionBroker: true, channelLifecycle: true });
 
 async function openChat(page, app, channelId) {
   await page.goto(
-    `${app.origin}/#buzz=${encodeURIComponent(
+    `${app.origin}/#colmenis=${encodeURIComponent(
       JSON.stringify({
         version: 1,
         kind: "conversation",
@@ -39,16 +39,16 @@ async function present(page, { mode, width, scale }) {
   await page.setViewportSize({ width, height: width === 390 ? 720 : 950 });
   await page.evaluate(
     ({ mode, scale }) => {
-      localStorage.setItem("buzz-appearance.v1", mode);
-      localStorage.setItem("buzz-font-scale.v1", String(scale));
-      localStorage.setItem("buzz-accent.v1", "cobalt");
+      localStorage.setItem("colmenis-appearance.v1", mode);
+      localStorage.setItem("colmenis-font-scale.v1", String(scale));
+      localStorage.setItem("colmenis-accent.v1", "cobalt");
     },
     { mode, scale },
   );
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-color-mode", mode);
   await expect(page.locator("html")).toHaveCSS(
-    "--buzz-text-scale",
+    "--colmenis-text-scale",
     String(scale),
   );
 }
@@ -126,11 +126,11 @@ test.describe("owner", () => {
         page.getByRole("option", { name: "View only", exact: true }),
       ).toBeVisible();
       // The popup owns the transition; the nested list has no animations.
-      await expect(page.locator(".buzz-select-popup")).toHaveCSS(
+      await expect(page.locator(".colmenis-select-popup")).toHaveCSS(
         "filter",
         "blur(0px)",
       );
-      await expect(page.locator(".buzz-select-popup")).toHaveCSS(
+      await expect(page.locator(".colmenis-select-popup")).toHaveCSS(
         "opacity",
         "1",
       );

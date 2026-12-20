@@ -62,7 +62,9 @@ test("host shortcuts coexist with an open completion menu and preserve its draft
   await expect
     .poll(() =>
       page.evaluate(() =>
-        document.documentElement.style.getPropertyValue("--buzz-text-scale"),
+        document.documentElement.style.getPropertyValue(
+          "--colmenis-text-scale",
+        ),
       ),
     )
     .toBe("1.1");

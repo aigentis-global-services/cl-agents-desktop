@@ -37,7 +37,11 @@ export function SplitButton({
   ...props
 }: SplitButtonProps) {
   return (
-    <div data-buzz-ui="" className="buzz-split-button" data-variant={variant}>
+    <div
+      data-colmenis-ui=""
+      className="colmenis-split-button"
+      data-variant={variant}
+    >
       {icon ? (
         <Button
           {...props}

@@ -1303,7 +1303,7 @@ function MessageRowContent({
                 <>
                   {remainingThreadAgents.length > 0 ? (
                     <span
-                      className={`${styles.threadWorking} buzz-arrive`}
+                      className={`${styles.threadWorking} colmenis-arrive`}
                       data-thread-working=""
                       aria-hidden="true"
                     >
@@ -1632,7 +1632,7 @@ function MessageRowContent({
               <div className={styles.sentFromThread}>
                 Sent from{" "}
                 <MessageLink
-                  url={`buzz://message?${new URLSearchParams({ channel: row.channelId, id: row.sentFromThread.rootId, thread: row.sentFromThread.rootId })}`}
+                  url={`colmenis://message?${new URLSearchParams({ channel: row.channelId, id: row.sentFromThread.rootId, thread: row.sentFromThread.rootId })}`}
                   registry={extensions?.links}
                   session={session}
                   scope={scope}
@@ -2034,7 +2034,7 @@ function AgentsMessageRow(props: MessageRowProps & { failure?: boolean }) {
             >
               <Collapsible.Trigger
                 ref={trigger}
-                data-buzz-ui=""
+                data-colmenis-ui=""
                 className={styles.audienceLine}
                 aria-label={`${author.name}${to.length ? ` to ${to.map((who) => who.name).join(", ")}` : ""}: ${preview}${row.edited ? " (edited)" : ""}`}
               >
@@ -2199,7 +2199,7 @@ function RelayedMessageRow(props: MessageRowProps) {
             <div className={styles.relayedHeader} data-open={open || undefined}>
               <Collapsible.Trigger
                 ref={trigger}
-                data-buzz-ui=""
+                data-colmenis-ui=""
                 className={styles.relayedTrigger}
                 aria-label={`${agent.name}${chatLabel ? ` from ${chatLabel}` : ""}: ${preview}${row.edited ? " (edited)" : ""}${row.replyCount > 0 ? `, ${row.replyCount === 1 ? "1 reply" : `${row.replyCount} replies`}` : ""}, ${formatFullTimestamp(row.createdAt)}`}
               />
@@ -2234,7 +2234,7 @@ function RelayedMessageRow(props: MessageRowProps) {
                   </span>
                   <span className={styles.relayedChat} data-relayed-source="">
                     <MessageLink
-                      url={`buzz://channel/${encodeURIComponent(chat.id)}`}
+                      url={`colmenis://channel/${encodeURIComponent(chat.id)}`}
                       label={chatLabel}
                       registry={props.extensions?.links}
                       onOpenLink={(url) => props.onOpenLink(url)}
@@ -2380,7 +2380,7 @@ function ThreadTitleRow(props: MessageRowProps) {
               <button
                 ref={trigger}
                 type="button"
-                data-buzz-ui=""
+                data-colmenis-ui=""
                 className={styles.relayedTrigger}
                 aria-label={`Thread by ${name}: ${title}${row.edited ? " (edited)" : ""}, ${formatFullTimestamp(row.createdAt)}`}
                 onClick={(event) => {

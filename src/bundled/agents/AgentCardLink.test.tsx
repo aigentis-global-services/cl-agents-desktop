@@ -45,7 +45,7 @@ it("recognizes only this build's Builderlab share pages", () => {
   expect(
     agentCardLinkId("https://app.builderlabstaging.xyz/a/av_x", staging),
   ).toBe("av_x");
-  // Add to Buzz reads this build's cards, so another environment's link
+  // Add to Colmenis reads this build's cards, so another environment's link
   // stays a web link.
   expect(agentCardLinkId(share, staging)).toBeNull();
   expect(agentCardLinkId("https://builderlab.xyz/agents/tinker")).toBe(
@@ -162,8 +162,8 @@ function setup(read: (id: string) => Promise<AgentCardDraft>) {
   const renderer: Contribution<LinkRenderer> = {
     id: "agent-card",
     title: "Agent card links",
-    key: "buzz.agents/agent-card",
-    pluginId: "buzz.agents",
+    key: "colmenis.agents/agent-card",
+    pluginId: "colmenis.agents",
     revision: "one",
     matches: (url) => agentCardLinkId(url) !== null,
     component: ({ url }) => <AgentCardLink url={url} reads={reads} />,
@@ -206,7 +206,7 @@ it("shows the card's name and picture, and its hover card opens Add to Colmenis"
   expect(card).not.toHaveAttribute("href");
   await user.click(screen.getByRole("button", { name: "Add to Colmenis" }));
   expect(onOpenLink).toHaveBeenCalledExactlyOnceWith(
-    "buzz://agent/new?card=av_Q430oIuy2pHC345U08CVjg",
+    "colmenis://agent/new?card=av_Q430oIuy2pHC345U08CVjg",
   );
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
@@ -231,7 +231,7 @@ it("says so when the host can't open Add to Colmenis", async () => {
     ).getByRole("button", { name: "Add to Colmenis" }),
   );
   expect(onOpenLink).toHaveBeenCalledExactlyOnceWith(
-    "buzz://agent/new?card=av_Q430oIuy2pHC345U08CVjg",
+    "colmenis://agent/new?card=av_Q430oIuy2pHC345U08CVjg",
   );
   expect(screen.getByRole("status")).toHaveTextContent(
     "This Colmenis link couldn’t be opened here.",

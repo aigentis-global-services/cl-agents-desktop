@@ -10,13 +10,13 @@
 # scripts/feed-version-guard.mjs refuses any version not newer than the one the
 # feed serves (downgrade). latest.json is replaced last, CloudFront is
 # invalidated, and the object is read back.
-# Needs GH_TOKEN, GH_REPO, RUNNER_TEMP, BUZZ_UPDATER_PUBLIC_KEY, FEED_BUCKET,
+# Needs GH_TOKEN, GH_REPO, RUNNER_TEMP, COLMENIS_UPDATER_PUBLIC_KEY, FEED_BUCKET,
 # FEED_DISTRIBUTION_ID and AWS credentials for the feed role.
 set -euo pipefail
 
 [[ "$#" -eq 1 ]] || { echo "usage: $0 VERSION" >&2; exit 1; }
 VERSION="$1"
-: "${BUZZ_UPDATER_PUBLIC_KEY:?Set BUZZ_UPDATER_PUBLIC_KEY}"
+: "${COLMENIS_UPDATER_PUBLIC_KEY:?Set COLMENIS_UPDATER_PUBLIC_KEY}"
 : "${FEED_BUCKET:?Set FEED_BUCKET}"
 : "${FEED_DISTRIBUTION_ID:?Set FEED_DISTRIBUTION_ID}"
 host=https://updates.colmenis.ai
@@ -33,9 +33,9 @@ else
 fi
 feed_key="desktop/$channel/latest.json"
 release_prefix="desktop/releases/$VERSION"
-export BUZZ_UPDATER_PUBLIC_KEY
-export BUZZ_UPDATER_ENDPOINT="$host/$feed_key"
-export BUZZ_UPDATER_ASSET_BASE_URL="$host/$release_prefix"
+export COLMENIS_UPDATER_PUBLIC_KEY
+export COLMENIS_UPDATER_ENDPOINT="$host/$feed_key"
+export COLMENIS_UPDATER_ASSET_BASE_URL="$host/$release_prefix"
 
 tag="colmenis-v$VERSION"
 candidate="$RUNNER_TEMP/candidate"
@@ -87,4 +87,4 @@ invalidation=$(aws cloudfront create-invalidation --distribution-id "$FEED_DISTR
 aws cloudfront wait invalidation-completed --distribution-id "$FEED_DISTRIBUTION_ID" --id "$invalidation"
 aws s3api get-object --bucket "$FEED_BUCKET" --key "$feed_key" "$RUNNER_TEMP/served/latest.json" >/dev/null
 cmp "$candidate/latest.json" "$RUNNER_TEMP/served/latest.json"
-echo "Serving $VERSION at $BUZZ_UPDATER_ENDPOINT"
+echo "Serving $VERSION at $COLMENIS_UPDATER_ENDPOINT"

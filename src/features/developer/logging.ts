@@ -12,7 +12,7 @@ export const LOG_LEVELS = {
 export type LogLevel = keyof typeof LOG_LEVELS;
 export const DEFAULT_LOG_LEVEL: LogLevel = "info";
 export const DEVELOPER_SETTINGS_PATH = "/api/dev/settings";
-export const LOG_LEVEL_EVENT = "buzz:log-level";
+export const LOG_LEVEL_EVENT = "colmenis:log-level";
 export function isLogLevel(value: unknown): value is LogLevel {
   return typeof value === "string" && Object.hasOwn(LOG_LEVELS, value);
 }
@@ -50,7 +50,7 @@ export function getLogger(tag: string) {
 }
 
 export const hasDeveloperSettings = () =>
-  import.meta.env?.DEV && import.meta.env.BUZZ_DEV_SETTINGS === "1";
+  import.meta.env?.DEV && import.meta.env.COLMENIS_DEV_SETTINGS === "1";
 let revision = -1;
 function applySettings(value: unknown) {
   if (

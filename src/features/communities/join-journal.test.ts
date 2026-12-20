@@ -4,7 +4,7 @@ import { createJoinJournal } from "./join-journal";
 import * as destinations from "./destination";
 
 const viewer = "a".repeat(64);
-const key = `buzz-community-joins.v1:${viewer}`;
+const key = `colmenis-community-joins.v1:${viewer}`;
 const resolveDestination = destinations.communityDestination;
 function restart(aliases: Record<string, string>) {
   vi.spyOn(destinations, "communityDestination").mockImplementation((value) =>
@@ -35,7 +35,7 @@ it("partitions pending joins by identity and community and fences replaced trans
   expect(journal.latest()).toEqual(other);
 });
 it("preserves malformed recovery data instead of overwriting it before a new claim", () => {
-  const key = `buzz-community-joins.v1:${"a".repeat(64)}`;
+  const key = `colmenis-community-joins.v1:${"a".repeat(64)}`;
   localStorage.setItem(key, "corrupt");
   const journal = createJoinJournal("a".repeat(64));
   expect(() => journal.begin("https://one.test")).toThrow(

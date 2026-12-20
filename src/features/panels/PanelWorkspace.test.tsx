@@ -431,7 +431,7 @@ test("Escape cancelling IME composition does not close the tab", () => {
 // Exercise the exact script evaluated by the native menu, not a second shortcut
 // implementation. Geometry is the only browser-only boundary stubbed in jsdom.
 const requestClose = (
-  tabEvent = "buzz:close-active-tab",
+  tabEvent = "colmenis:close-active-tab",
   browserSessionId: string | null = null,
 ) =>
   new Function(
@@ -548,7 +548,7 @@ test("a consumed native Close request cannot close another workspace", () => {
 // The exact script the native Show Next/Previous Tab items evaluate; Windows
 // and Linux shortcuts dispatch the same events.
 const switchTab = (
-  tabEvent: "buzz:next-tab" | "buzz:previous-tab",
+  tabEvent: "colmenis:next-tab" | "colmenis:previous-tab",
   browserSessionId: string | null = null,
 ) =>
   new Function(
@@ -605,7 +605,7 @@ test.each(["main", "side"])(
       })
       .focus();
     act(() =>
-      expect(requestClose("buzz:close-active-tab", `${pane}-one`)).toBe(
+      expect(requestClose("colmenis:close-active-tab", `${pane}-one`)).toBe(
         "handled",
       ),
     );
@@ -620,8 +620,8 @@ test.each(["main", "side"])(
     const select = vi.fn();
     render(<NativePanes close={() => {}} select={select} />);
     for (const [event, target] of [
-      ["buzz:next-tab", "two"],
-      ["buzz:previous-tab", "three"],
+      ["colmenis:next-tab", "two"],
+      ["colmenis:previous-tab", "three"],
     ] as const) {
       screen
         .getByRole("textbox", {
@@ -642,15 +642,19 @@ test("stale guest requests and guest shortcuts under a modal leave both panes al
   render(<NativePanes close={close} select={select} />);
   screen.getByRole("textbox", { name: "side one draft" }).focus();
   act(() => {
-    expect(requestClose("buzz:close-active-tab", "retired")).toBe("handled");
-    switchTab("buzz:next-tab", "retired");
+    expect(requestClose("colmenis:close-active-tab", "retired")).toBe(
+      "handled",
+    );
+    switchTab("colmenis:next-tab", "retired");
   });
   const dialog = document.createElement("dialog");
   dialog.open = true;
   document.body.append(dialog);
   act(() => {
-    expect(requestClose("buzz:close-active-tab", "main-one")).toBe("handled");
-    switchTab("buzz:next-tab", "main-one");
+    expect(requestClose("colmenis:close-active-tab", "main-one")).toBe(
+      "handled",
+    );
+    switchTab("colmenis:next-tab", "main-one");
   });
   dialog.remove();
   expect(close).not.toHaveBeenCalled();
@@ -670,15 +674,15 @@ test("next and previous tab requests cycle tabs, wrapping, including local detai
   expect(document.documentElement.dataset.keyboardNavigation).toBeUndefined();
   act(() => {
     // No async yield: a held accelerator must see the previous selection.
-    switchTab("buzz:next-tab");
+    switchTab("colmenis:next-tab");
     expect(selectedTab()).toBe("Ada");
-    switchTab("buzz:next-tab");
+    switchTab("colmenis:next-tab");
     expect(selectedTab()).toBe("Harness log");
-    switchTab("buzz:next-tab");
+    switchTab("colmenis:next-tab");
     expect(selectedTab()).toBe("Thread");
-    switchTab("buzz:previous-tab");
+    switchTab("colmenis:previous-tab");
     expect(selectedTab()).toBe("Harness log");
-    switchTab("buzz:previous-tab");
+    switchTab("colmenis:previous-tab");
     expect(selectedTab()).toBe("Ada");
   });
   // Without a main-document keydown, the request itself marks keyboard
@@ -694,7 +698,7 @@ test("tab switching does nothing behind a modal or with a single tab", () => {
       <Fixture />
     </>,
   );
-  act(() => switchTab("buzz:next-tab"));
+  act(() => switchTab("colmenis:next-tab"));
   expect(tab("Thread")).toHaveAttribute("aria-selected", "true");
   expect(document.documentElement.dataset.keyboardNavigation).toBeUndefined();
   view.rerender(
@@ -704,7 +708,7 @@ test("tab switching does nothing behind a modal or with a single tab", () => {
       items={[{ id: "one", label: "One", content: null }]}
     />,
   );
-  const request = new Event("buzz:next-tab", { cancelable: true });
+  const request = new Event("colmenis:next-tab", { cancelable: true });
   act(() => {
     window.dispatchEvent(request);
   });
@@ -720,7 +724,7 @@ test("a modal with its own tabs takes the request at its focused control, not th
         <div
           data-modal-tab-switch=""
           ref={(element) => {
-            element?.addEventListener("buzz:previous-tab", (event) => {
+            element?.addEventListener("colmenis:previous-tab", (event) => {
               event.preventDefault();
               received.push(event.type);
             });
@@ -734,12 +738,12 @@ test("a modal with its own tabs takes the request at its focused control, not th
     </>,
   );
   screen.getByRole("textbox", { name: "Search" }).focus();
-  act(() => switchTab("buzz:previous-tab"));
-  expect(received).toEqual(["buzz:previous-tab"]);
+  act(() => switchTab("colmenis:previous-tab"));
+  expect(received).toEqual(["colmenis:previous-tab"]);
   expect(tab("Thread")).toHaveAttribute("aria-selected", "true");
   // Outside the tabbed region, the modal still keeps the request.
   screen.getByRole("textbox", { name: "Other field" }).focus();
-  act(() => switchTab("buzz:previous-tab"));
+  act(() => switchTab("colmenis:previous-tab"));
   expect(received).toHaveLength(1);
   expect(tab("Thread")).toHaveAttribute("aria-selected", "true");
 });
@@ -752,7 +756,7 @@ test("a consumed tab switch request cannot switch another workspace", () => {
       <Fixture />
     </>,
   );
-  act(() => switchTab("buzz:next-tab"));
+  act(() => switchTab("colmenis:next-tab"));
   expect(
     screen
       .getAllByRole("tab", { name: "Thread" })

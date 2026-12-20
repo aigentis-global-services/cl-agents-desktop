@@ -74,7 +74,7 @@ const codex = [
 ];
 
 test("accepts thread links, not arbitrary URLs", () => {
-  assert.equal(threadId(`buzz://message?id=${id}`), id);
+  assert.equal(threadId(`colmenis://message?id=${id}`), id);
   assert.throws(() => threadId(`https://example.com/?id=${id}`));
   assert.throws(() => threadId("bad"));
 });
@@ -292,7 +292,7 @@ test("Claude shows a send as posted only once its result confirms it", () => {
   const send = (id, text) => ({
     type: "tool_use",
     id,
-    name: "mcp__buzz__send",
+    name: "mcp__colmenis__send",
     input: { audience: "everyone", text },
   });
   const records = [
@@ -410,7 +410,7 @@ test("names each matching session's agent and opens the one picked", async (t) =
       content: [
         {
           type: "input_text",
-          text: `You are codex00 (pubkey ${pubkey}), a coding agent in Buzz.`,
+          text: `You are codex00 (pubkey ${pubkey}), a coding agent in Colmenis.`,
         },
       ],
     },

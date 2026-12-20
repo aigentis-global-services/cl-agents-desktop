@@ -41,7 +41,7 @@ it("leaves cancelled sends out of the count and disables Cancel once nothing is 
       <BackgroundUploadStatus
         session={session}
         focusTarget={focusTarget}
-        here="buzz://channel/elsewhere"
+        here="colmenis://channel/elsewhere"
       />
     </>,
   );
@@ -53,7 +53,7 @@ it("leaves cancelled sends out of the count and disables Cancel once nothing is 
         session,
         name,
         name,
-        { name, link: `buzz://channel/${name}` },
+        { name, link: `colmenis://channel/${name}` },
         [ready(`${index}.txt`)],
         () => held[index]?.promise,
         () => true,

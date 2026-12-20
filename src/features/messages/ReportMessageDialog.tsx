@@ -8,7 +8,7 @@ import { Radio, RadioGroup } from "../../shared/design-system/ui/RadioGroup";
 import { Textarea } from "../../shared/design-system/ui/Textarea";
 import type { ReportType } from "../relay/messages";
 
-/** Same order and copy as Buzz desktop; `other` reads as the fallback. */
+/** Same order and copy as Colmenis desktop; `other` reads as the fallback. */
 const CATEGORIES: readonly (readonly [ReportType, string])[] = [
   ["spam", "Spam"],
   ["profanity", "Profanity or hate speech"],

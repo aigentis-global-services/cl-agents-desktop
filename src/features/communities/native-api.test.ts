@@ -26,7 +26,7 @@ let respond: (
 beforeEach(() => {
   requests.length = 0;
   vi.stubGlobal("navigator", { platform: "MacIntel" });
-  vi.stubEnv("VITE_BUZZ_LIVE", "0");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "0");
   vi.stubGlobal(
     "fetch",
     vi.fn(() => {
@@ -366,7 +366,7 @@ it("signs the NIP-43 leave request for the community and classifies the relay's 
 });
 
 it("keeps development requests on the existing broker even inside Tauri", async () => {
-  vi.stubEnv("VITE_BUZZ_LIVE", "1");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "1");
   vi.mocked(fetch).mockResolvedValue(
     Response.json({ name: "Development", policy: null }),
   );

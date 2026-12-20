@@ -1,7 +1,7 @@
 // A remote agent's stored sessions as the host's turn-transcript model.
 // Builderlab keeps the messages; nothing here writes or keeps them.
 import { npubEncode } from "nostr-tools/nip19";
-import { isMessageTool } from "../../../buzz-mcp/message-tools";
+import { isMessageTool } from "../../../colmenis-mcp/message-tools";
 import { readEventBody } from "../../../features/agent-harness/turn-records";
 import {
   type PromptSection,
@@ -55,7 +55,7 @@ const REMOVAL_STATES = [
 /** The prompt composer escapes these in every value it writes. */
 const decodeEntities = (text: string) =>
   text.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-/** A prompt's Buzz event, as the server read it from the prompt it composed. */
+/** A prompt's Colmenis event, as the server read it from the prompt it composed. */
 type PromptEvent = Readonly<{ pubkey?: string; label?: string }>;
 const PUBKEY = /^[0-9a-f]{64}$/;
 /** For a server that does not read senders, only the keys of the prompt's
@@ -63,7 +63,9 @@ const PUBKEY = /^[0-9a-f]{64}$/;
 const recordedSenders = (sections: readonly PromptSection[]) =>
   sections.flatMap(({ tag, body }): PromptEvent[] => {
     const record =
-      tag === "buzz-event" || tag === STEER ? readEventBody(body) : undefined;
+      tag === "colmenis-event" || tag === STEER
+        ? readEventBody(body)
+        : undefined;
     return record && PUBKEY.test(record.pubkey)
       ? [{ pubkey: record.pubkey }]
       : [];
@@ -231,7 +233,7 @@ export function sessionTurns(
         try {
           args = object(JSON.parse(input));
         } catch {}
-        const posted = /^(?:mcp__)?buzz__(\w+)$/.exec(title)?.[1];
+        const posted = /^(?:mcp__)?(?:colmenis|buzz)__(\w+)$/.exec(title)?.[1];
         if (posted && isMessageTool(posted) && str(args?.text).trim()) {
           const message: TranscriptItem & { posted?: boolean } = {
             id: key,

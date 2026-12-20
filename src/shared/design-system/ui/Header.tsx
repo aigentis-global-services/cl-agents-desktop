@@ -41,29 +41,35 @@ function ContentHeader({
   const Heading = `h${level}` as "h1" | "h2" | "h3" | "h4";
   return (
     <div
-      data-buzz-ui=""
-      className="buzz-content-header"
+      data-colmenis-ui=""
+      className="colmenis-content-header"
       data-inline={inline || undefined}
       data-align={align === "start" ? undefined : align}
     >
       {icon && (
-        <span className="buzz-content-header-icon" aria-hidden="true">
+        <span className="colmenis-content-header-icon" aria-hidden="true">
           {icon}
         </span>
       )}
-      <div className="buzz-content-header-copy">
-        {eyebrow && <p className="buzz-content-header-eyebrow">{eyebrow}</p>}
+      <div className="colmenis-content-header-copy">
+        {eyebrow && (
+          <p className="colmenis-content-header-eyebrow">{eyebrow}</p>
+        )}
         <Heading
           id={id}
           ref={ref}
           tabIndex={tabIndex}
-          className="buzz-content-header-title"
+          className="colmenis-content-header-title"
         >
           {title}
         </Heading>
-        {subtitle && <p className="buzz-content-header-subtitle">{subtitle}</p>}
+        {subtitle && (
+          <p className="colmenis-content-header-subtitle">{subtitle}</p>
+        )}
       </div>
-      {actions && <div className="buzz-content-header-actions">{actions}</div>}
+      {actions && (
+        <div className="colmenis-content-header-actions">{actions}</div>
+      )}
     </div>
   );
 }

@@ -71,7 +71,7 @@ it.each([true, false])(
   "reads cached Recommended policy and its device fallback (offered=%s)",
   async (available) => {
     vi.stubEnv(
-      "VITE_BUZZ_RECOMMENDED_AGENT",
+      "VITE_COLMENIS_RECOMMENDED_AGENT",
       JSON.stringify([
         {
           harness: "claude-code",

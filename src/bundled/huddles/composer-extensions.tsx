@@ -17,7 +17,7 @@ import { ResourcePicker } from "../repos/ResourcePicker";
 
 /** Native companions reuse bundled tools only while their main-app contribution is enabled. */
 const tools = (gifRequests?: GifRequests): Record<string, ComposerTool> => ({
-  "buzz.emoji/picker": {
+  "colmenis.emoji/picker": {
     id: "picker",
     title: "Emoji",
     component: ({ session, scope, disabled, insertText }) => (
@@ -30,7 +30,7 @@ const tools = (gifRequests?: GifRequests): Record<string, ComposerTool> => ({
       />
     ),
   },
-  "buzz.mentions/picker": {
+  "colmenis.mentions/picker": {
     id: "picker",
     title: "Mentions",
     order: -10,
@@ -52,28 +52,28 @@ const tools = (gifRequests?: GifRequests): Record<string, ComposerTool> => ({
       />
     ),
   },
-  "buzz.repos/resources": {
+  "colmenis.repos/resources": {
     id: "resources",
     title: "Issues and pull requests",
     component: ResourcePicker,
   },
 });
 const completions: Record<string, ComposerCompletion> = {
-  "buzz.emoji/typeahead": {
+  "colmenis.emoji/typeahead": {
     id: "typeahead",
     title: "Emoji",
     order: 0,
     match: ({ text, start }) => emojiQuery(text, start),
     component: EmojiCompletion,
   },
-  "buzz.mentions/typeahead": {
+  "colmenis.mentions/typeahead": {
     id: "typeahead",
     title: "Mention",
     order: -10,
     match: ({ text, start }) => mentionQuery(text, start),
     component: MentionCompletion,
   },
-  "buzz.channels/channel-typeahead": {
+  "colmenis.channels/channel-typeahead": {
     id: "channel-typeahead",
     title: "Channel",
     match: ({ text, start }) => channelQuery(text, start),

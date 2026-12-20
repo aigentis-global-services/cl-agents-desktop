@@ -10,7 +10,7 @@ import { communityDestination } from "../communities/destination";
 export function externalMcpEnabled(community: string | null) {
   if (!community) return false;
   try {
-    return (import.meta.env.VITE_BUZZ_EXTERNAL_MCP_COMMUNITIES ?? "")
+    return (import.meta.env.VITE_COLMENIS_EXTERNAL_MCP_COMMUNITIES ?? "")
       .split(" ")
       .includes(communityDestination(community).url);
   } catch {
@@ -47,7 +47,7 @@ export function parseExternalAuthorization(
   raw: string,
 ): ExternalAuthorization | null {
   try {
-    if (raw.length > 4096 || !/^buzz:\/\/mcp-authorize\/?\?/.test(raw))
+    if (raw.length > 4096 || !/^colmenis:\/\/mcp-authorize\/?\?/.test(raw))
       return null;
     const url = new URL(raw);
     if (
@@ -65,7 +65,7 @@ export function parseExternalAuthorization(
       return null;
     const value = Object.fromEntries(url.searchParams);
     const callback =
-      /^http:\/\/127\.0\.0\.1:([1-9][0-9]{3,4})\/buzz\/authorize$/.exec(
+      /^http:\/\/127\.0\.0\.1:([1-9][0-9]{3,4})\/colmenis\/authorize$/.exec(
         value.callback ?? "",
       );
     const scope = value.scope?.split(" ") ?? [];

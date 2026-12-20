@@ -37,7 +37,7 @@ Detect existing local state before initialization creates it:
 
 - Native: the plugin-profile directory already exists. Older catalog reads made
   that directory and its lock file even if no `registry.json` was saved.
-- Browser: plugin settings or a `buzz-client.v1:<viewer>` record already exists.
+- Browser: plugin settings or a `colmenis-client.v1:<viewer>` record already exists.
   The app reads the plugin catalog before initializing client storage.
 
 A new device, new local profile, or cleared browser storage counts as fresh,

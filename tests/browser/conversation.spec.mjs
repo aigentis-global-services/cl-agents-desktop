@@ -17,11 +17,11 @@ test("independent packed author consumer and native-installed contribution survi
   page,
 }) => {
   test.setTimeout(240000);
-  const temp = await mkdtemp(join(tmpdir(), "buzz-conversation-proof-"));
+  const temp = await mkdtemp(join(tmpdir(), "colmenis-conversation-proof-"));
   let server;
   try {
     const author = join(temp, "author");
-    const archive = join(temp, "buzz-author.tgz");
+    const archive = join(temp, "colmenis-author.tgz");
     run("pnpm", ["author:build", author]);
     run("pnpm", ["pack", "--out", archive], author);
     const source = join(temp, "consumer");
@@ -403,7 +403,7 @@ test("independent packed author consumer and native-installed contribution survi
     const textarea = await draft.elementHandle();
     expect(
       await page.evaluate(() =>
-        window.conversationFixture.change("disable", "buzz.mentions"),
+        window.conversationFixture.change("disable", "colmenis.mentions"),
       ),
     ).toBe(false);
     await expect(
@@ -458,7 +458,7 @@ test("independent packed author consumer and native-installed contribution survi
     await expect(page.locator('img[src*="reaction.png"]')).toHaveCount(1);
     expect(
       await page.evaluate(() =>
-        window.conversationFixture.change("disable", "buzz.emoji"),
+        window.conversationFixture.change("disable", "colmenis.emoji"),
       ),
     ).toBe(false);
     await expect(

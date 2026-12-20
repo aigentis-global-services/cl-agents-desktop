@@ -1,12 +1,12 @@
-import { parseBuzzLink } from "../navigation/buzz-links";
+import { parseColmenisLink } from "../navigation/colmenis-links";
 
 type LinkPart = { text: string; url?: string; label?: string };
 
 function validUrl(url: string): boolean {
   try {
     const parsed = new URL(url);
-    return parsed.protocol === "buzz:"
-      ? !!parseBuzzLink(url)
+    return parsed.protocol === "colmenis:"
+      ? !!parseColmenisLink(url)
       : (parsed.protocol === "https:" || parsed.protocol === "http:") &&
           !parsed.username &&
           !parsed.password;
@@ -97,7 +97,7 @@ export function messageLinkParts(
   let offset = 0;
   // CJK punctuation ends a bare URL, except 。．｡ before a host label (URLs read them as dots).
   for (const match of content.matchAll(
-    /(?<!\\)\[((?:\\[^\r\n]|[^[\]\\\r\n])+)\]\\?\(|<(?:https?|buzz):\/\/[^\s<>"`]+>|(?:https?|buzz):\/\/(?:[^\s<>"`:/?#，。、．！？；：＂＇（）［］｛｝「」『』《》【】〈〉〔〕〖〗〝〞〟｡｢｣､“”‘’…～〜]|[。．｡](?=[a-z\d-]+(?![a-z\d-]|:\/\/)))*(?:[:/?#][^\s<>"`，。、．！？；：＂＇（）［］｛｝「」『』《》【】〈〉〔〕〖〗〝〞〟｡｢｣､“”‘’…～〜]*)?/gi,
+    /(?<!\\)\[((?:\\[^\r\n]|[^[\]\\\r\n])+)\]\\?\(|<(?:https?|colmenis|buzz):\/\/[^\s<>"`]+>|(?:https?|colmenis|buzz):\/\/(?:[^\s<>"`:/?#，。、．！？；：＂＇（）［］｛｝「」『』《》【】〈〉〔〕〖〗〝〞〟｡｢｣､“”‘’…～〜]|[。．｡](?=[a-z\d-]+(?![a-z\d-]|:\/\/)))*(?:[:/?#][^\s<>"`，。、．！？；：＂＇（）［］｛｝「」『』《》【】〈〉〔〕〖〗〝〞〟｡｢｣､“”‘’…～〜]*)?/gi,
   )) {
     if (match.index < offset) continue;
     if (match[1] !== undefined) {

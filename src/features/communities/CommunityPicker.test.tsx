@@ -532,7 +532,7 @@ it("copies the canonical community origin and reports the outcome", async () => 
   );
   expect(write).toHaveBeenCalledWith(primary);
   const copied = await screen.findByText("Community URL copied.");
-  expect(copied.closest(".buzz-toast")).not.toBeNull();
+  expect(copied.closest(".colmenis-toast")).not.toBeNull();
   await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
 
   menu = await openMenu("Primary");
@@ -911,7 +911,10 @@ it("removes a community whose relay cannot be reached from this device without c
   const notice = await screen.findByText(
     "Secondary — https://secondary.example was removed from this device. Its relay didn’t confirm the leave, so you may still be a member.",
   );
-  expect(notice.closest(".buzz-toast")).toHaveAttribute("data-type", "success");
+  expect(notice.closest(".colmenis-toast")).toHaveAttribute(
+    "data-type",
+    "success",
+  );
   // Only the failed leave reached for the relay.
   expect(h.leaveRequests()).toHaveLength(1);
   expect(h.leave).toHaveBeenCalledExactlyOnceWith(secondary, { purge: true });
@@ -972,7 +975,10 @@ it("keeps the community when this device cannot save its removal", async () => {
   const notice = await screen.findByText(
     "Couldn’t remove Secondary — https://secondary.example from this device (Setting the value exceeded the quota). Try again.",
   );
-  expect(notice.closest(".buzz-toast")).toHaveAttribute("data-type", "error");
+  expect(notice.closest(".colmenis-toast")).toHaveAttribute(
+    "data-type",
+    "error",
+  );
   expect(h.onSelect).not.toHaveBeenCalled();
   await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   expect(button("Secondary")).toBeInTheDocument();
@@ -1011,8 +1017,11 @@ it.each([
     const dialog = await askToLeave(user, "Secondary");
     await user.click(confirmLeave(dialog));
     const notice = await screen.findByText(toast);
-    expect(notice.closest(".buzz-toast")).not.toBeNull();
-    expect(notice.closest(".buzz-toast")).toHaveAttribute("data-type", "info");
+    expect(notice.closest(".colmenis-toast")).not.toBeNull();
+    expect(notice.closest(".colmenis-toast")).toHaveAttribute(
+      "data-type",
+      "info",
+    );
     expect(h.leave).toHaveBeenCalledTimes(1);
     expect(h.leave).toHaveBeenCalledWith(secondary, { purge });
     await waitFor(() =>
@@ -1041,7 +1050,10 @@ it("reports a device that could not finish forgetting a left community without b
   const notice = await screen.findByText(
     "Left Secondary — https://secondary.example, but this device couldn’t finish cleaning up (Setting the value exceeded the quota). Leave it again to finish.",
   );
-  expect(notice.closest(".buzz-toast")).toHaveAttribute("data-type", "error");
+  expect(notice.closest(".colmenis-toast")).toHaveAttribute(
+    "data-type",
+    "error",
+  );
   expect(
     screen.queryByText(
       "Couldn’t leave Secondary — https://secondary.example. Check your connection and try again.",
@@ -1085,7 +1097,10 @@ it("still reports a successful leave when the host's selection callback throws",
   const notice = await screen.findByText(
     "Left Primary — https://primary.example.",
   );
-  expect(notice.closest(".buzz-toast")).toHaveAttribute("data-type", "success");
+  expect(notice.closest(".colmenis-toast")).toHaveAttribute(
+    "data-type",
+    "success",
+  );
   expect(screen.queryByText(/couldn’t finish cleaning up/)).toBeNull();
   expect(onSelect).toHaveBeenCalledWith(null);
   expect(error).toHaveBeenCalledWith(
@@ -1111,7 +1126,10 @@ it("says when some saved data outlived the purge", async () => {
   const notice = await screen.findByText(
     "Left Secondary — https://secondary.example. Some saved data couldn’t be cleared.",
   );
-  expect(notice.closest(".buzz-toast")).toHaveAttribute("data-type", "success");
+  expect(notice.closest(".colmenis-toast")).toHaveAttribute(
+    "data-type",
+    "success",
+  );
   await waitFor(() =>
     expect(
       screen.queryByRole("button", { name: "Switch to Secondary" }),
@@ -1153,7 +1171,7 @@ it("keeps the pending leave modal and prevents another submission until the rela
 it("does not discover saved community icons without a relay host", async () => {
   const viewer = "e".repeat(64);
   localStorage.setItem(
-    `buzz-client.v1:${viewer}`,
+    `colmenis-client.v1:${viewer}`,
     JSON.stringify({
       profile: { name: "Local", picture: "" },
       memberships: [{ id: "https://saved.example", name: "Saved" }],
@@ -1199,7 +1217,9 @@ it("removes the Invite shortcut with its Settings contribution and restores it o
   const cards = new SettingsCardsService(root);
   const register = () =>
     root
-      .extend({ pluginOwner: { id: "buzz.moderation", revision: "bundled" } })
+      .extend({
+        pluginOwner: { id: "colmenis.moderation", revision: "bundled" },
+      })
       .plugin((ctx) => {
         ctx.settingsCards.register({
           id: "membership",
@@ -1449,7 +1469,7 @@ it("returns focus to the trigger when the host reopens the switcher after a choi
 it("shares discovered community artwork with an already-open Settings address without another read", async () => {
   const root = new Context();
   localStorage.setItem(
-    `buzz-client.v1:${viewer}`,
+    `colmenis-client.v1:${viewer}`,
     JSON.stringify({
       profile: { name: "You", picture: "" },
       selected: null,

@@ -6,9 +6,9 @@ import { nativeMcpInstance } from "./desktop-config.mjs";
 // client connects to whichever app answers and reconnects without checking, so
 // the relay forwards commands only over a connection to an app that reported
 // this worktree's identifier, a debug build and a main window.
-const PROBE_HEADER = "x-buzz-native-mcp-relay";
+const PROBE_HEADER = "x-colmenis-native-mcp-relay";
 const PROBE = JSON.stringify({
-  id: "buzz-target",
+  id: "colmenis-target",
   command: "invoke_tauri",
   args: { command: "plugin:mcp-bridge|get_backend_state", args: {} },
 });
@@ -31,7 +31,7 @@ function openTestInstance(candidate, identifier) {
     socket.on("message", (data) => {
       try {
         const { id, success, data: state } = JSON.parse(data);
-        if (id !== "buzz-target") return;
+        if (id !== "colmenis-target") return;
         finish(
           success === true &&
             state?.app?.identifier === identifier &&

@@ -56,9 +56,9 @@ const viewer = "a".repeat(64);
 const other = "b".repeat(64);
 const origin = "https://left.example";
 const kept = "https://kept.example";
-const receipt = (scope: string) => `buzz-channel-setup.v2:${scope}:general`;
-const reactions = (scope: string) => `buzz.quick-reactions.v1:${scope}`;
-const follows = (scope: string) => `buzz.thread-follows.v1:${scope}`;
+const receipt = (scope: string) => `colmenis-channel-setup.v2:${scope}:general`;
+const reactions = (scope: string) => `colmenis.quick-reactions.v1:${scope}`;
+const follows = (scope: string) => `colmenis.thread-follows.v1:${scope}`;
 
 afterEach(() => {
   cleanup();

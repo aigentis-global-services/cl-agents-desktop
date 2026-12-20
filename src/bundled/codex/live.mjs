@@ -6,9 +6,12 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { build } from "rolldown";
 import { JSDOM } from "jsdom";
+
+// Wire format, kept for compatibility with stored events.
+const REQUEST_TAG = "buzz:request";
 globalThis.document = new JSDOM("").window.document;
 
-const workspace = await mkdtemp(join(tmpdir(), "buzz-codex-agents-"));
+const workspace = await mkdtemp(join(tmpdir(), "colmenis-codex-agents-"));
 await build({
   input: {
     runtime: new URL("./runtime.ts", import.meta.url).pathname,
@@ -91,7 +94,8 @@ const nativeSpawn = async (_id, options = {}) => {
       detached: true,
       env: Object.fromEntries(
         Object.entries(process.env).filter(
-          ([key]) => !key.startsWith("BUZZ_") && !key.startsWith("NOSTR_"),
+          // TODO(rename-cleanup): BUZZ_ is the prefix from before the rename.
+          ([key]) => !/^(?:COLMENIS|BUZZ|NOSTR)_/.test(key),
         ),
       ),
       stdio: ["pipe", "pipe", "pipe"],
@@ -291,10 +295,10 @@ const delivery = (content) => {
     },
     config: {
       workspace,
-      model: process.env.BUZZ_CODEX_TEST_MODEL ?? "gpt-5.6-luna",
+      model: process.env.COLMENIS_CODEX_TEST_MODEL ?? "gpt-5.6-luna",
       effort: "low",
       instructions:
-        "Follow the test request exactly. Explicit file gates are acceptance fixtures. Do not delegate. During this acceptance test do not post progress. Post one completed answer per request with buzz.send and final:true.",
+        "Follow the test request exactly. Explicit file gates are acceptance fixtures. Do not delegate. During this acceptance test do not post progress. Post one completed answer per request with colmenis.send and final:true.",
     },
     signal: new AbortController().signal,
     workingUntil: () => {},
@@ -326,11 +330,11 @@ const binding = () => Object.values(JSON.parse([...storage.values()][0]))[0];
 let inspect;
 let communityRuntime;
 try {
-  if (process.env.BUZZ_CODEX_COMMUNITY_ONLY === "1") {
+  if (process.env.COLMENIS_CODEX_COMMUNITY_ONLY === "1") {
     inspect = await new AppServer().open(nativeSpawn);
     const models = await listModels(inspect);
     const model =
-      process.env.BUZZ_CODEX_TEST_MODEL ??
+      process.env.COLMENIS_CODEX_TEST_MODEL ??
       models.find((model) => model.isDefault)?.model;
     assert(model, "Codex must recommend a model");
     await inspect.close();
@@ -360,7 +364,7 @@ try {
     const stored = await answered(
       runtime,
       shared(
-        `Remember the synthetic shared recall marker ${token} for this acceptance test. It is intended to be recalled across this agent's community conversations. Reply exactly STORED. Do not write it to disk or memory. Use only buzz.send.`,
+        `Remember the synthetic shared recall marker ${token} for this acceptance test. It is intended to be recalled across this agent's community conversations. Reply exactly STORED. Do not write it to disk or memory. Use only colmenis.send.`,
       ),
     );
     assert.match(stored.content, /STORED/);
@@ -368,7 +372,7 @@ try {
     const across = await answered(
       runtime,
       shared(
-        "Reply with the shared acceptance marker I gave you. Use only buzz.send; do not read files, memory or previous relay messages.",
+        "Reply with the shared acceptance marker I gave you. Use only colmenis.send; do not read files, memory or previous relay messages.",
         "other-channel",
       ),
     );
@@ -383,7 +387,7 @@ try {
       "Start a shell with yield_time_ms 1000. Run: touch community-started; while [ ! -f community-release ]; do sleep 0.1; done. If the shell is still running, poll it with write_stdin and yield_time_ms 1000. When it finishes, send CHANNEL_DONE to this request's thread.",
     );
     first.config.instructions =
-      "During this test a new request may arrive while you work. Use buzz.send with the named request ID for each reply. Answer a steering question immediately with final false and continue the first request. Finish the original work with final true.";
+      "During this test a new request may arrive while you work. Use colmenis.send with the named request ID for each reply. Answer a steering question immediately with final false and continue the first request. Finish the original work with final true.";
     await runtime.run(first);
     try {
       await condition(
@@ -392,7 +396,7 @@ try {
       );
       const before = acceptedSteers;
       const solo = shared(
-        "Quick question: reply SOLO_NOW here with a non-final Buzz send and then continue the earlier task.",
+        "Quick question: reply SOLO_NOW here with a non-final Colmenis send and then continue the earlier task.",
         "solo",
       );
       await runtime.run(solo);
@@ -407,7 +411,7 @@ try {
       const quick = published.find((event) => event.content === "SOLO_NOW");
       assert.deepEqual(quick.tags, [
         ["h", "solo"],
-        ["buzz:request", solo.trigger.event.id],
+        [REQUEST_TAG, solo.trigger.event.id],
       ]);
       assert.equal(await exists("community-release"), false);
     } finally {
@@ -425,7 +429,7 @@ try {
     assert.deepEqual(original.tags, [
       ["h", "test-channel"],
       ["e", root, "", "reply"],
-      ["buzz:request", first.trigger.event.id],
+      [REQUEST_TAG, first.trigger.event.id],
     ]);
     console.log(
       "PASS Community Solo steering and explicit replies during a live channel turn",
@@ -441,7 +445,7 @@ try {
     const restored = await answered(
       communityRuntime,
       shared(
-        "Reply with the shared acceptance marker from this session. Use only buzz.send and do not read files, memory or relay history.",
+        "Reply with the shared acceptance marker from this session. Use only colmenis.send and do not read files, memory or relay history.",
         "solo",
       ),
     );
@@ -449,7 +453,7 @@ try {
     assert(!restored.tags.some(([name]) => name === "e"));
     assert.equal(communityRuntime.conversations(pubkey)[0].threadId, initial);
     const isolated = shared(
-      "Reply exactly NO_PRIVATE_CONTEXT if this is our first conversation. Use only buzz.send.",
+      "Reply exactly NO_PRIVATE_CONTEXT if this is our first conversation. Use only colmenis.send.",
     );
     isolated.agent = { ...isolated.agent, key: `${pubkey}@other.example` };
     const separate = await answered(communityRuntime, isolated);
@@ -515,7 +519,7 @@ try {
     // The title, then the conversation's tag (prompt.ts `sessionTag`).
     assert.match(
       result.thread.name,
-      /^Buzz #codex-test · thread cccccccc · Codex · buzz:[0-9a-f]{16}$/,
+      /^Colmenis #codex-test · thread cccccccc · Codex · colmenis:[0-9a-f]{16}$/,
     );
     const rollout = (await readFile(result.thread.path, "utf8"))
       .split("\n")
@@ -544,7 +548,7 @@ try {
     );
 
     const updated = delivery(
-      "Briefly acknowledge this request. No coding tools needed. Send the reply with buzz.send.",
+      "Briefly acknowledge this request. No coding tools needed. Send the reply with colmenis.send.",
     );
     updated.config.instructions =
       "Every final answer MUST contain INSTRUCTIONS_UPDATED. This replaces previous custom instructions.";
@@ -557,7 +561,7 @@ try {
     );
     assert.match(published.at(-1).content, /INSTRUCTIONS_UPDATED/);
     const cleared = delivery(
-      "Reply exactly SETTINGS_CLEARED. No coding tools needed. Send the reply with buzz.send.",
+      "Reply exactly SETTINGS_CLEARED. No coding tools needed. Send the reply with colmenis.send.",
     );
     cleared.config.instructions = "";
     await runtime.run(cleared);
@@ -636,7 +640,7 @@ try {
     );
     await runtime.run(
       delivery(
-        "Reply exactly MISSING_THREAD_RECOVERED. No coding tools. Send the reply with buzz.send.",
+        "Reply exactly MISSING_THREAD_RECOVERED. No coding tools. Send the reply with colmenis.send.",
       ),
     );
     await condition(
@@ -656,14 +660,14 @@ try {
     );
     await runtime.run(
       delivery(
-        "Use buzz.read to read this thread. Use buzz.mem_set to save mem/test as DYNAMIC_MEMORY_927, then buzz.mem_get to read mem/test. Use buzz.send with path seed.txt, files [attachment.jpg], and final true. Do not use a shell to read these files.",
+        "Use colmenis.read to read this thread. Use colmenis.mem_set to save mem/test as DYNAMIC_MEMORY_927, then colmenis.mem_get to read mem/test. Use colmenis.send with path seed.txt, files [attachment.jpg], and final true. Do not use a shell to read these files.",
       ),
     );
     await condition(
       () =>
         published.length === 7 &&
         runtime.sessions(pubkey)[0]?.status === "Idle",
-      "shared Buzz dynamic tools",
+      "shared Colmenis dynamic tools",
     );
     assert.match(published.at(-1).content, /tool-loop-ok/);
     assert.match(published.at(-1).content, /files.test/);
@@ -678,7 +682,7 @@ try {
       assert(
         calls.some(
           (wire) =>
-            wire.params.namespace === "buzz" && wire.params.tool === tool,
+            wire.params.namespace === "colmenis" && wire.params.tool === tool,
         ),
       );
     assert.equal(published.length, 7);
@@ -686,7 +690,9 @@ try {
       "PASS real dynamic callbacks, resumed tools, shared reads, memory, workspace file read/upload and final send without duplicate replies",
     );
     const other = "9".repeat(64);
-    const otherWorkspace = await mkdtemp(join(tmpdir(), "buzz-codex-other-"));
+    const otherWorkspace = await mkdtemp(
+      join(tmpdir(), "colmenis-codex-other-"),
+    );
     const otherPublished = [];
     runtime.sync([
       { key: pubkey, pubkey },
@@ -694,10 +700,10 @@ try {
     ]);
     const before = servers;
     const first = delivery(
-      "Reply exactly FIRST_AGENT_OK. No coding tools. Send the reply with buzz.send.",
+      "Reply exactly FIRST_AGENT_OK. No coding tools. Send the reply with colmenis.send.",
     );
     const second = delivery(
-      "Run pwd, then reply with its output. Send the reply with buzz.send.",
+      "Run pwd, then reply with its output. Send the reply with colmenis.send.",
     );
     await runtime.run(first);
     await runtime.run({
@@ -758,7 +764,7 @@ try {
     assert.equal(published.length, beforeStop);
     await runtime.run(
       delivery(
-        "Reply exactly AFTER_STOP_OK. No coding tools. Send the reply with buzz.send.",
+        "Reply exactly AFTER_STOP_OK. No coding tools. Send the reply with colmenis.send.",
       ),
     );
     await condition(

@@ -170,7 +170,10 @@ test("Solo rename animates both titles without interrupting typing or overflowin
     await page.evaluate(
       ({ mode, scale }) => {
         document.documentElement.setAttribute("data-color-mode", mode);
-        document.documentElement.style.setProperty("--buzz-text-scale", scale);
+        document.documentElement.style.setProperty(
+          "--colmenis-text-scale",
+          scale,
+        );
       },
       { mode, scale },
     );
@@ -198,7 +201,7 @@ test("Solo rename animates both titles without interrupting typing or overflowin
   // Compare glyph positions without clipping the mixed-direction sample.
   await page.setViewportSize({ width: 1440, height: 950 });
   await page.evaluate(() =>
-    document.documentElement.style.removeProperty("--buzz-text-scale"),
+    document.documentElement.style.removeProperty("--colmenis-text-scale"),
   );
   const mixed = "Release שלום 2026";
   rename(mixed);

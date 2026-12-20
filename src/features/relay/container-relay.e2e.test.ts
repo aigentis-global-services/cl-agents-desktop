@@ -1,12 +1,12 @@
-// End-to-end checks against a real Buzz relay, for example the docker compose
-// stack. Skipped unless BUZZ_E2E_RELAY_URL names the relay's https origin.
-// BUZZ_E2E_OLD_RELAY_URL names a relay without NIP-CL (for example one built
-// from block/buzz main before NIP-CL) for the compatibility check.
+// End-to-end checks against a real Colmenis relay, for example the docker compose
+// stack. Skipped unless COLMENIS_E2E_RELAY_URL names the relay's https origin.
+// COLMENIS_E2E_OLD_RELAY_URL names a relay without NIP-CL (for example one built
+// from aigentis-global-services/cl-agents-core main before NIP-CL) for the compatibility check.
 // For a relay behind a private CA, start vitest with NODE_EXTRA_CA_CERTS.
-// The live system channel check needs a relay with block/buzz#8406.
+// The live system channel check needs a relay with aigentis-global-services/cl-agents-core#8406.
 //
-//   BUZZ_E2E_RELAY_URL=https://localhost:3443 \
-//   BUZZ_E2E_OLD_RELAY_URL=https://localhost:3444 \
+//   COLMENIS_E2E_RELAY_URL=https://localhost:3443 \
+//   COLMENIS_E2E_OLD_RELAY_URL=https://localhost:3444 \
 //   NODE_EXTRA_CA_CERTS=caddy-root.crt \
 //   pnpm exec vitest run src/features/relay/container-relay.e2e.test.ts
 import { createServer, type RequestListener } from "node:http";
@@ -18,8 +18,8 @@ import { connectBrokerTransport } from "./transport";
 import { createRelaySession } from "./session";
 import { keypair } from "./testing";
 
-const relayUrl = process.env.BUZZ_E2E_RELAY_URL;
-const oldRelayUrl = process.env.BUZZ_E2E_OLD_RELAY_URL;
+const relayUrl = process.env.COLMENIS_E2E_RELAY_URL;
+const oldRelayUrl = process.env.COLMENIS_E2E_OLD_RELAY_URL;
 // Channel setup keeps local receipts; Node has no localStorage of its own.
 const stored = new Map<string, string>();
 vi.stubGlobal("localStorage", {

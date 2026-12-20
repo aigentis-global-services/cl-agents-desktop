@@ -1,7 +1,7 @@
 mod identity;
 mod relay;
 
-use buzz_pairing::{AbortReason, PairingSession, PayloadType, SessionState};
+use colmenis_pairing::{AbortReason, PairingSession, PayloadType, SessionState};
 use futures_util::FutureExt;
 use nostr::event::Event;
 use serde::Serialize;
@@ -69,7 +69,7 @@ impl Pairing {
     }
 
     /// Signing out: cancel the live attempt before it can publish the key, and
-    /// admit none until Buzz restarts. A payload already published stays uncertain.
+    /// admit none until Colmenis restarts. A payload already published stays uncertain.
     pub(crate) fn close(&self) {
         let mut active = self.0.lock().unwrap_or_else(|error| error.into_inner());
         self.1.store(true, Ordering::Relaxed);
@@ -307,7 +307,7 @@ async fn run(
         let connection_started = tokio::time::Instant::now();
         let mut socket = relay::connect(&relay_url, Duration::from_secs(10)).await?;
         let (pending, auth) = relay::subscribe(&mut socket, &session, &relay_url).await?;
-        let uri = Zeroizing::new(buzz_pairing::qr::encode_qr(&qr));
+        let uri = Zeroizing::new(colmenis_pairing::qr::encode_qr(&qr));
         let svg = crate::qr::render(&uri, crate::qr::Variant::Light)
             .map_err(|()| "Couldn’t create the pairing code.")?;
         Ok::<_, Failure>((

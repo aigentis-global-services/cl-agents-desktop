@@ -22,7 +22,9 @@ const scale = async (page, expected) =>
   expect
     .poll(() =>
       page.evaluate(() =>
-        document.documentElement.style.getPropertyValue("--buzz-text-scale"),
+        document.documentElement.style.getPropertyValue(
+          "--colmenis-text-scale",
+        ),
       ),
     )
     .toBe(String(expected));
@@ -195,10 +197,10 @@ test("zoom keys scale text, icons and spacing together and persist/reset", async
     if (reset === "keyboard") await page.keyboard.press("Enter");
     else
       await page.evaluate(() => {
-        localStorage.setItem("buzz-font-scale.v1", "1");
+        localStorage.setItem("colmenis-font-scale.v1", "1");
         window.dispatchEvent(
           new StorageEvent("storage", {
-            key: "buzz-font-scale.v1",
+            key: "colmenis-font-scale.v1",
             newValue: "1",
             storageArea: localStorage,
           }),
@@ -531,7 +533,7 @@ test("independent plugin consumes injected shortcuts; disable/re-enable and edit
   await button(page, "Manage plugins").click();
   const toggle = pluginAction(page, "Shortcut counter");
   await toggle.click();
-  // Search Buzz lives in the workspace, which is inert behind Settings.
+  // Search Colmenis lives in the workspace, which is inert behind Settings.
   await closeSettings(page);
   const choices = await pageChoices(page, "Settings");
   await expect(pageChoice(choices, "Settings")).toBeVisible();
@@ -707,7 +709,7 @@ test("shortcut capture keeps its title and keyboard focus visible, with neutral 
         await page.evaluate(
           (scale) =>
             document.documentElement.style.setProperty(
-              "--buzz-text-scale",
+              "--colmenis-text-scale",
               String(scale),
             ),
           scale,

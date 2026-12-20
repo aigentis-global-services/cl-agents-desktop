@@ -865,7 +865,7 @@ const instructions = () =>
 const prompt = () =>
   screen.findByRole("alertdialog", { name: "Discard changes?" });
 const backdrop = () =>
-  [...document.querySelectorAll(".buzz-dialog-backdrop")].at(-1) as Element;
+  [...document.querySelectorAll(".colmenis-dialog-backdrop")].at(-1) as Element;
 
 it.each(["Escape", "Close", "backdrop"] as const)(
   "asks before %s drops a chat's unsaved settings, and Keep editing keeps them",

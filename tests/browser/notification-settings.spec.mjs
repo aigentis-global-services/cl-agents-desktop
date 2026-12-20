@@ -6,7 +6,7 @@ import {
 import { test, expect } from "./fixture.mjs";
 
 test.use({
-  enabledPlugins: ["buzz.reminders"],
+  enabledPlugins: ["colmenis.reminders"],
   historyCounts: { alpha: 0, beta: 0 },
 });
 
@@ -75,7 +75,7 @@ test("Notifications keeps settings separated and button labels contained at supp
           let previous;
           for (const control of controls) {
             const row = control
-              .closest(".buzz-preference-row")
+              .closest(".colmenis-preference-row")
               .getBoundingClientRect();
             const name = control.getAttribute("aria-label");
             // Adjacent full-width rows share an edge; only intersecting bounds overlap.
@@ -86,7 +86,9 @@ test("Notifications keeps settings separated and button labels contained at supp
             const track = control.getBoundingClientRect();
             const label = document.createRange();
             label.selectNodeContents(
-              control.closest(".buzz-preference-row").querySelector("label"),
+              control
+                .closest(".colmenis-preference-row")
+                .querySelector("label"),
             );
             for (const line of label.getClientRects()) {
               if (line.right > track.left || track.right > bounds.right)

@@ -15,13 +15,13 @@ export function Checkbox({
   const generatedId = useId();
   const controlId = id ?? generatedId;
   return (
-    <label className="buzz-choice" data-size={size} htmlFor={controlId}>
+    <label className="colmenis-choice" data-size={size} htmlFor={controlId}>
       <BaseCheckbox.Root
         {...props}
         id={controlId}
         indeterminate={indeterminate}
-        data-buzz-ui=""
-        className="buzz-checkbox"
+        data-colmenis-ui=""
+        className="colmenis-checkbox"
         data-size={size}
       >
         <BaseCheckbox.Indicator>
@@ -32,7 +32,7 @@ export function Checkbox({
           )}
         </BaseCheckbox.Indicator>
       </BaseCheckbox.Root>
-      <span className="buzz-choice-label">{label}</span>
+      <span className="colmenis-choice-label">{label}</span>
     </label>
   );
 }

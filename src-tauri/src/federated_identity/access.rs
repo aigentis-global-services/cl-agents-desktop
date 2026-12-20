@@ -275,7 +275,7 @@ fn apps_destination(
     if plugin != APPS_PLUGIN {
         return Err("Authenticated operation is not granted".into());
     }
-    let base = buzzodz_plugins::apps_control_plane(&config.identity_origin)
+    let base = colmenisodz_plugins::apps_control_plane(&config.identity_origin)
         .ok_or("This server has no Apps Platform")?;
     let path = &request.path;
     let (route, query) = path.split_once('?').unwrap_or((path, ""));
@@ -304,7 +304,7 @@ fn community_destination(
     host: &FederatedIdentity,
     plugin: (&str, &str),
     relay: &str,
-    grant: &buzzodz_plugins::FederatedIdentityGrant,
+    grant: &colmenisodz_plugins::FederatedIdentityGrant,
     request: &Request,
 ) -> Result<(FederatedIdentity, url::Url), String> {
     let first = host
@@ -317,14 +317,14 @@ fn community_destination(
     let config = server
         .config()
         .ok_or("Federated identity is not configured")?;
-    let grant = buzzodz_plugins::FederatedIdentityGrant {
+    let grant = colmenisodz_plugins::FederatedIdentityGrant {
         authority: config.id.clone(),
         operations: grant
             .operations
             .iter()
             .filter_map(|op| {
                 let route = op.path.strip_prefix(&first.api_base_path)?;
-                Some(buzzodz_plugins::AuthenticatedOperation {
+                Some(colmenisodz_plugins::AuthenticatedOperation {
                     method: op.method.clone(),
                     path: format!("{}{route}", config.api_base_path),
                 })
@@ -336,7 +336,7 @@ fn community_destination(
 }
 fn validate(
     config: &super::config::Config,
-    grant: &buzzodz_plugins::FederatedIdentityGrant,
+    grant: &colmenisodz_plugins::FederatedIdentityGrant,
     request: &Request,
 ) -> Result<url::Url, String> {
     let path = &request.path;
@@ -424,13 +424,16 @@ mod tests {
     async fn native_grants_require_current_enabled_artifact_and_live_registration() {
         let temp = tempfile::tempdir().unwrap();
         let manager =
-            buzzodz_plugins::Manager::open(Some(temp.path().into()), "test", false).unwrap();
+            colmenisodz_plugins::Manager::open(Some(temp.path().into()), "test", false).unwrap();
         let source = temp.path().join("source");
         std::fs::create_dir(&source).unwrap();
         std::fs::write(source.join("plugin.js"), "export function apply() {}").unwrap();
         std::fs::write(source.join("manifest.json"), r#"{"id":"example.fi","name":"Example","apiVersion":1,"host":{"networkOrigins":["https://identity.example"],"federatedIdentity":{"authority":"test","operations":[{"method":"GET","path":"/api/list"}]}}}"#).unwrap();
-        buzzodz_plugins::sign_release(&source, &nostr::key::SecretKey::generate().to_secret_hex())
-            .unwrap();
+        colmenisodz_plugins::sign_release(
+            &source,
+            &nostr::key::SecretKey::generate().to_secret_hex(),
+        )
+        .unwrap();
         let revision = manager
             .install(&source)
             .unwrap()
@@ -530,13 +533,16 @@ mod tests {
         use super::super::tests::{adapter_with_status, at_adapter, record, Memory};
         let temp = tempfile::tempdir().unwrap();
         let manager =
-            buzzodz_plugins::Manager::open(Some(temp.path().into()), "test", false).unwrap();
+            colmenisodz_plugins::Manager::open(Some(temp.path().into()), "test", false).unwrap();
         let source = temp.path().join("source");
         std::fs::create_dir(&source).unwrap();
         std::fs::write(source.join("plugin.js"), "export function apply() {}").unwrap();
         std::fs::write(source.join("manifest.json"), r#"{"id":"example.fi","name":"Example","apiVersion":1,"host":{"federatedIdentity":{"authority":"test","operations":[{"method":"GET","path":"/api/list"}]}}}"#).unwrap();
-        buzzodz_plugins::sign_release(&source, &nostr::key::SecretKey::generate().to_secret_hex())
-            .unwrap();
+        colmenisodz_plugins::sign_release(
+            &source,
+            &nostr::key::SecretKey::generate().to_secret_hex(),
+        )
+        .unwrap();
         let revision = manager
             .install(&source)
             .unwrap()
@@ -632,10 +638,13 @@ mod tests {
         });
         let token = uuid::Uuid::new_v4().to_string();
         let response = forward(
-            url::Url::parse(&format!("http://{address}/api/v1/buzz/communities/list")).unwrap(),
+            url::Url::parse(&format!(
+                "http://{address}/api/v1/colmenis/communities/list"
+            ))
+            .unwrap(),
             &token,
             Request {
-                path: "/api/v1/buzz/communities/list".into(),
+                path: "/api/v1/colmenis/communities/list".into(),
                 method: "POST".into(),
                 headers: BTreeMap::from([("content-type".into(), "application/json".into())]),
                 body: Some("{}".into()),
@@ -648,7 +657,7 @@ mod tests {
         // A 401 comes back as this call's response, not as a session change.
         assert_eq!(serde_json::to_value(&response).unwrap()["status"], 401);
         let sent = server.join().unwrap();
-        assert!(sent.starts_with("post /api/v1/buzz/communities/list "));
+        assert!(sent.starts_with("post /api/v1/colmenis/communities/list "));
         assert!(sent.contains(&format!("authorization: bearer {token}")));
         assert!(!sent.contains("cookie") && !sent.contains("x-bb-"));
     }
@@ -665,9 +674,9 @@ mod tests {
             std::sync::Arc::new(super::super::tests::Memory::default()),
         );
         let host = super::super::tests::with_customers(first, vec![peer], false);
-        let grant = buzzodz_plugins::FederatedIdentityGrant {
+        let grant = colmenisodz_plugins::FederatedIdentityGrant {
             authority: "test".into(),
-            operations: vec![buzzodz_plugins::AuthenticatedOperation {
+            operations: vec![colmenisodz_plugins::AuthenticatedOperation {
                 method: "GET".into(),
                 path: "/api/list".into(),
             }],
@@ -781,9 +790,9 @@ mod tests {
         // Uploads are Apps deploys only, never an API route.
         let mut api = apps_request("/api/goose/v1/auth/me");
         (api.apps, api.method, api.upload) = (false, "POST".into(), Some(upload()));
-        let grant = buzzodz_plugins::FederatedIdentityGrant {
+        let grant = colmenisodz_plugins::FederatedIdentityGrant {
             authority: "bb-public".into(),
-            operations: vec![buzzodz_plugins::AuthenticatedOperation {
+            operations: vec![colmenisodz_plugins::AuthenticatedOperation {
                 method: "POST".into(),
                 path: "/api/goose/v1/auth/me".into(),
             }],

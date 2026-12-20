@@ -114,7 +114,7 @@ function fixture() {
 
 function receipts() {
   return Object.keys(localStorage).filter((key) =>
-    key.startsWith("buzz-channel-setup.v2:setup-test:"),
+    key.startsWith("colmenis-channel-setup.v2:setup-test:"),
   );
 }
 
@@ -199,7 +199,7 @@ it.each(["ready", "unavailable", "failed", "conflicting"] as const)(
           ]),
         );
       } else {
-        const receipt = `buzz-channel-setup.v2:https://starred.example.test:${viewer.pubkey}:${id}`;
+        const receipt = `colmenis-channel-setup.v2:https://starred.example.test:${viewer.pubkey}:${id}`;
         await vi.waitFor(() =>
           expect(localStorage.getItem(receipt)).toBeNull(),
         );
@@ -331,7 +331,7 @@ it.each(["group", "starred"] as const)(
       else expect(placed.data?.starred).toContain(id);
       listing.release();
       expect(await creation).toBe(id);
-      const receipt = `buzz-channel-setup.v2:https://placement.example.test:${viewer.pubkey}:${id}`;
+      const receipt = `colmenis-channel-setup.v2:https://placement.example.test:${viewer.pubkey}:${id}`;
       await vi.waitFor(() => expect(localStorage.getItem(receipt)).toBeNull());
       expect(owner.session.channelCreation.notices()).toEqual([]);
       const saved = owner.session.sidebarPreferences.snapshot().data;
@@ -442,7 +442,7 @@ it("re-reads sidebar preferences before placement once the preflight read no lon
   });
   try {
     const id = await owner.session.channelCreation.create(placed);
-    const receipt = `buzz-channel-setup.v2:https://placement.example.test:${viewer.pubkey}:${id}`;
+    const receipt = `colmenis-channel-setup.v2:https://placement.example.test:${viewer.pubkey}:${id}`;
     await vi.waitFor(() => expect(localStorage.getItem(receipt)).toBeNull());
     expect(stale).toBe("error");
     expect(owner.session.channelCreation.notices()).toEqual([]);
@@ -496,7 +496,7 @@ it("places without waiting on another preference refresh still in flight", async
     reread.release();
     listing.release();
     expect(await creation).toBe(id);
-    const receipt = `buzz-channel-setup.v2:https://placement.example.test:${viewer.pubkey}:${id}`;
+    const receipt = `colmenis-channel-setup.v2:https://placement.example.test:${viewer.pubkey}:${id}`;
     await vi.waitFor(() => expect(localStorage.getItem(receipt)).toBeNull());
     expect(owner.session.channelCreation.notices()).toEqual([]);
     expect(state.assignments).toEqual({ [id]: "work" });
@@ -612,7 +612,7 @@ it.each([true, false])(
       expect(
         published.find((event) => event.kind === 9007)?.tags,
       ).toContainEqual(["migration", "example-import"]);
-      const receipt = `buzz-channel-setup.v2:https://setup.example.test:${viewer.pubkey}:${id}`;
+      const receipt = `colmenis-channel-setup.v2:https://setup.example.test:${viewer.pubkey}:${id}`;
       if (visible) {
         await vi.waitFor(() =>
           expect(localStorage.getItem(receipt)).toBeNull(),
@@ -945,26 +945,26 @@ it("stars a confirmed channel through the setup owner without assigning a custom
 
 it("leaves historical/corrupt records untouched and never lets them occupy a fresh form", async () => {
   const f = fixture();
-  localStorage.setItem("buzz-channel-setup.v1:setup-test", "broken");
+  localStorage.setItem("colmenis-channel-setup.v1:setup-test", "broken");
   localStorage.setItem(
-    "buzz-channel-setup.v1:setup-test:channel:old",
+    "colmenis-channel-setup.v1:setup-test:channel:old",
     "frozen old intent",
   );
   const run = f.setup.run({ name: "Fresh", visibility: "open" }, viewer.pubkey);
   await run.admission;
   await run.completion;
-  expect(localStorage.getItem("buzz-channel-setup.v1:setup-test")).toBe(
+  expect(localStorage.getItem("colmenis-channel-setup.v1:setup-test")).toBe(
     "broken",
   );
   expect(
-    localStorage.getItem("buzz-channel-setup.v1:setup-test:channel:old"),
+    localStorage.getItem("colmenis-channel-setup.v1:setup-test:channel:old"),
   ).toBe("frozen old intent");
 });
 
 it("bounds record count and UTF-8 bytes before enqueue without evicting unresolved intent", async () => {
   const f = fixture();
   for (let i = 0; i < 256; i++)
-    localStorage.setItem(`buzz-channel-setup.v2:setup-test:${i}`, "old");
+    localStorage.setItem(`colmenis-channel-setup.v2:setup-test:${i}`, "old");
   const run = f.setup.run(input, viewer.pubkey);
   await expect(run.admission).rejects.toThrow("Too many unfinished");
   await expect(run.completion).rejects.toThrow("Too many unfinished");
@@ -972,7 +972,7 @@ it("bounds record count and UTF-8 bytes before enqueue without evicting unresolv
   expect(receipts()).toHaveLength(256);
   localStorage.clear();
   localStorage.setItem(
-    "buzz-channel-setup.v2:setup-test:old",
+    "colmenis-channel-setup.v2:setup-test:old",
     "é".repeat(1024 * 1024),
   );
   const next = f.setup.run(input, viewer.pubkey);

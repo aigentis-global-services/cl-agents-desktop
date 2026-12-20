@@ -1,16 +1,16 @@
 // Mesh delivery policy and per-conversation ordering. Agent mode runs the
 // bundled goose-acp on the leased Mesh route (`meshGoose.ts`); Chat uses one
 // leased completion. No alternate inference provider. Final prose is posted
-// unless a Buzz tool already answered in the conversation.
+// unless a Colmenis tool already answered in the conversation.
 import type { Delivery } from "../../features/agents/service";
-import type { Context } from "../../buzz-mcp/client";
+import type { Context } from "../../colmenis-mcp/client";
 import type {
   HostProcess,
   HostProcessOptions,
 } from "../../features/host/service";
 import type { EventData } from "../../features/relay/events";
 import { threadReference } from "../../features/relay/thread-reference";
-import type { Memories } from "../../buzz-mcp/client";
+import type { Memories } from "../../colmenis-mcp/client";
 import { watchPrompt } from "../../features/agent-harness/attention-prompt";
 import { coreMemorySection } from "../../features/agent-harness/core-memory";
 import { MESH_AGENT_PRESETS } from "./meshAgentPresets";
@@ -29,7 +29,7 @@ export type MeshAgentConfig = Readonly<{
 }>;
 export const DEFAULT_PROMPT =
   "You are a helpful assistant in a Colmenis community. Answer the latest message directly and concisely. Use your tools when the request needs them, and never claim to have run something you did not.";
-export const DEFAULT_WORKSPACE = "~/.buzz";
+export const DEFAULT_WORKSPACE = "~/.colmenis";
 export const DEFAULT_MESH_AGENT_CONFIG: MeshAgentConfig = Object.freeze({
   prompt: DEFAULT_PROMPT,
   workspace: DEFAULT_WORKSPACE,
@@ -172,7 +172,7 @@ export async function resolveWorkspace(
   return workspace;
 }
 
-/** The appended system prompt: Buzz's shared guidance with Buzz access, then the
+/** The appended system prompt: Colmenis's shared guidance with Colmenis access, then the
  * agent's own prompt. */
 export function instructions(
   config: MeshAgentConfig,
@@ -397,7 +397,7 @@ export class MeshAgentRuntime {
           system: instructions(config, memory),
           prompt: agentPrompt(event, earlier, delivery.trigger),
         });
-        // A Buzz tool already answered where people see it.
+        // A Colmenis tool already answered where people see it.
         if (result.answered) return;
         reply = result.text;
       }

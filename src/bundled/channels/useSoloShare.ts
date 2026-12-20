@@ -3,7 +3,7 @@ import { useProfileGeneration } from "../../features/relay/react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { RelaySession } from "../../features/relay/session";
 import type { Navigation } from "../../features/navigation/controller";
-import { buzzLinkTarget } from "../../features/navigation/buzz-links";
+import { colmenisLinkTarget } from "../../features/navigation/colmenis-links";
 import { useToastNotification } from "../../shared/design-system/ui/Toast";
 import { useChatConversions } from "../../features/solo/conversion";
 import {
@@ -224,7 +224,7 @@ export function useSoloShare({
       if (!visible()) return;
       const view =
         session.viewer &&
-        buzzLinkTarget(`buzz://channel/${target}/${messageId}`, {
+        colmenisLinkTarget(`colmenis://channel/${target}/${messageId}`, {
           viewer: session.viewer,
           communityOrigin: session.scope.slice(0, -(session.viewer.length + 1)),
         });

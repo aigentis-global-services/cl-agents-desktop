@@ -20,7 +20,7 @@ fn main() {
     };
     let code = match policy::parse(&args) {
         Ok(Command::Version) => {
-            println!("buzz-dev-credential-helper protocol {PROTOCOL}");
+            println!("colmenis-dev-credential-helper protocol {PROTOCOL}");
             0
         }
         Ok(Command::Item(request)) => run(request),

@@ -35,7 +35,7 @@ test("search opens from a composer that keeps Markdown as typed", async ({
   app,
 }) => {
   await page.addInitScript(() =>
-    localStorage.setItem("buzz-message-markdown-as-typed.v1", "on"),
+    localStorage.setItem("colmenis-message-markdown-as-typed.v1", "on"),
   );
   await open(page, app);
   const { mod } = await focusKeys(page);
@@ -118,7 +118,7 @@ test("search, composer and split-pane keyboard focus preserve both drafts", asyn
   const link = app.append(
     "primary",
     "alpha",
-    "[Open Beta](buzz://channel/beta)",
+    "[Open Beta](colmenis://channel/beta)",
   );
   await main
     .locator(`[data-message-id="${link.id}"]`)
@@ -285,7 +285,7 @@ test.extend({ companionFixture: true })(
         ([mode, scale]) => {
           document.documentElement.dataset.colorMode = mode;
           document.documentElement.style.setProperty(
-            "--buzz-text-scale",
+            "--colmenis-text-scale",
             scale,
           );
         },
@@ -356,7 +356,7 @@ test("covered panes and notifications preserve focus and F6 recovery", async ({
   const link = app.append(
     "primary",
     "alpha",
-    "[Open Beta](buzz://channel/beta)",
+    "[Open Beta](colmenis://channel/beta)",
   );
   await page
     .locator(`[data-message-id="${link.id}"]`)
@@ -715,7 +715,7 @@ test.extend({
     // their focus, and Shift+Tab can reach different ones in each engine.
     await tab.focus();
     const handled = await page.evaluate(() => {
-      const event = new Event("buzz:close-all-tabs", { cancelable: true });
+      const event = new Event("colmenis:close-all-tabs", { cancelable: true });
       window.dispatchEvent(event);
       return event.defaultPrevented;
     });
@@ -804,7 +804,7 @@ test.extend({ companionFixture: true })(
   async ({ page, app }) => {
     await page.addInitScript(() => {
       localStorage.setItem(
-        "buzzodz.plugins.v1",
+        "colmenisodz.plugins.v1",
         JSON.stringify({ version: 2, enabled: { "fixture.side-panel": true } }),
       );
     });
@@ -841,7 +841,7 @@ test.extend({ companionFixture: true })(
   async ({ page, app }) => {
     await page.addInitScript(() => {
       localStorage.setItem(
-        "buzzodz.plugins.v1",
+        "colmenisodz.plugins.v1",
         JSON.stringify({ version: 2, enabled: { "fixture.side-panel": true } }),
       );
     });
@@ -882,7 +882,7 @@ test.extend({ companionFixture: true, readState: true, threadUnread: true })(
   async ({ page, app }) => {
     await page.addInitScript(() => {
       localStorage.setItem(
-        "buzzodz.plugins.v1",
+        "colmenisodz.plugins.v1",
         JSON.stringify({ version: 2, enabled: { "fixture.side-panel": true } }),
       );
     });
@@ -918,7 +918,9 @@ test.extend({ companionFixture: true, readState: true, threadUnread: true })(
     await expect(tab).toBeFocused();
     expect(
       await page.evaluate(() => {
-        const event = new Event("buzz:close-all-tabs", { cancelable: true });
+        const event = new Event("colmenis:close-all-tabs", {
+          cancelable: true,
+        });
         window.dispatchEvent(event);
         return event.defaultPrevented;
       }),
@@ -938,7 +940,7 @@ test.extend({ companionFixture: true, readState: true, threadUnread: true })(
   async ({ page, app }) => {
     await page.addInitScript(() => {
       localStorage.setItem(
-        "buzzodz.plugins.v1",
+        "colmenisodz.plugins.v1",
         JSON.stringify({ version: 2, enabled: { "fixture.side-panel": true } }),
       );
     });

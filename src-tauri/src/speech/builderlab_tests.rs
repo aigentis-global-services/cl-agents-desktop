@@ -102,7 +102,7 @@ async fn sends_the_offer_with_the_sign_in_and_community_and_names_no_model() {
     let seen = seen.lock().unwrap();
     let (head, body) = &seen[0];
     assert!(head.contains("authorization: bearer fi-session-do-not-use")); // sadscan:disable np.http.2
-    assert!(head.contains("x-buzz-community: relay.example.com"));
+    assert!(head.contains("x-colmenis-community: relay.example.com"));
     assert_eq!(body, &json!({ "sdp": OFFER, "languages": ["en"] }));
 }
 

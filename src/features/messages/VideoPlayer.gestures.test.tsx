@@ -113,7 +113,7 @@ it.each([true, false])(
   (paused) => {
     const { video, down, pause } = setup(paused);
     video.playbackRate = 1.5;
-    localStorage.setItem("buzz.video.playback-speed", "1.5");
+    localStorage.setItem("colmenis.video.playback-speed", "1.5");
     down();
     act(() => vi.advanceTimersByTime(349));
     expect(video.playbackRate).toBe(1.5);
@@ -130,7 +130,7 @@ it.each([true, false])(
     expect(document.querySelector("[data-video-feedback]")).toBeNull();
     expect(video.paused).toBe(paused);
     expect(pause).toHaveBeenCalledTimes(paused ? 1 : 0);
-    expect(localStorage.getItem("buzz.video.playback-speed")).toBe("1.5");
+    expect(localStorage.getItem("colmenis.video.playback-speed")).toBe("1.5");
   },
 );
 

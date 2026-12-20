@@ -57,7 +57,7 @@ const PROFILE: MarkdownProfile = {
   transforms: [],
   html: "literal",
   urlTransform: (url) =>
-    /^(https?:|mailto:|buzz:|nostr:|#)/i.test(url) ? url : "",
+    /^(https?:|mailto:|colmenis:|nostr:|#)/i.test(url) ? url : "",
 };
 const components: Components = {
   ...sharedComponents,

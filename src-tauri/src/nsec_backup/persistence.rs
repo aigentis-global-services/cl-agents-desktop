@@ -1,6 +1,6 @@
 //! Encrypted retry bytes and public completion evidence, shared by cooperating desktop copies.
 use super::{Config, Result};
-use buzz_nsec_backup::Enrollment;
+use colmenis_nsec_backup::Enrollment;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
@@ -107,7 +107,7 @@ impl LockedRecord {
         for field in [
             config.service_url.as_str(),
             config.namespace.as_str(),
-            buzz_credential_store::HUMAN_STORE,
+            colmenis_credential_store::HUMAN_STORE,
             subject,
             pubkey,
         ] {
@@ -233,7 +233,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let config = Config {
             service_url: "https://backup.example".into(),
-            namespace: "buzz-test".into(),
+            namespace: "colmenis-test".into(),
         };
         let open = || LockedRecord::open(root.path(), &config, "subject", "pubkey");
         let held = open().unwrap();
@@ -253,7 +253,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let config = Config {
             service_url: "https://backup.example".into(),
-            namespace: "buzz-test".into(),
+            namespace: "colmenis-test".into(),
         };
         assert!(!confirmed(root.path(), &config, "pubkey"));
         let backup_id = uuid::Uuid::new_v4().to_string();

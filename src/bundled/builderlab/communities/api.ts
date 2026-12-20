@@ -1,10 +1,10 @@
 // Hosted community accounts through a Builderlab account backend.
-// aiGentis: the suffix is a build input (`BUZZ_COMMUNITY_HOST_SUFFIX`).
+// aiGentis: the suffix is a build input (`COLMENIS_COMMUNITY_HOST_SUFFIX`).
 export const HOST_SUFFIX: string =
-  import.meta.env.VITE_BUZZ_COMMUNITY_HOST_SUFFIX || "relay.colmenis.ai";
+  import.meta.env.VITE_COLMENIS_COMMUNITY_HOST_SUFFIX || "relay.colmenis.ai";
 export const VALID_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const ACKNOWLEDGEMENT_VERSION = 1;
-export const DELETION_PENDING_KEY = "buzz.hosted-community-deletion.v1";
+export const DELETION_PENDING_KEY = "colmenis.hosted-community-deletion.v1";
 
 const MAX_RESPONSE_BYTES = 64 * 1024;
 const UUID =
@@ -14,7 +14,7 @@ export type Account = {
   email?: string;
   name?: string;
   expiresAt: string;
-  capabilities?: { can_delete_buzz_communities?: boolean };
+  capabilities?: { can_delete_colmenis_communities?: boolean };
 };
 export type ApiError = {
   code?: string;
@@ -123,7 +123,7 @@ export type Backend = Readonly<{
     body?: Body,
     signal?: AbortSignal,
   ): Promise<{ status: number; value: object }>;
-  /** This device's Buzz key, or null when it cannot be read. */
+  /** This device's Colmenis key, or null when it cannot be read. */
   localKey(): Promise<string | null>;
 }>;
 

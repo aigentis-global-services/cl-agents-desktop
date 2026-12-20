@@ -612,7 +612,7 @@ html[data-keyboard-navigation] .attention-disclosure:focus-visible {
 .attention-setting > .attention-sonar {
   flex-shrink: 0;
 }
-.attention-setting > .buzz-preference-row {
+.attention-setting > .colmenis-preference-row {
   flex: 1;
   min-width: 0;
 }

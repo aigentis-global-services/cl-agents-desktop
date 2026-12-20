@@ -1,9 +1,9 @@
-// Ported from block/buzz 5fdb2e536, desktop/src-tauri/src/mesh_llm/transport_policy.rs.
+// Ported from aigentis-global-services/cl-agents-core 5fdb2e536, desktop/src-tauri/src/mesh_llm/transport_policy.rs.
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 use iroh::{EndpointAddr, RelayUrl, TransportAddr};
 use mesh_llm_host_runtime::SignedBootstrapToken;
 
-const MESH_IROH_RELAYS_ENV: &str = "BUZZ_MESH_IROH_RELAYS";
+const MESH_IROH_RELAYS_ENV: &str = "COLMENIS_MESH_IROH_RELAYS";
 
 const MAX_INVITE_TOKEN_LEN: usize = 64 * 1024;
 const MAX_BOOTSTRAP_ADDRS: usize = 8;
@@ -217,7 +217,7 @@ fn validate_transport(transport: &TransportAddr, mode: &IrohRelayMode) -> anyhow
 
 /// mesh-llm's default public relay set (`RelayPolicy::DefaultPublic` in
 /// `mesh-llm-host-runtime`). A stock mesh-llm server with no custom relay
-/// config advertises endpoints on exactly these relays, so buzz's `Default`
+/// config advertises endpoints on exactly these relays, so colmenis's `Default`
 /// mode MUST accept them — otherwise shared compute rejects every out-of-the-box
 /// mesh-llm serving node (they are not in iroh's own prod relay map).
 ///

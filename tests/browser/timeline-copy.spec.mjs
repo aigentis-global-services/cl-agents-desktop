@@ -80,7 +80,7 @@ test("copying a timeline selection keeps mentions, channel refs and links in bot
     .toEqual({
       prevented: true,
       text: "Ping @Fixture Reader about #Beta and https://example.test/docs",
-      html: `<div data-buzz-copy="timeline"><p>Ping <a href="nostr:${npubEncode(app.viewer)}">@Fixture Reader</a> about <a href="buzz://channel/beta">#Beta</a> and <a href="https://example.test/docs">https://example.test/docs</a></p></div>`,
+      html: `<div data-colmenis-copy="timeline"><p>Ping <a href="nostr:${npubEncode(app.viewer)}">@Fixture Reader</a> about <a href="colmenis://channel/beta">#Beta</a> and <a href="https://example.test/docs">https://example.test/docs</a></p></div>`,
     });
 });
 
@@ -162,7 +162,7 @@ test("copying a drag through a file card leaves out its second line", async ({
         .toEqual({
           prevented: true,
           text: expected.text,
-          html: `<div data-buzz-copy="timeline">${expected.html}</div>`,
+          html: `<div data-colmenis-copy="timeline">${expected.html}</div>`,
         });
     }
   }

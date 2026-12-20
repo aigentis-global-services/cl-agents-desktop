@@ -47,7 +47,7 @@ it("binds an authenticated endpoint to one session and keeps dispatcher definiti
   expect(await handler({ id: 2, method: "tools/list" })).toMatchObject({
     result: { tools: [] },
   });
-  expect(bridge.config.buzz_native_hooks.http_headers).toEqual({
+  expect(bridge.config.colmenis_native_hooks.http_headers).toEqual({
     Authorization: "Bearer fixture",
   });
   expect(callbackHookArgs.join(" ")).toContain('"tool"="PreToolUse"');

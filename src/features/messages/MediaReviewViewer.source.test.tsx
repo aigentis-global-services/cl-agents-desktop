@@ -18,7 +18,7 @@ vi.mock("@tauri-apps/api/core", () => ({
 }));
 
 const url = `https://relay.test/media/${"a".repeat(64)}.mp4`;
-const source = `buzz-media://localhost/${encodeURIComponent(url)}`;
+const source = `colmenis-media://localhost/${encodeURIComponent(url)}`;
 const owners: ReturnType<typeof CreateRelaySession>[] = [];
 
 beforeEach(() => {

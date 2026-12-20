@@ -4,7 +4,7 @@ import hermesLogoUrl from "./hermes.png?inline";
 import kimiLogoUrl from "./kimi.png?inline";
 import type { IconProps } from "./createDecorativeIcon";
 
-/** Goose's official mark, adapted from old Buzz. Apache-2.0 © Block, Inc.; see NOTICE.md. */
+/** Goose's official mark, adapted from the classic app. Apache-2.0 © Block, Inc.; see NOTICE.md. */
 export const GooseLogoArtwork = forwardRef<SVGSVGElement, IconProps>(
   function GooseLogoArtwork({ size = "1em", ...props }, ref) {
     return (
@@ -24,7 +24,7 @@ export const GooseLogoArtwork = forwardRef<SVGSVGElement, IconProps>(
   },
 );
 
-/** Pi's official favicon, adapted from old Buzz. MIT © 2026 Earendil Inc. and contributors; see NOTICE.md. */
+/** Pi's official favicon, adapted from the classic app. MIT © 2026 Earendil Inc. and contributors; see NOTICE.md. */
 export const PiLogoArtwork = forwardRef<SVGSVGElement, IconProps>(
   function PiLogoArtwork({ size = "1em", ...props }, ref) {
     return (
@@ -49,7 +49,7 @@ export const PiLogoArtwork = forwardRef<SVGSVGElement, IconProps>(
   },
 );
 
-/** Claude's bundled brand mark, reused unchanged from old Buzz; see NOTICE.md. */
+/** Claude's bundled brand mark, reused unchanged from the classic app; see NOTICE.md. */
 export const ClaudeLogoArtwork = forwardRef<SVGSVGElement, IconProps>(
   function ClaudeLogoArtwork({ size = "1em", ...props }, ref) {
     return (
@@ -68,7 +68,7 @@ export const ClaudeLogoArtwork = forwardRef<SVGSVGElement, IconProps>(
   },
 );
 
-/** Hermes's bundled brand mark, reused unchanged from old Buzz; see NOTICE.md. */
+/** Hermes's bundled brand mark, reused unchanged from the classic app; see NOTICE.md. */
 export const HermesLogoArtwork = forwardRef<SVGSVGElement, IconProps>(
   function HermesLogoArtwork({ size = "1em", ...props }, ref) {
     return (

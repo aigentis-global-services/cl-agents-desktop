@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-// Shared with buzz mobile; never edit one copy alone.
+// Shared with colmenis mobile; never edit one copy alone.
 import vectors from "../../../tests/fixtures/read-state-vectors.json";
 import {
   effectiveFrontier,

@@ -25,7 +25,7 @@ import { broker, createApi } from "./communities/api";
 
 export const brokerBuilderlab = () =>
   import.meta.env.DEV &&
-  import.meta.env.VITE_BUZZ_LIVE === "1" &&
+  import.meta.env.VITE_COLMENIS_LIVE === "1" &&
   !nativeBuilderlab();
 
 type State = {

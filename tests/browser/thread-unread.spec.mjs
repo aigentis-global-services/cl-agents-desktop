@@ -554,7 +554,7 @@ test("thread buttons show observed unread independently, clear only after readin
   ).toBeVisible();
   await page
     .locator(
-      '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
+      '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
     )
     .click();
   await expect(alpha).toBeFocused();
@@ -679,7 +679,7 @@ test("thread buttons show observed unread independently, clear only after readin
   // resulting Virtua remeasurement and native scrolling have finished.
   await page
     .locator(
-      '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"])',
+      '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"])',
     )
     .click();
   await expect(
@@ -827,7 +827,7 @@ test("same-thread sidebar activity replaces timeline focus return", async ({
       .toBe("opened");
     await page
       .locator(
-        '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
+        '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"]), button[aria-label="Close thread"]',
       )
       .click();
     await expect(alpha).toBeFocused();
@@ -949,7 +949,7 @@ test("a line placed just short of the latest reply stays in view", async ({
     await expect(button).not.toHaveAccessibleName(/Observed unread replies/);
     await page
       .locator(
-        '.buzz-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"])',
+        '.colmenis-tabs-item:has([data-tab-value^="thread:"][aria-selected="true"]) > button:not([role="tab"])',
       )
       .click();
     await expect(panel).toHaveCount(0);

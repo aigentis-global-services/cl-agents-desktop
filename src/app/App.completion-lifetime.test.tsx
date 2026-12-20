@@ -28,13 +28,13 @@ beforeEach(() => {
     },
   );
   const toastRoot = document.createElement("div");
-  toastRoot.id = "buzz-toast-root";
+  toastRoot.id = "colmenis-toast-root";
   document.body.append(toastRoot);
 });
 
 afterEach(async () => {
   cleanup();
-  document.getElementById("buzz-toast-root")?.remove();
+  document.getElementById("colmenis-toast-root")?.remove();
   await services?.dispose();
   services = undefined;
   vi.unstubAllGlobals();

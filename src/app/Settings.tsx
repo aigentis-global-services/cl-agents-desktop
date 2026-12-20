@@ -152,7 +152,7 @@ function isCorePlugin(plugin: PluginInfo) {
 }
 
 function isRequiredPlugin(plugin: PluginInfo) {
-  return plugin.manifest.id === "buzz.channels";
+  return plugin.manifest.id === "colmenis.channels";
 }
 
 function isEssentialPlugin(plugin: PluginInfo) {
@@ -296,8 +296,8 @@ const PLUGIN_DETAILS = "settings.pluginDetails";
 function restrictedPlugin(plugin: PluginInfo) {
   return (
     plugin.source === "bundled" &&
-    (plugin.manifest.id === "buzz.moderation" ||
-      plugin.manifest.id === "buzz.relay-staff")
+    (plugin.manifest.id === "colmenis.moderation" ||
+      plugin.manifest.id === "colmenis.relay-staff")
   );
 }
 
@@ -321,7 +321,7 @@ function accessMessage(plugin: PluginInfo, state: AdminAccessState) {
     case "unavailable":
       return "Access is unavailable in this build or on this relay.";
     case "denied":
-      return plugin.manifest.id === "buzz.moderation"
+      return plugin.manifest.id === "colmenis.moderation"
         ? "Select a community where you’re an owner or admin."
         : "Select a community on a relay where you have staff access.";
   }
@@ -406,7 +406,7 @@ function PluginDetails({
   useLayoutEffect(() => {
     close.current?.focus({ preventScroll: true });
   }, [close]);
-  // READMEs ship with Buzz; never attach one to an external plugin.
+  // READMEs ship with Colmenis; never attach one to an external plugin.
   const readme =
     plugin.source === "bundled" && bundledReadmes.get(plugin.manifest.id);
   const otherTags = (plugin.manifest.discovery?.tags ?? []).filter(
@@ -488,7 +488,7 @@ function PluginDetails({
         <div className={styles.pluginPrimaryActions}>
           <div className={styles.pluginPrimaryAction}>
             {/* Channels is required and has no enable/disable control. */}
-            {plugin.manifest.id === "buzz.channels" ? (
+            {plugin.manifest.id === "colmenis.channels" ? (
               <Button variant="outline" size="sm" disabled>
                 Required
               </Button>
@@ -777,14 +777,14 @@ export function Settings({
   }, [installRequests]);
   const membershipAccess = useSyncExternalStore(
     adminAccess?.subscribe ?? noAccessSubscription,
-    () => adminAccess?.status("buzz.moderation") ?? "unavailable",
+    () => adminAccess?.status("colmenis.moderation") ?? "unavailable",
   );
   const moderationAccess = useSyncExternalStore(
     adminAccess?.subscribe ?? noAccessSubscription,
-    () => adminAccess?.status("buzz.relay-staff") ?? "unavailable",
+    () => adminAccess?.status("colmenis.relay-staff") ?? "unavailable",
   );
   const pluginAccess = (plugin: PluginInfo) =>
-    plugin.manifest.id === "buzz.moderation"
+    plugin.manifest.id === "colmenis.moderation"
       ? membershipAccess
       : moderationAccess;
   useEffect(() => communities.retainPresentation(), [communities]);
@@ -1031,7 +1031,7 @@ export function Settings({
   // Set while Settings dismisses its own visit: the visit it lands on keeps
   // what is shown rather than what it last showed.
   const closingVisit = useRef(false);
-  // Open in Buzz and a finished install can call back after the visit changed.
+  // Open in Colmenis and a finished install can call back after the visit changed.
   const currentNavigation = useRef(navigation);
   useLayoutEffect(() => {
     currentNavigation.current = navigation;
@@ -1132,7 +1132,7 @@ export function Settings({
     }
   }, [catalog, navigation, selectedPlugin, selectedPluginId]);
   const closePluginImport = () => {
-    // "Open in Buzz" and "Open plugin" show their plugin before this dismissal
+    // "Open in Colmenis" and "Open plugin" show their plugin before this dismissal
     // lands. An install finishing after Back closes nothing.
     if (
       navigation?.target.kind === "settings" &&
@@ -1527,7 +1527,7 @@ export function Settings({
     <>
       <div
         ref={detailElement}
-        className={`${styles.detail} buzz-settings-page`}
+        className={`${styles.detail} colmenis-settings-page`}
         data-integrated={navigationPane || undefined}
       >
         <div hidden={selected !== "notifications"}>

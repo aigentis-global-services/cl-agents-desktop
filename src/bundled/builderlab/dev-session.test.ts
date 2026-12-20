@@ -3,7 +3,7 @@ import { createDevSession, brokerBuilderlab } from "./dev-session";
 import { createAgentClient } from "./agents/client";
 import { createAppsClient } from "./apps/client";
 import { applyApps } from "./apps";
-import type { AddedTool } from "../../buzz-mcp/session-tools";
+import type { AddedTool } from "../../colmenis-mcp/session-tools";
 import { deferred } from "./test-helpers";
 import type { BuilderlabSession } from "./session";
 
@@ -75,8 +75,8 @@ it("uses the broker only in its development mode, leaving FI and production on t
     [false, "1", "0", false],
   ] as const) {
     vi.stubEnv("DEV", dev);
-    vi.stubEnv("VITE_BUZZ_LIVE", live);
-    vi.stubEnv("VITE_BUZZ_FEDERATED_IDENTITY", fi);
+    vi.stubEnv("VITE_COLMENIS_LIVE", live);
+    vi.stubEnv("VITE_COLMENIS_FEDERATED_IDENTITY", fi);
     expect(brokerBuilderlab()).toBe(expected);
   }
 });
@@ -181,9 +181,9 @@ it("cancels local viewers on sign-out and reconnects to the authoritative state 
 });
 
 it("returns accepted deployment IDs without checking readiness under a replacement dev account", async () => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.colmenis.ai");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.colmenis.ai");
   vi.stubEnv(
-    "VITE_BUZZ_BUILDERLAB_APPS_CONTROL_PLANE",
+    "VITE_COLMENIS_BUILDERLAB_APPS_CONTROL_PLANE",
     "https://control.example",
   );
   const h = setup();
@@ -446,7 +446,7 @@ it("refreshes only capabilities through the broker while preserving its owner an
         capabilities: {
           can_use_remote_agents: false,
           can_use_builderlab_decisions: true,
-          can_delete_buzz_communities: true,
+          can_delete_colmenis_communities: true,
         },
       }),
     );

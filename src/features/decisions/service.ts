@@ -34,7 +34,7 @@ export type DecisionRequest = Readonly<{
   questions: Readonly<Record<string, DecisionQuestion>>;
   /** How long to wait, 1 to 30 seconds. Defaults to 30. */
   timeoutMs?: number;
-  /** The Buzz community (its relay URL) the text comes from. A provider
+  /** The Colmenis community (its relay URL) the text comes from. A provider
    * that bills the community, such as Builderlab, refuses a request
    * without one. */
   community?: string;
@@ -188,7 +188,7 @@ declare module "@deepseek-ai/cordis" {
 
 export type RegisteredProvider = Contribution<DecisionProvider>;
 
-export const DECISION_BACKEND_KEY = "buzz-decision-backend.v1";
+export const DECISION_BACKEND_KEY = "colmenis-decision-backend.v1";
 const MAX_QUESTIONS = 32;
 const NAME_LIMIT = 64;
 const INPUT_LIMIT = 128 * 1024;
@@ -212,7 +212,7 @@ export const statusOf = (
 };
 
 /** The provider that answers when no other default is registered. */
-export const DEFAULT_DECISION_PROVIDER = "buzz.typesafe/typesafe";
+export const DEFAULT_DECISION_PROVIDER = "colmenis.typesafe/typesafe";
 /** Bundled providers that answer, in this order, while the user has not
  * chosen one or their choice is not registered. The first that can answer
  * does; see `DecisionsService.route`. */

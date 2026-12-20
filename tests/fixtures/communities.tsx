@@ -91,7 +91,7 @@ window.fetch = async (input, init) => {
   }
   throw new Error(`Unexpected fixture request: ${url}`);
 };
-localStorage.removeItem(`buzz-client.v1:${viewer}`);
+localStorage.removeItem(`colmenis-client.v1:${viewer}`);
 const ctx = new Context();
 const communities = createCommunities(ctx, true);
 function Fixture() {

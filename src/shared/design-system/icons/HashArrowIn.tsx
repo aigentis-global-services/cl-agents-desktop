@@ -1,7 +1,7 @@
 import { forwardRef } from "react";
 import type { IconProps } from "./createDecorativeIcon";
 
-/** Existing Buzz Send to channel artwork, retained at the designer's request. */
+/** Existing Colmenis Send to channel artwork, retained at the designer's request. */
 export const HashArrowInArtwork = forwardRef<SVGSVGElement, IconProps>(
   function HashArrowInArtwork({ size = "1em", ...props }, ref) {
     return (

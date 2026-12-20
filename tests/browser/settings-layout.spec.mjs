@@ -28,7 +28,7 @@ test("editable instructions open formatted and scroll independently of the save 
   });
   await instructions.getByRole("button", { name: /^Show all/ }).click();
   const row = instructions
-    .locator('.buzz-accordion[data-variant="popout"]')
+    .locator('.colmenis-accordion[data-variant="popout"]')
     .getByRole("button", { name: title, exact: true });
   const rowLabel = row
     .locator('span[aria-hidden="true"]')
@@ -37,7 +37,7 @@ test("editable instructions open formatted and scroll independently of the save 
     row.evaluate(
       (node, name) =>
         getComputedStyle(
-          node.closest(".buzz-accordion-item"),
+          node.closest(".colmenis-accordion-item"),
           "::before",
         ).getPropertyValue(name),
       property,
@@ -127,7 +127,7 @@ test("editable instructions open formatted and scroll independently of the save 
   expect((await save.boundingBox()).y).toBe(footerTop);
   await expectScrollChaining(
     editor,
-    settingsDialog(page).locator(".buzz-dialog-navigation-layout"),
+    settingsDialog(page).locator(".colmenis-dialog-navigation-layout"),
   );
 
   await actions.press("Enter");
@@ -247,7 +247,7 @@ test("editable instructions open formatted and scroll independently of the save 
     .toBeGreaterThan(0);
   await expectScrollChaining(
     readingBody,
-    settingsDialog(page).locator(".buzz-dialog-navigation-detail"),
+    settingsDialog(page).locator(".colmenis-dialog-navigation-detail"),
   );
 });
 
@@ -358,10 +358,10 @@ test("settings share a centered, bounded column and keep controls contained acro
                 const failures = [];
                 // The Settings modal's detail scrollport owns the page inset.
                 const detailStyle = getComputedStyle(
-                  root.closest(".buzz-dialog-navigation-detail"),
+                  root.closest(".colmenis-dialog-navigation-detail"),
                 );
                 const inset = getComputedStyle(
-                  root.closest(".buzz-dialog"),
+                  root.closest(".colmenis-dialog"),
                 ).getPropertyValue("--dialog-padding");
                 if (
                   !inset.endsWith("rem") ||
@@ -402,7 +402,7 @@ test("settings share a centered, bounded column and keep controls contained acro
               section.evaluate((root) => {
                 const bounds = root.getBoundingClientRect();
                 const panel = root
-                  .closest(".buzz-dialog-navigation-detail")
+                  .closest(".colmenis-dialog-navigation-detail")
                   .getBoundingClientRect();
                 return (
                   bounds.left +
@@ -495,8 +495,8 @@ test("settings section labels fit beside a classic scrollbar", {
   tag: "@classic-scrollbars",
 }, async ({ page, app }) => {
   test.skip(
-    process.platform !== "linux" && !process.env.BUZZ_CLASSIC_SCROLLBARS,
-    "Set BUZZ_CLASSIC_SCROLLBARS=1 on a Mac whose scrollbars take space",
+    process.platform !== "linux" && !process.env.COLMENIS_CLASSIC_SCROLLBARS,
+    "Set COLMENIS_CLASSIC_SCROLLBARS=1 on a Mac whose scrollbars take space",
   );
   // A short window makes the fixture's section list scroll.
   await page.setViewportSize({ width: 1440, height: 700 });
@@ -593,8 +593,10 @@ test.describe("settings empty collections", () => {
           .poll(() =>
             community.evaluate((root) => {
               const section = root.closest("section");
-              const title = section.querySelector(".buzz-content-header-title");
-              const search = root.querySelector(".buzz-input-group");
+              const title = section.querySelector(
+                ".colmenis-content-header-title",
+              );
+              const search = root.querySelector(".colmenis-input-group");
               if (!title || !search) return false;
               const left = title.getBoundingClientRect().left;
               return Math.abs(search.getBoundingClientRect().left - left) < 1;
@@ -614,7 +616,7 @@ test.describe("settings empty collections", () => {
           path: info.outputPath(`emoji-community-${mode}-${width}.png`),
         });
         await page.getByRole("tab", { name: "My emojis", exact: true }).click();
-        const card = page.locator(".buzz-empty-state").filter({
+        const card = page.locator(".colmenis-empty-state").filter({
           has: page.getByRole("heading", {
             name: "No emojis yet",
             exact: true,
@@ -661,7 +663,7 @@ test.describe("settings empty collections", () => {
         await expect(
           page.getByRole("tab", { name: "Add emoji", exact: true }),
         ).toHaveAttribute("aria-selected", "true");
-        const uploadCard = page.locator(".buzz-empty-state").filter({
+        const uploadCard = page.locator(".colmenis-empty-state").filter({
           has: page.getByRole("heading", {
             name: "Upload an image",
             exact: true,
@@ -747,7 +749,7 @@ fiBuild(
           await open.click();
           const card = signedIn
             ? page.getByRole("region", { name: "Communities", exact: true })
-            : page.locator(".buzz-empty-state").filter({
+            : page.locator(".colmenis-empty-state").filter({
                 has: page.getByRole("heading", {
                   name: "Sign in to manage hosted communities",
                 }),

@@ -29,8 +29,10 @@ const viewports = new Set<HTMLElement>();
 let publishQueued = false;
 const writeClearance = (viewport: HTMLElement) => {
   const value = `${Math.max(0, ...clearances.values())}px`;
-  if (viewport.style.getPropertyValue("--buzz-toast-top-clearance") !== value)
-    viewport.style.setProperty("--buzz-toast-top-clearance", value);
+  if (
+    viewport.style.getPropertyValue("--colmenis-toast-top-clearance") !== value
+  )
+    viewport.style.setProperty("--colmenis-toast-top-clearance", value);
 };
 // Publish once a commit's effects settle, so a surface replaced by one of the
 // same height (switching channels) writes nothing.
@@ -218,8 +220,8 @@ export function ToastProvider({
           customAriaLabel="App notifications"
           className={
             skipBlur
-              ? "buzz-toast-viewport buzz-toast-no-blur"
-              : "buzz-toast-viewport"
+              ? "colmenis-toast-viewport colmenis-toast-no-blur"
+              : "colmenis-toast-viewport"
           }
         />,
         portalContainer ?? document.body,
@@ -271,15 +273,15 @@ function ToastCard({
       role="dialog"
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
-      data-buzz-ui=""
+      data-colmenis-ui=""
       data-type={tone}
       data-reachable-over-modal={reachableOverModal ? "" : undefined}
-      className="buzz-toast floating-surface"
+      className="colmenis-toast floating-surface"
     >
       {navigation && (
         <button
           type="button"
-          className="buzz-toast-open"
+          className="colmenis-toast-open"
           aria-label={navigation.label}
           title={navigation.label}
           // WebKit Tabs past a button without an explicit tabindex unless the
@@ -288,9 +290,9 @@ function ToastCard({
           onClick={navigation.open}
         />
       )}
-      <div className="buzz-toast-heading">
-        <div className="buzz-toast-message">
-          <div id={titleId} className="buzz-toast-title text-label-sm">
+      <div className="colmenis-toast-heading">
+        <div className="colmenis-toast-message">
+          <div id={titleId} className="colmenis-toast-title text-label-sm">
             {title}
           </div>
           {description && (
@@ -300,7 +302,7 @@ function ToastCard({
           )}
         </div>
         {onClose && (
-          <div className="buzz-toast-dismiss">
+          <div className="colmenis-toast-dismiss">
             <IconButton
               size="xs"
               shape="round"
@@ -312,8 +314,8 @@ function ToastCard({
           </div>
         )}
       </div>
-      {details && <div className="buzz-toast-details">{details}</div>}
-      {children && <div className="buzz-toast-actions">{children}</div>}
+      {details && <div className="colmenis-toast-details">{details}</div>}
+      {children && <div className="colmenis-toast-actions">{children}</div>}
     </div>
   );
 }

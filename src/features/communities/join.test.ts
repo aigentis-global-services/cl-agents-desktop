@@ -13,7 +13,7 @@ vi.mock("./api", () => ({
 
 const viewer = "a".repeat(64);
 const community = "https://relay.example.com";
-const key = `buzz-community-joins.v1:${viewer}`;
+const key = `colmenis-community-joins.v1:${viewer}`;
 const policy = { version: "2026-10", age_attestation_required: true };
 const consent = { adult: true, agreed: true };
 const none = {

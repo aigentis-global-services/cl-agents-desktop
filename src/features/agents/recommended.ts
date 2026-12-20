@@ -1,6 +1,6 @@
 // A recommended agent setup: candidates in priority order, each a harness with
 // its provider, model and thinking level, compiled in from
-// `BUZZ_RECOMMENDED_AGENT` (docs/configuration.md). An agent on Recommended
+// `COLMENIS_RECOMMENDED_AGENT` (docs/configuration.md). An agent on Recommended
 // saves only `preset: "recommended"` in its config. Its type runs it on the
 // first candidate for its harness whose model is still offered, found once per
 // launch, so a later build's recommendation reaches it; with none, it runs on
@@ -81,7 +81,7 @@ export function parseRecommended(
 ): RecommendedSetup {
   if (!value.trim()) return Object.freeze({ candidates: Object.freeze([]) });
   const invalid = (problem: string) =>
-    new Error(`BUZZ_RECOMMENDED_AGENT${problem}`);
+    new Error(`COLMENIS_RECOMMENDED_AGENT${problem}`);
   let parsed: unknown;
   try {
     parsed = JSON.parse(value);
@@ -242,7 +242,7 @@ export function recommendedSetup(): RecommendedSetup {
   if (runtimeRecommendation) return runtimeRecommendation;
   try {
     return parseRecommended(
-      String(import.meta.env.VITE_BUZZ_RECOMMENDED_AGENT ?? ""),
+      String(import.meta.env.VITE_COLMENIS_RECOMMENDED_AGENT ?? ""),
     );
   } catch {
     return { candidates: [] };

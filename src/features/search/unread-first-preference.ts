@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
 import type { DeviceSetting } from "../../shared/device-settings";
 
-const preferenceKey = "buzz-search-unread-first.v1";
-const changedEvent = "buzz-search-unread-first-changed";
+const preferenceKey = "colmenis-search-unread-first.v1";
+const changedEvent = "colmenis-search-unread-first-changed";
 let unsavedPreference: boolean | undefined;
 
 /** Device-local choice to lead an empty search with unread conversations. */

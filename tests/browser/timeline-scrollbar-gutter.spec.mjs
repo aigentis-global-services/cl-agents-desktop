@@ -16,7 +16,7 @@ import { open, upper } from "./timeline.mjs";
 // Linux Chromium always draws classic scrollbars, so there the case requires a
 // nonzero scrollbar width and CI runs it on the measurements runner. Chromium
 // on macOS follows the system "Show scroll bars" setting, so the case is opt-in
-// there: set BUZZ_CLASSIC_SCROLLBARS=1 on a Mac that resolves to classic
+// there: set COLMENIS_CLASSIC_SCROLLBARS=1 on a Mac that resolves to classic
 // scrollbars, otherwise it skips and says why. The chromium and webkit projects
 // exclude the tag and run only the toHaveCSS guard (Playwright's WebKit uses
 // overlay scrollbars on macOS). The native manual check on a legacy-scrollbar
@@ -34,8 +34,8 @@ test("feed width survives the Virtua overflow toggle", {
   tag: "@classic-scrollbars",
 }, async ({ page, app }) => {
   test.skip(
-    process.platform !== "linux" && !process.env.BUZZ_CLASSIC_SCROLLBARS,
-    "Only Linux guarantees classic scrollbars; set BUZZ_CLASSIC_SCROLLBARS=1 on a Mac whose scrollbars take space",
+    process.platform !== "linux" && !process.env.COLMENIS_CLASSIC_SCROLLBARS,
+    "Only Linux guarantees classic scrollbars; set COLMENIS_CLASSIC_SCROLLBARS=1 on a Mac whose scrollbars take space",
   );
   await open(page, app);
   // 640 rows already overflow at the bottom, so check the premise before

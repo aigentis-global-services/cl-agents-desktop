@@ -79,9 +79,9 @@ const field = () => screen.getByRole("searchbox", { name: "Find on screen" });
 it("finds as you type, steps with Enter and Shift+Enter, and Escape restores focus", async () => {
   const { user, shortcuts } = setup(
     <main>
-      <p id="one">buzz and Buzz</p>
-      <p id="two">more buzz</p>
-      <textarea aria-label="Message" defaultValue="buzz draft" />
+      <p id="one">colmenis and Colmenis</p>
+      <p id="two">more colmenis</p>
+      <textarea aria-label="Message" defaultValue="colmenis draft" />
     </main>,
   );
   expect(
@@ -93,25 +93,31 @@ it("finds as you type, steps with Enter and Shift+Enter, and Escape restores foc
   expect(field()).toHaveFocus();
 
   // One input event: no intermediate search to race the assertions.
-  await user.paste("BUZZ");
+  await user.paste("COLMENIS");
   // The composer's draft is not on-screen text to find.
   expect(await screen.findByText("1 of 3")).toBeInTheDocument();
-  expect(painted("buzz-find-active")).toEqual([{ text: "buzz", in: "one" }]);
-  expect(painted("buzz-find")).toEqual([
-    { text: "Buzz", in: "one" },
-    { text: "buzz", in: "two" },
+  expect(painted("colmenis-find-active")).toEqual([
+    { text: "colmenis", in: "one" },
+  ]);
+  expect(painted("colmenis-find")).toEqual([
+    { text: "Colmenis", in: "one" },
+    { text: "colmenis", in: "two" },
   ]);
   // The highlight styles apply only under this attribute.
   expect(document.documentElement).toHaveAttribute("data-find-on-screen");
 
   await user.keyboard("{Enter}");
   expect(screen.getByText("2 of 3")).toBeInTheDocument();
-  expect(painted("buzz-find-active")).toEqual([{ text: "Buzz", in: "one" }]);
+  expect(painted("colmenis-find-active")).toEqual([
+    { text: "Colmenis", in: "one" },
+  ]);
   await user.keyboard("{Enter}{Enter}");
   expect(screen.getByText("1 of 3")).toBeInTheDocument();
   await user.keyboard("{Shift>}{Enter}{/Shift}");
   expect(screen.getByText("3 of 3")).toBeInTheDocument();
-  expect(painted("buzz-find-active")).toEqual([{ text: "buzz", in: "two" }]);
+  expect(painted("colmenis-find-active")).toEqual([
+    { text: "colmenis", in: "two" },
+  ]);
   expect(scrolled).toHaveBeenLastCalledWith({
     block: "center",
     inline: "nearest",
@@ -169,7 +175,7 @@ it("searches inside an open dialog, and Escape leaves the dialog open", async ()
 
   await user.paste("topic");
   expect(await screen.findByText("1 of 1")).toBeInTheDocument();
-  expect(painted("buzz-find-active")).toEqual([
+  expect(painted("colmenis-find-active")).toEqual([
     { text: "topic", in: "inside" },
   ]);
 
@@ -213,7 +219,7 @@ it("follows a dialog that opens and closes while it is open", async () => {
   // The bar moves into the modal, where it stays reachable, and searches it.
   await waitFor(() => expect(dialog).toContainElement(findBar()));
   await waitFor(() =>
-    expect(painted("buzz-find-active")).toEqual([
+    expect(painted("colmenis-find-active")).toEqual([
       { text: "topic", in: "inside" },
     ]),
   );
@@ -222,7 +228,7 @@ it("follows a dialog that opens and closes while it is open", async () => {
   await waitFor(() => expect(dialog).not.toBeInTheDocument());
   expect(findBar()).toBeInTheDocument();
   await waitFor(() =>
-    expect(painted("buzz-find-active")).toEqual([
+    expect(painted("colmenis-find-active")).toEqual([
       { text: "topic", in: "page" },
     ]),
   );
@@ -263,7 +269,7 @@ it("recounts when a retained panel is covered or uncovered", async () => {
     document.getElementById("two-panel")?.removeAttribute("inert");
   });
   expect(await screen.findByText("1 of 1")).toBeInTheDocument();
-  expect(painted("buzz-find-active")).toEqual([
+  expect(painted("colmenis-find-active")).toEqual([
     { text: "panequery", in: "two" },
   ]);
 });
@@ -310,27 +316,27 @@ it("repaints through one registered highlight per name as the query and match ch
   for (const [text, status, others] of steps) {
     await user.paste(text);
     expect(await screen.findByText(status)).toBeInTheDocument();
-    expect(highlights.get("buzz-find")?.size).toBe(others);
-    expect(highlights.get("buzz-find-active")?.size).toBe(others ? 1 : 0);
+    expect(highlights.get("colmenis-find")?.size).toBe(others);
+    expect(highlights.get("colmenis-find-active")?.size).toBe(others ? 1 : 0);
   }
   await user.clear(field());
-  await waitFor(() => expect(highlights.get("buzz-find")?.size).toBe(0));
-  expect(highlights.get("buzz-find-active")?.size).toBe(0);
+  await waitFor(() => expect(highlights.get("colmenis-find")?.size).toBe(0));
+  expect(highlights.get("colmenis-find-active")?.size).toBe(0);
 
   await user.paste("no");
   expect(await screen.findByText("1 of 2")).toBeInTheDocument();
-  const before = painted("buzz-find-active");
+  const before = painted("colmenis-find-active");
   await user.keyboard("{Enter}");
   expect(screen.getByText("2 of 2")).toBeInTheDocument();
-  expect(painted("buzz-find-active")).not.toEqual(before);
-  expect(painted("buzz-find")).toEqual(before);
+  expect(painted("colmenis-find-active")).not.toEqual(before);
+  expect(painted("colmenis-find")).toEqual(before);
   // Every change above went through the two highlights registered first.
   expect(set.mock.calls.map(([name]) => name)).toEqual([
-    "buzz-find",
-    "buzz-find-active",
+    "colmenis-find",
+    "colmenis-find-active",
   ]);
-  const active = [...(highlights.get("buzz-find-active") ?? [])];
-  const others = [...(highlights.get("buzz-find") ?? [])];
+  const active = [...(highlights.get("colmenis-find-active") ?? [])];
+  const others = [...(highlights.get("colmenis-find") ?? [])];
   expect(active.some((range) => others.includes(range))).toBe(false);
 
   await user.keyboard("{Escape}");

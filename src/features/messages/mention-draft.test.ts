@@ -85,7 +85,7 @@ it("followup drafts deduplicate exact keys, preserve namesakes, and enforce draf
 });
 
 it("restores chat cards from drafts saved under the old sessionCards field", () => {
-  const link = "[Chat: Fix](buzz://channel/chat-id)";
+  const link = "[Chat: Fix](colmenis://channel/chat-id)";
   expect(mentionDraft({ text: "hi", sessionCards: [link] }).chatCards).toEqual([
     link,
   ]);

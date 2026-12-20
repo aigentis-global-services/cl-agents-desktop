@@ -8,7 +8,7 @@ import {
   MarkdownSource,
   sharedComponents,
 } from "../markdown/MarkdownDocument";
-import { buzzLinkTarget } from "../navigation/buzz-links";
+import { colmenisLinkTarget } from "../navigation/colmenis-links";
 import type { Navigation } from "../navigation/controller";
 import type { RelaySession } from "../relay/session";
 import { splitPartition } from "../relay/partition";
@@ -51,7 +51,7 @@ export function PluginMarkdown({
             ? splitPartition(session.scope)
             : undefined;
           if (!scope?.viewer || !navigation) return false;
-          const target = buzzLinkTarget(url, scope);
+          const target = colmenisLinkTarget(url, scope);
           if (!target) return false;
           openFromPanel(navigation, target, pane);
           return true;

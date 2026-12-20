@@ -6,7 +6,7 @@ import {
 } from "../../features/agent-harness/org-gateway";
 // goose agents: an agent type whose agents are goose on this computer, all in
 // one `goose-acp` process. Each conversation an agent is in is one ACP session
-// in it; goose answers with the in-process Buzz tools, served to it over
+// in it; goose answers with the in-process Colmenis tools, served to it over
 // loopback HTTP MCP.
 import { isTauri } from "@tauri-apps/api/core";
 import type { PluginModule } from "../../plugins/api";
@@ -50,7 +50,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   // Only the desktop app can start `goose-acp`; no unusable type elsewhere.
   if (!isTauri()) return;
   const { agents, host } = ctx;
-  const typeKey = `${ctx.pluginOwner?.id ?? "buzz.goose"}/${TYPE_ID}`;
+  const typeKey = `${ctx.pluginOwner?.id ?? "colmenis.goose"}/${TYPE_ID}`;
   // goose is bundled: a candidate needs only its provider and model offered.
   const offered = (candidate: RecommendedCandidate) => setup.offers(candidate);
   const recommended = recommendedRun(TYPE_ID, offered);
@@ -100,7 +100,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   runtime.explain = (error) =>
     explainTurn(
       error,
-      `buzz://settings?section=agents&provider=${encodeURIComponent(typeKey)}`,
+      `colmenis://settings?section=agents&provider=${encodeURIComponent(typeKey)}`,
     );
   ctx.agentProtection.registerModels({
     label: "Goose",

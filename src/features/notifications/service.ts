@@ -138,7 +138,8 @@ export class NotificationsService extends Service implements Notifications {
       requesting: false,
       platform: platform.label,
       systemManaged: platform.systemManaged ?? false,
-      developmentPaused: import.meta.env.VITE_BUZZ_NOTIFICATIONS_PAUSED === "1",
+      developmentPaused:
+        import.meta.env.VITE_COLMENIS_NOTIFICATIONS_PAUSED === "1",
     });
     ctx.effect(() => {
       const stopPreferences = preferences.subscribe(() => {
@@ -271,7 +272,7 @@ export class NotificationsService extends Service implements Notifications {
           // answer. Supersede it, so its alert follows the published status.
           this.permissionGeneration++;
           this.publish({ requesting: false });
-          // Allow is answered with Buzz in front, and the Dock dot otherwise
+          // Allow is answered with Colmenis in front, and the Dock dot otherwise
           // re-reads its permission only at the next window focus. A Dock
           // read still in flight was sent while the prompt was up.
           void this.indicator.reread();

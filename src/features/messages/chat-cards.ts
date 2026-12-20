@@ -1,6 +1,6 @@
 import type { ChannelMessage } from "../relay/contracts";
 import { MAX_MARKDOWN_LENGTH, scanMarkdown } from "../relay/message-content";
-import { parseBuzzLink } from "../navigation/buzz-links";
+import { parseColmenisLink } from "../navigation/colmenis-links";
 import { messageLinkParts } from "./message-link-parts";
 import type { ReferenceChannel } from "./ReferenceText";
 
@@ -19,7 +19,7 @@ export function canonicalChatCard(value: unknown): string | undefined {
     !link.url
   )
     return;
-  const target = parseBuzzLink(link.url);
+  const target = parseColmenisLink(link.url);
   if (target?.format !== "legacy" || target.messageId || target.threadRootId)
     return;
   const text = (node: typeof scan.tree): string =>
@@ -28,7 +28,7 @@ export function canonicalChatCard(value: unknown): string | undefined {
   if (!/^(?:Session|Chat)(?::| ·)\s+/.test(label) || /[\r\n]/.test(label))
     return;
   const escaped = label.replace(/[\\`[\]*_~<>&|]/g, "\\$&");
-  return `[${escaped}](buzz://channel/${encodeURIComponent(target.channelId)})`;
+  return `[${escaped}](colmenis://channel/${encodeURIComponent(target.channelId)})`;
 }
 
 /** Project presentation only. Actions, copy and replies keep the original row. */
@@ -41,7 +41,7 @@ export function separateChatCards(
     row.diff ||
     row.agentEnvelope ||
     row.content.length > MAX_MARKDOWN_LENGTH ||
-    !/buzz:/i.test(row.content) ||
+    !/colmenis:/i.test(row.content) ||
     row.content.includes("||")
   )
     return {
@@ -64,7 +64,7 @@ export function separateChatCards(
     start: number,
     end: number,
   ) => {
-    const target = parseBuzzLink(url);
+    const target = parseColmenisLink(url);
     if (target?.format !== "legacy" || target.messageId || target.threadRootId)
       return false;
     const channel = channels.find((channel) => channel.id === target.channelId);
@@ -180,7 +180,7 @@ export function chatLinkIds(
 ): string[] {
   if (
     content.length > MAX_MARKDOWN_LENGTH ||
-    !/buzz:/i.test(content) ||
+    !/colmenis:/i.test(content) ||
     content.includes("||")
   )
     return [];
@@ -188,7 +188,7 @@ export function chatLinkIds(
   if (scan.tooDeep) return [];
   const ids = new Set<string>();
   const add = (url: string | undefined) => {
-    const target = url && parseBuzzLink(url);
+    const target = url && parseColmenisLink(url);
     if (
       target &&
       target.format === "legacy" &&

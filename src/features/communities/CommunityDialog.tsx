@@ -27,6 +27,7 @@ import type { FederatedIdentity } from "../federated-identity/service";
 import { OnboardingBack } from "../identity/OnboardingBack";
 import { OnboardingScreen } from "../identity/OnboardingScreen";
 import styles from "./Communities.module.css";
+import { isDefaultRelayName } from "./relay-identity";
 
 /** What the join dialog reports to the app that owns its visit. */
 export type JoinReports = {
@@ -387,7 +388,7 @@ export function CommunityDialog({
             membership: {
               id,
               name:
-                info?.name && info.name !== "Buzz Relay"
+                info?.name && !isDefaultRelayName(info.name)
                   ? info.name
                   : destination.name,
               ...(info?.icon?.startsWith("https://")
@@ -565,7 +566,7 @@ export function CommunityDialog({
               ? "Opening your local identity…"
               : client.status === "ready"
                 ? "Your identity is ready, but connecting to communities is not available in this build yet. You can manage your local profile and identity in Settings."
-                : "Live identity access is unavailable. For development, set BUZZ_DEV_VIEWER to your Colmenis public key in .env.local, then restart just web or just desktop. See CONTRIBUTING.md for requirements."}
+                : "Live identity access is unavailable. For development, set COLMENIS_DEV_VIEWER to your Colmenis public key in .env.local, then restart just web or just desktop. See CONTRIBUTING.md for requirements."}
           </p>
         ) : (
           <>

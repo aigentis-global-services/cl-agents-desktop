@@ -12,7 +12,7 @@
     beacon(`rejection ${event.reason?.message ?? event.reason}`),
   );
   beacon("agent start");
-  const SEEDED = "buzz.perf-native.seeded";
+  const SEEDED = "colmenis.perf-native.seeded";
   const xhr = new XMLHttpRequest();
   xhr.open("GET", "/__perf/workload", false);
   xhr.send();
@@ -23,15 +23,15 @@
     localStorage.clear();
     for (const [key, value] of Object.entries(workload.seed))
       localStorage.setItem(key, value);
-    localStorage.setItem("buzz-mac-welcome-intro.v1", "1");
+    localStorage.setItem("colmenis-mac-welcome-intro.v1", "1");
     localStorage.setItem(SEEDED, workload.seedId);
   }
   // As the browser fixture does: no launch overlay over the measured surface.
   const launch = new MutationObserver(() => {
-    const element = document.getElementById("buzz-launch");
+    const element = document.getElementById("colmenis-launch");
     if (!element) return;
     element.remove();
-    for (const id of ["root", "buzz-toast-root"]) {
+    for (const id of ["root", "colmenis-toast-root"]) {
       document.getElementById(id)?.removeAttribute("inert");
       document.getElementById(id)?.removeAttribute("aria-hidden");
     }

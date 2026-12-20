@@ -161,7 +161,7 @@ test("summary escapes runner content and labels missing reports incomplete", () 
 });
 
 test("CLI preserves runner failure and fails successful runs with missing reports", () => {
-  const directory = mkdtempSync(join(tmpdir(), "buzz-ci-report-cli-"));
+  const directory = mkdtempSync(join(tmpdir(), "colmenis-ci-report-cli-"));
   const report = join(directory, "report.json");
   const evidence = join(directory, "evidence.json");
   const summary = join(directory, "summary.md");

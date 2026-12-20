@@ -25,6 +25,22 @@ mod update_channel_config;
 
 #[cfg_attr(test, allow(dead_code))]
 fn main() {
+    // TODO(rename-cleanup): build settings named before the Colmenis rename.
+    colmenis_legacy_env::adopt_for_build(&[
+        "COLMENIS_BUILDERLAB_URL",
+        "COLMENIS_BUILD_ENTERPRISE_AUTH_ADAPTER_BASE_URL",
+        "COLMENIS_BUILD_ENTERPRISE_AUTH_RELAYS",
+        "COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG",
+        "COLMENIS_DEV_VIEWER",
+        "COLMENIS_NATIVE_SOURCE_REVISION",
+        "COLMENIS_NATIVE_SOURCE_STATE",
+        "COLMENIS_NSEC_BACKUP_CONSENT",
+        "COLMENIS_NSEC_BACKUP_NAMESPACE",
+        "COLMENIS_NSEC_BACKUP_SERVICE_URL",
+        "COLMENIS_UPDATER_CHANNELS",
+        "COLMENIS_UPDATER_ENDPOINT",
+        "COLMENIS_UPDATER_PUBLIC_KEY",
+    ]);
     let root = std::path::PathBuf::from(
         std::env::var_os("CARGO_MANIFEST_DIR").expect("Cargo manifest directory"),
     );
@@ -34,19 +50,19 @@ fn main() {
     configure_enterprise_auth();
     // Release builds enable the updater only when both values are supplied; its
     // `plugins.updater` config comes from the same values via `tauri build --config`.
-    println!("cargo:rerun-if-env-changed=BUZZ_UPDATER_PUBLIC_KEY");
-    println!("cargo:rerun-if-env-changed=BUZZ_UPDATER_ENDPOINT");
-    println!("cargo:rustc-check-cfg=cfg(buzz_updater_enabled)");
+    println!("cargo:rerun-if-env-changed=COLMENIS_UPDATER_PUBLIC_KEY");
+    println!("cargo:rerun-if-env-changed=COLMENIS_UPDATER_ENDPOINT");
+    println!("cargo:rustc-check-cfg=cfg(colmenis_updater_enabled)");
     let configured = |name| std::env::var(name).is_ok_and(|value| !value.trim().is_empty());
-    println!("cargo:rerun-if-env-changed=BUZZ_UPDATER_CHANNELS");
+    println!("cargo:rerun-if-env-changed=COLMENIS_UPDATER_CHANNELS");
     update_channel_config::parse(
-        std::env::var("BUZZ_UPDATER_CHANNELS").ok().as_deref(),
-        std::env::var("BUZZ_UPDATER_ENDPOINT").ok().as_deref(),
-        configured("BUZZ_UPDATER_PUBLIC_KEY"),
+        std::env::var("COLMENIS_UPDATER_CHANNELS").ok().as_deref(),
+        std::env::var("COLMENIS_UPDATER_ENDPOINT").ok().as_deref(),
+        configured("COLMENIS_UPDATER_PUBLIC_KEY"),
     )
     .expect("Invalid update channel configuration");
-    if configured("BUZZ_UPDATER_PUBLIC_KEY") && configured("BUZZ_UPDATER_ENDPOINT") {
-        println!("cargo:rustc-cfg=buzz_updater_enabled");
+    if configured("COLMENIS_UPDATER_PUBLIC_KEY") && configured("COLMENIS_UPDATER_ENDPOINT") {
+        println!("cargo:rustc-cfg=colmenis_updater_enabled");
     }
     // tauri-build watches only the resource files present when it ran, so watch
     // the directory too: the ordinary goose-acp is staged after a first `cargo check`.
@@ -325,9 +341,9 @@ fn main() {
 }
 
 fn configure_nsec_backup() {
-    const SERVICE: &str = "BUZZ_NSEC_BACKUP_SERVICE_URL";
-    const NAMESPACE: &str = "BUZZ_NSEC_BACKUP_NAMESPACE";
-    const CONSENT: &str = "BUZZ_NSEC_BACKUP_CONSENT";
+    const SERVICE: &str = "COLMENIS_NSEC_BACKUP_SERVICE_URL";
+    const NAMESPACE: &str = "COLMENIS_NSEC_BACKUP_NAMESPACE";
+    const CONSENT: &str = "COLMENIS_NSEC_BACKUP_CONSENT";
     println!("cargo:rerun-if-env-changed={SERVICE}");
     println!("cargo:rerun-if-env-changed={NAMESPACE}");
     println!("cargo:rerun-if-env-changed={CONSENT}");
@@ -344,8 +360,8 @@ fn configure_nsec_backup() {
 }
 
 fn configure_enterprise_auth() {
-    const RELAYS: &str = "BUZZ_BUILD_ENTERPRISE_AUTH_RELAYS";
-    const ADAPTER: &str = "BUZZ_BUILD_ENTERPRISE_AUTH_ADAPTER_BASE_URL";
+    const RELAYS: &str = "COLMENIS_BUILD_ENTERPRISE_AUTH_RELAYS";
+    const ADAPTER: &str = "COLMENIS_BUILD_ENTERPRISE_AUTH_ADAPTER_BASE_URL";
     println!("cargo:rerun-if-env-changed={RELAYS}");
     println!("cargo:rerun-if-env-changed={ADAPTER}");
 
@@ -365,12 +381,12 @@ fn configure_enterprise_auth() {
     }
 }
 
-const FEDERATED_IDENTITY: &str = "BUZZ_BUILD_FEDERATED_IDENTITY_CONFIG";
+const FEDERATED_IDENTITY: &str = "COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG";
 
 fn configure_federated_identity() {
     println!("cargo:rerun-if-env-changed={FEDERATED_IDENTITY}");
-    println!("cargo:rerun-if-env-changed=BUZZ_BUILDERLAB_URL");
-    println!("cargo:rerun-if-env-changed=BUZZ_DEV_VIEWER");
+    println!("cargo:rerun-if-env-changed=COLMENIS_BUILDERLAB_URL");
+    println!("cargo:rerun-if-env-changed=COLMENIS_DEV_VIEWER");
     let local = std::path::PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap())
         .join("../.env.local");
     println!("cargo:rerun-if-changed={}", local.display());
@@ -390,14 +406,14 @@ fn federated_identity_servers(
     local: &std::path::Path,
     env: impl Fn(&str) -> Option<String>,
 ) -> Vec<federated_identity_config::Config> {
-    const BUILDERLAB_URL: &str = "BUZZ_BUILDERLAB_URL";
-    const DEV_VIEWER: &str = "BUZZ_DEV_VIEWER";
+    const BUILDERLAB_URL: &str = "COLMENIS_BUILDERLAB_URL";
+    const DEV_VIEWER: &str = "COLMENIS_DEV_VIEWER";
     let added = env(FEDERATED_IDENTITY);
     if added.as_deref().is_some_and(|raw| !raw.is_empty()) {
         for legacy in [
             BUILDERLAB_URL,
-            "BUZZ_BUILD_ENTERPRISE_AUTH_RELAYS",
-            "BUZZ_BUILD_ENTERPRISE_AUTH_ADAPTER_BASE_URL",
+            "COLMENIS_BUILD_ENTERPRISE_AUTH_RELAYS",
+            "COLMENIS_BUILD_ENTERPRISE_AUTH_ADAPTER_BASE_URL",
         ] {
             if env(legacy).is_some_and(|value| !value.is_empty()) {
                 panic!("{legacy} must be removed when {FEDERATED_IDENTITY} is configured");
@@ -427,7 +443,7 @@ mod tests {
     fn pinned_viewer_turns_off_nip_fi_only_in_tauri_dev() {
         let directory = tempfile::tempdir().unwrap();
         let local = directory.path().join(".env.local");
-        std::fs::write(&local, "BUZZ_DEV_VIEWER=viewer.example\n").unwrap();
+        std::fs::write(&local, "COLMENIS_DEV_VIEWER=viewer.example\n").unwrap();
         for (mode, tauri_dev, fi) in [
             ("dev", "true", &[][..]),
             ("packaged debug", "false", &["bb-public"][..]),

@@ -32,7 +32,7 @@ const candidate: PortableAgent = {
   },
 };
 const type = {
-  key: "buzz.goose/goose",
+  key: "colmenis.goose/goose",
   title: "Goose",
   defaults: () => ({ config: { model: "", effort: "" } }),
   importShared: (saved: {

@@ -35,18 +35,18 @@ it("round-trips only exact public identity locators", () => {
 it("keeps agent appearance in an exact app-local target without changing public links", () => {
   const key = "ab".repeat(32);
   const target = profileTarget(key.toUpperCase(), { agent: true });
-  expect(target).toBe(`buzz:agent-profile:${key}`);
+  expect(target).toBe(`colmenis:agent-profile:${key}`);
   expect(profilePanelKey(target ?? "")).toBe(key);
   expect(profileKey(target ?? "")).toBeUndefined();
   expect(profileAgentHint(target ?? "")).toBe(true);
   expect(profileAgentHint(profileTarget(key) ?? "")).toBe(false);
   expect(profileTarget(key, { agent: false })).toBe(profileTarget(key));
   for (const invalid of [
-    "buzz:agent-profile:",
+    "colmenis:agent-profile:",
     `${target}?owner=true`,
     `${target}/`,
     `${target}x`,
-    `buzz:agent-profile:${"g".repeat(64)}`,
+    `colmenis:agent-profile:${"g".repeat(64)}`,
   ]) {
     expect(profileKey(invalid)).toBeUndefined();
     expect(profilePanelKey(invalid)).toBeUndefined();
@@ -67,7 +67,7 @@ it("recognizes only the exact local profile Activity destination", () => {
     `${target}#activity`,
     `${target}&agent=${key}`,
     `https://example.com?agent=${key}&tab=activity`,
-    `buzz:profile?agent=${key}&tab=info`,
+    `colmenis:profile?agent=${key}&tab=info`,
   ])
     expect(profileActivityViewKey(invalid)).toBeUndefined();
 });
@@ -170,4 +170,14 @@ it("restores version addresses only for a recognized underlying profile", () => 
       `https://example.com#version=instructions/${"b".repeat(64)}`,
     ),
   ).toBeUndefined();
+});
+
+it("reads profile targets saved before the rename", () => {
+  const pubkey = "a".repeat(64);
+  expect(profileAgentHint(`buzz:agent-profile:${pubkey}`)).toBe(true);
+  expect(profilePanelKey(`buzz:agent-profile:${pubkey}`)).toBe(pubkey);
+  expect(
+    profileActivityViewKey(`buzz:profile?agent=${pubkey}&tab=activity`),
+  ).toBe(pubkey);
+  expect(profileAgentHint(`buzz:agent-profile:${pubkey}x`)).toBe(false);
 });

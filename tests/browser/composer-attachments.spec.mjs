@@ -473,7 +473,7 @@ test("paperclip follows mentions and recipients, before the remaining tools", as
       path: test.info().outputPath("attachment-toolbar.png"),
     });
     await page.evaluate(() =>
-      window.mentionFixture.change("disable", "buzz.mentions"),
+      window.mentionFixture.change("disable", "colmenis.mentions"),
     );
     await expect(mention).toHaveCount(0);
     await expect(attach).toBeEnabled();

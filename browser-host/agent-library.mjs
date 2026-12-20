@@ -1,6 +1,6 @@
 import { relayOrigin } from "../src/features/communities/destination.ts";
 import { avatarSource } from "../src/shared/avatar-source.ts";
-// Read-only display projection of installed Buzz 1.0 agents. Explicit legacy
+// Read-only display projection of installed Colmenis 1.0 agents. Explicit legacy
 // input remains supported for compatibility tests/import readers; never discover
 // Classic stores or call loaders that migrate keys or write configuration.
 import { constants } from "node:fs";
@@ -13,7 +13,7 @@ const MAX_ROWS = 2000;
 const HEX = /^[0-9a-f]{64}$/;
 const failure = () =>
   new Error(
-    "Could not read the current Buzz agent library. Open Buzz and retry; its saved library is left unchanged.",
+    "Could not read the current Colmenis agent library. Open Colmenis and retry; its saved library is left unchanged.",
   );
 function text(value, max = 256) {
   if (typeof value !== "string" || value.length > max) throw failure();
@@ -27,7 +27,7 @@ export function projectAgentLibrary(raw) {
       raw.agents.length > MAX_ROWS
     )
       throw failure();
-    // Parked identities are import candidates, not saved Buzz 1.0 agents.
+    // Parked identities are import candidates, not saved Colmenis 1.0 agents.
     // Retained unconfigured custody can share a key with its configured setup.
     // Prefer that setup; equal-status records keep document order.
     const selected = new Map();
@@ -130,23 +130,23 @@ export function projectAgentIdentities(raw, scope) {
   });
 }
 /**
- * Installed Buzz desktop's app-data directory, resolved the way Tauri does it
+ * Installed Colmenis desktop's app-data directory, resolved the way Tauri does it
  * (the `dirs` crate): `Library/Application Support` on macOS; on Linux
  * `XDG_DATA_HOME` only when it is an absolute path, otherwise `~/.local/share`.
  * Other platforms return nothing: the live broker refuses them before this
  * reader could run, so guessing a path here would only mislead.
  */
-export function installedBuzzDataDir(
+export function installedColmenisDataDir(
   platform = process.platform,
   env = process.env,
   home = homedir(),
 ) {
   if (platform === "darwin")
-    return join(home, "Library/Application Support/com.colmenis.buzz.desktop");
+    return join(home, "Library/Application Support/com.colmenis.desktop");
   if (platform === "linux") {
     const xdg = env.XDG_DATA_HOME;
     const base = xdg && isAbsolute(xdg) ? xdg : join(home, ".local/share");
-    return join(base, "com.colmenis.buzz.desktop");
+    return join(base, "com.colmenis.desktop");
   }
   return undefined;
 }
@@ -158,10 +158,11 @@ const exists = (path) =>
 export async function readAgentLibrary(path, scope) {
   const current = path === undefined;
   path ??= await (async () => {
-    const dir = installedBuzzDataDir();
+    const dir = installedColmenisDataDir();
     if (!dir) return undefined;
-    // Until the updated desktop moves its pre-1.0 folder, read that one.
-    const legacy = join(dirname(dir), "dev.local.buzz.foundation");
+    // Until the updated desktop moves its folder from before the Colmenis
+    // rename, read that one. TODO(rename-cleanup): drop the fallback.
+    const legacy = join(dirname(dir), "com.colmenis.buzz.desktop");
     const base = !(await exists(dir)) && (await exists(legacy)) ? legacy : dir;
     return join(base, "agents/identities.json");
   })();

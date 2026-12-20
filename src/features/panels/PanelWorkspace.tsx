@@ -313,13 +313,13 @@ export function PanelWorkspace({
     };
     const showNext = step(1);
     const showPrevious = step(-1);
-    window.addEventListener("buzz:close-active-tab", close);
-    window.addEventListener("buzz:next-tab", showNext);
-    window.addEventListener("buzz:previous-tab", showPrevious);
+    window.addEventListener("colmenis:close-active-tab", close);
+    window.addEventListener("colmenis:next-tab", showNext);
+    window.addEventListener("colmenis:previous-tab", showPrevious);
     return () => {
-      window.removeEventListener("buzz:close-active-tab", close);
-      window.removeEventListener("buzz:next-tab", showNext);
-      window.removeEventListener("buzz:previous-tab", showPrevious);
+      window.removeEventListener("colmenis:close-active-tab", close);
+      window.removeEventListener("colmenis:next-tab", showNext);
+      window.removeEventListener("colmenis:previous-tab", showPrevious);
     };
   });
   const previous = useRef<string>(focusOnMount ? undefined : selected);

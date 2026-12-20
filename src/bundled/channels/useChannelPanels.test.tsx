@@ -260,8 +260,8 @@ it("opens the host member picker only while the launcher binding is current", as
   let requested: (() => void) | undefined;
   const panel = {
     id: "huddles",
-    key: "buzz.huddles/huddles",
-    pluginId: "buzz.huddles",
+    key: "colmenis.huddles/huddles",
+    pluginId: "colmenis.huddles",
     revision: "1",
     title: "Huddles",
     matches: () => false,
@@ -403,9 +403,9 @@ it.each(["bottom", "side"] as const)(
 
 it("keeps the huddle last, with the linked PR just before it, regardless of registration order", () => {
   const available = [
-    "buzz.huddles/huddles",
+    "colmenis.huddles/huddles",
     "other/tool",
-    "buzz.github/object",
+    "colmenis.github/object",
   ].map((key) => ({
     key,
     id: key,
@@ -437,5 +437,9 @@ it("keeps the huddle last, with the linked PR just before it, regardless of regi
   render(<Harness />);
   expect(
     screen.getAllByRole("button").map((button) => button.textContent),
-  ).toEqual(["other/tool", "buzz.github/object", "buzz.huddles/huddles"]);
+  ).toEqual([
+    "other/tool",
+    "colmenis.github/object",
+    "colmenis.huddles/huddles",
+  ]);
 });

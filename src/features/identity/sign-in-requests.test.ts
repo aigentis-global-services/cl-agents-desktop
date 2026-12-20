@@ -12,12 +12,12 @@ afterEach(() => {
 });
 
 it("accepts only the bare sign-in link", () => {
-  expect(isSignInLink("buzz://sign-in")).toBe(true);
-  expect(isSignInLink("buzz://sign-in/")).toBe(true);
-  expect(isSignInLink("BUZZ://SIGN-IN")).toBe(true);
-  expect(isSignInLink("buzz://sign-in?next=x")).toBe(false);
-  expect(isSignInLink("buzz://sign-in/extra")).toBe(false);
-  expect(isSignInLink("buzz://sign-in#x")).toBe(false);
+  expect(isSignInLink("colmenis://sign-in")).toBe(true);
+  expect(isSignInLink("colmenis://sign-in/")).toBe(true);
+  expect(isSignInLink("COLMENIS://SIGN-IN")).toBe(true);
+  expect(isSignInLink("colmenis://sign-in?next=x")).toBe(false);
+  expect(isSignInLink("colmenis://sign-in/extra")).toBe(false);
+  expect(isSignInLink("colmenis://sign-in#x")).toBe(false);
   expect(isSignInLink("https://sign-in")).toBe(false);
 });
 
@@ -70,7 +70,7 @@ it("a restart's note names the linked key its sign-in expects, once, and only wh
   expect(next.takeExpectedKey()).toBe("aa");
   expect(next.takeExpectedKey()).toBeUndefined();
 
-  // A stale note expects nothing, and neither does a later Open Buzz.
+  // A stale note expects nothing, and neither does a later Open Colmenis.
   first.requestSignInAfterRestart("aa", Date.now() - 10 * 60_000);
   const stale = await launch();
   stale.requestSignIn();
@@ -129,7 +129,7 @@ it("a restart's note is saved with its key or not at all, even when storage refu
 
 it("an earlier build's note, the bare time, still signs in, expecting no key", async () => {
   vi.resetModules();
-  localStorage.setItem("buzz.sign-in-after-restart.v1", String(Date.now()));
+  localStorage.setItem("colmenis.sign-in-after-restart.v1", String(Date.now()));
   const next = await import("./sign-in-requests");
   expect(next.takeSignInRequest()).toBe(true);
   expect(next.takeExpectedKey()).toBeUndefined();

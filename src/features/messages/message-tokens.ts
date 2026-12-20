@@ -2,6 +2,7 @@ import { composerChips, readComposerSnapshot } from "./composer-document";
 import { composerToken, type ComposerToken } from "./composer-token";
 import type { MentionDraft } from "./mention-draft";
 
+// Wire format, kept for compatibility with stored events.
 /** A message's chips, signed by the author's own composer. Readers trust them
  * only as far as they trust that author. */
 export const MESSAGE_TOKENS_TAG = "buzz-tokens-v1";

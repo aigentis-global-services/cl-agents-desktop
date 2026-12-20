@@ -52,7 +52,7 @@ const reply = (scope) =>
   scope.getByRole("textbox", { name: "Reply to thread", exact: true });
 // The visit's target, as the browser history entry records it.
 const address = (page) =>
-  page.evaluate(() => history.state.buzzNavigationV1.entry.target);
+  page.evaluate(() => history.state.colmenisNavigationV1.entry.target);
 const avatar = (scope) =>
   scope.getByRole("button", { name: /^View .+ profile$/ }).first();
 // A point of the conversation left of the sheets over it, clear of them all.
@@ -130,7 +130,7 @@ test.describe("Inline", () => {
     const message = app.append(
       "primary",
       "beta",
-      `See <buzz://message?channel=alpha&id=${reply.id}&thread=${root.id}>`,
+      `See <colmenis://message?channel=alpha&id=${reply.id}&thread=${root.id}>`,
     );
     await activate(
       page
@@ -158,7 +158,7 @@ test.describe("Inline", () => {
     const message = app.append(
       "primary",
       "alpha",
-      `See <buzz://message?channel=alpha&id=${linked.id}>`,
+      `See <colmenis://message?channel=alpha&id=${linked.id}>`,
     );
     const link = page
       .locator(`[data-channel-timeline] [data-message-id="${message.id}"]`)
@@ -209,7 +209,7 @@ test.describe("Inline", () => {
     const gone = app.append(
       "primary",
       "alpha",
-      `See <buzz://message?channel=alpha&id=${"f".repeat(64)}>`,
+      `See <colmenis://message?channel=alpha&id=${"f".repeat(64)}>`,
     );
     await activate(
       page
@@ -247,7 +247,7 @@ test.describe("Inline", () => {
       false,
       other.id,
     );
-    const link = `See <buzz://message?channel=alpha&id=${linked.id}&thread=${other.id}>`;
+    const link = `See <colmenis://message?channel=alpha&id=${linked.id}&thread=${other.id}>`;
     const inChannel = app.append("primary", "alpha", link);
     const inThread = app.append("primary", "alpha", link, true, false, root.id);
     const linkIn = (scope, message) =>
@@ -334,7 +334,7 @@ test.describe("Inline", () => {
     const inThread = app.append(
       "primary",
       "alpha",
-      `See <buzz://message?channel=alpha&id=${linked.id}&thread=${third.id}>`,
+      `See <colmenis://message?channel=alpha&id=${linked.id}&thread=${third.id}>`,
       true,
       false,
       root.id,
@@ -437,7 +437,7 @@ test.describe("Inline", () => {
     async ({ page, app }) => {
       await page.addInitScript(() => {
         localStorage.setItem(
-          "buzzodz.plugins.v1",
+          "colmenisodz.plugins.v1",
           JSON.stringify({
             version: 2,
             enabled: { "fixture.side-panel": true },
@@ -461,7 +461,7 @@ test.describe("Inline", () => {
         .getByRole("region", { name: "Side fixture panel", exact: true })
         .getByRole("textbox", { name: "Link to open from the panel" });
       await link.fill(
-        `buzz://message?channel=alpha&id=${linked.id}&thread=${root.id}`,
+        `colmenis://message?channel=alpha&id=${linked.id}&thread=${root.id}`,
       );
       await link.press("Enter");
       await expect(
@@ -700,7 +700,7 @@ test.describe("Inline", () => {
     const link = app.append(
       "primary",
       "beta",
-      "[Hidden Alpha](buzz://channel/alpha)",
+      "[Hidden Alpha](colmenis://channel/alpha)",
     );
     await activate(
       page.locator(`[data-message-id="${link.id}"]`).getByRole("link"),
@@ -757,7 +757,7 @@ test.describe("Inline, live panels", () => {
     );
     canvas = app.sign({
       kind: 40100,
-      content: `[The thread](buzz://message?channel=alpha&id=${reply.id}&thread=${root.id})`,
+      content: `[The thread](colmenis://message?channel=alpha&id=${reply.id}&thread=${root.id})`,
       tags: [["h", "alpha"]],
       created_at: 1700000000,
     });

@@ -61,7 +61,7 @@ const cards = (on: boolean) => {
   const listeners = new Set<() => void>();
   const usage = { on };
   return {
-    has: (key: string) => usage.on && key === "buzz.usage/usage",
+    has: (key: string) => usage.on && key === "colmenis.usage/usage",
     subscribe: (listener: () => void) => {
       listeners.add(listener);
       return () => void listeners.delete(listener);
@@ -126,7 +126,7 @@ it("leaves Usage's month whole when its read joins the week's", async () => {
     return {
       sessionId,
       title: `Ada · #general · ${sessionId}`,
-      cwd: "/home/test/.buzz",
+      cwd: "/home/test/.colmenis",
       updatedAt: new Date(at).toISOString(),
       conversation: [
         {
@@ -161,7 +161,7 @@ it("leaves Usage's month whole when its read joins the week's", async () => {
     readUsage(
       history,
       agent.pubkey,
-      "~/.buzz",
+      "~/.colmenis",
       from,
       new AbortController().signal,
     );
@@ -200,7 +200,7 @@ it("shows the total and a daily sparkline, and opens Usage", async () => {
   expect(open).toHaveBeenCalledWith({
     version: 1,
     kind: "settings",
-    section: "buzz.usage/usage",
+    section: "colmenis.usage/usage",
   });
 });
 

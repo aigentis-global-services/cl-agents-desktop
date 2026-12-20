@@ -103,7 +103,7 @@ export function memberCommand(
   };
 }
 
-// Exact relay refusals (buzz-relay relay_admin.rs, ingest.rs, api/invites.rs).
+// Exact relay refusals (colmenis-relay relay_admin.rs, ingest.rs, api/invites.rs).
 // Anything else, including database/internal text, stays a generic summary.
 const REASONS = new Set([
   "invalid: actor not authorized: must be admin or owner",
@@ -136,7 +136,7 @@ export function adminReason(body: unknown): string | undefined {
     : undefined;
 }
 
-// Exact invite-claim refusal codes (buzz-relay api/invites.rs claim_invite).
+// Exact invite-claim refusal codes (colmenis-relay api/invites.rs claim_invite).
 const CLAIM_REASONS = new Set([
   "invite_expired",
   "invite_exhausted",

@@ -18,7 +18,7 @@ export function NavigationCard({
   return (
     <div
       {...props}
-      data-buzz-ui=""
+      data-colmenis-ui=""
       data-navigation-card=""
       data-tone={tone}
       className={`navigation-card ${className ?? ""}`}
@@ -58,7 +58,7 @@ export function NavigationItem({
       type={props.type ?? "button"}
       data-variant={variant}
       data-multiline={multiline || undefined}
-      data-buzz-ui=""
+      data-colmenis-ui=""
       className="navigation-item"
       data-selected={selected || undefined}
       data-highlighted={highlighted || undefined}

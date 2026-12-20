@@ -17,11 +17,11 @@ export function Input({
   return (
     <BaseInput
       {...props}
-      data-buzz-ui=""
+      data-colmenis-ui=""
       data-size={controlSize}
       data-text-size={textSize === "large" ? "large" : undefined}
       data-appearance={appearance === "field" ? undefined : appearance}
-      className="buzz-input"
+      className="colmenis-input"
     />
   );
 }

@@ -6,7 +6,7 @@
 //!
 //! - `typesafe`: TypeSafe System One with the user's own TypeSafe key, which
 //!   only native code reads (see `jev.rs`).
-//! - `builderlab`: the build's Builderlab (`BUZZ_BUILDERLAB_URL`), with the
+//! - `builderlab`: the build's Builderlab (`COLMENIS_BUILDERLAB_URL`), with the
 //!   Builderlab sign-in the webview holds. Builds without one have no
 //!   `builderlab` endpoint. An FI build instead calls the API of its identity
 //!   origin with the native NIP-FI session, which the webview never sees, as
@@ -69,7 +69,7 @@ pub(crate) struct Request {
     /// How long the caller waits, at most 30 seconds.
     #[serde(default)]
     pub(crate) timeout_ms: Option<u64>,
-    /// The Buzz community (its relay URL) the text comes from. Builderlab
+    /// The Colmenis community (its relay URL) the text comes from. Builderlab
     /// bills that community and refuses a call without one.
     #[serde(default)]
     pub(crate) community: Option<String>,
@@ -171,8 +171,8 @@ impl DecisionsHost {
             Endpoints {
                 typesafe: TYPESAFE.into(),
                 builderlab: builderlab_endpoint(
-                    buzzodz_plugins::BUILDERLAB_ORIGIN,
-                    buzzodz_plugins::BUILDERLAB_API_BASE_PATH,
+                    colmenisodz_plugins::BUILDERLAB_ORIGIN,
+                    colmenisodz_plugins::BUILDERLAB_API_BASE_PATH,
                 ),
             },
             TIMEOUT,
@@ -266,7 +266,10 @@ impl DecisionsHost {
                         }
                         SignIn::Bearer(token) => post.bearer_auth(token.as_str()),
                     }
-                    .header("x-buzz-community", community.as_deref().unwrap_or_default())
+                    .header(
+                        "x-colmenis-community",
+                        community.as_deref().unwrap_or_default(),
+                    )
                 }
             };
             let response = post

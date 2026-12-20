@@ -21,7 +21,7 @@
 .workflow-page-footnote,
 .workflow-page-state,
 .workflow-collection,
-.workflows-body > .buzz-empty-state,
+.workflows-body > .colmenis-empty-state,
 .workflows-body > section {
   width: 100%;
   max-width: 72rem;
@@ -51,7 +51,7 @@
   min-width: 0;
   max-width: 100%;
 }
-.workflow-filter-control > .buzz-button:first-child {
+.workflow-filter-control > .colmenis-button:first-child {
   min-width: 0;
   max-width: 100%;
   flex-shrink: 1;
@@ -89,12 +89,12 @@
 .workflow-channel-group {
   min-width: 0;
 }
-.workflow-channel-group > .buzz-content-header {
+.workflow-channel-group > .colmenis-content-header {
   margin-bottom: var(--space-2);
   overflow-wrap: anywhere;
   padding-inline: var(--space-2);
 }
-.workflow-channel-group > .buzz-settings-group {
+.workflow-channel-group > .colmenis-settings-group {
   --settings-group-inset: var(--space-2);
 }
 .workflow-card {
@@ -393,7 +393,7 @@ html[data-keyboard-navigation]
   min-width: 0;
   text-align: center;
 }
-.workflow-cron-field .buzz-input {
+.workflow-cron-field .colmenis-input {
   padding-inline: var(--space-1);
   text-align: center;
   font-family: var(--font-mono);
@@ -534,14 +534,14 @@ html[data-keyboard-navigation]
   justify-content: center;
   padding: 0;
 }
-.workflow-connector:not([data-terminal]) > .buzz-button {
+.workflow-connector:not([data-terminal]) > .colmenis-button {
   opacity: 0;
 }
 .workflow-connector:not([data-terminal]) > svg {
   position: absolute;
   pointer-events: none;
 }
-.workflow-connector:is(:hover, :focus-within) > .buzz-button {
+.workflow-connector:is(:hover, :focus-within) > .colmenis-button {
   opacity: 1;
 }
 .workflow-connector:is(:hover, :focus-within) > svg {
@@ -595,13 +595,13 @@ html[data-keyboard-navigation]
 }
 /* The "Review step" link carries a full validation message; wrap it in the
    sequence column instead of running under the inspector. */
-.workflow-builder .workflow-canvas > .buzz-button {
+.workflow-builder .workflow-canvas > .colmenis-button {
   max-width: 100%;
   height: auto;
   white-space: normal;
   text-align: start;
 }
-.workflow-builder .workflow-canvas > .buzz-button .buzz-button-label {
+.workflow-builder .workflow-canvas > .colmenis-button .colmenis-button-label {
   min-width: 0;
   overflow-wrap: anywhere;
 }

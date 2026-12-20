@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DeveloperSettings } from "./DeveloperSettings";
 import { logLevel, setLogLevel } from "../features/developer/logging";
-beforeEach(() => vi.stubEnv("BUZZ_DEV_SETTINGS", "1"));
+beforeEach(() => vi.stubEnv("COLMENIS_DEV_SETTINGS", "1"));
 let revision = 0;
 afterEach(() => {
   cleanup();
@@ -75,7 +75,7 @@ it("shows save failure without pretending the level was persisted", async () => 
 });
 
 it("disables unsupported runtime settings without requesting their API", async () => {
-  vi.stubEnv("BUZZ_DEV_SETTINGS", "0");
+  vi.stubEnv("COLMENIS_DEV_SETTINGS", "0");
   const fetcher = vi.fn(async (_url: unknown) => Response.json({ queries: 0 }));
   vi.stubGlobal("fetch", fetcher);
   render(<DeveloperSettings />);
@@ -91,7 +91,7 @@ it("disables unsupported runtime settings without requesting their API", async (
 const brokerStats = { queries: 12, errors: 1, media: 3, connects: 4 };
 
 it("omits broker activity and never polls stats without the development broker", async () => {
-  vi.stubEnv("VITE_BUZZ_LIVE", "0");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "0");
   const fetcher = vi.fn(async (url: string) => {
     if (url === "/api/relay/stats")
       throw new Error("unexpected broker request");
@@ -114,7 +114,7 @@ it("omits broker activity and never polls stats without the development broker",
 });
 
 it("shows broker diagnostics and refreshes their totals in development", async () => {
-  vi.stubEnv("VITE_BUZZ_LIVE", "1");
+  vi.stubEnv("VITE_COLMENIS_LIVE", "1");
   let statsReads = 0;
   const fetcher = vi.fn(async (url: string) => {
     if (url === "/api/relay/stats") {

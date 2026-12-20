@@ -80,7 +80,7 @@ const setup = (
     onChange?: () => void,
   ) => {
     let settings: Launch = {
-      workspace: "~/.buzz",
+      workspace: "~/.colmenis",
       systemPrompt: "prompt",
       ...initial,
     };
@@ -202,7 +202,7 @@ describe("AgentSessions", () => {
     const { fake, sessions } = setup();
     await sessions.deliver("a", "one", 1);
     expect(fake.geese[0]?.options.cwd).toBe("/home/test");
-    expect(fake.geese[0]?.opened[0]?.cwd).toBe("/home/test/.buzz");
+    expect(fake.geese[0]?.opened[0]?.cwd).toBe("/home/test/.colmenis");
   });
 
   it("opens every agent's sessions in one goose, each in its workspace with its tools", async () => {
@@ -219,7 +219,7 @@ describe("AgentSessions", () => {
     expect(goose?.opened.map((session) => session.cwd)).toEqual([
       "/home/test/ada",
       "/work/bo",
-      "/home/test/.buzz",
+      "/home/test/.colmenis",
     ]);
     await goose?.mcp("session-2", "tools/list");
     expect(ada).not.toHaveBeenCalled();
@@ -565,7 +565,7 @@ describe("AgentSessions", () => {
     const [goose] = fake.geese;
     expect(goose?.closed).toEqual(["session-1"]);
     expect(goose?.opened.map((session) => session.cwd)).toEqual([
-      "/home/test/.buzz",
+      "/home/test/.colmenis",
       "/home/test/other",
     ]);
     expect(goose?.killed).toBe(false);
@@ -1550,7 +1550,7 @@ it("keeps what held work saved, and New session, as stored across every write", 
   } as Storage;
   const damaged = { session: 7, junk: [1] };
   data.set(
-    "buzz.goose.sessions.v1",
+    "colmenis.goose.sessions.v1",
     JSON.stringify({
       one: {
         broken: { at: 1, sessions: ["s1"], binding: damaged, next: "new" },
@@ -1645,7 +1645,7 @@ it("keeps saved conversations per agent in storage, most recent first", () => {
     sessions: ["s1"],
   });
   data.set(
-    "buzz.goose.sessions.v1",
+    "colmenis.goose.sessions.v1",
     JSON.stringify({
       one: {
         kept: {
@@ -1678,7 +1678,7 @@ it("keeps saved conversations per agent in storage, most recent first", () => {
     ["legacy", { at: 4 }],
   ]);
   expect(localSessions(storage, "two").list()).toEqual([]);
-  data.set("buzz.goose.sessions.v1", "not json");
+  data.set("colmenis.goose.sessions.v1", "not json");
   expect(one.list()).toEqual([]);
 });
 

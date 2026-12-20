@@ -24,7 +24,7 @@ mod macos {
 
     define_class!(
         #[unsafe(super(NSObject))]
-        #[name = "BuzzBrowserPermissionDelegate"]
+        #[name = "ColmenisBrowserPermissionDelegate"]
         #[thread_kind = MainThreadOnly]
         #[ivars = ()]
         pub struct PermissionDelegate;
@@ -82,7 +82,7 @@ mod macos {
         // Wry's navigation delegate reports no failed loads. This one adds
         // that and forwards every message Wry's delegate handles to it.
         #[unsafe(super(NSObject))]
-        #[name = "BuzzBrowserNavigationDelegate"]
+        #[name = "ColmenisBrowserNavigationDelegate"]
         #[thread_kind = MainThreadOnly]
         #[ivars = NavigationIvars]
         pub struct NavigationDelegate;
@@ -307,7 +307,7 @@ mod macos {
     define_class!(
         // WebKit reports fullscreen changes only through key-value observing.
         #[unsafe(super(NSObject))]
-        #[name = "BuzzBrowserFullscreenObserver"]
+        #[name = "ColmenisBrowserFullscreenObserver"]
         #[thread_kind = MainThreadOnly]
         #[ivars = FullscreenIvars]
         pub struct FullscreenObserver;

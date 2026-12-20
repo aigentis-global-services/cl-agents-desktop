@@ -2,7 +2,7 @@ import { stageChatCards } from "../messages/composer-chat-cards";
 import { composerMarkdown } from "../messages/composer-markdown";
 import { mentionDraft, type MentionDraft } from "../messages/mention-draft";
 import { canonicalDetailsName } from "../relay/channel-details-protocol";
-import { isBuzzLink } from "../navigation/buzz-links";
+import { isColmenisLink } from "../navigation/colmenis-links";
 import { scanMarkdown } from "../relay/message-content";
 
 /** Remove only structured leading recipient tags; literal @ text remains title content. */
@@ -51,7 +51,7 @@ function chatTitle(
   const body = text.slice(start).trim();
   // A link-only prompt falls back to its cards, then "Chat".
   const source =
-    withoutLeadingBuzzLinks(body) || (draft.chatCards ?? []).join("\n\n");
+    withoutLeadingColmenisLinks(body) || (draft.chatCards ?? []).join("\n\n");
   return (
     canonicalDetailsName(
       [
@@ -94,11 +94,11 @@ function readableLinkLabels(text: string): string {
 }
 
 /** A starting source link, as from Start Solo chat, is context rather than title. */
-function withoutLeadingBuzzLinks(text: string) {
+function withoutLeadingColmenisLinks(text: string) {
   let rest = text;
   for (;;) {
     const [token = ""] = rest.split(/\s/, 1);
-    if (!token || !isBuzzLink(token)) return rest;
+    if (!token || !isColmenisLink(token)) return rest;
     rest = rest.slice(token.length).trim();
   }
 }

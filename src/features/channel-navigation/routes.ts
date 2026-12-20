@@ -117,7 +117,7 @@ export function soloDraftTarget(
   return {
     version: 1,
     kind: "page",
-    pluginId: "buzz.channels",
+    pluginId: "colmenis.channels",
     pageId: "channels",
     scope: parts,
     route: { version: 1, params },
@@ -133,7 +133,7 @@ export function resumeSoloDraftTarget(
   const parts = splitPartition(scope);
   if (
     current?.kind === "page" &&
-    current.pluginId === "buzz.channels" &&
+    current.pluginId === "colmenis.channels" &&
     current.pageId === "channels" &&
     parts &&
     current.scope?.communityOrigin === parts.communityOrigin &&
@@ -185,7 +185,7 @@ export function openEmptyChannels(navigator: Navigation, scope: string) {
   void navigator.open({
     version: 1,
     kind: "page",
-    pluginId: "buzz.channels",
+    pluginId: "colmenis.channels",
     pageId: "channels",
     route: { version: 1, params: "empty" },
   });

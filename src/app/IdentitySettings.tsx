@@ -258,7 +258,7 @@ export function IdentitySettings({
   const [copyFailed, setCopyFailed] = useState(false);
   const copyAttempt = useRef(0);
   const npub = viewer ? npubEncode(viewer) : "";
-  async function copyBuzzId() {
+  async function copyColmenisId() {
     const attempt = ++copyAttempt.current;
     setCopyFailed(false);
     try {
@@ -312,7 +312,7 @@ export function IdentitySettings({
                             : "pending"
               }
               backupAccount={backupAccount}
-              onCopy={copyBuzzId}
+              onCopy={copyColmenisId}
             >
               {(active, badgeAction) => (
                 <>
@@ -454,7 +454,7 @@ export function IdentitySettings({
           {copyFailed && (
             <ToastNotice
               title="Identity wasn’t copied"
-              description="Couldn’t copy buzz id. Select it and copy manually."
+              description="Couldn’t copy colmenis id. Select it and copy manually."
               tone="error"
               timeout={0}
               onDismiss={() => setCopyFailed(false)}

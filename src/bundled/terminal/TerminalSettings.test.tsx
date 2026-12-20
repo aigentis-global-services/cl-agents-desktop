@@ -310,7 +310,7 @@ it("switches Option as Meta immediately on a Mac", async () => {
   expect(toggle).not.toBeChecked();
   await userEvent.setup().click(toggle);
   expect(toggle).toBeChecked();
-  expect(localStorage.getItem("buzz-terminal-option-meta.v1")).toBe("on");
+  expect(localStorage.getItem("colmenis-terminal-option-meta.v1")).toBe("on");
 });
 
 it("offers Option as Meta only on a Mac", () => {
@@ -340,6 +340,6 @@ it("keeps an unsaved Option as Meta choice and its retry across Settings visits"
   expect(screen.getByRole("alert")).toHaveTextContent("could not be saved");
   write.mockRestore();
   await user.click(screen.getByRole("button", { name: "Retry saving" }));
-  expect(localStorage.getItem("buzz-terminal-option-meta.v1")).toBe("on");
+  expect(localStorage.getItem("colmenis-terminal-option-meta.v1")).toBe("on");
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });

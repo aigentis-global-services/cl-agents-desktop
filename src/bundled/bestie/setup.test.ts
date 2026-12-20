@@ -9,7 +9,7 @@ const native = vi.hoisted(() => ({ isTauri: () => true, invoke: vi.fn() }));
 vi.mock("@tauri-apps/api/core", () => native);
 
 beforeEach(() => {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.example");
   // Native identity signs the owner's attestation on desktop.
   Object.defineProperty(navigator, "platform", {
     configurable: true,
@@ -135,7 +135,7 @@ it("offers to update a set-up Bestie whose instructions changed, and changes not
   const published = h.events.length;
   // As if prompt.ts changed after this Bestie was set up.
   const key = Object.keys(localStorage).find((name) =>
-    name.startsWith("buzz.remote-bestie.v2:"),
+    name.startsWith("colmenis.remote-bestie.v2:"),
   );
   if (!key) throw new Error("Missing Bestie record");
   localStorage.setItem(
@@ -381,7 +381,7 @@ it("creates a new Bestie when the owner asks despite an unlisted one", async () 
 
 const saved = () => {
   const key = Object.keys(localStorage).find((name) =>
-    name.startsWith("buzz.remote-bestie.v2:"),
+    name.startsWith("colmenis.remote-bestie.v2:"),
   );
   return key ? JSON.parse(localStorage.getItem(key) ?? "{}") : undefined;
 };

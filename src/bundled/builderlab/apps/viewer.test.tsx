@@ -16,8 +16,8 @@ afterEach(() => {
 });
 
 function setup(loginAvailable = true, openSignIn?: () => void) {
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://login.example");
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_APPS_DOMAIN", "apps.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://login.example");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_APPS_DOMAIN", "apps.example");
   const acquire = vi.fn(async () => ({
     revision: "first-private-token",
     account: {
@@ -167,7 +167,7 @@ it("an app from a different tenant keeps browser login without the Settings cred
 
 it("an unconfigured native exchange keeps the account-isolated browser-login path", async () => {
   const { session, viewed, panel } = setup();
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_APPS_DOMAIN", "");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_APPS_DOMAIN", "");
   const target = "https://counter--workspace.apps.colmenis.ai/report";
   await session.signIn();
   expect(panel.matches(target)).toBe(true);
@@ -218,8 +218,8 @@ it("gives a signed-in app the way back to sign-in, but not an app on its own bro
 
 it("opens the app for its own browser login when Settings login is unavailable", () => {
   const { session, acquire, viewed, panel } = setup(false);
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "");
-  vi.stubEnv("VITE_BUZZ_BUILDERLAB_APPS_DOMAIN", "");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "");
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_APPS_DOMAIN", "");
   render(createElement(panel.component, { target: APP } as PanelProps));
   expect(screen.getByLabelText("App website")).toBeInTheDocument();
   expect(

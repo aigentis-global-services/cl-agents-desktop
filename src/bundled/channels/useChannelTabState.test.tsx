@@ -555,7 +555,7 @@ test("Back to a visit whose only side content is a retained drawer shows that dr
   const session = {} as RelaySession;
   const h = renderHook(() => useChannelTabState(session, "alpha"));
   const drawer = {
-    panel: { key: "buzz.todos/todos", channelPlacement: "side" },
+    panel: { key: "colmenis.todos/todos", channelPlacement: "side" },
     context: { channelId: "alpha" },
     target: "todos",
   } as unknown as ChannelDrawerOpening;
@@ -593,7 +593,7 @@ test("explicit close identifies only the thread's addressed visits, not channel 
 });
 
 test.each([
-  ["profile", `buzz:agent-profile:${"a".repeat(64)}`],
+  ["profile", `colmenis:agent-profile:${"a".repeat(64)}`],
   ["activity", profileActivityViewTarget("a".repeat(64)) as string],
   ["transcript", profileActivityViewTarget("a".repeat(64)) as string],
 ])(
@@ -622,7 +622,7 @@ test.each([
       const others = [
         `${base}#unknown`,
         `${base}#version=invalid`,
-        profileHistoryTarget(`buzz:agent-profile:${"d".repeat(64)}`),
+        profileHistoryTarget(`colmenis:agent-profile:${"d".repeat(64)}`),
         "https://github.com/sample/project/pull/42#versions",
       ];
       for (const [index, target] of others.entries()) {

@@ -72,7 +72,7 @@ export function IconButton({
       {emoji === undefined ? (
         icon
       ) : (
-        <span className="buzz-icon-button-emoji" aria-hidden="true">
+        <span className="colmenis-icon-button-emoji" aria-hidden="true">
           {emoji}
         </span>
       )}

@@ -186,7 +186,7 @@ test("Compact media actions remain clickable with a scrolled byline and enlarged
     };
     await page.evaluate((options) => {
       document.documentElement.dataset.messageDensity = "compact";
-      document.documentElement.style.setProperty("--buzz-text-scale", "2");
+      document.documentElement.style.setProperty("--colmenis-text-scale", "2");
       window.toolbarFixture.set(options);
     }, options);
     await page.waitForFunction(

@@ -37,7 +37,7 @@ type Session = Pick<RelaySession, "scope">;
 
 /** When each draft last changed on this device, per `<origin>:<viewer>`:
  * draft key → [content fingerprint, Unix seconds]. Never the text itself. */
-const ACTIVITY_KEY = "buzz-drafts-sent-activity.v1";
+const ACTIVITY_KEY = "colmenis-drafts-sent-activity.v1";
 type ActivityRecord = Record<string, [string, number]>;
 const storage = () =>
   typeof localStorage === "undefined" ? undefined : localStorage;

@@ -380,7 +380,7 @@ mod tests {
     use super::*;
     static CONVERSIONS: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
-    // Match block/buzz: ffmpeg is an optional host dependency, so real
+    // Match aigentis-global-services/cl-agents-core: ffmpeg is an optional host dependency, so real
     // conversion tests return early when the required tools are unavailable.
     // Installed tools must still succeed; conversion failures are not skipped.
     fn media_tool_version(name: &str) -> Option<Vec<u8>> {

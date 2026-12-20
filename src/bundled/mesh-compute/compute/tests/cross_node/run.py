@@ -49,8 +49,8 @@ class Node:
         # Allowlist inherited environment: no live app credentials, mesh config or proxies.
         env = {key: os.environ[key] for key in ("PATH", "SystemRoot", "TMPDIR") if key in os.environ}
         env.update(HOME=str(home), XDG_CACHE_HOME=str(home / "cache"),
-                   XDG_CONFIG_HOME=str(home / "config"), BUZZ_MESH_TEST_HOME=str(home),
-                   BUZZ_MESH_IROH_RELAYS="0", MESH_LLM_RUNTIME_ROOT=str(home / "runtime"),
+                   XDG_CONFIG_HOME=str(home / "config"), COLMENIS_MESH_TEST_HOME=str(home),
+                   COLMENIS_MESH_IROH_RELAYS="0", MESH_LLM_RUNTIME_ROOT=str(home / "runtime"),
                    MESH_LLM_NATIVE_RUNTIME_CACHE_DIR=str(home / "native"),
                    MESH_LLM_NATIVE_RUNTIME_BUNDLE_DIR=str(bundle), NO_COLOR="1")
         self.log = open(output / f"{name}.log", "w")
@@ -59,8 +59,8 @@ class Node:
         self.responses = queue.Queue()
         def read():
             for line in self.process.stdout:
-                if line.startswith("BUZZ_SMOKE "):
-                    self.responses.put(json.loads(line[len("BUZZ_SMOKE "):]))
+                if line.startswith("COLMENIS_SMOKE "):
+                    self.responses.put(json.loads(line[len("COLMENIS_SMOKE "):]))
                 else:
                     self.log.write(line)
             self.responses.put({"error": "child exited"})
@@ -107,7 +107,7 @@ def main():
         repo = Path(__file__).resolve().parents[6]
         started = time.monotonic()
         build = subprocess.run([
-            str(repo / "bin/cargo"), "test", "--locked", "-p", "buzz-mesh-compute",
+            str(repo / "bin/cargo"), "test", "--locked", "-p", "colmenis-mesh-compute",
             "--test", "cross_node_worker", "--no-run",
             "--message-format=json",
         ], cwd=repo, stdout=subprocess.PIPE, text=True, check=True)
@@ -129,7 +129,7 @@ def main():
             model.write_bytes(response.read())
     assert hashlib.sha256(model.read_bytes()).hexdigest() == MODEL_SHA, "model checksum mismatch"
     started = time.monotonic()
-    with tempfile.TemporaryDirectory(prefix="buzz-cross-node-") as directory:
+    with tempfile.TemporaryDirectory(prefix="colmenis-cross-node-") as directory:
         root = Path(directory)
         nodes = []
         try:
@@ -138,7 +138,7 @@ def main():
             consumer = Node(binary, root, "consumer", args.output, bundle)
             nodes.append(consumer)
             owners = [node.call("identity") for node in nodes]
-            mesh = "buzz-test-" + uuid.uuid4().hex
+            mesh = "colmenis-test-" + uuid.uuid4().hex
             # Reserve all four ports together. The SDK accepts ports, not listeners.
             sockets = [socket.socket() for _ in range(4)]
             try:

@@ -110,8 +110,8 @@ function fixture(
   });
   const processes: ReturnType<typeof process>[] = [];
   const homes = vi.fn<ReviewHomes>(async () => ({
-    home: "/buzz/codex-review-home",
-    state: "/buzz/codex-review-state",
+    home: "/colmenis/codex-review-home",
+    state: "/colmenis/codex-review-state",
     workspace: "workspace-1",
   }));
   const spawn = vi.fn<ProtectedSpawn>(async (value) => {
@@ -144,7 +144,7 @@ function fixture(
   };
 }
 
-it("uses Buzz's recommended model and supported low effort for blank review selections", async () => {
+it("uses Colmenis's recommended model and supported low effort for blank review selections", async () => {
   const f = fixture();
   await expect(
     reviewModel(
@@ -185,7 +185,7 @@ it("uses Buzz's recommended model and supported low effort for blank review sele
     effort: "low",
   });
   expect(f.spawn.mock.calls[0]?.[0]).toMatchObject({
-    cwd: "/buzz/codex-review-home",
+    cwd: "/colmenis/codex-review-home",
     args: [
       "-c",
       'forced_chatgpt_workspace_id="workspace-1"',
@@ -193,10 +193,10 @@ it("uses Buzz's recommended model and supported low effort for blank review sele
       'forced_login_method="chatgpt"',
     ],
     env: {
-      BUZZ_SECURITY_REVIEW_ONLY: "1",
-      HOME: "/buzz/codex-review-home",
-      CODEX_HOME: "/buzz/codex-review-home",
-      CODEX_SQLITE_HOME: "/buzz/codex-review-state",
+      COLMENIS_SECURITY_REVIEW_ONLY: "1",
+      HOME: "/colmenis/codex-review-home",
+      CODEX_HOME: "/colmenis/codex-review-home",
+      CODEX_SQLITE_HOME: "/colmenis/codex-review-state",
       CODEX_INTERNAL_APP_SERVER_REMOTE_CONTROL_DISABLED: "1",
       BASH_ENV: null,
       ENV: null,
@@ -204,11 +204,11 @@ it("uses Buzz's recommended model and supported low effort for blank review sele
   });
 });
 
-it("starts no review worker until a Buzz sign-in records a ChatGPT workspace", async () => {
+it("starts no review worker until a Colmenis sign-in records a ChatGPT workspace", async () => {
   const f = fixture();
   f.homes.mockResolvedValueOnce({
-    home: "/buzz/codex-review-home",
-    state: "/buzz/codex-review-state",
+    home: "/colmenis/codex-review-home",
+    state: "/colmenis/codex-review-state",
   });
   await expect(
     reviewModel(
@@ -219,7 +219,7 @@ it("starts no review worker until a Buzz sign-in records a ChatGPT workspace", a
       f.homes,
     ),
   ).rejects.toThrow(
-    "need a ChatGPT sign-in made in Buzz, which Settings → Agent setup",
+    "need a ChatGPT sign-in made in Colmenis, which Settings → Agent setup",
   );
   expect(f.spawn).not.toHaveBeenCalled();
 });
@@ -227,8 +227,8 @@ it("starts no review worker until a Buzz sign-in records a ChatGPT workspace", a
 it("refuses a recorded workspace that could escape its config string", async () => {
   const f = fixture();
   f.homes.mockResolvedValueOnce({
-    home: "/buzz/codex-review-home",
-    state: "/buzz/codex-review-state",
+    home: "/colmenis/codex-review-home",
+    state: "/colmenis/codex-review-state",
     workspace: 'a"b',
   });
   await expect(
@@ -240,7 +240,7 @@ it("refuses a recorded workspace that could escape its config string", async () 
       f.homes,
     ),
   ).rejects.toThrow(
-    "need a ChatGPT sign-in made in Buzz, which Settings → Agent setup",
+    "need a ChatGPT sign-in made in Colmenis, which Settings → Agent setup",
   );
   expect(f.spawn).not.toHaveBeenCalled();
 });
@@ -258,8 +258,8 @@ it("replaces the review worker when a sign-in records another workspace", async 
   await review();
   const first = f.process;
   f.homes.mockResolvedValue({
-    home: "/buzz/codex-review-home",
-    state: "/buzz/codex-review-state",
+    home: "/colmenis/codex-review-home",
+    state: "/colmenis/codex-review-state",
     workspace: "workspace-2",
   });
   await expect(review()).resolves.toMatchObject({ text: '{"blocked":false}' });
@@ -273,7 +273,7 @@ it("replaces the review worker when a sign-in records another workspace", async 
 it("starts no review worker when the review home can't be made, and tries again", async () => {
   const f = fixture();
   f.homes.mockRejectedValueOnce(
-    new Error("Buzz's Codex review is unavailable"),
+    new Error("Colmenis's Codex review is unavailable"),
   );
   const review = () =>
     reviewModel(

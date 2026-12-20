@@ -38,8 +38,8 @@ export function Textarea({
           {...props}
         />
       }
-      data-buzz-ui=""
-      className="buzz-textarea"
+      data-colmenis-ui=""
+      className="colmenis-textarea"
       data-variant={variant}
       data-surface={surface}
       data-appearance={appearance}

@@ -62,9 +62,9 @@ let answering = 0;
  * Fills in a missing backup choice once first run is over: Welcome renders
  * this only with the app, so onboarding keeps its own backup step. It decides
  * again each time the uploader waits for consent (launch, a Builderlab
- * sign-in, a key install such as old Buzz's) and when memberships change; a
+ * sign-in, a key install such as the classic app's) and when memberships change; a
  * refused save or failed read decides again on the next emission. Nothing is
- * decided or asked under the launch screen or while old Buzz's communities
+ * decided or asked under the launch screen or while the classic app's communities
  * are offered or added, which the app starts once launch ends, so the prompt
  * never opens over that dialog and decides with the communities it adds.
  * Closing the prompt saves nothing and keeps it closed until Builderlab signs

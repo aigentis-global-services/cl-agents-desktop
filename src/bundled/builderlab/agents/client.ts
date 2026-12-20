@@ -278,7 +278,7 @@ export function createAgentClient(
     let response: HostResponse;
     try {
       response = await session.request(credential, {
-        path: `/v1/buzz/nostr-identities/${path}`,
+        path: `/v1/colmenis/nostr-identities/${path}`,
         method: "POST",
         headers: {
           Accept: "application/json",
@@ -323,7 +323,7 @@ export function createAgentClient(
       ?.pubkey_hex;
     return typeof hex === "string" ? hex.toLowerCase() : null;
   };
-  /** Binds this device's Buzz key to the signed-in account; attestation requires it. */
+  /** Binds this device's Colmenis key to the signed-in account; attestation requires it. */
   function link(signal: AbortSignal): Promise<void> {
     if (!owner) return Promise.resolve();
     const credential = session.credential();

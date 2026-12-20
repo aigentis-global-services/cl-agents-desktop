@@ -80,7 +80,7 @@ function setup({
                   withToolbar
                   messageId="one"
                   copyText={() => "Whole message"}
-                  link="buzz://message?channel=general&id=one"
+                  link="colmenis://message?channel=general&id=one"
                   onForward={vi.fn()}
                   leadingItems={
                     <MenuItem onClick={markUnread}>Mark unread</MenuItem>
@@ -235,12 +235,12 @@ it("copies the whole message or the captured highlight independently", async () 
   await user.click(item);
   expect(copy.mock.calls.map(([text]) => text)).toEqual([
     authored,
-    "buzz://message?channel=general&id=one",
+    "colmenis://message?channel=general&id=one",
     "Whole message",
   ]);
   expect(rich).toHaveBeenCalledExactlyOnceWith(
     "Quote me (https://example.org/)",
-    '<div data-buzz-copy="timeline"><a href="https://example.org/">Quote me</a></div>',
+    '<div data-colmenis-copy="timeline"><a href="https://example.org/">Quote me</a></div>',
     { fallbackToPlainText: true },
   );
   expect(controller.quote).not.toHaveBeenCalled();
@@ -298,7 +298,7 @@ it.each(["dismissed", "hidden", "unmounted"])(
     const { open, view, Conversation, controller } = setup();
     open();
     await screen.findByRole("menuitem", { name: "Quote highlight" });
-    const painted = highlights.get("buzz-message-highlight");
+    const painted = highlights.get("colmenis-message-highlight");
     expect([...(painted ?? [])].map((range) => range.toString())).toEqual([
       "Quote me",
     ]);
@@ -311,7 +311,7 @@ it.each(["dismissed", "hidden", "unmounted"])(
     else view.unmount();
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
     expect(controller.quote).not.toHaveBeenCalled();
-    expect(highlights.has("buzz-message-highlight")).toBe(false);
+    expect(highlights.has("colmenis-message-highlight")).toBe(false);
     expect(
       document.documentElement.hasAttribute("data-message-highlight"),
     ).toBe(false);
@@ -358,7 +358,7 @@ it.each(["context", "touch overflow"])(
     await user.click(item);
     await waitFor(() =>
       expect(controller.quote).toHaveBeenCalledExactlyOnceWith(
-        '<div data-buzz-copy="timeline"><a href="https://example.org/">Quote me</a></div>',
+        '<div data-colmenis-copy="timeline"><a href="https://example.org/">Quote me</a></div>',
         [],
       ),
     );

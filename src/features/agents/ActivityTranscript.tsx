@@ -17,7 +17,7 @@ import {
   promptEventIds,
   sentEventIds,
   sectionTitle,
-  buzzToolTitle,
+  colmenisToolTitle,
   type PromptSection,
   type ToolDiff,
   type ToolItem,
@@ -78,7 +78,7 @@ const RowContext = createContext<{
   focused?: string | undefined;
 }>({});
 
-/** The Buzz events a profile was opened for, most wanted first, and the
+/** The Colmenis events a profile was opened for, most wanted first, and the
  * reader's input count then. A transcript showing one of their turns shows it
  * first, once, and then reports `done`. */
 export const TranscriptFocus = createContext<
@@ -190,7 +190,7 @@ const ACTIONS: Record<string, string> = {
 function toolLabel(item: ToolItem) {
   const title = toolName(item);
   const action = ACTIONS[item.kind];
-  if (!action) return { action: buzzToolTitle(item) ?? title, detail: "" };
+  if (!action) return { action: colmenisToolTitle(item) ?? title, detail: "" };
   const prefix = new RegExp(`^${action}(?:\\s+|$)`, "i");
   return { action, detail: title.replace(prefix, "") };
 }
@@ -986,8 +986,8 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
         )
       }
     >
-      {/* The title as sent: all of a long one, or a Buzz tool's own name. */}
-      {(item.title.includes("\n") || buzzToolTitle(item)) && (
+      {/* The title as sent: all of a long one, or a Colmenis tool's own name. */}
+      {(item.title.includes("\n") || colmenisToolTitle(item)) && (
         <pre className={styles.pre}>{item.title}</pre>
       )}
       {item.input && (

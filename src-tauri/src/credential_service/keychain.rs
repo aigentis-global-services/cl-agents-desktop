@@ -80,14 +80,14 @@ pub(crate) fn account(instance: &str) -> String {
 #[cfg_attr(test, allow(dead_code))]
 fn save(
     value: Option<&[u8]>,
-    replace: impl FnOnce(&[u8]) -> Result<(), buzz_credential_store::Error>,
-    delete: impl FnOnce() -> Result<(), buzz_credential_store::Error>,
+    replace: impl FnOnce(&[u8]) -> Result<(), colmenis_credential_store::Error>,
+    delete: impl FnOnce() -> Result<(), colmenis_credential_store::Error>,
 ) -> Result<(), String> {
     let failed = |_| "Paired tools could not be saved to secure storage".to_string();
     match value {
         Some(value) => replace(value).map_err(failed),
         None => match delete() {
-            Ok(()) | Err(buzz_credential_store::Error::Absent) => Ok(()),
+            Ok(()) | Err(colmenis_credential_store::Error::Absent) => Ok(()),
             Err(error) => Err(failed(error)),
         },
     }
@@ -103,7 +103,7 @@ pub(crate) struct Os(pub(crate) String, pub(crate) std::path::PathBuf);
 ))]
 impl Keychain for Os {
     fn read(&self) -> Result<Option<Zeroizing<Vec<u8>>>, String> {
-        use buzz_credential_store as store;
+        use colmenis_credential_store as store;
         match store::read(store::HUMAN_SERVICE, &self.0) {
             Ok(value) => Ok(Some(value)),
             Err(store::Error::Absent) => Ok(None),
@@ -111,7 +111,7 @@ impl Keychain for Os {
         }
     }
     fn write(&self, value: Option<&[u8]>) -> Result<(), String> {
-        use buzz_credential_store as store;
+        use colmenis_credential_store as store;
         save(
             value,
             |value| store::replace(store::HUMAN_SERVICE, &self.0, value),
@@ -222,7 +222,7 @@ impl Keychain for std::sync::Arc<Memory> {
 
 #[cfg(test)]
 mod tests {
-    use buzz_credential_store::Error;
+    use colmenis_credential_store::Error;
     use std::cell::RefCell;
 
     /// A store whose update fails after the old item is found: the old

@@ -81,8 +81,8 @@ it("keeps unchanged native file access in the unchanged view", () => {
 });
 
 it.each([
-  ["agentHooks", /Observe and influence buzz.pi\/pi/],
-  ["agentExecution", /Run buzz.pi\/pi on another host/],
+  ["agentHooks", /Observe and influence colmenis.pi\/pi/],
+  ["agentExecution", /Run colmenis.pi\/pi on another host/],
 ] as const)(
   "discloses %s access as a new permission for each harness",
   (grant, label) => {
@@ -92,7 +92,7 @@ it.each([
           id: "policy",
           name: "Policy",
           apiVersion: 1,
-          host: { [grant]: ["buzz.pi/pi"] },
+          host: { [grant]: ["colmenis.pi/pi"] },
         }}
         previousManifest={{ id: "policy", name: "Policy", apiVersion: 1 }}
       />,

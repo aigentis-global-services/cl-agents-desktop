@@ -1,4 +1,4 @@
-// Starts Buzz's Pi host on this computer's Node, with its own copy of Pi's
+// Starts Colmenis's Pi host on this computer's Node, with its own copy of Pi's
 // packages, apart from any `pi` the user installed. The plugin starts it as
 // `node -e` (see `start` in pi.ts), through pi.sh where that finds Node, and
 // its first line on stdin is { host, package, lock }: it installs the
@@ -62,7 +62,7 @@ const firstLine = () =>
     };
     const end = () => {
       done();
-      reject(new Error("Buzz sent Pi nothing to run"));
+      reject(new Error("Colmenis sent Pi nothing to run"));
     };
     process.stdin.on("readable", read).on("end", end);
   });
@@ -77,20 +77,20 @@ const {
 const sha16 = (text) =>
   createHash("sha256").update(text).digest("hex").slice(0, 16);
 
-// Shared by every Buzz build on this computer, so there is one install of
+// Shared by every Colmenis build on this computer, so there is one install of
 // each set of packages, and each agent's storage is in one place.
 const dir =
   process.platform === "darwin"
-    ? join(homedir(), "Library", "Application Support", "Buzz", "pi")
+    ? join(homedir(), "Library", "Application Support", "Colmenis", "pi")
     : process.platform === "win32"
       ? join(
           process.env.LOCALAPPDATA || join(homedir(), "AppData", "Local"),
-          "Buzz",
+          "Colmenis",
           "pi",
         )
       : join(
           process.env.XDG_DATA_HOME || join(homedir(), ".local", "share"),
-          "buzz",
+          "colmenis",
           "pi",
         );
 
@@ -99,11 +99,11 @@ const sleep = (ms) =>
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
 /** npm, as this Node's own copy where it has one, so no shell runs it.
- * `BUZZ_PI_NPM` names another, for tests. */
+ * `COLMENIS_PI_NPM` names another, for tests. */
 const npm = () => {
   const bin = dirname(process.execPath);
   const cli = [
-    process.env.BUZZ_PI_NPM,
+    process.env.COLMENIS_PI_NPM,
     join(bin, "node_modules", "npm", "bin", "npm-cli.js"),
     join(bin, "..", "lib", "node_modules", "npm", "bin", "npm-cli.js"),
   ].find((path) => path && existsSync(path));
@@ -118,7 +118,7 @@ const deps = join(dir, "deps", sha16(`${pkg}\n${lock}`));
 if (!existsSync(deps)) {
   console.error("Installing Pi's packages…");
   // Folders no build has started for a month are old builds' packages, and
-  // ones an hour old with a dot are installs that stopped: on Windows, Buzz
+  // ones an hour old with a dot are installs that stopped: on Windows, Colmenis
   // ends a process with no signal, so it cannot remove its own.
   mkdirSync(join(dir, "deps"), { recursive: true });
   for (const name of readdirSync(join(dir, "deps"))) {
@@ -131,7 +131,7 @@ if (!existsSync(deps)) {
       // In use, or already gone.
     }
   }
-  // Each install has its own folder, so two Buzz builds installing at once
+  // Each install has its own folder, so two Colmenis builds installing at once
   // do not write over each other, and a stopped one leaves nothing.
   const part = join(dir, "deps", `.${basename(deps)}.${process.pid}`);
   const clean = () => rmSync(part, { recursive: true, force: true });
@@ -204,6 +204,6 @@ if (!existsSync(file)) {
   }
 }
 process.chdir(deps);
-process.env.BUZZ_PI_HOST = "1";
+process.env.COLMENIS_PI_HOST = "1";
 process.argv[1] = dir;
 await import(pathToFileURL(file).href);

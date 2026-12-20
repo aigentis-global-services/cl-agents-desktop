@@ -159,7 +159,7 @@ html[data-keyboard-navigation] .card:focus-visible {
   height: clamp(4rem, 16cqw, 8rem);
 }
 /* Solid photos need less area than the transparent pack artwork. */
-.portrait > [class~="buzz-avatar-status"] {
+.portrait > [class~="colmenis-avatar-status"] {
   width: 75%;
   height: 75%;
 }
@@ -183,11 +183,11 @@ html[data-keyboard-navigation] .card:focus-visible {
   margin-block: 0;
 }
 /* Keep photos at their existing size without invisible spacing around them. */
-.agentCard .portrait:has(> [class~="buzz-avatar-status"]) {
+.agentCard .portrait:has(> [class~="colmenis-avatar-status"]) {
   width: clamp(3rem, 12cqw, 6rem);
   height: clamp(3rem, 12cqw, 6rem);
 }
-.agentCard .portrait > [class~="buzz-avatar-status"] {
+.agentCard .portrait > [class~="colmenis-avatar-status"] {
   width: 100%;
   height: 100%;
 }

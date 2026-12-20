@@ -14,18 +14,18 @@ export function ChoiceRow({
   trailing?: ReactNode;
 }) {
   return (
-    <span data-buzz-ui="" className="buzz-choice-row">
+    <span data-colmenis-ui="" className="colmenis-choice-row">
       {leading && (
-        <span className="buzz-choice-row-leading" aria-hidden="true">
+        <span className="colmenis-choice-row-leading" aria-hidden="true">
           {leading}
         </span>
       )}
-      <span className="buzz-choice-row-content">
-        <span className="buzz-choice-row-label">{label}</span>
+      <span className="colmenis-choice-row-content">
+        <span className="colmenis-choice-row-label">{label}</span>
         {description && (
           <>
             {" "}
-            <span className="buzz-choice-row-description text-body-sm">
+            <span className="colmenis-choice-row-description text-body-sm">
               {description}
             </span>
           </>
@@ -34,7 +34,7 @@ export function ChoiceRow({
       {trailing && (
         <>
           {" "}
-          <span className="buzz-choice-row-trailing text-caption">
+          <span className="colmenis-choice-row-trailing text-caption">
             {trailing}
           </span>
         </>

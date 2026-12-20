@@ -67,7 +67,7 @@ it.each([
   expect(() => relayOrigin(input)).toThrow(/relay URL/);
 });
 
-// Typed-address cases from old Buzz's relayProbe.test.mjs, under this app's
+// Typed-address cases from the classic app's relayProbe.test.mjs, under this app's
 // secure-origin rule: ws/http, paths and doubled slashes stay rejected.
 it.each([
   ["relay.example.com", "https://relay.example.com"],
@@ -144,7 +144,7 @@ it.each([
   "rejects invalid deployment aliases without echoing their values (%#)",
   (raw) => {
     expect(() => parseCommunityAliases(raw)).toThrow(
-      "BUZZ_COMMUNITY_ALIASES must be a JSON object of unique alias-to-secure-relay-origin mappings.",
+      "COLMENIS_COMMUNITY_ALIASES must be a JSON object of unique alias-to-secure-relay-origin mappings.",
     );
   },
 );

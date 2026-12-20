@@ -8,12 +8,12 @@
   gap: var(--space-control-inset);
 }
 
-.content > [class~="buzz-content-header"] {
+.content > [class~="colmenis-content-header"] {
   padding-inline: 0;
   margin-block-end: var(--space-1);
 }
 
-/* A small instrument panel; colors follow the surrounding Buzz theme. */
+/* A small instrument panel; colors follow the surrounding Colmenis theme. */
 .activity {
   margin-block: var(--space-3);
   border: 1px solid var(--border-standard);
@@ -265,7 +265,7 @@
   gap: var(--space-control-inset);
 }
 
-/* Sharing status hexagon from block/buzz MeshComputeSettingsCard. */
+/* Sharing status hexagon from aigentis-global-services/cl-agents-core MeshComputeSettingsCard. */
 .hex {
   position: relative;
   display: inline-flex;

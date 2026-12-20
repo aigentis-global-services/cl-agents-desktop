@@ -6,7 +6,7 @@ import {
   type TagParseRule,
 } from "prosemirror-model";
 import { formatItemTimestamp } from "../../shared/datetime";
-import { parseBuzzLink } from "../navigation/buzz-links";
+import { parseColmenisLink } from "../navigation/colmenis-links";
 import { profileKey } from "../profiles/target";
 import { safeLinkUrl } from "../relay/message-content";
 import { composerSchema, projectComposerDocument } from "./composer-document";
@@ -61,7 +61,7 @@ export function serializeSelection(
 }
 
 /** Walk a DOM tree, clipped to `range` when given. The DOM is untrusted data:
- * identity travels only on validated `nostr:`, `buzz:` and credential-free
+ * identity travels only on validated `nostr:`, `colmenis:` and credential-free
  * `http:` and `https:` destinations, and only when a chip's whole text is selected.
  * Unknown elements degrade to their text. */
 export function serializeNode(
@@ -252,12 +252,12 @@ function serialize(
           (range && kept[0] ? [...node.children].indexOf(kept[0]) : 0)
         : 1;
     // Only this app's document payload carries list-spacing metadata.
-    const spacing = node.getAttribute("data-buzz-spread");
+    const spacing = node.getAttribute("data-colmenis-spread");
     const spread =
       /^(UL|OL|LI)$/.test(tag) &&
-      node.closest('[data-buzz-copy="document"]') &&
+      node.closest('[data-colmenis-copy="document"]') &&
       (spacing === "true" || spacing === "false")
-        ? ` data-buzz-spread="${spacing}"`
+        ? ` data-colmenis-spread="${spacing}"`
         : "";
     return `<${tag.toLowerCase()}${spread}${tag === "OL" && Number.isFinite(start) && start !== 1 ? ` start="${start}"` : ""}>${inner}</${tag.toLowerCase()}>`;
   }
@@ -298,9 +298,9 @@ function anchor(node: Element, inner: string, format: CopyFormat): string {
   )
     return text(label, format);
   // Identity and channel locators read as their sigil-prefixed name alone.
-  const buzz = parseBuzzLink(href);
+  const colmenis = parseColmenisLink(href);
   const plain =
-    profileKey(href) || (buzz?.format === "legacy" && !buzz.messageId)
+    profileKey(href) || (colmenis?.format === "legacy" && !colmenis.messageId)
       ? label
       : `${label} (${href})`;
   return link(format, href, label, plain);
@@ -321,7 +321,9 @@ function visibleText(node: Node): string {
 }
 
 function safeHref(value: string): string | undefined {
-  return profileKey(value) || parseBuzzLink(value) ? value : safeLinkUrl(value);
+  return profileKey(value) || parseColmenisLink(value)
+    ? value
+    : safeLinkUrl(value);
 }
 
 function link(
@@ -390,7 +392,7 @@ export function copyDocument(
   // Rendered paragraphs are separated by blank lines; editor paragraphs are
   // individual source lines. Preserve that distinction only for timeline HTML.
   const origin = node instanceof Element ? node : node.parentElement;
-  if (mode === "chat" && origin?.closest('[data-buzz-copy="timeline"]')) {
+  if (mode === "chat" && origin?.closest('[data-colmenis-copy="timeline"]')) {
     for (const paragraph of container.querySelectorAll("p + p"))
       paragraph.before(html.createElement("p"));
   }
@@ -404,7 +406,7 @@ export function copyDocument(
             tag: "ul",
             node: "bullet_list",
             getAttrs: (element) => ({
-              spread: element.getAttribute("data-buzz-spread") === "true",
+              spread: element.getAttribute("data-colmenis-spread") === "true",
             }),
           },
           {
@@ -412,14 +414,14 @@ export function copyDocument(
             node: "ordered_list",
             getAttrs: (element) => ({
               order: Number(element.getAttribute("start") ?? 1),
-              spread: element.getAttribute("data-buzz-spread") === "true",
+              spread: element.getAttribute("data-colmenis-spread") === "true",
             }),
           },
           {
             tag: "li",
             node: "list_item",
             getAttrs: (element) => ({
-              spread: element.getAttribute("data-buzz-spread") === "true",
+              spread: element.getAttribute("data-colmenis-spread") === "true",
             }),
           },
         ]
@@ -660,7 +662,7 @@ export function messageSelection(range: Range): boolean {
 
 /** A message selection as this app's `text/html` copy payload. */
 export const timelineCopy = (selection: Selection) =>
-  `<div data-buzz-copy="timeline">${serializeSelection(selection, "html")}</div>`;
+  `<div data-colmenis-copy="timeline">${serializeSelection(selection, "html")}</div>`;
 
 // Registered in the capture phase so it runs before `copyEmoji`
 // (src/bundled/emoji/copy-emoji.ts), which bubbles on the same document and

@@ -245,7 +245,7 @@ export function WorkspaceFields({
             onChange({
               ...value,
               worktree: checked
-                ? { location: "~/.buzz/worktrees", baseBranch: "main" }
+                ? { location: "~/.colmenis/worktrees", baseBranch: "main" }
                 : undefined,
             })
           }

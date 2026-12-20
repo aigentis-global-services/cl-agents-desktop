@@ -1,12 +1,12 @@
-//! Restarts Buzz after an update installs or a sign-out commits.
+//! Restarts Colmenis after an update installs or a sign-out commits.
 //!
 //! Tauri's restart opens the next instance while this one is still exiting. The
 //! macOS Dock then shows that instance in a tile of its own beside the pinned
-//! one, which stays in its recent apps once it quits: another Buzz icon for
+//! one, which stays in its recent apps once it quits: another Colmenis icon for
 //! every restart. On macOS the next instance therefore opens only after this
 //! process has exited.
 
-/// Exits through the usual teardown, then opens Buzz again.
+/// Exits through the usual teardown, then opens Colmenis again.
 pub(crate) fn request<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     #[cfg(target_os = "macos")]
     if macos::bundle().is_some() {
@@ -60,7 +60,7 @@ mod macos {
                 .map_err(|error| error.to_string())
             });
         if let Err(error) = spawned {
-            eprintln!("Could not relaunch Buzz after it exits: {error}");
+            eprintln!("Could not relaunch Colmenis after it exits: {error}");
             tauri::process::restart(&env);
         }
     }
@@ -122,7 +122,12 @@ mod macos {
                 .unwrap();
             let args = [OsString::from("--flag"), OsString::from("two words")];
 
-            let mut command = relauncher(&open, old.id(), "/Applications/Buzz.app".as_ref(), &args);
+            let mut command = relauncher(
+                &open,
+                old.id(),
+                "/Applications/Colmenis.app".as_ref(),
+                &args,
+            );
             let mut waiter = command.env("OLD", old.id().to_string()).spawn().unwrap();
             // Exit the old process only once the relauncher is polling it (its
             // `sleep` child is running) or has already finished without waiting.
@@ -149,7 +154,7 @@ mod macos {
             }
             assert_eq!(
                 std::fs::read_to_string(&record).unwrap(),
-                "exited\n-n\n/Applications/Buzz.app\n--args\n--flag\ntwo words\n"
+                "exited\n-n\n/Applications/Colmenis.app\n--args\n--flag\ntwo words\n"
             );
         }
     }

@@ -13,13 +13,13 @@ pub struct MeshServeTarget {
     pub model_id: String,
     pub model_name: Option<String>,
     pub endpoint_addr: String,
-    /// Buzz member that signed the discovery note containing this target.
+    /// Colmenis member that signed the discovery note containing this target.
     /// Populated after signature/membership validation; never trusted from the
     /// note payload itself.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reporter_pubkey: Option<String>,
-    /// Per-runtime MeshLLM owner identity verified by the signed Buzz status.
-    /// Distinguishes two devices logged into the same Buzz member account.
+    /// Per-runtime MeshLLM owner identity verified by the signed Colmenis status.
+    /// Distinguishes two devices logged into the same Colmenis member account.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner_id: Option<String>,
     pub node_name: Option<String>,

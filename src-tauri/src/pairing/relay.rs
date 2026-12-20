@@ -1,4 +1,4 @@
-use buzz_pairing::{session::KIND_PAIRING, PairingSession};
+use colmenis_pairing::{session::KIND_PAIRING, PairingSession};
 use futures_util::{SinkExt, StreamExt};
 use nostr::event::{Event, IntoEventBuilder};
 use nostr::nips::nip42::ClientAuthentication;

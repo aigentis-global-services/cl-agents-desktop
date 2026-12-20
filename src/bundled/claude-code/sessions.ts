@@ -60,7 +60,7 @@ export type SavedSession = Readonly<{
   seen: number;
   /** Thread-local history in a shared channel session. Older saves have none. */
   threads?: Readonly<Record<string, number>>;
-  /** Its gateway binding (the Buzz session beside this harness session),
+  /** Its gateway binding (the Colmenis session beside this harness session),
    * once an attributed turn ran in it. Kept while the session resumes. */
   gateway?: unknown;
   at: number;
@@ -204,7 +204,7 @@ export class AgentSessions {
   }
   async forget(key: string) {
     // Commit the reset before dropping the live process; failed writes must
-    // not report success and resume the old session after restarting Buzz.
+    // not report success and resume the old session after restarting Colmenis.
     await this.options.store.delete(key);
     const live = this.live.get(key);
     if (live) this.drop(key, live);
@@ -1051,7 +1051,7 @@ export class Spare {
 
 /** Where sessions were kept for every agent in one value, before each agent's
  * had its own key. */
-export const LEGACY_SESSIONS = "buzz.claude-code.sessions.v1";
+export const LEGACY_SESSIONS = "colmenis.claude-code.sessions.v1";
 
 /** Sessions saved in agent storage, one key per agent, by conversation. Each
  * agent's own key lets programs that run different agents share the storage. */

@@ -48,7 +48,7 @@ const within=(promise,what)=>{let timer;return Promise.race([promise,new Promise
 const until=async test=>{const end=Date.now()+5000;while(!test()){if(Date.now()>end)throw new Error('timed out');await new Promise(r=>setTimeout(r,5));}};
 // The stand-in gateway: scripted streams in the protocol each request's path names.
 const events=list=>new Response(list.map(([type,data])=>'event: '+type+'\ndata: '+JSON.stringify({type,...data})+'\n\n').join(''),{headers:{'content-type':'text/event-stream'}});
-/** The host offers Buzz's send as buzz_send; its result is this text. */
+/** The host offers Colmenis's send as colmenis_send; its result is this text. */
 const ARGS='{"text":"hi"}', POSTED='posted 7f3a';
 /** Anthropic Messages: one text or tool_use block, after used input tokens. */
 const messages=(block,delta,stop,used=1)=>events([['message_start',{message:{id:'msg_1',type:'message',role:'assistant',model:'m',content:[],stop_reason:null,usage:{input_tokens:used,output_tokens:0}}}],['content_block_start',{index:0,content_block:block}],['content_block_delta',{index:0,delta}],['content_block_stop',{index:0}],['message_delta',{delta:{stop_reason:stop},usage:{output_tokens:1}}],['message_stop',{}]]);
@@ -56,8 +56,8 @@ const messages=(block,delta,stop,used=1)=>events([['message_start',{message:{id:
 const responses=(item,delta,used=1)=>events([['response.created',{response:{id:'resp_1',status:'in_progress',output:[]}}],['response.output_item.added',{output_index:0,item:{...item,status:'in_progress',...(item.content?{content:[]}:{arguments:''})}}],[item.content?'response.output_text.delta':'response.function_call_arguments.delta',{output_index:0,item_id:item.id,content_index:0,delta}],['response.output_item.done',{output_index:0,item}],['response.completed',{response:{id:'resp_1',status:'completed',output:[item],usage:{input_tokens:used,output_tokens:1,total_tokens:used+1}}}]]);
 const say=text=>(init,url='')=>url.includes('/anthropic/')?messages({type:'text',text:''},{type:'text_delta',text},'end_turn')
  :responses({type:'message',id:'msg_1',role:'assistant',status:'completed',content:[{type:'output_text',text,annotations:[]}]},text);
-const send=(used)=>(init,url='')=>url.includes('/anthropic/')?messages({type:'tool_use',id:'toolu_1',name:'buzz_send',input:{}},{type:'input_json_delta',partial_json:ARGS},'tool_use',used)
- :responses({type:'function_call',id:'fc_1',call_id:'call_1',name:'buzz_send',arguments:ARGS,status:'completed'},ARGS,used);
+const send=(used)=>(init,url='')=>url.includes('/anthropic/')?messages({type:'tool_use',id:'toolu_1',name:'colmenis_send',input:{}},{type:'input_json_delta',partial_json:ARGS},'tool_use',used)
+ :responses({type:'function_call',id:'fc_1',call_id:'call_1',name:'colmenis_send',arguments:ARGS,status:'completed'},ARGS,used);
 /** The tool result a continuation sends back, in its protocol's shape. */
 const text=c=>typeof c==='string'?c:c.map(p=>p.text).join('');
 const toolResult=body=>{
@@ -80,7 +80,7 @@ globalThis.fetch=async(url,init={})=>{
  return (replies.shift()??say('ok'))(init,String(url));
 };
 // The host's own Harness, to read its records and to fail a reset's write as a crash would.
-const GatewayRuns=defineDoc({kind:'buzz.gateway',version:1,scope:'session',initial:()=>({places:{},resets:{},requests:{}})});
+const GatewayRuns=defineDoc({kind:'colmenis.gateway',version:1,scope:'session',initial:()=>({places:{},resets:{},requests:{}})});
 let harness, crashReset=false;const resets=[];
 // A test's hold on the host reading a conversation's mode, and on the run
 // starts its watch is told of; and what it is told once a delivery has read
@@ -109,7 +109,7 @@ Harness.open=async(...a)=>{
  // A mode check reads what Pi holds, then the gateway's records.
  const inspect=opened.inspect.bind(opened),snapshot=opened.snapshot.bind(opened);let inspected=false;
  opened.inspect=async(...b)=>{reads.inspect++;const value=await inspect(...b);await modeRead?.();inspected=Boolean(modeChecked);return value;};
- opened.snapshot=async(doc,...b)=>{if(doc.definition?.kind==='buzz.gateway')reads.gateway++;const value=await snapshot(doc,...b);if(inspected&&doc.definition?.kind==='buzz.gateway'){inspected=false;modeChecked?.();}return value;};
+ opened.snapshot=async(doc,...b)=>{if(doc.definition?.kind==='colmenis.gateway')reads.gateway++;const value=await snapshot(doc,...b);if(inspected&&doc.definition?.kind==='colmenis.gateway'){inspected=false;modeChecked?.();}return value;};
  const conversation=opened.conversation.bind(opened);
  opened.conversation=async(...a)=>{
   const found=await conversation(...a);
@@ -125,10 +125,10 @@ Harness.open=async(...a)=>{
  return opened;
 };
 const records=async()=>(await harness.snapshot(GatewayRuns,context))?.requests??{};
-const Replies=defineDoc({kind:'buzz.replies',version:1,scope:'session',initial:()=>({})});
+const Replies=defineDoc({kind:'colmenis.replies',version:1,scope:'session',initial:()=>({})});
 const destinations=async()=>(await harness.snapshot(Replies,context))??{};
-// The plugin: Buzz tools, protection, and the shared gateway contract answering
-// as answerGateway does, with Buzz sessions numbered in the order minted.
+// The plugin: Colmenis tools, protection, and the shared gateway contract answering
+// as answerGateway does, with Colmenis sessions numbered in the order minted.
 let gate=Promise.resolve(), sessions=0;
 Object.defineProperty(crypto,'randomUUID',{value:()=>'00000000-0000-4000-8000-'+String(++sessions).padStart(12,'0')});
 const IDENTITY={community_id:'22222222-2222-4222-8222-222222222222',human_pubkey:'a'.repeat(64),agent_pubkey:agent};
@@ -160,7 +160,7 @@ function start(protectedAgent,options={}) {
    const bundle=inferenceBundle(P,bound.binding,turn);
    if(!bundle.ok)return answer(m,{ok:false,message:bundle.message});
    answer(m,{ok:true,binding:bound.binding,persist:bound.persist,bundle:bundle.value});
-  } else if(m.method?.startsWith('buzz/security/evidence/')){
+  } else if(m.method?.startsWith('colmenis/security/evidence/')){
    // Protected Pi streams each action's evidence; the policy allows it.
    const operation=m.method.split('/').at(-1),p=m.params;
    if(operation==='begin'){transfers.set(p.id,p.kind);answer(m,{id:p.id,chunkBytes:65536});}
@@ -205,7 +205,7 @@ assert.throws(()=>composeGateway(undefined,{},{},'s'),/no header profile/);
  const deferred=await routed.streamDeferred(model,{messages:[]},options).result();
  assert.match(deferred.errorMessage,/does not support streamDeferred/);}
 // Only Pi's built-in Anthropic and OpenAI models go to the gateway, by their own ID.
-assert.deepEqual(gatewayModel(models.getModel(GPT.provider,GPT.model),ROOT),{...models.getModel(GPT.provider,GPT.model),provider:'buzz-gateway',baseUrl:ROOT+'/openai/v1'});
+assert.deepEqual(gatewayModel(models.getModel(GPT.provider,GPT.model),ROOT),{...models.getModel(GPT.provider,GPT.model),provider:'colmenis-gateway',baseUrl:ROOT+'/openai/v1'});
 {const claude=gatewayModel(models.getModel(CLAUDE.provider,CLAUDE.model),ROOT);
  assert.deepEqual([claude.id,claude.api,claude.baseUrl,claude.compat.sendSessionAffinityHeaders],[CLAUDE.model,'anthropic-messages',ROOT+'/anthropic',true]);}
 for(const model of [models.getModel('faux','faux-1'),models.getModel('google','gemini-2.5-pro'),{...models.getModel(GPT.provider,GPT.model),api:'openai-completions'},undefined])
@@ -221,7 +221,7 @@ for(const model of [models.getModel('faux','faux-1'),models.getModel('google','g
  const claudeDb={...own.getModel(CLAUDE.provider,CLAUDE.model),provider:'databricks',id:'system.ai.claude-sonnet-4-6',baseUrl:'https://workspace.test/ai-gateway/anthropic',headers:{[H.human_pubkey]:'spoofed'}};
  let resolverCalls=0;
  own.setProvider(createProvider({id:'databricks',name:'Databricks',models:[carbon,claudeDb],api:{'google-generative-ai':googleGenerativeAIApi(),'anthropic-messages':anthropicMessagesApi()},auth:{apiKey:{name:'Databricks',resolve:async()=>{resolverCalls++;return {auth:{apiKey:'workspace-token',baseUrl:'https://workspace.test/hijack',headers:{'x-workspace-auth':'secret'}},source:'test'};}}}}));
- const fullBundle={[H.launcher_client]:'buzz',[H.launcher_session]:'ls1',[H.human_pubkey]:'hp1',[H.agent_pubkey]:'ap1',[H.community_id]:'co1',[H.channel_id]:'ch1',[H.message_id]:'m1',[H.thread_id]:'t1'};
+ const fullBundle={[H.launcher_client]:'colmenis',[H.launcher_session]:'ls1',[H.human_pubkey]:'hp1',[H.agent_pubkey]:'ap1',[H.community_id]:'co1',[H.channel_id]:'ch1',[H.message_id]:'m1',[H.thread_id]:'t1'};
  const admitted=(passThrough,revision=1)=>async()=>({bundle:fullBundle,profile:P,root:ROOT,passThrough,revision});
  const ask=(routed,model)=>routed.stream(model,{messages:[{role:'user',content:'hi',timestamp:0}]},{telemetry:requestTelemetry('r'),sessionId:'s1'}).result();
  const from=requests.length;
@@ -232,7 +232,7 @@ for(const model of [models.getModel('faux','faux-1'),models.getModel('google','g
  assert.equal(gemAnswer.stopReason,'stop',gemAnswer.errorMessage);
  const [gemSent]=requests.slice(from);
  assert.equal(gemSent.url,DATABRICKS+'/ai-gateway/gemini/v1beta/models/system.ai.gemini-4-carbon:streamGenerateContent?alt=sse');
- assert.equal(gemSent.headers['x-goog-api-key'],'buzz-gateway');
+ assert.equal(gemSent.headers['x-goog-api-key'],'colmenis-gateway');
  assert.equal(gemSent.headers['x-session-affinity'],'s1');
  assert.equal(gemSent.headers['x-provider-secret'],undefined);
  assert.equal(gemSent.headers['x-workspace-auth'],undefined);
@@ -248,7 +248,7 @@ for(const model of [models.getModel('faux','faux-1'),models.getModel('google','g
  assert.equal(claudeAnswer.stopReason,'stop',claudeAnswer.errorMessage);
  const [claudeSent]=requests.slice(from+2);
  assert.ok(claudeSent.url.startsWith(DATABRICKS+'/ai-gateway/anthropic/v1/messages'),claudeSent.url);
- assert.equal(claudeSent.headers['x-api-key'],'buzz-gateway');
+ assert.equal(claudeSent.headers['x-api-key'],'colmenis-gateway');
  assert.equal(claudeSent.headers['x-workspace-auth'],undefined);
  for(const [k,v] of Object.entries(fullBundle))assert.equal(claudeSent.headers[k],v,'claude '+k);
  replies.push(()=>new Response('{"error":{"message":"denied"}}',{status:401,headers:{'content-type':'application/json'}}));
@@ -277,8 +277,8 @@ result.composition=true;// The shared gateway vectors, through this copy of its 
 result.vectors=true;
 // The carrier: one request; an input's admission takes its caller's from its first link only.
 {const root=requestTelemetry(),a=requestTelemetry('a'),b=requestTelemetry('b');
- assert.deepEqual(root.propagation.inject(a),{buzz:'a'});assert.equal(root.propagation.inject(root),undefined);
- assert.equal(requestOf(root.propagation.extract({buzz:'a'})),'a');assert.equal(requestOf(root.propagation.extract({other:'a'})),undefined);
+ assert.deepEqual(root.propagation.inject(a),{colmenis:'a'});assert.equal(root.propagation.inject(root),undefined);
+ assert.equal(requestOf(root.propagation.extract({colmenis:'a'})),'a');assert.equal(requestOf(root.propagation.extract({other:'a'})),undefined);
  const admit=async(parent,links)=>parent.startSpan({name:'pi.durable.submit'},span=>{for(const context of links)span.addLink({context});return requestOf(span);});
  assert.equal(await admit(root,[a,b]),'a');
  assert.equal(await admit(root,[root,b]),undefined);
@@ -299,8 +299,8 @@ result.external=true;
 await pi.rpc('open',{agent,tools});
 {const {providers}=await pi.rpc('providers',{agent});
  assert.ok(providers.some(p=>p.id==='anthropic')&&providers.some(p=>p.id==='openai'));
- assert.ok(!providers.some(p=>p.id==='buzz-gateway'));
- assert.deepEqual(await pi.rpc('models',{provider:'buzz-gateway'}),[]);
+ assert.ok(!providers.some(p=>p.id==='colmenis-gateway'));
+ assert.deepEqual(await pi.rpc('models',{provider:'colmenis-gateway'}),[]);
  assert.ok((await pi.rpc('models',{provider:'openai'})).some(m=>m.id===GPT.model));}
 // A gateway turn on a model the gateway doesn't take fails visibly, binding and sending nothing.
 await assert.rejects(pi.rpc('deliver',turn('bad',{key:'chan/bad',provider:'faux',model:'faux-1'})),/isn't available through the model gateway/);
@@ -318,7 +318,7 @@ assert.equal(binds[0].event,'new_generation');assert.equal(binds[0].saved,undefi
 const [call1,call2]=sent(0);
 // Pi's own model, by its own ID, at the gateway's root for Pi.
 assert.equal(requests[0].url,ROOT+'/openai/v1/responses');assert.equal(requests[0].body.model,GPT.model);
-assert.equal(requests[0].headers.authorization,'Bearer buzz-gateway');
+assert.equal(requests[0].headers.authorization,'Bearer colmenis-gateway');
 assert.ok(call1['user-agent'].startsWith('pi/'));
 const affinity=call1['x-session-affinity'];
 assert.match(affinity,/^[0-9a-f-]{36}$/);assert.notEqual(affinity,call1['x-gw-launcher-session']);
@@ -437,11 +437,11 @@ result.manualCompaction=true;
  const of=kind=>requests.slice(from).filter(r=>summary(r.body)===kind).map(r=>msg(r.headers));
  assert.deepEqual(of(false),['q1','q2','q2']);assert.deepEqual(of(true).sort(),['q1','q2']);}
 result.queued=true;
-// A request is a gateway one by its record alone. With no Buzz request, or
+// A request is a gateway one by its record alone. With no Colmenis request, or
 // one the gateway never bound, it runs on Pi's own provider, here not
 // configured: nothing reaches the gateway. Another conversation's record is
 // refused before anything is sent.
-{const Places=defineDoc({kind:'buzz.places',version:1,scope:'session',initial:()=>({})});
+{const Places=defineDoc({kind:'colmenis.places',version:1,scope:'session',initial:()=>({})});
  const place=(await harness.snapshot(Places,context))['chan/root'];
  const conversation=await harness.conversation(place.conversation,context);
  const other=Object.entries(await records()).find(([,r])=>r.conversation!==place.conversation)[0];
@@ -481,7 +481,7 @@ result.background=true;
  await until(()=>summarized.length>0);
  const {submissions,tasks}=await harness.inspect(context);
  assert.equal(submissions.filter(s=>s.type==='input').length,0);
- assert.ok(tasks.some(t=>t.record.background&&t.record.trace?.buzz==='k1'));
+ assert.ok(tasks.some(t=>t.record.background&&t.record.trace?.colmenis==='k1'));
  const own=[];faux.setResponses([c=>{own.push(JSON.stringify(c));return fauxAssistantMessage('ordinary after');}]);
  let handed=false;
  const o=pi.rpc('deliver',turn('k2',{key,provider:'faux',model:'faux-1',gatewayTurn:undefined,text:'ordinary task work',steer:'ordinary task work'})).then(v=>{handed=true;return v;});
@@ -540,7 +540,7 @@ assert.ok(requests.length>after);
 for(const h of sent(after)){assert.equal(msg(h),'e5');assert.equal(h['x-session-affinity'],sent(from)[0]['x-session-affinity']);}
 assert.equal(binds.length,bound+1);
 // Restarted after a tool call, before the request that sends its result:
-// that continuation, sent by the next host, still carries its Buzz request.
+// that continuation, sent by the next host, still carries its Colmenis request.
 {const asked=Promise.withResolvers();
  replies.push(send(),init=>{asked.resolve();return new Promise((_,reject)=>init.signal?.addEventListener('abort',()=>reject(init.signal.reason)));});
  const from=requests.length,calls=toolCalls.length;
@@ -587,7 +587,7 @@ result.protected=true;await protectedPi.stop();
 // Each family's protocol, through pi-ai's own client.
 const refusal=()=>new Response('{"error":{"message":"denied"}}',{status:401,headers:{'content-type':'application/json'}});
 // Every request method: its path, the call's own context and native affinity, and a refusal told at the revision it was admitted at.
-// A call with no Buzz request, or one found to have no record, is Pi's own
+// A call with no Colmenis request, or one found to have no record, is Pi's own
 // provider's.
 {const told=[];let at=40;
  const routed=routeModels(models,({sessionId,telemetry})=>{const request=requestOf(telemetry);
@@ -612,7 +612,7 @@ const refusal=()=>new Response('{"error":{"message":"denied"}}',{status:401,head
    assert.equal(requests.length,from+1);const [r]=requests.slice(from);
    assert.equal(r.url,ROOT+'/'+path);
    assert.ok(!JSON.stringify(r.headers).includes('sk-vendor'),JSON.stringify(r.headers));
-   assert.ok(JSON.stringify(r.headers).includes('buzz-gateway'));}
+   assert.ok(JSON.stringify(r.headers).includes('colmenis-gateway'));}
   replies.push(refusal);
   const failed=await routed.completeSimple(model,input,{sessionId:id,telemetry:requestTelemetry('r')});
   assert.equal(failed.stopReason,'error');assert.match(failed.errorMessage,/401/);
@@ -639,7 +639,7 @@ const refusal=()=>new Response('{"error":{"message":"denied"}}',{status:401,head
    assert.match(r.headers['x-session-affinity'],/^[0-9a-f-]{36}$/);assert.equal(r.headers['x-session-affinity'],pair[0].headers['x-session-affinity']);
    assert.match(r.headers['x-gw-launcher-session'],/^00000000-/);assert.equal(r.headers['x-gw-launcher-session'],pair[0].headers['x-gw-launcher-session']);
   }
-  // The tool ran through Buzz, and its result went back under the model's own call ID.
+  // The tool ran through Colmenis, and its result went back under the model's own call ID.
   assert.deepEqual(toolCalls.slice(tooled).map(({name,arguments:a,agent:who})=>({name,a,who})),[{name:'send',a:{text:'hi'},who:agent}]);
   assert.deepEqual(toolResult(pair[1].body),{id:path.startsWith('anthropic')?'toolu_1':'call_1',text:POSTED,error:false});
   from=requests.length;replies.push(refusal);
@@ -651,7 +651,7 @@ const refusal=()=>new Response('{"error":{"message":"denied"}}',{status:401,head
  assert.equal(denies.length,PATHS.length);
  result.protocols=true;
  // Two eligible agents with their own identities and an external one, at once: each gateway request,
- // both in flight together, carries its own agent's identity and Buzz session; the external one never reaches it.
+ // both in flight together, carries its own agent's identity and Colmenis session; the external one never reaches it.
  {const other='f'.repeat(64),both=Promise.withResolvers();let inflight=0;
   await pi.rpc('open',{agent:other,tools});
   await pi.rpc('open',{agent:outside,tools:[]});
@@ -693,7 +693,7 @@ const refusal=()=>new Response('{"error":{"message":"denied"}}',{status:401,head
   assert.equal(msg(again),'f1');assert.equal(denies.length,told);
   result.offline=true;}
  // Without the gateway: a turn the runner sent without delivery.gateway runs
- // Pi's own provider, with no binding or gateway request, and so no Buzz
+ // Pi's own provider, with no binding or gateway request, and so no Colmenis
  // headers: the same built-in model on its own provider, as the runner's
  // fallback sends it. A missing default stays the agent's own failure. A turn
  // through the gateway after still binds.
@@ -716,7 +716,7 @@ const refusal=()=>new Response('{"error":{"message":"denied"}}',{status:401,head
   const shown=async()=>(await pi.rpc('entries',{agent:who,conversation})).entries.filter(e=>e.notice).map(e=>[e.kind,e.notice,JSON.stringify(e.model).includes('Do it')]);
   assert.deepEqual(await shown(),[['pi.user',NOTICE,true]]);
   // The prompt it shows on, found once, is kept with it.
-  {const Notices=defineDoc({kind:'buzz.notices',version:1,scope:'session',initial:()=>({})});
+  {const Notices=defineDoc({kind:'colmenis.notices',version:1,scope:'session',initial:()=>({})});
    const kept=(await harness.snapshot(Notices,context)).f1;
    assert.equal(kept.notice,NOTICE);assert.ok(Number.isInteger(kept.entry));
    assert.deepEqual(await shown(),[['pi.user',NOTICE,true]]);}
@@ -737,7 +737,7 @@ const refusal=()=>new Response('{"error":{"message":"denied"}}',{status:401,head
   const session=through[0].headers['x-gw-launcher-session'];
   // A new session taken without the gateway: its turns, a watch's with its
   // reply destination too, bind nothing; the next through the gateway is the
-  // reset's, with a new Buzz session.
+  // reset's, with a new Colmenis session.
   await pi.rpc('session',{agent:who,key,action:'new'});
   faux.setResponses([fauxAssistantMessage('new'),fauxAssistantMessage('woken')]);
   assert.equal((await runAs(pi,who,'f6',ordinary)).text,'new');
@@ -749,7 +749,7 @@ const refusal=()=>new Response('{"error":{"message":"denied"}}',{status:401,head
   const renewed=sent(from)[0]['x-gw-launcher-session'];
   assert.ok(renewed&&renewed!==session);
   // Across a restart: Pi's own provider still sends nothing to the gateway,
-  // and the gateway resumes the conversation's Buzz session.
+  // and the gateway resumes the conversation's Colmenis session.
   await pi.stop();pi=start();
   await pi.rpc('open',{agent:who,tools});
   // Kept across the restart, on that prompt only.
@@ -763,7 +763,7 @@ const refusal=()=>new Response('{"error":{"message":"denied"}}',{status:401,head
   assert.deepEqual([...new Set(sent(from).map(h=>h['x-gw-launcher-session']))],[renewed]);
   // A request bound to the gateway, asked again without it after a restart,
   // keeps its mode: Pi's own submission answers it, and its run continues
-  // through the gateway with its own Buzz context. Nothing binds or switches.
+  // through the gateway with its own Colmenis context. Nothing binds or switches.
   replies.push(init=>new Promise((_,reject)=>init.signal?.addEventListener('abort',()=>reject(init.signal.reason))));
   from=requests.length;
   const held=await pi.rpc('deliver',turn('f10',{agent:who,key}));
@@ -975,7 +975,7 @@ const refusal=()=>new Response('{"error":{"message":"denied"}}',{status:401,head
   await assert.rejects(pi.rpc('deliver',turn('h5',{agent:who,key:'chan/unset',provider:'',model:'',gatewayTurn:undefined,notice:NOTICE})),/has no model/);
   const {places}=await pi.rpc('places',{agent:who});
   const {entries}=await pi.rpc('entries',{agent:who,conversation:places.find(p=>p.key==='chan/unset').conversation});
-  assert.deepEqual(entries.map(e=>[e.kind,e.notice,/has no model/.test(e.error),'model' in e,typeof e.at]),[['buzz.notice',NOTICE,true,false,'number']]);
+  assert.deepEqual(entries.map(e=>[e.kind,e.notice,/has no model/.test(e.error),'model' in e,typeof e.at]),[['colmenis.notice',NOTICE,true,false,'number']]);
   await pi.rpc('close',{agent:who});
   result.held=true;}
  // A turn never waits with no way on. Work in the other mode that a host
@@ -1065,7 +1065,7 @@ console.log(JSON.stringify(result));
 it.skipIf(!deps)(
   "routes gateway mode requests with their run's Colmenis context",
   async () => {
-    const folder = await mkdtemp(join(tmpdir(), "buzz-pi-gateway-"));
+    const folder = await mkdtemp(join(tmpdir(), "colmenis-pi-gateway-"));
     try {
       await symlink(
         join(deps ?? "", "node_modules"),

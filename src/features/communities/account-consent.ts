@@ -6,7 +6,7 @@ import type { JoinConsent } from "./FindCommunity";
  * Whether the signed-in Builderlab account already gave the consent a join
  * policy asks for `relay` (a `wss://` or `https://` origin): the community is
  * one its server hosts. Builderlab account setup records a date of birth,
- * which kgoose refuses for anyone under 18, and agrees to the Buzz Terms of
+ * which kgoose refuses for anyone under 18, and agrees to the Colmenis Terms of
  * Service and Privacy Policy, the documents Builderlab-hosted relays publish
  * as their join policy. Without a signed-in session (an imported key), or for
  * a community no signed-in server hosts, Join Community still asks.

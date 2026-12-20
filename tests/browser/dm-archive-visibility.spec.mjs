@@ -137,7 +137,7 @@ test("archived one-to-one DMs leave the sidebar while history and open drafts su
   await expect(dm).toHaveCount(0);
   await expect(group).toBeVisible();
   await page.evaluate(() => {
-    localStorage.setItem("buzz-appearance.v1", "dark");
+    localStorage.setItem("colmenis-appearance.v1", "dark");
   });
   await page.reload();
   await page.setViewportSize({ width: 1000, height: 850 });

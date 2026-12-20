@@ -17,8 +17,8 @@ fn inline_csp_hash_matches_html_newline_normalization() {
 
 fn options(path: &str) -> OAuthRequest {
     OAuthRequest {
-        authorization_url: "https://provider.example/authorize?client_id=buzz&scope=a%20b&scope=c"
-            .into(),
+        authorization_url:
+            "https://provider.example/authorize?client_id=colmenis&scope=a%20b&scope=c".into(),
         callback_path: path.into(),
         use_state: true,
     }
@@ -715,7 +715,7 @@ fn assert_federated_callback(response: &str, message: &str) {
     assert!(body.contains("<title>Colmenis sign-in</title>"));
     assert!(body.contains("data-provider=\"Colmenis\""));
     assert!(body.contains("role=\"img\" aria-label=\"Colmenis\""));
-    assert!(body.contains(include_str!("../../../public/buzz-mark.svg")));
+    assert!(body.contains(include_str!("../../../public/colmenis-mark.svg")));
     assert!(body.contains("<span>Colmenis</span>"));
     assert!(body.contains(&format!("<p>{message}</p>")));
     assert!(body.contains("<main aria-labelledby=\"heading\">"));
@@ -873,7 +873,7 @@ async fn concurrent_servers_keep_independent_return_permissions_until_cancel_or_
 }
 
 #[tokio::test]
-async fn federated_error_uses_buzz_presentation_and_keeps_private_details_native() {
+async fn federated_error_uses_colmenis_presentation_and_keeps_private_details_native() {
     let host = OAuthCallbackHost::default();
     let attempt = host
         .begin_federated(

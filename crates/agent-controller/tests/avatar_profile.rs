@@ -1,4 +1,4 @@
-use buzz_agent_controller::{CreationProfile, Secret};
+use colmenis_agent_controller::{CreationProfile, Secret};
 use secp256k1::{schnorr::Signature, Keypair, Secp256k1, SecretKey, XOnlyPublicKey};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};

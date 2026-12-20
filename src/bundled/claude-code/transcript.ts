@@ -1,9 +1,10 @@
 // A conversation's Claude Code session, read from the transcript Claude Code
 // keeps on this computer and shown in the host's turn-transcript model. Claude
 // Code owns the file; nothing here writes or keeps it.
-import { isMessageTool } from "../../buzz-mcp/session-tools";
+import { isMessageTool } from "../../colmenis-mcp/session-tools";
+import { appTool } from "../../colmenis-mcp/tool-titles";
 import { readEventBody } from "../../features/agent-harness/turn-records";
-import { readFile } from "../../buzz-mcp/app-client";
+import { readFile } from "../../colmenis-mcp/app-client";
 import {
   postedAs,
   promptMessage,
@@ -81,7 +82,7 @@ const KINDS: Record<string, string> = {
   WebSearch: "fetch",
 };
 
-/** A Buzz prompt, or a steer, as the turn's opening item. */
+/** A Colmenis prompt, or a steer, as the turn's opening item. */
 function prompt(
   id: string,
   at: number,
@@ -115,7 +116,7 @@ function prompt(
 export { withNotices } from "../../features/agents/activity-transcript";
 
 /** Transcript lines as turns, each opened by a prompt. Claude Code records
- * some Buzz steers as queued-command attachments within the active turn. */
+ * some Colmenis steers as queued-command attachments within the active turn. */
 export function claudeTurns(
   file: string,
   conversation: Session,
@@ -245,11 +246,7 @@ export function claudeTurns(
       else if (block.type === "tool_use") {
         const name = str(block.name);
         const input = object(block.input) ?? {};
-        if (
-          name.startsWith("mcp__buzz__") &&
-          isMessageTool(name.slice("mcp__buzz__".length)) &&
-          str(input.text).trim()
-        ) {
+        if (isMessageTool(appTool(name, "mcp__")) && str(input.text).trim()) {
           const message: TranscriptItem & { posted?: boolean } = {
             id: key,
             at,
@@ -266,7 +263,7 @@ export function claudeTurns(
           at,
           type: "tool",
           toolCallId: str(block.id),
-          // MCP tools as Codex names them: buzz.read, not mcp__buzz__read.
+          // MCP tools as Codex names them: colmenis.read, not mcp__colmenis__read.
           title: str(input.command) || name.replace(/^mcp__(.+?)__/, "$1."),
           kind: KINDS[name] ?? "other",
           status: "in_progress",

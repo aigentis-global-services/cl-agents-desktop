@@ -37,7 +37,7 @@ export function useSent(session: RelaySession, viewer: string) {
   useEffect(() => {
     let view: View;
     try {
-      // Own edits and deletions ride along, so each message reads as it does in Buzz now.
+      // Own edits and deletions ride along, so each message reads as it does in Colmenis now.
       view = session.observe([
         { kinds: [9], authors: [viewer], limit: SENT_LIMIT },
         { kinds: UPDATE_KINDS, authors: [viewer], limit: UPDATE_LIMIT },

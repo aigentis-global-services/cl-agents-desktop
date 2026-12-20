@@ -498,14 +498,14 @@ fn real_ipc_restores_identity_signs_and_rejects_invalid_requests() {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, "[]").unwrap();
         child.env("HOME", home.path()).env_remove("XDG_DATA_HOME");
-        let output = child.env("BUZZ_AGENT_IPC_PROBE", "1").output().unwrap();
+        let output = child.env("COLMENIS_AGENT_IPC_PROBE", "1").output().unwrap();
         assert!(
             output.status.success(),
             "{}\n{}",
             String::from_utf8_lossy(&output.stdout),
             String::from_utf8_lossy(&output.stderr)
         );
-        let output = child.env("BUZZ_ARCHIVE_RESTART", "1").output().unwrap();
+        let output = child.env("COLMENIS_ARCHIVE_RESTART", "1").output().unwrap();
         assert!(
             output.status.success(),
             "{}\n{}",
@@ -515,7 +515,7 @@ fn real_ipc_restores_identity_signs_and_rejects_invalid_requests() {
     }
     #[cfg(target_os = "windows")]
     {
-        let output = child.env("BUZZ_AGENT_IPC_PROBE", "1").output().unwrap();
+        let output = child.env("COLMENIS_AGENT_IPC_PROBE", "1").output().unwrap();
         assert!(
             output.status.success(),
             "{}\n{}",
@@ -527,7 +527,7 @@ fn real_ipc_restores_identity_signs_and_rejects_invalid_requests() {
 
 #[test]
 fn isolated_agent_ipc_probe() {
-    if std::env::var("BUZZ_AGENT_IPC_PROBE").as_deref() != Ok("1") {
+    if std::env::var("COLMENIS_AGENT_IPC_PROBE").as_deref() != Ok("1") {
         return;
     }
     use tauri::test::{get_ipc_response, mock_builder, INVOKE_KEY};
@@ -587,8 +587,8 @@ fn isolated_agent_ipc_probe() {
     )
     .unwrap();
     let mut headers = tauri::http::HeaderMap::new();
-    headers.insert("x-buzz-upload-id", "chunked".parse().unwrap());
-    headers.insert("x-buzz-upload-offset", "0".parse().unwrap());
+    headers.insert("x-colmenis-upload-id", "chunked".parse().unwrap());
+    headers.insert("x-colmenis-upload-offset", "0".parse().unwrap());
     get_ipc_response(
         &view,
         tauri::webview::InvokeRequest {
@@ -602,9 +602,15 @@ fn isolated_agent_ipc_probe() {
         },
     )
     .unwrap();
-    headers.insert("x-buzz-community", "https://relay.test".parse().unwrap());
+    headers.insert(
+        "x-colmenis-community",
+        "https://relay.test".parse().unwrap(),
+    );
     // Fixed-mode rejection proves finalization/cleanup without an external server.
-    headers.insert("x-buzz-preparation", "video:not-allowed".parse().unwrap());
+    headers.insert(
+        "x-colmenis-preparation",
+        "video:not-allowed".parse().unwrap(),
+    );
     let response = get_ipc_response(
         &view,
         tauri::webview::InvokeRequest {
@@ -642,7 +648,7 @@ fn isolated_agent_ipc_probe() {
         let settings = archive(serde_json::json!({"action":"settings"})).unwrap();
         let path = std::path::PathBuf::from(settings["path"].as_str().unwrap());
         assert!(path.starts_with(std::env::var("HOME").unwrap()));
-        if std::env::var("BUZZ_ARCHIVE_RESTART").as_deref() != Ok("1") {
+        if std::env::var("COLMENIS_ARCHIVE_RESTART").as_deref() != Ok("1") {
             for kind in [24200, 44200] {
                 let event = crate::archive::tests::envelope(public.as_str().unwrap(), kind, 0);
                 for _ in 0..2 {
@@ -685,7 +691,7 @@ fn isolated_agent_ipc_probe() {
         assert!(found_event, "ciphertext scan must include a saved envelope");
         let isolated = invoke("relay_archive",serde_json::json!({"community":"https://other.test","viewer":public,"request":{"action":"read","kind":24200}})).unwrap();
         assert!(isolated["records"].as_array().unwrap().is_empty());
-        if std::env::var("BUZZ_ARCHIVE_RESTART").as_deref() == Ok("1") {
+        if std::env::var("COLMENIS_ARCHIVE_RESTART").as_deref() == Ok("1") {
             archive(serde_json::json!({"action":"clear","kind":24200})).unwrap();
             assert!(
                 archive(serde_json::json!({"action":"read","kind":24200})).unwrap()["records"]
@@ -2106,23 +2112,23 @@ fn native_downloads_only_accept_authenticated_media_urls() {
         percent_encoding::utf8_percent_encode(&target, percent_encoding::NON_ALPHANUMERIC)
             .to_string();
     for url in [
-        format!("buzz-media://localhost/{encoded}"),
-        format!("http://buzz-media.localhost/{encoded}"),
-        format!("buzz-media://localhost/{encoded}?channel=c"),
+        format!("colmenis-media://localhost/{encoded}"),
+        format!("http://colmenis-media.localhost/{encoded}"),
+        format!("colmenis-media://localhost/{encoded}?channel=c"),
     ] {
         assert!(download_target(&url).is_some(), "{url}");
     }
     for url in [
-        format!("buzz-media://evil.test/{encoded}"),
-        format!("http://buzz-media.localhost.evil.test/{encoded}"),
-        format!("https://buzz-media.localhost/{encoded}"),
-        format!("buzz-media://localhost:123/{encoded}"),
-        format!("buzz-media://localhost/{encoded}?q=1"),
-        format!("buzz-media://localhost/{encoded}?channel=c&q=1"),
-        format!("buzz-media://localhost/{encoded}#fragment"),
-        format!("buzz-media://u:p@localhost/{encoded}"),
+        format!("colmenis-media://evil.test/{encoded}"),
+        format!("http://colmenis-media.localhost.evil.test/{encoded}"),
+        format!("https://colmenis-media.localhost/{encoded}"),
+        format!("colmenis-media://localhost:123/{encoded}"),
+        format!("colmenis-media://localhost/{encoded}?q=1"),
+        format!("colmenis-media://localhost/{encoded}?channel=c&q=1"),
+        format!("colmenis-media://localhost/{encoded}#fragment"),
+        format!("colmenis-media://u:p@localhost/{encoded}"),
         format!(
-            "buzz-media://localhost/{}",
+            "colmenis-media://localhost/{}",
             percent_encoding::utf8_percent_encode(
                 "https://relay.test/query",
                 percent_encoding::NON_ALPHANUMERIC
@@ -2258,7 +2264,7 @@ fn file_downloads_need_a_safe_name_and_bounded_raw_bytes() {
     // Each request fails before a file is written.
     let save = |name: &str, body: InvokeBody| {
         let mut headers = tauri::http::HeaderMap::new();
-        headers.insert("x-buzz-file-name", name.parse().unwrap());
+        headers.insert("x-colmenis-file-name", name.parse().unwrap());
         get_ipc_response(
             &view,
             tauri::webview::InvokeRequest {
@@ -2338,7 +2344,7 @@ fn download_names_are_safe_and_collisions_do_not_overwrite() {
         download_name("Annual report.pdf", &url),
         "Annual report.pdf"
     );
-    let dir = std::env::temp_dir().join(format!("buzz-download-test-{}", uuid::Uuid::new_v4()));
+    let dir = std::env::temp_dir().join(format!("colmenis-download-test-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir(&dir).unwrap();
     let first = save_download(&dir, "report.pdf", b"first").unwrap();
     let second = save_download(&dir, "report.pdf", b"second").unwrap();
@@ -2484,9 +2490,10 @@ fn media_requests_name_the_channel_that_shows_them() {
     let url = format!("https://relay.test/media/{}.thumb.webp", "a".repeat(64));
     let encoded = percent_encoding::utf8_percent_encode(&url, percent_encoding::NON_ALPHANUMERIC);
     let channel = |query: &str| {
-        let request = tauri::http::Request::get(format!("buzz-media://localhost/{encoded}{query}"))
-            .body(Vec::new())
-            .unwrap();
+        let request =
+            tauri::http::Request::get(format!("colmenis-media://localhost/{encoded}{query}"))
+                .body(Vec::new())
+                .unwrap();
         media_request(&request).ok().unwrap().channel
     };
     assert_eq!(channel("?channel=a%2Fb").as_deref(), Some("a/b"));
@@ -4013,9 +4020,12 @@ fn canvas_limits_mirror_the_shared_policy() {
     let model = include_str!("../../../src/features/channel-templates/model.ts");
     assert!(model.contains("export const TEMPLATE_CANVAS_BYTES = 24 * 1024;"));
     // The agent signer keeps its own copy.
-    assert_eq!(buzz_agent_controller::LIVE_CANVAS_BYTES, LIVE_CANVAS_BYTES);
     assert_eq!(
-        buzz_agent_controller::CANVAS_MAX_EVENT_BYTES,
+        colmenis_agent_controller::LIVE_CANVAS_BYTES,
+        LIVE_CANVAS_BYTES
+    );
+    assert_eq!(
+        colmenis_agent_controller::CANVAS_MAX_EVENT_BYTES,
         CANVAS_MAX_EVENT_BYTES
     );
 }
@@ -4421,10 +4431,10 @@ fn upload_ingress_commands_validate_raw_chunks_and_finalize_owned_bytes() {
     let invoke = |command: &str, body, id: Option<&str>, offset: Option<&str>| {
         let mut headers = reqwest::header::HeaderMap::new();
         if let Some(id) = id {
-            headers.insert("x-buzz-upload-id", id.parse().unwrap());
+            headers.insert("x-colmenis-upload-id", id.parse().unwrap());
         }
         if let Some(offset) = offset {
-            headers.insert("x-buzz-upload-offset", offset.parse().unwrap());
+            headers.insert("x-colmenis-upload-offset", offset.parse().unwrap());
         }
         get_ipc_response(
             &view,
@@ -4668,7 +4678,7 @@ mod federated_header {
         let head = &server.heads().await[0];
         assert!(
             head.lines()
-                .any(|line| line.eq_ignore_ascii_case("user-agent: Buzz")),
+                .any(|line| line.eq_ignore_ascii_case("user-agent: Colmenis")),
             "{head}"
         );
         community.assert_carried(head);

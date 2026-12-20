@@ -1,4 +1,4 @@
-import type { PublishOptions } from "../../buzz-mcp/client";
+import type { PublishOptions } from "../../colmenis-mcp/client";
 import { followUpQueue } from "../messages/follow-up-queue";
 import {
   OWNER_ONLY,
@@ -37,12 +37,12 @@ import {
 import type { JsonValue } from "../navigation/targets";
 import { removeSessionPrompts } from "./session-prompts";
 import { removeStandaloneSessions } from "./standalone-sessions";
-import { appClient, readFile } from "../../buzz-mcp/app-client";
-import { respond } from "../../buzz-mcp/rpc";
-import { respondExternal } from "../../buzz-mcp/external";
+import { appClient, readFile } from "../../colmenis-mcp/app-client";
+import { respond } from "../../colmenis-mcp/rpc";
+import { respondExternal } from "../../colmenis-mcp/external";
 import type { ExternalScope } from "./external-connection";
 import { externalMcpEnabled } from "./external-connection";
-import { connectMcp } from "../../buzz-mcp/connection";
+import { connectMcp } from "../../colmenis-mcp/connection";
 import { type HarnessKit, harnessKit } from "../agent-harness/kit";
 import { repositoriesContext } from "../communities/repositories";
 import type {
@@ -326,7 +326,10 @@ import {
 } from "./catch-up";
 import { readInterrupted, writeInterrupted } from "./interrupted";
 import { AttentionSources, type AttentionProducer } from "./attention-sources";
-import { type AddedTool, BUZZ_SESSION } from "../../buzz-mcp/session-tools";
+import {
+  type AddedTool,
+  COLMENIS_SESSION,
+} from "../../colmenis-mcp/session-tools";
 import { openMetadata } from "../relay/discovery";
 import { prepareSoloMove } from "../channel-navigation/solo-navigation";
 import {
@@ -379,8 +382,8 @@ export type Agent<Config = unknown> = Readonly<{
    * continues it. */
   unfinished?: true;
   /** Why its last Delete stopped after it was archived (or its community
-   * archives nothing) and its provider couldn't remove it; `removeFromBuzz`
-   * then takes it out of Buzz without its provider. */
+   * archives nothing) and its provider couldn't remove it; `removeFromColmenis`
+   * then takes it out of Colmenis without its provider. */
   strandedError?: string;
   /** Imported, but whether it is still archived in its community could not
    * be checked; `unarchive` tries again. */
@@ -620,7 +623,7 @@ export type UsageObservation = Readonly<{
 /**
  * A snapshot of one harness session an agent ran on this device: all its
  * usage, its descendants' (subagents') included, so a consumer never adds a
- * child session again. `channelId` and `root` say where in Buzz it started,
+ * child session again. `channelId` and `root` say where in Colmenis it started,
  * when the session records it.
  *
  * A snapshot without `gaps` is complete: it replaces whatever a consumer kept
@@ -826,7 +829,7 @@ export type AgentHandle = Readonly<{
       signal?: AbortSignal,
     ): Promise<WorkspacePlacement>;
   }>;
-  /** On a run's handle only: Buzz settings on this device. */
+  /** On a run's handle only: Colmenis settings on this device. */
   settings?: DeviceSettings;
   /** On a run's handle only: the owner's Bestie in its community; undefined
    * while it is not connected. */
@@ -1055,7 +1058,7 @@ export type Delivery<Config = unknown> = Readonly<{
    * stopped: true }` says the owner's Stop ended its turn. */
   workingUntil(done: PromiseLike<unknown>): void;
   /** Optional presentation evidence supplied by the harness, not inferred by the UI. */
-  /** `origin` is "buzz" only for a call the harness knows is a Buzz tool. */
+  /** `origin` is "colmenis" only for a call the harness knows is a Colmenis tool. */
   step?(tool: string, target?: string, origin?: StepOrigin): void;
   /** An identified real harness action on this request, not a replay or heartbeat.
    * Keep the same opaque ID on replay; do not include arguments or results.
@@ -1220,7 +1223,7 @@ export type AgentType<Config = unknown> = {
   invocationRouting?: true;
   /** Runs a non-owner's admitted mention in a restricted session of its own:
    * no native tools, no user settings, hooks or other MCP servers, no memory,
-   * and only Buzz tools bound to that turn's channel. Without it, the type's
+   * and only Colmenis tools bound to that turn's channel. Without it, the type's
    * agents act only on their owner, whatever their access policy says. */
   guestTurns?: true;
   /** Huddles supplies a running agent owned by the current viewer.
@@ -1356,7 +1359,7 @@ export type AgentType<Config = unknown> = {
     ): Promise<void>;
     subscribe(listener: () => void): () => void;
   };
-  /** Read-only: snapshots of the sessions the agent ran from Buzz on this
+  /** Read-only: snapshots of the sessions the agent ran from Colmenis on this
    * device with activity since `since` (milliseconds). `since` only bounds
    * activity time; it is no checkpoint, and a session last active before it
    * that the harness later corrected is not read again. Reading never starts,
@@ -1734,7 +1737,7 @@ function yours(identity: AgentIdentity, binding: Binding) {
 /** What Import can bring over, and the agents already in Yours. */
 export type FoundAgents = PortableAgents &
   Readonly<{ here: readonly string[] }>;
-/** What importing an old Buzz team did. Members that came are kept even when
+/** What importing an the classic app team did. Members that came are kept even when
  * others, or the team itself, did not. */
 export type TeamPort = Readonly<{
   /** The team that was saved, including an existing team cleaned to zero
@@ -1908,7 +1911,7 @@ export type Agents = {
    * device only while such a plugin is on; with none, it is off for every
    * agent. */
   controlAttention(): void;
-  /** Adds a tool to every agent session in the app, beside the Buzz tools.
+  /** Adds a tool to every agent session in the app, beside the Colmenis tools.
    * The tool acts as the agent, like the rest of a trusted plugin's code
    * acts as its owner. A session lists
    * the tools there are when it starts, and one that cannot take a changed
@@ -1923,7 +1926,7 @@ export type Agents = {
    * shows them in a `<plugin-instructions>` section that names the plugin. */
   addInstructions(instructions: AgentInstructions): void;
   /** Bundled plugins only: gives this launch's recommended agent setup in
-   * place of the build's `BUZZ_RECOMMENDED_AGENT` (docs/configuration.md).
+   * place of the build's `COLMENIS_RECOMMENDED_AGENT` (docs/configuration.md).
    * Call it while the plugin starts: `source` is asked once, at once, and its
    * answer, `{recommendedBy?, description?, candidates}` checked like the
    * setting, is used if it comes within `SOURCE_MS` of the app's start. No
@@ -2000,8 +2003,8 @@ export type Agents = {
    * way: JSON `data` of at most 1 KB and an optional `tag`, which each
    * settings revision carries as ["note", pluginId, tag]. */
   setNote(agent: Agent, note: PluginNote | null): Promise<void>;
-  /** The Buzz side of a turn for an agent type a plugin brings: where a
-   * delivery goes, the bundled harnesses' prompts, the agent's Buzz tools as
+  /** The Colmenis side of a turn for an agent type a plugin brings: where a
+   * delivery goes, the bundled harnesses' prompts, the agent's Colmenis tools as
    * an MCP handler, and its replies. */
   readonly harness: HarnessKit;
   /** Host presentation for an agent type's tabs, available through injection. */
@@ -2153,7 +2156,7 @@ export type Agents = {
   /** Continues an unfinished hosted agent's setup. */
   finish(pubkey: string): Promise<Agent>;
   /** Identities earlier agent systems saved on this machine that are not
-   * Agents yet, old Buzz's teams with all their members, and which of those
+   * Agents yet, the classic app's teams with all their members, and which of those
    * members are already in Yours. */
   portable(): Promise<FoundAgents>;
   /** Imports one as an agent of `type` in the selected community: an identity
@@ -2161,7 +2164,7 @@ export type Agents = {
    * new key with its name and picture. Either keeps whatever of its
    * instructions and workspace the type adopts; its other settings stay behind. */
   port(input: PortInput): Promise<Ported>;
-  /** Imports an old Buzz team from `portable`, as read now, into the selected
+  /** Imports an the classic app team from `portable`, as read now, into the selected
    * community: each member not here yet as an agent of `type`, then the team's
    * copy there with every member here. A team imported before keeps its name,
    * instructions and members here. */
@@ -2210,11 +2213,11 @@ export type Agents = {
   /** Deletes the agent from a community Delete cannot reach without leaving
    * it there: it may stay in that community's channels. */
   forget(agent: AgentKey): Promise<void>;
-  /** Takes a hosted agent out of Buzz without its provider, as Delete does
+  /** Takes a hosted agent out of Colmenis without its provider, as Delete does
    * after its provider removes it: unshared, its record deleted and its setup
    * dropped. Refused unless a Delete here archived it and its provider
    * couldn't remove it, so its provider may still hold it. */
-  removeFromBuzz(agent: AgentKey): Promise<void>;
+  removeFromColmenis(agent: AgentKey): Promise<void>;
   /** The owner's agents on this device that the selected community can add:
    * each in one of its other communities, by its home there. */
   joinable(): readonly Agent[];
@@ -2947,7 +2950,7 @@ export class AgentsService extends Service implements Agents {
     /** Which artifact types an agent has synced, from its config channel
      * binding. Unset, every agent starts `local`. */
     private readonly bindingFor?: (agent: Agent) => ConfigBinding,
-    /** The Buzz settings on this device that agents' runs can change. */
+    /** The Colmenis settings on this device that agents' runs can change. */
     private readonly deviceSettings?: DeviceSettings,
   ) {
     super(ctx, "agents");
@@ -4699,7 +4702,7 @@ export class AgentsService extends Service implements Agents {
   addTool(tool: AddedTool) {
     if (
       !/^[a-z][a-z0-9_]{0,63}$/.test(tool.name ?? "") ||
-      BUZZ_SESSION.tools.some((core) => core.name === tool.name) ||
+      COLMENIS_SESSION.tools.some((core) => core.name === tool.name) ||
       // Reserved so a retired owner_ tool name can never reach plugin code.
       tool.name.startsWith("owner_") ||
       !tool.description ||
@@ -4963,7 +4966,7 @@ export class AgentsService extends Service implements Agents {
               ...settings,
               env: {
                 ...settings.env,
-                BUZZ_ATTENTION_COMMAND: JSON.stringify([
+                COLMENIS_ATTENTION_COMMAND: JSON.stringify([
                   key,
                   plugin,
                   source.id,
@@ -5373,7 +5376,7 @@ export class AgentsService extends Service implements Agents {
     connected: () => void,
     scopes: readonly ExternalScope[],
   ) {
-    if (this.ctx.pluginOwner?.id !== "buzz.agents")
+    if (this.ctx.pluginOwner?.id !== "colmenis.agents")
       throw new Error("Authorize external apps in Colmenis.");
     const host = this.ctx.host;
     if (!host?.serveMcp)
@@ -6377,7 +6380,7 @@ export class AgentsService extends Service implements Agents {
     if (kind.remote)
       throw new Error("A hosted agent's key stays with its provider");
     const moved = () => this.selectedOrigin() !== origin;
-    // As old Buzz has it now, not as the Import tab showed it.
+    // As the classic app has it now, not as the Import tab showed it.
     const found = await native.portable();
     if (moved()) throw new Error("Community changed");
     const old = found.teams.find((team) => team.id === id);
@@ -6403,7 +6406,7 @@ export class AgentsService extends Service implements Agents {
       ? await syncedTeamId({
           owner: binding.viewer,
           community: home,
-          source: "old-buzz-team",
+          source: "classic-team",
           sourceId: old.id,
         })
       : localId;
@@ -6469,7 +6472,7 @@ export class AgentsService extends Service implements Agents {
     if (home) {
       try {
         // An existing synced team keeps its name and instructions; a new one
-        // takes the local copy's edits over old Buzz's text.
+        // takes the local copy's edits over the classic app's text.
         await this.changeSyncedTeam(
           home,
           {
@@ -8160,7 +8163,7 @@ export class AgentsService extends Service implements Agents {
       await this.handOnHosted(agent, binding);
     });
   }
-  removeFromBuzz(key: AgentKey) {
+  removeFromColmenis(key: AgentKey) {
     const pubkey = pubkeyOf(key);
     return this.exclusive(pubkey, async () => {
       const { agent, origin, binding } = this.hostedListing(pubkey);
@@ -8174,7 +8177,10 @@ export class AgentsService extends Service implements Agents {
           this.consent(agent, binding),
         );
       } catch (error) {
-        console.warn(`Agent ${agent.name} was not removed from Buzz`, error);
+        console.warn(
+          `Agent ${agent.name} was not removed from Colmenis`,
+          error,
+        );
         throw new Error(
           `${agent.name} wasn't removed from Colmenis: ${message(error).replace(/\.$/, "")}. Try again.`,
         );
@@ -8324,7 +8330,7 @@ export class AgentsService extends Service implements Agents {
     );
   }
 
-  /** Puts `members` on an old Buzz team's copy `id`, made from `saved` or,
+  /** Puts `members` on an the classic app team's copy `id`, made from `saved` or,
    * the first time, `team`. Its name and instructions here are never
    * replaced. */
   private async writeImportedTeam(
@@ -10165,7 +10171,7 @@ export class AgentsService extends Service implements Agents {
   }
 }
 
-/** An old Buzz team's copy for one owner in one community (`scope`), the same
+/** An the classic app team's copy for one owner in one community (`scope`), the same
  * from every import. */
 async function importedTeamId(team: OldTeam, scope: string) {
   const digest = await crypto.subtle.digest(

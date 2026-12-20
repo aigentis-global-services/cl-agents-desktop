@@ -12,7 +12,7 @@ import type { Navigation } from "../../features/navigation/controller";
 import { useIdentityNames } from "../../features/identity-names/react";
 import { formatPublicKey } from "../../shared/identity/public-key";
 import { avatarMedia } from "../../shared/avatar-source";
-import { buzzLinkTarget } from "../../features/navigation/buzz-links";
+import { colmenisLinkTarget } from "../../features/navigation/colmenis-links";
 import { targetKey } from "../../features/navigation/targets";
 import {
   docKey,
@@ -53,12 +53,12 @@ import {
 
 export type DocsOwner = (session: RelaySession) => DocsWorkspace;
 
-function openBuzzLink(
+function openColmenisLink(
   navigator: Navigation | undefined,
   session: RelaySession,
   url: string,
 ) {
-  const target = buzzLinkTarget(url, {
+  const target = colmenisLinkTarget(url, {
     viewer: session.viewer ?? "",
     communityOrigin: session.scope.replace(/:[0-9a-f]{64}$/, ""),
   });
@@ -382,7 +382,7 @@ export function WorkingDocsCommunity({
                   }
                   onOpen={open}
                   onOpenLink={(url) =>
-                    openBuzzLink(navigator, workspace.session, url)
+                    openColmenisLink(navigator, workspace.session, url)
                   }
                   onUnavailable={(missing) => {
                     newDocHandoffs.current.delete(key);
@@ -510,7 +510,9 @@ function DocPanelContents({
         onUnavailable={() => setTitle("Doc")}
         onOpen={open}
         onOpenInDocs={showInDocs}
-        onOpenLink={(url) => openBuzzLink(navigator, workspace.session, url)}
+        onOpenLink={(url) =>
+          openColmenisLink(navigator, workspace.session, url)
+        }
       />
     </div>
   );

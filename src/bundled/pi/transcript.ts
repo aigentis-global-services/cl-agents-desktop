@@ -1,7 +1,7 @@
-// A Buzz conversation's Pi conversation, read from the agent's Pi durable
+// A Colmenis conversation's Pi conversation, read from the agent's Pi durable
 // storage through the host and shown in the host's turn-transcript model. Pi
 // owns the entries; nothing here writes or keeps them.
-import { isMessageTool } from "../../buzz-mcp/session-tools";
+import { isMessageTool } from "../../colmenis-mcp/session-tools";
 import { readEventBody } from "../../features/agent-harness/turn-records";
 import {
   postedAs,
@@ -17,7 +17,7 @@ import type { Pi } from "./pi";
 
 /** The latest turns shown; Pi's storage keeps the rest. */
 export const TURN_LIMIT = 50;
-const PREFIX = "buzz_";
+const PREFIX = "colmenis_";
 const KINDS: Record<string, string> = {
   read: "read",
   write: "edit",
@@ -60,7 +60,7 @@ export type PiEntry = Readonly<{
   at?: number;
   model?: readonly Message[];
 }>;
-/** The Pi conversation of a Buzz thread or channel. */
+/** The Pi conversation of a Colmenis thread or channel. */
 type Conversation = Readonly<{
   conversation: number;
   channelId: string;
@@ -88,7 +88,7 @@ const text = (content: Message["content"]) =>
 const str = (value: unknown) => (typeof value === "string" ? value : "");
 /** A person's display name, if known. */
 type Names = (pubkey: string) => string | undefined;
-/** A Buzz prompt, or a steer, as the turn's opening item. */
+/** A Colmenis prompt, or a steer, as the turn's opening item. */
 function prompt(
   id: string,
   at: number,
@@ -114,7 +114,7 @@ function prompt(
 }
 /** The entry host.mjs writes for a noted turn that failed before Pi had
  * its prompt. */
-const NOTICE = "buzz.notice";
+const NOTICE = "colmenis.notice";
 /** Whether an entry opens a turn: a prompt, not a steer into one, or a
  * noted turn that failed before Pi had its prompt. */
 const opens = ({ id, kind, model }: PiEntry) => {
@@ -312,11 +312,11 @@ export function piTurns(
             at,
             type: "tool",
             toolCallId: str(part.id),
-            // Buzz tools as Claude's transcript names them: buzz.read.
+            // Colmenis tools as Claude's transcript names them: colmenis.read.
             title:
               str(input.command) ||
               (name.startsWith(PREFIX)
-                ? `buzz.${name.slice(PREFIX.length)}`
+                ? `colmenis.${name.slice(PREFIX.length)}`
                 : name),
             kind: KINDS[name] ?? "other",
             status: "in_progress",

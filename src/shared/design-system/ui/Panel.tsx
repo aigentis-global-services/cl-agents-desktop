@@ -35,7 +35,7 @@ export function Panel<T extends ElementType = "section">({
   return (
     <Component
       {...props}
-      data-buzz-surface=""
+      data-colmenis-surface=""
       data-joined={joined || undefined}
       data-shape={shape}
       className="panel"

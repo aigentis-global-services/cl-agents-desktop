@@ -12,6 +12,7 @@ import {
   channelLabelTags,
   validChannelLabel,
 } from "./channel-labels.ts";
+import { HUDDLE_MARKER } from "../huddle/marker.ts";
 
 export type ChannelDetailsDraft = Readonly<{
   name: string;
@@ -77,7 +78,7 @@ export function channelVisibility(
     : undefined;
 }
 
-/** Match buzz-core canonical_channel_name: Rust char::is_whitespace uses
+/** Match colmenis-core canonical_channel_name: Rust char::is_whitespace uses
  * Unicode White_Space (unlike JS trim, which omits U+0085 and includes U+FEFF). */
 export function canonicalDetailsName(name: string): string {
   return name.replace(/^[#\p{White_Space}]+|\p{White_Space}+$/gu, "");
@@ -99,8 +100,8 @@ export function detailsDraftErrors(draft: ChannelDetailsDraft) {
       typeof draft.description !== "string" ||
       [...draft.description].length > 1000
         ? "Use a description of at most 1,000 characters."
-        : draft.description.includes("Buzz Huddle (")
-          ? 'Remove "Buzz Huddle (" from the description; that text is used by Colmenis for Huddles.'
+        : draft.description.includes(HUDDLE_MARKER)
+          ? `Remove "${HUDDLE_MARKER}" from the description; that text is used by Colmenis for Huddles.`
           : undefined,
     lifetime:
       draft?.ttlSeconds !== undefined &&

@@ -100,7 +100,7 @@ pub(super) fn make_room(count: &super::Notifications) -> Option<String> {
     None
 }
 
-/// How a notification is presented while Buzz is the active application.
+/// How a notification is presented while Colmenis is the active application.
 /// `Banner` interrupts, `List` keeps the Notification Center entry so a missed
 /// banner stays reachable. `Sound` and `Badge` are deliberately absent: alert
 /// audio is app-owned (the renderer plays the chosen sound, and submissions are
@@ -118,7 +118,7 @@ define_class!(
     // SAFETY: NSObject permits AnyThread subclasses. Registry is synchronized,
     // and Apple's delegate callback queue is unspecified.
     #[unsafe(super(NSObject))]
-    #[name = "BuzzFoundationNotificationDelegate"]
+    #[name = "ColmenisFoundationNotificationDelegate"]
     #[thread_kind = AnyThread]
     #[ivars = DelegateIvars]
     struct Delegate;
@@ -250,7 +250,7 @@ pub(super) fn show(id: String, title: String, body: String, pending: Arc<Pending
     });
 }
 
-const NOTIFICATIONS_NOT_ALLOWED: &str = "macOS did not allow this app to send notifications. Enable Colmenis in System Settings → Notifications. Development builds also need a stable Code Signing certificate configured as BUZZ_DEV_SIGNING_IDENTITY.";
+const NOTIFICATIONS_NOT_ALLOWED: &str = "macOS did not allow this app to send notifications. Enable Colmenis in System Settings → Notifications. Development builds also need a stable Code Signing certificate configured as COLMENIS_DEV_SIGNING_IDENTITY.";
 
 fn permission_error(permission: Permission) -> String {
     match permission {
@@ -296,7 +296,7 @@ mod tests {
                 objc2_user_notifications::UNErrorCode::NotificationsNotAllowed.0,
                 "The operation couldn’t be completed. (UNErrorDomain error 1.)",
             ),
-            "macOS did not allow this app to send notifications. Enable Colmenis in System Settings → Notifications. Development builds also need a stable Code Signing certificate configured as BUZZ_DEV_SIGNING_IDENTITY.",
+            "macOS did not allow this app to send notifications. Enable Colmenis in System Settings → Notifications. Development builds also need a stable Code Signing certificate configured as COLMENIS_DEV_SIGNING_IDENTITY.",
         );
         assert_eq!(
             submission_error_message(1400, "native detail"),

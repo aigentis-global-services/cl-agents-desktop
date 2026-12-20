@@ -200,7 +200,7 @@ it("allows bounded ordinary stream creation and rejects malformed TTL", () => {
     }),
   ).toBe(true);
   for (const tags of [
-    [...create.tags, ["buzz-space", "personal"]],
+    [...create.tags, ["colmenis-space", "personal"]],
     [...create.tags.slice(0, 4), ["ttl", "60"], create.tags[4]],
     [...create.tags, ["about", "Again"]],
   ])

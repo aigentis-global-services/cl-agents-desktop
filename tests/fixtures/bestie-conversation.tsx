@@ -169,7 +169,7 @@ const controller = createNavigationController(
   createMemoryHistory({
     version: 1,
     kind: "page",
-    pluginId: "buzz.bestie",
+    pluginId: "colmenis.bestie",
     pageId: "bestie",
   }),
 );
@@ -201,8 +201,8 @@ function ProfileContent() {
 }
 const profilePanel = {
   id: "profile",
-  key: "buzz.profiles/profile",
-  pluginId: "buzz.profiles",
+  key: "colmenis.profiles/profile",
+  pluginId: "colmenis.profiles",
   revision: "fixture",
   title: "Profile",
   matches: (target: string) => target.startsWith("https://profile.test/"),

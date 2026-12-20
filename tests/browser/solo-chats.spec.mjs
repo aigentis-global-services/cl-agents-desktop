@@ -472,7 +472,7 @@ test("Share opens View only and posts a link without promoting or moving the Sol
   });
   await page.setViewportSize({ width: 390, height: 850 });
   await page.evaluate(() =>
-    document.documentElement.style.setProperty("--buzz-text-scale", "2"),
+    document.documentElement.style.setProperty("--colmenis-text-scale", "2"),
   );
   await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(390);
   await expect(page.locator("html")).toHaveCSS("font-size", "32px");
@@ -590,7 +590,7 @@ test("Share opens View only and posts a link without promoting or moving the Sol
     await page.clock.resume();
   }
   await page.evaluate(() =>
-    document.documentElement.style.setProperty("--buzz-text-scale", "1"),
+    document.documentElement.style.setProperty("--colmenis-text-scale", "1"),
   );
   await page.setViewportSize({ width: 1280, height: 850 });
   await expect(row).toBeVisible();
@@ -610,14 +610,14 @@ test("Share opens View only and posts a link without promoting or moving the Sol
   expect(app.report.detailsPublications).toHaveLength(1);
   expect(
     (app.report.sidebarPublications ?? []).filter((entry) =>
-      entry.coordinate.startsWith("buzz-me-kit"),
+      entry.coordinate.startsWith("colmenis-me-kit"),
     ),
   ).toHaveLength(0);
   const links = app.report.publications.filter(({ event }) => event.kind === 9);
   expect(links).toHaveLength(1);
   expect(links[0].event.tags).toContainEqual(["h", destination]);
   expect(links[0].event.tags.filter(([key]) => key === "p")).toHaveLength(0);
-  expect(links[0].event.content).toBe(`[Alpha](buzz://channel/${id})`);
+  expect(links[0].event.content).toBe(`[Alpha](colmenis://channel/${id})`);
   // Reopen the same app surface immediately after sharing, without reloading
   // the page. The new access edit must use the confirmed View only snapshot.
   await row.click({ button: "right" });
@@ -699,16 +699,16 @@ test("explicit conversion moves the same conversation from Solo to Messages and 
     await page.setViewportSize({ width, height: width === 390 ? 720 : 950 });
     await page.evaluate(
       ({ mode, scale }) => {
-        localStorage.setItem("buzz-appearance.v1", mode);
-        localStorage.setItem("buzz-font-scale.v1", String(scale));
-        localStorage.setItem("buzz-accent.v1", "cobalt");
+        localStorage.setItem("colmenis-appearance.v1", mode);
+        localStorage.setItem("colmenis-font-scale.v1", String(scale));
+        localStorage.setItem("colmenis-accent.v1", "cobalt");
       },
       { mode, scale },
     );
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-color-mode", mode);
     await expect(page.locator("html")).toHaveCSS(
-      "--buzz-text-scale",
+      "--colmenis-text-scale",
       String(scale),
     );
     await page
@@ -729,13 +729,13 @@ test("explicit conversion moves the same conversation from Solo to Messages and 
       .poll(() =>
         dialog.evaluate((surface) => {
           const header = surface
-            .querySelector(".buzz-dialog-header")
+            .querySelector(".colmenis-dialog-header")
             .getBoundingClientRect();
           const control = surface
             .querySelector('[role="combobox"]')
             .getBoundingClientRect();
           const footer = surface
-            .querySelector(".buzz-dialog-actions")
+            .querySelector(".colmenis-dialog-actions")
             .getBoundingClientRect();
           return header.bottom <= control.top && control.bottom <= footer.top;
         }),
@@ -760,7 +760,9 @@ test("explicit conversion moves the same conversation from Solo to Messages and 
     ).toBeFocused();
   }
   await page.setViewportSize({ width: 1440, height: 950 });
-  await page.evaluate(() => localStorage.setItem("buzz-font-scale.v1", "1"));
+  await page.evaluate(() =>
+    localStorage.setItem("colmenis-font-scale.v1", "1"),
+  );
   await page.reload();
   await page.getByRole("button", { name: "Chat actions", exact: true }).click();
   await page
@@ -803,7 +805,7 @@ test("explicit conversion moves the same conversation from Solo to Messages and 
   // An unfiled chat has no project assignment to remove.
   expect(
     (app.report.sidebarPublications ?? []).filter((entry) =>
-      entry.coordinate.startsWith("buzz-me-kit"),
+      entry.coordinate.startsWith("colmenis-me-kit"),
     ),
   ).toHaveLength(0);
   expect(
@@ -876,15 +878,15 @@ test("View-only Solo conversion preserves access and restores focus after its ch
     await page.setViewportSize({ width, height: width === 390 ? 720 : 950 });
     await page.evaluate(
       ({ mode, scale }) => {
-        localStorage.setItem("buzz-appearance.v1", mode);
-        localStorage.setItem("buzz-font-scale.v1", String(scale));
+        localStorage.setItem("colmenis-appearance.v1", mode);
+        localStorage.setItem("colmenis-font-scale.v1", String(scale));
       },
       { mode, scale },
     );
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-color-mode", mode);
     await expect(page.locator("html")).toHaveCSS(
-      "--buzz-text-scale",
+      "--colmenis-text-scale",
       String(scale),
     );
     await trigger.click();
@@ -950,7 +952,7 @@ test("View-only Solo conversion preserves access and restores focus after its ch
       await expect(option).toBeInViewport();
     }
     await viewOnly.scrollIntoViewIfNeeded();
-    const popup = page.locator(".buzz-select-popup");
+    const popup = page.locator(".colmenis-select-popup");
     await expect(popup).toHaveCSS("filter", "blur(0px)");
     await expect(popup).toHaveCSS("opacity", "1");
     if (testInfo.project.name === "chromium") {
@@ -980,7 +982,9 @@ test("View-only Solo conversion preserves access and restores focus after its ch
     await expect(trigger).toBeFocused();
   }
   await page.setViewportSize({ width: 1440, height: 950 });
-  await page.evaluate(() => localStorage.setItem("buzz-font-scale.v1", "1"));
+  await page.evaluate(() =>
+    localStorage.setItem("colmenis-font-scale.v1", "1"),
+  );
   await page.reload();
   await trigger.press("Enter");
   await convert.click();
@@ -1073,7 +1077,7 @@ test("unified chat naming and lifetime retain host focus and save only explicit 
   // focus/scroll or resetting the text size to mask clipping.
   await page.setViewportSize({ width: 390, height: 850 });
   await page.evaluate(() =>
-    document.documentElement.style.setProperty("--buzz-text-scale", "2"),
+    document.documentElement.style.setProperty("--colmenis-text-scale", "2"),
   );
   await draftName.focus();
   let tabs = 0;
@@ -1101,7 +1105,7 @@ test("unified chat naming and lifetime retain host focus and save only explicit 
     .toBe(true);
   // The rest of the journey needs the desktop sidebar.
   await page.evaluate(() =>
-    document.documentElement.style.setProperty("--buzz-text-scale", "1"),
+    document.documentElement.style.setProperty("--colmenis-text-scale", "1"),
   );
   await page.setViewportSize({ width: 1280, height: 850 });
   await draftSave.focus();
@@ -1229,7 +1233,7 @@ test("unified chat naming and lifetime retain host focus and save only explicit 
   expect(saved.tags).not.toContainEqual(["public"]);
   expect(
     (app.report.sidebarPublications ?? []).filter((entry) =>
-      entry.coordinate.startsWith("buzz-me-kit"),
+      entry.coordinate.startsWith("colmenis-me-kit"),
     ),
   ).toHaveLength(0);
   expect(

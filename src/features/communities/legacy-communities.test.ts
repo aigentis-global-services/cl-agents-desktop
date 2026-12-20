@@ -53,7 +53,7 @@ it("imports once and only after consent", async () => {
     expect(communities.snapshot().sync.outbox).toEqual([
       { url: "wss://old.example", removed: false },
     ]);
-    expect(storage.get(`buzz-legacy-communities.v1:${viewer}`)).toBe("1");
+    expect(storage.get(`colmenis-legacy-communities.v1:${viewer}`)).toBe("1");
     dispose();
     importLegacyCommunities(communities, confirm, read)();
     await flush();

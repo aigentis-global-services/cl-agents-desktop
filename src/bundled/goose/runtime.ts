@@ -21,23 +21,23 @@ import {
 // runs as a one-off turn in a new session, in its Interest's lane. The run
 // returns once the turn is handed over, so one agent works in several
 // conversations at once.
-// goose acts in Buzz with the in-process Buzz tools over loopback HTTP MCP,
+// goose acts in Colmenis with the in-process Colmenis tools over loopback HTTP MCP,
 // signed by the agent's native-held key; the runtime only reports a turn that
 // fails.
-import type { Context } from "../../buzz-mcp/client";
+import type { Context } from "../../colmenis-mcp/client";
 import {
   coreMemorySection,
   MemoryReads,
   READ_TIMEOUT_MS,
 } from "../../features/agent-harness/core-memory";
-import { RESUMED_PROMPT } from "../../buzz-mcp/prompt";
-import { respond } from "../../buzz-mcp/rpc";
-import { appClient, readFile, relayKeyOf } from "../../buzz-mcp/app-client";
+import { RESUMED_PROMPT } from "../../colmenis-mcp/prompt";
+import { respond } from "../../colmenis-mcp/rpc";
+import { appClient, readFile, relayKeyOf } from "../../colmenis-mcp/app-client";
 import {
   type AddedTool,
   addedKey,
   turnNote,
-} from "../../buzz-mcp/session-tools";
+} from "../../colmenis-mcp/session-tools";
 import {
   admitMention,
   admitted,
@@ -176,7 +176,7 @@ export const DEFAULT_CONFIG: Config = Object.freeze({
   provider: "",
   effort: "",
   instructions: "",
-  workspace: "~/.buzz",
+  workspace: "~/.colmenis",
   scope: "thread",
 });
 export const config = (value: unknown): Config => ({
@@ -234,7 +234,7 @@ type Entry = {
   /** Every replaced provider's worker, which its successor waits out. */
   stopping?: Promise<void>;
   sessions: AgentSessions;
-  /** The Buzz tools its sessions serve, forwarded ones' included. */
+  /** The Colmenis tools its sessions serve, forwarded ones' included. */
   tools: ToolServer;
   /** Forwarded turns, each from before it starts until it has retired,
    * which retiring the agent ends and waits for; one whose retirement failed
@@ -253,7 +253,7 @@ type Entry = {
   /** Where each conversation's tools default to: its latest turn's thread. */
   contexts: Map<string, Context>;
   /** The folder each conversation's latest session started in, when a
-   * plugin gave it one: its file reads use it while Buzz reconnects. */
+   * plugin gave it one: its file reads use it while Colmenis reconnects. */
   folders: Map<string, string>;
   /** The section choices each conversation's session prompt was last built
    * with: a message that steers its turn reads its Canvas with these. */
@@ -433,7 +433,7 @@ export class GooseRuntime {
                       {
                         sessionId: held.sessionId,
                         mode: "append",
-                        key: "buzz-voice",
+                        key: "colmenis-voice",
                         text: "",
                       },
                     ),
@@ -507,8 +507,8 @@ export class GooseRuntime {
         {
           sessionId: held.sessionId,
           mode: "append",
-          key: "buzz-voice",
-          text: `Voice work acts for owner ${agent.owner}. Buzz tools default to room ${channelId} at top level. Answer delegated spoken requests in a few plain spoken sentences as your final answer; the voice model speaks it. Do not use send merely to repeat that spoken answer.`,
+          key: "colmenis-voice",
+          text: `Voice work acts for owner ${agent.owner}. Colmenis tools default to room ${channelId} at top level. Answer delegated spoken requests in a few plain spoken sentences as your final answer; the voice model speaks it. Do not use send merely to repeat that spoken answer.`,
         },
       );
       await seatBound(
@@ -1625,7 +1625,7 @@ export class GooseRuntime {
           GooseProcess.start(desktop.spawn, {
             cwd: await workspace(),
             env,
-            // Its Buzz tools' server counts in the pool sessions share.
+            // Its Colmenis tools' server counts in the pool sessions share.
             serve: entry.sessions.pooled((handler) => this.serve(handler)),
             onProcess,
             // Acts as the agent, with its variables, as its ordinary goose
@@ -1734,7 +1734,7 @@ export class GooseRuntime {
     return done;
   }
 
-  /** `text` with the notes plugins left for the turn and the Buzz tools'
+  /** `text` with the notes plugins left for the turn and the Colmenis tools'
    * end-of-turn note for its conversation, when there are any. */
   private review(
     entry: Entry,
@@ -2009,7 +2009,7 @@ export class GooseRuntime {
           }),
           // Each message it posts carries its session's context size.
           contextTokens: () => contextTokens,
-          // Its pre-tool check reviews every call, Buzz's extension included.
+          // Its pre-tool check reviews every call, Colmenis's extension included.
           nativeToolGate: true,
           // Read from the process hosting the session, which it never starts.
           protectionContext: async () => {
@@ -2029,7 +2029,7 @@ export class GooseRuntime {
             ownerReads(this.relay(agent), pubkeyOf(agent)),
           ),
           read: (path) => {
-            // Relative to where the conversation's session runs. While Buzz
+            // Relative to where the conversation's session runs. While Colmenis
             // reconnects, that is the folder its session started in.
             const cwd =
               (ownerReads(this.relay(agent), pubkeyOf(agent))

@@ -1,6 +1,6 @@
 # Pi
 
-Create agents that run Pi on your computer, with any provider Pi supports, and answer you in Buzz. Each conversation continues its own Pi conversation.
+Create agents that run Pi on your computer, with any provider Pi supports, and answer you in Colmenis. Each conversation continues its own Pi conversation.
 
 ## Getting started
 
@@ -9,7 +9,7 @@ Create agents that run Pi on your computer, with any provider Pi supports, and a
 3. Mention your agent in a conversation to give it work.
 
 To give your Pi agents your own tools, hooks or providers, see
-[Add your own Pi extensions to Buzz](https://github.com/block/buzz-app/blob/main/src/bundled/pi/EXTENSIONS.md).
+[Add your own Pi extensions to Colmenis](https://github.com/aigentis-global-services/cl-agents-desktop/blob/main/src/bundled/pi/EXTENSIONS.md).
 
 ---
 
@@ -17,7 +17,7 @@ To give your Pi agents your own tools, hooks or providers, see
 
 Agents run on [Pi durable](https://github.com/earendil-works/pi/blob/main/packages/durable/README.md) in one Node
 host ([`host.mjs`](host.mjs)). Each agent has its own SQLite storage, and each
-Buzz thread or channel is one durable Pi conversation. Agents owns identity,
+Colmenis thread or channel is one durable Pi conversation. Agents owns identity,
 admission and signing; this plugin owns the turn after handover. The host also
 loads the Pi durable parts of the Pi packages in Pi's settings
 ([`EXTENSIONS.md`](EXTENSIONS.md)).
@@ -32,8 +32,8 @@ The live test runs the real host on Pi's faux provider.
 ## Packages
 
 [`launch.mjs`](launch.mjs) installs [`deps/package-lock.json`](deps/package-lock.json)
-with `npm ci` (no install scripts) into a per-lock folder under Buzz's app data
-`pi/deps/`, shared by every Buzz build. To update Pi, change
+with `npm ci` (no install scripts) into a per-lock folder under Colmenis's app data
+`pi/deps/`, shared by every Colmenis build. To update Pi, change
 [`deps/package.json`](deps/package.json), then:
 
 ```sh
@@ -46,16 +46,16 @@ npm install --package-lock-only --ignore-scripts --omit-lockfile-registry-resolv
 A Pi agent whose route the configured model gateway makes eligible, and which
 that gateway enables for Pi, sends a gateway run's requests to the gateway:
 Pi's own built-in Anthropic or OpenAI model, by its own ID, under the Pi
-upstream base of the build's `BUZZ_AGENT_GATEWAY` descriptor. That base must be
+upstream base of the build's `COLMENIS_AGENT_GATEWAY` descriptor. That base must be
 the gateway's routed ingress, which resolves Pi's own IDs (such as
 `claude-haiku-4-5` or `gpt-5.4-mini`) to its endpoints. A raw provider
-pass-through base rejects them, and Buzz does no name mapping of its own.
+pass-through base rejects them, and Colmenis does no name mapping of its own.
 Without that descriptor, or without a Pi upstream in it, every route is
 external. Pi's providers, models
 and setup are as without the gateway: the gateway lists nothing, and a saved
 choice is an ordinary `anthropic/…` or `openai/…` model.
 
-A request is a gateway request when its Buzz request was bound through the
+A request is a gateway request when its Colmenis request was bound through the
 gateway. Each one is admitted as it is made, by the agent's current route,
 and built then from the run's own model and that route. A request made while
 access is revoked is refused visibly, so revocation during a gateway run
@@ -95,7 +95,7 @@ use is the gateway's policy: a request for one it doesn't serve fails
 visibly with the gateway's answer.
 
 Every model request carries:
-- the Buzz context headers of the request its durable task serves, recorded
+- the Colmenis context headers of the request its durable task serves, recorded
   before that request was submitted. Pi durable keeps the request in each
   submission's and task's trace (the host's telemetry adapter carries only
   that ID and records nothing), so a queued run, its compactions and
@@ -103,14 +103,14 @@ Every model request carries:
   Compact is its own request, whose context is the conversation's channel
   and thread with no message, since no signed event caused it;
 - `x-session-affinity`, set to Pi's native session ID. This is the
-  conversation's `ProviderDoc` session, not the Buzz session. pi-ai drops
+  conversation's `ProviderDoc` session, not the Colmenis session. pi-ai drops
   its own session headers when compaction disables caching, so without this
   the request would carry no session ID.
 
-Buzz context a caller set is replaced. A request whose other session
+Colmenis context a caller set is replaced. A request whose other session
 headers name a different session is refused. A request is also refused
 while its binding is no longer admitted, and when its record is another
-conversation's. A request whose task carries no Buzz request, or one never
+conversation's. A request whose task carries no Colmenis request, or one never
 bound through the gateway, runs on Pi's own provider, dispatched as it is.
 
 An agent's conversation with no gateway work runs as without the gateway:
@@ -120,7 +120,7 @@ turn is shown, before its reset is written by a request ID, so a host that
 stops between them writes it at the next turn and writing it again adds
 nothing. The intent stays until the binding that replaces the session,
 before that turn is submitted, so the key's next gateway turn starts a new
-Buzz session. An owner's Compact while the route is blocked runs on Pi's own
+Colmenis session. An owner's Compact while the route is blocked runs on Pi's own
 provider and model, as a blocked turn does.
 
 A turn steers only a run in its own mode, through the gateway or not. A turn
@@ -141,8 +141,8 @@ Responses transport is verified.
 ## Limits
 
 - Pi's `read`, `write`, `edit` and `bash` run in the workspace with no sandbox
-  or approvals. Buzz tools are `buzz_<name>`.
-- Keys in Pi's `auth.json` must be literal: Buzz runs no `!command` key and
+  or approvals. Colmenis tools are `colmenis_<name>`.
+- Keys in Pi's `auth.json` must be literal: Colmenis runs no `!command` key and
   reads no `$NAME` key. Set up a provider that needs more than a key with
   `pi`.
 - Pi packages load only from a local folder, and only their `pi.durable`
@@ -152,7 +152,7 @@ Responses transport is verified.
   and shows no steps; its thread's session controls interrupt it. An
   unaddressed watch's or timer's run is ended, and so is a plugin wake's
   unless a run that continues shares its conversation.
-- When the app quits or the host stops during a Buzz tool call, Pi tells the
+- When the app quits or the host stops during a Colmenis tool call, Pi tells the
   model the call may have run, so a `send` it makes again may be posted
   twice. A Stop or Interrupt ends the run instead.
 - A conversation keeps the `core` memory it was first shown until Pi compacts

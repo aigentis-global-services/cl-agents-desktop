@@ -95,7 +95,9 @@ it("opens both sources inside Add without a duplicate safety warning, and restor
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   await waitFor(() => expect(add).toHaveFocus());
   await user.click(add);
-  await user.click(document.querySelector(".buzz-dialog-backdrop") as Element);
+  await user.click(
+    document.querySelector(".colmenis-dialog-backdrop") as Element,
+  );
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
 
@@ -293,7 +295,7 @@ it("blocks dismissal and duplicate acquisition while loading, then discards the 
     fireEvent.click(browse);
     fireEvent.keyDown(dialog, { key: "Escape" });
     await user.click(
-      document.querySelector(".buzz-dialog-backdrop") as Element,
+      document.querySelector(".colmenis-dialog-backdrop") as Element,
     );
     expect(dialog).toBeVisible();
     expect(folder).toHaveBeenCalledTimes(1);
@@ -857,10 +859,10 @@ it("signs in only to repositories the community authorizes", async () => {
     },
     installImport: vi.fn(),
   } as unknown as PluginManager;
-  const buzz = `https://relay.test/git/${"a".repeat(64)}/plugins`;
+  const colmenis = `https://relay.test/git/${"a".repeat(64)}/plugins`;
   const authorizeGit = vi.fn(async (repository: string) =>
     repository.includes("/git/")
-      ? { repository: buzz, token: "dG9rZW4=" }
+      ? { repository: colmenis, token: "dG9rZW4=" }
       : null,
   );
   render(
@@ -874,7 +876,7 @@ it("signs in only to repositories the community authorizes", async () => {
   await user.click(screen.getByRole("button", { name: "Add" }));
   const field = screen.getByLabelText("Git or GitHub repository");
   const find = screen.getByRole("button", { name: "Find plugins" });
-  fireEvent.change(field, { target: { value: ` ${buzz} ` } });
+  fireEvent.change(field, { target: { value: ` ${colmenis} ` } });
   find.focus();
   await user.click(find);
   await screen.findByRole("region", { name: "Plugin import preview" });
@@ -886,10 +888,10 @@ it("signs in only to repositories the community authorizes", async () => {
   await waitFor(() => expect(back).toHaveFocus());
   await user.click(back);
   await waitFor(() => expect(find).toHaveFocus());
-  expect(field).toHaveValue(` ${buzz} `);
+  expect(field).toHaveValue(` ${colmenis} `);
   expect(manager.imports?.discard).toHaveBeenCalledWith("preview");
   await waitFor(() => expect(git).toHaveBeenCalledTimes(1));
-  expect(git).toHaveBeenLastCalledWith(buzz, "", "dG9rZW4=");
+  expect(git).toHaveBeenLastCalledWith(colmenis, "", "dG9rZW4=");
   fireEvent.change(field, { target: { value: "block/plugins" } });
   await waitFor(() => expect(find).toBeEnabled());
   await user.click(find);

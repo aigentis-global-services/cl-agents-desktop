@@ -15,12 +15,12 @@ const classicScrollbars = /@classic-scrollbars/;
 // surfaces WindowServer aborts and logs the user out. Local macOS runs therefore
 // keep WebKit traces without the screenshot filmstrip. DOM snapshots, logs and
 // failure screenshots remain. CI runners are disposable and keep the filmstrip.
-// Set BUZZ_WEBKIT_TRACE_SCREENSHOTS=1 for one run to restore it locally.
+// Set COLMENIS_WEBKIT_TRACE_SCREENSHOTS=1 for one run to restore it locally.
 const leakyWebkitTraceScreenshots =
   process.platform === "darwin" && !process.env.CI;
 const webkitTraceScreenshots =
   !leakyWebkitTraceScreenshots ||
-  process.env.BUZZ_WEBKIT_TRACE_SCREENSHOTS === "1";
+  process.env.COLMENIS_WEBKIT_TRACE_SCREENSHOTS === "1";
 const webkitTrace = {
   mode: "retain-on-failure",
   screenshots: webkitTraceScreenshots,
@@ -34,7 +34,7 @@ if (
   console.warn(
     [
       "",
-      "WARNING: BUZZ_WEBKIT_TRACE_SCREENSHOTS=1 enables WebKit trace screenshots on macOS.",
+      "WARNING: COLMENIS_WEBKIT_TRACE_SCREENSHOTS=1 enables WebKit trace screenshots on macOS.",
       "This LEAKS WindowServer IOSurfaces (about 55 per WebKit test) that are not freed",
       "until you log out. Near 65,536 surfaces WindowServer crashes and logs you out.",
       "Use it for a single diagnostic run only.",

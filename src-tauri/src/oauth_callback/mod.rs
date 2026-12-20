@@ -424,7 +424,7 @@ async fn reply(stream: &mut TcpStream, status: u16, message: &str, builderlab: b
     let mark = if builderlab {
         include_str!("../../../public/builderlab-mark.svg")
     } else {
-        include_str!("../../../public/buzz-mark.svg")
+        include_str!("../../../public/colmenis-mark.svg")
     };
     let label = if builderlab {
         ""

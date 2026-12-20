@@ -14,7 +14,7 @@ import { useAgentOwnerEvidence } from "../../features/profiles/useAgentOwnerEvid
 import { linksSolo, writeLink, type SoloPulls } from "./solo-pull";
 import { describePull, pullTone, stateIcons } from "./pull-state-view";
 import styles from "./GitHub.module.css";
-import { useOpenGitHubLinksInBuzz } from "./link-preference";
+import { useOpenGitHubLinksInColmenis } from "./link-preference";
 
 /** A Solo chat's linked pull request in place of its chat icon. */
 export function SoloPullIcon({
@@ -74,7 +74,7 @@ export function SessionPullLauncher({
   open(target: string): boolean;
   canOpen(target: string): boolean;
 }) {
-  const inBuzz = useOpenGitHubLinksInBuzz();
+  const inColmenis = useOpenGitHubLinksInColmenis();
   const pull = useSoloPull(pulls, channelId);
   if (!pull) return null;
   const label = `Open linked ${describePull(pull).toLowerCase()}`;
@@ -85,9 +85,9 @@ export function SessionPullLauncher({
       variant="ghost"
       aria-label={label}
       title={label}
-      disabled={inBuzz && !canOpen(pull.url)}
+      disabled={inColmenis && !canOpen(pull.url)}
       icon={<Icon size="1rem" aria-hidden="true" />}
-      {...(inBuzz
+      {...(inColmenis
         ? { onClick: () => open(pull.url) }
         : {
             nativeButton: false,

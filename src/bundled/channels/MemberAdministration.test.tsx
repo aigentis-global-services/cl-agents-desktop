@@ -1021,7 +1021,9 @@ it.each(["cancel", "close", "escape", "outside"])(
     if (dismiss === "escape") await t.user.keyboard("{Escape}");
     else if (dismiss === "outside")
       await t.user.click(
-        required(document.querySelector<HTMLElement>(".buzz-dialog-backdrop")),
+        required(
+          document.querySelector<HTMLElement>(".colmenis-dialog-backdrop"),
+        ),
       );
     else
       await t.user.click(
@@ -1048,7 +1050,9 @@ it.each(["cancel", "close", "escape", "outside"])(
 const settledStep = () =>
   vi.waitFor(
     () =>
-      expect(document.querySelectorAll(".buzz-dialog-step")).toHaveLength(1),
+      expect(document.querySelectorAll(".colmenis-dialog-step")).toHaveLength(
+        1,
+      ),
     { timeout: 3_000 },
   );
 const actionsFor = (name: string) =>
@@ -1436,7 +1440,7 @@ it.each([false, true])(
     );
     expect(dialog).toHaveAccessibleDescription("Morgan");
     const avatar = required(
-      dialog.querySelector(".buzz-dialog-description .buzz-avatar"),
+      dialog.querySelector(".colmenis-dialog-description .colmenis-avatar"),
     );
     expect(avatar).toHaveAttribute(
       "data-avatar-shape",
@@ -1470,14 +1474,14 @@ it.each([false, true])(
     );
     const row = required(screen.getByText("Morgan").closest("li"));
     const rowPicture = required(
-      row.querySelector(".buzz-avatar img"),
+      row.querySelector(".colmenis-avatar img"),
     ).getAttribute("src");
     expect(rowPicture).toBe(
       `https://media.example/small?url=${encodeURIComponent(picture)}`,
     );
     const dialog = await t.choose("Remove from channel");
     const avatar = required(
-      dialog.querySelector(".buzz-dialog-description .buzz-avatar"),
+      dialog.querySelector(".colmenis-dialog-description .colmenis-avatar"),
     );
     const image = required(avatar.querySelector("img"));
     expect(image).toHaveAttribute("src", rowPicture);
@@ -1603,7 +1607,7 @@ it("retains roster and displays rejection with explicit refresh recovery", async
   );
   const error = await screen.findByText("Permission changed");
   expect(error).toHaveAttribute("role", "alert");
-  expect(error.closest(".buzz-toast")).toBeNull();
+  expect(error.closest(".colmenis-toast")).toBeNull();
   // A failed removal leaves its member, and focus, in place.
   expect(actionsFor("Morgan")).toHaveFocus();
   expect(
@@ -2092,7 +2096,7 @@ it.each([false, true])(
     const profile = screen.getByRole("button", {
       name: /Open profile for Morgan/,
     });
-    const avatar = required(profile.querySelector(".buzz-avatar-status"));
+    const avatar = required(profile.querySelector(".colmenis-avatar-status"));
     expect(avatar).not.toHaveAttribute("data-status");
     expect(profile).not.toHaveAttribute("title");
     expect(profile).not.toHaveAccessibleDescription(/Presence:/);
@@ -2218,7 +2222,7 @@ it("opens a confirmed human DM once, then hands navigation off without a members
   await t.user.keyboard("{Escape}");
   await act(async () => release("dm-1"));
   expect(t.onOpenMessage).toHaveBeenCalledExactlyOnceWith(
-    "buzz://channel/dm-1",
+    "colmenis://channel/dm-1",
   );
   await vi.waitFor(() =>
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
@@ -2392,7 +2396,7 @@ it("filters by present groups and resets to All on any search input", async () =
   const filter = () => screen.getByRole("button", { name: /^Filter members:/ });
   expect(filter()).toHaveAccessibleName("Filter members: All");
   expect(filter()).toHaveAttribute("data-variant", "ghost");
-  expect(filter().closest(".buzz-input-group")).toContainElement(
+  expect(filter().closest(".colmenis-input-group")).toContainElement(
     screen.getByRole("searchbox"),
   );
   await t.user.click(filter());
@@ -2901,7 +2905,7 @@ it("routes plugin additions, retains failed input, locks pending work, and copie
   const close = vi.fn();
   const props = {
     close,
-    shareLink: "buzz://plugin?id=example.records&record=design",
+    shareLink: "colmenis://plugin?id=example.records&record=design",
     accessSettings: <p>Record access settings</p>,
     memberActions: { canAdd: true, pending: true, change },
   };
@@ -2912,7 +2916,7 @@ it("routes plugin additions, retains failed input, locks pending work, and copie
   ).not.toBeInTheDocument();
   await t.user.click(screen.getByRole("button", { name: "Copy link" }));
   expect(await navigator.clipboard.readText()).toBe(
-    "buzz://plugin?id=example.records&record=design",
+    "colmenis://plugin?id=example.records&record=design",
   );
   await t.user.type(screen.getByRole("searchbox"), "Morgan");
   const add = await screen.findByRole("button", {
