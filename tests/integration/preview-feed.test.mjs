@@ -365,7 +365,7 @@ test("successful preview publication promotes automatically; manual recovery byp
   assert.match(desktop.if, /!inputs\.promote_version/);
   // Upstream's preview channel is dormant in the Colmenis fork.
   for (const job of [desktop, promotion])
-    assert.match(job.if, /github\.repository == 'block\/colmenis-app'/);
+    assert.match(job.if, /github\.repository == 'block\/buzz-app'/);
   // Publication follows every platform: through the signer, which needs them all.
   const build = parse(read(".github/workflows/desktop-build.yml")).jobs;
   assert.deepEqual(build.publish.needs, ["build", "updater_signatures"]);

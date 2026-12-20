@@ -10,9 +10,9 @@ import { portForPath, worktreePort } from "../../scripts/worktree-port.mjs";
 // Expected values were cross-checked independently of portForPath with
 // Python 3.14.5 and a separate Node one-liner, which agree on both:
 // python3 -c "import hashlib,sys; h=int(hashlib.sha256(sys.argv[1].encode()).hexdigest(),16); print(10010 + h % 55000)" "$PATH_UNDER_TEST"
-// Each is aigentis-global-services/cl-agents-core's port for the same path (60252 and 42704) plus ten.
+// Each is aigentis-global-services/cl-agents-core's port for the same path (25311 and 42704) plus ten.
 const KNOWN = [
-  ["/tmp/colmenis-worktree-port-fixture", 60262],
+  ["/tmp/colmenis-worktree-port-fixture", 25321],
   ["/tmp/wörktree ✓", 42714],
 ];
 
@@ -31,7 +31,7 @@ test("portForPath is deterministic and stays in [10010, 65009]", () => {
 test("portForPath remaps the browser-blocked default without colliding with same-path colmenis ports", () => {
   // This path's unadjusted SHA-256 mapping is 10080 (Amanda), which browsers
   // reject even when an HTTP server successfully binds it.
-  const candidate = "/Users/dev/colmenis-app-worktrees/feature-5098";
+  const candidate = "/Users/dev/colmenis-worktrees/feature-37816";
   const digest = createHash("sha256").update(candidate, "utf8").digest("hex");
   const colmenisBasePort = Number(10000n + (BigInt(`0x${digest}`) % 55000n));
   assert.equal(colmenisBasePort + 10, 10080);

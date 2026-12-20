@@ -421,7 +421,7 @@ test("PR state, changes and branch links use shared roles in both themes", async
 }, testInfo) => {
   for (const url of [
     github,
-    "https://github.com/block",
+    "https://github.com/aigentis-global-services",
     "https://github.com/aigentis-global-services/cl-agents-core",
     "https://github.com/sample-author",
     "https://github.com/aigentis-global-services/cl-agents-core/tree/main",
@@ -443,12 +443,12 @@ test("PR state, changes and branch links use shared roles in both themes", async
           state: "open",
           user: { login: "sample-author" },
           head: {
-            label: "block:small-improvement",
+            label: "aigentis-global-services:small-improvement",
             ref: "small-improvement",
             repo: { full_name: "aigentis-global-services/cl-agents-core" },
           },
           base: {
-            label: "block:main",
+            label: "aigentis-global-services:main",
             ref: "main",
             repo: { full_name: "aigentis-global-services/cl-agents-core" },
           },
@@ -491,8 +491,11 @@ test("PR state, changes and branch links use shared roles in both themes", async
     ),
   ).toBe("https://github.com/sample-author");
   for (const [name, url] of [
-    ["block", "https://github.com/block"],
-    ["colmenis", "https://github.com/aigentis-global-services/cl-agents-core"],
+    ["aigentis-global-services", "https://github.com/aigentis-global-services"],
+    [
+      "cl-agents-core",
+      "https://github.com/aigentis-global-services/cl-agents-core",
+    ],
   ]) {
     const repositoryLink = panel.getByRole("link", { name, exact: true });
     await expect(repositoryLink).toHaveCSS("font-size", "16px");
