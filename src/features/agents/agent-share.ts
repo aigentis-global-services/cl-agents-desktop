@@ -3,7 +3,11 @@
 // are built from an explicit allowlist: no key, workspace, environment or
 // memory crosses this boundary.
 import { avatarSource } from "../../shared/avatar-source";
-import { cleanPng, pngChunks } from "../messages/image-metadata";
+import {
+  AGENT_SNAPSHOT_CHUNK,
+  cleanPng,
+  pngChunks,
+} from "../messages/image-metadata";
 import { newer, type EventData } from "../relay/events";
 import type { RelaySession } from "../relay/session";
 import { AGENT_CATALOG_KIND, object } from "./catalog-envelope";
@@ -12,8 +16,8 @@ import { sharedModel, sharedRoute } from "./synced-route";
 import type { Agent, RegisteredAgentType } from "./service";
 import type { SharedAgent } from "./shared-agents";
 import {
-  AGENT_SNAPSHOT_CHUNK,
   AGENT_SNAPSHOT_FORMAT,
+  LEGACY_AGENT_SNAPSHOT_CHUNK,
 } from "../../shared/wire-format";
 
 /** A shared agent apart from who shared it. */
@@ -22,7 +26,9 @@ export type SharedDefinition = Omit<SharedAgent, "id" | "owner">;
 const MAX_JSON_BYTES = 5 * 1024 * 1024;
 export const MAX_PNG_BYTES = 10 * 1024 * 1024;
 const PNG = [137, 80, 78, 71, 13, 10, 26, 10];
-const KEYWORD = new TextEncoder().encode(`${AGENT_SNAPSHOT_CHUNK}\0`);
+const KEYWORDS = [AGENT_SNAPSHOT_CHUNK, LEGACY_AGENT_SNAPSHOT_CHUNK].map(
+  (name) => new TextEncoder().encode(`${name}\0`),
+);
 const decoder = new TextDecoder("utf-8", { fatal: true });
 
 /** Heuristic only; free text can still hold what it misses. */
@@ -289,7 +295,7 @@ function crc32(bytes: Uint8Array) {
 }
 
 /** A buzz-agent-snapshot v1 `.agent.png`: `artwork`, a PNG, with the manifest
- * in a `buzz_agent_snapshot` tEXt chunk and none of the artwork's metadata. */
+ * in a `colmenis_agent_snapshot` tEXt chunk and none of the artwork's metadata. */
 export function snapshotPng(
   definition: SharedDefinition,
   artwork = bytesOf(atob(BLANK)),
@@ -313,7 +319,9 @@ export function snapshotPng(
   return png;
 }
 
-/** The base64 manifest in a snapshot PNG's `buzz_agent_snapshot` tEXt chunk. */
+/** The base64 manifest in a snapshot PNG's `colmenis_agent_snapshot` tEXt
+ * chunk, or the `buzz_agent_snapshot` one of a snapshot from before the
+ * Colmenis rename. */
 function pngManifest(bytes: Uint8Array): Uint8Array {
   let chunks: ReturnType<typeof pngChunks>;
   try {
@@ -321,16 +329,25 @@ function pngManifest(bytes: Uint8Array): Uint8Array {
   } catch {
     throw new Error("Invalid PNG snapshot.");
   }
-  const chunk = chunks.find(
-    ({ kind, payload }) =>
-      kind === "tEXt" && KEYWORD.every((byte, i) => payload[i] === byte),
-  );
-  if (!chunk)
+  let found: { payload: Uint8Array; keyword: Uint8Array } | undefined;
+  for (const { kind, payload } of chunks) {
+    if (kind !== "tEXt") continue;
+    const keyword = KEYWORDS.find((name) =>
+      name.every((byte, i) => payload[i] === byte),
+    );
+    if (keyword) {
+      found = { payload, keyword };
+      break;
+    }
+  }
+  if (!found)
     throw new Error(
       `PNG does not contain a ${AGENT_SNAPSHOT_CHUNK} tEXt chunk.`,
     );
   try {
-    const encoded = decoder.decode(chunk.payload.subarray(KEYWORD.length));
+    const encoded = decoder.decode(
+      found.payload.subarray(found.keyword.length),
+    );
     return bytesOf(atob(encoded));
   } catch {
     throw new Error("Invalid PNG snapshot.");

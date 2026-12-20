@@ -55,8 +55,11 @@ export const BESTIE_FEATURE_MARKER = "buzz:bestie/";
 /** An exported agent's format. */
 export const AGENT_SNAPSHOT_FORMAT = "buzz-agent-snapshot";
 
-/** The PNG text chunk of an exported agent. */
-export const AGENT_SNAPSHOT_CHUNK = "buzz_agent_snapshot";
+/** The PNG text chunk of an exported agent written before the Colmenis
+ * rename; still read. */
+// TODO(rename-cleanup): drop once no snapshot carries this chunk.
+export const LEGACY_AGENT_SNAPSHOT_CHUNK = "buzz_agent_snapshot";
 
-/** The PNG text chunk of an exported team. */
-export const TEAM_SNAPSHOT_CHUNK = "buzz_team_snapshot";
+/** The PNG text chunk of an exported team written before the Colmenis rename;
+ * still read. */
+export const LEGACY_TEAM_SNAPSHOT_CHUNK = "buzz_team_snapshot";

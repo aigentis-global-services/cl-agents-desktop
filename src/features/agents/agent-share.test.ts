@@ -333,6 +333,11 @@ it("imports a aigentis-global-services/cl-agents-core snapshot, leaving behind w
       new Blob([png(`buzz_agent_snapshot\0${btoa(manifest)}`)]),
     ),
   ).toEqual(expected);
+  expect(
+    await readSnapshot(
+      new Blob([png(`colmenis_agent_snapshot\0${btoa(manifest)}`)]),
+    ),
+  ).toEqual(expected);
 });
 
 it("exports an .agent.png that reads back, keeping the artwork but none of its metadata", async () => {
@@ -346,6 +351,9 @@ it("exports an .agent.png that reads back, keeping the artwork but none of its m
   const blank = await bytes(snapshotPng(definition));
   expect(await readSnapshot(new Blob([blank]))).toEqual(definition);
   const chunks = pngChunks(blank);
+  expect(new TextDecoder().decode(blank)).toContain(
+    "colmenis_agent_snapshot\0",
+  );
   expect(chunks.map(({ kind }) => kind)).toEqual([
     "IHDR",
     "tEXt",
@@ -383,7 +391,7 @@ it("rejects files that are not agent snapshots", async () => {
     read({ format: "buzz-agent-snapshot", version: 1, definition: {} }),
   ).rejects.toThrow("Display name is required");
   await expect(readSnapshot(new Blob([png("Comment\0hello")]))).rejects.toThrow(
-    "PNG does not contain a buzz_agent_snapshot tEXt chunk.",
+    "PNG does not contain a colmenis_agent_snapshot tEXt chunk.",
   );
   await expect(
     readSnapshot(new Blob([png("buzz_agent_snapshot\0%%%")])),

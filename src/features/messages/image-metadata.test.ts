@@ -27,7 +27,12 @@ function join(parts: Uint8Array[]) {
   return out;
 }
 const signature = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
-it.each(["buzz_agent_snapshot", "buzz_team_snapshot"])(
+it.each([
+  "colmenis_agent_snapshot",
+  "colmenis_team_snapshot",
+  "buzz_agent_snapshot",
+  "buzz_team_snapshot",
+])(
   "preserves exact %s bytes before IDAT while removing other metadata",
   async (keyword) => {
     const manifest = png("tEXt", enc(`${keyword}\0EXACT_PAYLOAD`));

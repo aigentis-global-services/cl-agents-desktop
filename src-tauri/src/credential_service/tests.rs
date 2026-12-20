@@ -1188,3 +1188,20 @@ fn a_launch_token_reaches_no_child_the_app_spawns() {
 }
 
 mod pairing;
+
+#[test]
+fn the_version_header_from_before_the_rename_is_read() {
+    let version = |name: &str, value: &str| {
+        let request = Request::builder().header(name, value).body(()).unwrap();
+        request_version(&request)
+    };
+    assert_eq!(version("Colmenis-Credential-Provider", "1"), Some(1));
+    assert_eq!(version("Buzz-Credential-Provider", " 1 "), Some(1));
+    assert_eq!(version("X-Other", "1"), None);
+    let both = Request::builder()
+        .header("Colmenis-Credential-Provider", "2")
+        .header("Buzz-Credential-Provider", "1")
+        .body(())
+        .unwrap();
+    assert_eq!(request_version(&both), Some(2));
+}

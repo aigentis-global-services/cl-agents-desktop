@@ -58,6 +58,9 @@ pub(crate) fn drop_inherited() {
     std::env::remove_var(ENV);
 }
 const VERSION_HEADER: HeaderName = HeaderName::from_static("colmenis-credential-provider");
+/// The version header sent by CLIs from before the Colmenis rename.
+// TODO(rename-cleanup): drop once no CLI sends only this header.
+const LEGACY_VERSION_HEADER: HeaderName = HeaderName::from_static("buzz-credential-provider");
 const VERSIONS: [u32; 1] = [1];
 const ENDPOINT: &str = "/v1";
 /// An agent event is at most 64 KiB of content and 256 tags of 4 KiB.
@@ -810,7 +813,7 @@ async fn answer(
     let token = header(&request, headers::AUTHORIZATION)
         .and_then(|value| value.strip_prefix("Bearer "))
         .map(str::to_owned);
-    let version = header(&request, VERSION_HEADER).and_then(|value| value.trim().parse().ok());
+    let version = request_version(&request);
     let connection = request
         .extensions()
         .get::<loopback::Peer>()
@@ -827,6 +830,20 @@ async fn answer(
         .header(headers::CONTENT_TYPE, "application/json")
         .body(Full::new(reply.to_string().into()))
         .unwrap_or_default())
+}
+
+/// The protocol version a request asks for, from its version header or, when
+/// that is missing, the header CLIs sent before the Colmenis rename.
+fn request_version<B>(request: &Request<B>) -> Option<u32> {
+    let headers = request.headers();
+    headers
+        .get(VERSION_HEADER)
+        .or_else(|| headers.get(LEGACY_VERSION_HEADER))?
+        .to_str()
+        .ok()?
+        .trim()
+        .parse()
+        .ok()
 }
 
 /// The envelope answering one request body from the holder of `token`.
