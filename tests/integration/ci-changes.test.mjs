@@ -74,3 +74,14 @@ test("merge queue, schedule and reuse run everything", () => {
 test("an empty diff fails safe", () => {
   assert.equal(lanes([]).code, true);
 });
+
+test("a nightly run with no new commit on main runs nothing", () => {
+  assert.deepEqual(classifyChanges([], "schedule", { idle: true }), {
+    code: false,
+    rust: false,
+    protection: false,
+    full: false,
+  });
+  // Only the schedule may idle; the merge queue always verifies.
+  assert.equal(classifyChanges([], "merge_group", { idle: true }).full, true);
+});
