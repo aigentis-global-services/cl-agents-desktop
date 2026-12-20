@@ -31,6 +31,29 @@ and AppImage, each updater file's `.sig`, plus `SOURCE_COMMIT` and
 `SHA256SUMS`. Assets are named `Colmenis_<version>_*`. A failed platform
 blocks the whole release; nothing publishes partially.
 
+## Dev builds
+
+Every push to `main` also builds the dev profile (`config/colmenis/dev.conf`,
+signing in to `builderlab.dev.colmenis.ai`) as `X.Y.Z-dev.N`, where `X.Y.Z` is
+`tauri.conf.json`'s version and `N` the run number of
+`desktop-dev-channel.yml`, and serves it on the dev feed. Dev builds install as
+the separate pilot app, check only the dev feed and trust only the dev updater
+key, so stable and beta installs never see a dev build and dev installs never
+see a release. The workflow builds macOS (Apple Silicon and Intel) and Windows;
+there is no Linux dev build.
+
+| What | URL |
+| --- | --- |
+| Dev feed | `https://updates.colmenis.ai/desktop/dev/latest.json` |
+| Dev assets | `https://updates.colmenis.ai/desktop/dev/releases/<version>/Colmenis_<version>_<asset>` |
+
+The dev updater key's signatures are bound to their version
+(`tauri signer sign --app-version`, `requireSignedVersion`). Its private half and
+password are read only by the `sign_and_publish` job, in the `colmenis-desktop-dev`
+environment (deployments only from `main`), through the role in
+`COLMENIS_DEV_ROLE_ARN`; the dev build embeds `COLMENIS_DEV_UPDATER_PUBLIC_KEY`.
+Without those repository variables the workflow builds but does not publish.
+
 ## Join or leave betas
 
 - **Join:** install a `Colmenis X.Y.Z-beta.N` build. It then updates to each
@@ -57,7 +80,9 @@ entry; that entry is the default when no choice has been saved. All channels
 must serve builds with the same app/data identity and updater signing key.
 Keep channel IDs stable across releases. Each destination build must retain the
 channel list to keep offering the choice. No public release workflow enables
-this setting automatically.
+this setting automatically. An entry with `"identityOrigin"` is offered only to
+builds whose sign-in server has that origin (see
+[configuration](configuration.md)); the dev workflow uses it for the dev feed.
 
 Settings → Software updates shows **Update channel** for configured builds.
 The choice is saved in this app's local WebView storage on this device, across

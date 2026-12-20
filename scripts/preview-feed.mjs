@@ -25,6 +25,17 @@ const channels = {
     feed: "stable",
     notes: "desktop",
   },
+  // Builds of main for the dev deployment, signed with the dev updater key
+  // and bound to their version. Their artifacts stay under the dev prefix, the
+  // only one the dev publishing role may write.
+  dev: {
+    pattern: /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-dev\.([1-9]\d*)$/,
+    feed: "dev",
+    notes: "desktop dev build",
+    releases: "dev/releases",
+    targets: ["darwin-aarch64", "darwin-x86_64", "windows-x86_64"],
+    signedVersion: true,
+  },
 };
 const publicKeyBase64 = process.env.COLMENIS_UPDATER_PUBLIC_KEY?.trim();
 const [command, version, assetDir, manifestPath, binaryPath, currentPath] =
@@ -35,7 +46,7 @@ const [channelName, channel] =
 assert.ok(channel, `Invalid feed version: ${version}`);
 const versionPattern = channel.pattern;
 const endpoint = `${host}/${channel.feed}/latest.json`;
-const assetBase = `${host}/releases/${version}`;
+const assetBase = `${host}/${channel.releases ?? "releases"}/${version}`;
 // The release job states where it publishes; it must be where this version belongs.
 for (const [name, expected] of [
   ["COLMENIS_UPDATER_ENDPOINT", endpoint],
@@ -48,13 +59,18 @@ for (const [name, expected] of [
   );
 }
 // Linux entries are installer-specific: a deb install must never receive an AppImage.
-const assets = {
+const allAssets = {
   "darwin-aarch64": `Colmenis_${version}_aarch64.app.tar.gz`,
   "darwin-x86_64": `Colmenis_${version}_x64.app.tar.gz`,
   "windows-x86_64": `Colmenis_${version}_x64_unsigned.exe`,
   "linux-x86_64-deb": `Colmenis_${version}_amd64.deb`,
   "linux-x86_64-appimage": `Colmenis_${version}_x86_64.AppImage`,
 };
+const assets = Object.fromEntries(
+  Object.entries(allAssets).filter(
+    ([target]) => !channel.targets || channel.targets.includes(target),
+  ),
+);
 const usage =
   "Usage: preview-feed.mjs generate|verify <version> <asset-dir> <manifest-file> <macos-app-binary-file> [current-manifest-file]";
 
@@ -157,6 +173,14 @@ function verifySignature({ key, keyId }, archivePath, signaturePath) {
   );
   // Releases omit --app-version, so their trusted comments have no version field.
   // Version binding remains a separate signer/client/promotion migration.
+  // Dev builds are signed with --app-version and require it (requireSignedVersion).
+  if (channel.signedVersion) {
+    const signed = trusted
+      .split("\t")
+      .find((field) => field.startsWith("version:"))
+      ?.slice("version:".length);
+    assert.equal(signed, version, `Archive is not signed for ${version}`);
+  }
 }
 
 // The Windows and Linux build jobs check their own installed binaries.

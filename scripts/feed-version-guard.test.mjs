@@ -10,9 +10,16 @@ describe("compareVersions", () => {
     expect(compareVersions("1.0.2", "1.0.2")).toBe(0);
   });
 
+  it("orders dev builds by their run number, below their release", () => {
+    expect(compareVersions("1.0.2-dev.10", "1.0.2-dev.9")).toBe(1);
+    expect(compareVersions("1.0.2-dev.1", "1.0.2")).toBe(-1);
+    expect(compareVersions("1.0.3-dev.1", "1.0.2-dev.99")).toBe(1);
+  });
+
   it("rejects anything that is not X.Y.Z or X.Y.Z-beta.N", () => {
     expect(() => compareVersions("1.0", "1.0.0")).toThrow();
     expect(() => compareVersions("1.0.0-rc.1", "1.0.0")).toThrow();
+    expect(() => compareVersions("1.0.0-dev.0", "1.0.0")).toThrow();
     expect(() => compareVersions("01.0.0", "1.0.0")).toThrow();
   });
 });

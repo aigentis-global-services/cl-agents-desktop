@@ -46,7 +46,7 @@ fn main() {
     );
     build_identity::configure_native_build(&root);
     configure_nsec_backup();
-    configure_federated_identity();
+    let builderlab = configure_federated_identity();
     configure_enterprise_auth();
     // Release builds enable the updater only when both values are supplied; its
     // `plugins.updater` config comes from the same values via `tauri build --config`.
@@ -55,12 +55,22 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(colmenis_updater_enabled)");
     let configured = |name| std::env::var(name).is_ok_and(|value| !value.trim().is_empty());
     println!("cargo:rerun-if-env-changed=COLMENIS_UPDATER_CHANNELS");
-    update_channel_config::parse(
+    // The native app compiles only the channels for its own sign-in server.
+    let channels = update_channel_config::offered(
         std::env::var("COLMENIS_UPDATER_CHANNELS").ok().as_deref(),
+        builderlab.as_deref(),
+    )
+    .expect("Invalid update channel configuration");
+    update_channel_config::parse(
+        channels.as_deref(),
         std::env::var("COLMENIS_UPDATER_ENDPOINT").ok().as_deref(),
         configured("COLMENIS_UPDATER_PUBLIC_KEY"),
     )
     .expect("Invalid update channel configuration");
+    println!(
+        "cargo:rustc-env=COLMENIS_UPDATER_OFFERED_CHANNELS={}",
+        channels.unwrap_or_default()
+    );
     if configured("COLMENIS_UPDATER_PUBLIC_KEY") && configured("COLMENIS_UPDATER_ENDPOINT") {
         println!("cargo:rustc-cfg=colmenis_updater_enabled");
     }
@@ -383,7 +393,9 @@ fn configure_enterprise_auth() {
 
 const FEDERATED_IDENTITY: &str = "COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG";
 
-fn configure_federated_identity() {
+/// Compiles the trusted sign-in servers and returns the build's Builderlab
+/// origin (the first server), which selects its update channels.
+fn configure_federated_identity() -> Option<String> {
     println!("cargo:rerun-if-env-changed={FEDERATED_IDENTITY}");
     println!("cargo:rerun-if-env-changed=COLMENIS_BUILDERLAB_URL");
     println!("cargo:rerun-if-env-changed=COLMENIS_DEV_VIEWER");
@@ -397,6 +409,7 @@ fn configure_federated_identity() {
             serde_json::to_string(&servers).expect("public descriptors")
         );
     }
+    servers.first().map(|server| server.identity_origin.clone())
 }
 
 /// The compiled sign-in servers. The Builderlab URL is read as the plugin

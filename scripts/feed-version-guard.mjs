@@ -9,27 +9,35 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 const versionPattern =
-  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-beta\.([1-9]\d*))?$/;
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(beta|dev)\.([1-9]\d*))?$/;
 
 function parts(version) {
   const match = versionPattern.exec(version ?? "");
   assert.ok(match, `Invalid feed version: ${version}`);
-  return match
-    .slice(1)
-    .map((value) => (value === undefined ? null : BigInt(value)));
+  const [, major, minor, patch, tag, number] = match;
+  return {
+    release: [major, minor, patch].map(BigInt),
+    tag: tag ?? null,
+    number: number === undefined ? null : BigInt(number),
+  };
 }
 
-// SemVer precedence for X.Y.Z and X.Y.Z-beta.N: a beta sorts below its release.
+// SemVer precedence for X.Y.Z, X.Y.Z-beta.N and X.Y.Z-dev.N: a pre-release
+// sorts below its release, and its number compares numerically.
 export function compareVersions(left, right) {
   const a = parts(left);
   const b = parts(right);
   for (let i = 0; i < 3; i++) {
-    if (a[i] !== b[i]) return a[i] > b[i] ? 1 : -1;
+    if (a.release[i] !== b.release[i])
+      return a.release[i] > b.release[i] ? 1 : -1;
   }
-  if (a[3] === b[3]) return 0;
-  if (a[3] === null) return 1;
-  if (b[3] === null) return -1;
-  return a[3] > b[3] ? 1 : -1;
+  if (a.tag === b.tag) {
+    if (a.number === b.number) return 0;
+    return a.number > b.number ? 1 : -1;
+  }
+  if (a.tag === null) return 1;
+  if (b.tag === null) return -1;
+  return a.tag > b.tag ? 1 : -1;
 }
 
 export function assertPublishable(candidate, current) {

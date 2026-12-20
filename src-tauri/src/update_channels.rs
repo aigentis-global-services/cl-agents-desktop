@@ -8,7 +8,8 @@ pub(crate) fn compiled_config() -> Option<Config> {
         return None;
     }
     parse(
-        option_env!("COLMENIS_UPDATER_CHANNELS"),
+        // build.rs compiles only the channels offered to this build.
+        option_env!("COLMENIS_UPDATER_OFFERED_CHANNELS"),
         option_env!("COLMENIS_UPDATER_ENDPOINT"),
         option_env!("COLMENIS_UPDATER_PUBLIC_KEY").is_some_and(|key| !key.trim().is_empty()),
     )

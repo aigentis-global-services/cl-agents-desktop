@@ -180,8 +180,11 @@ export function createUpdates(
             error: null,
           };
           try {
+            // A build with one channel has nothing to choose.
             const saved =
-              host?.localStorage.getItem(CHANNEL_KEY) ?? config.default;
+              config.channels.length === 1
+                ? config.default
+                : (host?.localStorage.getItem(CHANNEL_KEY) ?? config.default);
             if (config.channels.some((channel) => channel.id === saved))
               channelState.selected = saved;
             else

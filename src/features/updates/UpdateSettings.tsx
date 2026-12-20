@@ -11,6 +11,7 @@ import { Button } from "../../shared/design-system/ui/Button";
 import { EmptyState } from "../../shared/design-system/ui/EmptyState";
 import { ArrowsClockwiseIcon } from "../../shared/design-system/icons";
 import { Header } from "../../shared/design-system/ui/Header";
+import { PreferenceRow } from "../../shared/design-system/ui/PreferenceRow";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
 import { Select } from "../../shared/design-system/ui/Select";
 import type { Updates } from "./updates";
@@ -105,7 +106,16 @@ export function UpdateSettings({
     <section aria-labelledby="update-settings-title">
       <Header id="update-settings-title" title="Software updates" />
       <div className="grid gap-section-gap">
-        {channel.channels.length > 0 && (
+        {channel.channels.length === 1 && selected && (
+          <SettingsGroup>
+            <PreferenceRow
+              title="Update channel"
+              subtitle="This build updates only from this channel."
+              trailing={selected.label}
+            />
+          </SettingsGroup>
+        )}
+        {channel.channels.length > 1 && (
           <SettingsGroup>
             <Select
               label="Update channel"
