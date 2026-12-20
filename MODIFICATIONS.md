@@ -113,7 +113,7 @@ history: names in earlier entries are the ones in use at the time.
   `allowed_channels` of the Beekeeper routes `list-agents` and `update-agent`.
   Each is offered only by servers that list the field.
 - Desktop release pipeline (REQ-004): release workflows run only in
-  `aigentis-global-services/buzz-app`, from protected `colmenis-v*` tags, and
+  `aigentis-global-services/cl-agents-desktop`, from protected `colmenis-v*` tags, and
   publish `Colmenis_*` artifacts. macOS apps are ad-hoc signed (no Developer ID
   or notarization yet) and the Windows installer is unsigned. The Tauri updater
   key is read from AWS Secrets Manager through GitHub OIDC in the
