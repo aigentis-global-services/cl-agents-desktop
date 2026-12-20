@@ -70,9 +70,8 @@ modules that own them). Never add new `buzz` names.
 ## Other programs' names
 
 - Programs and tools named by the core fork or the server: `buzz-acp`,
-  `buzz-agent`, `buzz-pi-acp`, `buzz-dev-mcp`, the `buzz-cli` package and the
-  `buzz` binary it builds, the `buzz-protection-v2` user agent, the
-  `buzz-agent` harness id.
+  `buzz-agent`, `buzz-pi-acp`, `buzz-dev-mcp`, the
+  `buzz-protection-v2` user agent, the `buzz-agent` harness id.
 - The classic app this app imports from: `xyz.block.buzz.app`, its
   `buzz-desktop` keychain service, its `buzz-communities` storage key, its
   `BUZZ_AGENT_*` and `BUZZ_ACP_MODEL` settings, `Buzz.app` paths, and the

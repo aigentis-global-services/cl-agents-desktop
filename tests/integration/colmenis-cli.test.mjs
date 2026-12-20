@@ -21,14 +21,13 @@ test("the bundled colmenis CLI builds from a pinned aigentis-global-services/cl-
     "https://github.com/aigentis-global-services/cl-agents-core.git",
   );
   assert.match(cliSource.rev, /^[0-9a-f]{40}$/);
-  // TODO(rename-cleanup): colmenis-cli once the core fork renames its CLI.
-  assert.equal(cliSource.package, "buzz-cli");
+  assert.equal(cliSource.package, "colmenis-cli");
 });
 
-test("the CLI the core fork builds is staged as colmenis", () => {
-  assert.deepEqual(cliBinary(false), { built: "buzz", staged: "colmenis" });
+test("the CLI the core fork builds is staged under its own name", () => {
+  assert.deepEqual(cliBinary(false), { built: "colmenis", staged: "colmenis" });
   assert.deepEqual(cliBinary(true), {
-    built: "buzz.exe",
+    built: "colmenis.exe",
     staged: "colmenis.exe",
   });
 });

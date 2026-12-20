@@ -7,21 +7,20 @@ import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // The desktop app no longer depends on the core fork's crates, so the CLI's
-// revision is pinned here: the revision the app built its CLI from before the
-// Colmenis rename. Move it forward deliberately, with the CLI contract test
+// revision is pinned here: the core fork's main after its Colmenis rename.
+// Move it forward deliberately, with the CLI contract test
 // (scripts/test-colmenis-cli.mjs).
 export const cliSource = {
   git: "https://github.com/aigentis-global-services/cl-agents-core.git",
-  rev: "e21606bf968b561106d6ca7272d1c6be4031366d",
-  // TODO(rename-cleanup): colmenis-cli once the core fork renames its CLI.
-  package: "buzz-cli",
+  rev: "814057546dfb72e3cc9e7de6ee731229097c90d9",
+  package: "colmenis-cli",
 };
 
-// The file the core fork's package builds, and the name it ships under.
+// The file the core fork's package builds, and the name it ships under. Both
+// are `colmenis`; the `buzz` link is made by the app (src-tauri/src/cli_link.rs).
 export function cliBinary(windows) {
   const exe = windows ? ".exe" : "";
-  // TODO(rename-cleanup): the core fork's CLI still builds as `buzz`.
-  return { built: `buzz${exe}`, staged: `colmenis${exe}` };
+  return { built: `colmenis${exe}`, staged: `colmenis${exe}` };
 }
 
 // The build depends only on the pinned revision, never on worktree sources, so
