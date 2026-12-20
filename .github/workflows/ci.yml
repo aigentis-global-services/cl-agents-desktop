@@ -395,7 +395,7 @@ jobs:
       COLMENIS_BROWSER_FIXTURE_DIR: target/ci-browser-fixture
     # Playwright sizes file-level shards by test count, not duration, so costly
     # files can share one. Each engine gets enough shards to keep its slowest
-    # well inside this deadline on slower runners, setup included: eighteen for
+    # well inside this deadline on slower runners, setup included: twenty-three for
     # WebKit, which runs slower, and eleven for Chromium. Size a count from
     # recent runs' per-test durations and `playwright test --list --shard=K/N`.
     # WebKit at fourteen: the slowest shard's summed test time reached 25
@@ -403,14 +403,18 @@ jobs:
     # with every test passing. Chromium at nine: the slowest shard summed 20.5
     # minutes, a 12.3-minute median job, and slower runners hit this deadline
     # with every test passing; at eleven it sums 17.8 minutes, a projected
-    # 10.5-minute job.
+    # 10.5-minute job. WebKit at eighteen: shard 11 held 91 tests summing 32
+    # minutes of test time and was cancelled at this deadline on main and on
+    # a pull request, while the median shard ran 8 minutes (a pull request's
+    # run, 2026-12-20). Eighteen leaves the slowest shard at 24.9 summed
+    # minutes; twenty-three at 17.3, matching Chromium's 17.8.
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         runner_class: *runner_class
         engine: [chromium, webkit]
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
         exclude:
           - { engine: chromium, shard: 12 }
           - { engine: chromium, shard: 13 }
@@ -419,9 +423,14 @@ jobs:
           - { engine: chromium, shard: 16 }
           - { engine: chromium, shard: 17 }
           - { engine: chromium, shard: 18 }
+          - { engine: chromium, shard: 19 }
+          - { engine: chromium, shard: 20 }
+          - { engine: chromium, shard: 21 }
+          - { engine: chromium, shard: 22 }
+          - { engine: chromium, shard: 23 }
         include:
           - { engine: chromium, shards: 11 }
-          - { engine: webkit, shards: 18 }
+          - { engine: webkit, shards: 23 }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
