@@ -545,10 +545,7 @@ async fn run_command(
         .iter()
         .filter(|(name, _)| {
             let name = name.as_encoded_bytes();
-            // TODO(rename-cleanup): `BUZZ_` is the prefix from before the rename.
-            !name.starts_with(b"COLMENIS_")
-                && !name.starts_with(b"BUZZ_")
-                && !name.starts_with(b"NOSTR_")
+            !name.starts_with(b"COLMENIS_") && !name.starts_with(b"NOSTR_")
         })
         .cloned()
         // After the filter, so a login shell cannot supply it: the command learns which

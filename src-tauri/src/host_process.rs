@@ -685,10 +685,6 @@ pub(crate) fn set_environment(
         command.env(name, value);
     }
     command.env("COLMENIS_VERSION", version);
-    // TODO(rename-cleanup): helpers that still read the names from before the
-    // Colmenis rename get the values the app set under those names too.
-    let legacy = colmenis_legacy_env::legacy_copies(command.as_std().get_envs());
-    command.envs(legacy);
     Ok(())
 }
 
@@ -734,8 +730,7 @@ fn set_claude_key(
 
 pub(crate) fn is_identity_variable(name: &OsStr) -> bool {
     let name = name.to_string_lossy().to_ascii_uppercase();
-    // TODO(rename-cleanup): `BUZZ_` is the prefix from before the Colmenis rename.
-    name.starts_with("COLMENIS_") || name.starts_with("BUZZ_") || name.starts_with("NOSTR_")
+    name.starts_with("COLMENIS_") || name.starts_with("NOSTR_")
 }
 
 pub(crate) fn remove_bundle_environment(command: &mut Command) {

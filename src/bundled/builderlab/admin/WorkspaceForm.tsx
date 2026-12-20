@@ -81,8 +81,8 @@ function initialDraft(
   const first = connection?.models[0]?.modelId ?? "";
   return {
     name: "",
-    harnesses: ["buzz-agent"],
-    defaultHarness: "buzz-agent",
+    harnesses: ["colmenis-agent"],
+    defaultHarness: "colmenis-agent",
     connectionId: connection?.connectionId ?? "",
     models: connection?.models.map((model) => model.modelId) ?? [],
     defaultModel: first,

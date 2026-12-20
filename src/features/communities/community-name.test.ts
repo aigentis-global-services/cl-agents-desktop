@@ -26,8 +26,8 @@ describe("communityName", () => {
   });
 });
 
-it("shortens a host whose relay still serves the name from before the Colmenis rename", () => {
-  expect(communityName("Buzz Relay", "foo.communities.colmenis.ai")).toBe(
+it("shortens a host whose relay serves the default name", () => {
+  expect(communityName("Colmenis Relay", "foo.communities.colmenis.ai")).toBe(
     "foo",
   );
 });

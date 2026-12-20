@@ -638,17 +638,10 @@ async fn the_listener_and_its_advertisement_start_without_agents() {
         body,
         json!({ "instance": "xyz.block.colmenis.test", "url": url })
     );
-    // Tools built before the Colmenis rename look under `.buzz-foundation`.
-    let previous = home
-        .path()
-        .join(".buzz-foundation/credential-providers/xyz.block.colmenis.test.json");
-    assert_eq!(
-        std::fs::read(&previous).unwrap(),
-        std::fs::read(&file).unwrap()
-    );
+    // The bundled CLI reads `.colmenis-foundation`; nothing goes under the old folder.
+    assert!(!home.path().join(".buzz-foundation").exists());
     super::super::advertise::remove(home.path(), "xyz.block.colmenis.test");
     assert!(!file.exists());
-    assert!(!previous.exists());
 }
 
 /// A sign-out the keychain refuses to save, after which the same account

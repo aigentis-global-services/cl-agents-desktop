@@ -17,12 +17,12 @@ history: names in earlier entries are the ones in use at the time.
   `com.colmenis.desktop`, data folders `~/.colmenis*`, BuilderLab routes
   `/api/goose/v1/colmenis/` and header `x-colmenis-community`). The vendored
   `buzz-audio-client` is `crates/audio-client` (`colmenis-audio-client`).
-  Earlier names keep working, each marked `TODO(rename-cleanup)`: `BUZZ_*`
-  variables are read when the `COLMENIS_*` one is unset, with a deprecation
-  warning; `buzz://` links open; saved `buzz.*` plugin ids, settings and
+  Earlier names keep working, each marked `TODO(rename-cleanup)`: `buzz://`
+  links open; saved `buzz.*` plugin ids, settings and
   local storage are read under their new names; data folders and keychain
   items of `com.colmenis.buzz.desktop` are moved or copied on first use; the
-  CLI is also installed as `buzz`. Values already stored on relays or in saved
+  CLI is also installed as `buzz`. `BUZZ_*` environment variables are no
+  longer read. Values already stored on relays or in saved
   files (Nostr tags such as `buzz-channel` and `buzz:workflow`, NIP-AP types
   `buzz.agent.*`, signature markers, IndexedDB names) keep their names behind
   named constants. `docs/REBRAND_KEEP.md` lists every remaining "Buzz".
@@ -34,8 +34,8 @@ history: names in earlier entries are the ones in use at the time.
   and every default that mirrors it point to the Colmenis hosts
   (`builderlab.colmenis.ai`, `*.relay.colmenis.ai`, `apps.colmenis.ai`)
   instead of Block's Builderlab hosts.
-- The hosted community suffix is a build input (`BUZZ_COMMUNITY_HOST_SUFFIX`).
-- No default Apps control plane (`BUZZ_BUILDERLAB_APPS_CONTROL_PLANE`).
+- The hosted community suffix is a build input (`COLMENIS_COMMUNITY_HOST_SUFFIX`).
+- No default Apps control plane (`COLMENIS_BUILDERLAB_APPS_CONTROL_PLANE`).
 - Window title is "Colmenis". Build profiles live in `config/colmenis/`.
 - Key recovery step-up: the restore sign-in sends `purpose=nsec_recovery`, and a
   403 `step_up_required` from recovery asks for a fresh sign-in instead of
@@ -62,7 +62,7 @@ history: names in earlier entries are the ones in use at the time.
 - Own updater feed (REQ-004): the feed generator and verifier
   (`scripts/preview-feed.mjs`) serves `Colmenis_*` assets from
   `https://updates.colmenis.ai/desktop/`, puts betas on the preview feed, and
-  checks signatures against the release build's `BUZZ_UPDATER_PUBLIC_KEY`
+  checks signatures against the release build's `COLMENIS_UPDATER_PUBLIC_KEY`
   instead of Block's pinned key. `docs/releases.md` describes the Colmenis feeds, tags and key
   custody; `docs/migrating-from-buzz.md` explains the manual move from Buzz.
 - Brand color tokens: `--brand-navy` `#0A2431`, `--brand-honey` `#DDA04A`,
@@ -81,7 +81,7 @@ history: names in earlier entries are the ones in use at the time.
   the installed app in any of its executables. The release publishes the
   platforms that built and names the missing ones
   (`scripts/pilot-release-assets.sh`).
-- Build-time Keychain prefix (`BUZZ_KEYCHAIN_PREFIX`, read by
+- Build-time Keychain prefix (`COLMENIS_KEYCHAIN_PREFIX`, read by
   `crates/credential-store/build.rs`): every Keychain service (`identity`,
   `agents`, `federated-session`, `agent-env`, `agent-env.agent`,
   `claude-api-key`, `jev-key`, `external-app-pairing.v1`, with their `.debug`

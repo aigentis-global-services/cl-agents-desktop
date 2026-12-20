@@ -3,8 +3,6 @@
 mod legacy_cli_invocation;
 
 fn main() -> std::process::ExitCode {
-    // TODO(rename-cleanup): settings named before the Colmenis rename.
-    colmenis_legacy_env::adopt();
     // Reject before native startup, including the single-instance plugin, which
     // would otherwise foreground the app and report success without doing work.
     if std::env::args_os()

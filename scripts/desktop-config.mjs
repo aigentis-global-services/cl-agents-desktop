@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseEnv } from "node:util";
-import { adoptLegacyEnv } from "./legacy-env.mjs";
 import { worktreeIcon } from "./worktree-icon.mjs";
 
 // The environment a launcher gives Tauri: the process plus every `COLMENIS_` value
@@ -20,17 +19,14 @@ export function launchEnvironment(root) {
     // Never echo the file: it can contain unrelated local credentials.
     if (error?.code !== "ENOENT") throw new Error("Could not read .env.local");
   }
-  const parsed = adoptLegacyEnv(
-    parseEnv(text.replace(/^\uFEFF/, "")),
-    ".env.local",
-  );
+  const parsed = parseEnv(text.replace(/^\uFEFF/, ""));
   const local = Object.entries(parsed).filter(
     ([name]) =>
       name.startsWith("COLMENIS_") && !name.startsWith("COLMENIS_UPDATER_"),
   );
   return {
     ...Object.fromEntries(local),
-    ...adoptLegacyEnv({ ...process.env }),
+    ...process.env,
   };
 }
 

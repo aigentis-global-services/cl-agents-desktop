@@ -17,7 +17,7 @@ import type {
 } from "./schema";
 
 const HARNESS_LABELS: Record<string, string> = {
-  "buzz-agent": "Colmenis agent",
+  "colmenis-agent": "Colmenis agent",
   goose: "Goose",
   "claude-code": "Claude Code",
 };

@@ -194,7 +194,11 @@ export function parseOrganization(value: unknown): Organization {
 // ---- Workspaces --------------------------------------------------------
 
 /** The harnesses this client knows by name; the set is open. */
-export const KNOWN_HARNESSES = ["buzz-agent", "goose", "claude-code"] as const;
+export const KNOWN_HARNESSES = [
+  "colmenis-agent",
+  "goose",
+  "claude-code",
+] as const;
 const WORKSPACE_STATUSES = ["active", "deleting"] as const;
 const VOLUME_STATES = ["provisioning", "ready", "failed", "purged"] as const;
 

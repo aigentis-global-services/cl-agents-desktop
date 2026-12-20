@@ -15,7 +15,6 @@ dependencies = [
  "colmenis-agent-controller",
  "colmenis-audio-client",
  "colmenis-credential-store",
- "colmenis-legacy-env",
  "colmenis-mesh-compute",
  "colmenis-nsec-backup",
  "colmenis-pairing",
@@ -1462,7 +1461,6 @@ dependencies = [
 name = "colmenis-agent-command"
 version = "0.1.0"
 dependencies = [
- "colmenis-legacy-env",
  "http-body-util",
  "hyper",
  "hyper-util",
@@ -1514,7 +1512,6 @@ dependencies = [
 name = "colmenis-credential-store"
 version = "0.1.0"
 dependencies = [
- "colmenis-legacy-env",
  "dirs 6.0.0",
  "keyring 3.6.3",
  "nix 0.31.3",
@@ -1544,10 +1541,6 @@ dependencies = [
  "thiserror 2.0.20",
  "uuid",
 ]
-
-[[package]]
-name = "colmenis-legacy-env"
-version = "0.1.0"
 
 [[package]]
 name = "colmenis-mesh-compute"
@@ -1635,7 +1628,6 @@ dependencies = [
  "cap-fs-ext",
  "cap-std",
  "colmenis-credential-store",
- "colmenis-legacy-env",
  "crc32fast",
  "dirs 6.0.0",
  "dotenvy",

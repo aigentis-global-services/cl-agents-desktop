@@ -94,8 +94,7 @@ const nativeSpawn = async (_id, options = {}) => {
       detached: true,
       env: Object.fromEntries(
         Object.entries(process.env).filter(
-          // TODO(rename-cleanup): BUZZ_ is the prefix from before the rename.
-          ([key]) => !/^(?:COLMENIS|BUZZ|NOSTR)_/.test(key),
+          ([key]) => !/^(?:COLMENIS|NOSTR)_/.test(key),
         ),
       ),
       stdio: ["pipe", "pipe", "pipe"],

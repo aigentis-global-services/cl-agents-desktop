@@ -176,7 +176,7 @@ it("keeps working when the server sends a value this client does not know", asyn
       workspaces: [
         wireWorkspace({
           status: "archived",
-          allowed_harnesses: ["buzz-agent", "future-harness"],
+          allowed_harnesses: ["colmenis-agent", "future-harness"],
           volume: { state: "snapshotting", used_gib: null, measured_at: null },
         }),
       ],
@@ -187,7 +187,7 @@ it("keeps working when the server sends a value this client does not know", asyn
   expect(page.nextCursor).toBe("c2");
   expect(page.items[0]).toMatchObject({
     status: "unknown",
-    allowedHarnesses: ["buzz-agent", "future-harness"],
+    allowedHarnesses: ["colmenis-agent", "future-harness"],
     volume: { state: "unknown", usedGib: null },
   });
   const connection = await (async () => {
@@ -336,8 +336,8 @@ it("creates with the idempotency key it is given and a snake_case body", async (
     "11111111-1111-4111-8111-111111111111",
     {
       name: "Research",
-      allowedHarnesses: ["buzz-agent"],
-      defaultHarness: "buzz-agent",
+      allowedHarnesses: ["colmenis-agent"],
+      defaultHarness: "colmenis-agent",
       connectionId: "c1",
       allowedModels: ["m1"],
       defaultModel: { modelId: "m1", reasoningEffort: "low" },
@@ -348,8 +348,8 @@ it("creates with the idempotency key it is given and a snake_case body", async (
     org_id: ORG_ID,
     idempotency_key: "11111111-1111-4111-8111-111111111111",
     name: "Research",
-    allowed_harnesses: ["buzz-agent"],
-    default_harness: "buzz-agent",
+    allowed_harnesses: ["colmenis-agent"],
+    default_harness: "colmenis-agent",
     connection_id: "c1",
     allowed_models: ["m1"],
     default_model: { model_id: "m1", reasoning_effort: "low" },
@@ -608,7 +608,7 @@ it("reads agents with their filters and paging, and sends the actions as the con
     name: "Ops helper",
     ownerSubject: "8c1e0000-subject-ana",
     workspaceId: WS_RESEARCH,
-    harness: "buzz-agent",
+    harness: "colmenis-agent",
     modelId: "claude-sonnet-4-5",
     status: "active",
     runtimeState: "running",

@@ -505,8 +505,6 @@ fn arguments(args: &[String], catalog: &Value) -> Result<(String, Value)> {
     Ok((name.clone(), arguments))
 }
 fn main() {
-    // TODO(rename-cleanup): settings named before the Colmenis rename.
-    colmenis_legacy_env::adopt();
     let result = (|| -> Result<i32> {
         let args: Vec<_> = std::env::args().collect();
         #[cfg(unix)]

@@ -476,8 +476,8 @@ export function createFakeAdmin(
       const created = wireWorkspace({
         workspace_id: `01930000-0000-7000-8000-${String(state.nextId++).padStart(12, "0")}`,
         name: body.name,
-        allowed_harnesses: body.allowed_harnesses ?? ["buzz-agent"],
-        default_harness: body.default_harness ?? "buzz-agent",
+        allowed_harnesses: body.allowed_harnesses ?? ["colmenis-agent"],
+        default_harness: body.default_harness ?? "colmenis-agent",
         connection_id: body.connection_id ?? CONN_AIGENTIS,
         allowed_models: body.allowed_models,
         default_model: body.default_model,

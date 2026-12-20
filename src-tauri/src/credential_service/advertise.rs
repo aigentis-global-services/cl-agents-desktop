@@ -1,7 +1,6 @@
 //! The advertisement a command-line tool discovers this app by:
 //! `~/.colmenis-foundation/credential-providers/<instance>.json`, `{instance,url}`.
-//! It holds no secret; written atomically, removed on quit. A copy goes under
-//! `~/.buzz-foundation` too, where CLIs built before the Colmenis rename look.
+//! It holds no secret; written atomically, removed on quit.
 use std::path::{Path, PathBuf};
 
 pub(crate) fn path(home: &Path, instance: &str) -> PathBuf {
@@ -9,16 +8,9 @@ pub(crate) fn path(home: &Path, instance: &str) -> PathBuf {
         .join(format!("{instance}.json"))
 }
 
-// TODO(rename-cleanup): stop writing it once the bundled CLI reads `.colmenis-foundation`.
-fn previous_path(home: &Path, instance: &str) -> PathBuf {
-    home.join(".buzz-foundation/credential-providers")
-        .join(format!("{instance}.json"))
-}
-
 #[cfg(unix)]
 pub(crate) fn write(home: &Path, instance: &str, url: &str) -> std::io::Result<()> {
-    write_at(&path(home, instance), instance, url)?;
-    write_at(&previous_path(home, instance), instance, url)
+    write_at(&path(home, instance), instance, url)
 }
 
 #[cfg(unix)]
@@ -46,5 +38,4 @@ fn write_at(file: &Path, instance: &str, url: &str) -> std::io::Result<()> {
 
 pub(crate) fn remove(home: &Path, instance: &str) {
     let _ = std::fs::remove_file(path(home, instance));
-    let _ = std::fs::remove_file(previous_path(home, instance));
 }
