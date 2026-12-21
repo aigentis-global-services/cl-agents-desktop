@@ -41,6 +41,10 @@ import { hostedAgentSettings } from "./service";
 import { applyApps } from "./apps";
 import { createOrganizationsClient } from "./organizations/client";
 import { createOrganizationContext } from "./organizations/context";
+import { createOnboardingClient } from "./onboarding/client";
+import { communityHostSuffix } from "./onboarding/model";
+import { OrganizationOnboarding } from "./onboarding/OrganizationOnboarding";
+import { useAccountStatus } from "./onboarding/use-account-status";
 
 const CREATE_DISMISSED = "builderlab:create-dismissed";
 const noSubscription = () => () => {};
@@ -60,6 +64,9 @@ export const inject = [
   ...(nativeBuilderlab() ? ["federatedIdentity"] : []),
 ];
 export const apply: PluginModule["apply"] = (ctx) => {
+  // Settings can render again after this context is gone, when a late reply
+  // arrives; the service is read once, here.
+  const agentService = ctx.agents;
   // Builderlab signs in with the native NIP-FI session, or in live
   // development with the broker's. A build with neither has no Builderlab.
   const dev = brokerBuilderlab() ? createDevSession() : undefined;
@@ -143,6 +150,46 @@ export const apply: PluginModule["apply"] = (ctx) => {
   if (scopes && organizations) {
     ctx.effect(() => () => organizations.dispose());
     scopes.register(organizations.scope);
+  }
+  const onboardingClient = createOnboardingClient(session);
+  // An account in no organization is told once per sign-in where to create one.
+  const notices = loginAvailable ? ctx.reflect.get("notices") : undefined;
+  if (notices) {
+    let prompted: unknown;
+    ctx.effect(() => {
+      const controller = new AbortController();
+      const prompt = () => {
+        if (session.snapshot().status !== "signed-in") return;
+        const credential = session.credential();
+        if (prompted === credential) return;
+        prompted = credential;
+        void onboardingClient
+          .status(controller.signal)
+          .then(async (status) => {
+            if (!status.needsOrganization) return;
+            const picked = await notices.show(
+              {
+                title: "Set up your organization",
+                description:
+                  "Your account isn’t part of an organization yet. Create one to start a community for your team and agents.",
+                actions: [
+                  { id: "set-up", label: "Set up", prominent: true },
+                  { id: "later", label: "Later" },
+                ],
+              },
+              { signal: controller.signal },
+            );
+            if (picked === "set-up") openSettings("block.builderlab/login");
+          })
+          .catch(() => {});
+      };
+      prompt();
+      const stop = session.subscribe(prompt);
+      return () => {
+        stop();
+        controller.abort();
+      };
+    });
   }
   const agents = createAgentClient(agentSession);
   const admin = createAdminClient(session);
@@ -342,6 +389,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
       organizations?.subscribe ?? noSubscription,
       () => organizations?.activeOrganization(),
     );
+    const account = useAccountStatus(onboardingClient, session);
     const agentServer =
       agentSession.providerName !== session.providerName
         ? agentSession.providerName
@@ -352,7 +400,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
         : undefined;
     const createRequested =
       route?.version === 1 && route.params === "create-community";
-    const saved = useAgentsSnapshot(ctx.agents);
+    const saved = useAgentsSnapshot(agentService);
     const [communityOverview, setCommunityOverview] =
       useState<OverviewSnapshot>({ kind: "pending" });
     const [agentOverview, setAgentOverview] = useState<OverviewSnapshot>({
@@ -364,6 +412,24 @@ export const apply: PluginModule["apply"] = (ctx) => {
         active={active}
         initialSection={createRequested ? "communities" : undefined}
         keepAccountVisible={state.status !== "signed-in"}
+        onboarding={
+          state.status === "signed-in" && account.status?.needsOrganization ? (
+            <OrganizationOnboarding
+              client={onboardingClient}
+              status={account.status}
+              suffix={communityHostSuffix(
+                ctx.reflect.get("federatedIdentity")?.snapshot().authority
+                  ?.communityHosts ?? [],
+              )}
+              onOpenCommunity={(host) => {
+                ctx.communityJoin?.open(`wss://${host}`);
+                // The account now has an organization.
+                account.reload();
+                void organizations?.refresh();
+              }}
+            />
+          ) : undefined
+        }
         summaries={{ communities: communityOverview, agents: agentOverview }}
         agentServer={agentServer}
         account={

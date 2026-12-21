@@ -344,6 +344,24 @@ workspace) authorizes every call. Nothing is read until the section is opened.
   chooser and every saved community, as before. The active organization is
   client state; the `x-colmenis-organization` header is not sent yet because
   no route reads it and a body's `org_id` wins.
+- Organization onboarding. When `GET v1/auth/me` says
+  `account_status: ACCOUNT_STATUS_NEEDS_ORGANIZATION`, Builderlab Settings
+  opens with "Create your organization" and a notice points to it once per
+  sign-in. The form takes the organization's name and an address (the
+  organization slug, 3 to 30 lowercase letters and digits, fixed once
+  created). The address follows the name through `organizations/slug-suggestion`
+  until it is edited, and a typed address is checked live. The host preview is
+  `<slug>-general.<suffix>`, the suffix being the build's first `*.` community
+  host pattern. `organizations/create` is sent with a UUID idempotency key that
+  is kept for the same name and address and replaced when either changes. A 202
+  (provisioning) and a 503 or network failure repeat the call with the same
+  key, after `Retry-After` when given (else 2 s growing to 30 s), for up to 11
+  minutes, the server abandoning an organization still provisioning after 10.
+  `slug_taken` and `slug_reserved` show on the address; `name_taken`,
+  `limit_reached`, `email_not_verified`, `rate_limited` and the others show in
+  words below the form. An account whose `capabilities.can_create_organization`
+  is not literally true is told to ask an administrator and is offered no
+  create button.
 - `Integrations` connects Odoo (`integrations/*`, `docs/admin-api-contract.md`
   section 4.10 and 5.11 in the workspace repository): the API key of a
   dedicated Odoo user, the areas (contacts, sales, inventory, read only) and the

@@ -133,6 +133,12 @@ if that desktop app is up and running.
   Choose one to see only its communities; you stay signed in. Communities you
   were invited to as a guest are under **Guest access**, and you only see the
   channels you were invited to. A community you lost access to leaves the list.
+- **Your first organization.** If your account isn't part of an organization,
+  **Settings → Builderlab** opens with **Create your organization**. Type its
+  name and check the address, which can't be changed later, then choose
+  **Create organization**. Colmenis sets up the organization and its first
+  community, General. If it says it can't create one, ask an administrator to
+  invite you.
 - **Phone.** **Settings → Mobile app** signs the phone in with the same account,
   or pairs it with a QR code.
 

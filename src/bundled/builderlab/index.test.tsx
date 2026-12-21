@@ -1209,6 +1209,8 @@ it.for([
           "list-agents",
           "me",
           "me",
+          // The onboarding status of the account, read by Settings.
+          "me",
         ]),
       );
       const sync = identity
