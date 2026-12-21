@@ -459,6 +459,9 @@ const BUILDERLAB_FI_ROUTES: &[&str] = &[
     "v1/colmenis/communities/joined",
     // The organizations the account belongs to (organization model).
     "v1/colmenis/organizations/list",
+    // Self-service onboarding of an account in no organization.
+    "v1/colmenis/organizations/slug-suggestion",
+    "v1/colmenis/organizations/create",
     "v1/colmenis/known-communities/list",
     "v1/colmenis/known-communities/add",
     "v1/colmenis/known-communities/remove",

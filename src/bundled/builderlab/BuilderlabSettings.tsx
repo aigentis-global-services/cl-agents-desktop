@@ -75,6 +75,7 @@ export function BuilderlabSettings({
   communities,
   agents,
   organization,
+  onboarding,
   summaries,
   agentServer,
 }: {
@@ -88,6 +89,9 @@ export function BuilderlabSettings({
   /** The organization admin section, for an account that administers one.
    * Built only once it has been opened, so nothing is read before then. */
   organization?: ((navigation: ReactNode) => ReactNode) | undefined;
+  /** The create-your-organization screen, for an account in none; shown
+   * above everything else. */
+  onboarding?: ReactNode;
   summaries?: Partial<Record<Section, OverviewSnapshot>>;
   /** The sign-in server remote agents use, when it is not this account's. */
   agentServer?: string | undefined;
@@ -161,6 +165,11 @@ export function BuilderlabSettings({
               : "Builderlab"
           }
         />
+      )}
+      {onboarding && (
+        <div hidden={!!selected} inert={!!selected} className="mb-4">
+          {onboarding}
+        </div>
       )}
       <div className={styles.account} hidden={hideAccount} inert={hideAccount}>
         <SettingsGroup layout="form">{account}</SettingsGroup>
