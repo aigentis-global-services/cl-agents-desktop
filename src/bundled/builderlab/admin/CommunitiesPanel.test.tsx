@@ -59,7 +59,9 @@ it("keeps the Workspaces section while Builderlab names no communities", async (
 
 it("replaces Workspaces by Community settings once the organization's communities are known", async () => {
   mount();
-  expect(await screen.findByRole("tab", { name: "Community settings" })).toBeVisible();
+  expect(
+    await screen.findByRole("tab", { name: "Community settings" }),
+  ).toBeVisible();
   expect(screen.queryByRole("tab", { name: "Workspaces" })).toBeNull();
 });
 
@@ -89,7 +91,9 @@ const base = (id: string) => ({
 
 it("edits a community's settings and sends only what changed with its revision", async () => {
   const h = mount();
-  await h.user.click(await screen.findByRole("tab", { name: "Community settings" }));
+  await h.user.click(
+    await screen.findByRole("tab", { name: "Community settings" }),
+  );
   const button = await screen.findByRole("button", {
     name: "Settings of General",
   });
@@ -118,7 +122,9 @@ it("edits a community's settings and sends only what changed with its revision",
 
 it("does not overwrite another admin's change and offers the latest", async () => {
   const h = mount();
-  await h.user.click(await screen.findByRole("tab", { name: "Community settings" }));
+  await h.user.click(
+    await screen.findByRole("tab", { name: "Community settings" }),
+  );
   const button = await screen.findByRole("button", {
     name: "Settings of General",
   });
