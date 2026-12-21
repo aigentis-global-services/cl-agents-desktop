@@ -922,6 +922,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
           onInviteClose={closeJoin}
           settingsCards={services.settingsCards}
           accountActions={services.accountActions}
+          communityScopes={services.communityScopes}
           appearance={services.appearance}
           pluginRecommendations={pluginRecommendations}
           searchServices={services}

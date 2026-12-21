@@ -128,6 +128,11 @@ if that desktop app is up and running.
 - **More communities.** Use **Join a community** in the community picker with an
   invite link or address. To bring people in, use **Invite to community** there
   or in **Membership**.
+- **Organizations.** When your account belongs to more than one organization,
+  the community picker has an **Organization** list above the communities.
+  Choose one to see only its communities; you stay signed in. Communities you
+  were invited to as a guest are under **Guest access**, and you only see the
+  channels you were invited to. A community you lost access to leaves the list.
 - **Phone.** **Settings → Mobile app** signs the phone in with the same account,
   or pairs it with a QR code.
 

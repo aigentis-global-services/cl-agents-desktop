@@ -1581,3 +1581,50 @@ it("badges other communities' unread on their rows and the closed switcher", () 
   change(new Map());
   expect(row("Secondary")).toHaveAccessibleName("Switch to Secondary");
 });
+
+it("lists only what the plugin's scope leaves in, and choosing another option moves the view without leaving the app", () => {
+  const h = harness({ selected: primary });
+  let state = {
+    options: [
+      { id: "one", label: "First org" },
+      { id: "two", label: "Second org" },
+    ],
+    selected: "one" as string | undefined,
+    hidden: new Set<string>([secondary]),
+  };
+  const listeners = new Set<() => void>();
+  const choose = vi.fn((id: string) => {
+    state = { ...state, selected: id, hidden: new Set([primary]) };
+    for (const listener of listeners) listener();
+    return secondary;
+  });
+  const scope = Object.freeze({
+    id: "organizations",
+    label: "Organization",
+    state: () => state,
+    subscribe: (listener: () => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    select: choose,
+  });
+  const scopes = {
+    snapshot: () => [scope] as never,
+    subscribe: () => () => {},
+  };
+  render(<CommunityPicker communities={h.communities} scopes={scopes} />);
+  expect(
+    screen.queryByRole("button", { name: "Switch to Secondary" }),
+  ).not.toBeInTheDocument();
+  expect(button("Primary")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "First org" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Second org" }));
+  expect(choose).toHaveBeenCalledWith("two");
+  // The community in view is now hidden, so the picker opens the option's own.
+  expect(h.select).toHaveBeenCalledWith(secondary);
+});

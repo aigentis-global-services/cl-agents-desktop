@@ -26,6 +26,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import type { SettingsCards } from "../../features/settings/service";
 import type { RegisteredPage } from "../../features/pages/service";
 import type { AccountActionsService } from "../../features/account-actions/service";
+import type { CommunityScopesService } from "../../features/communities/scopes";
 import type { Communities } from "../../features/communities/service";
 import type { CommunityUnreads } from "../../features/notifications/community-unread";
 import type { FederatedIdentity } from "../../features/federated-identity/service";
@@ -88,6 +89,7 @@ function AppShellContent({
   settingsCards,
   federatedIdentity,
   accountActions,
+  communityScopes,
   appearance,
   pluginRecommendations = 0,
   searchServices,
@@ -126,6 +128,8 @@ function AppShellContent({
   settingsCards?: SettingsCards | undefined;
   federatedIdentity?: FederatedIdentity | undefined;
   accountActions: AccountActionsService;
+  /** Narrows the community switcher, such as to one organization. */
+  communityScopes?: CommunityScopesService | undefined;
   appearance: Appearance;
   /** Managed plugin recommendations awaiting review, pointed out beside Plugins. */
   pluginRecommendations?: number;
@@ -394,6 +398,7 @@ function AppShellContent({
               joinReports={joinReports}
               onInviteClose={onInviteClose}
               settingsCards={settingsCards}
+              scopes={communityScopes}
               federatedIdentity={federatedIdentity}
               onSelect={onCommunitySelect}
               onOpenTarget={onOpenTarget}

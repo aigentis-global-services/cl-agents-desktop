@@ -39,8 +39,11 @@ import { brokerApi, createApi } from "./communities/api";
 import { createNativeBackend } from "./communities/native";
 import { hostedAgentSettings } from "./service";
 import { applyApps } from "./apps";
+import { createOrganizationsClient } from "./organizations/client";
+import { createOrganizationContext } from "./organizations/context";
 
 const CREATE_DISMISSED = "builderlab:create-dismissed";
+const noSubscription = () => () => {};
 
 export const inject = [
   "host",
@@ -126,6 +129,21 @@ export const apply: PluginModule["apply"] = (ctx) => {
         knownCommunities: ctx.knownCommunities,
       }),
     );
+  // The organization the person works in. The switcher lists that
+  // organization's communities; choosing another needs no new sign-in.
+  const scopes = loginAvailable
+    ? ctx.reflect.get("communityScopes")
+    : undefined;
+  const organizations = scopes
+    ? createOrganizationContext({
+        client: createOrganizationsClient(session),
+        session,
+      })
+    : undefined;
+  if (scopes && organizations) {
+    ctx.effect(() => () => organizations.dispose());
+    scopes.register(organizations.scope);
+  }
   const agents = createAgentClient(agentSession);
   const admin = createAdminClient(session);
   if (loginAvailable)
@@ -320,6 +338,10 @@ export const apply: PluginModule["apply"] = (ctx) => {
   }) => {
     const state = useSyncExternalStore(session.subscribe, session.snapshot);
     useSyncExternalStore(agentSession.subscribe, agentSession.snapshot);
+    const activeOrganization = useSyncExternalStore(
+      organizations?.subscribe ?? noSubscription,
+      () => organizations?.activeOrganization(),
+    );
     const agentServer =
       agentSession.providerName !== session.providerName
         ? agentSession.providerName
@@ -381,6 +403,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
                 <AdminPanel
                   key={state.account?.subject}
                   client={admin}
+                  preferredOrgId={activeOrganization}
                   navigation={back}
                 />
               )

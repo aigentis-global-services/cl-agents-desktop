@@ -21,6 +21,7 @@ import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
 import { Button } from "../../shared/design-system/ui/Button";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import {
+  BuildingIcon,
   GlobeIcon,
   PlusIcon,
   UsersPlusIcon,
@@ -44,6 +45,11 @@ import type { FederatedIdentity } from "../federated-identity/service";
 import type { JoinRequest } from "./invite-intent";
 import { CommunityPickerItem, MEMBERSHIP_SECTION } from "./CommunityPickerItem";
 import { communityDestination } from "./destination";
+import {
+  hiddenByScope,
+  NO_SCOPE_STATE,
+  type CommunityScopesService,
+} from "./scopes";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import {
   PopoverRoot,
@@ -96,6 +102,7 @@ export function CommunityPicker({
   onSelect,
   onOpenTarget,
   settingsCards,
+  scopes,
   open,
   onOpenChange,
 }: {
@@ -114,6 +121,8 @@ export function CommunityPicker({
   joinReports?: JoinReports | undefined;
   onInviteClose?: ((requestId: string) => void) | undefined;
   settingsCards?: Pick<SettingsCards, "subscribe" | "has"> | undefined;
+  /** A plugin's scope narrows the list, such as to one organization. */
+  scopes?: Pick<CommunityScopesService, "snapshot" | "subscribe"> | undefined;
   onSelect?: ((id: string | null) => void) | undefined;
   /** Menu destinations (Invites, hosting) open through the host's navigation. */
   onOpenTarget?: ((target: OpenTarget) => void) | undefined;
@@ -255,6 +264,37 @@ export function CommunityPicker({
     notify(...departedText(communityActionLabel(membership), result));
     setLeaving(null);
   };
+  const scope = useSyncExternalStore(
+    scopes?.subscribe ?? noSubscription,
+    () => scopes?.snapshot()[0],
+  );
+  const scopeState = useSyncExternalStore(
+    scope?.subscribe ?? noSubscription,
+    () => scope?.state() ?? NO_SCOPE_STATE,
+  );
+  const shown = client.memberships.filter(
+    (membership) => !hiddenByScope(scopeState, membership.id),
+  );
+  // Choosing another option may hide the community in view; the person lands
+  // on the option's own community rather than on one it no longer lists.
+  const chooseScope = (optionId: string) => {
+    if (!scope) return;
+    const origin = scope.select(optionId);
+    const current = client.memberships.find(
+      (membership) => membership.id === client.selected,
+    );
+    if (!current || !hiddenByScope(scope.state(), current.id)) return;
+    const next =
+      origin &&
+      client.memberships.find((membership) => {
+        try {
+          return communityDestination(membership.id).url === origin;
+        } catch {
+          return false;
+        }
+      });
+    if (next) select(next.id);
+  };
   const active = client.memberships.find(
     (membership) => membership.id === client.selected,
   );
@@ -354,6 +394,25 @@ export function CommunityPicker({
                   : triggerRef.current
             }
           >
+            {scope && scopeState.options.length > 1 && (
+              <section aria-label={scope.label} className="grid">
+                <p className="m-0 px-3 py-1 text-caption text-subtle">
+                  {scope.label}
+                </p>
+                {scopeState.options.map((option) => (
+                  <NavigationItem
+                    key={option.id}
+                    label={option.label}
+                    selected={scopeState.selected === option.id}
+                    aria-current={
+                      scopeState.selected === option.id ? "true" : undefined
+                    }
+                    icon={<BuildingIcon size={20} />}
+                    onClick={() => chooseScope(option.id)}
+                  />
+                ))}
+              </section>
+            )}
             <NavigationItem
               label="Personal space"
               selected={client.selected === null}
@@ -374,7 +433,7 @@ export function CommunityPicker({
                   communities.reorder(String(active.id), String(over.id));
               }}
             >
-              {client.memberships.map((membership, index, all) => {
+              {shown.map((membership, index, all) => {
                 const selected = client.selected === membership.id;
                 const previous = all[index - 1];
                 const next = all[index + 1];

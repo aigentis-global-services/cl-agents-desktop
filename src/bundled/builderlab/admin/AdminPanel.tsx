@@ -46,16 +46,26 @@ type Tab =
  */
 export function AdminPanel({
   client,
+  preferredOrgId,
   navigation,
 }: {
   client: AdminClient;
+  /** The organization the person works in; shown first. */
+  preferredOrgId?: string | undefined;
   navigation?: ReactNode;
 }) {
   const organizations = useLoad(
     (signal) => client.organizations(signal),
     "orgs",
   );
-  const [chosen, setChosen] = useState<string>();
+  // A choice made here holds only until the active organization changes
+  // elsewhere, which moves the panel with it.
+  const [choice, setChoice] = useState<{
+    id: string;
+    preferred: string | undefined;
+  }>();
+  const chosen =
+    choice && choice.preferred === preferredOrgId ? choice.id : undefined;
   const [tab, setTab] = useState<Tab>("organization");
   // Reading an organization nobody has set up yet sets it up, with its
   // aiGentis-billed model connection: ask before the first read.
@@ -95,7 +105,10 @@ export function AdminPanel({
         />
       </>
     );
-  const org = list.find((o) => o.orgId === chosen) ?? list[0];
+  const org =
+    list.find((o) => o.orgId === chosen) ??
+    list.find((o) => o.orgId === preferredOrgId) ??
+    list[0];
   if (!org) return heading;
   if (org.status === "not_provisioned" && !setUp.has(org.orgId))
     return (
@@ -124,7 +137,7 @@ export function AdminPanel({
           variant="field"
           label="Organization"
           value={org.orgId}
-          onValueChange={setChosen}
+          onValueChange={(id) => setChoice({ id, preferred: preferredOrgId })}
           groups={[
             {
               label: "",
