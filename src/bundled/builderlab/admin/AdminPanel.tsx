@@ -206,7 +206,7 @@ function OrganizationTabs({
           },
           {
             value: "workspaces",
-            label: byCommunity ? "Communities" : "Workspaces",
+            label: byCommunity ? "Community settings" : "Workspaces",
             icon: byCommunity ? (
               <GlobeIcon size={16} />
             ) : (

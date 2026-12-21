@@ -109,7 +109,7 @@ if that desktop app is up and running.
     Attention, Claude, GitHub, Focus and so on).
     In Builderlab, an organization administrator also sees **Organization**:
     status and limits, **Workspaces** (create, edit, delete, restore, and who
-    is in each; **Communities** instead once your organization uses them,
+    is in each; **Community settings** instead once your organization uses them,
     with each community's harnesses, models, limits and local agent budget), **Users** (everyone in the organization with their roles as
     of their last sign-in, their agents and this month's spend; read-only),
     **Agents** (hosted agents: suspend, resume, copy to another community or
