@@ -456,6 +456,9 @@ const BUILDERLAB_FI_ROUTES: &[&str] = &[
     "v1/colmenis/communities/unarchive",
     "v1/colmenis/communities/delete",
     "v1/colmenis/communities/transfer",
+    "v1/colmenis/communities/joined",
+    // The organizations the account belongs to (organization model).
+    "v1/colmenis/organizations/list",
     "v1/colmenis/known-communities/list",
     "v1/colmenis/known-communities/add",
     "v1/colmenis/known-communities/remove",

@@ -330,6 +330,20 @@ workspace) authorizes every call. Nothing is read until the section is opened.
   `available` (granted by aiGentis, documents live in AWS) and edits or
   removes it. A server without the routes (404) says the section is not
   available yet; the other sections keep working.
+- Organization switcher. The community switcher lists one organization's
+  communities at a time. The plugin reads `organizations/list` and
+  `communities/joined` at sign-in, every five minutes and when the window
+  becomes visible, registers a `communityScopes` scope and keeps the chosen
+  organization on the device, per account. Choosing another organization needs
+  no new sign-in: it changes which communities are listed, and the admin panel
+  opens on it. A community is hidden when it belongs to another organization,
+  is archived, or was listed before and no longer is (the person lost access).
+  A person who is only a guest somewhere finds those communities under "Guest
+  access"; the relay limits a guest to its invited channels. Relays Builderlab
+  does not list stay visible. A server without the routes (404) shows no
+  chooser and every saved community, as before. The active organization is
+  client state; the `x-colmenis-organization` header is not sent yet because
+  no route reads it and a body's `org_id` wins.
 - `Integrations` connects Odoo (`integrations/*`, `docs/admin-api-contract.md`
   section 4.10 and 5.11 in the workspace repository): the API key of a
   dedicated Odoo user, the areas (contacts, sales, inventory, read only) and the
