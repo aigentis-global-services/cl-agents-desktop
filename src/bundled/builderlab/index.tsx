@@ -64,6 +64,9 @@ export const inject = [
   ...(nativeBuilderlab() ? ["federatedIdentity"] : []),
 ];
 export const apply: PluginModule["apply"] = (ctx) => {
+  // Settings can render again after this context is gone, when a late reply
+  // arrives; the service is read once, here.
+  const agentService = ctx.agents;
   // Builderlab signs in with the native NIP-FI session, or in live
   // development with the broker's. A build with neither has no Builderlab.
   const dev = brokerBuilderlab() ? createDevSession() : undefined;
@@ -397,7 +400,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
         : undefined;
     const createRequested =
       route?.version === 1 && route.params === "create-community";
-    const saved = useAgentsSnapshot(ctx.agents);
+    const saved = useAgentsSnapshot(agentService);
     const [communityOverview, setCommunityOverview] =
       useState<OverviewSnapshot>({ kind: "pending" });
     const [agentOverview, setAgentOverview] = useState<OverviewSnapshot>({
