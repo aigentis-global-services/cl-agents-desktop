@@ -427,7 +427,10 @@ it("sends the picture when provisioning and publishes profile changes through Be
     pubkey,
     picture,
   });
-  expect(h.bodies()[0]).toMatchObject({ agent_picture_url: picture });
+  expect(h.bodies()[0]).toMatchObject({
+    agent_picture_url: picture,
+    community_url: provision.community,
+  });
   await h.remote.profile({
     pubkey,
     community: provision.community,

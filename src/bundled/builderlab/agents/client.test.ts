@@ -703,6 +703,52 @@ it("registers with a saved UUID and submits the supplied owner proof", async () 
     }),
   );
 });
+it("registers in the chosen community and explains community refusals", async () => {
+  const h = await fixture();
+  vi.mocked(h.host.request).mockResolvedValueOnce(
+    response({
+      status: 1,
+      agent_id: row.agent_id,
+      agent_pubkey: row.agent_pubkey,
+    }),
+  );
+  await h.client.register(
+    "Helper",
+    h.signal,
+    h.retain,
+    undefined,
+    "wss://agent.example",
+  );
+  expect(
+    JSON.parse(vi.mocked(h.host.request).mock.calls[0]?.[0].body ?? "{}"),
+  ).toEqual({
+    agent_name: "Helper",
+    idempotency_key: expect.any(String),
+    community_url: "wss://agent.example",
+  });
+  const refusals: [number, string, string][] = [
+    [404, "not_found", "not available to your account"],
+    [403, "authorization_denied", "Guests cannot create agents"],
+    [403, "organization_suspended", "organization is suspended"],
+  ];
+  for (const [status, code, message] of refusals) {
+    vi.mocked(h.host.request).mockResolvedValueOnce(
+      response({ error: { code, message: "x" } }, status),
+    );
+    await expect(
+      h.client.register(
+        "Other",
+        h.signal,
+        h.retain,
+        undefined,
+        "wss://agent.example",
+      ),
+    ).rejects.toMatchObject({
+      status,
+      message: expect.stringContaining(message),
+    });
+  }
+});
 it("registers with a picture and replays it unchanged", async () => {
   const h = await fixture();
   const registered = response({
