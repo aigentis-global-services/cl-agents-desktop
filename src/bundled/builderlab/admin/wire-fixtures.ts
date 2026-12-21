@@ -4,6 +4,8 @@
 export const ORG_ID = "0b6c1f0e-5d2a-4c35-9f0e-6a2b7a1c3d11";
 export const WS_RESEARCH = "01930000-0000-7000-8000-000000000001";
 export const WS_OPS = "01930000-0000-7000-8000-000000000002";
+export const COMMUNITY_GENERAL = "01930000-0000-7000-8000-0000000000f1";
+export const COMMUNITY_DESIGN = "01930000-0000-7000-8000-0000000000f2";
 export const CONN_AIGENTIS = "01930000-0000-7000-8000-0000000000a1";
 export const CONN_BEDROCK = "01930000-0000-7000-8000-0000000000a2";
 export const AGENT_OPS = "01930000-0000-7000-8000-0000000000c1";
@@ -149,6 +151,31 @@ export const wireWorkspace = (patch: Record<string, unknown> = {}) => ({
   ...patch,
 });
 
+export const wireCommunitySettings = (patch: Record<string, unknown> = {}) => ({
+  community_id: COMMUNITY_GENERAL,
+  org_id: ORG_ID,
+  slug: "general",
+  host: "acme-general.relay.colmenis.ai",
+  status: "active",
+  allowed_harnesses: ["colmenis-agent", "claude-code"],
+  default_harness: "colmenis-agent",
+  connection_ids: [CONN_AIGENTIS],
+  allowed_models: ["claude-sonnet-4-5", "claude-haiku-4-5"],
+  default_model: { model_id: "claude-sonnet-4-5", reasoning_effort: "medium" },
+  integration_account_ids: [],
+  knowledge_ids: [],
+  local_gateway: { monthly_budget_usd: 25 },
+  quota: wireQuota("workspace"),
+  volume: {
+    state: "ready",
+    used_gib: 1.2,
+    measured_at: "2026-12-15T09:00:00Z",
+  },
+  agent_count: 2,
+  revision: 4,
+  ...patch,
+});
+
 export const wireMember = (patch: Record<string, unknown> = {}) => ({
   subject: "8c1e0000-subject-ana",
   role: "member",
@@ -194,6 +221,8 @@ export const wireAgent = (patch: Record<string, unknown> = {}) => ({
   agent_name: "Ops helper",
   owner_subject: SUBJECT_ANA,
   workspace_id: WS_RESEARCH,
+  community_id: COMMUNITY_GENERAL,
+  duplicated_from: null,
   harness: "colmenis-agent",
   model_id: "claude-sonnet-4-5",
   reasoning_effort: "medium",

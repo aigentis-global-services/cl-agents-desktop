@@ -18,6 +18,8 @@ import {
   runtimeStateLabel,
   suspendedReasonText,
 } from "./format";
+import type { AdminCommunity } from "./communities";
+import { DuplicateAgent } from "./DuplicateAgent";
 import { LocalAgentsView } from "./LocalAgentsView";
 import { ErrorLine, Facts, LoadFailure } from "./parts";
 import type { Agent } from "./schema";
@@ -71,9 +73,12 @@ type Kind = "hosted" | "local";
 export function AgentsView({
   client,
   orgId,
+  communities,
 }: {
   client: AdminClient;
   orgId: string;
+  /** The organization's communities, where Builderlab names them. */
+  communities?: readonly AdminCommunity[] | undefined;
 }) {
   const [kind, setKind] = useState<Kind>("hosted");
   return (
@@ -93,7 +98,7 @@ export function AgentsView({
         ]}
       />
       {kind === "hosted" ? (
-        <HostedAgents client={client} orgId={orgId} />
+        <HostedAgents client={client} orgId={orgId} communities={communities} />
       ) : (
         <LocalAgentsView client={client} orgId={orgId} />
       )}
@@ -105,9 +110,11 @@ export function AgentsView({
 function HostedAgents({
   client,
   orgId,
+  communities,
 }: {
   client: AdminClient;
   orgId: string;
+  communities?: readonly AdminCommunity[] | undefined;
 }) {
   const [workspaceId, setWorkspaceId] = useState(ALL);
   const [status, setStatus] = useState<StatusFilter | typeof ALL>(ALL);
@@ -132,6 +139,7 @@ function HostedAgents({
     list.items.map((agent) => agent.workspaceId),
   );
   const [dialog, setDialog] = useState<Dialogs>();
+  const [copying, setCopying] = useState<Agent>();
   const known = workspaces.state.kind === "ready" ? workspaces.state.value : [];
   const workspaceName = (id: string) =>
     known.find((w) => w.workspaceId === id)?.name ?? "Unknown workspace";
@@ -200,7 +208,21 @@ function HostedAgents({
               agent={agent}
               owner={ownerName(agent.ownerSubject)}
               workspace={workspaceName(agent.workspaceId)}
+              community={
+                communities && agent.communityId
+                  ? (communities.find((c) => c.id === agent.communityId)
+                      ?.name ?? "Another community")
+                  : undefined
+              }
               onAct={(action) => setDialog({ action, agent })}
+              onDuplicate={
+                communities &&
+                agent.communityId &&
+                agent.status !== "moving" &&
+                communities.some((c) => c.id !== agent.communityId)
+                  ? () => setCopying(agent)
+                  : undefined
+              }
             />
           ))}
         </ul>
@@ -216,6 +238,19 @@ function HostedAgents({
         </div>
       )}
       {list.moreError !== undefined && <ErrorLine error={list.moreError} />}
+      {copying && communities && (
+        <DuplicateAgent
+          client={client}
+          orgId={orgId}
+          agent={copying}
+          communities={communities}
+          onClose={() => setCopying(undefined)}
+          onDone={() => {
+            setCopying(undefined);
+            list.reload();
+          }}
+        />
+      )}
       {dialog && (
         <ConfirmAction
           client={client}
@@ -241,12 +276,18 @@ function AgentRow({
   agent,
   owner,
   workspace,
+  community,
   onAct,
+  onDuplicate,
 }: {
   agent: Agent;
   owner: string;
   workspace: string;
+  /** The agent's community, where communities are named. */
+  community?: string | undefined;
   onAct(action: Action): void;
+  /** Absent where the agent cannot be copied to another community. */
+  onDuplicate?: (() => void) | undefined;
 }) {
   const access = accessText(agent.access);
   const suspended = agent.status === "suspended";
@@ -288,6 +329,15 @@ function AgentRow({
               Suspend
             </Button>
           )}
+          {onDuplicate && (
+            <Button
+              size="sm"
+              aria-label={`Copy ${agent.name} to another community`}
+              onClick={onDuplicate}
+            >
+              Copy to…
+            </Button>
+          )}
           <Button
             size="sm"
             variant="destructive"
@@ -301,7 +351,9 @@ function AgentRow({
       <Facts
         items={[
           { label: "Owner", value: owner },
-          { label: "Workspace", value: workspace },
+          community
+            ? { label: "Community", value: community }
+            : { label: "Workspace", value: workspace },
           { label: "Harness", value: harnessLabel(agent.harness) },
           { label: "Model", value: model },
           {

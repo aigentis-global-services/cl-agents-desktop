@@ -8,6 +8,8 @@ import {
   AGENT_OPS,
   AGENT_RESEARCH,
   CONN_AIGENTIS,
+  COMMUNITY_DESIGN,
+  COMMUNITY_GENERAL,
   CONN_BEDROCK,
   ORG_ID,
   PUBKEY_LOCAL_2,
@@ -17,6 +19,7 @@ import {
   wireAgent,
   wireLocalAgent,
   wireBedrockConnection,
+  wireCommunitySettings,
   wireConnection,
   wireIntegration,
   wireIntegrationCatalog,
@@ -110,6 +113,20 @@ export function createFakeAdmin(
             revision: 1,
           }),
         ]) as Json[],
+    /** Settings of each community, keyed by community id. */
+    communities: new Map<string, Json>([
+      [COMMUNITY_GENERAL, wireCommunitySettings()],
+      [
+        COMMUNITY_DESIGN,
+        wireCommunitySettings({
+          community_id: COMMUNITY_DESIGN,
+          slug: "design",
+          host: "acme-design.relay.colmenis.ai",
+          agent_count: 0,
+          revision: 1,
+        }),
+      ],
+    ]),
     knowledgeServed: options.knowledgeServed ?? true,
     integrationsServed: options.integrationsServed ?? true,
     integrationsConfigured: options.integrationsConfigured ?? true,
@@ -371,6 +388,7 @@ export function createFakeAdmin(
     if (route.startsWith("knowledge/")) return knowledgeRoute(route, body);
     if (route.startsWith("integrations/")) return integrationRoute(route, body);
     if (route.startsWith("agents/")) return agentRoute(route, body);
+    if (route.startsWith("communities/")) return communityRoute(route, body);
     if (route === "spend/summary") {
       const spend = wireSpend(state.spend as Record<string, unknown>);
       return json({
@@ -520,6 +538,35 @@ export function createFakeAdmin(
     secretState(created, body.secret);
     state.connections.push(created);
     return json({ connection: created }, 201);
+  }
+
+  function communityRoute(route: string, body: Json): HostResponse {
+    const community = state.communities.get(body.community_id);
+    if (!community) return apiError(404, "not_found");
+    if (route === "communities/settings/get")
+      return json({ settings: community });
+    if (route !== "communities/settings/update")
+      return { status: 404, headers: {}, body: "404 page not found" };
+    if (community.status === "archived")
+      return apiError(409, "community_archived");
+    if (conflict(community, body)) return apiError(409, "revision_conflict");
+    const {
+      quota,
+      local_gateway,
+      connection_ids,
+      org_id: _o,
+      community_id: _c,
+      expected_revision: _e,
+      ...rest
+    } = body;
+    if (connection_ids && connection_ids.length !== 1)
+      return apiError(400, "invalid_request");
+    Object.assign(community, rest);
+    if (connection_ids) community.connection_ids = connection_ids;
+    if (quota) community.quota = { ...community.quota, ...quota };
+    if (local_gateway) community.local_gateway = local_gateway;
+    bump(community);
+    return json({ settings: community });
   }
 
   function workspaceRoute(route: string, body: Json): HostResponse {
@@ -676,7 +723,50 @@ export function createFakeAdmin(
         body,
         "agents",
       );
+    if (route === "agents/move") return apiError(410, "route_removed");
     const agent = find(state.agents, "agent_id", body.agent_id);
+    if (route === "agents/duplicate") {
+      if (!agent) return apiError(404, "not_found");
+      const key = `${route}:${body.idempotency_key}`;
+      const known = state.idempotent.get(key);
+      const text = JSON.stringify(body);
+      if (known)
+        return known.body === text
+          ? known.response
+          : apiError(409, "idempotency_key_reused");
+      const target = state.communities.get(body.target_community_id);
+      if (!target) return apiError(404, "not_found");
+      if (target.status === "archived")
+        return apiError(409, "community_archived");
+      if (agent.community_id === body.target_community_id)
+        return apiError(409, "invalid_state");
+      const name = body.agent_name ?? agent.agent_name;
+      if (
+        state.agents.some(
+          (a) =>
+            a.community_id === body.target_community_id &&
+            a.owner_subject === agent.owner_subject &&
+            a.agent_name === name,
+        )
+      )
+        return apiError(409, "name_taken");
+      const copy = wireAgent({
+        ...agent,
+        agent_id: `01930000-0000-7000-8000-${String(state.nextId++).padStart(12, "0")}`,
+        agent_pubkey: "9f".repeat(32),
+        agent_name: name,
+        community_id: body.target_community_id,
+        duplicated_from: agent.agent_id,
+        status: "unattested",
+        suspended_reason: null,
+        runtime_state: "pending",
+        revision: 1,
+      });
+      state.agents.push(copy);
+      const response = json({ agent: copy }, 201);
+      state.idempotent.set(key, { body: text, response });
+      return response;
+    }
     if (route === "agents/delete") {
       if (agent) state.agents.splice(state.agents.indexOf(agent), 1);
       return json({ status: agent ? "deleted" : "not_found" });
@@ -705,7 +795,7 @@ export function createFakeAdmin(
       bump(agent);
       return json({ agent });
     }
-    // `agents/update` and `agents/move` are not served by the runtime yet.
+    // `agents/update` is not served by the runtime yet.
     return { status: 404, headers: {}, body: "404 page not found" };
   }
 

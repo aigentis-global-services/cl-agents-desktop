@@ -326,6 +326,14 @@ workspace) authorizes every call. Nothing is read until the section is opened.
   contract's code, and the words shown come from this client, never from the
   server's message. A 404 without the runtime's code, or from `orgs/list`, means
   the API is not served yet and the panel says so instead of showing data.
+- `Communities` replaces `Workspaces` once `communities/joined` tells which
+  organization each community belongs to (`communities.ts`; until then the
+  panel keeps `workspaces/*`, which the runtime still serves as deprecated
+  aliases). It edits `communities/settings/get|update`: allowed harnesses and
+  models, the connection, limits and the local agent budget, with
+  `expected_revision` and a "Load the latest changes" path on a conflict. Agents
+  show a "Copy to…" action (`agents/duplicate`, one idempotency key per request)
+  because an agent never changes community; `agents/move` answers 410.
 - `Knowledge` lists the bases of `knowledge/list`, registers one of the
   `available` (granted by aiGentis, documents live in AWS) and edits or
   removes it. A server without the routes (404) says the section is not

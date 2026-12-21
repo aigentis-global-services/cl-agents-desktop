@@ -10,6 +10,7 @@ import {
   BuildingIcon,
   ChartBarIcon,
   FolderSimpleIcon,
+  GlobeIcon,
   LinkIcon,
   PlugIcon,
   RobotIcon,
@@ -19,6 +20,8 @@ import {
 import { ManagementHeader } from "../BuilderlabSettings";
 import { AgentsView } from "./AgentsView";
 import type { AdminClient } from "./client";
+import type { AdminCommunity, CommunitiesSource } from "./communities";
+import { CommunitiesView } from "./CommunitiesView";
 import { ConnectionsView } from "./ConnectionsView";
 import { OrganizationView } from "./OrganizationView";
 import { IntegrationsView } from "./IntegrationsView";
@@ -46,10 +49,14 @@ type Tab =
  */
 export function AdminPanel({
   client,
+  communities,
   preferredOrgId,
   navigation,
 }: {
   client: AdminClient;
+  /** Where the organization's communities come from; without it the panel
+   * manages workspaces. */
+  communities?: CommunitiesSource | undefined;
   /** The organization the person works in; shown first. */
   preferredOrgId?: string | undefined;
   navigation?: ReactNode;
@@ -148,99 +155,132 @@ export function AdminPanel({
       ) : (
         <InlineHeader level={3} title={org.alias} />
       )}
-      {/* Seven sections outgrow a narrow settings column: let the strip wrap. */}
-      <div className="grid [&_.colmenis-tabs-list]:max-w-full [&_.colmenis-tabs-list]:flex-wrap">
-        <Tabs<Tab>
-          variant="capsule"
-          label="Organization sections"
-          value={tab}
-          onValueChange={setTab}
-          items={[
-            {
-              value: "organization",
-              label: "Organization",
-              icon: <ShieldIcon size={16} />,
-            },
-            {
-              value: "workspaces",
-              label: "Workspaces",
-              icon: <FolderSimpleIcon size={16} />,
-            },
-            {
-              value: "users",
-              label: "Users",
-              icon: <UsersIcon size={16} />,
-            },
-            {
-              value: "agents",
-              label: "Agents",
-              icon: <RobotIcon size={16} />,
-            },
-            {
-              value: "usage",
-              label: "Usage",
-              icon: <ChartBarIcon size={16} />,
-            },
-            {
-              value: "connections",
-              label: "Connections",
-              icon: <PlugIcon size={16} />,
-            },
-            {
-              value: "knowledge",
-              label: "Knowledge",
-              icon: <BookIcon size={16} />,
-            },
-            {
-              value: "integrations",
-              label: "Integrations",
-              icon: <LinkIcon size={16} />,
-            },
-          ]}
-          renderPanel={(value) =>
-            // Only the shown tab reads, and it reads again each time it is shown.
-            value === tab ? (
-              value === "organization" ? (
-                <OrganizationView
-                  key={org.orgId}
+      <OrganizationTabs
+        client={client}
+        orgId={org.orgId}
+        communities={communities}
+        tab={tab}
+        onTab={setTab}
+      />
+    </div>
+  );
+}
+
+/** The organization's sections. Where Builderlab says which organization each
+ * community belongs to, the runtime's settings are per community and the
+ * Workspaces section is replaced by Communities; otherwise workspaces stay. */
+function OrganizationTabs({
+  client,
+  orgId,
+  communities,
+  tab,
+  onTab,
+}: {
+  client: AdminClient;
+  orgId: string;
+  communities: CommunitiesSource | undefined;
+  tab: Tab;
+  onTab(tab: Tab): void;
+}) {
+  const found = useLoad<readonly AdminCommunity[]>(
+    async (signal) => (communities ? communities.list(orgId, signal) : []),
+    orgId,
+  );
+  const byCommunity =
+    found.state.kind === "ready" && found.state.value.length > 0
+      ? found.state.value
+      : undefined;
+  return (
+    // Seven sections outgrow a narrow settings column: let the strip wrap.
+    <div className="grid [&_.colmenis-tabs-list]:max-w-full [&_.colmenis-tabs-list]:flex-wrap">
+      <Tabs<Tab>
+        variant="capsule"
+        label="Organization sections"
+        value={tab}
+        onValueChange={onTab}
+        items={[
+          {
+            value: "organization",
+            label: "Organization",
+            icon: <ShieldIcon size={16} />,
+          },
+          {
+            value: "workspaces",
+            label: byCommunity ? "Communities" : "Workspaces",
+            icon: byCommunity ? (
+              <GlobeIcon size={16} />
+            ) : (
+              <FolderSimpleIcon size={16} />
+            ),
+          },
+          {
+            value: "users",
+            label: "Users",
+            icon: <UsersIcon size={16} />,
+          },
+          {
+            value: "agents",
+            label: "Agents",
+            icon: <RobotIcon size={16} />,
+          },
+          {
+            value: "usage",
+            label: "Usage",
+            icon: <ChartBarIcon size={16} />,
+          },
+          {
+            value: "connections",
+            label: "Connections",
+            icon: <PlugIcon size={16} />,
+          },
+          {
+            value: "knowledge",
+            label: "Knowledge",
+            icon: <BookIcon size={16} />,
+          },
+          {
+            value: "integrations",
+            label: "Integrations",
+            icon: <LinkIcon size={16} />,
+          },
+        ]}
+        renderPanel={(value) =>
+          // Only the shown tab reads, and it reads again each time it is shown.
+          value === tab ? (
+            value === "organization" ? (
+              <OrganizationView key={orgId} client={client} orgId={orgId} />
+            ) : value === "workspaces" ? (
+              byCommunity ? (
+                <CommunitiesView
+                  key={orgId}
                   client={client}
-                  orgId={org.orgId}
-                />
-              ) : value === "workspaces" ? (
-                <WorkspacesView
-                  key={org.orgId}
-                  client={client}
-                  orgId={org.orgId}
-                />
-              ) : value === "users" ? (
-                <UsersView key={org.orgId} client={client} orgId={org.orgId} />
-              ) : value === "agents" ? (
-                <AgentsView key={org.orgId} client={client} orgId={org.orgId} />
-              ) : value === "usage" ? (
-                <UsageView key={org.orgId} client={client} orgId={org.orgId} />
-              ) : value === "integrations" ? (
-                <IntegrationsView
-                  key={org.orgId}
-                  client={client}
-                  orgId={org.orgId}
-                />
-              ) : value === "knowledge" ? (
-                <KnowledgeView
-                  key={org.orgId}
-                  client={client}
-                  orgId={org.orgId}
+                  orgId={orgId}
+                  communities={byCommunity}
                 />
               ) : (
-                <ConnectionsView
-                  key={org.orgId}
-                  client={client}
-                  orgId={org.orgId}
-                />
+                <WorkspacesView key={orgId} client={client} orgId={orgId} />
               )
-            ) : null
-          }
-        />
-      </div>
+            ) : value === "users" ? (
+              <UsersView key={orgId} client={client} orgId={orgId} />
+            ) : value === "agents" ? (
+              <AgentsView
+                key={orgId}
+                client={client}
+                orgId={orgId}
+                communities={byCommunity}
+              />
+            ) : value === "usage" ? (
+              <UsageView key={orgId} client={client} orgId={orgId} />
+            ) : value === "integrations" ? (
+              <IntegrationsView key={orgId} client={client} orgId={orgId} />
+            ) : value === "knowledge" ? (
+              <KnowledgeView key={orgId} client={client} orgId={orgId} />
+            ) : (
+              <ConnectionsView key={orgId} client={client} orgId={orgId} />
+            )
+          ) : null
+        }
+      />
     </div>
   );
 }
