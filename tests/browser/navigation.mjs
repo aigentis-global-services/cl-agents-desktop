@@ -139,9 +139,15 @@ export async function selectPage(page, name, { connected = true } = {}) {
 // pointer hit testing: a click released after the control moved (a timeline's
 // re-pin after opening a thread, Virtua's pointer hold, a list's layout
 // motion) reaches whatever is under the pointer instead.
+//
+// A sheet that has just closed restores focus to its opener a moment later,
+// which can take focus from a control focused in between. Focusing again until
+// the control holds it is idempotent; the key press below is never retried.
 export async function activate(control) {
-  await control.focus();
-  await expect(control).toBeFocused();
+  await expect(async () => {
+    await control.focus();
+    await expect(control).toBeFocused({ timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
   await control.press("Enter");
 }
 
