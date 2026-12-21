@@ -28,7 +28,7 @@ function setup(
     suggest,
     create: vi.fn(create),
   } as unknown as OnboardingClient;
-  const pause = vi.fn(async () => {});
+  const pause = vi.fn(async (_ms: number, _signal: AbortSignal) => {});
   const onCreated = vi.fn();
   const onOpenCommunity = vi.fn();
   render(
