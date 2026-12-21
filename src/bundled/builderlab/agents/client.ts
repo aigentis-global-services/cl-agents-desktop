@@ -199,6 +199,22 @@ export function createAgentClient(
     if (response.status !== 401) return;
     throw Object.assign(new Error(UNAUTHORIZED), { status: 401 });
   }
+  function errorCode(text: string): string | undefined {
+    try {
+      const code = JSON.parse(text)?.error?.code;
+      return typeof code === "string" ? code : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  function hasCommunity(body: unknown) {
+    return (
+      !!body &&
+      typeof body === "object" &&
+      "community_url" in body &&
+      !!body.community_url
+    );
+  }
   async function request(
     path: string,
     body: unknown,
@@ -226,11 +242,33 @@ export function createAgentClient(
     }
     check(credential, signal);
     refuseUnauthorized(response);
-    if (response.status === 403)
-      throw Object.assign(
-        new Error("This Builderlab account cannot manage remote agents."),
-        { status: 403 },
-      );
+    if (response.status === 403 || response.status === 404) {
+      const code = errorCode(response.body);
+      if (path === "register-agent" && hasCommunity(body)) {
+        if (response.status === 404)
+          throw Object.assign(
+            new Error("This community is not available to your account."),
+            { status: 404, code },
+          );
+        if (code === "organization_suspended")
+          throw Object.assign(
+            new Error("This community's organization is suspended."),
+            { status: 403, code },
+          );
+        if (code === "authorization_denied")
+          throw Object.assign(
+            new Error(
+              "Guests cannot create agents in this community, and your account may lack remote agent access.",
+            ),
+            { status: 403, code },
+          );
+      }
+      if (response.status === 403)
+        throw Object.assign(
+          new Error("This Builderlab account cannot manage remote agents."),
+          { status: 403, ...(code ? { code } : {}) },
+        );
+    }
     if (response.status < 200 || response.status >= 300)
       throw Object.assign(
         new Error(`Builderlab request failed (HTTP ${response.status}).`),
@@ -743,6 +781,8 @@ export function createAgentClient(
         intent: RegistrationIntent,
       ) => void,
       picture?: string,
+      /** The `wss://` community the agent is created in, for life. */
+      community?: string,
     ): Promise<RemoteAgent & Readonly<{ picture?: string }>> {
       signal.throwIfAborted();
       const agentName = name.trim();
@@ -765,6 +805,7 @@ export function createAgentClient(
             agent_name: agentName,
             ...(intent.picture ? { agent_picture_url: intent.picture } : {}),
             idempotency_key: intent.key,
+            ...(community ? { community_url: community } : {}),
           },
           signal,
         );

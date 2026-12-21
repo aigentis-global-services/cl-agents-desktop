@@ -182,7 +182,7 @@ export function builderlabType(
       },
     ],
     remote: {
-      provision: ({ name, picture, config, signal }) =>
+      provision: ({ name, picture, community, config, signal }) =>
         pinned(signal, async (signal) => {
           await validateCreation(config, signal);
           const agent = await client.register(
@@ -190,6 +190,7 @@ export function builderlabType(
             signal,
             ({ pubkey, id }, intent) => remember(pubkey, id, intent),
             picture,
+            community,
           );
           return {
             pubkey: agent.pubkey,
