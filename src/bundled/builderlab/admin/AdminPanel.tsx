@@ -64,7 +64,8 @@ export function AdminPanel({
     id: string;
     preferred: string | undefined;
   }>();
-  const chosen = choice?.preferred === preferredOrgId ? choice.id : undefined;
+  const chosen =
+    choice && choice.preferred === preferredOrgId ? choice.id : undefined;
   const [tab, setTab] = useState<Tab>("organization");
   // Reading an organization nobody has set up yet sets it up, with its
   // aiGentis-billed model connection: ask before the first read.
