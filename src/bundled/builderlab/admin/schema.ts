@@ -272,7 +272,7 @@ export function parseWorkspace(value: unknown): Workspace {
 
 // ---- Community settings ------------------------------------------------
 
-const COMMUNITY_STATUSES = ["active", "archived"] as const;
+const COMMUNITY_STATUSES = ["active", "archived", "deleting"] as const;
 export type CommunityStatus = (typeof COMMUNITY_STATUSES)[number] | "unknown";
 
 /** What a community lets its agents use (contract section 4.2, organization

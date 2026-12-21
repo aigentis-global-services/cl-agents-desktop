@@ -134,7 +134,8 @@ export function CommunitySettingsForm({
   const { pending, error, run } = useSubmit();
   const [reloading, setReloading] = useState(false);
   const formId = useId();
-  const archived = settings.status === "archived";
+  const archived =
+    settings.status === "archived" || settings.status === "deleting";
   const connection = connections.find(
     (c) => c.connectionId === draft.connectionId,
   );
@@ -316,7 +317,9 @@ export function CommunitySettingsForm({
         )}
         {archived && (
           <p role="status" className="m-0 text-body-sm">
-            This community is archived, so its settings can’t be changed.
+            {settings.status === "deleting"
+              ? "This community is being deleted, so its settings can’t be changed."
+              : "This community is archived, so its settings can’t be changed."}
           </p>
         )}
         <fieldset className="m-0 grid gap-2 border-0 p-0">
