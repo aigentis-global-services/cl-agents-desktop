@@ -20,6 +20,7 @@ import {
 } from "./session";
 import { createAgentClient } from "./agents/client";
 import { createAdminClient } from "./admin/client";
+import { communitiesSource } from "./admin/communities";
 import { AdminPanel } from "./admin/AdminPanel";
 import { startTurnStatusRecovery } from "./agents/turn-status";
 import { RemoteAgents } from "./agents/RemoteAgents";
@@ -193,6 +194,9 @@ export const apply: PluginModule["apply"] = (ctx) => {
   }
   const agents = createAgentClient(agentSession);
   const admin = createAdminClient(session);
+  const adminCommunities = communitiesSource(
+    createOrganizationsClient(session),
+  );
   if (loginAvailable)
     ctx.effect(() =>
       startTurnStatusRecovery({
@@ -469,6 +473,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
                 <AdminPanel
                   key={state.account?.subject}
                   client={admin}
+                  communities={adminCommunities}
                   preferredOrgId={activeOrganization}
                   navigation={back}
                 />

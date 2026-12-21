@@ -270,6 +270,78 @@ export function parseWorkspace(value: unknown): Workspace {
   };
 }
 
+// ---- Community settings ------------------------------------------------
+
+const COMMUNITY_STATUSES = ["active", "archived", "deleting"] as const;
+export type CommunityStatus = (typeof COMMUNITY_STATUSES)[number] | "unknown";
+
+/** What a community lets its agents use (contract section 4.2, organization
+ * model). `slug`, `host` and `status` are Builderlab's, copied here. */
+export type CommunitySettings = Readonly<{
+  communityId: string;
+  orgId: string;
+  slug: string | null;
+  host: string | null;
+  status: CommunityStatus;
+  allowedHarnesses: readonly string[];
+  defaultHarness: string;
+  /** One connection until communities may choose several. */
+  connectionIds: readonly string[];
+  allowedModels: readonly string[];
+  defaultModel: ModelChoice | null;
+  /** The monthly budget of each person's local agent key; null while unset. */
+  localGatewayBudgetUsd: number | null;
+  quota: Quota;
+  volume: Readonly<{
+    state: VolumeState;
+    usedGib: number | null;
+    measuredAt: string | null;
+  }>;
+  agentCount: number;
+  revision: number;
+}>;
+
+export function parseCommunitySettings(value: unknown): CommunitySettings {
+  const raw = record(value, "settings");
+  const volume = record(raw.volume, "volume");
+  const defaultModel =
+    raw.default_model && typeof raw.default_model === "object"
+      ? record(raw.default_model, "default_model")
+      : undefined;
+  const gateway =
+    raw.local_gateway && typeof raw.local_gateway === "object"
+      ? record(raw.local_gateway, "local_gateway")
+      : undefined;
+  return {
+    communityId: text(raw, "community_id"),
+    orgId: text(raw, "org_id"),
+    slug: nullableText(raw, "slug"),
+    host: nullableText(raw, "host"),
+    status: oneOf(COMMUNITY_STATUSES, raw.status),
+    allowedHarnesses: strings(raw, "allowed_harnesses"),
+    defaultHarness: text(raw, "default_harness"),
+    connectionIds: strings(raw, "connection_ids"),
+    allowedModels: strings(raw, "allowed_models"),
+    defaultModel: defaultModel
+      ? {
+          modelId: text(defaultModel, "model_id"),
+          reasoningEffort: text(defaultModel, "reasoning_effort"),
+        }
+      : null,
+    localGatewayBudgetUsd: gateway
+      ? nullableNumber(gateway, "monthly_budget_usd")
+      : null,
+    quota: parseQuota(raw.quota),
+    volume: {
+      state: oneOf(VOLUME_STATES, volume.state),
+      usedGib: nullableNumber(volume, "used_gib"),
+      measuredAt: nullableText(volume, "measured_at"),
+    },
+    agentCount: integer(raw, "agent_count"),
+    revision: integer(raw, "revision"),
+  };
+}
+
 // ---- Connections -------------------------------------------------------
 
 export const CONNECTION_KINDS = [
@@ -516,6 +588,11 @@ export type Agent = Readonly<{
   name: string;
   ownerSubject: string;
   workspaceId: string;
+  /** The community the agent belongs to for life; null before the
+   * organization model backfilled it. */
+  communityId: string | null;
+  /** The agent it was copied from, when it is a duplicate. */
+  duplicatedFrom: string | null;
   harness: string;
   modelId: string | null;
   reasoningEffort: string | null;
@@ -542,6 +619,8 @@ export function parseAgent(value: unknown): Agent {
     name: text(raw, "agent_name"),
     ownerSubject: text(raw, "owner_subject"),
     workspaceId: text(raw, "workspace_id"),
+    communityId: nullableText(raw, "community_id"),
+    duplicatedFrom: nullableText(raw, "duplicated_from"),
     harness: text(raw, "harness"),
     modelId: nullableText(raw, "model_id"),
     reasoningEffort: nullableText(raw, "reasoning_effort"),

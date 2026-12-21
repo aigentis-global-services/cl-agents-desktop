@@ -27,6 +27,7 @@ import {
   parseSpendSummary,
   parseUsersPage,
   parseWorkspace,
+  parseCommunitySettings,
   type AgentStatus,
   type AreaAccess,
   type ConnectionKind,
@@ -62,6 +63,11 @@ const MESSAGES: Record<string, string> = {
   organization_suspended: "This organization is suspended.",
   relay_unavailable:
     "Colmenis couldn’t reach the relay. Try again in a moment.",
+  community_archived:
+    "This community is archived, so it can’t be changed. Unarchive it first.",
+  owner_not_member:
+    "The agent’s owner isn’t a member of that community, so the agent can’t be copied there.",
+  route_removed: "This action was replaced. Update the app to use the new one.",
   workspace_not_empty:
     "This workspace still has agents. Move or delete them first.",
   workspace_deleting:
@@ -181,6 +187,18 @@ export type WorkspaceCreate = Omit<WorkspaceFields, "quota"> & {
 };
 export type WorkspaceUpdate = Partial<WorkspaceFields>;
 
+export type CommunitySettingsFields = {
+  allowedHarnesses: readonly string[];
+  defaultHarness: string;
+  connectionId: string;
+  allowedModels: readonly string[];
+  defaultModel: ModelChoice;
+  quota: QuotaInput;
+  /** Monthly budget of each person's local agent key, in USD. */
+  localGatewayBudgetUsd: number;
+};
+export type CommunitySettingsUpdate = Partial<CommunitySettingsFields>;
+
 export type ModelInput = Readonly<{
   name: string;
   upstreamModel: string;
@@ -285,6 +303,23 @@ const wireWorkspace = (fields: Partial<WorkspaceFields>) =>
       reasoning_effort: fields.defaultModel.reasoningEffort,
     },
     quota: fields.quota && nonEmpty(wireQuota(fields.quota)),
+  });
+const wireCommunitySettings = (fields: CommunitySettingsUpdate) =>
+  drop({
+    allowed_harnesses: fields.allowedHarnesses,
+    default_harness: fields.defaultHarness,
+    // One connection per community until several are supported.
+    connection_ids: fields.connectionId ? [fields.connectionId] : undefined,
+    allowed_models: fields.allowedModels,
+    default_model: fields.defaultModel && {
+      model_id: fields.defaultModel.modelId,
+      reasoning_effort: fields.defaultModel.reasoningEffort,
+    },
+    quota: fields.quota && nonEmpty(wireQuota(fields.quota)),
+    local_gateway:
+      fields.localGatewayBudgetUsd === undefined
+        ? undefined
+        : { monthly_budget_usd: fields.localGatewayBudgetUsd },
   });
 const wireSettings = (settings: ConnectionSettingsInput) =>
   drop({
@@ -538,6 +573,38 @@ export function createAdminClient(session: BuilderlabSession) {
         signal,
         oneWorkspace,
       ),
+    /** The settings of one community: what its agents may use. */
+    getCommunitySettings: (
+      orgId: string,
+      communityId: string,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "communities/settings/get",
+        { org_id: orgId, community_id: communityId },
+        signal,
+        (value) => parseOne(value, "settings", parseCommunitySettings),
+      ),
+    /** Only the fields in `patch` change; a stale `expectedRevision` is a
+     * 409 `revision_conflict` and changes nothing. */
+    updateCommunitySettings: (
+      orgId: string,
+      communityId: string,
+      patch: CommunitySettingsUpdate,
+      expectedRevision: number,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "communities/settings/update",
+        {
+          org_id: orgId,
+          community_id: communityId,
+          expected_revision: expectedRevision,
+          ...wireCommunitySettings(patch),
+        },
+        signal,
+        (value) => parseOne(value, "settings", parseCommunitySettings),
+      ),
     deleteWorkspace: (
       orgId: string,
       workspaceId: string,
@@ -783,6 +850,35 @@ export function createAdminClient(session: BuilderlabSession) {
       read("agents/suspend", agentIn(orgId, agentId), signal, oneAgent),
     resumeAgent: (orgId: string, agentId: string, signal: AbortSignal) =>
       read("agents/resume", agentIn(orgId, agentId), signal, oneAgent),
+    /**
+     * Copies an agent into another community of the organization: a new agent
+     * with a new key, owned by the same person, who verifies it from their
+     * computer. The source agent is unchanged; an agent never changes
+     * community. The same `idempotencyKey` with the same body returns the
+     * same copy.
+     */
+    duplicateAgent: (
+      orgId: string,
+      agentId: string,
+      input: {
+        targetCommunityId: string;
+        idempotencyKey: string;
+        agentName?: string | undefined;
+      },
+      signal: AbortSignal,
+    ) =>
+      read(
+        "agents/duplicate",
+        {
+          org_id: orgId,
+          agent_id: agentId,
+          target_community_id: input.targetCommunityId,
+          idempotency_key: input.idempotencyKey,
+          ...drop({ agent_name: input.agentName }),
+        },
+        signal,
+        oneAgent,
+      ),
     /** Permanent. Idempotent: an agent already gone is a success too. */
     deleteAgent: (orgId: string, agentId: string, signal: AbortSignal) =>
       read("agents/delete", agentIn(orgId, agentId), signal, () => undefined),
