@@ -32,6 +32,7 @@ const group = (
   budget_usd: 25,
 });
 const h = adminFixture({
+  ...(communityAdmin ? { communityAdmin: [COMMUNITY_DESIGN] } : {}),
   agents: [
     {},
     {
@@ -54,7 +55,7 @@ const general: AdminCommunity = {
   id: COMMUNITY_GENERAL,
   name: "General",
   host: "acme-general.relay.colmenis.ai",
-  role: communityAdmin ? "member" : "admin",
+  role: "admin",
 };
 const design: AdminCommunity = {
   id: COMMUNITY_DESIGN,
@@ -70,8 +71,7 @@ createRoot(root).render(
     <AdminPanel
       client={h.client}
       communities={{
-        list: async () => (communityAdmin ? [design] : [general, design]),
-        scope: async () => (communityAdmin ? "community" : "organization"),
+        list: async () => [general, design],
       }}
     />
   </ToastProvider>,

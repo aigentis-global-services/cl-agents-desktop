@@ -24,14 +24,19 @@ export function CommunitiesView({
   client,
   orgId,
   communities,
+  restricted = false,
 }: {
   client: AdminClient;
   orgId: string;
   communities: readonly AdminCommunity[];
+  /** The reader administers only these communities: connections are an
+   * organization administrator's, so they are not read. */
+  restricted?: boolean;
 }) {
   // The form offers these connections, so it waits for them.
   const connections = useLoad<Connection[]>(async (signal) => {
     const all: Connection[] = [];
+    if (restricted) return all;
     let cursor: string | undefined;
     do {
       const page = await client.listConnections(
@@ -137,6 +142,7 @@ export function CommunitiesView({
             orgId={orgId}
             name={dialog.community.name}
             settings={dialog.settings}
+            restricted={restricted}
             notice={dialog.notice}
             connections={connections.state.value}
             knowledge={shared.state.value.knowledge}

@@ -53,11 +53,15 @@ export function IntegrationsView({
   client,
   orgId,
   community,
+  readOnly = false,
 }: {
   client: AdminClient;
   orgId: string;
   /** Show only the accounts shared with this community. */
   community?: AdminCommunity | undefined;
+  /** Connecting, testing, editing and disconnecting accounts is an
+   * organization administrator's: a community administrator only reads. */
+  readOnly?: boolean;
 }) {
   const loaded = useLoad(
     (signal) => client.listIntegrations(orgId, signal),
@@ -66,6 +70,7 @@ export function IntegrationsView({
   const shares = useCommunityShares(client, orgId, community);
   const workspaces = useLoad<Workspace[]>(async (signal) => {
     const all: Workspace[] = [];
+    if (readOnly) return all;
     let cursor: string | undefined;
     do {
       const page = await client.listWorkspaces(
@@ -118,7 +123,7 @@ export function IntegrationsView({
         )
       : loaded.state.value.integrations;
   const known = workspaces.state.kind === "ready" ? workspaces.state.value : [];
-  const canChange = workspaces.state.kind === "ready";
+  const canChange = !readOnly && workspaces.state.kind === "ready";
   const nameOf = (id: string) =>
     known.find((w) => w.workspaceId === id)?.name ?? "A removed community";
   const close = () => setDialog(undefined);
@@ -148,16 +153,23 @@ export function IntegrationsView({
             : "Lets agents of chosen communities read your Odoo, never change it."
         }
         actions={
-          <Button
-            variant="prominent"
-            disabled={!canChange}
-            onClick={() => setDialog({ kind: "connect" })}
-          >
-            <PlusIcon size={16} aria-hidden="true" /> Connect Odoo
-          </Button>
+          readOnly ? undefined : (
+            <Button
+              variant="prominent"
+              disabled={!canChange}
+              onClick={() => setDialog({ kind: "connect" })}
+            >
+              <PlusIcon size={16} aria-hidden="true" /> Connect Odoo
+            </Button>
+          )
         }
       />
-      {workspaces.state.kind === "failed" && (
+      {readOnly && (
+        <p className="m-0 text-body-sm text-subtle">
+          An organization administrator connects and changes Odoo accounts.
+        </p>
+      )}
+      {!readOnly && workspaces.state.kind === "failed" && (
         <p className="m-0 text-body-sm text-subtle">
           Communities couldn’t be loaded, so integrations can’t be connected or
           edited right now.
@@ -168,7 +180,11 @@ export function IntegrationsView({
         <EmptyState
           icon={<LinkIcon size={24} aria-hidden="true" />}
           title="No Odoo integrations yet"
-          description="Connect an Odoo with a dedicated user’s API key, then choose the areas and the communities whose agents may read it."
+          description={
+            readOnly
+              ? "No Odoo account is shared with this community yet."
+              : "Connect an Odoo with a dedicated user’s API key, then choose the areas and the communities whose agents may read it."
+          }
         />
       ) : (
         <ul className="m-0 grid list-none gap-2 p-0">
@@ -178,37 +194,42 @@ export function IntegrationsView({
                 icon={<LinkIcon size={20} />}
                 title={integration.name}
                 detail={
-                  <IntegrationFacts integration={integration} nameOf={nameOf} />
+                  <IntegrationFacts
+                    integration={integration}
+                    nameOf={readOnly ? undefined : nameOf}
+                  />
                 }
                 actions={
-                  <>
-                    <Button
-                      size="sm"
-                      aria-label={`Test connection ${integration.name}`}
-                      loading={verifying === integration.integrationId}
-                      onClick={() => void verify(integration)}
-                    >
-                      Test connection
-                    </Button>
-                    <Button
-                      size="sm"
-                      aria-label={`Edit ${integration.name}`}
-                      disabled={!canChange}
-                      onClick={() => setDialog({ kind: "edit", integration })}
-                    >
-                      Edit
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      aria-label={`Disconnect ${integration.name}`}
-                      onClick={() =>
-                        setDialog({ kind: "disconnect", integration })
-                      }
-                    >
-                      Disconnect
-                    </Button>
-                  </>
+                  readOnly ? undefined : (
+                    <>
+                      <Button
+                        size="sm"
+                        aria-label={`Test connection ${integration.name}`}
+                        loading={verifying === integration.integrationId}
+                        onClick={() => void verify(integration)}
+                      >
+                        Test connection
+                      </Button>
+                      <Button
+                        size="sm"
+                        aria-label={`Edit ${integration.name}`}
+                        disabled={!canChange}
+                        onClick={() => setDialog({ kind: "edit", integration })}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        aria-label={`Disconnect ${integration.name}`}
+                        onClick={() =>
+                          setDialog({ kind: "disconnect", integration })
+                        }
+                      >
+                        Disconnect
+                      </Button>
+                    </>
+                  )
                 }
               />
             </li>
@@ -269,7 +290,7 @@ function IntegrationFacts({
   nameOf,
 }: {
   integration: Integration;
-  nameOf: (id: string) => string;
+  nameOf: ((id: string) => string) | undefined;
 }) {
   const check = integration.lastVerification;
   const when = managementDate(check?.at);
@@ -318,11 +339,13 @@ function IntegrationFacts({
             : "Environment unknown"}
         {integration.database ? ` · Database ${integration.database}` : ""}
       </span>
-      <span className="block">
-        {integration.workspaceIds.length
-          ? `Communities: ${integration.workspaceIds.map(nameOf).join(", ")}`
-          : "No community can read it yet"}
-      </span>
+      {nameOf && (
+        <span className="block">
+          {integration.workspaceIds.length
+            ? `Communities: ${integration.workspaceIds.map(nameOf).join(", ")}`
+            : "No community can read it yet"}
+        </span>
+      )}
       {check === null ? (
         <span className="block">Not checked yet</span>
       ) : (

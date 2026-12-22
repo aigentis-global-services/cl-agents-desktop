@@ -37,10 +37,14 @@ export function UsageView({
   client,
   orgId,
   community,
+  restricted = false,
 }: {
   client: AdminClient;
   orgId: string;
   community?: AdminCommunity | undefined;
+  /** The reader administers only some communities: the server sends their
+   * communities' spend and no organization figures. */
+  restricted?: boolean;
 }) {
   const { state, reload } = useLoad(
     (signal) => client.spendSummary(orgId, signal),
@@ -50,7 +54,11 @@ export function UsageView({
     <div className="grid gap-4">
       <InlineHeader
         title="Usage"
-        subtitle="What your organization’s agents spent on models this month."
+        subtitle={
+          restricted
+            ? "What the agents of the communities you administer spent on models this month."
+            : "What your organization’s agents spent on models this month."
+        }
       />
       {state.kind === "loading" ? (
         <LoadingRegion pending label="Loading usage">
@@ -64,6 +72,7 @@ export function UsageView({
           orgId={orgId}
           summary={state.value}
           community={community}
+          restricted={restricted}
           onChanged={reload}
         />
       )}
@@ -76,12 +85,14 @@ function Summary({
   orgId,
   summary,
   community,
+  restricted,
   onChanged,
 }: {
   client: AdminClient;
   orgId: string;
   summary: SpendSummary;
   community: AdminCommunity | undefined;
+  restricted: boolean;
   onChanged(): void;
 }) {
   const everyGroup = byDescendingSpend(summary.workspaces);
@@ -122,10 +133,12 @@ function Summary({
     client,
     orgId,
     // People of every community can have a gateway key, not only agent owners.
-    [
-      ...agents.map((agent) => agent.workspaceId),
-      ...(summary.people ? everyGroup.map((w) => w.workspaceId) : []),
-    ],
+    restricted
+      ? []
+      : [
+          ...agents.map((agent) => agent.workspaceId),
+          ...(summary.people ? everyGroup.map((w) => w.workspaceId) : []),
+        ],
   );
   const empty =
     summary.totalUsd === 0 &&
@@ -135,7 +148,9 @@ function Summary({
     <div className="grid gap-6">
       <section aria-label="This month" className="grid gap-2">
         {community && (
-          <p className="m-0 text-caption text-subtle">Organization total</p>
+          <p className="m-0 text-caption text-subtle">
+            {restricted ? "Your communities in total" : "Organization total"}
+          </p>
         )}
         <p className="m-0 text-label">
           {spendMoney(summary.totalUsd)}
@@ -304,7 +319,7 @@ function Summary({
           </section>
         </>
       )}
-      {summary.people && (
+      {summary.people && !restricted && (
         <LocalAgents
           client={client}
           orgId={orgId}
@@ -315,11 +330,13 @@ function Summary({
         />
       )}
       <div className="grid gap-1">
-        <p className="m-0 text-body-sm">
-          Not attributed to an agent: {spendMoney(summary.unattributedUsd)}.
-          This is spend on your models that names no agent, such as checks of a
-          model connection.
-        </p>
+        {summary.unattributedUsd !== null && (
+          <p className="m-0 text-body-sm">
+            Not attributed to an agent: {spendMoney(summary.unattributedUsd)}.
+            This is spend on your models that names no agent, such as checks of
+            a model connection.
+          </p>
+        )}
         <p className="m-0 text-caption text-subtle">
           Only calls through the Colmenis model gateway are counted. Agents on
           someone’s own computer count when they use that person’s gateway key;

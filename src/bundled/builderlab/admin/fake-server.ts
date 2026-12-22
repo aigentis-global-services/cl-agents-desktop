@@ -91,12 +91,19 @@ export function createFakeAdmin(
     /** Registered bases, as patches of the wire fixture. */
     knowledge?: Json[];
     orgs?: { org_id: string; alias: string; status?: string }[];
+    /** Answers as the runtime does to an account that administers only these
+     * communities (by community id): `orgs/list` says so, the community's own
+     * routes work, and organization-wide ones are refused with 403. */
+    communityAdmin?: string[];
   } = {},
 ) {
   const state = {
     served: options.served ?? true,
     directory: options.directory ?? true,
     orgs: options.orgs ?? [{ org_id: ORG_ID, alias: "acme" }],
+    communityAdmin: options.communityAdmin
+      ? new Set(options.communityAdmin)
+      : undefined,
     organization: wireOrganization() as Json,
     connections: [wireConnection()] as Json[],
     workspaces: (options.workspaces === false
@@ -307,15 +314,29 @@ export function createFakeAdmin(
       return json({
         organizations: state.orgs.map((org) => ({
           status: "active",
+          admin_scope: state.communityAdmin ? "communities" : "organization",
+          community_ids: state.communityAdmin
+            ? [...state.communityAdmin]
+            : null,
           ...org,
         })),
       });
     if (!state.orgs.some((org) => org.org_id === body.org_id))
       return apiError(404, "organization_not_found");
+    const refused = communityAdminRefusal(route, body);
+    if (refused) return refused;
     // Any route with an organization id sets it up on first access.
     for (const org of state.orgs)
       if (org.org_id === body.org_id) org.status = "active";
     if (route === "orgs/get") return json({ organization: state.organization });
+    if (route === "quotas/get" && state.communityAdmin)
+      return json({
+        admin_scope: "communities",
+        community_ids: [...state.communityAdmin],
+        org: null,
+        workspaces: [],
+        defaults: { org: wireQuota("org"), workspace: wireQuota("workspace") },
+      });
     if (route === "quotas/get")
       return json({
         org: {
@@ -389,6 +410,36 @@ export function createFakeAdmin(
     if (route.startsWith("integrations/")) return integrationRoute(route, body);
     if (route.startsWith("agents/")) return agentRoute(route, body);
     if (route.startsWith("communities/")) return communityRoute(route, body);
+    if (route === "spend/summary" && state.communityAdmin) {
+      const spend = wireSpend(state.spend as Record<string, unknown>);
+      const own = (row: Json) => state.communityAdmin?.has(row.community_id);
+      const workspaces = spend.workspaces.filter(own);
+      const agents = spend.agents.filter(own);
+      return json({
+        ...spend,
+        admin_scope: "communities",
+        community_ids: [...state.communityAdmin],
+        workspaces,
+        agents,
+        total_usd: workspaces.reduce(
+          (total: number, row: Json) => total + row.spend_usd,
+          0,
+        ),
+        total_tokens: {
+          input: workspaces.reduce(
+            (total: number, row: Json) => total + row.tokens.input,
+            0,
+          ),
+          output: workspaces.reduce(
+            (total: number, row: Json) => total + row.tokens.output,
+            0,
+          ),
+        },
+        budget_usd: null,
+        unattributed_usd: null,
+        people: [],
+      });
+    }
     if (route === "spend/summary") {
       const spend = wireSpend(state.spend as Record<string, unknown>);
       return json({
@@ -538,6 +589,56 @@ export function createFakeAdmin(
     secretState(created, body.secret);
     state.connections.push(created);
     return json({ connection: created }, 201);
+  }
+
+  const refusal = () => apiError(403, "authorization_denied");
+  /** Whether an organization-wide item is shared with a community the account
+   * administers; always, for an organization administrator. */
+  const inScope = (field: string, id: string) =>
+    !state.communityAdmin ||
+    [...state.communityAdmin].some((community) =>
+      ((state.communities.get(community)?.[field] ?? []) as string[]).includes(
+        id,
+      ),
+    );
+  const ORGANIZATION_ONLY = [
+    /^orgs\/(get|update)$/,
+    /^(connections|workspaces|members|users)\//,
+    /^directory\//,
+    /^agents\/local-access$/,
+    /^(knowledge|integrations)\/(create|update|delete|verify)$/,
+  ];
+  /** What the runtime refuses an account that administers only some communities. */
+  function communityAdminRefusal(
+    route: string,
+    body: Json,
+  ): HostResponse | undefined {
+    const scope = state.communityAdmin;
+    if (!scope) return undefined;
+    if (
+      ORGANIZATION_ONLY.some((pattern) => pattern.test(route)) ||
+      (route === "agents/list" && body.kind === "local")
+    )
+      return refusal();
+    if (route.startsWith("communities/settings/")) {
+      if (!scope.has(body.community_id)) return refusal();
+      if (body.quota !== undefined || body.local_gateway !== undefined)
+        return refusal();
+    }
+    if (
+      route === "agents/list" &&
+      body.community_id &&
+      !scope.has(body.community_id)
+    )
+      return refusal();
+    const agent = body.agent_id
+      ? state.agents.find((a) => a.agent_id === body.agent_id)
+      : undefined;
+    if (route.startsWith("agents/") && agent && !scope.has(agent.community_id))
+      return refusal();
+    if (route === "agents/duplicate" && !scope.has(body.target_community_id))
+      return refusal();
+    return undefined;
   }
 
   function communityRoute(route: string, body: Json): HostResponse {
@@ -717,6 +818,9 @@ export function createFakeAdmin(
         state.agents.filter(
           (a) =>
             (!body.workspace_id || a.workspace_id === body.workspace_id) &&
+            (!body.community_id || a.community_id === body.community_id) &&
+            (!state.communityAdmin ||
+              state.communityAdmin.has(a.community_id)) &&
             (!body.owner_subject || a.owner_subject === body.owner_subject) &&
             (!body.status || a.status === body.status),
         ),
@@ -932,7 +1036,9 @@ export function createFakeAdmin(
   function integrationRoute(route: string, body: Json): HostResponse {
     if (route === "integrations/list")
       return json({
-        integrations: state.integrations,
+        integrations: state.integrations.filter((account) =>
+          inScope("integration_account_ids", account.integration_id),
+        ),
         catalog: state.catalog,
       });
     const integration = find(
@@ -974,7 +1080,9 @@ export function createFakeAdmin(
   function knowledgeRoute(route: string, body: Json): HostResponse {
     if (route === "knowledge/list")
       return json({
-        knowledge: state.knowledge,
+        knowledge: state.knowledge.filter((base) =>
+          inScope("knowledge_ids", base.knowledge_id),
+        ),
         available: state.available.map((id) => ({ knowledge_base_id: id })),
       });
     const base = find(state.knowledge, "knowledge_id", body.knowledge_id);

@@ -28,17 +28,22 @@ export function KnowledgeView({
   client,
   orgId,
   community,
+  readOnly = false,
 }: {
   client: AdminClient;
   orgId: string;
   /** Show only the bases this community owns. */
   community?: AdminCommunity | undefined;
+  /** Registering, editing and removing bases is an organization
+   * administrator's: a community administrator only reads the list. */
+  readOnly?: boolean;
 }) {
   const bases = useLoad((signal) => client.listKnowledge(orgId, signal), orgId);
   const shares = useCommunityShares(client, orgId, community);
   // Names for the rows, and the choices of the form.
   const workspaces = useLoad<Workspace[]>(async (signal) => {
     const all: Workspace[] = [];
+    if (readOnly) return all;
     let cursor: string | undefined;
     do {
       const page = await client.listWorkspaces(
@@ -89,7 +94,7 @@ export function KnowledgeView({
         )
       : bases.state.value.knowledge;
   const known = workspaces.state.kind === "ready" ? workspaces.state.value : [];
-  const canChange = workspaces.state.kind === "ready";
+  const canChange = !readOnly && workspaces.state.kind === "ready";
   const nameOf = (id: string) =>
     known.find((w) => w.workspaceId === id)?.name ?? "A removed community";
   const close = () => setDialog(undefined);
@@ -103,16 +108,23 @@ export function KnowledgeView({
             : "Documents that agents of chosen communities can search and cite."
         }
         actions={
-          <Button
-            variant="prominent"
-            disabled={available.length === 0 || !canChange}
-            onClick={() => setDialog({ kind: "register" })}
-          >
-            <PlusIcon size={16} aria-hidden="true" /> Register a base
-          </Button>
+          readOnly ? undefined : (
+            <Button
+              variant="prominent"
+              disabled={available.length === 0 || !canChange}
+              onClick={() => setDialog({ kind: "register" })}
+            >
+              <PlusIcon size={16} aria-hidden="true" /> Register a base
+            </Button>
+          )
         }
       />
-      {workspaces.state.kind === "failed" && (
+      {readOnly && (
+        <p className="m-0 text-body-sm text-subtle">
+          An organization administrator registers and changes knowledge bases.
+        </p>
+      )}
+      {!readOnly && workspaces.state.kind === "failed" && (
         <p className="m-0 text-body-sm text-subtle">
           Communities couldn’t be loaded, so bases can’t be registered or edited
           right now.
@@ -123,9 +135,11 @@ export function KnowledgeView({
           icon={<BookIcon size={24} aria-hidden="true" />}
           title="No knowledge bases yet"
           description={
-            available.length === 0
-              ? GRANT_NOTE
-              : "Register a base that aiGentis granted to your organization, and choose the communities whose agents may search it."
+            readOnly
+              ? "No knowledge base is shared with this community yet."
+              : available.length === 0
+                ? GRANT_NOTE
+                : "Register a base that aiGentis granted to your organization, and choose the communities whose agents may search it."
           }
         />
       ) : (
@@ -136,41 +150,47 @@ export function KnowledgeView({
                 <ManagementRow
                   icon={<BookIcon size={20} />}
                   title={base.name}
-                  detail={[
-                    base.description,
-                    base.workspaceIds.length
-                      ? `Communities: ${base.workspaceIds.map(nameOf).join(", ")}`
-                      : "No community can search it yet",
-                  ].join(" · ")}
+                  detail={
+                    readOnly
+                      ? base.description
+                      : [
+                          base.description,
+                          base.workspaceIds.length
+                            ? `Communities: ${base.workspaceIds.map(nameOf).join(", ")}`
+                            : "No community can search it yet",
+                        ].join(" · ")
+                  }
                   actions={
-                    <>
-                      <Button
-                        size="sm"
-                        aria-label={`Edit ${base.name}`}
-                        disabled={!canChange}
-                        onClick={() =>
-                          setDialog({ kind: "edit", knowledge: base })
-                        }
-                      >
-                        Edit
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        aria-label={`Remove ${base.name}`}
-                        onClick={() =>
-                          setDialog({ kind: "remove", knowledge: base })
-                        }
-                      >
-                        Remove
-                      </Button>
-                    </>
+                    readOnly ? undefined : (
+                      <>
+                        <Button
+                          size="sm"
+                          aria-label={`Edit ${base.name}`}
+                          disabled={!canChange}
+                          onClick={() =>
+                            setDialog({ kind: "edit", knowledge: base })
+                          }
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          aria-label={`Remove ${base.name}`}
+                          onClick={() =>
+                            setDialog({ kind: "remove", knowledge: base })
+                          }
+                        >
+                          Remove
+                        </Button>
+                      </>
+                    )
                   }
                 />
               </li>
             ))}
           </ul>
-          {available.length === 0 && (
+          {!readOnly && available.length === 0 && (
             <p className="m-0 text-caption text-subtle">{GRANT_NOTE}</p>
           )}
         </>

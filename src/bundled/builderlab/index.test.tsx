@@ -265,13 +265,24 @@ it.each([undefined, "", "http://builderlab.example"])(
   },
 );
 
+const COMMUNITY_ADMIN_ORGS = [
+  {
+    org_id: "org-1",
+    alias: "acme",
+    status: "active",
+    admin_scope: "communities",
+    community_ids: ["community-1"],
+  },
+];
 it.each([
-  [true, { can_administer_organization: true }],
-  [false, { can_administer_organization: false }],
-  [false, {}],
+  [true, { can_administer_organization: true }, []],
+  [false, { can_administer_organization: false }, []],
+  [false, {}, []],
+  // An account that administers only a community is offered it as well.
+  [true, { can_administer_organization: false }, COMMUNITY_ADMIN_ORGS],
 ])(
-  "offers the organization admin section only to an administrator (%s, %o)",
-  async (offered, capabilities) => {
+  "offers the organization admin section only to an administrator (%s, %o, %o)",
+  async (offered, capabilities, administered) => {
     const viewer = "01".repeat(32);
     native.invoke.mockImplementation(async (command) => {
       if (command === "nsec_backup_session" || command === "nsec_backup_retry")
@@ -284,7 +295,7 @@ it.each([
         url.endsWith("/v1/auth/me")
           ? { subject: "admin", expires_at: "2030", capabilities }
           : url.endsWith("/v1/colmenis/admin/orgs/list")
-            ? { organizations: [] }
+            ? { organizations: administered }
             : url.endsWith("/nostr-identities/current")
               ? { identity: { pubkey_hex: viewer } }
               : { communities: [], can_create: true, agents: [], status: 1 },
@@ -326,12 +337,14 @@ it.each([
         const card = await screen.findByRole("region", {
           name: "Organization",
         });
-        // Offering it reads nothing from the admin API.
-        expect(
-          identity
-            .forwarded()
-            .some((call) => call.path.includes("/colmenis/admin/")),
-        ).toBe(false);
+        // Offering it to an organization administrator reads nothing from the
+        // admin API; a community administrator is found by `orgs/list`.
+        if (administered.length === 0)
+          expect(
+            identity
+              .forwarded()
+              .some((call) => call.path.includes("/colmenis/admin/")),
+          ).toBe(false);
         await userEvent.click(
           within(card).getByRole("button", { name: /^Open / }),
         );
@@ -1205,6 +1218,9 @@ it.for([
           "current",
           "current",
           "list",
+          "list",
+          // The organizations an account without the admin capability
+          // administers (`orgs/list`), read for the Organization entry.
           "list",
           "list-agents",
           "me",

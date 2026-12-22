@@ -75,6 +75,7 @@ export function AgentsView({
   orgId,
   communities,
   community,
+  restricted = false,
 }: {
   client: AdminClient;
   orgId: string;
@@ -82,30 +83,40 @@ export function AgentsView({
   communities?: readonly AdminCommunity[] | undefined;
   /** Show only this community's agents. */
   community?: AdminCommunity | undefined;
+  /** The reader administers only some communities: no agents on computers,
+   * and no organization-wide reads for names. */
+  restricted?: boolean;
 }) {
   const [kind, setKind] = useState<Kind>("hosted");
   return (
     <div className="grid gap-4">
       <InlineHeader
         title="Agents"
-        subtitle="Agents hosted by Colmenis for your organization, and agents your members run on their own computers."
+        subtitle={
+          restricted
+            ? "Agents hosted by Colmenis in the communities you administer."
+            : "Agents hosted by Colmenis for your organization, and agents your members run on their own computers."
+        }
       />
-      <Tabs<Kind>
-        variant="segmented"
-        label="Kind of agent"
-        value={kind}
-        onValueChange={setKind}
-        items={[
-          { value: "hosted", label: "Hosted" },
-          { value: "local", label: "On computers" },
-        ]}
-      />
-      {kind === "hosted" ? (
+      {!restricted && (
+        <Tabs<Kind>
+          variant="segmented"
+          label="Kind of agent"
+          value={kind}
+          onValueChange={setKind}
+          items={[
+            { value: "hosted", label: "Hosted" },
+            { value: "local", label: "On computers" },
+          ]}
+        />
+      )}
+      {kind === "hosted" || restricted ? (
         <HostedAgents
           client={client}
           orgId={orgId}
           communities={communities}
           community={community}
+          restricted={restricted}
         />
       ) : (
         <LocalAgentsView client={client} orgId={orgId} />
@@ -120,11 +131,13 @@ function HostedAgents({
   orgId,
   communities,
   community,
+  restricted,
 }: {
   client: AdminClient;
   orgId: string;
   communities?: readonly AdminCommunity[] | undefined;
   community?: AdminCommunity | undefined;
+  restricted: boolean;
 }) {
   const [workspaceId, setWorkspaceId] = useState(ALL);
   const [status, setStatus] = useState<StatusFilter | typeof ALL>(ALL);
@@ -135,18 +148,20 @@ function HostedAgents({
         {
           cursor,
           workspaceId: workspaceId === ALL ? undefined : workspaceId,
+          communityId: community?.id,
           status: status === ALL ? undefined : status,
         },
         signal,
       ),
-    `${orgId}|${workspaceId}|${status}`,
+    `${orgId}|${workspaceId}|${community?.id ?? ""}|${status}`,
   );
-  // Names for the rows and the workspace filter.
-  const workspaces = useAllWorkspaces(client, orgId);
+  // Names for the rows and the workspace filter; a community administrator
+  // may read neither the workspaces nor the members.
+  const workspaces = useAllWorkspaces(client, orgId, !restricted);
   const ownerName = useOwnerNames(
     client,
     orgId,
-    list.items.map((agent) => agent.workspaceId),
+    restricted ? [] : list.items.map((agent) => agent.workspaceId),
   );
   const [dialog, setDialog] = useState<Dialogs>();
   const [copying, setCopying] = useState<Agent>();
@@ -154,11 +169,7 @@ function HostedAgents({
   const workspaceName = (id: string) =>
     known.find((w) => w.workspaceId === id)?.name ?? "Unknown community";
   const filtered = workspaceId !== ALL || status !== ALL || !!community;
-  // The list route filters by workspace only, so a community's agents are
-  // picked from what it returned.
-  const agents = community
-    ? list.items.filter((agent) => agent.communityId === community.id)
-    : list.items;
+  const agents = list.items;
 
   return (
     <div className="grid gap-4">
@@ -166,37 +177,40 @@ function HostedAgents({
         These agents run on the server. You can stop, resume or delete them;
         only an agent’s owner changes who may instruct it.
       </p>
-      {workspaces.state.kind === "ready" && list.state.kind !== "failed" && (
-        <div className="flex flex-wrap gap-3">
-          {!communities && (
+      {(workspaces.state.kind === "ready" || restricted) &&
+        list.state.kind !== "failed" && (
+          <div className="flex flex-wrap gap-3">
+            {!communities && (
+              <Select
+                variant="field"
+                label="Community"
+                value={workspaceId}
+                onValueChange={setWorkspaceId}
+                groups={[
+                  {
+                    label: "",
+                    options: [
+                      { value: ALL, label: "All communities" },
+                      ...known.map((w) => ({
+                        value: w.workspaceId,
+                        label: w.name,
+                      })),
+                    ],
+                  },
+                ]}
+              />
+            )}
             <Select
               variant="field"
-              label="Community"
-              value={workspaceId}
-              onValueChange={setWorkspaceId}
-              groups={[
-                {
-                  label: "",
-                  options: [
-                    { value: ALL, label: "All communities" },
-                    ...known.map((w) => ({
-                      value: w.workspaceId,
-                      label: w.name,
-                    })),
-                  ],
-                },
-              ]}
+              label="Status"
+              value={status}
+              onValueChange={(value) =>
+                setStatus(isStatus(value) ? value : ALL)
+              }
+              groups={[{ label: "", options: STATUS_FILTERS }]}
             />
-          )}
-          <Select
-            variant="field"
-            label="Status"
-            value={status}
-            onValueChange={(value) => setStatus(isStatus(value) ? value : ALL)}
-            groups={[{ label: "", options: STATUS_FILTERS }]}
-          />
-        </div>
-      )}
+          </div>
+        )}
       {list.state.kind === "loading" ? (
         <LoadingRegion pending label="Loading agents">
           <div className="min-h-24" />

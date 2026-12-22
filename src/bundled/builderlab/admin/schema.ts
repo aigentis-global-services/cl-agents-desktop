@@ -106,7 +106,11 @@ export type QuotaUsage = Readonly<{
   spendUsd: number | null;
 }>;
 export type QuotaReport = Readonly<{
-  org: Readonly<{ quota: Quota; usage: QuotaUsage & { workspaces: number } }>;
+  /** Null for a community administrator, who sees no organization figures. */
+  org: Readonly<{
+    quota: Quota;
+    usage: QuotaUsage & { workspaces: number };
+  }> | null;
   workspaces: readonly Readonly<{
     workspaceId: string;
     name: string;
@@ -130,14 +134,17 @@ function parseUsage(value: unknown): QuotaUsage {
 
 export function parseQuotaReport(value: unknown): QuotaReport {
   const raw = record(value, "quotas");
-  const org = record(raw.org, "org");
+  const org = raw.org === null ? null : record(raw.org, "org");
   const defaults = record(raw.defaults, "defaults");
-  const usage = parseUsage(org.usage);
+  const usage = org ? parseUsage(org.usage) : undefined;
   return {
-    org: {
-      quota: parseQuota(org.quota),
-      usage: { ...usage, workspaces: usage.workspaces ?? 0 },
-    },
+    org:
+      org && usage
+        ? {
+            quota: parseQuota(org.quota),
+            usage: { ...usage, workspaces: usage.workspaces ?? 0 },
+          }
+        : null,
     workspaces: list(raw, "workspaces", (item) => {
       const row = record(item, "workspace quota");
       return {
@@ -164,10 +171,18 @@ const ORG_STATUSES = [
 ] as const;
 export type OrganizationStatus = (typeof ORG_STATUSES)[number] | "unknown";
 
+/** How much of an organization the account administers: all of it, or only
+ * some of its communities. A server that does not say means all of it. */
+export type AdminScope = "organization" | "communities";
+
 export type OrganizationSummary = Readonly<{
   orgId: string;
   alias: string;
   status: OrganizationStatus;
+  adminScope: AdminScope;
+  /** The communities a community administrator administers; null for an
+   * organization administrator. */
+  communityIds: readonly string[] | null;
 }>;
 export type Organization = Readonly<{
   orgId: string;
@@ -185,6 +200,12 @@ export function parseOrganizationSummary(value: unknown): OrganizationSummary {
     orgId: text(raw, "org_id"),
     alias: text(raw, "alias"),
     status: oneOf(ORG_STATUSES, raw.status),
+    adminScope:
+      raw.admin_scope === "communities" ? "communities" : "organization",
+    communityIds:
+      raw.admin_scope === "communities" && Array.isArray(raw.community_ids)
+        ? strings(raw, "community_ids")
+        : null,
   };
 }
 export function parseOrganization(value: unknown): Organization {
@@ -782,7 +803,8 @@ export type SpendSummary = Readonly<{
   agents: readonly AgentSpend[];
   /** More agents spent than the summary lists. */
   agentsTruncated: boolean;
-  unattributedUsd: number;
+  /** Null for a community administrator, who sees no organization figures. */
+  unattributedUsd: number | null;
   /** Who spent through a gateway key this month, with their local agents.
    * Absent on a runtime that does not report them. */
   people?: readonly PersonSpend[];
@@ -895,7 +917,7 @@ export function parseSpendSummary(value: unknown): SpendSummary {
       };
     }),
     agentsTruncated: raw.agents_truncated,
-    unattributedUsd: number(raw, "unattributed_usd"),
+    unattributedUsd: nullableNumber(raw, "unattributed_usd"),
     ...(Array.isArray(raw.people)
       ? {
           people: list(raw, "people", parsePersonSpend),
