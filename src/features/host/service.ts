@@ -135,6 +135,9 @@ export type HostProcessOptions = Readonly<{
   /** The local agent (pubkey) whose own environment variables `agent-env`
    * adds. Native checks it is a local, unprotected agent here. */
   envAgent?: string;
+  /** The community (`wss://` URL) `envAgent` runs in. `org-gateway` asks the
+   * runtime for that community's key, never another's. */
+  envCommunity?: string;
   onStdout?(data: string): void;
   onStderr?(data: string): void;
 }>;
@@ -446,6 +449,7 @@ export class HostService extends Service implements Host {
       protectedAgent: options.protectedAgent ?? null,
       ...(options.secrets?.length && { secrets: options.secrets }),
       ...(options.envAgent && { envAgent: options.envAgent }),
+      ...(options.envCommunity && { envCommunity: options.envCommunity }),
       onEvent,
     });
     // The host takes at most 1 MiB a write, so a longer one goes in pieces,

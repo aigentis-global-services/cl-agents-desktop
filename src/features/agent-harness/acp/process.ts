@@ -185,7 +185,11 @@ export class AcpProcess {
       ...(launch.secrets && { secrets: launch.secrets }),
       ...((launch.secrets?.includes("agent-env") ||
         launch.secrets?.includes("org-gateway")) &&
-        launch.agent && { envAgent: launch.agent.pubkey }),
+        launch.agent && {
+          envAgent: launch.agent.pubkey,
+          ...(launch.secrets?.includes("org-gateway") &&
+            launch.agent.relay && { envCommunity: launch.agent.relay }),
+        }),
       onStdout: (data) => (acp ? acp.read(data) : early.push(data)),
       onStderr: (data) => {
         if (acp) acp.readError(data);
