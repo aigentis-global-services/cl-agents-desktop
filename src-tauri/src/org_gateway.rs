@@ -300,7 +300,11 @@ impl OrgGateway {
             return Err(State::SignedOut);
         };
         all.retain(|_, held| held.revision == revision);
-        let slot = community.map(str::to_owned);
+        // One slot per community host, whether it came as a URL or a host.
+        let slot = match community {
+            Some(community) => Some(community_host(community).ok_or(State::Unavailable)?),
+            None => None,
+        };
         if !rotate {
             if let Some(held) = all.get(&slot) {
                 if now < held.gateway.refresh_after && now < held.gateway.expires_at {
@@ -341,9 +345,32 @@ impl OrgGateway {
     }
 }
 
+/// The bare lowercase host of a community, as the runtime's
+/// `x-colmenis-community` header takes it: no scheme, port, path or trailing
+/// dot. Accepts the `wss://` URL or a host. `None` when there is no valid host.
+fn community_host(community: &str) -> Option<String> {
+    let community = community.trim();
+    if community
+        .chars()
+        .any(|c| c.is_whitespace() || c.is_control())
+    {
+        return None;
+    }
+    let url = if community.contains("://") {
+        reqwest::Url::parse(community).ok()?
+    } else {
+        reqwest::Url::parse(&format!("wss://{community}")).ok()?
+    };
+    if !matches!(url.scheme(), "wss" | "ws" | "https" | "http") {
+        return None;
+    }
+    let host = url.host_str()?.trim_end_matches('.');
+    (!host.is_empty()).then(|| host.to_ascii_lowercase())
+}
+
 /// The key request: the session token as bearer and, when the agent runs in a
 /// community (its `wss://` URL, as register-agent sends `community_url`), the
-/// `x-colmenis-community` header, so the runtime answers with that community's
+/// `x-colmenis-community` header with the community's bare host, so the runtime answers with that community's
 /// key.
 fn call(
     client: &reqwest::Client,
@@ -361,8 +388,9 @@ fn call(
         .header(reqwest::header::CONTENT_TYPE, "application/json")
         .body(if rotate { r#"{"rotate":true}"# } else { "{}" });
     if let Some(community) = community {
+        let host = community_host(community).ok_or(State::Unavailable)?;
         let value =
-            reqwest::header::HeaderValue::from_str(community).map_err(|_| State::Unavailable)?;
+            reqwest::header::HeaderValue::from_str(&host).map_err(|_| State::Unavailable)?;
         builder = builder.header(COMMUNITY_HEADER, value);
     }
     Ok(builder)
