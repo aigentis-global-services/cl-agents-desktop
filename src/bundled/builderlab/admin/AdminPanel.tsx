@@ -209,10 +209,11 @@ function OrganizationTabs({
     list: readonly AdminCommunity[];
     scope: AdminScope;
   }>(async (signal) => {
-    if (!communities) return { list: [], scope: "organization" };
+    const organization: AdminScope = "organization";
+    if (!communities) return { list: [], scope: organization };
     const [list, scope] = await Promise.all([
       communities.list(orgId, signal),
-      communities.scope ? communities.scope(orgId, signal) : "organization",
+      communities.scope ? communities.scope(orgId, signal) : organization,
     ]);
     return { list, scope };
   }, orgId);
