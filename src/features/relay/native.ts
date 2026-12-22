@@ -536,6 +536,10 @@ export async function connectNativeTransport(
   const searchSort =
     Array.isArray(info.supported_extensions) &&
     info.supported_extensions.includes("colmenis-search-sort");
+  // Channel files: the relay serves the channel file API.
+  const channelFiles =
+    Array.isArray(info.supported_extensions) &&
+    info.supported_extensions.includes("colmenis-channel-files");
   const artifacts = info.artifacts as
     | { sync?: { version?: unknown } }
     | undefined;
@@ -1096,9 +1100,13 @@ export async function connectNativeTransport(
     },
     uploadAttachment: (file, signal, progress) =>
       nativeAttachmentUpload(origin, file, signal, progress),
-    channelFiles: nativeChannelFiles(origin, (call, signal) =>
-      nativeChannelFilesCall(origin, call, signal),
-    ),
+    ...(channelFiles
+      ? {
+          channelFiles: nativeChannelFiles(origin, (call, signal) =>
+            nativeChannelFilesCall(origin, call, signal),
+          ),
+        }
+      : {}),
     ...(channelIdentity ? { channelIdentity: true as const } : {}),
     ...(searchSort ? { searchSort: true as const } : {}),
     ...(artifactSync ? { artifactSync: true as const } : {}),

@@ -14,6 +14,7 @@ const LOADING = Object.freeze({ status: "loading" as const });
  * steady stream of changes may postpone it. */
 const SETTLE_MS = 400;
 const LONGEST_MS = 2_000;
+const SETTINGS_FRESH_MS = 60_000;
 export type StoreTiming = Readonly<{ settleMs?: number; longestMs?: number }>;
 
 /** What the store needs from a session; `RelaySession` satisfies it. */
@@ -31,6 +32,7 @@ export type FileSource = Readonly<{
 
 type Entry<T> = {
   state: Loadable<T>;
+  loadedAt?: number;
   listeners: Set<() => void>;
   controller?: AbortController | undefined;
 };
@@ -39,7 +41,11 @@ const messageOf = (error: unknown) =>
   error instanceof Error ? error.message : "Files are unavailable right now.";
 
 /** One keyed, observable, reloadable value. */
-function resource<T>(load: (id: string, signal: AbortSignal) => Promise<T>) {
+function resource<T>(
+  load: (id: string, signal: AbortSignal) => Promise<T>,
+  /** A value this fresh is kept when someone starts watching it again. */
+  freshMs = 0,
+) {
   const entries = new Map<string, Entry<T>>();
   const entryOf = (id: string) => {
     let entry = entries.get(id);
@@ -60,8 +66,10 @@ function resource<T>(load: (id: string, signal: AbortSignal) => Promise<T>) {
     entry.controller = controller;
     load(id, controller.signal).then(
       (value) => {
-        if (entry.controller === controller)
+        if (entry.controller === controller) {
+          entry.loadedAt = Date.now();
           publish(entry, { status: "ready", value });
+        }
       },
       (error) => {
         if (entry.controller !== controller || controller.signal.aborted)
@@ -80,7 +88,14 @@ function resource<T>(load: (id: string, signal: AbortSignal) => Promise<T>) {
     subscribe(id: string, listener: () => void) {
       const entry = entryOf(id);
       entry.listeners.add(listener);
-      if (entry.listeners.size === 1) read(id);
+      if (
+        entry.listeners.size === 1 &&
+        !(
+          entry.state.status === "ready" &&
+          Date.now() - (entry.loadedAt ?? 0) < freshMs
+        )
+      )
+        read(id);
       return () => {
         entry.listeners.delete(listener);
         if (!entry.listeners.size) entry.controller?.abort();
@@ -88,7 +103,9 @@ function resource<T>(load: (id: string, signal: AbortSignal) => Promise<T>) {
     },
     reload: read,
     set(id: string, value: T) {
-      publish(entryOf(id), { status: "ready", value });
+      const entry = entryOf(id);
+      entry.loadedAt = Date.now();
+      publish(entry, { status: "ready", value });
     },
     update(id: string, change: (value: T) => T) {
       const entry = entries.get(id);
@@ -109,8 +126,11 @@ export function createChannelFileStore(
   const list = resource<readonly FileEntry[]>((id, signal) =>
     files.list(id, signal),
   );
-  const settings = resource<FileSettings>((id, signal) =>
-    files.settings(id, signal),
+  // Every channel header reads its settings for the Knowledge badge, so a
+  // recent answer is kept while the viewer moves between channels.
+  const settings = resource<FileSettings>(
+    (id, signal) => files.settings(id, signal),
+    SETTINGS_FRESH_MS,
   );
 
   const watched = new Map<string, number>();

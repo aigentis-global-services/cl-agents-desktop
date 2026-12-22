@@ -366,6 +366,10 @@ async function relayAuthority(fetch, relay) {
     searchSort:
       Array.isArray(nip11.supported_extensions) &&
       nip11.supported_extensions.includes("colmenis-search-sort"),
+    // Channel files: the relay serves `/api/channels/{id}/files` and friends.
+    channelFiles:
+      Array.isArray(nip11.supported_extensions) &&
+      nip11.supported_extensions.includes("colmenis-channel-files"),
     // NIP-PM is not advertised: a relay without it refuses the commands. Its
     // lists are verified by `self`, so without it no pin can be shown.
     pins: nip11.self === author,
@@ -1789,7 +1793,7 @@ export function relayBrokerPlugin({
               workflowReads: true,
               projectGit: true,
               attachmentUploads: true,
-              channelFiles: true,
+              channelFiles: (await getAuthority(relay)).channelFiles === true,
               sidebarPreferences: true,
               sidebarWorkspaceMigration: true,
               sidebarSortWrites: true,

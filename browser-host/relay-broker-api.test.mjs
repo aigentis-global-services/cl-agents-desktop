@@ -607,10 +607,12 @@ test("profile search forwards only the name-search shape to the relay endpoint, 
 test("channel file calls reach the relay signed, and a download redirect comes back as its location", async () => {
   const channel = "7d0c1d1e-0000-4000-8000-000000000001";
   const media = `${fixtureRelayUrl}/media/${blob}.pdf`;
-  const h = await harness((call) =>
-    call.url.includes("/files/download")
-      ? new Response(null, { status: 302, headers: { location: media } })
-      : Response.json({ files: [], next_cursor: null }),
+  const h = await harness(
+    (call) =>
+      call.url.includes("/files/download")
+        ? new Response(null, { status: 302, headers: { location: media } })
+        : Response.json({ files: [], next_cursor: null }),
+    { channelFiles: true },
   );
   try {
     const { channelFiles } = await connectBrokerTransport(h.base);
