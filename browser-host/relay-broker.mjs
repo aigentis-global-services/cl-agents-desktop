@@ -45,6 +45,11 @@ import {
   validCanvas,
 } from "./channel-kit.mjs";
 import { uploadAttachment, UploadError } from "./attachment-upload.mjs";
+import {
+  channelFilesCall,
+  channelFilesRequest,
+  CHANNEL_FILES_BODY_BYTES,
+} from "./channel-files.mjs";
 import { validateUploadResult } from "../src/features/relay/attachments.ts";
 import { validChannelCommand } from "./channel-commands.mjs";
 import {
@@ -1784,6 +1789,7 @@ export function relayBrokerPlugin({
               workflowReads: true,
               projectGit: true,
               attachmentUploads: true,
+              channelFiles: true,
               sidebarPreferences: true,
               sidebarWorkspaceMigration: true,
               sidebarSortWrites: true,
@@ -2410,6 +2416,38 @@ export function relayBrokerPlugin({
               attachmentUploads--;
             }
             return;
+          }
+          if (route === "/api/relay/channel-files" && req.method === "POST") {
+            // The channel file API, signed as the viewer. The browser names a
+            // call; only this API's routes are sent (`channel-files.mjs`).
+            let raw = "";
+            req.setEncoding("utf8");
+            for await (const part of req) {
+              raw += part;
+              if (Buffer.byteLength(raw) > CHANNEL_FILES_BODY_BYTES + 4096)
+                return json(res, 413, { error: "Request too large" });
+            }
+            let call;
+            try {
+              call = channelFilesCall(JSON.parse(raw));
+            } catch {}
+            if (!call) return json(res, 400, { error: "Invalid file request" });
+            try {
+              const result = await channelFilesRequest(
+                call,
+                relay,
+                key,
+                fetchUpstream,
+                AbortSignal.any([cancel.signal, AbortSignal.timeout(30_000)]),
+              );
+              res.writeHead(result.status, {
+                "Content-Type": "application/json",
+                "Cache-Control": "no-store",
+              });
+              return res.end(result.text);
+            } catch {
+              return json(res, 502, { error: "Relay request failed" });
+            }
           }
           if (route === "/api/relay/media" && req.method === "GET") {
             const target = relayMediaTarget(url.searchParams.get("url"), relay);

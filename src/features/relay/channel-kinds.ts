@@ -4,6 +4,13 @@ export const CHANNEL_KINDS = [
   39005, 20002, 45010, 48100, 48101, 48102, 48103, 30623,
 ];
 
+/** The relay's per-file change event (channel files). Channel routes carry it
+ * for the Files tab only; it is not in `CHANNEL_KINDS`, so an agent's watch
+ * never hears it. */
+export const CHANNEL_FILE_KIND = 30624;
+/** Kinds a channel's live route subscribes to. */
+export const LIVE_CHANNEL_KINDS = [...CHANNEL_KINDS, CHANNEL_FILE_KIND];
+
 const CHANNEL_SOURCE_KINDS = new Set([
   ...CHANNEL_KINDS,
   // Channel moderation, workflow definitions, message controls, votes and guidelines.

@@ -3,6 +3,40 @@ use std::io::{Read, Write};
 use std::net::TcpListener;
 
 #[test]
+fn channel_file_calls_reach_only_the_file_api_and_are_signed() {
+    let channel = "7d0c1d1e-0000-4000-8000-000000000001";
+    let base = format!("/api/channels/{channel}");
+    for (method, route) in [
+        ("GET", "/files?prefix=%2F&limit=500"),
+        ("GET", "/files/download?path=%2Fa%20b.pdf"),
+        ("GET", "/file-settings"),
+        ("PUT", "/files"),
+        ("POST", "/folders"),
+        ("POST", "/files/move"),
+        ("PATCH", "/file-settings"),
+        ("DELETE", "/files?path=%2Fa"),
+    ] {
+        let path = format!("{base}{route}");
+        assert!(request_url("https://relay.test", &path, method).is_ok());
+        assert!(signed_http(method, &path), "{method} {path}");
+    }
+    for (method, route) in [
+        ("GET", "/members"),
+        ("GET", "/files/../x"),
+        ("GET", "/files?path=/a"),
+        ("DELETE", "/files"),
+        ("DELETE", "/folders?path=%2Fa"),
+        ("PUT", "/files?path=%2Fa"),
+        ("POST", "/files"),
+        ("TRACE", "/files"),
+    ] {
+        let path = format!("{base}{route}");
+        assert!(request_url("https://relay.test", &path, method).is_err());
+    }
+    assert!(request_url("https://relay.test", "/api/channels//files", "GET").is_err());
+}
+
+#[test]
 fn routes_cannot_retarget_credentials_or_expand_http_access() {
     for community in [
         "http://relay.test",

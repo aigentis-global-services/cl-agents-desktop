@@ -81,18 +81,25 @@ pub(crate) fn origin(value: &str) -> Result<Url> {
 
 fn request_url(community: &str, path: &str, method: &str) -> Result<Url> {
     let allowed = match method {
-        "GET" => matches!(path, "/" | "/api/join-policy") || invite_list(path),
-        "POST" => matches!(
-            path,
-            "/query"
-                | "/events"
-                | "/api/invites"
-                | "/api/invites/revoke"
-                | "/api/invites/claim"
-                | "/api/invites/accept-policy"
-                | "/gifs/search"
-                | "/profiles/search"
-        ),
+        "GET" => {
+            matches!(path, "/" | "/api/join-policy")
+                || invite_list(path)
+                || channel_files(method, path)
+        }
+        "POST" => {
+            matches!(
+                path,
+                "/query"
+                    | "/events"
+                    | "/api/invites"
+                    | "/api/invites/revoke"
+                    | "/api/invites/claim"
+                    | "/api/invites/accept-policy"
+                    | "/gifs/search"
+                    | "/profiles/search"
+            ) || channel_files(method, path)
+        }
+        "PUT" | "PATCH" | "DELETE" => channel_files(method, path),
         _ => false,
     };
     if !allowed {
@@ -118,10 +125,51 @@ fn invite_list(path: &str) -> bool {
     })
 }
 
-/// Whether `relay_http` signs a request: every write, and the invite list,
-/// which is an owner/admin-only read.
+/// The channel file API (`/api/channels/{id}/...`), by method. These are the
+/// only paths `relay_http` sends with PUT, PATCH or DELETE, and the only
+/// channel-scoped paths it sends at all.
+fn channel_files(method: &str, path: &str) -> bool {
+    let Some(rest) = path.strip_prefix("/api/channels/") else {
+        return false;
+    };
+    let (path, query) = match rest.split_once('?') {
+        Some((path, query)) => (path, Some(query)),
+        None => (rest, None),
+    };
+    let Some((channel, route)) = path.split_once('/') else {
+        return false;
+    };
+    if channel.is_empty()
+        || channel.len() > 128
+        || !channel
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+    {
+        return false;
+    }
+    if query.is_some_and(|query| {
+        query.len() > 2048
+            || !query.bytes().all(|b| {
+                b.is_ascii_alphanumeric()
+                    || matches!(b, b'%' | b'.' | b'_' | b'~' | b'=' | b'&' | b'+' | b'-')
+            })
+    }) {
+        return false;
+    }
+    match (method, route) {
+        ("GET", "files" | "files/download" | "file-settings") => true,
+        ("PUT", "files") => query.is_none(),
+        ("POST", "folders" | "files/move") => query.is_none(),
+        ("PATCH", "file-settings") => query.is_none(),
+        ("DELETE", "files") => query.is_some(),
+        _ => false,
+    }
+}
+
+/// Whether `relay_http` signs a request: every write, and the owner/admin-only
+/// invite list and the channel file reads, which are member-only.
 fn signed_http(method: &str, path: &str) -> bool {
-    method == "POST" || invite_list(path)
+    method != "GET" || invite_list(path) || channel_files(method, path)
 }
 
 fn workflow_uuid(value: &str) -> bool {
@@ -1028,8 +1076,8 @@ pub(crate) async fn relay_http(
 ) -> Result<RelayResponse> {
     let url = request_url(&community, &path, &method)?;
     if body.as_ref().is_some_and(|b| b.len() > MAX_BODY)
-        || (method == "GET" && body.is_some())
-        || (method == "POST" && body.is_none())
+        || (matches!(method.as_str(), "GET" | "DELETE") && body.is_some())
+        || (matches!(method.as_str(), "POST" | "PUT" | "PATCH") && body.is_none())
     {
         return Err("Invalid relay request body".into());
     }
@@ -1348,7 +1396,8 @@ async fn send_authorized(
 async fn read_response(mut response: reqwest::Response, limit: usize) -> Result<RelayResponse> {
     let status = response.status().as_u16();
     let mut headers = BTreeMap::new();
-    for name in ["content-type", "retry-after", "server-timing"] {
+    // `location` is how a file download names its media URL.
+    for name in ["content-type", "retry-after", "server-timing", "location"] {
         if let Some(value) = response.headers().get(name).and_then(|v| v.to_str().ok()) {
             headers.insert(name.into(), value.into());
         }

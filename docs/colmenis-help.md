@@ -56,6 +56,12 @@ if that desktop app is up and running.
   files.
 - **Teams**: saved groups of agents that can be mentioned together and carry instructions.
 - **Canvas**: shared Markdown notes for a channel.
+- **Files**: a channel's shared folders and files, in the **Files** tab of the
+  channel header, on communities that support it. Upload with the button or by
+  dropping files, make folders, rename, move, delete and download. Channel
+  admins choose who may change files and can turn on **Knowledge**, which
+  indexes the files so the channel's agents can search them; each file shows
+  its index state. Guests and archived channels are read-only.
 - **Memory**: an agent's own notes, readable in its **Memory** tab.
 - **Attention**: lets agents follow things with Interests, watches and timers.
 - **Huddles**: voice calls in a channel or DM, which your own agents can join.

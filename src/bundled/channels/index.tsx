@@ -12,6 +12,7 @@ import { ChannelsPage } from "./ChannelsPage";
 import { ConversationWorkspace, PageTabs } from "./PageTabs";
 import { registerCanvas } from "./canvas-panel";
 import { registerPins } from "./pins-panel";
+import { registerFiles } from "./files-panel";
 import { ChannelTemplateSettings } from "./ChannelTemplateSettings";
 import { ChatCircleIcon, CopyIcon } from "../../shared/design-system/icons";
 import { isApplePlatform } from "../../features/shortcuts/format";
@@ -68,6 +69,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   ctx.reflect.get("sidebarSections")?.registerSource?.(teamSidebarSource);
   registerCanvas(ctx);
   registerPins(ctx);
+  registerFiles(ctx);
   ctx.conversation.registerCompletion({
     id: "channel-typeahead",
     title: "Channel",

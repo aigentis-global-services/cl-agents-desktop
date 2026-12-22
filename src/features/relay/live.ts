@@ -5,7 +5,7 @@ import {
   type VerifiedProfileSink,
 } from "./verified-profile.ts";
 import { getLogger } from "../developer/logging.ts";
-import { CHANNEL_KINDS } from "./channel-kinds.ts";
+import { LIVE_CHANNEL_KINDS } from "./channel-kinds.ts";
 import { logSocketFrame, relayLabel } from "../developer/traffic.ts";
 
 import {
@@ -1328,7 +1328,7 @@ export function subscribeRelayTraffic(
         ? (route.liveOnly || route.page
             ? [scope(route)]
             : scope(route).map((id) => [id])
-          ).map((ids) => ({ kinds: CHANNEL_KINDS, "#h": ids }))
+          ).map((ids) => ({ kinds: LIVE_CHANNEL_KINDS, "#h": ids }))
         : route.id === "presence"
           ? [{ kinds: [20001], authors: presenceAuthors }]
           : route.id === "profiles"
