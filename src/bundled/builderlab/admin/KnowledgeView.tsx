@@ -7,9 +7,11 @@ import { LoadingRegion } from "../../../shared/design-system/ui/LoadingRegion";
 import { BookIcon, PlusIcon } from "../../../shared/design-system/icons";
 import { ManagementRow } from "../ManagementRow";
 import type { AdminClient } from "./client";
+import type { AdminCommunity } from "./communities";
 import { KnowledgeForm } from "./KnowledgeForm";
 import { ErrorLine, LoadFailure } from "./parts";
 import type { Knowledge, Workspace } from "./schema";
+import { useCommunityShares } from "./use-community-shares";
 import { useLoad } from "./use-load";
 import { useSubmit } from "./use-submit";
 
@@ -21,15 +23,19 @@ type Dialogs =
 const GRANT_NOTE =
   "aiGentis grants a base to your organization before you can register it, and the documents are loaded in AWS, not here. To get a base, ask aiGentis to grant it.";
 
-/** Knowledge bases: register a granted base, choose its workspaces, edit, remove. */
+/** Knowledge bases: register a granted base, choose its communities, edit, remove. */
 export function KnowledgeView({
   client,
   orgId,
+  community,
 }: {
   client: AdminClient;
   orgId: string;
+  /** Show only the bases this community owns. */
+  community?: AdminCommunity | undefined;
 }) {
   const bases = useLoad((signal) => client.listKnowledge(orgId, signal), orgId);
+  const shares = useCommunityShares(client, orgId, community);
   // Names for the rows, and the choices of the form.
   const workspaces = useLoad<Workspace[]>(async (signal) => {
     const all: Workspace[] = [];
@@ -61,17 +67,41 @@ export function KnowledgeView({
         what="knowledge bases"
       />
     );
-  const { knowledge, available } = bases.state.value;
+  if (shares.kind === "loading")
+    return (
+      <LoadingRegion pending label="Loading knowledge bases">
+        <div className="min-h-24" />
+      </LoadingRegion>
+    );
+  if (shares.kind === "failed")
+    return (
+      <LoadFailure
+        error={shares.error}
+        onRetry={bases.reload}
+        what="the community’s knowledge bases"
+      />
+    );
+  const { available } = bases.state.value;
+  const knowledge =
+    shares.kind === "ready"
+      ? bases.state.value.knowledge.filter((base) =>
+          shares.knowledgeIds.has(base.knowledgeId),
+        )
+      : bases.state.value.knowledge;
   const known = workspaces.state.kind === "ready" ? workspaces.state.value : [];
   const canChange = workspaces.state.kind === "ready";
   const nameOf = (id: string) =>
-    known.find((w) => w.workspaceId === id)?.name ?? "A removed workspace";
+    known.find((w) => w.workspaceId === id)?.name ?? "A removed community";
   const close = () => setDialog(undefined);
   return (
     <div className="grid gap-4">
       <InlineHeader
         title="Knowledge"
-        subtitle="Documents that agents of chosen workspaces can search and cite."
+        subtitle={
+          community
+            ? `Documents that agents of ${community.name} can search and cite.`
+            : "Documents that agents of chosen communities can search and cite."
+        }
         actions={
           <Button
             variant="prominent"
@@ -84,7 +114,7 @@ export function KnowledgeView({
       />
       {workspaces.state.kind === "failed" && (
         <p className="m-0 text-body-sm text-subtle">
-          Workspaces couldn’t be loaded, so bases can’t be registered or edited
+          Communities couldn’t be loaded, so bases can’t be registered or edited
           right now.
         </p>
       )}
@@ -95,7 +125,7 @@ export function KnowledgeView({
           description={
             available.length === 0
               ? GRANT_NOTE
-              : "Register a base that aiGentis granted to your organization, and choose the workspaces whose agents may search it."
+              : "Register a base that aiGentis granted to your organization, and choose the communities whose agents may search it."
           }
         />
       ) : (
@@ -109,8 +139,8 @@ export function KnowledgeView({
                   detail={[
                     base.description,
                     base.workspaceIds.length
-                      ? `Workspaces: ${base.workspaceIds.map(nameOf).join(", ")}`
-                      : "No workspace can search it yet",
+                      ? `Communities: ${base.workspaceIds.map(nameOf).join(", ")}`
+                      : "No community can search it yet",
                   ].join(" · ")}
                   actions={
                     <>
@@ -211,7 +241,7 @@ function RemoveKnowledge({
   return (
     <AlertDialog
       title={`Remove ${knowledge.name}?`}
-      description="Agents can no longer search it, and the agents of its workspaces restart, which interrupts what they are doing. The base is not deleted: it and its documents stay in AWS."
+      description="Agents can no longer search it, and the agents of its communities restart, which interrupts what they are doing. The base is not deleted: it and its documents stay in AWS."
       pending={pending}
       onClose={onClose}
       actions={

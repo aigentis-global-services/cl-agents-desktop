@@ -84,7 +84,7 @@ export function MembersView({
       />
       {readOnly && (
         <p role="status" className="m-0 text-body-sm">
-          This workspace is being deleted. Restore it to change its members.
+          This community is being deleted. Restore it to change its members.
         </p>
       )}
       {failure !== undefined && <ErrorLine error={failure} />}
@@ -102,7 +102,7 @@ export function MembersView({
         <EmptyState
           icon={<UsersPlusIcon size={24} aria-hidden="true" />}
           title="No members yet"
-          description="Add the people who may run agents in this workspace."
+          description="Add the people who may run agents in this community."
         />
       ) : (
         <ul className="m-0 grid list-none gap-2 p-0">
@@ -118,7 +118,7 @@ export function MembersView({
                 <p className="m-0 flex flex-wrap gap-2 text-caption text-subtle">
                   <Badge>{roleLabel(member.role)}</Badge>
                   {member.isDefault && (
-                    <Badge tone="success">Default workspace</Badge>
+                    <Badge tone="success">Default community</Badge>
                   )}
                 </p>
               </div>

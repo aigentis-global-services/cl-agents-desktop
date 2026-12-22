@@ -138,3 +138,48 @@ it("answers undefined where the server has no such route and rejects other failu
     "HTTP 503",
   );
 });
+
+it("lists one organization's communities with the caller's role in each", async () => {
+  const h = await fixture(
+    response({
+      communities: [
+        {
+          id: "c1",
+          organization_id: "o1",
+          slug: "general",
+          name: "General",
+          host: "acme-general.relay.example",
+          role: "admin",
+          archived_at: null,
+        },
+        {
+          id: "c2",
+          organization_id: "o1",
+          slug: "design",
+          name: "Design",
+          host: "acme-design.relay.example",
+          role: null,
+          archived_at: null,
+        },
+      ],
+    }),
+  );
+  const found = await h.client.organizationCommunities("o1", h.signal);
+  expect(found?.map((c) => [c.id, c.role])).toEqual([
+    ["c1", "admin"],
+    ["c2", "unknown"],
+  ]);
+  expect(h.host.request).toHaveBeenCalledWith(
+    expect.objectContaining({
+      url: route("communities/list"),
+      body: JSON.stringify({ organization_id: "o1" }),
+    }),
+  );
+});
+
+it("answers undefined where communities/list is not served", async () => {
+  const h = await fixture(response({}, 404));
+  expect(
+    await h.client.organizationCommunities("o1", h.signal),
+  ).toBeUndefined();
+});

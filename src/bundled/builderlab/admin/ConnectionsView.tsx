@@ -57,7 +57,7 @@ export function ConnectionsView({
     <div className="grid gap-4">
       <InlineHeader
         title="Model connections"
-        subtitle="How workspaces reach their models: aiGentis Bedrock, your own Bedrock, an Anthropic key or an OpenAI-compatible endpoint."
+        subtitle="How communities reach their models: aiGentis Bedrock, your own Bedrock, an Anthropic key or an OpenAI-compatible endpoint."
         actions={
           <Button
             variant="prominent"
@@ -82,7 +82,7 @@ export function ConnectionsView({
         <EmptyState
           icon={<PlugIcon size={24} aria-hidden="true" />}
           title="No model connections"
-          description="Create a connection so workspaces can use models."
+          description="Create a connection so communities can use models."
         />
       ) : (
         <ul className="m-0 grid list-none gap-2 p-0">
@@ -94,7 +94,7 @@ export function ConnectionsView({
                 detail={[
                   kindLabel(connection.kind),
                   `${connection.models.length} ${connection.models.length === 1 ? "model" : "models"}`,
-                  `${connection.workspaceCount} ${connection.workspaceCount === 1 ? "workspace" : "workspaces"}`,
+                  `${connection.workspaceCount} ${connection.workspaceCount === 1 ? "community" : "communities"}`,
                 ].join(" · ")}
                 status={
                   connection.lastVerification
@@ -222,7 +222,7 @@ function DeleteConnection({
   return (
     <AlertDialog
       title={`Delete ${connection.name}?`}
-      description="Its models and any stored key are removed. A connection that a workspace uses can’t be deleted."
+      description="Its models and any stored key are removed. A connection that a community uses can’t be deleted."
       pending={pending}
       onClose={onClose}
       actions={

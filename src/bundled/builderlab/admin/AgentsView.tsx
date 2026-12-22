@@ -52,7 +52,7 @@ function refusal(action: Action, error: unknown): string | undefined {
     case "organization_suspended":
       return "This organization is suspended, so its agents can’t be resumed until it is reactivated.";
     case "quota_exceeded":
-      return "Resuming this agent would go over the limit on agents for its workspace or the organization. Delete or suspend another agent, or ask a Colmenis operator to raise the limit.";
+      return "Resuming this agent would go over the limit on agents for its community or the organization. Delete or suspend another agent, or ask a Colmenis operator to raise the limit.";
     case "directory_unavailable":
       return action === "resume"
         ? "Colmenis couldn’t check whether the owner is still a member of the organization. Try again in a moment."
@@ -74,11 +74,14 @@ export function AgentsView({
   client,
   orgId,
   communities,
+  community,
 }: {
   client: AdminClient;
   orgId: string;
   /** The organization's communities, where Builderlab names them. */
   communities?: readonly AdminCommunity[] | undefined;
+  /** Show only this community's agents. */
+  community?: AdminCommunity | undefined;
 }) {
   const [kind, setKind] = useState<Kind>("hosted");
   return (
@@ -98,7 +101,12 @@ export function AgentsView({
         ]}
       />
       {kind === "hosted" ? (
-        <HostedAgents client={client} orgId={orgId} communities={communities} />
+        <HostedAgents
+          client={client}
+          orgId={orgId}
+          communities={communities}
+          community={community}
+        />
       ) : (
         <LocalAgentsView client={client} orgId={orgId} />
       )}
@@ -111,10 +119,12 @@ function HostedAgents({
   client,
   orgId,
   communities,
+  community,
 }: {
   client: AdminClient;
   orgId: string;
   communities?: readonly AdminCommunity[] | undefined;
+  community?: AdminCommunity | undefined;
 }) {
   const [workspaceId, setWorkspaceId] = useState(ALL);
   const [status, setStatus] = useState<StatusFilter | typeof ALL>(ALL);
@@ -142,8 +152,13 @@ function HostedAgents({
   const [copying, setCopying] = useState<Agent>();
   const known = workspaces.state.kind === "ready" ? workspaces.state.value : [];
   const workspaceName = (id: string) =>
-    known.find((w) => w.workspaceId === id)?.name ?? "Unknown workspace";
-  const filtered = workspaceId !== ALL || status !== ALL;
+    known.find((w) => w.workspaceId === id)?.name ?? "Unknown community";
+  const filtered = workspaceId !== ALL || status !== ALL || !!community;
+  // The list route filters by workspace only, so a community's agents are
+  // picked from what it returned.
+  const agents = community
+    ? list.items.filter((agent) => agent.communityId === community.id)
+    : list.items;
 
   return (
     <div className="grid gap-4">
@@ -153,24 +168,26 @@ function HostedAgents({
       </p>
       {workspaces.state.kind === "ready" && list.state.kind !== "failed" && (
         <div className="flex flex-wrap gap-3">
-          <Select
-            variant="field"
-            label="Workspace"
-            value={workspaceId}
-            onValueChange={setWorkspaceId}
-            groups={[
-              {
-                label: "",
-                options: [
-                  { value: ALL, label: "All workspaces" },
-                  ...known.map((w) => ({
-                    value: w.workspaceId,
-                    label: w.name,
-                  })),
-                ],
-              },
-            ]}
-          />
+          {!communities && (
+            <Select
+              variant="field"
+              label="Community"
+              value={workspaceId}
+              onValueChange={setWorkspaceId}
+              groups={[
+                {
+                  label: "",
+                  options: [
+                    { value: ALL, label: "All communities" },
+                    ...known.map((w) => ({
+                      value: w.workspaceId,
+                      label: w.name,
+                    })),
+                  ],
+                },
+              ]}
+            />
+          )}
           <Select
             variant="field"
             label="Status"
@@ -190,7 +207,7 @@ function HostedAgents({
           onRetry={list.reload}
           what="agents"
         />
-      ) : list.items.length === 0 ? (
+      ) : agents.length === 0 ? (
         <EmptyState
           icon={<RobotIcon size={24} aria-hidden="true" />}
           title={filtered ? "No agents match" : "No agents yet"}
@@ -202,7 +219,7 @@ function HostedAgents({
         />
       ) : (
         <ul className="m-0 grid list-none gap-2 p-0">
-          {list.items.map((agent) => (
+          {agents.map((agent) => (
             <AgentRow
               key={agent.agentId}
               agent={agent}
@@ -353,7 +370,7 @@ function AgentRow({
           { label: "Owner", value: owner },
           community
             ? { label: "Community", value: community }
-            : { label: "Workspace", value: workspace },
+            : { label: "Community", value: workspace },
           { label: "Harness", value: harnessLabel(agent.harness) },
           { label: "Model", value: model },
           {

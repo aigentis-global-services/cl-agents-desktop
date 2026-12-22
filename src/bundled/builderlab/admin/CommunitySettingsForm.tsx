@@ -16,6 +16,8 @@ import {
   KNOWN_HARNESSES,
   type CommunitySettings,
   type Connection,
+  type Integration,
+  type Knowledge,
   type QuotaInput,
 } from "./schema";
 import { useSubmit } from "./use-submit";
@@ -103,16 +105,30 @@ function readBudget(draft: Draft): number | undefined | "invalid" {
 const sameSet = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((value) => b.includes(value));
 
+const toggled = (set: ReadonlySet<string>, id: string, on: boolean) => {
+  const next = new Set(set);
+  if (on) next.add(id);
+  else next.delete(id);
+  return next;
+};
+
 /** Edits what one community lets its agents use. `settings` is the version
  * being edited; a stale one is a conflict the person resolves by loading the
  * latest. Limits and the local agent budget are an organization
- * administrator's to set, which the panel's reader is. */
+ * administrator's to set, which the panel's reader is.
+ *
+ * Where the runtime names the community's workspace row, it also chooses the
+ * knowledge bases agents may search and the integration accounts they may
+ * use, saved with the settings through `workspace_ids` of `knowledge/update`
+ * and `integrations/update`. */
 export function CommunitySettingsForm({
   client,
   orgId,
   name,
   settings,
   connections,
+  knowledge = [],
+  integrations = [],
   notice,
   onClose,
   onSaved,
@@ -124,6 +140,9 @@ export function CommunitySettingsForm({
   name: string;
   settings: CommunitySettings;
   connections: readonly Connection[];
+  /** The organization's knowledge bases and integration accounts. */
+  knowledge?: readonly Knowledge[];
+  integrations?: readonly Integration[];
   notice?: string | undefined;
   onClose(): void;
   onSaved(): void;
@@ -133,6 +152,11 @@ export function CommunitySettingsForm({
   const [draft, setDraft] = useState(() => initialDraft(settings));
   const { pending, error, run } = useSubmit();
   const [reloading, setReloading] = useState(false);
+  const workspaceId = settings.workspaceId;
+  const startKnowledge = new Set(settings.enabledKnowledgeIds);
+  const startIntegrations = new Set(settings.integrationAccountIds);
+  const [knowledgeOn, setKnowledgeOn] = useState(startKnowledge);
+  const [integrationsOn, setIntegrationsOn] = useState(startIntegrations);
   const formId = useId();
   const archived =
     settings.status === "archived" || settings.status === "deleting";
@@ -248,14 +272,54 @@ export function CommunitySettingsForm({
     if (problem || archived) return;
     const saved = await run(async (signal) => {
       const patchBody = changes();
-      if (Object.keys(patchBody).length === 0) return;
-      await client.updateCommunitySettings(
-        orgId,
-        settings.communityId,
-        patchBody,
-        settings.revision,
-        signal,
-      );
+      if (Object.keys(patchBody).length > 0)
+        await client.updateCommunitySettings(
+          orgId,
+          settings.communityId,
+          patchBody,
+          settings.revision,
+          signal,
+        );
+      if (!workspaceId) return;
+      // Each base and account keeps the other communities it is shared with.
+      const sharedWith = (ids: readonly string[], on: boolean) =>
+        on
+          ? [...new Set([...ids, workspaceId])]
+          : ids.filter((id) => id !== workspaceId);
+      for (const base of knowledge)
+        if (
+          knowledgeOn.has(base.knowledgeId) !==
+          startKnowledge.has(base.knowledgeId)
+        )
+          await client.updateKnowledge(
+            orgId,
+            base.knowledgeId,
+            {
+              workspaceIds: sharedWith(
+                base.workspaceIds,
+                knowledgeOn.has(base.knowledgeId),
+              ),
+            },
+            base.revision,
+            signal,
+          );
+      for (const account of integrations)
+        if (
+          integrationsOn.has(account.integrationId) !==
+          startIntegrations.has(account.integrationId)
+        )
+          await client.updateIntegration(
+            orgId,
+            account.integrationId,
+            {
+              workspaceIds: sharedWith(
+                account.workspaceIds,
+                integrationsOn.has(account.integrationId),
+              ),
+            },
+            account.revision,
+            signal,
+          );
     });
     if (saved) onSaved();
   };
@@ -374,6 +438,44 @@ export function CommunitySettingsForm({
             />
           ))}
         </fieldset>
+        {workspaceId && knowledge.length > 0 && (
+          <fieldset className="m-0 grid gap-2 border-0 p-0">
+            <legend className="text-label-sm">
+              Knowledge agents may search
+            </legend>
+            {knowledge.map((base) => (
+              <Checkbox
+                key={base.knowledgeId}
+                label={base.name}
+                checked={knowledgeOn.has(base.knowledgeId)}
+                onCheckedChange={(on) =>
+                  setKnowledgeOn((previous) =>
+                    toggled(previous, base.knowledgeId, on === true),
+                  )
+                }
+              />
+            ))}
+          </fieldset>
+        )}
+        {workspaceId && integrations.length > 0 && (
+          <fieldset className="m-0 grid gap-2 border-0 p-0">
+            <legend className="text-label-sm">
+              Integration accounts agents may use
+            </legend>
+            {integrations.map((account) => (
+              <Checkbox
+                key={account.integrationId}
+                label={account.name}
+                checked={integrationsOn.has(account.integrationId)}
+                onCheckedChange={(on) =>
+                  setIntegrationsOn((previous) =>
+                    toggled(previous, account.integrationId, on === true),
+                  )
+                }
+              />
+            ))}
+          </fieldset>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
           <Select
             variant="field"

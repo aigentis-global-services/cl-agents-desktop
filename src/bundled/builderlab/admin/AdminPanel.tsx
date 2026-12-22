@@ -4,7 +4,7 @@ import { InlineHeader } from "../../../shared/design-system/ui/Header";
 import { LoadingRegion } from "../../../shared/design-system/ui/LoadingRegion";
 import { EmptyState } from "../../../shared/design-system/ui/EmptyState";
 import { Select } from "../../../shared/design-system/ui/Select";
-import { Tabs } from "../../../shared/design-system/ui/Tabs";
+import { Tabs, type TabItem } from "../../../shared/design-system/ui/Tabs";
 import {
   BookIcon,
   BuildingIcon,
@@ -20,7 +20,11 @@ import {
 import { ManagementHeader } from "../BuilderlabSettings";
 import { AgentsView } from "./AgentsView";
 import type { AdminClient } from "./client";
-import type { AdminCommunity, CommunitiesSource } from "./communities";
+import type {
+  AdminCommunity,
+  AdminScope,
+  CommunitiesSource,
+} from "./communities";
 import { CommunitiesView } from "./CommunitiesView";
 import { ConnectionsView } from "./ConnectionsView";
 import { OrganizationView } from "./OrganizationView";
@@ -166,9 +170,28 @@ export function AdminPanel({
   );
 }
 
+const ALL_COMMUNITIES = "all";
+/** The sections that apply to the whole organization, never to one community. */
+const ORGANIZATION_WIDE: readonly Tab[] = [
+  "organization",
+  "users",
+  "connections",
+];
+/** What a community administrator may open: the communities' own sections. */
+const COMMUNITY_SECTIONS: readonly Tab[] = [
+  "workspaces",
+  "agents",
+  "knowledge",
+  "integrations",
+];
+
 /** The organization's sections. Where Builderlab says which organization each
- * community belongs to, the runtime's settings are per community and the
- * Workspaces section is replaced by Communities; otherwise workspaces stay. */
+ * community belongs to, the runtime's settings are per community: a selector
+ * picks the community that Community settings, Agents, Usage, Knowledge and
+ * Integrations show, and the Workspaces section is replaced by Communities;
+ * otherwise workspaces stay. An organization administrator may also pick every
+ * community; a community administrator sees only the ones they administer and
+ * none of the organization-wide sections. */
 function OrganizationTabs({
   client,
   orgId,
@@ -182,71 +205,139 @@ function OrganizationTabs({
   tab: Tab;
   onTab(tab: Tab): void;
 }) {
-  const found = useLoad<readonly AdminCommunity[]>(
-    async (signal) => (communities ? communities.list(orgId, signal) : []),
-    orgId,
-  );
+  const found = useLoad<{
+    list: readonly AdminCommunity[];
+    scope: AdminScope;
+  }>(async (signal) => {
+    const organization: AdminScope = "organization";
+    if (!communities) return { list: [], scope: organization };
+    const [list, scope] = await Promise.all([
+      communities.list(orgId, signal),
+      communities.scope ? communities.scope(orgId, signal) : organization,
+    ]);
+    return { list, scope };
+  }, orgId);
   const byCommunity =
-    found.state.kind === "ready" && found.state.value.length > 0
-      ? found.state.value
+    found.state.kind === "ready" && found.state.value.list.length > 0
+      ? found.state.value.list
       : undefined;
+  const scope =
+    found.state.kind === "ready" ? found.state.value.scope : "organization";
+  // The choice holds for one organization; an id that is gone reads as none.
+  const [picked, setPicked] = useState<{ orgId: string; id: string }>();
+  const pickedId = picked?.orgId === orgId ? picked.id : undefined;
+  const selected =
+    byCommunity?.find((c) => c.id === pickedId) ??
+    (scope === "community" ? byCommunity?.[0] : undefined);
+  const visible = (value: string) =>
+    scope === "organization" ||
+    (COMMUNITY_SECTIONS as readonly string[]).includes(value);
+  const shown: Tab = visible(tab) ? tab : "workspaces";
+  // What the person may manage decides which sections exist: wait for it.
+  if (communities && found.state.kind === "loading")
+    return (
+      <LoadingRegion pending label="Loading communities">
+        <div className="min-h-24" />
+      </LoadingRegion>
+    );
+  if (scope === "community" && !byCommunity)
+    return (
+      <EmptyState
+        icon={<GlobeIcon size={24} aria-hidden="true" />}
+        title="No community to manage"
+        description="Your account doesn’t administer a community of this organization."
+      />
+    );
+  const items: TabItem<Tab>[] = [
+    {
+      value: "organization",
+      label: "Organization",
+      icon: <ShieldIcon size={16} />,
+    },
+    {
+      value: "workspaces",
+      label: byCommunity ? "Community settings" : "Communities",
+      icon: byCommunity ? (
+        <GlobeIcon size={16} />
+      ) : (
+        <FolderSimpleIcon size={16} />
+      ),
+    },
+    {
+      value: "users",
+      label: "Users",
+      icon: <UsersIcon size={16} />,
+    },
+    {
+      value: "agents",
+      label: "Agents",
+      icon: <RobotIcon size={16} />,
+    },
+    {
+      value: "usage",
+      label: "Usage",
+      icon: <ChartBarIcon size={16} />,
+    },
+    {
+      value: "connections",
+      label: "Connections",
+      icon: <PlugIcon size={16} />,
+    },
+    {
+      value: "knowledge",
+      label: "Knowledge",
+      icon: <BookIcon size={16} />,
+    },
+    {
+      value: "integrations",
+      label: "Integrations",
+      icon: <LinkIcon size={16} />,
+    },
+  ];
   return (
     // Seven sections outgrow a narrow settings column: let the strip wrap.
-    <div className="grid [&_.colmenis-tabs-list]:max-w-full [&_.colmenis-tabs-list]:flex-wrap">
+    <div className="grid gap-4 [&_.colmenis-tabs-list]:max-w-full [&_.colmenis-tabs-list]:flex-wrap">
+      {byCommunity &&
+        (byCommunity.length > 1 || scope === "organization" ? (
+          <Select
+            variant="field"
+            label="Community"
+            value={selected?.id ?? ALL_COMMUNITIES}
+            onValueChange={(id) => setPicked({ orgId, id })}
+            groups={[
+              {
+                label: "",
+                options: [
+                  ...(scope === "organization"
+                    ? [
+                        {
+                          value: ALL_COMMUNITIES,
+                          label: "All communities",
+                        },
+                      ]
+                    : []),
+                  ...byCommunity.map((c) => ({ value: c.id, label: c.name })),
+                ],
+              },
+            ]}
+          />
+        ) : (
+          <InlineHeader level={3} title={byCommunity[0]?.name ?? ""} />
+        ))}
+      {byCommunity && ORGANIZATION_WIDE.includes(shown) && (
+        <p className="m-0 text-body-sm text-subtle">
+          This section applies to the whole organization, not to one community.
+        </p>
+      )}
       <Tabs<Tab>
         variant="capsule"
         label="Organization sections"
-        value={tab}
+        value={shown}
         onValueChange={onTab}
-        items={[
-          {
-            value: "organization",
-            label: "Organization",
-            icon: <ShieldIcon size={16} />,
-          },
-          {
-            value: "workspaces",
-            label: byCommunity ? "Community settings" : "Workspaces",
-            icon: byCommunity ? (
-              <GlobeIcon size={16} />
-            ) : (
-              <FolderSimpleIcon size={16} />
-            ),
-          },
-          {
-            value: "users",
-            label: "Users",
-            icon: <UsersIcon size={16} />,
-          },
-          {
-            value: "agents",
-            label: "Agents",
-            icon: <RobotIcon size={16} />,
-          },
-          {
-            value: "usage",
-            label: "Usage",
-            icon: <ChartBarIcon size={16} />,
-          },
-          {
-            value: "connections",
-            label: "Connections",
-            icon: <PlugIcon size={16} />,
-          },
-          {
-            value: "knowledge",
-            label: "Knowledge",
-            icon: <BookIcon size={16} />,
-          },
-          {
-            value: "integrations",
-            label: "Integrations",
-            icon: <LinkIcon size={16} />,
-          },
-        ]}
+        items={items.filter((item) => visible(item.value))}
         renderPanel={(value) =>
           // Only the shown tab reads, and it reads again each time it is shown.
-          value === tab ? (
+          value === shown ? (
             value === "organization" ? (
               <OrganizationView key={orgId} client={client} orgId={orgId} />
             ) : value === "workspaces" ? (
@@ -255,7 +346,7 @@ function OrganizationTabs({
                   key={orgId}
                   client={client}
                   orgId={orgId}
-                  communities={byCommunity}
+                  communities={selected ? [selected] : byCommunity}
                 />
               ) : (
                 <WorkspacesView key={orgId} client={client} orgId={orgId} />
@@ -268,13 +359,29 @@ function OrganizationTabs({
                 client={client}
                 orgId={orgId}
                 communities={byCommunity}
+                community={selected}
               />
             ) : value === "usage" ? (
-              <UsageView key={orgId} client={client} orgId={orgId} />
+              <UsageView
+                key={orgId}
+                client={client}
+                orgId={orgId}
+                community={selected}
+              />
             ) : value === "integrations" ? (
-              <IntegrationsView key={orgId} client={client} orgId={orgId} />
+              <IntegrationsView
+                key={orgId}
+                client={client}
+                orgId={orgId}
+                community={selected}
+              />
             ) : value === "knowledge" ? (
-              <KnowledgeView key={orgId} client={client} orgId={orgId} />
+              <KnowledgeView
+                key={orgId}
+                client={client}
+                orgId={orgId}
+                community={selected}
+              />
             ) : (
               <ConnectionsView key={orgId} client={client} orgId={orgId} />
             )

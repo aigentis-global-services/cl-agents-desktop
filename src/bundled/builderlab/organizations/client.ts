@@ -84,6 +84,7 @@ export function createOrganizationsClient(session: BuilderlabSession) {
   async function post(
     path: string,
     signal: AbortSignal,
+    body: Record<string, unknown> = {},
   ): Promise<Record<string, unknown> | undefined> {
     signal.throwIfAborted();
     const credential = session.credential();
@@ -96,7 +97,7 @@ export function createOrganizationsClient(session: BuilderlabSession) {
           Accept: "application/json",
           "Content-Type": "application/json",
         },
-        body: "{}",
+        body: JSON.stringify(body),
       });
     } catch {
       check(credential, signal);
@@ -129,6 +130,25 @@ export function createOrganizationsClient(session: BuilderlabSession) {
       return rows.flatMap((row) => {
         const organization = parseOrganization(row);
         return organization ? [organization] : [];
+      });
+    },
+    /** The communities of one organization the account may see
+     * (`communities/list`): an organization admin sees every one, anybody else
+     * those they hold a row in or that are open to the organization. `role` is
+     * the account's own role in each, `unknown` where it holds none. */
+    async organizationCommunities(
+      organizationId: string,
+      signal: AbortSignal,
+    ): Promise<JoinedCommunity[] | undefined> {
+      const value = await post("communities/list", signal, {
+        organization_id: organizationId,
+      });
+      if (!value) return undefined;
+      const rows = value.communities ?? [];
+      if (!Array.isArray(rows)) throw new Error(UNREADABLE);
+      return rows.flatMap((row) => {
+        const community = parseJoined(row);
+        return community ? [community] : [];
       });
     },
     /** The communities the account holds a live row in, guest rows included. */

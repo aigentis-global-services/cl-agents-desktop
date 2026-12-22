@@ -72,7 +72,7 @@ export function KnowledgeForm({
       })),
     ...chosen
       .filter((id) => !workspaces.some((w) => w.workspaceId === id))
-      .map((id) => ({ id, label: "A workspace that no longer exists" })),
+      .map((id) => ({ id, label: "A community that no longer exists" })),
   ];
   const problem =
     !editing && !baseId
@@ -147,7 +147,7 @@ export function KnowledgeForm({
       size="wide"
       preventClose={pending}
       title={editing ? `Edit ${knowledge.name}` : "Register a knowledge base"}
-      description="Documents that agents of the chosen workspaces can search. They are loaded in AWS, not here."
+      description="Documents that agents of the chosen communities can search. They are loaded in AWS, not here."
       actions={
         <>
           <Button disabled={pending} onClick={onClose}>
@@ -217,11 +217,11 @@ export function KnowledgeForm({
         </Field>
         <fieldset className="m-0 grid gap-2 border-0 p-0">
           <legend className="text-label-sm">
-            Workspaces that may search it
+            Communities that may search it
           </legend>
           {rows.length === 0 ? (
             <p className="m-0 text-caption text-subtle">
-              There are no workspaces yet. Create one first.
+              There are no communities yet. Create one first.
             </p>
           ) : (
             rows.map(({ id, label }) => (
@@ -236,11 +236,11 @@ export function KnowledgeForm({
         </fieldset>
         <div className="grid gap-1 text-caption text-subtle">
           <p className="m-0">
-            Everybody who can use an agent of a chosen workspace can read what
+            Everybody who can use an agent of a chosen community can read what
             the base contains, by asking the agent.
           </p>
           <p className="m-0">
-            Saving restarts the agents of the workspaces concerned, and that
+            Saving restarts the agents of the communities concerned, and that
             interrupts what they are doing.
           </p>
         </div>

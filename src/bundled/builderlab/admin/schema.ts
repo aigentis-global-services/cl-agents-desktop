@@ -23,6 +23,13 @@ function optionalText(raw: Raw, key: string): string | undefined {
   const value = raw[key];
   return typeof value === "string" ? value : undefined;
 }
+/** `{key: value}` when there is a value, else nothing, so an absent field stays absent. */
+function optionalField<K extends string>(
+  key: K,
+  value: string | undefined,
+): { [P in K]?: string } {
+  return value ? ({ [key]: value } as { [P in K]?: string }) : {};
+}
 function nullableText(raw: Raw, key: string): string | null {
   const value = raw[key];
   if (value === null || value === undefined) return null;
@@ -298,6 +305,17 @@ export type CommunitySettings = Readonly<{
     measuredAt: string | null;
   }>;
   agentCount: number;
+  /** The integration accounts the organization shared with this community
+   * (read-only here). */
+  integrationAccountIds: readonly string[];
+  /** The knowledge bases the community owns. */
+  knowledgeIds: readonly string[];
+  /** The bases agents of the community may search; the owned ones where the
+   * runtime does not say. */
+  enabledKnowledgeIds: readonly string[];
+  /** The settings row's id, which `knowledge/*` and `integrations/*` name in
+   * their `workspace_ids`; null where the runtime does not say. */
+  workspaceId: string | null;
   revision: number;
 }>;
 
@@ -338,6 +356,18 @@ export function parseCommunitySettings(value: unknown): CommunitySettings {
       measuredAt: nullableText(volume, "measured_at"),
     },
     agentCount: integer(raw, "agent_count"),
+    integrationAccountIds: Array.isArray(raw.integration_account_ids)
+      ? strings(raw, "integration_account_ids")
+      : [],
+    knowledgeIds: Array.isArray(raw.knowledge_ids)
+      ? strings(raw, "knowledge_ids")
+      : [],
+    enabledKnowledgeIds: Array.isArray(raw.enabled_knowledge_ids)
+      ? strings(raw, "enabled_knowledge_ids")
+      : Array.isArray(raw.knowledge_ids)
+        ? strings(raw, "knowledge_ids")
+        : [],
+    workspaceId: optionalText(raw, "workspace_id") ?? null,
     revision: integer(raw, "revision"),
   };
 }
@@ -722,6 +752,10 @@ export type Tokens = Readonly<{ input: number; output: number }>;
 export type WorkspaceSpend = Readonly<{
   workspaceId: string;
   name: string;
+  /** The community this group is, where the runtime says (additive). */
+  communityId?: string;
+  /** The community's name; `name` is the older label. */
+  communityName?: string;
   spendUsd: number;
   tokens: Tokens;
   budgetUsd: number | null;
@@ -730,6 +764,8 @@ export type AgentSpend = Readonly<{
   agentId: string;
   name: string;
   workspaceId: string;
+  /** The agent's community, where the runtime says (additive). */
+  communityId?: string;
   ownerSubject: string;
   /** Deleted agents are listed from their tombstones. */
   deleted: boolean;
@@ -836,6 +872,8 @@ export function parseSpendSummary(value: unknown): SpendSummary {
       return {
         workspaceId: text(row, "workspace_id"),
         name: text(row, "name"),
+        ...optionalField("communityId", optionalText(row, "community_id")),
+        ...optionalField("communityName", optionalText(row, "community_name")),
         spendUsd: number(row, "spend_usd"),
         tokens: parseTokens(row),
         budgetUsd: nullableNumber(row, "budget_usd"),
@@ -849,6 +887,7 @@ export function parseSpendSummary(value: unknown): SpendSummary {
         agentId: text(row, "agent_id"),
         name: text(row, "agent_name"),
         workspaceId: text(row, "workspace_id"),
+        ...optionalField("communityId", optionalText(row, "community_id")),
         ownerSubject: text(row, "owner_subject"),
         deleted: row.deleted,
         spendUsd: number(row, "spend_usd"),

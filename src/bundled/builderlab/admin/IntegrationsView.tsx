@@ -9,6 +9,7 @@ import { LinkIcon, PlusIcon } from "../../../shared/design-system/icons";
 import { managementDate } from "../management-date";
 import { ManagementRow } from "../ManagementRow";
 import type { AdminClient } from "./client";
+import type { AdminCommunity } from "./communities";
 import {
   expiryWarning,
   integrationFailureText,
@@ -23,6 +24,7 @@ import {
   type IntegrationCatalogEntry,
   type Workspace,
 } from "./schema";
+import { useCommunityShares } from "./use-community-shares";
 import { useLoad } from "./use-load";
 import { useSubmit } from "./use-submit";
 
@@ -46,18 +48,22 @@ const CHECK_TEXT: Record<AreaCheck, string> = {
 };
 const title = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** Odoo integrations: connect, choose areas and workspaces, test, edit, disconnect. */
+/** Odoo integrations: connect, choose areas and communities, test, edit, disconnect. */
 export function IntegrationsView({
   client,
   orgId,
+  community,
 }: {
   client: AdminClient;
   orgId: string;
+  /** Show only the accounts shared with this community. */
+  community?: AdminCommunity | undefined;
 }) {
   const loaded = useLoad(
     (signal) => client.listIntegrations(orgId, signal),
     orgId,
   );
+  const shares = useCommunityShares(client, orgId, community);
   const workspaces = useLoad<Workspace[]>(async (signal) => {
     const all: Workspace[] = [];
     let cursor: string | undefined;
@@ -90,11 +96,31 @@ export function IntegrationsView({
         what="integrations"
       />
     );
-  const { integrations, catalog } = loaded.state.value;
+  if (shares.kind === "loading")
+    return (
+      <LoadingRegion pending label="Loading integrations">
+        <div className="min-h-24" />
+      </LoadingRegion>
+    );
+  if (shares.kind === "failed")
+    return (
+      <LoadFailure
+        error={shares.error}
+        onRetry={loaded.reload}
+        what="the community’s integrations"
+      />
+    );
+  const { catalog } = loaded.state.value;
+  const integrations =
+    shares.kind === "ready"
+      ? loaded.state.value.integrations.filter((integration) =>
+          shares.integrationAccountIds.has(integration.integrationId),
+        )
+      : loaded.state.value.integrations;
   const known = workspaces.state.kind === "ready" ? workspaces.state.value : [];
   const canChange = workspaces.state.kind === "ready";
   const nameOf = (id: string) =>
-    known.find((w) => w.workspaceId === id)?.name ?? "A removed workspace";
+    known.find((w) => w.workspaceId === id)?.name ?? "A removed community";
   const close = () => setDialog(undefined);
   const verify = async (integration: Integration) => {
     setVerifying(integration.integrationId);
@@ -116,7 +142,11 @@ export function IntegrationsView({
     <div className="grid gap-4">
       <InlineHeader
         title="Odoo"
-        subtitle="Lets agents of chosen workspaces read your Odoo, never change it."
+        subtitle={
+          community
+            ? `Lets agents of ${community.name} read your Odoo, never change it.`
+            : "Lets agents of chosen communities read your Odoo, never change it."
+        }
         actions={
           <Button
             variant="prominent"
@@ -129,7 +159,7 @@ export function IntegrationsView({
       />
       {workspaces.state.kind === "failed" && (
         <p className="m-0 text-body-sm text-subtle">
-          Workspaces couldn’t be loaded, so integrations can’t be connected or
+          Communities couldn’t be loaded, so integrations can’t be connected or
           edited right now.
         </p>
       )}
@@ -138,7 +168,7 @@ export function IntegrationsView({
         <EmptyState
           icon={<LinkIcon size={24} aria-hidden="true" />}
           title="No Odoo integrations yet"
-          description="Connect an Odoo with a dedicated user’s API key, then choose the areas and the workspaces whose agents may read it."
+          description="Connect an Odoo with a dedicated user’s API key, then choose the areas and the communities whose agents may read it."
         />
       ) : (
         <ul className="m-0 grid list-none gap-2 p-0">
@@ -290,8 +320,8 @@ function IntegrationFacts({
       </span>
       <span className="block">
         {integration.workspaceIds.length
-          ? `Workspaces: ${integration.workspaceIds.map(nameOf).join(", ")}`
-          : "No workspace can read it yet"}
+          ? `Communities: ${integration.workspaceIds.map(nameOf).join(", ")}`
+          : "No community can read it yet"}
       </span>
       {check === null ? (
         <span className="block">Not checked yet</span>
@@ -389,7 +419,7 @@ function Disconnect({
   return (
     <AlertDialog
       title={`Disconnect ${integration.name}?`}
-      description="Agents can no longer read this Odoo, the stored key is destroyed, and the agents of its workspaces restart, which interrupts what they are doing. To stop access at once whatever Colmenis does, also delete the key in Odoo: that is the emergency stop."
+      description="Agents can no longer read this Odoo, the stored key is destroyed, and the agents of its communities restart, which interrupts what they are doing. To stop access at once whatever Colmenis does, also delete the key in Odoo: that is the emergency stop."
       pending={pending}
       onClose={onClose}
       actions={

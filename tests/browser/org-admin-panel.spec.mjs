@@ -67,13 +67,13 @@ test("an admin walks the organization, workspaces, members and connections", asy
   ).toBeVisible();
   await shot(page, "01-organization");
 
-  await page.getByRole("tab", { name: "Workspaces" }).click();
+  await page.getByRole("tab", { name: "Communities" }).click();
   await expect(page.getByText("Research")).toBeVisible();
   await shot(page, "02-workspaces");
 
-  await page.getByRole("button", { name: "New workspace" }).click();
+  await page.getByRole("button", { name: "New community" }).click();
   await expect(
-    page.getByRole("dialog", { name: "New workspace" }),
+    page.getByRole("dialog", { name: "New community" }),
   ).toBeVisible();
   await shot(page, "03-new-workspace");
   await page.getByRole("button", { name: "Cancel" }).click();
@@ -86,7 +86,7 @@ test("an admin walks the organization, workspaces, members and connections", asy
   await expect(page.getByText("Cora (cora@acme.example)")).toBeVisible();
   await shot(page, "05-add-member");
   await page.getByRole("button", { name: "Cancel" }).click();
-  await page.getByRole("button", { name: "Back to workspaces" }).click();
+  await page.getByRole("button", { name: "Back to communities" }).click();
 
   await page.getByRole("tab", { name: "Connections" }).click();
   await expect(page.getByText("Acme AWS")).toBeVisible();
@@ -112,7 +112,7 @@ test("an admin walks the organization, workspaces, members and connections", asy
   await shot(page, "10-register-knowledge");
   await base.getByRole("button", { name: "Register" }).click();
   await expect(page.getByText("hr-policies")).toBeVisible();
-  await expect(page.getByText(/Workspaces: Research/)).toBeVisible();
+  await expect(page.getByText(/Communities: Research/)).toBeVisible();
   await page.getByRole("button", { name: "Remove hr-policies" }).click();
   const confirm = page.getByRole("alertdialog");
   await expect(confirm.getByText(/stay in AWS/)).toBeVisible();
@@ -138,7 +138,7 @@ test("an admin walks the organization, workspaces, members and connections", asy
   await shot(page, "12-connect-odoo");
   await odoo.getByRole("button", { name: "Connect" }).click();
   await expect(page.getByText("Acme Odoo")).toBeVisible();
-  await expect(page.getByText(/Workspaces: Research/)).toBeVisible();
+  await expect(page.getByText(/Communities: Research/)).toBeVisible();
   await expect(page.getByText(/Odoo 19\.0/)).toBeVisible();
   await expect(page.getByText("odoo-api-key-1234567890")).toHaveCount(0);
   await shot(page, "13-odoo-integration");
@@ -168,7 +168,7 @@ test("the directory being down falls back to entering a subject, in the dark the
   const { errors } = watchPageErrors(page);
   await page.setViewportSize({ width: 900, height: 800 });
   await page.goto(`${url}?directory=0&theme=dark`);
-  await page.getByRole("tab", { name: "Workspaces" }).click();
+  await page.getByRole("tab", { name: "Communities" }).click();
   await page.getByRole("button", { name: "Members of Research" }).click();
   await page.getByRole("button", { name: "Add a member" }).click();
   await expect(
@@ -186,7 +186,7 @@ test("a server without the knowledge routes says so and the rest still works", a
   await page.goto(`${url}?knowledge=0`);
   await page.getByRole("tab", { name: "Knowledge" }).click();
   await expect(page.getByText("Not available yet")).toBeVisible();
-  await page.getByRole("tab", { name: "Workspaces" }).click();
+  await page.getByRole("tab", { name: "Communities" }).click();
   await expect(page.getByText("Research")).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -297,7 +297,7 @@ test("a server without agents or usage says so in that section only, in the dark
   await shot(page, "16-agents-not-available-dark");
   await page.getByRole("tab", { name: "Usage" }).click();
   await expect(page.getByText("Not available yet")).toBeVisible();
-  await page.getByRole("tab", { name: "Workspaces" }).click();
+  await page.getByRole("tab", { name: "Communities" }).click();
   await expect(page.getByText("Research")).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -384,7 +384,7 @@ test("a server without integration key custody says so and the rest still works"
   await page.goto(`${url}?integrations=0`);
   await page.getByRole("tab", { name: "Integrations" }).click();
   await expect(page.getByText("Not available yet")).toBeVisible();
-  await page.getByRole("tab", { name: "Workspaces" }).click();
+  await page.getByRole("tab", { name: "Communities" }).click();
   await expect(page.getByText("Research")).toBeVisible();
   expect(errors).toEqual([]);
 });

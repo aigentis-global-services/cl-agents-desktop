@@ -44,6 +44,20 @@ export function CommunitiesView({
     } while (cursor);
     return all;
   }, orgId);
+  // What a community may share; where they are not served the form omits them.
+  const shared = useLoad(
+    async (signal) => ({
+      knowledge: await client
+        .listKnowledge(orgId, signal)
+        .then((list) => list.knowledge)
+        .catch(() => []),
+      integrations: await client
+        .listIntegrations(orgId, signal)
+        .then((list) => list.integrations)
+        .catch(() => []),
+    }),
+    orgId,
+  );
   const [dialog, setDialog] = useState<Dialog>();
   const [opening, setOpening] = useState<string>();
   const [failure, setFailure] = useState<unknown>();
@@ -101,7 +115,10 @@ export function CommunitiesView({
                   size="sm"
                   aria-label={`Settings of ${community.name}`}
                   loading={opening === community.id}
-                  disabled={connections.state.kind !== "ready"}
+                  disabled={
+                    connections.state.kind !== "ready" ||
+                    shared.state.kind !== "ready"
+                  }
                   onClick={() => void open(community)}
                 >
                   Settings
@@ -111,27 +128,31 @@ export function CommunitiesView({
           </li>
         ))}
       </ul>
-      {dialog && connections.state.kind === "ready" && (
-        <CommunitySettingsForm
-          key={`${dialog.settings.communityId}:${dialog.settings.revision}`}
-          client={client}
-          orgId={orgId}
-          name={dialog.community.name}
-          settings={dialog.settings}
-          notice={dialog.notice}
-          connections={connections.state.value}
-          onClose={() => setDialog(undefined)}
-          onSaved={() => setDialog(undefined)}
-          onLatest={(latest) =>
-            setDialog({
-              community: dialog.community,
-              settings: latest,
-              notice:
-                "This is the latest version. Your earlier changes weren’t saved; make them again if you still want them.",
-            })
-          }
-        />
-      )}
+      {dialog &&
+        connections.state.kind === "ready" &&
+        shared.state.kind === "ready" && (
+          <CommunitySettingsForm
+            key={`${dialog.settings.communityId}:${dialog.settings.revision}`}
+            client={client}
+            orgId={orgId}
+            name={dialog.community.name}
+            settings={dialog.settings}
+            notice={dialog.notice}
+            connections={connections.state.value}
+            knowledge={shared.state.value.knowledge}
+            integrations={shared.state.value.integrations}
+            onClose={() => setDialog(undefined)}
+            onSaved={() => setDialog(undefined)}
+            onLatest={(latest) =>
+              setDialog({
+                community: dialog.community,
+                settings: latest,
+                notice:
+                  "This is the latest version. Your earlier changes weren’t saved; make them again if you still want them.",
+              })
+            }
+          />
+        )}
     </div>
   );
 }
