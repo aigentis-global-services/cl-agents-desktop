@@ -78,7 +78,7 @@ it("says the API is not available yet, and shows no data, while the server does 
   expect(h.fake.state.calls.map((call) => call.route)).toEqual(["orgs/list"]);
   h.fake.state.served = true;
   await h.user.click(screen.getByRole("button", { name: "Try again" }));
-  expect(await tab("Workspaces")).toBeVisible();
+  expect(await tab("Communities")).toBeVisible();
 });
 
 it("says a temporary outage in words and recovers on retry", async () => {
@@ -90,7 +90,7 @@ it("says a temporary outage in words and recovers on retry", async () => {
   );
   expect(await screen.findByText(/temporarily unavailable/i)).toBeVisible();
   await h.user.click(screen.getByRole("button", { name: "Try again" }));
-  expect(await tab("Workspaces")).toBeVisible();
+  expect(await tab("Communities")).toBeVisible();
 });
 
 it("shows the organization's status, limits and usage", async () => {
@@ -102,27 +102,27 @@ it("shows the organization's status, limits and usage", async () => {
   expect(within(limits).getByText("2 of 5")).toBeVisible();
   expect(within(limits).getByText("4 of 10")).toBeVisible();
   expect(within(limits).getByText(/\$12\.50 of \$50\.00/)).toBeVisible();
-  const usage = screen.getByRole("region", { name: "Workspace usage" });
+  const usage = screen.getByRole("region", { name: "Community usage" });
   expect(within(usage).getByText("Research")).toBeVisible();
 });
 
 it("creates a workspace, and a retry after a lost reply does not create a second", async () => {
   const h = mount();
-  await openTab(h.user, "Workspaces");
+  await openTab(h.user, "Communities");
   await h.user.click(
-    await screen.findByRole("button", { name: "New workspace" }),
+    await screen.findByRole("button", { name: "New community" }),
   );
-  const form = await dialog("New workspace");
+  const form = await dialog("New community");
   await h.user.type(within(form).getByRole("textbox", { name: "Name" }), "Lab");
   h.fake.state.lostReplies.add("workspaces/create");
   await h.user.click(
-    within(form).getByRole("button", { name: "Create workspace" }),
+    within(form).getByRole("button", { name: "Create community" }),
   );
   expect(
     await within(form).findByText(/couldn’t reach colmenis/i),
   ).toBeVisible();
   await h.user.click(
-    within(form).getByRole("button", { name: "Create workspace" }),
+    within(form).getByRole("button", { name: "Create community" }),
   );
   await waitFor(() =>
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
@@ -138,15 +138,15 @@ it("creates a workspace, and a retry after a lost reply does not create a second
 
 it("uses a new idempotency key when the request changed between attempts", async () => {
   const h = mount();
-  await openTab(h.user, "Workspaces");
+  await openTab(h.user, "Communities");
   await h.user.click(
-    await screen.findByRole("button", { name: "New workspace" }),
+    await screen.findByRole("button", { name: "New community" }),
   );
-  const form = await dialog("New workspace");
+  const form = await dialog("New community");
   const name = within(form).getByRole("textbox", { name: "Name" });
   await h.user.type(name, "Research");
   await h.user.click(
-    within(form).getByRole("button", { name: "Create workspace" }),
+    within(form).getByRole("button", { name: "Create community" }),
   );
   expect(
     await within(form).findByText(/already uses that name/i),
@@ -154,7 +154,7 @@ it("uses a new idempotency key when the request changed between attempts", async
   await h.user.clear(name);
   await h.user.type(name, "Research two");
   await h.user.click(
-    within(form).getByRole("button", { name: "Create workspace" }),
+    within(form).getByRole("button", { name: "Create community" }),
   );
   await waitFor(() =>
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
@@ -165,7 +165,7 @@ it("uses a new idempotency key when the request changed between attempts", async
 
 it("edits only what changed and sends the revision it read", async () => {
   const h = mount();
-  await openTab(h.user, "Workspaces");
+  await openTab(h.user, "Communities");
   await h.user.click(
     await screen.findByRole("button", { name: "Edit Operations" }),
   );
@@ -189,7 +189,7 @@ it("edits only what changed and sends the revision it read", async () => {
 
 it("does not overwrite another admin's change: it says so and loads theirs", async () => {
   const h = mount();
-  await openTab(h.user, "Workspaces");
+  await openTab(h.user, "Communities");
   await h.user.click(
     await screen.findByRole("button", { name: "Edit Operations" }),
   );
@@ -224,13 +224,13 @@ it("does not overwrite another admin's change: it says so and loads theirs", asy
 
 it("deletes a workspace into its retention and restores it", async () => {
   const h = mount();
-  await openTab(h.user, "Workspaces");
+  await openTab(h.user, "Communities");
   await h.user.click(
     await screen.findByRole("button", { name: "Delete Operations" }),
   );
   const confirm = await screen.findByRole("alertdialog");
   await h.user.click(
-    within(confirm).getByRole("button", { name: "Delete workspace" }),
+    within(confirm).getByRole("button", { name: "Delete community" }),
   );
   expect(
     await screen.findByText(/being deleted, removed after/i),
@@ -247,20 +247,20 @@ it("deletes a workspace into its retention and restores it", async () => {
 
 it("explains why a workspace with agents can't be deleted", async () => {
   const h = mount();
-  await openTab(h.user, "Workspaces");
+  await openTab(h.user, "Communities");
   await h.user.click(
     await screen.findByRole("button", { name: "Delete Research" }),
   );
   const confirm = await screen.findByRole("alertdialog");
   await h.user.click(
-    within(confirm).getByRole("button", { name: "Delete workspace" }),
+    within(confirm).getByRole("button", { name: "Delete community" }),
   );
   expect(await within(confirm).findByText(/still has agents/i)).toBeVisible();
 });
 
 it("adds a member found in the directory", async () => {
   const h = mount();
-  await openTab(h.user, "Workspaces");
+  await openTab(h.user, "Communities");
   await h.user.click(
     await screen.findByRole("button", { name: "Members of Research" }),
   );
@@ -286,7 +286,7 @@ it("adds a member found in the directory", async () => {
 
 it("asks for the subject when the directory is unavailable", async () => {
   const h = mount({ directory: false });
-  await openTab(h.user, "Workspaces");
+  await openTab(h.user, "Communities");
   await h.user.click(
     await screen.findByRole("button", { name: "Members of Research" }),
   );
@@ -309,7 +309,7 @@ it("asks for the subject when the directory is unavailable", async () => {
 
 it("changes a role, sets a default workspace and removes a member", async () => {
   const h = mount();
-  await openTab(h.user, "Workspaces");
+  await openTab(h.user, "Communities");
   await h.user.click(
     await screen.findByRole("button", { name: "Members of Research" }),
   );
@@ -442,7 +442,7 @@ it("refuses to delete a connection a workspace uses, in words", async () => {
     within(confirm).getByRole("button", { name: "Delete connection" }),
   );
   expect(
-    await within(confirm).findByText(/workspace still uses this connection/i),
+    await within(confirm).findByText(/community still uses this connection/i),
   ).toBeVisible();
 });
 
@@ -486,7 +486,7 @@ it("asks before opening an organization that has not been set up, because readin
   await screen.findByRole("heading", { name: "Set up acme" });
   expect(h.fake.state.calls.map((call) => call.route)).toEqual(["orgs/list"]);
   await h.user.click(screen.getByRole("button", { name: "Set up acme" }));
-  expect(await tab("Workspaces")).toBeVisible();
+  expect(await tab("Communities")).toBeVisible();
   expect(h.fake.state.calls.map((call) => call.route)).toContain("orgs/get");
 });
 
@@ -520,7 +520,7 @@ it("registers a granted base for chosen workspaces, once even after a lost reply
   await h.user.click(within(form).getByRole("checkbox", { name: "Research" }));
   expect(
     within(form).getByText(
-      /everybody who can use an agent of a chosen workspace/i,
+      /everybody who can use an agent of a chosen community/i,
     ),
   ).toBeVisible();
   expect(within(form).getByText(/restarts the agents/i)).toBeVisible();
@@ -659,7 +659,7 @@ it("says the section is not available yet on a server without these routes, and 
   const h = mount({ knowledgeServed: false });
   await openTab(h.user, "Knowledge");
   expect(await screen.findByText("Not available yet")).toBeVisible();
-  await openTab(h.user, "Workspaces");
+  await openTab(h.user, "Communities");
   expect(await screen.findByText("Research")).toBeVisible();
 });
 
@@ -731,7 +731,7 @@ it("filters by workspace and by status on the server", async () => {
   const h = mount();
   await openTab(h.user, "Agents");
   await screen.findByText("Ops helper");
-  await choose(h.user, "Workspace", "Operations");
+  await choose(h.user, "Community", "Operations");
   await waitFor(() =>
     expect(screen.queryByText("Ops helper")).not.toBeInTheDocument(),
   );
@@ -739,7 +739,7 @@ it("filters by workspace and by status on the server", async () => {
   expect(calls(h, "agents/list").at(-1)?.body).toMatchObject({
     workspace_id: WS_OPS,
   });
-  await choose(h.user, "Workspace", "All workspaces");
+  await choose(h.user, "Community", "All communities");
   await choose(h.user, "Status", "Suspended");
   await waitFor(() =>
     expect(screen.queryByText("Ops helper")).not.toBeInTheDocument(),
@@ -902,7 +902,7 @@ it("says the agents are not available yet on a server without the routes, and le
   const h = mount({ agentsServed: false });
   await openTab(h.user, "Agents");
   expect(await screen.findByText("Not available yet")).toBeVisible();
-  await openTab(h.user, "Workspaces");
+  await openTab(h.user, "Communities");
   expect(await screen.findByText("Research")).toBeVisible();
 });
 
@@ -918,7 +918,7 @@ it("shows this month's spend against the budget, tokens, and each workspace and 
     within(total).getByRole("meter", { name: "Spend against the budget" }),
   ).toHaveAttribute("aria-valuenow", "12.5");
   const workspaces = within(
-    screen.getByRole("table", { name: "Spend by workspace" }),
+    screen.getByRole("table", { name: "Spend by community" }),
   );
   const names = workspaces
     .getAllByRole("row")
@@ -1532,7 +1532,7 @@ it("lists an integration with its status, last check, areas, key age and the cat
   expect(row.getByText(/Production/)).toBeVisible();
   expect(row.getByText("Active")).toBeVisible();
   expect(row.getByText("Enabled")).toBeVisible();
-  expect(row.getByText(/Workspaces: Research/)).toBeVisible();
+  expect(row.getByText(/Communities: Research/)).toBeVisible();
   expect(row.getByText(/Odoo 19\.0/)).toBeVisible();
   expect(row.getByText(/Colmenis API/)).toBeVisible();
   expect(row.getByText(/Acme S\.A\. de C\.V\./)).toBeVisible();
@@ -1897,7 +1897,7 @@ it("says the section is not available yet when integrations aren't configured or
     const h = mount(options);
     await openTab(h.user, "Integrations");
     expect(await screen.findByText("Not available yet")).toBeVisible();
-    await openTab(h.user, "Workspaces");
+    await openTab(h.user, "Communities");
     expect(await screen.findByText("Research")).toBeVisible();
   }
 });

@@ -269,7 +269,7 @@ export function ConnectionForm({
       size="wide"
       preventClose={pending}
       title={editing ? `Edit ${connection.name}` : "New model connection"}
-      description="A connection is how a workspace reaches its models."
+      description="A connection is how a community reaches its models."
       actions={
         <>
           <Button disabled={pending} onClick={onClose}>

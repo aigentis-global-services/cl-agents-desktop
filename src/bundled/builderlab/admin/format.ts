@@ -167,7 +167,7 @@ export const modelStatusText = (status: ModelStatus | null) =>
     : {
         valid: undefined,
         setup_required: "Model setup is required.",
-        model_unavailable: "Its model isn’t available in the workspace.",
+        model_unavailable: "Its model isn’t available in the community.",
         effort_unsupported: "Its model doesn’t support the chosen effort.",
         unknown: undefined,
       }[status];

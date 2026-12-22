@@ -179,7 +179,7 @@ export function WorkspaceForm({
       : draft.harnesses.length === 0
         ? "Allow at least one harness."
         : !draft.harnesses.includes(draft.defaultHarness)
-          ? "Choose a default harness the workspace allows."
+          ? "Choose a default harness the community allows."
           : !connection
             ? "Choose a model connection."
             : draft.models.length === 0
@@ -315,8 +315,8 @@ export function WorkspaceForm({
       onOpenChange={(open) => !open && !pending && onClose()}
       size="wide"
       preventClose={pending}
-      title={editing ? `Edit ${workspace.name}` : "New workspace"}
-      description="A workspace is where agents run, with its own members, harnesses and model access."
+      title={editing ? `Edit ${workspace.name}` : "New community"}
+      description="A community is where agents run, with its own members, harnesses and model access."
       actions={
         <>
           <Button disabled={pending} onClick={onClose}>
@@ -329,7 +329,7 @@ export function WorkspaceForm({
             loading={pending}
             disabled={!!problem || pending}
           >
-            {editing ? "Save changes" : "Create workspace"}
+            {editing ? "Save changes" : "Create community"}
           </Button>
         </>
       }

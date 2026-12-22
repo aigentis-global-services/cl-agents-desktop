@@ -80,7 +80,7 @@ export function WorkspacesView({
       <div className="grid gap-4">
         <div>
           <Button variant="ghost" onClick={() => setMembersOf(undefined)}>
-            <CaretLeftIcon size={16} aria-hidden="true" /> Back to workspaces
+            <CaretLeftIcon size={16} aria-hidden="true" /> Back to communities
           </Button>
         </div>
         <MembersView
@@ -97,7 +97,7 @@ export function WorkspacesView({
   return (
     <div className="grid gap-4">
       <InlineHeader
-        title="Workspaces"
+        title="Communities"
         subtitle="Where agents run. Each has its own members, harnesses and model access."
         actions={
           <Button
@@ -105,32 +105,32 @@ export function WorkspacesView({
             disabled={!canCreate}
             onClick={() => setDialog({ kind: "create" })}
           >
-            <PlusIcon size={16} aria-hidden="true" /> New workspace
+            <PlusIcon size={16} aria-hidden="true" /> New community
           </Button>
         }
       />
       {failure !== undefined && <ErrorLine error={failure} />}
       {connections.state.kind === "failed" && (
         <p className="m-0 text-body-sm text-subtle">
-          Model connections couldn’t be loaded, so workspaces can’t be created
+          Model connections couldn’t be loaded, so communities can’t be created
           or edited right now.
         </p>
       )}
       {list.state.kind === "loading" ? (
-        <LoadingRegion pending label="Loading workspaces">
+        <LoadingRegion pending label="Loading communities">
           <div className="min-h-24" />
         </LoadingRegion>
       ) : list.state.kind === "failed" ? (
         <LoadFailure
           error={list.state.error}
           onRetry={list.reload}
-          what="workspaces"
+          what="communities"
         />
       ) : list.items.length === 0 ? (
         <EmptyState
           icon={<FolderSimpleIcon size={24} aria-hidden="true" />}
-          title="No workspaces yet"
-          description="Create a workspace so people can run agents on the server."
+          title="No communities yet"
+          description="Create a community so people can run agents on the server."
         />
       ) : (
         <ul className="m-0 grid list-none gap-2 p-0">
@@ -306,7 +306,7 @@ function DeleteWorkspace({
               }).then((done) => done && onDeleted())
             }
           >
-            Delete workspace
+            Delete community
           </Button>
         </>
       }

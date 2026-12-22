@@ -4,10 +4,16 @@ import { InlineHeader } from "../../../shared/design-system/ui/Header";
 import { LoadingRegion } from "../../../shared/design-system/ui/LoadingRegion";
 import { ChartBarIcon } from "../../../shared/design-system/icons";
 import type { AdminClient } from "./client";
+import type { AdminCommunity } from "./communities";
 import { count, date, dateTime, spendMoney } from "./format";
 import { LocalAgents } from "./LocalAgents";
 import { LoadFailure, Meter } from "./parts";
-import type { AgentSpend, SpendSummary, Tokens } from "./schema";
+import type {
+  AgentSpend,
+  SpendSummary,
+  Tokens,
+  WorkspaceSpend,
+} from "./schema";
 import { useLoad } from "./use-load";
 import { useOwnerNames } from "./use-owners";
 
@@ -21,13 +27,20 @@ const tokensText = (tokens: Tokens) =>
 const HEAD = "px-2 py-1.5 text-left text-caption font-normal text-subtle";
 const CELL = "px-2 py-2 align-top text-body-sm";
 
-/** This month's spend: the total against the budget, then by workspace and by agent. */
+/** The name of a spend group: the community's, where the runtime says it. */
+const groupName = (group: WorkspaceSpend) => group.communityName ?? group.name;
+
+/** This month's spend: the organization's total against the budget, then by
+ * community and by agent. With `community`, that community's own spend and
+ * agents are shown next to the organization's total. */
 export function UsageView({
   client,
   orgId,
+  community,
 }: {
   client: AdminClient;
   orgId: string;
+  community?: AdminCommunity | undefined;
 }) {
   const { state, reload } = useLoad(
     (signal) => client.spendSummary(orgId, signal),
@@ -50,6 +63,7 @@ export function UsageView({
           client={client}
           orgId={orgId}
           summary={state.value}
+          community={community}
           onChanged={reload}
         />
       )}
@@ -61,24 +75,56 @@ function Summary({
   client,
   orgId,
   summary,
+  community,
   onChanged,
 }: {
   client: AdminClient;
   orgId: string;
   summary: SpendSummary;
+  community: AdminCommunity | undefined;
   onChanged(): void;
 }) {
-  const workspaces = byDescendingSpend(summary.workspaces);
-  const agents = byDescendingSpend(summary.agents);
-  const workspaceName = (id: string) =>
-    workspaces.find((w) => w.workspaceId === id)?.name ?? "Unknown workspace";
+  const everyGroup = byDescendingSpend(summary.workspaces);
+  // A runtime that does not name the community of a group yet names the group
+  // after it.
+  const workspaces = community
+    ? everyGroup.filter((group) =>
+        group.communityId
+          ? group.communityId === community.id
+          : group.name === community.name,
+      )
+    : everyGroup;
+  const inGroups = new Set(workspaces.map((group) => group.workspaceId));
+  const agents = byDescendingSpend(summary.agents).filter(
+    (agent) =>
+      !community ||
+      (agent.communityId
+        ? agent.communityId === community.id
+        : inGroups.has(agent.workspaceId)),
+  );
+  const workspaceName = (id: string) => {
+    const group = everyGroup.find((w) => w.workspaceId === id);
+    return group ? groupName(group) : "Unknown community";
+  };
+  const own = workspaces.reduce(
+    (total, group) => ({
+      usd: total.usd + group.spendUsd,
+      input: total.input + group.tokens.input,
+      output: total.output + group.tokens.output,
+      budget:
+        group.budgetUsd === null
+          ? total.budget
+          : (total.budget ?? 0) + group.budgetUsd,
+    }),
+    { usd: 0, input: 0, output: 0, budget: null as number | null },
+  );
   const ownerName = useOwnerNames(
     client,
     orgId,
-    // People of every workspace can have a gateway key, not only agent owners.
+    // People of every community can have a gateway key, not only agent owners.
     [
       ...agents.map((agent) => agent.workspaceId),
-      ...(summary.people ? workspaces.map((w) => w.workspaceId) : []),
+      ...(summary.people ? everyGroup.map((w) => w.workspaceId) : []),
     ],
   );
   const empty =
@@ -88,6 +134,9 @@ function Summary({
   return (
     <div className="grid gap-6">
       <section aria-label="This month" className="grid gap-2">
+        {community && (
+          <p className="m-0 text-caption text-subtle">Organization total</p>
+        )}
         <p className="m-0 text-label">
           {spendMoney(summary.totalUsd)}
           {summary.budgetUsd !== null && (
@@ -111,10 +160,37 @@ function Summary({
         <p className="m-0 text-caption text-subtle">
           Since {date(summary.periodStart)}, as of {dateTime(summary.asOf)}.
           Usage is refreshed about once a minute. The totals include calls that
-          name no agent, so they can be higher than the workspaces or agents
+          name no agent, so they can be higher than the communities or agents
           below add up to.
         </p>
       </section>
+      {community && (
+        <section
+          aria-label={`${community.name} this month`}
+          className="grid gap-2"
+        >
+          <InlineHeader title={community.name} level={3} />
+          <p className="m-0 text-label">
+            {spendMoney(own.usd)}
+            {own.budget !== null && (
+              <span className="text-body text-subtle">
+                {" "}
+                of {spendMoney(own.budget)} budget
+              </span>
+            )}
+          </p>
+          {own.budget !== null && (
+            <Meter
+              label={`${community.name} spend against its budget`}
+              value={own.usd}
+              max={own.budget}
+            />
+          )}
+          <p className="m-0 text-body-sm">
+            Tokens: {count(own.input)} in · {count(own.output)} out
+          </p>
+        </section>
+      )}
       {empty ? (
         <EmptyState
           icon={<ChartBarIcon size={24} aria-hidden="true" />}
@@ -123,15 +199,15 @@ function Summary({
         />
       ) : (
         <>
-          <section aria-label="By workspace" className="grid gap-2">
-            <InlineHeader title="By workspace" level={3} />
+          <section aria-label="By community" className="grid gap-2">
+            <InlineHeader title="By community" level={3} />
             <div className="overflow-x-auto">
               <table className="w-full border-collapse">
-                <caption className="sr-only">Spend by workspace</caption>
+                <caption className="sr-only">Spend by community</caption>
                 <thead>
                   <tr>
                     <th scope="col" className={HEAD}>
-                      Workspace
+                      Community
                     </th>
                     <th scope="col" className={HEAD}>
                       Spend
@@ -151,7 +227,7 @@ function Summary({
                         scope="row"
                         className={`${CELL} text-left font-normal`}
                       >
-                        {workspace.name}
+                        {groupName(workspace)}
                       </th>
                       <td className={`${CELL} min-w-40`}>
                         <div className="grid gap-1">
@@ -166,7 +242,7 @@ function Summary({
                           </span>
                           {workspace.budgetUsd !== null && (
                             <Meter
-                              label={`${workspace.name} spend against its budget`}
+                              label={`${groupName(workspace)} spend against its budget`}
                               value={workspace.spendUsd}
                               max={workspace.budgetUsd}
                             />
@@ -221,7 +297,7 @@ function Summary({
             )}
             {summary.agentsTruncated && (
               <p className="m-0 text-caption text-subtle">
-                Only the highest-spending agents are listed. The workspace
+                Only the highest-spending agents are listed. The community
                 totals above include the others.
               </p>
             )}

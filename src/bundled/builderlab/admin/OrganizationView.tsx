@@ -80,7 +80,7 @@ export function OrganizationView({
         <Facts
           items={[
             {
-              label: "Workspaces",
+              label: "Communities",
               value: of(
                 String(usage.workspaces),
                 String(limit.maxWorkspaces ?? "—"),
@@ -103,14 +103,14 @@ export function OrganizationView({
           ]}
         />
         <p className="m-0 text-caption text-subtle">
-          Colmenis operators set the organization’s limits. Each workspace can
+          Colmenis operators set the organization’s limits. Each community can
           use up to these amounts.
         </p>
       </section>
-      <section aria-label="Workspace usage" className="grid gap-3">
-        <InlineHeader title="Workspace usage" level={3} />
+      <section aria-label="Community usage" className="grid gap-3">
+        <InlineHeader title="Community usage" level={3} />
         {quotas.workspaces.length === 0 ? (
-          <p className="m-0 text-body-sm text-subtle">No workspaces yet.</p>
+          <p className="m-0 text-body-sm text-subtle">No communities yet.</p>
         ) : (
           <ul className="m-0 grid list-none gap-2 p-0">
             {quotas.workspaces.map((workspace) => (

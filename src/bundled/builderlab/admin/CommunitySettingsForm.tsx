@@ -106,7 +106,18 @@ const sameSet = (a: readonly string[], b: readonly string[]) =>
 /** Edits what one community lets its agents use. `settings` is the version
  * being edited; a stale one is a conflict the person resolves by loading the
  * latest. Limits and the local agent budget are an organization
- * administrator's to set, which the panel's reader is. */
+ * administrator's to set, which the panel's reader is.
+ *
+ * TODO(COL-331): choose the knowledge bases and the integration accounts a
+ * community uses here. The runtime reads them per community
+ * (`knowledge_ids`, `integration_account_ids` of `communities/settings/get`,
+ * read-only, and the panel filters Knowledge and Integrations by them), but
+ * `communities/settings/update` takes neither. Integration accounts are
+ * assigned through `integrations/update` (`community_ids`, replaces the set of
+ * the account); knowledge bases only through `workspace_ids` of
+ * `knowledge/update`, which names workspace rows the settings do not expose.
+ * It needs `community_ids` (or `knowledge_ids`/`integration_account_ids`) on
+ * `communities/settings/update`, or `community_id` on `knowledge/update`. */
 export function CommunitySettingsForm({
   client,
   orgId,

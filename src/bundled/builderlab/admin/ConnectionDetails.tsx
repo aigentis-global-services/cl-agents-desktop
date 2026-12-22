@@ -77,7 +77,7 @@ export function ConnectionDetails({
       : []),
     {
       label: "Used by",
-      value: `${connection.workspaceCount} ${connection.workspaceCount === 1 ? "workspace" : "workspaces"}`,
+      value: `${connection.workspaceCount} ${connection.workspaceCount === 1 ? "community" : "communities"}`,
     },
   ];
   return (

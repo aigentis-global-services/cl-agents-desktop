@@ -326,8 +326,13 @@ workspace) authorizes every call. Nothing is read until the section is opened.
   contract's code, and the words shown come from this client, never from the
   server's message. A 404 without the runtime's code, or from `orgs/list`, means
   the API is not served yet and the panel says so instead of showing data.
-- `Communities` replaces `Workspaces` once `communities/joined` tells which
-  organization each community belongs to (`communities.ts`; until then the
+- `Communities` replaces `Workspaces` once `communities/list` (organization
+  administrators: every community; community administrators: the ones they
+  administer, by their `role`; `communities/joined` where it is not served)
+  tells which organization each community belongs to (`communities.ts`). A
+  community selector then scopes Community settings, Agents, Usage, Knowledge
+  and Integrations; Organization, Users and Connections stay organization-wide
+  and say so, and a community administrator sees none of them (until then the
   panel keeps `workspaces/*`, which the runtime still serves as deprecated
   aliases). It edits `communities/settings/get|update`: allowed harnesses and
   models, the connection, limits and the local agent budget, with

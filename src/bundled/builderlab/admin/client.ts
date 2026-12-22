@@ -69,27 +69,27 @@ const MESSAGES: Record<string, string> = {
     "The agent’s owner isn’t a member of that community, so the agent can’t be copied there.",
   route_removed: "This action was replaced. Update the app to use the new one.",
   workspace_not_empty:
-    "This workspace still has agents. Move or delete them first.",
+    "This community still has agents. Move or delete them first.",
   workspace_deleting:
-    "This workspace is being deleted. Restore it to change it.",
+    "This community is being deleted. Restore it to change it.",
   connection_in_use:
-    "A workspace still uses this connection. Switch those workspaces to another connection first.",
+    "A community still uses this connection. Switch those communities to another connection first.",
   model_in_use:
-    "A workspace still allows a model you removed. Remove it from that workspace first.",
+    "A community still allows a model you removed. Remove it from that community first.",
   member_owns_agents:
-    "This member owns agents in the workspace. Move or delete their agents first.",
+    "This member owns agents in the community. Move or delete their agents first.",
   owner_inactive: "The owner of this agent is no longer active.",
   invalid_state: "That isn’t possible in the current state.",
   quota_exceeded:
     "This would go over a limit. Choose a lower amount, or ask a Colmenis operator to raise the organization’s limit.",
-  harness_not_allowed: "This workspace doesn’t allow that harness.",
+  harness_not_allowed: "This community doesn’t allow that harness.",
   model_not_allowed:
-    "That model isn’t offered by the connection or allowed in the workspace.",
+    "That model isn’t offered by the connection or allowed in the community.",
   effort_unsupported: "That model doesn’t support the chosen reasoning effort.",
   knowledge_base_not_granted:
     "This base can’t be registered. It may already be registered, or aiGentis hasn’t granted it to your organization yet. Ask aiGentis to grant it.",
   integration_in_use:
-    "One of the chosen workspaces already has an Odoo integration. A workspace can use only one.",
+    "One of the chosen communities already has an Odoo integration. A community can use only one.",
   integrations_unavailable:
     "Integrations aren’t set up on this server yet. Try again later.",
   integration_verification_failed: "The key couldn’t be checked against Odoo.",
