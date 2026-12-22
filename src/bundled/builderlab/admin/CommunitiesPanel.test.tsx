@@ -11,11 +11,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it } from "vitest";
 import { ToastProvider } from "../../../shared/design-system/ui/Toast";
 import { AdminPanel } from "./AdminPanel";
-import {
-  communitiesSource,
-  type AdminCommunity,
-  type AdminScope,
-} from "./communities";
+import { communitiesSource, type AdminCommunity } from "./communities";
 import { adminFixture } from "./testing";
 import {
   AGENT_OPS,
@@ -44,7 +40,6 @@ const design: AdminCommunity = {
 function mount(
   communities: AdminCommunity[] | undefined = [general, design],
   options?: Parameters<typeof adminFixture>[0],
-  scope: AdminScope = "organization",
 ) {
   const h = adminFixture(options);
   const user = userEvent.setup();
@@ -52,10 +47,7 @@ function mount(
     <ToastProvider>
       <AdminPanel
         client={h.client}
-        communities={{
-          list: async () => communities,
-          scope: async () => scope,
-        }}
+        communities={{ list: async () => communities }}
       />
     </ToastProvider>,
   );
@@ -83,9 +75,8 @@ it("replaces Workspaces by Community settings once the organization's communitie
   expect(screen.queryByRole("tab", { name: "Communities" })).toBeNull();
 });
 
-it("gives an organization admin every active community of the organization from communities/list", async () => {
+it("lists every live community of the organization from communities/list", async () => {
   const source = communitiesSource({
-    organizations: async () => [org("admin")],
     joined: async () => undefined,
     organizationCommunities: async () => [
       base("a"),
@@ -98,27 +89,10 @@ it("gives an organization admin every active community of the organization from 
     "a",
     "b",
   ]);
-  expect(await source.scope?.("org-1", signal)).toBe("organization");
-});
-
-it("gives a community admin only the communities they administer", async () => {
-  const source = communitiesSource({
-    organizations: async () => [org("member")],
-    joined: async () => undefined,
-    organizationCommunities: async () => [
-      base("a"),
-      { ...base("b"), role: "member" },
-      { ...base("c"), role: "unknown" },
-    ],
-  });
-  const signal = new AbortController().signal;
-  expect((await source.list("org-1", signal)).map((c) => c.id)).toEqual(["a"]);
-  expect(await source.scope?.("org-1", signal)).toBe("community");
 });
 
 it("falls back to the joined list of the organization where communities/list is not served", async () => {
   const source = communitiesSource({
-    organizations: async () => [org("owner")],
     organizationCommunities: async () => undefined,
     joined: async () => ({
       truncated: false,
@@ -131,13 +105,6 @@ it("falls back to the joined list of the organization where communities/list is 
   });
   const found = await source.list("org-1", new AbortController().signal);
   expect(found.map((c) => c.id)).toEqual(["a"]);
-});
-const org = (role: "owner" | "admin" | "member") => ({
-  id: "org-1",
-  slug: "acme",
-  name: "Acme",
-  status: "active",
-  role,
 });
 const base = (id: string) => ({
   id,
@@ -410,31 +377,168 @@ it("says the organization's own sections apply to the whole organization", async
   expect(screen.queryByText(/applies to the whole organization/i)).toBeNull();
 });
 
-it("shows a community admin their one community and none of the organization's sections", async () => {
-  mount([design], undefined, "community");
+it("shows a community admin only their community and none of the organization's sections", async () => {
+  const h = mount([general, design], { communityAdmin: [COMMUNITY_DESIGN] });
   expect(
     await screen.findByRole("tab", { name: "Community settings" }),
   ).toBeVisible();
-  expect(screen.getByRole("tab", { name: "Agents" })).toBeVisible();
-  for (const name of ["Organization", "Users", "Usage", "Connections"])
+  for (const name of ["Agents", "Usage", "Knowledge", "Integrations"])
+    expect(screen.getByRole("tab", { name })).toBeVisible();
+  for (const name of ["Organization", "Users", "Connections"])
     expect(screen.queryByRole("tab", { name })).toBeNull();
   expect(screen.queryByRole("combobox", { name: "Community" })).toBeNull();
-  expect(screen.getAllByText("Design").length).toBeGreaterThan(0);
   expect(
     await screen.findByRole("button", { name: "Settings of Design" }),
   ).toBeVisible();
   expect(
     screen.queryByRole("button", { name: "Settings of General" }),
   ).toBeNull();
+  // Nothing organization-wide is read for them.
+  expect(calls(h, "connections/list")).toHaveLength(0);
+  expect(calls(h, "orgs/get")).toHaveLength(0);
 });
 
-it("offers a community admin who administers several communities only those", async () => {
-  const h = mount([general, design], undefined, "community");
+it("offers a community admin of several communities only those", async () => {
+  const third: AdminCommunity = { ...design, id: "other", name: "Other" };
+  const h = mount([general, design, third], {
+    communityAdmin: [COMMUNITY_GENERAL, COMMUNITY_DESIGN],
+  });
   await h.user.click(
     await screen.findByRole("combobox", { name: "Community" }),
   );
   expect(await screen.findByRole("option", { name: "Design" })).toBeVisible();
+  expect(screen.getByRole("option", { name: "General" })).toBeVisible();
+  expect(screen.queryByRole("option", { name: "Other" })).toBeNull();
   expect(screen.queryByRole("option", { name: "All communities" })).toBeNull();
+});
+
+it("says so when none of the communities of a community admin is known", async () => {
+  mount([general], { communityAdmin: [COMMUNITY_DESIGN] });
+  expect(await screen.findByText("No community to manage")).toBeVisible();
+});
+
+it("saves a community admin's settings without limits or budget, and shares nothing", async () => {
+  const h = mount([design], {
+    communityAdmin: [COMMUNITY_DESIGN],
+    knowledge: [{ name: "hr-policies" }],
+  });
+  const settings = h.fake.state.communities.get(COMMUNITY_DESIGN);
+  if (!settings) throw new Error("fixture");
+  settings.knowledge_ids = [DESIGN_BASE];
+  settings.workspace_id = WS_OPS;
+  const button = await screen.findByRole("button", {
+    name: "Settings of Design",
+  });
+  await waitFor(() => expect(button).toBeEnabled());
+  await h.user.click(button);
+  const form = await dialog("Settings of Design");
+  // Limits, budget and sharing are shown, not editable.
+  expect(
+    within(form).getByRole("textbox", { name: /Local agent budget/ }),
+  ).toBeDisabled();
+  expect(within(form).getByRole("textbox", { name: "Agents" })).toBeDisabled();
+  expect(
+    within(form).queryByRole("combobox", { name: "Model connection" }),
+  ).toBeNull();
+  // One model fewer is the one change.
+  await h.user.click(
+    within(form).getByRole("checkbox", { name: "claude-haiku-4-5" }),
+  );
+  await h.user.click(
+    within(form).getByRole("button", { name: "Save changes" }),
+  );
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
+  const [update] = calls(h, "communities/settings/update");
+  expect(update?.body).not.toHaveProperty("quota");
+  expect(update?.body).not.toHaveProperty("local_gateway");
+  expect(update?.body).not.toHaveProperty("connection_ids");
+  expect(calls(h, "knowledge/update")).toHaveLength(0);
+  expect(calls(h, "integrations/update")).toHaveLength(0);
+});
+
+it("gives a community admin read-only knowledge and integrations of their community", async () => {
+  const h = mount([design], {
+    communityAdmin: [COMMUNITY_DESIGN],
+    knowledge: [{ name: "hr-policies" }, { name: "legal-library" }],
+  });
+  const settings = h.fake.state.communities.get(COMMUNITY_DESIGN);
+  if (!settings) throw new Error("fixture");
+  settings.knowledge_ids = [DESIGN_BASE];
+  await h.user.click(await screen.findByRole("tab", { name: "Knowledge" }));
+  expect(await screen.findByText("legal-library")).toBeVisible();
+  expect(screen.queryByText("hr-policies")).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: /Register|Edit|Remove/ }),
+  ).toBeNull();
+  await h.user.click(screen.getByRole("tab", { name: "Integrations" }));
+  expect(await screen.findByText(/No Odoo account is shared/)).toBeVisible();
+  expect(screen.queryByRole("button", { name: /Connect Odoo/ })).toBeNull();
+  expect(calls(h, "workspaces/list")).toHaveLength(0);
+});
+
+it("asks the server for the chosen community's agents, and offers no agents on computers to a community admin", async () => {
+  const h = mount([general, design], {
+    communityAdmin: [COMMUNITY_GENERAL, COMMUNITY_DESIGN],
+    agents: [
+      {},
+      {
+        agent_id: AGENT_RESEARCH,
+        agent_name: "Research bot",
+        community_id: COMMUNITY_DESIGN,
+      },
+    ],
+  });
+  await h.user.click(await screen.findByRole("tab", { name: "Agents" }));
+  await screen.findByText("Ops helper");
+  expect(screen.queryByText("Research bot")).toBeNull();
+  expect(screen.queryByRole("tab", { name: "On computers" })).toBeNull();
+  await pick(h.user, "Design");
+  await screen.findByText("Research bot");
+  await waitFor(() => expect(screen.queryByText("Ops helper")).toBeNull());
+  expect(calls(h, "agents/list").every((call) => call.body.community_id)).toBe(
+    true,
+  );
+});
+
+it("shows a community admin only their communities' usage and no organization budget", async () => {
+  const group = (
+    workspace: string,
+    community: string,
+    name: string,
+    usd: number,
+  ) => ({
+    workspace_id: workspace,
+    name,
+    community_id: community,
+    community_name: name,
+    spend_usd: usd,
+    tokens: { input: 1000, output: 100 },
+    budget_usd: null,
+  });
+  const h = mount([general, design], {
+    communityAdmin: [COMMUNITY_DESIGN],
+    spend: {
+      total_usd: 12.5,
+      workspaces: [
+        group(WS_RESEARCH, COMMUNITY_GENERAL, "General", 9.75),
+        group(WS_OPS, COMMUNITY_DESIGN, "Design", 2.5),
+      ],
+      agents: [],
+    },
+  });
+  await h.user.click(await screen.findByRole("tab", { name: "Usage" }));
+  const table = within(
+    await screen.findByRole("table", { name: "Spend by community" }),
+  );
+  expect(table.getByRole("rowheader", { name: "Design" })).toBeVisible();
+  expect(table.queryByRole("rowheader", { name: "General" })).toBeNull();
+  expect(screen.getByRole("region", { name: "This month" })).toHaveTextContent(
+    /2\.50/,
+  );
+  expect(screen.queryByText(/Not attributed to an agent/)).toBeNull();
+  expect(screen.queryByText(/budget/)).toBeNull();
 });
 
 it("shares a knowledge base and an integration account with one community from its settings", async () => {

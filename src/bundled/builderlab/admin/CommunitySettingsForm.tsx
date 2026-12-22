@@ -126,6 +126,7 @@ export function CommunitySettingsForm({
   orgId,
   name,
   settings,
+  restricted = false,
   connections,
   knowledge = [],
   integrations = [],
@@ -139,6 +140,10 @@ export function CommunitySettingsForm({
   /** The community's name, for the title. */
   name: string;
   settings: CommunitySettings;
+  /** The reader administers this community but not the organization: the
+   * limits, the local agent budget, the model connection and what is shared
+   * with the community are shown, never changed or sent. */
+  restricted?: boolean;
   connections: readonly Connection[];
   /** The organization's knowledge bases and integration accounts. */
   knowledge?: readonly Knowledge[];
@@ -172,8 +177,16 @@ export function CommunitySettingsForm({
     })),
     ...draft.models
       .filter((id) => !offered.some((model) => model.modelId === id))
-      .map((id) => ({ id, label: `${id} (no longer offered)` })),
+      .map((id) => ({
+        id,
+        // Without the connection's models, none is known to be gone.
+        label: restricted ? id : `${id} (no longer offered)`,
+      })),
   ];
+  // Without the connection's models, the efforts a model supports are unknown.
+  const effortOptions = restricted
+    ? [...new Set([draft.effort, "low", "medium", "high"].filter(Boolean))]
+    : supported(connection, draft.defaultModel);
   const patch = (changes: Partial<Draft>) =>
     setDraft((d) => ({ ...d, ...changes }));
   const harnessIds = [
@@ -182,14 +195,14 @@ export function CommunitySettingsForm({
       (id) => !(KNOWN_HARNESSES as readonly string[]).includes(id),
     ),
   ];
-  const quota = readQuota(draft);
-  const budget = readBudget(draft);
+  const quota = restricted ? ({} as QuotaInput) : readQuota(draft);
+  const budget = restricted ? undefined : readBudget(draft);
   const problem =
     draft.harnesses.length === 0
       ? "Allow at least one harness."
       : !draft.harnesses.includes(draft.defaultHarness)
         ? "Choose a default harness the community allows."
-        : !connection
+        : !connection && !restricted
           ? "Choose a model connection."
           : draft.models.length === 0
             ? "Allow at least one model."
@@ -412,21 +425,33 @@ export function CommunitySettingsForm({
             },
           ]}
         />
-        <Select
-          variant="field"
-          label="Model connection"
-          value={draft.connectionId}
-          onValueChange={chooseConnection}
-          groups={[
-            {
-              label: "",
-              options: connections.map((c) => ({
-                value: c.connectionId,
-                label: c.name,
-              })),
-            },
-          ]}
-        />
+        {restricted ? (
+          <div className="grid gap-1">
+            <p className="m-0 text-label-sm">Model connection</p>
+            <p className="m-0 break-words text-body-sm">
+              {settings.connectionIds[0] ?? "None chosen"}
+            </p>
+            <p className="m-0 text-caption text-subtle">
+              An organization administrator chooses the model connection.
+            </p>
+          </div>
+        ) : (
+          <Select
+            variant="field"
+            label="Model connection"
+            value={draft.connectionId}
+            onValueChange={chooseConnection}
+            groups={[
+              {
+                label: "",
+                options: connections.map((c) => ({
+                  value: c.connectionId,
+                  label: c.name,
+                })),
+              },
+            ]}
+          />
+        )}
         <fieldset className="m-0 grid gap-2 border-0 p-0">
           <legend className="text-label-sm">Models agents may use</legend>
           {modelRows.map(({ id, label }) => (
@@ -443,10 +468,16 @@ export function CommunitySettingsForm({
             <legend className="text-label-sm">
               Knowledge agents may search
             </legend>
+            {restricted && (
+              <p className="m-0 text-caption text-subtle">
+                An organization administrator chooses these.
+              </p>
+            )}
             {knowledge.map((base) => (
               <Checkbox
                 key={base.knowledgeId}
                 label={base.name}
+                disabled={restricted}
                 checked={knowledgeOn.has(base.knowledgeId)}
                 onCheckedChange={(on) =>
                   setKnowledgeOn((previous) =>
@@ -462,10 +493,16 @@ export function CommunitySettingsForm({
             <legend className="text-label-sm">
               Integration accounts agents may use
             </legend>
+            {restricted && (
+              <p className="m-0 text-caption text-subtle">
+                An organization administrator chooses these.
+              </p>
+            )}
             {integrations.map((account) => (
               <Checkbox
                 key={account.integrationId}
                 label={account.name}
+                disabled={restricted}
                 checked={integrationsOn.has(account.integrationId)}
                 onCheckedChange={(on) =>
                   setIntegrationsOn((previous) =>
@@ -504,20 +541,26 @@ export function CommunitySettingsForm({
             groups={[
               {
                 label: "",
-                options: supported(connection, draft.defaultModel).map(
-                  (effort) => ({ value: effort, label: effortLabel(effort) }),
-                ),
+                options: effortOptions.map((effort) => ({
+                  value: effort,
+                  label: effortLabel(effort),
+                })),
               },
             ]}
           />
         </div>
         <Field
           label="Local agent budget (USD per person per month)"
-          description="What each person’s agents on their own computer may spend through the Colmenis gateway in this community. Leave blank to keep the current budget."
+          description={
+            restricted
+              ? "What each person’s agents on their own computer may spend through the Colmenis gateway in this community. An organization administrator sets it."
+              : "What each person’s agents on their own computer may spend through the Colmenis gateway in this community. Leave blank to keep the current budget."
+          }
         >
           <Input
             inputMode="decimal"
             autoComplete="off"
+            disabled={restricted}
             value={draft.budget}
             onValueChange={(value) => patch({ budget: value })}
           />
@@ -525,8 +568,9 @@ export function CommunitySettingsForm({
         <fieldset className="m-0 grid gap-3 border-0 p-0">
           <legend className="text-label-sm">Limits</legend>
           <p className="m-0 text-caption text-subtle">
-            Leave a limit as it is to keep it. A limit can’t be higher than the
-            organization’s.
+            {restricted
+              ? "An organization administrator sets the limits."
+              : "Leave a limit as it is to keep it. A limit can’t be higher than the organization’s."}
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             {QUOTA_FIELDS.map(({ key, label }) => (
@@ -534,6 +578,7 @@ export function CommunitySettingsForm({
                 <Input
                   inputMode="decimal"
                   autoComplete="off"
+                  disabled={restricted}
                   value={draft.quota[key]}
                   onValueChange={(value) =>
                     patch({ quota: { ...draft.quota, [key]: value } })

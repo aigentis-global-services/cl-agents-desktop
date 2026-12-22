@@ -104,7 +104,13 @@ it("posts each call as JSON to its fixed admin path and reads the reply", async 
     }),
   );
   expect(await h.client.organizations(h.signal)).toEqual([
-    { orgId: ORG_ID, alias: "acme", status: "not_provisioned" },
+    {
+      orgId: ORG_ID,
+      alias: "acme",
+      status: "not_provisioned",
+      adminScope: "organization",
+      communityIds: null,
+    },
   ]);
   expect(h.host.request).toHaveBeenCalledWith({
     url: route("orgs/list"),
@@ -128,7 +134,7 @@ it("reads an organization with its quota and the quota usage", async () => {
     const q = await fixture(reply(wireQuotas()));
     return q.client.quotas(ORG_ID, q.signal);
   })();
-  expect(quotas.org.usage).toEqual({
+  expect(quotas.org?.usage).toEqual({
     workspaces: 2,
     agents: 4,
     volumeUsedGib: 3.1,
@@ -157,7 +163,7 @@ it("reads storage and spend the server has not measured yet", async () => {
     }),
   );
   const quotas = await h.client.quotas(ORG_ID, h.signal);
-  expect(quotas.org.usage).toEqual({
+  expect(quotas.org?.usage).toEqual({
     workspaces: 2,
     agents: 4,
     volumeUsedGib: null,
@@ -1225,4 +1231,57 @@ it("reads the integrations routes not being configured or served as unavailable"
   await expect(
     missing.client.listIntegrations(ORG_ID, missing.signal),
   ).rejects.toMatchObject({ code: "api_unavailable" });
+});
+
+it("reads the communities a community administrator administers, and what the server leaves out for them", async () => {
+  const scoped = await fixture(
+    reply({
+      organizations: [
+        {
+          org_id: ORG_ID,
+          alias: "acme",
+          status: "active",
+          admin_scope: "communities",
+          community_ids: ["community-a"],
+        },
+      ],
+    }),
+  );
+  expect(await scoped.client.organizations(scoped.signal)).toMatchObject([
+    { adminScope: "communities", communityIds: ["community-a"] },
+  ]);
+  const quotas = await fixture(
+    reply({
+      admin_scope: "communities",
+      community_ids: ["community-a"],
+      org: null,
+      workspaces: [],
+      defaults: wireQuotas().defaults,
+    }),
+  );
+  expect((await quotas.client.quotas(ORG_ID, quotas.signal)).org).toBeNull();
+  const spend = await fixture(
+    reply(
+      wireSpend({
+        admin_scope: "communities",
+        budget_usd: null,
+        unattributed_usd: null,
+        people: [],
+      }),
+    ),
+  );
+  expect(await spend.client.spendSummary(ORG_ID, spend.signal)).toMatchObject({
+    budgetUsd: null,
+    unattributedUsd: null,
+    people: [],
+  });
+});
+
+it("asks the server for one community's agents", async () => {
+  const h = await fixture(reply({ agents: [] }));
+  await h.client.listAgents(ORG_ID, { communityId: "community-a" }, h.signal);
+  expect(sent(h).body).toEqual({
+    org_id: ORG_ID,
+    community_id: "community-a",
+  });
 });

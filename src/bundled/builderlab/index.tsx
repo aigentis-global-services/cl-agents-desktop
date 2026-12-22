@@ -22,6 +22,7 @@ import { createAgentClient } from "./agents/client";
 import { createAdminClient } from "./admin/client";
 import { communitiesSource } from "./admin/communities";
 import { AdminPanel } from "./admin/AdminPanel";
+import { useAdministersCommunity } from "./admin/use-administers";
 import { startTurnStatusRecovery } from "./agents/turn-status";
 import { RemoteAgents } from "./agents/RemoteAgents";
 import { builderlabType } from "./adapter-type";
@@ -404,6 +405,12 @@ export const apply: PluginModule["apply"] = (ctx) => {
         : undefined;
     const createRequested =
       route?.version === 1 && route.params === "create-community";
+    // An account that administers only some communities has the entry too.
+    const administersCommunity = useAdministersCommunity(
+      admin,
+      state.status === "signed-in" ? state.account?.subject : undefined,
+      state.status === "signed-in" && !state.account?.canAdministerOrganization,
+    );
     const saved = useAgentsSnapshot(agentService);
     const [communityOverview, setCommunityOverview] =
       useState<OverviewSnapshot>({ kind: "pending" });
@@ -468,7 +475,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
         organization={
           // A courtesy: the server decides on every request.
           state.status === "signed-in" &&
-          state.account?.canAdministerOrganization
+          (state.account?.canAdministerOrganization || administersCommunity)
             ? (back) => (
                 <AdminPanel
                   key={state.account?.subject}

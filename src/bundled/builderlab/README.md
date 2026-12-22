@@ -316,7 +316,8 @@ granted `max_seconds` reaches the listen's `onCallLimit`.
 
 `admin/` is the Organization section of Settings → Plugins → Builderlab, for
 an account whose `capabilities.can_administer_organization` is true (an absent
-field is false). Hiding it is a courtesy; the runtime that serves
+field is false) or whose `orgs/list` lists an organization it administers only
+in part (`admin_scope: "communities"`, see `admin/use-administers.ts`). Hiding it is a courtesy; the runtime that serves
 `/api/goose/v1/colmenis/admin/*` (contract: `docs/admin-api-contract.md` in the
 workspace) authorizes every call. Nothing is read until the section is opened.
 
@@ -326,15 +327,21 @@ workspace) authorizes every call. Nothing is read until the section is opened.
   contract's code, and the words shown come from this client, never from the
   server's message. A 404 without the runtime's code, or from `orgs/list`, means
   the API is not served yet and the panel says so instead of showing data.
-- `Communities` replaces `Workspaces` once `communities/list` (organization
-  administrators: every community; community administrators: the ones they
-  administer, by their `role`; `communities/joined` where it is not served)
-  tells which organization each community belongs to (`communities.ts`). A
-  community selector then scopes Community settings, Agents, Usage, Knowledge
-  and Integrations; Organization, Users and Connections stay organization-wide
-  and say so, and a community administrator sees none of them (until then the
+- `Communities` replaces `Workspaces` once `communities/list` (the live
+  communities the account sees; `communities/joined` where it is not
+  served) tells which organization each community belongs to
+  (`communities.ts`). A community selector then scopes Community settings,
+  Agents (`agents/list` with `community_id`), Usage, Knowledge and
+  Integrations; Organization, Users and Connections stay organization-wide
+  and say so. A community administrator (`admin_scope: "communities"`, the
+  ids in `community_ids`) picks only among their communities, with no "All
+  communities", sees none of the organization-wide sections nor agents on
+  computers, reads the model connection, limits and local agent budget
+  without sending them, and reads Knowledge and Integrations without
+  changing them (those writes are organization administrators'); Usage has no
+  organization budget. Until the communities are known the
   panel keeps `workspaces/*`, which the runtime still serves as deprecated
-  aliases). It edits `communities/settings/get|update`: allowed harnesses and
+  aliases. It edits `communities/settings/get|update`: allowed harnesses and
   models, the connection, limits and the local agent budget, with
   `expected_revision` and a "Load the latest changes" path on a conflict. Agents
   show a "Copy to…" action (`agents/duplicate`, one idempotency key per request)

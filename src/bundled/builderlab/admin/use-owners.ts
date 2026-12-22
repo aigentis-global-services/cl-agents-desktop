@@ -53,9 +53,14 @@ export function useOwnerNames(
 }
 
 /** Every workspace of the organization, for names and for finding owners. */
-export function useAllWorkspaces(client: AdminClient, orgId: string) {
+export function useAllWorkspaces(
+  client: AdminClient,
+  orgId: string,
+  enabled = true,
+) {
   return useLoad<Workspace[]>(async (signal) => {
     const all: Workspace[] = [];
+    if (!enabled) return all;
     let cursor: string | undefined;
     do {
       const page = await client.listWorkspaces(

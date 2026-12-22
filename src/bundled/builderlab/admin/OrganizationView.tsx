@@ -1,7 +1,7 @@
 import { Badge } from "../../../shared/design-system/ui/Badge";
 import { InlineHeader } from "../../../shared/design-system/ui/Header";
 import { LoadingRegion } from "../../../shared/design-system/ui/LoadingRegion";
-import type { AdminClient } from "./client";
+import { AdminApiError, type AdminClient } from "./client";
 import { amount, date, money, organizationStatusLabel } from "./format";
 import { Facts, LoadFailure } from "./parts";
 import type { Quota } from "./schema";
@@ -30,7 +30,9 @@ export function OrganizationView({
   const { state, reload } = useLoad(async (signal) => {
     const organization = await client.organization(orgId, signal);
     const quotas = await client.quotas(orgId, signal);
-    return { organization, quotas };
+    // Only a community administrator gets none, and they cannot read this.
+    if (!quotas.org) throw new AdminApiError("invalid_response");
+    return { organization, quotas, quota: quotas.org };
   }, orgId);
   if (state.kind === "failed")
     return (
@@ -46,9 +48,9 @@ export function OrganizationView({
         <div className="min-h-24" />
       </LoadingRegion>
     );
-  const { organization, quotas } = state.value;
-  const { usage } = quotas.org;
-  const limit: Quota = quotas.org.quota;
+  const { organization, quotas, quota } = state.value;
+  const { usage } = quota;
+  const limit: Quota = quota.quota;
   return (
     <div className="grid gap-6">
       <div className="grid gap-3">

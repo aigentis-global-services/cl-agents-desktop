@@ -20,11 +20,8 @@ import {
 import { ManagementHeader } from "../BuilderlabSettings";
 import { AgentsView } from "./AgentsView";
 import type { AdminClient } from "./client";
-import type {
-  AdminCommunity,
-  AdminScope,
-  CommunitiesSource,
-} from "./communities";
+import type { AdminCommunity, CommunitiesSource } from "./communities";
+import type { OrganizationSummary } from "./schema";
 import { CommunitiesView } from "./CommunitiesView";
 import { ConnectionsView } from "./ConnectionsView";
 import { OrganizationView } from "./OrganizationView";
@@ -161,7 +158,7 @@ export function AdminPanel({
       )}
       <OrganizationTabs
         client={client}
-        orgId={org.orgId}
+        org={org}
         communities={communities}
         tab={tab}
         onTab={setTab}
@@ -181,6 +178,7 @@ const ORGANIZATION_WIDE: readonly Tab[] = [
 const COMMUNITY_SECTIONS: readonly Tab[] = [
   "workspaces",
   "agents",
+  "usage",
   "knowledge",
   "integrations",
 ];
@@ -190,48 +188,43 @@ const COMMUNITY_SECTIONS: readonly Tab[] = [
  * picks the community that Community settings, Agents, Usage, Knowledge and
  * Integrations show, and the Workspaces section is replaced by Communities;
  * otherwise workspaces stay. An organization administrator may also pick every
- * community; a community administrator sees only the ones they administer and
- * none of the organization-wide sections. */
+ * community. A community administrator (`admin_scope` "communities" in
+ * `orgs/list`) picks only among the communities the admin API names for them
+ * and sees none of the organization-wide sections. */
 function OrganizationTabs({
   client,
-  orgId,
+  org,
   communities,
   tab,
   onTab,
 }: {
   client: AdminClient;
-  orgId: string;
+  org: OrganizationSummary;
   communities: CommunitiesSource | undefined;
   tab: Tab;
   onTab(tab: Tab): void;
 }) {
-  const found = useLoad<{
-    list: readonly AdminCommunity[];
-    scope: AdminScope;
-  }>(async (signal) => {
-    const organization: AdminScope = "organization";
-    if (!communities) return { list: [], scope: organization };
-    const [list, scope] = await Promise.all([
-      communities.list(orgId, signal),
-      communities.scope ? communities.scope(orgId, signal) : organization,
-    ]);
-    return { list, scope };
-  }, orgId);
-  const byCommunity =
-    found.state.kind === "ready" && found.state.value.list.length > 0
-      ? found.state.value.list
+  const { orgId } = org;
+  const restricted = org.adminScope === "communities";
+  const found = useLoad<readonly AdminCommunity[]>(
+    async (signal) => (communities ? communities.list(orgId, signal) : []),
+    orgId,
+  );
+  const listed = found.state.kind === "ready" ? found.state.value : [];
+  const mine = new Set(org.communityIds ?? []);
+  const byCommunity: readonly AdminCommunity[] | undefined = restricted
+    ? listed.filter((c) => mine.has(c.id))
+    : listed.length > 0
+      ? listed
       : undefined;
-  const scope =
-    found.state.kind === "ready" ? found.state.value.scope : "organization";
   // The choice holds for one organization; an id that is gone reads as none.
   const [picked, setPicked] = useState<{ orgId: string; id: string }>();
   const pickedId = picked?.orgId === orgId ? picked.id : undefined;
   const selected =
     byCommunity?.find((c) => c.id === pickedId) ??
-    (scope === "community" ? byCommunity?.[0] : undefined);
+    (restricted ? byCommunity?.[0] : undefined);
   const visible = (value: string) =>
-    scope === "organization" ||
-    (COMMUNITY_SECTIONS as readonly string[]).includes(value);
+    !restricted || (COMMUNITY_SECTIONS as readonly string[]).includes(value);
   const shown: Tab = visible(tab) ? tab : "workspaces";
   // What the person may manage decides which sections exist: wait for it.
   if (communities && found.state.kind === "loading")
@@ -240,7 +233,7 @@ function OrganizationTabs({
         <div className="min-h-24" />
       </LoadingRegion>
     );
-  if (scope === "community" && !byCommunity)
+  if (restricted && !byCommunity?.length)
     return (
       <EmptyState
         icon={<GlobeIcon size={24} aria-hidden="true" />}
@@ -298,7 +291,7 @@ function OrganizationTabs({
     // Seven sections outgrow a narrow settings column: let the strip wrap.
     <div className="grid gap-4 [&_.colmenis-tabs-list]:max-w-full [&_.colmenis-tabs-list]:flex-wrap">
       {byCommunity &&
-        (byCommunity.length > 1 || scope === "organization" ? (
+        (byCommunity.length > 1 || !restricted ? (
           <Select
             variant="field"
             label="Community"
@@ -308,7 +301,7 @@ function OrganizationTabs({
               {
                 label: "",
                 options: [
-                  ...(scope === "organization"
+                  ...(!restricted
                     ? [
                         {
                           value: ALL_COMMUNITIES,
@@ -347,6 +340,7 @@ function OrganizationTabs({
                   client={client}
                   orgId={orgId}
                   communities={selected ? [selected] : byCommunity}
+                  restricted={restricted}
                 />
               ) : (
                 <WorkspacesView key={orgId} client={client} orgId={orgId} />
@@ -360,6 +354,7 @@ function OrganizationTabs({
                 orgId={orgId}
                 communities={byCommunity}
                 community={selected}
+                restricted={restricted}
               />
             ) : value === "usage" ? (
               <UsageView
@@ -367,6 +362,7 @@ function OrganizationTabs({
                 client={client}
                 orgId={orgId}
                 community={selected}
+                restricted={restricted}
               />
             ) : value === "integrations" ? (
               <IntegrationsView
@@ -374,6 +370,7 @@ function OrganizationTabs({
                 client={client}
                 orgId={orgId}
                 community={selected}
+                readOnly={restricted}
               />
             ) : value === "knowledge" ? (
               <KnowledgeView
@@ -381,6 +378,7 @@ function OrganizationTabs({
                 client={client}
                 orgId={orgId}
                 community={selected}
+                readOnly={restricted}
               />
             ) : (
               <ConnectionsView key={orgId} client={client} orgId={orgId} />

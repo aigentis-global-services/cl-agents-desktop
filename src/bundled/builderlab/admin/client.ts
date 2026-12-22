@@ -791,6 +791,8 @@ export function createAdminClient(session: BuilderlabSession) {
       orgId: string,
       page: Paging & {
         workspaceId?: string | undefined;
+        /** Only this community's agents, chosen by the server. */
+        communityId?: string | undefined;
         status?: Exclude<AgentStatus, "unknown"> | undefined;
       },
       signal: AbortSignal,
@@ -799,7 +801,11 @@ export function createAdminClient(session: BuilderlabSession) {
         "agents/list",
         {
           org_id: orgId,
-          ...drop({ workspace_id: page.workspaceId, status: page.status }),
+          ...drop({
+            workspace_id: page.workspaceId,
+            community_id: page.communityId,
+            status: page.status,
+          }),
           ...paging(page),
         },
         signal,
