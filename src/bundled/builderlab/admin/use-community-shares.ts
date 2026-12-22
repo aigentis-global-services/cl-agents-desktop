@@ -25,7 +25,7 @@ export function useCommunityShares(
   if (state.kind === "ready" && state.value?.communityId === community.id)
     return {
       kind: "ready" as const,
-      knowledgeIds: new Set(state.value.knowledgeIds),
+      knowledgeIds: new Set(state.value.enabledKnowledgeIds),
       integrationAccountIds: new Set(state.value.integrationAccountIds),
     };
   return { kind: "loading" as const };

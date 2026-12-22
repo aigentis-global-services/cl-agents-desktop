@@ -436,3 +436,40 @@ it("offers a community admin who administers several communities only those", as
   expect(await screen.findByRole("option", { name: "Design" })).toBeVisible();
   expect(screen.queryByRole("option", { name: "All communities" })).toBeNull();
 });
+
+it("shares a knowledge base and an integration account with one community from its settings", async () => {
+  const h = mount([general, design], {
+    knowledge: [{ name: "hr-policies", workspace_ids: [WS_RESEARCH] }],
+    integrations: [{ name: "Odoo main", workspace_ids: [] }],
+  });
+  const settings = h.fake.state.communities.get(COMMUNITY_DESIGN);
+  if (!settings) throw new Error("fixture");
+  settings.workspace_id = WS_OPS;
+  await h.user.click(
+    await screen.findByRole("tab", { name: "Community settings" }),
+  );
+  const button = await screen.findByRole("button", {
+    name: "Settings of Design",
+  });
+  await waitFor(() => expect(button).toBeEnabled());
+  await h.user.click(button);
+  const form = await dialog("Settings of Design");
+  await h.user.click(
+    within(form).getByRole("checkbox", { name: "hr-policies" }),
+  );
+  await h.user.click(within(form).getByRole("checkbox", { name: "Odoo main" }));
+  await h.user.click(
+    within(form).getByRole("button", { name: "Save changes" }),
+  );
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
+  // Each keeps the community it already had.
+  expect(calls(h, "knowledge/update")[0]?.body).toMatchObject({
+    workspace_ids: [WS_RESEARCH, WS_OPS],
+  });
+  expect(calls(h, "integrations/update")[0]?.body).toMatchObject({
+    workspace_ids: [WS_OPS],
+  });
+  expect(calls(h, "communities/settings/update")).toHaveLength(0);
+});

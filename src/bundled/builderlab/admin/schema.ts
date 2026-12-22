@@ -308,8 +308,14 @@ export type CommunitySettings = Readonly<{
   /** The integration accounts the organization shared with this community
    * (read-only here). */
   integrationAccountIds: readonly string[];
-  /** The knowledge bases the community owns (read-only here). */
+  /** The knowledge bases the community owns. */
   knowledgeIds: readonly string[];
+  /** The bases agents of the community may search; the owned ones where the
+   * runtime does not say. */
+  enabledKnowledgeIds: readonly string[];
+  /** The settings row's id, which `knowledge/*` and `integrations/*` name in
+   * their `workspace_ids`; null where the runtime does not say. */
+  workspaceId: string | null;
   revision: number;
 }>;
 
@@ -356,6 +362,12 @@ export function parseCommunitySettings(value: unknown): CommunitySettings {
     knowledgeIds: Array.isArray(raw.knowledge_ids)
       ? strings(raw, "knowledge_ids")
       : [],
+    enabledKnowledgeIds: Array.isArray(raw.enabled_knowledge_ids)
+      ? strings(raw, "enabled_knowledge_ids")
+      : Array.isArray(raw.knowledge_ids)
+        ? strings(raw, "knowledge_ids")
+        : [],
+    workspaceId: optionalText(raw, "workspace_id") ?? null,
     revision: integer(raw, "revision"),
   };
 }
