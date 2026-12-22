@@ -350,6 +350,12 @@ impl OrgGateway {
 /// dot. Accepts the `wss://` URL or a host. `None` when there is no valid host.
 fn community_host(community: &str) -> Option<String> {
     let community = community.trim();
+    if community
+        .chars()
+        .any(|c| c.is_whitespace() || c.is_control())
+    {
+        return None;
+    }
     let url = if community.contains("://") {
         reqwest::Url::parse(community).ok()?
     } else {
