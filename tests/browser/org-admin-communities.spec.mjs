@@ -84,9 +84,9 @@ test("an admin picks a community, edits its permissions and reads usage per comm
   await expect(
     page.getByRole("region", { name: "Design this month" }),
   ).toContainText("2.50");
-  await expect(page.getByRole("region", { name: "This month" })).toContainText(
-    "Organization total",
-  );
+  await expect(
+    page.getByRole("region", { name: "This month", exact: true }),
+  ).toContainText("Organization total");
   await page.getByRole("combobox", { name: "Community" }).click();
   await page.getByRole("option", { name: "All communities" }).click();
   const table = page.getByRole("table", { name: "Spend by community" });
