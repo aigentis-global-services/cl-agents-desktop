@@ -1219,6 +1219,9 @@ it.for([
           "current",
           "list",
           "list",
+          // The organizations an account without the admin capability
+          // administers (`orgs/list`), read for the Organization entry.
+          "list",
           "list-agents",
           "me",
           "me",
