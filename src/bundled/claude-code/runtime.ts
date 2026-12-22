@@ -217,12 +217,16 @@ const agentEnv = (
   options: Parameters<Spawn>[1],
   agent?: AgentKey,
   organization = false,
+  /** The community (`wss://` URL) the agent runs in: an organization agent's
+   * gateway key is that community's. */
+  community?: string,
 ) =>
   organization && agent && id.startsWith("claude-protected-")
     ? {
         ...options,
         secrets: [...(options?.secrets ?? []), ORG_GATEWAY_SECRET],
         envAgent: pubkeyOf(agent),
+        ...(community && { envCommunity: community }),
       }
     : id === "claude" || id === "inherited-headers"
       ? {
@@ -236,6 +240,10 @@ const agentEnv = (
               : []),
           ],
           ...(agent && { envAgent: pubkeyOf(agent) }),
+          ...(organization &&
+            id === "claude" &&
+            agent &&
+            community && { envCommunity: community }),
         }
       : options;
 const CONVERSATION_READ_TIMEOUT_MS = 4_000;
@@ -2429,7 +2437,16 @@ export class ClaudeRuntime {
     const saved = this.savedSessions(agent);
     entry.sessions = new AgentSessions({
       spawn: (id, options) =>
-        this.spawn(id, agentEnv(id, options, agent, this.organization(agent))),
+        this.spawn(
+          id,
+          agentEnv(
+            id,
+            options,
+            agent,
+            this.organization(agent),
+            entry.handle?.relay,
+          ),
+        ),
       room: () => this.room(),
       // The spare has no agent's own variables: an agent with its own, or
       // whose list can't be read, starts fresh. Checked at each handover.

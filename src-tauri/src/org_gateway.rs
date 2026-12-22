@@ -21,6 +21,7 @@
 use crate::federated_identity::{FederatedIdentity, SessionChange};
 use futures_util::future::BoxFuture;
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::Mutex;
 use zeroize::Zeroizing;
@@ -28,6 +29,10 @@ use zeroize::Zeroizing;
 /// The secret's name in a spawn's `secrets`.
 pub(crate) const SECRET: &str = "org-gateway";
 const ROUTE: &str = "v3/beekeeper/get-gateway-key";
+/// Names the community whose person key the runtime returns.
+const COMMUNITY_HEADER: &str = "x-colmenis-community";
+/// Tags a call with its community next to the agent tag, when the runtime says.
+const COMMUNITY_TAG: &str = "colmenis-community:";
 const BODY_LIMIT: usize = 64 * 1024;
 const MODELS_LIMIT: usize = 512;
 
@@ -83,6 +88,8 @@ pub(crate) struct Gateway {
     monthly_budget_usd: f64,
     agent_tag_header: String,
     agent_tag_prefix: String,
+    /// The community the key was issued for, when the runtime says (additive).
+    community_id: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -101,6 +108,8 @@ struct Raw {
     monthly_budget_usd: f64,
     agent_tag_header: String,
     agent_tag_prefix: String,
+    #[serde(default)]
+    community_id: Option<String>,
 }
 
 fn visible(text: &str, limit: usize) -> bool {
@@ -128,6 +137,10 @@ impl Raw {
             || !self.models.contains(&self.default_model)
             || reqwest::header::HeaderName::from_bytes(self.agent_tag_header.as_bytes()).is_err()
             || !visible(&self.agent_tag_prefix, 128)
+            || self
+                .community_id
+                .as_deref()
+                .is_some_and(|id| !visible(id, 128) || id.contains(','))
             || !self.monthly_budget_usd.is_finite()
             || self.monthly_budget_usd < 0.0
             || self.refresh_after <= 0
@@ -146,6 +159,7 @@ impl Raw {
             monthly_budget_usd: self.monthly_budget_usd,
             agent_tag_header: self.agent_tag_header,
             agent_tag_prefix: self.agent_tag_prefix,
+            community_id: self.community_id,
         })
     }
 }
@@ -229,8 +243,13 @@ impl Status {
 }
 
 /// Asks the server for the key, answering the session revision it asked with.
-type Fetch =
-    Arc<dyn Fn(bool) -> BoxFuture<'static, Result<(String, Gateway), State>> + Send + Sync>;
+/// It gets the community the key is for (`None`: the runtime's default) and
+/// whether to rotate.
+type Fetch = Arc<
+    dyn Fn(Option<String>, bool) -> BoxFuture<'static, Result<(String, Gateway), State>>
+        + Send
+        + Sync,
+>;
 /// The revision of the session that is signed in now, if any.
 type Revision = Arc<dyn Fn() -> Option<String> + Send + Sync>;
 
@@ -242,17 +261,18 @@ struct Kept {
 pub(crate) struct OrgGateway {
     fetch: Fetch,
     revision: Revision,
-    /// Held across a fetch, so launches that start together share one call.
-    kept: Mutex<Option<Kept>>,
+    /// One key per community, never shared across them. Held across a fetch,
+    /// so launches that start together share one call.
+    kept: Mutex<HashMap<Option<String>, Kept>>,
 }
 
 impl OrgGateway {
     pub(crate) fn new(identity: FederatedIdentity) -> Self {
         let current = identity.clone();
         Self::with(
-            Arc::new(move |rotate| {
+            Arc::new(move |community, rotate| {
                 let identity = identity.clone();
-                Box::pin(async move { request(&identity, rotate).await })
+                Box::pin(async move { request(&identity, community.as_deref(), rotate).await })
             }),
             Arc::new(move || current.with_session(|_, revision, _| revision.to_owned())),
         )
@@ -261,62 +281,100 @@ impl OrgGateway {
         Self {
             fetch,
             revision,
-            kept: Mutex::new(None),
+            kept: Mutex::new(HashMap::new()),
         }
     }
 
-    /// The key to use at `now`: the kept one of this session until its
-    /// `refresh_after`, else a new one. A server that cannot be reached leaves
-    /// a key that has not expired in use.
-    async fn ready(&self, now: i64, rotate: bool) -> Result<Gateway, State> {
-        let mut kept = self.kept.lock().await;
+    /// The key of `community` to use at `now`: the kept one of this session
+    /// until its `refresh_after`, else a new one. A server that cannot be
+    /// reached leaves a key that has not expired in use.
+    async fn ready(
+        &self,
+        community: Option<&str>,
+        now: i64,
+        rotate: bool,
+    ) -> Result<Gateway, State> {
+        let mut all = self.kept.lock().await;
         let Some(revision) = (self.revision)() else {
-            *kept = None;
+            all.clear();
             return Err(State::SignedOut);
         };
-        if kept.as_ref().is_some_and(|held| held.revision != revision) {
-            *kept = None;
-        }
+        all.retain(|_, held| held.revision == revision);
+        let slot = community.map(str::to_owned);
         if !rotate {
-            if let Some(held) = &*kept {
+            if let Some(held) = all.get(&slot) {
                 if now < held.gateway.refresh_after && now < held.gateway.expires_at {
                     return Ok(held.gateway.clone());
                 }
             }
         }
-        match (self.fetch)(rotate).await {
+        match (self.fetch)(slot.clone(), rotate).await {
             Ok((revision, gateway)) => {
-                *kept = Some(Kept {
-                    revision,
-                    gateway: gateway.clone(),
-                });
+                all.insert(
+                    slot,
+                    Kept {
+                        revision,
+                        gateway: gateway.clone(),
+                    },
+                );
                 Ok(gateway)
             }
-            Err(State::Unavailable) => match &*kept {
+            Err(State::Unavailable) => match all.get(&slot) {
                 Some(held) if now < held.gateway.expires_at => Ok(held.gateway.clone()),
                 _ => {
-                    *kept = None;
+                    all.remove(&slot);
                     Err(State::Unavailable)
                 }
             },
             Err(state) => {
-                *kept = None;
+                all.remove(&slot);
                 Err(state)
             }
         }
     }
-    async fn status_at(&self, now: i64) -> Status {
-        Status::of(self.ready(now, false).await)
+    async fn status_at(&self, community: Option<&str>, now: i64) -> Status {
+        Status::of(self.ready(community, now, false).await)
     }
     /// Drops the kept key: the session ended or changed.
     pub(crate) async fn clear(&self) {
-        *self.kept.lock().await = None;
+        self.kept.lock().await.clear();
     }
 }
 
+/// The key request: the session token as bearer and, when the agent runs in a
+/// community (its `wss://` URL, as register-agent sends `community_url`), the
+/// `x-colmenis-community` header, so the runtime answers with that community's
+/// key.
+fn call(
+    client: &reqwest::Client,
+    url: &str,
+    token: &str,
+    community: Option<&str>,
+    rotate: bool,
+) -> Result<reqwest::RequestBuilder, State> {
+    let mut bearer = reqwest::header::HeaderValue::from_str(&format!("Bearer {token}"))
+        .map_err(|_| State::Unavailable)?;
+    bearer.set_sensitive(true);
+    let mut builder = client
+        .post(url)
+        .header(reqwest::header::AUTHORIZATION, bearer)
+        .header(reqwest::header::CONTENT_TYPE, "application/json")
+        .body(if rotate { r#"{"rotate":true}"# } else { "{}" });
+    if let Some(community) = community {
+        let value =
+            reqwest::header::HeaderValue::from_str(community).map_err(|_| State::Unavailable)?;
+        builder = builder.header(COMMUNITY_HEADER, value);
+    }
+    Ok(builder)
+}
+
 /// Asks the agent runtime for the signed-in person's key, natively with the
-/// session token.
-async fn request(identity: &FederatedIdentity, rotate: bool) -> Result<(String, Gateway), State> {
+/// session token. See [`call`] for what the request carries.
+async fn request(
+    identity: &FederatedIdentity,
+    community: Option<&str>,
+    rotate: bool,
+) -> Result<(String, Gateway), State> {
     let (token, revision, url) = identity
         .with_session(|token, revision, config| {
             (
@@ -327,15 +385,7 @@ async fn request(identity: &FederatedIdentity, rotate: bool) -> Result<(String, 
         })
         .ok_or(State::SignedOut)?;
     let client = crate::federated_identity::protocol::client().map_err(|_| State::Unavailable)?;
-    let mut bearer = reqwest::header::HeaderValue::from_str(&format!("Bearer {}", *token))
-        .map_err(|_| State::Unavailable)?;
-    bearer.set_sensitive(true);
-    let body = if rotate { r#"{"rotate":true}"# } else { "{}" };
-    let mut response = client
-        .post(url)
-        .header(reqwest::header::AUTHORIZATION, bearer)
-        .header(reqwest::header::CONTENT_TYPE, "application/json")
-        .body(body)
+    let mut response = call(&client, &url, &token, community, rotate)?
         .send()
         .await
         .map_err(|_| State::Unavailable)?;
@@ -439,8 +489,13 @@ pub(crate) fn env(
     let model = requested
         .filter(|model| gateway.models.iter().any(|offered| offered == model))
         .unwrap_or(&gateway.default_model);
+    let community = gateway
+        .community_id
+        .as_deref()
+        .map(|id| format!(",{COMMUNITY_TAG}{id}"))
+        .unwrap_or_default();
     let tag = format!(
-        "{}: {}{agent}",
+        "{}: {}{agent}{community}",
         gateway.agent_tag_header, gateway.agent_tag_prefix
     );
     match harness {
@@ -482,6 +537,7 @@ pub(crate) async fn apply(
     process_id: &str,
     revision: &str,
     agent: Option<&str>,
+    community: Option<&str>,
     environment: &std::collections::HashMap<String, Option<String>>,
     gateway: &OrgGateway,
 ) -> Result<(), String> {
@@ -493,7 +549,7 @@ pub(crate) async fn apply(
         .ok_or("That secret is not available to this process")?;
     let agent = agent.ok_or("An organization agent needs its own key to use the gateway")?;
     let ready = gateway
-        .ready(unix_now(), false)
+        .ready(community, unix_now(), false)
         .await
         .map_err(|state| state.refusal().to_owned())?;
     let requested = match harness {
@@ -534,8 +590,9 @@ pub(crate) fn watch(identity: &FederatedIdentity, gateway: Arc<OrgGateway>) {
 #[tauri::command]
 pub(crate) async fn org_gateway_status(
     gateway: tauri::State<'_, Arc<OrgGateway>>,
+    community: Option<String>,
 ) -> Result<Status, String> {
-    Ok(gateway.status_at(unix_now()).await)
+    Ok(gateway.status_at(community.as_deref(), unix_now()).await)
 }
 
 #[cfg(test)]

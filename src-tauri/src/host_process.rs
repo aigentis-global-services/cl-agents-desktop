@@ -414,6 +414,7 @@ pub(crate) async fn plugin_host_process_spawn<R: tauri::Runtime>(
     protected_agent: Option<ProtectedAgent>,
     secrets: Option<Vec<String>>,
     env_agent: Option<String>,
+    env_community: Option<String>,
 ) -> Result<u64, String> {
     // Any plugin process with either ID conservatively blocks managed deletion
     // app-wide, regardless of program/path. Attachment adapters use these IDs.
@@ -584,6 +585,7 @@ pub(crate) async fn plugin_host_process_spawn<R: tauri::Runtime>(
             &declared.id,
             &revision,
             env_agent.as_deref(),
+            env_community.as_deref(),
             &environment,
             &app.state::<std::sync::Arc<crate::org_gateway::OrgGateway>>(),
         )

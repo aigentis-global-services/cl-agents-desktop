@@ -351,6 +351,7 @@ function setup(
   const agent = {
     key: self,
     pubkey: self,
+    relay: "wss://acme-sales.relay.dev.colmenis.ai",
     name: "Claude",
     owner: alice,
     publish,
@@ -544,6 +545,10 @@ it("starts an organization agent's claude on the organization gateway, and no ot
   const claude = claudes().find((process) => process.prompts.length);
   expect(claude?.options.secrets).toEqual(["agent-env", "org-gateway"]);
   expect(claude?.options.envAgent).toBe(self);
+  // The key is the one of the community the agent runs in.
+  expect(claude?.options.envCommunity).toBe(
+    "wss://acme-sales.relay.dev.colmenis.ai",
+  );
   // Only the agent's turns use the gateway: the header check does not.
   const check = spawns.find(([id]) => id === "inherited-headers")?.[1];
   expect(check?.secrets ?? []).not.toContain("org-gateway");

@@ -150,6 +150,7 @@ struct Server {
     answers: StdMutex<Vec<Result<Gateway, State>>>,
     calls: AtomicUsize,
     rotated: StdMutex<Vec<bool>>,
+    communities: StdMutex<Vec<Option<String>>>,
     revision: StdMutex<Option<String>>,
 }
 fn serve(answers: Vec<Result<Gateway, State>>) -> (Arc<Server>, OrgGateway) {
@@ -157,16 +158,18 @@ fn serve(answers: Vec<Result<Gateway, State>>) -> (Arc<Server>, OrgGateway) {
         answers: StdMutex::new(answers),
         calls: AtomicUsize::new(0),
         rotated: StdMutex::default(),
+        communities: StdMutex::default(),
         revision: StdMutex::new(Some("one".into())),
     });
     let fetch_server = server.clone();
     let revision_server = server.clone();
     let host = OrgGateway::with(
-        Arc::new(move |rotate| {
+        Arc::new(move |community, rotate| {
             let server = fetch_server.clone();
             Box::pin(async move {
                 server.calls.fetch_add(1, Ordering::SeqCst);
                 server.rotated.lock().unwrap().push(rotate);
+                server.communities.lock().unwrap().push(community);
                 let revision = server
                     .revision
                     .lock()
@@ -193,60 +196,63 @@ fn calls(server: &Server) -> usize {
 #[tokio::test]
 async fn the_key_is_fetched_once_and_kept_until_refresh_after() {
     let (server, host) = serve(vec![Ok(gateway())]);
-    host.ready(NOW, false).await.unwrap();
-    host.ready(NOW + 86_400, false).await.unwrap();
+    host.ready(None, NOW, false).await.unwrap();
+    host.ready(None, NOW + 86_400, false).await.unwrap();
     assert_eq!(calls(&server), 1);
-    host.ready(NOW + 23 * 86_400, false).await.unwrap();
+    host.ready(None, NOW + 23 * 86_400, false).await.unwrap();
     assert_eq!(calls(&server), 2);
 }
 
 #[tokio::test]
 async fn a_rotation_is_asked_for_and_replaces_the_kept_key() {
     let (server, host) = serve(vec![Ok(gateway())]);
-    host.ready(NOW, false).await.unwrap();
-    host.ready(NOW, true).await.unwrap();
+    host.ready(None, NOW, false).await.unwrap();
+    host.ready(None, NOW, true).await.unwrap();
     assert_eq!(*server.rotated.lock().unwrap(), vec![false, true]);
 }
 
 #[tokio::test]
 async fn a_new_session_gets_its_own_key() {
     let (server, host) = serve(vec![Ok(gateway())]);
-    host.ready(NOW, false).await.unwrap();
+    host.ready(None, NOW, false).await.unwrap();
     *server.revision.lock().unwrap() = Some("two".into());
-    host.ready(NOW, false).await.unwrap();
+    host.ready(None, NOW, false).await.unwrap();
     assert_eq!(calls(&server), 2);
 }
 
 #[tokio::test]
 async fn signing_out_drops_the_key_and_asks_for_nothing() {
     let (server, host) = serve(vec![Ok(gateway())]);
-    host.ready(NOW, false).await.unwrap();
+    host.ready(None, NOW, false).await.unwrap();
     *server.revision.lock().unwrap() = None;
-    assert_eq!(host.ready(NOW, false).await.err(), Some(State::SignedOut));
+    assert_eq!(
+        host.ready(None, NOW, false).await.err(),
+        Some(State::SignedOut)
+    );
     assert_eq!(calls(&server), 1);
     *server.revision.lock().unwrap() = Some("one".into());
-    host.ready(NOW, false).await.unwrap();
+    host.ready(None, NOW, false).await.unwrap();
     assert_eq!(calls(&server), 2);
 }
 
 #[tokio::test]
 async fn clear_drops_the_key() {
     let (server, host) = serve(vec![Ok(gateway())]);
-    host.ready(NOW, false).await.unwrap();
+    host.ready(None, NOW, false).await.unwrap();
     host.clear().await;
-    host.ready(NOW, false).await.unwrap();
+    host.ready(None, NOW, false).await.unwrap();
     assert_eq!(calls(&server), 2);
 }
 
 #[tokio::test]
 async fn an_unreachable_server_keeps_a_key_that_has_not_expired() {
     let (_, host) = serve(vec![Ok(gateway()), Err(State::Unavailable)]);
-    host.ready(NOW, false).await.unwrap();
+    host.ready(None, NOW, false).await.unwrap();
     let late = NOW + 24 * 86_400;
-    assert_eq!(&*host.ready(late, false).await.unwrap().key, KEY);
+    assert_eq!(&*host.ready(None, late, false).await.unwrap().key, KEY);
     let expired = NOW + 31 * 86_400;
     assert_eq!(
-        host.ready(expired, false).await.err(),
+        host.ready(None, expired, false).await.err(),
         Some(State::Unavailable)
     );
 }
@@ -254,16 +260,22 @@ async fn an_unreachable_server_keeps_a_key_that_has_not_expired() {
 #[tokio::test]
 async fn a_revocation_drops_the_key_at_once() {
     let (_, host) = serve(vec![Ok(gateway()), Err(State::Revoked)]);
-    host.ready(NOW, false).await.unwrap();
+    host.ready(None, NOW, false).await.unwrap();
     let late = NOW + 24 * 86_400;
-    assert_eq!(host.ready(late, false).await.err(), Some(State::Revoked));
-    assert_eq!(host.ready(NOW, false).await.err(), Some(State::Revoked));
+    assert_eq!(
+        host.ready(None, late, false).await.err(),
+        Some(State::Revoked)
+    );
+    assert_eq!(
+        host.ready(None, NOW, false).await.err(),
+        Some(State::Revoked)
+    );
 }
 
 #[tokio::test]
 async fn the_status_never_carries_the_key() {
     let (_, host) = serve(vec![Ok(gateway())]);
-    let status = host.status_at(NOW).await;
+    let status = host.status_at(None, NOW).await;
     let text = serde_json::to_string(&status).unwrap();
     assert!(!text.contains(KEY), "{text}");
     let value: Value = serde_json::from_str(&text).unwrap();
@@ -286,7 +298,7 @@ async fn a_state_without_a_gateway_reports_only_the_state() {
         (State::Unavailable, "unavailable"),
     ] {
         let (_, host) = serve(vec![Err(error)]);
-        let value = serde_json::to_value(host.status_at(NOW).await).unwrap();
+        let value = serde_json::to_value(host.status_at(None, NOW).await).unwrap();
         assert_eq!(value, json!({"state": name}));
     }
 }
@@ -430,6 +442,117 @@ fn only_claude_and_goose_harness_processes_may_have_the_gateway() {
     assert_eq!(harness("evil.plugin", "claude-sh"), None);
 }
 
+const ACME: &str = "wss://acme-sales.relay.dev.colmenis.ai";
+const OTHER: &str = "wss://acme-support.relay.dev.colmenis.ai";
+
+fn request_of(community: Option<&str>) -> reqwest::Request {
+    let client = reqwest::Client::new();
+    call(
+        &client,
+        "https://builderlab.dev.colmenis.ai/api/goose/v3/beekeeper/get-gateway-key",
+        "t",
+        community,
+        false,
+    )
+    .unwrap()
+    .build()
+    .unwrap()
+}
+
+#[test]
+fn the_active_community_is_sent_in_the_request_header() {
+    let request = request_of(Some(ACME));
+    assert_eq!(request.headers()["x-colmenis-community"], ACME);
+    assert!(request_of(None)
+        .headers()
+        .get("x-colmenis-community")
+        .is_none());
+}
+
+#[test]
+fn a_community_that_is_not_a_header_value_is_unavailable() {
+    let client = reqwest::Client::new();
+    assert_eq!(
+        call(&client, "https://x.example/", "t", Some("a\nb"), false).err(),
+        Some(State::Unavailable)
+    );
+}
+
+#[test]
+fn the_community_tag_is_added_next_to_the_agent_tag_when_the_runtime_names_it() {
+    let with = interpret(200, &body(|g| g["community_id"] = json!("c-123")), NOW).unwrap();
+    let claude = pairs(env(&with, Harness::Claude, AGENT, None).unwrap());
+    assert_eq!(
+        claude["ANTHROPIC_CUSTOM_HEADERS"].as_deref(),
+        Some(format!("x-litellm-tags: colmenis-agent:{AGENT},colmenis-community:c-123").as_str())
+    );
+    let goose = pairs(env(&with, Harness::Goose, AGENT, None).unwrap());
+    assert!(goose["LITELLM_CUSTOM_HEADERS"]
+        .as_deref()
+        .unwrap()
+        .ends_with(",colmenis-community:c-123"));
+}
+
+#[test]
+fn no_community_tag_without_a_community_id() {
+    for change in [None, Some(Value::Null)] {
+        let without = interpret(
+            200,
+            &body(|g| {
+                if let Some(value) = change {
+                    g["community_id"] = value;
+                }
+            }),
+            NOW,
+        )
+        .unwrap();
+        let claude = pairs(env(&without, Harness::Claude, AGENT, None).unwrap());
+        assert_eq!(
+            claude["ANTHROPIC_CUSTOM_HEADERS"].as_deref(),
+            Some(format!("x-litellm-tags: colmenis-agent:{AGENT}").as_str())
+        );
+    }
+}
+
+#[test]
+fn a_community_id_that_cannot_be_a_tag_breaks_the_contract() {
+    for bad in [json!(""), json!("a,b"), json!("a b"), json!(7)] {
+        assert_eq!(
+            interpret(200, &body(|g| g["community_id"] = bad.clone()), NOW).err(),
+            Some(State::Unavailable),
+            "{bad}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn each_community_gets_its_own_key_and_none_is_reused_across_them() {
+    let (server, host) = serve(vec![Ok(gateway())]);
+    host.ready(Some(ACME), NOW, false).await.unwrap();
+    host.ready(Some(ACME), NOW, false).await.unwrap();
+    assert_eq!(calls(&server), 1);
+    host.ready(Some(OTHER), NOW, false).await.unwrap();
+    assert_eq!(calls(&server), 2);
+    host.ready(Some(ACME), NOW, false).await.unwrap();
+    host.ready(Some(OTHER), NOW, false).await.unwrap();
+    assert_eq!(calls(&server), 2);
+    assert_eq!(
+        *server.communities.lock().unwrap(),
+        vec![Some(ACME.to_owned()), Some(OTHER.to_owned())]
+    );
+}
+
+#[tokio::test]
+async fn a_revocation_in_one_community_leaves_the_others_keys() {
+    let (_, host) = serve(vec![Ok(gateway()), Err(State::Revoked)]);
+    host.ready(Some(ACME), NOW, false).await.unwrap();
+    assert_eq!(
+        host.ready(Some(OTHER), NOW, false).await.err(),
+        Some(State::Revoked)
+    );
+    host.ready(Some(ACME), NOW, false).await.unwrap();
+}
+
 #[cfg(unix)]
 mod spawn {
     use super::*;
@@ -443,6 +566,7 @@ mod spawn {
         plugin: &str,
         process: &str,
         agent: Option<&str>,
+        community: Option<&str>,
         host: &OrgGateway,
     ) -> Result<std::collections::HashMap<String, String>, String> {
         let (lists, _) = envs();
@@ -482,6 +606,7 @@ mod spawn {
             process,
             "bundled",
             agent,
+            community,
             &environment,
             host,
         )
@@ -502,6 +627,7 @@ mod spawn {
             "colmenis.claude-code",
             "claude-sh",
             Some(AGENT),
+            None,
             &host,
         )
         .await
@@ -524,6 +650,7 @@ mod spawn {
             "colmenis.claude-code",
             "claude-sh",
             Some(AGENT),
+            None,
             &host,
         )
         .await
@@ -540,7 +667,7 @@ mod spawn {
             ("x", "claude-sh"),
         ] {
             assert!(
-                printed(&["org-gateway"], plugin, process, Some(AGENT), &host)
+                printed(&["org-gateway"], plugin, process, Some(AGENT), None, &host)
                     .await
                     .is_err()
             );
@@ -549,6 +676,7 @@ mod spawn {
             &["org-gateway"],
             "colmenis.claude-code",
             "claude-sh",
+            None,
             None,
             &host
         )
@@ -564,11 +692,33 @@ mod spawn {
             "colmenis.claude-code",
             "claude-sh",
             Some(AGENT),
+            None,
             &host,
         )
         .await
         .unwrap();
         assert_eq!(calls(&server), 0);
         assert!(!env.contains_key("ANTHROPIC_AUTH_TOKEN"));
+    }
+
+    #[tokio::test]
+    async fn a_launch_asks_for_the_key_of_its_own_community() {
+        let (server, host) = serve(vec![Ok(gateway())]);
+        for community in [ACME, OTHER] {
+            printed(
+                &["org-gateway"],
+                "colmenis.claude-code",
+                "claude-sh",
+                Some(AGENT),
+                Some(community),
+                &host,
+            )
+            .await
+            .unwrap();
+        }
+        assert_eq!(
+            *server.communities.lock().unwrap(),
+            vec![Some(ACME.to_owned()), Some(OTHER.to_owned())]
+        );
     }
 }
