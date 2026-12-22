@@ -444,6 +444,8 @@ fn only_claude_and_goose_harness_processes_may_have_the_gateway() {
 
 const ACME: &str = "wss://acme-sales.relay.dev.colmenis.ai";
 const OTHER: &str = "wss://acme-support.relay.dev.colmenis.ai";
+const ACME_HOST: &str = "acme-sales.relay.dev.colmenis.ai";
+const OTHER_HOST: &str = "acme-support.relay.dev.colmenis.ai";
 
 fn request_of(community: Option<&str>) -> reqwest::Request {
     let client = reqwest::Client::new();
@@ -462,7 +464,7 @@ fn request_of(community: Option<&str>) -> reqwest::Request {
 #[test]
 fn the_active_community_is_sent_in_the_request_header() {
     let request = request_of(Some(ACME));
-    assert_eq!(request.headers()["x-colmenis-community"], ACME);
+    assert_eq!(request.headers()["x-colmenis-community"], ACME_HOST);
     assert!(request_of(None)
         .headers()
         .get("x-colmenis-community")
@@ -538,8 +540,59 @@ async fn each_community_gets_its_own_key_and_none_is_reused_across_them() {
     assert_eq!(calls(&server), 2);
     assert_eq!(
         *server.communities.lock().unwrap(),
-        vec![Some(ACME.to_owned()), Some(OTHER.to_owned())]
+        vec![Some(ACME_HOST.to_owned()), Some(OTHER_HOST.to_owned())]
     );
+}
+
+#[test]
+fn only_the_lowercase_host_of_the_community_is_sent() {
+    for value in [
+        "wss://Acme-Sales.Relay.Dev.Colmenis.ai:443/path?q=1",
+        "https://acme-sales.relay.dev.colmenis.ai./",
+        ACME_HOST,
+    ] {
+        assert_eq!(
+            request_of(Some(value)).headers()["x-colmenis-community"],
+            ACME_HOST,
+            "{value}"
+        );
+    }
+}
+
+#[test]
+fn a_community_without_a_valid_host_is_refused_not_sent() {
+    for bad in ["", "wss://", "ftp://acme.example", "not a url", "wss://a b"] {
+        let client = reqwest::Client::new();
+        assert!(
+            call(&client, "https://b.example/x", "t", Some(bad), false).is_err(),
+            "{bad}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_url_and_its_host_share_one_key_slot() {
+    let (server, host) = serve(vec![Ok(gateway())]);
+    host.ready(Some(ACME), NOW, false).await.unwrap();
+    host.ready(Some(ACME_HOST), NOW, false).await.unwrap();
+    host.ready(
+        Some("WSS://ACME-SALES.relay.dev.colmenis.ai:443/x"),
+        NOW,
+        false,
+    )
+    .await
+    .unwrap();
+    assert_eq!(calls(&server), 1);
+}
+
+#[tokio::test]
+async fn an_invalid_community_never_reaches_the_server() {
+    let (server, host) = serve(vec![Ok(gateway())]);
+    assert_eq!(
+        host.ready(Some("wss://"), NOW, false).await.err(),
+        Some(State::Unavailable)
+    );
+    assert_eq!(calls(&server), 0);
 }
 
 #[tokio::test]
@@ -718,7 +771,7 @@ mod spawn {
         }
         assert_eq!(
             *server.communities.lock().unwrap(),
-            vec![Some(ACME.to_owned()), Some(OTHER.to_owned())]
+            vec![Some(ACME_HOST.to_owned()), Some(OTHER_HOST.to_owned())]
         );
     }
 }
