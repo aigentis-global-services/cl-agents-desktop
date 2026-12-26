@@ -712,9 +712,9 @@ it("shows a platform-managed agent without Delete or Copy, with Pause and why it
   const row = await rowOf("Ops helper");
   expect(row.getByText("Colmenis (managed by the platform)")).toBeVisible();
   expect(row.getByText("Platform")).toBeVisible();
-  expect(
-    row.getByRole("button", { name: /^Suspend/ }),
-  ).toHaveTextContent("Pause");
+  expect(row.getByRole("button", { name: /^Suspend/ })).toHaveTextContent(
+    "Pause",
+  );
   expect(row.getByText(/monthly budget is reached/)).toBeVisible();
   expect(
     row.queryByRole("button", { name: /^(Delete|Copy)/ }),
