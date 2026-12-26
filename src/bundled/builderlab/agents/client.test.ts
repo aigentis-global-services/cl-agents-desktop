@@ -1466,3 +1466,188 @@ it.each([
     });
   },
 );
+
+it("reads a draft's form, requester and channels, and falls back for old runtimes", async () => {
+  const h = await fixture();
+  const channel = "11111111-1111-4111-8111-111111111111";
+  vi.mocked(h.host.request).mockResolvedValueOnce(
+    response({
+      drafts: [
+        {
+          ...draftRow,
+          resolver: "requester",
+          requested_by_pubkey: viewer,
+          payload: { agent_name: "Helper", agent_instructions: "Help." },
+          edited_payload: { agent_name: "Better", purpose: null },
+          form: {
+            agent_name: "Better",
+            purpose: "Find sources",
+            agent_instructions: "Help well.",
+            model_id: "m1",
+            reasoning_effort: "high",
+            channel_ids: [channel],
+          },
+        },
+        {
+          ...draftRow,
+          draft_id: "d2",
+          payload: {
+            agent_name: "Old",
+            agent_instructions: "Old.",
+            channel_id: channel,
+          },
+        },
+      ],
+    }),
+  );
+  const [edited, old] = await h.client.listDrafts(h.signal);
+  expect(edited).toMatchObject({
+    name: "Better",
+    purpose: "Find sources",
+    instructions: "Help well.",
+    modelId: "m1",
+    reasoningEffort: "high",
+    channelIds: [channel],
+    resolver: "requester",
+    requestedByPubkey: viewer,
+  });
+  // Without `form` the proposal is the form, and the owner resolves it.
+  expect(old).toMatchObject({
+    name: "Old",
+    channelIds: [channel],
+    resolver: "owner",
+    requestedByPubkey: undefined,
+  });
+});
+
+it("saves a draft's edits, and sends them with the approval", async () => {
+  const h = await fixture();
+  vi.mocked(h.host.request)
+    .mockResolvedValueOnce(response({ draft: draftRow }))
+    .mockResolvedValueOnce(response({ draft: draftRow, agent: null }));
+  const changes = {
+    name: "Better",
+    purpose: null,
+    instructions: "Help well.",
+    model: { modelId: "m1", reasoningEffort: "high" },
+    channelIds: null,
+  };
+  await h.client.updateDraft("d1", changes, h.signal);
+  await h.client.approveDraft("d1", h.signal, { model: null });
+  expect(
+    JSON.parse(sentTo(h, "/update-agent-draft")[0]?.[0].body ?? ""),
+  ).toEqual({
+    draft_id: "d1",
+    changes: {
+      agent_name: "Better",
+      purpose: null,
+      agent_instructions: "Help well.",
+      model_id: "m1",
+      reasoning_effort: "high",
+      channel_ids: null,
+    },
+  });
+  expect(
+    JSON.parse(sentTo(h, "/approve-agent-draft")[0]?.[0].body ?? ""),
+  ).toEqual({
+    draft_id: "d1",
+    changes: { model_id: null, reasoning_effort: null },
+  });
+});
+
+it("explains a refusal to create agents in the community", async () => {
+  const h = await fixture();
+  vi.mocked(h.host.request).mockResolvedValueOnce(
+    response(
+      { error: { code: "authorization_denied", reason: "agent_creation" } },
+      403,
+    ),
+  );
+  await expect(h.client.approveDraft("d1", h.signal)).rejects.toMatchObject({
+    message:
+      "You can't create agents in this community; ask a community admin.",
+    status: 403,
+    code: "authorization_denied",
+  });
+});
+
+it("asks for a community's catalog with a purpose and reads the recommendation", async () => {
+  const h = await fixture();
+  vi.mocked(h.host.request).mockResolvedValueOnce(
+    response({
+      models: [
+        {
+          id: "m1",
+          display_name: "Haiku",
+          supported_reasoning_efforts: ["low", "medium"],
+          purposes: ["chat", "bogus", 3],
+          cost_tier: "low",
+          description: " Fast and cheap. ",
+          available: true,
+        },
+        {
+          id: "m2",
+          display_name: "Opus",
+          supported_reasoning_efforts: ["high"],
+          cost_tier: "extreme",
+          available: false,
+        },
+      ],
+      recommendation: {
+        model_id: "m1",
+        reasoning_effort: "medium",
+        explanation: "Haiku: fast.",
+      },
+    }),
+  );
+  const catalog = await h.client.modelCatalog(h.signal, {
+    community: "wss://acme-sales.relay.example",
+    purpose: "chat",
+    locale: "en",
+  });
+  const sent = sentTo(h, "/get-model-catalog")[0]?.[0];
+  expect(JSON.parse(sent?.body ?? "")).toEqual({
+    purpose: "chat",
+    locale: "en",
+  });
+  expect(sent?.headers).toMatchObject({
+    "x-colmenis-community": "acme-sales.relay.example",
+  });
+  expect(catalog.models[0]).toMatchObject({
+    purposes: ["chat", "bogus"],
+    costTier: "low",
+    description: "Fast and cheap.",
+    available: true,
+  });
+  expect(catalog.models[1]).toMatchObject({ available: false });
+  expect(catalog.models[1]).not.toHaveProperty("costTier");
+  expect(catalog.recommendation).toEqual({
+    modelId: "m1",
+    reasoningEffort: "medium",
+    explanation: "Haiku: fast.",
+  });
+});
+
+it("reads why a catalog recommends nothing, and still reads an old catalog", async () => {
+  const h = await fixture();
+  vi.mocked(h.host.request).mockResolvedValueOnce(
+    response({
+      models: [
+        {
+          id: "m1",
+          display_name: "Haiku",
+          supported_reasoning_efforts: ["low"],
+          available: false,
+        },
+      ],
+      recommendation: null,
+      recommendation_unavailable: "budget_reached",
+    }),
+  );
+  expect(await h.client.modelCatalog(h.signal)).toMatchObject({
+    recommendationUnavailable: "budget_reached",
+  });
+  expect(
+    JSON.parse(sentTo(h, "/get-model-catalog")[0]?.[0].body ?? ""),
+  ).toEqual({});
+});

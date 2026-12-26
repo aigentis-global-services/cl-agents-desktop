@@ -7,6 +7,7 @@ import type { Agents } from "../../features/agents/service";
 import { Button } from "../../shared/design-system/ui/Button";
 import { CountBadge } from "../../shared/design-system/ui/CountBadge";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
+import { AgentDraftForm } from "./AgentDraftForm";
 
 /** How often an open Agents page asks the runtime for new proposals. */
 export const DRAFT_REFRESH_MS = 60_000;
@@ -62,13 +63,23 @@ const REQUEST_STATUS: Record<AgentDraft["status"], string> = {
  * and the ones sent to the community's administrators (D97). */
 export function PendingAgentProposals({ agents }: { agents: Agents }) {
   const { drafts, status, error, requested = [] } = useAgentDrafts(agents);
-  const [openId, setOpenId] = useState<string>();
+  // Kept as opened: an accepted proposal leaves the list while its review
+  // still reports how the setup went.
+  const [opened, setOpened] = useState<AgentDraft>();
   const [notice, setNotice] = useState("");
-  const open = drafts.find((draft) => draft.id === openId);
-  if (!drafts.length && !requested.length && status !== "error") return null;
+  const open = drafts.find((draft) => draft.id === opened?.id) ?? opened;
+  if (!drafts.length && !requested.length && status !== "error" && !open)
+    return null;
+  const close = (outcome?: "sent_to_admins") => {
+    setOpened(undefined);
+    if (outcome === "sent_to_admins")
+      setNotice(
+        "You can't create agents in this community, so the proposal was sent to its administrators. Their answer appears here.",
+      );
+  };
   return (
     <>
-      {(drafts.length > 0 || status === "error") && (
+      {(drafts.length > 0 || status === "error" || !!open) && (
         <section
           aria-label="Pending agent proposals"
           className="mb-4 grid gap-2 rounded-lg border border-default p-3"
@@ -110,26 +121,30 @@ export function PendingAgentProposals({ agents }: { agents: Agents }) {
                     {expires(draft) ? ` · ${expires(draft)}` : ""}
                   </span>
                 </span>
-                <Button variant="subtle" onClick={() => setOpenId(draft.id)}>
+                <Button variant="subtle" onClick={() => setOpened(draft)}>
                   Review
                 </Button>
               </li>
             ))}
           </ul>
-          {open && (
-            <DraftReview
-              key={open.id}
-              agents={agents}
-              draft={open}
-              onClose={(outcome) => {
-                setOpenId(undefined);
-                if (outcome === "sent_to_admins")
-                  setNotice(
-                    "You can't create agents in this community, so the proposal was sent to its administrators. Their answer appears here.",
-                  );
-              }}
-            />
-          )}
+          {open &&
+            (open.action === "create" ? (
+              <AgentDraftForm
+                key={open.id}
+                agents={agents}
+                draft={open}
+                settled={!drafts.some((draft) => draft.id === open.id)}
+                title={title(open)}
+                onClose={close}
+              />
+            ) : (
+              <DraftReview
+                key={open.id}
+                agents={agents}
+                draft={open}
+                onClose={close}
+              />
+            ))}
         </section>
       )}
       {requested.length > 0 && (
@@ -225,9 +240,10 @@ function DraftReview({
     setPending(choice);
     setError("");
     try {
-      if (choice === "approve")
-        onClose(await agents.approveAgentDraft(draft.id));
-      else {
+      if (choice === "approve") {
+        const result = await agents.approveAgentDraft(draft.id);
+        onClose(result.sentToAdmins ? "sent_to_admins" : undefined);
+      } else {
         await agents.rejectAgentDraft(draft.id);
         onClose();
       }

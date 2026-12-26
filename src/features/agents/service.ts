@@ -36,6 +36,7 @@ import {
   type AgentExecutionSession,
 } from "./execution";
 import type { JsonValue } from "../navigation/targets";
+import { canAddMembers } from "../channel-members/members";
 import { removeSessionPrompts } from "./session-prompts";
 import { removeStandaloneSessions } from "./standalone-sessions";
 import { appClient, readFile } from "../../colmenis-mcp/app-client";
@@ -212,7 +213,12 @@ import {
 } from "./relay-removal";
 import {
   DRAFT_GONE,
+  type AgentDraft,
   type AgentDraftsState,
+  type DraftApproval,
+  type DraftChanges,
+  type DraftChannel,
+  type RemoteAgentModelCatalog,
   type RemoteDrafts,
 } from "./agent-drafts";
 import { UnattestedProfile } from "../relay/identity-archives";
@@ -2172,12 +2178,19 @@ export type Agents = {
   /** Reads the pending proposals again; safe to call often. */
   refreshAgentDrafts(): Promise<void>;
   /** Approves a proposal at the provider, and for a creation sets the new
-   * agent up here. `"sent_to_admins"` when the person may not create agents
-   * in the community, so its administrators answer it (D97). */
-  approveAgentDraft(id: string): Promise<"sent_to_admins" | undefined>;
+   * agent up here and adds it to the form's channels. `changes` are the
+   * person's edits of a creation. `sentToAdmins` when the person may not
+   * create agents in the community, so its administrators answer it (D97). */
+  approveAgentDraft(id: string, changes?: DraftChanges): Promise<DraftApproval>;
   rejectAgentDraft(id: string): Promise<void>;
   /** Sets up here the agent an administrator approved for the person (D97). */
   finishRequestedDraft(id: string): Promise<void>;
+  /** Saves the person's edits of a creation without approving it. */
+  saveAgentDraft(id: string, changes: DraftChanges): Promise<void>;
+  /** The models the proposal's community offers, and the one it recommends. */
+  agentDraftCatalog(id: string): Promise<RemoteAgentModelCatalog>;
+  /** The channels of the proposal's community the form can list. */
+  agentDraftChannels(id: string): readonly DraftChannel[];
   /** Identities earlier agent systems saved on this machine that are not
    * Agents yet, the classic app's teams with all their members, and which of those
    * members are already in Yours. */
@@ -6289,13 +6302,97 @@ export class AgentsService extends Service implements Agents {
       throw error;
     }
   }
-  async approveAgentDraft(id: string): Promise<"sent_to_admins" | undefined> {
+  private replaceDraft(next: AgentDraft) {
+    this.setDrafts({
+      ...this.draftState,
+      drafts: this.draftState.drafts.map((draft) =>
+        draft.id === next.id ? next : draft,
+      ),
+    });
+  }
+  async saveAgentDraft(id: string, changes: DraftChanges) {
+    const drafts = this.draftsOf();
+    if (!drafts || !this.draftState.drafts.some((item) => item.id === id))
+      throw new Error("No such pending agent proposal");
+    const saved = await this.answerDraft(id, () =>
+      drafts.update({
+        draftId: id,
+        changes,
+        signal: AbortSignal.timeout(30_000),
+      }),
+    );
+    this.replaceDraft(saved);
+  }
+  async agentDraftCatalog(id: string) {
+    const draft = this.draftState.drafts.find((item) => item.id === id);
+    const drafts = this.draftsOf();
+    if (!draft?.community || !drafts)
+      throw new Error("No such pending agent proposal");
+    return drafts.catalog({
+      community: draft.community,
+      locale: "en",
+      signal: AbortSignal.timeout(30_000),
+    });
+  }
+  agentDraftChannels(id: string): readonly DraftChannel[] {
+    const draft = this.draftState.drafts.find((item) => item.id === id);
+    const origin = draft?.community ? originOf(draft.community) : undefined;
+    const session = origin
+      ? this.bound.get(origin)?.binding?.session
+      : undefined;
+    if (!session) return [];
+    return session.channels
+      .list()
+      .channels.filter(
+        (channel) =>
+          !channel.archived &&
+          (channel.channelType === undefined ||
+            channel.channelType === "stream" ||
+            channel.channelType === "forum"),
+      )
+      .map((channel) => ({
+        id: channel.id,
+        name: channel.name,
+        canAdd: canAddMembers(session, channel),
+      }));
+  }
+  /** Adds the new agent to each channel its person may add members to, and
+   * says which it could not. */
+  private async joinDraftChannels(
+    binding: Binding,
+    pubkey: string,
+    channelIds: readonly string[],
+  ) {
+    const { session } = binding;
+    const failures: string[] = [];
+    for (const id of channelIds) {
+      const channel =
+        session.channels.list().channels.find((item) => item.id === id) ??
+        session.channels.get?.(id);
+      const label = channel?.name ? `#${channel.name}` : id;
+      if (!channel || !canAddMembers(session, channel)) {
+        failures.push(`${label}: you can't add members to this channel.`);
+        continue;
+      }
+      try {
+        await session.memberAdditions.add(id, pubkey);
+      } catch (error) {
+        failures.push(`${label}: ${message(error)}`);
+      }
+    }
+    return failures;
+  }
+  async approveAgentDraft(
+    id: string,
+    changes?: DraftChanges,
+  ): Promise<DraftApproval> {
+    const done: DraftApproval = { channelFailures: [] };
     const draft = this.draftState.drafts.find((item) => item.id === id);
     const type = this.types().find((entry) => entry.remote?.drafts);
     const drafts = type?.remote?.drafts;
     if (!draft || !type || !drafts)
       throw new Error("No such pending agent proposal");
-    if (this.approving.has(id)) return undefined;
+    if (this.approving.has(id)) return done;
     // A creation is set up here, so its community must be connected before
     // the runtime makes the agent.
     const origin = draft.community ? originOf(draft.community) : undefined;
@@ -6308,7 +6405,11 @@ export class AgentsService extends Service implements Agents {
     this.approving.add(id);
     try {
       const approved = await this.answerDraft(id, () =>
-        drafts.approve({ draftId: id, signal: AbortSignal.timeout(60_000) }),
+        drafts.approve({
+          draftId: id,
+          ...(changes ? { changes } : {}),
+          signal: AbortSignal.timeout(60_000),
+        }),
       );
       this.dropDraft(id);
       if (approved.draft.status === "pending_admin_approval") {
@@ -6321,9 +6422,9 @@ export class AgentsService extends Service implements Agents {
             ),
           ],
         });
-        return "sent_to_admins";
+        return { ...done, sentToAdmins: true };
       }
-      if (draft.action !== "create") return undefined;
+      if (draft.action !== "create") return done;
       if (!approved.agent || !binding || !origin)
         throw new Error(
           "The agent was created, but its setup did not start. Finish it in Agents.",
@@ -6341,10 +6442,16 @@ export class AgentsService extends Service implements Agents {
           `${approved.agent.name} was created, but its setup did not finish: ${message(error)}. Finish it in Agents.`,
         );
       }
+      return {
+        channelFailures: await this.joinDraftChannels(
+          binding,
+          approved.agent.pubkey,
+          approved.draft.channelIds,
+        ),
+      };
     } finally {
       this.approving.delete(id);
     }
-    return undefined;
   }
   async finishRequestedDraft(id: string) {
     const item = this.draftState.requested?.find(
