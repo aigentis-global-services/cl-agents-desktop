@@ -168,7 +168,9 @@ export default defineConfig(async ({ command, mode }) => {
   }
   // Local agents (local harnesses and shared compute) are off unless the
   // distributor turns them on: only "1"/"true" enable, "0"/"false"/empty disable.
-  const localAgentsValue = (env.COLMENIS_LOCAL_AGENTS ?? "").trim().toLowerCase();
+  const localAgentsValue = (env.COLMENIS_LOCAL_AGENTS ?? "")
+    .trim()
+    .toLowerCase();
   if (!["", "0", "1", "true", "false"].includes(localAgentsValue))
     throw new Error("COLMENIS_LOCAL_AGENTS must be 1, true, 0 or false.");
   const localAgents = localAgentsValue === "1" || localAgentsValue === "true";
