@@ -119,7 +119,8 @@ if that desktop app is up and running.
     with each community's harnesses, models, limits and local agent budget), **Users** (everyone in the organization with their roles as
     of their last sign-in, their agents and this month's spend; read-only),
     **Agents** (hosted agents: suspend, resume, copy to another community or
-    delete one;
+    delete one; an agent managed by the platform shows a **Platform** badge
+    and can only be paused or resumed, not deleted or copied;
     **On computers**: agents members run locally, with their channels, and
     remove one from a channel or revoke or restore its access), **Usage** (this month's spend, by workspace and agent), and
     **Connections** (the models a workspace may use).

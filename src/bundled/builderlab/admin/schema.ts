@@ -636,6 +636,13 @@ const MODEL_STATUSES = [
   "effort_unsupported",
 ] as const;
 
+const PLATFORM_NOTICES = [
+  "model_fallback",
+  "no_model",
+  "budget_reached",
+] as const;
+
+export type PlatformNotice = (typeof PLATFORM_NOTICES)[number];
 export type AgentStatus = (typeof AGENT_STATUSES)[number] | "unknown";
 export type SuspendedReason = (typeof SUSPENDED_REASONS)[number] | "unknown";
 export type RuntimeState = (typeof RUNTIME_STATES)[number];
@@ -661,6 +668,11 @@ export type Agent = Readonly<{
   /** Set only while suspended. */
   suspendedReason: SuspendedReason | null;
   runtimeState: RuntimeState;
+  /** "platform" for an agent the platform manages for a community: it has no
+   * account owner and can't be deleted or copied. Older runtimes omit it. */
+  managedBy: "person" | "platform";
+  /** Why a platform agent is limited; null when it is not, or unknown. */
+  platformNotice: PlatformNotice | null;
   access: Readonly<{ sharing: boolean; people: number; channels: number }>;
   createdAt: string;
   updatedAt: string;
@@ -690,6 +702,9 @@ export function parseAgent(value: unknown): Agent {
     status: oneOf(AGENT_STATUSES, raw.status),
     suspendedReason: reason === null ? null : oneOf(SUSPENDED_REASONS, reason),
     runtimeState: oneOf(RUNTIME_STATES, raw.runtime_state),
+    managedBy: raw.managed_by === "platform" ? "platform" : "person",
+    platformNotice:
+      PLATFORM_NOTICES.find((notice) => notice === raw.platform_notice) ?? null,
     access: {
       sharing: access.sharing,
       people: integer(access, "people"),
