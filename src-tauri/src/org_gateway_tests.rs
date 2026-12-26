@@ -368,7 +368,11 @@ fn a_family_without_a_gateway_model_maps_to_the_default() {
         "ANTHROPIC_DEFAULT_SONNET_MODEL",
         "ANTHROPIC_DEFAULT_HAIKU_MODEL",
     ] {
-        assert_eq!(env.get(variable), Some(&Some("team-model".into())), "{variable}");
+        assert_eq!(
+            env.get(variable),
+            Some(&Some("team-model".into())),
+            "{variable}"
+        );
     }
 }
 
