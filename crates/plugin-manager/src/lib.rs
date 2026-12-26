@@ -3293,7 +3293,10 @@ mod tests {
             "v1/colmenis/communities/agent-creation/update",
             "v1/colmenis/communities/members/list",
         ] {
-            assert!(super::BUILDERLAB_FI_ROUTES.contains(&path), "missing {path}");
+            assert!(
+                super::BUILDERLAB_FI_ROUTES.contains(&path),
+                "missing {path}"
+            );
         }
     }
 
