@@ -13,16 +13,23 @@ const workflow = (name) =>
   );
 const ci = workflow("ci.yml");
 
-test("the full browser matrix, measurements, perf and macOS recording skip pull requests", () => {
-  for (const name of [
-    "browser",
-    "measurements",
-    "perf_smoke",
-    "media_recorder",
-  ])
+test("the full browser matrix, measurements and perf skip pull requests", () => {
+  for (const name of ["browser", "measurements", "perf_smoke"])
     assert.match(
       ci.jobs[name].if,
       /needs\.changes\.outputs\.full == 'true'/,
+      name,
+    );
+});
+
+test("macOS lanes skip pull requests and the merge queue", () => {
+  for (const [name, output] of [
+    ["agent_protection", "protection"],
+    ["media_recorder", "recording"],
+  ])
+    assert.match(
+      ci.jobs[name].if,
+      new RegExp(`needs\\.changes\\.outputs\\.${output} == 'true'`),
       name,
     );
 });

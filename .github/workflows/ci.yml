@@ -12,17 +12,21 @@ on:
         description: Run the protected agents lane (macOS) on this ref
         type: boolean
         default: false
+      webkit_recording:
+        description: Run the WebKit recording lane (macOS) on this ref
+        type: boolean
+        default: false
   # Sunday's preview (release.yml) calls this to rebuild main's caches.
   workflow_call:
   pull_request:
   push:
     branches: [main]
   # The merge queue and the nightly run are the only places the full browser
-  # matrix, measurements, perf and macOS lanes run (see "changes"). Pull
-  # requests and pushes run the lanes their diff needs plus a Chromium smoke.
-  # The protected agents lane (macOS) runs only nightly and on demand: hosted
-  # macOS runners are often not acquired, and a lane with no runner must not
-  # remove pull requests from the merge queue.
+  # matrix, measurements and perf run (see "changes"). Pull requests and
+  # pushes run the lanes their diff needs plus a Chromium smoke.
+  # The macOS lanes (protected agents, WebKit recording) run only nightly and
+  # on demand: hosted macOS runners are often not acquired, and a lane with no
+  # runner must not remove pull requests from the merge queue.
   merge_group:
   schedule:
     - cron: "23 5 * * *"
@@ -50,6 +54,7 @@ jobs:
       code: ${{ steps.lanes.outputs.code }}
       rust: ${{ steps.lanes.outputs.rust }}
       protection: ${{ steps.lanes.outputs.protection }}
+      recording: ${{ steps.lanes.outputs.recording }}
       full: ${{ steps.lanes.outputs.full }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -609,9 +614,11 @@ jobs:
           path: test-results/browser
           retention-days: 7
 
+  # Nightly when main moved (a failure fails that run's CI required), or on
+  # demand with workflow_dispatch webkit_recording=true on any ref.
   media_recorder:
     needs: [changes]
-    if: github.event_name != 'workflow_dispatch' && needs.changes.outputs.full == 'true'
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' && inputs.webkit_recording || github.event_name != 'workflow_dispatch' && needs.changes.outputs.recording == 'true') }}
     name: WebKit recording (macOS)
     # Playwright disables ENABLE_MEDIA_RECORDER in its GTK/WPE builds.
     # Keep the real recorder and every assertion on the supported WebKit host.
@@ -652,6 +659,7 @@ jobs:
           CODE: ${{ needs.changes.outputs.code }}
           RUST: ${{ needs.changes.outputs.rust }}
           PROTECTION: ${{ needs.changes.outputs.protection }}
+          RECORDING: ${{ needs.changes.outputs.recording }}
           FULL: ${{ needs.changes.outputs.full }}
           JAVASCRIPT_CHECKS: ${{ needs.javascript_checks.result }}
           JAVASCRIPT: ${{ needs.javascript.result }}
@@ -680,4 +688,4 @@ jobs:
           lane "$BROWSER" "$FULL" || exit 1
           lane "$MEASUREMENTS" "$FULL" || exit 1
           lane "$PERF_SMOKE" "$FULL" || exit 1
-          lane "$MEDIA_RECORDER" "$FULL" || exit 1
+          lane "$MEDIA_RECORDER" "$RECORDING" || exit 1

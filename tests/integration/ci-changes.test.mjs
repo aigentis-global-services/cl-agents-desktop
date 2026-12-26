@@ -10,6 +10,7 @@ test("a documentation-only change runs no lane", () => {
     code: false,
     rust: false,
     protection: false,
+    recording: false,
     full: false,
   });
 });
@@ -27,6 +28,7 @@ test("a frontend-only change skips Rust and the macOS protection lane", () => {
     code: true,
     rust: false,
     protection: false,
+    recording: false,
     full: false,
   });
 });
@@ -48,7 +50,7 @@ test("Rust, manifests, scripts, workflows and unknown paths run Rust", () => {
     assert.equal(lanes([file]).rust, true, file);
 });
 
-test("pull requests and pushes never select the macOS protection lane", () => {
+test("pull requests and pushes never select a macOS lane", () => {
   for (const event of ["pull_request", "push"])
     for (const file of [
       "src/bundled/pi/host.ts",
@@ -56,9 +58,11 @@ test("pull requests and pushes never select the macOS protection lane", () => {
       "src-tauri/src/window_state.rs",
       "crates/mesh-compute/src/lib.rs",
     ])
-      assert.equal(lanes([file], event).protection, false, `${event} ${file}`);
-  // An empty diff fails safe for every lane except the macOS one.
+      for (const lane of ["protection", "recording"])
+        assert.equal(lanes([file], event)[lane], false, `${event} ${file}`);
+  // An empty diff fails safe for every lane except the macOS ones.
   assert.equal(lanes([]).protection, false);
+  assert.equal(lanes([]).recording, false);
 });
 
 test("protection paths are not frontend-only, so they still run Rust", () => {
@@ -78,17 +82,19 @@ test("schedule and reuse run everything", () => {
       code: true,
       rust: true,
       protection: true,
+      recording: true,
       full: true,
     });
 });
 
-test("the merge queue runs everything except the macOS protection lane", () => {
+test("the merge queue runs everything except the macOS lanes", () => {
   // A hosted macOS runner that is never acquired must not remove a pull
-  // request from the queue; the nightly run covers this lane instead.
+  // request from the queue; the nightly run covers these lanes instead.
   assert.deepEqual(lanes(["src/bundled/pi/host.ts"], "merge_group"), {
     code: true,
     rust: true,
     protection: false,
+    recording: false,
     full: true,
   });
 });
@@ -102,6 +108,7 @@ test("a nightly run with no new commit on main runs nothing", () => {
     code: false,
     rust: false,
     protection: false,
+    recording: false,
     full: false,
   });
   // Only the schedule may idle; the merge queue always verifies.
