@@ -1188,7 +1188,9 @@ it("uses displayed configuration readiness without interpreting or editing raw c
 
 it("offers only the remote harness while local agents are off", () => {
   vi.stubEnv("VITE_COLMENIS_LOCAL_AGENTS", "");
-  onTestFinished(() => vi.unstubAllEnvs());
+  onTestFinished(() => {
+    vi.unstubAllEnvs();
+  });
   const { dialog } = setup([notes, remoteEcho, echo]);
   const harness = within(dialog).getByRole("combobox", { name: "Harness" });
   expect(harness).toHaveTextContent(/^Builderlab$/);

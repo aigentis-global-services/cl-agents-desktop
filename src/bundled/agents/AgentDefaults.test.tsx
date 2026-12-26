@@ -116,7 +116,9 @@ const noAgents: { type: string }[] = [];
 
 it("while local agents are off, hides setup for a harness that isn't installed but keeps installed and in-use ones", () => {
   vi.stubEnv("VITE_COLMENIS_LOCAL_AGENTS", "");
-  onTestFinished(() => vi.unstubAllEnvs());
+  onTestFinished(() => {
+    vi.unstubAllEnvs();
+  });
   const needsSetup = fixture({ readiness: "attention" });
   const list = (rows: { type: string }[]) =>
     ({
