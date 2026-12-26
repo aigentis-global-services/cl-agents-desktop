@@ -2689,7 +2689,7 @@ it("says so in the thread when a turn fails", async () => {
   });
   const report = published.find((event) => event.kind === 9);
   expect(report?.content).toBe(
-    "⚠️ I couldn't finish that: Error: Invalid API key",
+    "⚠️ No pude completar tu solicitud: el agente no pudo conectarse a su servicio de modelos. Pide a tu administrador que revise la configuración del agente.",
   );
   expect(report?.tags).toEqual([
     ["h", channel],

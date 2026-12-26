@@ -30,7 +30,7 @@ import { activeRoute, routeLabel } from "../../features/agents/model-routes";
 import { REQUEST_TIMEOUT_MS } from "./goose";
 import { gooseRun } from "./run";
 import { readModelSettings } from "../../features/agents/model-settings";
-import { explainTurn, GooseSetup, readNoProxy, REVIEW_REFUSED } from "./setup";
+import { GooseSetup, readNoProxy, REVIEW_REFUSED } from "./setup";
 import { createTabs } from "./tabs";
 import { GooseHistory } from "./transcript";
 import { readUsage } from "./usage";
@@ -96,12 +96,6 @@ export const apply: PluginModule["apply"] = (ctx) => {
         }
       : undefined;
   const setup = new GooseSetup(desktop, () => runtime.defaultsChanged());
-  // Failed turns' reports link to where goose's provider keys are set up.
-  runtime.explain = (error) =>
-    explainTurn(
-      error,
-      `colmenis://settings?section=agents&provider=${encodeURIComponent(typeKey)}`,
-    );
   ctx.agentProtection.registerModels({
     label: "Goose",
     models: async () => {

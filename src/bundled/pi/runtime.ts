@@ -1,3 +1,4 @@
+import { failureNotice } from "../../features/agent-harness/failure-notice";
 import { ownerInstructions } from "../../features/agent-harness/plugin-instructions";
 import {
   ProjectSource,
@@ -1822,7 +1823,7 @@ export class PiRuntime {
     return agent
       .publish({
         kind: 9,
-        content: `⚠️ I couldn't finish that: ${error.slice(0, 500)}`,
+        content: failureNotice(error),
         tags: [...replyTags(where), ["p", agent.owner]],
       })
       .catch((failure) =>

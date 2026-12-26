@@ -420,23 +420,6 @@ export class ClaudeAuth {
   explain(error: string) {
     return rejected(error) ? REJECTED_KEY : error;
   }
-
-  /** A failed turn's error as its report in the conversation says it, in
-   * Markdown: a missing or rejected key links to `settings`, where it is
-   * added once for every Claude agent. */
-  explainTurn(error: string, settings: string) {
-    // Claude's words don't say which credential failed. Beside the person's
-    // own setup, a saved key is still what protected launches use.
-    if (this.usesOwnSetup && (rejected(error) || /\/login\b/.test(error)))
-      return this.keySaved
-        ? `Claude could not authenticate. Protected agents use the API key in [Settings](${settings}): replace it there if it was revoked or ran out of credit. Other agents use your own Claude setup: fix it with the Claude CLI. Then try again.`
-        : "Claude could not authenticate with your own Claude setup. Fix it with the Claude CLI, then try again.";
-    if (error.includes(NO_KEY))
-      return `Claude is missing an API key. Head to [Settings](${settings}) to add one.`;
-    return rejected(error)
-      ? `Anthropic rejected Claude's API key. It may have been revoked or run out of credit. Head to [Settings](${settings}) to replace it.`
-      : error;
-  }
 }
 
 /** Whether the device's variables set an Anthropic API key. */
@@ -453,10 +436,6 @@ const agentSetsKey = async (options: Parameters<Spawn>[1]) =>
       ...(options.envAgent ? [ownEnvNames(options.envAgent)] : []),
     ])
   ).some((names) => names?.includes("ANTHROPIC_API_KEY"));
-
-/** Whether a turn's error is Colmenis's own refusal to start Claude without a
- * key, rather than anything Claude said. */
-export const refusedByColmenis = (error: string) => error.includes(NO_KEY);
 
 /** Whether Claude's error says Anthropic refused the key; turns end with
  * "Invalid API key · Fix external API key". */

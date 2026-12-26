@@ -8,6 +8,10 @@ on:
         description: Exercise FFmpeg recovery on a clean Windows host
         type: boolean
         default: false
+      protected_agents:
+        description: Run the protected agents lane (macOS) on this ref
+        type: boolean
+        default: false
   # Sunday's preview (release.yml) calls this to rebuild main's caches.
   workflow_call:
   pull_request:
@@ -16,6 +20,9 @@ on:
   # The merge queue and the nightly run are the only places the full browser
   # matrix, measurements, perf and macOS lanes run (see "changes"). Pull
   # requests and pushes run the lanes their diff needs plus a Chromium smoke.
+  # The protected agents lane (macOS) runs only nightly and on demand: hosted
+  # macOS runners are often not acquired, and a lane with no runner must not
+  # remove pull requests from the merge queue.
   merge_group:
   schedule:
     - cron: "23 5 * * *"
@@ -119,9 +126,11 @@ jobs:
           path: test-results/ci
           retention-days: 7
 
+  # Nightly when main moved (a failure fails that run's CI required), or on
+  # demand with workflow_dispatch protected_agents=true on any ref.
   agent_protection:
     needs: [changes]
-    if: github.event_name != 'workflow_dispatch' && needs.changes.outputs.protection == 'true'
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' && inputs.protected_agents || github.event_name != 'workflow_dispatch' && needs.changes.outputs.protection == 'true') }}
     name: Protected agents (macOS)
     runs-on: macos-15
     # Native pinned runtime builds add cold compilation to the kernel fixtures.

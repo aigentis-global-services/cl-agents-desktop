@@ -309,55 +309,6 @@ it("preserves authorization on a failed removal and notifies only after retry su
   await expect(auth.check()).resolves.toBeUndefined();
 });
 
-it("links a turn that failed for want of a working key to Settings", async () => {
-  const auth = new ClaudeAuth(undefined);
-  const settings = "colmenis://settings?section=agents";
-  const missing = await auth
-    .authorize(async () => {
-      throw new Error("unreachable");
-    }, true)("claude")
-    .then(
-      () => "",
-      (error: unknown) => String(error),
-    );
-  expect(auth.explainTurn(missing, settings)).toBe(
-    `Claude is missing an API key. Head to [Settings](${settings}) to add one.`,
-  );
-  expect(
-    auth.explainTurn("Invalid API key · Fix external API key", settings),
-  ).toBe(
-    `Anthropic rejected Claude's API key. It may have been revoked or run out of credit. Head to [Settings](${settings}) to replace it.`,
-  );
-  expect(auth.explainTurn("Error: overloaded", settings)).toBe(
-    "Error: overloaded",
-  );
-});
-
-it("points a refusal at both the saved key and the own setup while protected launches use the key", async () => {
-  const { spawn } = host(SIGNED_IN);
-  const auth = new ClaudeAuth(spawn);
-  await auth.check();
-  // A protected launch selects the saved key beside the own setup.
-  await auth.authorize(spawn, true)("claude-protected-arm64", {
-    env: ENV,
-    args: ["--setting-sources", ""],
-  });
-  const settings = "colmenis://settings?section=agents";
-  for (const error of [
-    "Invalid API key",
-    "Invalid API key · Please run /login",
-  ])
-    expect(auth.explainTurn(error, settings)).toBe(
-      `Claude could not authenticate. Protected agents use the API key in [Settings](${settings}): replace it there if it was revoked or ran out of credit. Other agents use your own Claude setup: fix it with the Claude CLI. Then try again.`,
-    );
-  // Once the key is removed, only the own setup is left to fix.
-  await auth.clear();
-  await auth.check();
-  expect(auth.explainTurn("Invalid API key", settings)).toBe(
-    "Claude could not authenticate with your own Claude setup. Fix it with the Claude CLI, then try again.",
-  );
-});
-
 const SIGNED_IN = {
   loggedIn: true,
   authMethod: "third_party",
@@ -477,24 +428,6 @@ it("uses the key when Claude cannot say whether the person has a setup", async (
     "claude auth status --json",
     "claude",
   ]);
-});
-
-it("points a refused own setup at the Claude CLI rather than a key", async () => {
-  store(false);
-  const { spawn } = host(SIGNED_IN);
-  const auth = new ClaudeAuth(spawn);
-  await auth.check();
-  const settings = "colmenis://settings?section=agents";
-  for (const error of [
-    "Invalid API key · Please run /login",
-    "OAuth token has expired. Please run /login",
-  ])
-    expect(auth.explainTurn(error, settings)).toBe(
-      "Claude could not authenticate with your own Claude setup. Fix it with the Claude CLI, then try again.",
-    );
-  expect(auth.explainTurn("Error: overloaded", settings)).toBe(
-    "Error: overloaded",
-  );
 });
 
 it("keeps the person's own setup with a device-list key: no key is asked for", async () => {

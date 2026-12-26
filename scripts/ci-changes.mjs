@@ -9,6 +9,11 @@ import { pathToFileURL } from "node:url";
 
 // Events whose purpose is to verify everything.
 const FULL_EVENTS = new Set(["merge_group", "schedule", "workflow_call"]);
+// The protected agents lane needs a hosted macOS runner, which is often not
+// acquired. It runs only where a missing runner blocks nothing: the nightly
+// run and the Sunday cache refresh (plus workflow_dispatch, outside this
+// script). Pull requests, pushes and the merge queue never select it.
+const PROTECTION_EVENTS = new Set(["schedule", "workflow_call"]);
 
 const isDocs = (file) =>
   file.startsWith("docs/") ||
@@ -22,7 +27,8 @@ const isFrontendOnly = (file) =>
   (/^src\/.*\.(tsx?|css)$/.test(file) && !isProtection(file)) ||
   file.startsWith("tests/browser/");
 
-// The macOS lane that runs the real agent runtimes and the native hooks.
+// Paths the protected agents lane (real agent runtimes and native hooks)
+// covers. They are never frontend-only, so they still run the Rust lane.
 function isProtection(file) {
   return (
     file.startsWith("src/bundled/pi/") ||
@@ -44,14 +50,14 @@ export function classifyChanges(files, event, { idle = false } = {}) {
     return {
       code: true,
       rust: true,
-      protection: true,
+      protection: PROTECTION_EVENTS.has(event),
       full: FULL_EVENTS.has(event),
     };
   const changed = files.filter((file) => !isDocs(file));
   return {
     code: changed.length > 0,
     rust: changed.some((file) => !isFrontendOnly(file)),
-    protection: changed.some(isProtection),
+    protection: false,
     full: false,
   };
 }
