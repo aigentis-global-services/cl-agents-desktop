@@ -11,7 +11,11 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it } from "vitest";
 import { ToastProvider } from "../../../shared/design-system/ui/Toast";
 import { AdminPanel } from "./AdminPanel";
-import { communitiesSource, type AdminCommunity } from "./communities";
+import {
+  communitiesSource,
+  type AdminCommunity,
+  type AgentCreationPort,
+} from "./communities";
 import { adminFixture } from "./testing";
 import {
   AGENT_OPS,
@@ -40,6 +44,7 @@ const design: AdminCommunity = {
 function mount(
   communities: AdminCommunity[] | undefined = [general, design],
   options?: Parameters<typeof adminFixture>[0],
+  agentCreation?: AgentCreationPort,
 ) {
   const h = adminFixture(options);
   const user = userEvent.setup();
@@ -47,7 +52,7 @@ function mount(
     <ToastProvider>
       <AdminPanel
         client={h.client}
-        communities={{ list: async () => communities }}
+        communities={{ list: async () => communities, agentCreation }}
       />
     </ToastProvider>,
   );
@@ -576,4 +581,128 @@ it("shares a knowledge base and an integration account with one community from i
     workspace_ids: [WS_OPS],
   });
   expect(calls(h, "communities/settings/update")).toHaveLength(0);
+});
+
+const LUIS = "5f0e0000-0000-4000-8000-000000000001";
+const MARTA = "5f0e0000-0000-4000-8000-000000000002";
+const people = [
+  { userId: LUIS, email: "luis@acme.example", name: "Luis", role: "member" },
+  {
+    userId: MARTA,
+    email: "marta@acme.example",
+    name: "Marta",
+    role: "member",
+  },
+];
+/** An in-memory Builderlab: the settings of one community and its members. */
+function builderlab(
+  initial: { mode: "everyone" | "selected" | "admins"; creators: string[] },
+  refuse?: Error,
+) {
+  const state = { ...initial };
+  const updates: unknown[] = [];
+  const setting = () => ({
+    communityId: COMMUNITY_GENERAL,
+    mode: state.mode,
+    creators: people.filter((p) => state.creators.includes(p.userId)),
+  });
+  const port: AgentCreationPort = {
+    agentCreation: async () => setting(),
+    updateAgentCreation: async (_id, changes) => {
+      updates.push(changes);
+      if (refuse) throw refuse;
+      if (changes.mode) state.mode = changes.mode;
+      if (changes.creators) state.creators = [...changes.creators];
+      return setting();
+    },
+    communityMembers: async (_id, page) => ({
+      members: people.filter((p) =>
+        `${p.name} ${p.email}`
+          .toLowerCase()
+          .includes((page.query ?? "").toLowerCase()),
+      ),
+    }),
+  };
+  return { port, updates };
+}
+async function openCreation(h: ReturnType<typeof mount>, name = "General") {
+  await h.user.click(
+    await screen.findByRole("tab", { name: "Community settings" }),
+  );
+  await h.user.click(
+    await screen.findByRole("button", { name: `Agent creation in ${name}` }),
+  );
+  return dialog(`Agent creation in ${name}`);
+}
+const save = (form: HTMLElement) =>
+  within(form).getByRole("button", { name: "Save changes" });
+const closed = () =>
+  waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+it("offers no agent creation action where Builderlab does not serve it", async () => {
+  mount();
+  await screen.findByRole("tab", { name: "Community settings" });
+  expect(
+    screen.queryByRole("button", { name: /Agent creation in/ }),
+  ).toBeNull();
+});
+
+it("sets who may create agents to selected members and saves the creators", async () => {
+  const b = builderlab({ mode: "everyone", creators: [] });
+  const h = mount(undefined, undefined, b.port);
+  const form = await openCreation(h);
+  expect(
+    await within(form).findByRole("radio", { name: /Everyone/ }),
+  ).toBeChecked();
+  expect(
+    within(form).getByText(/Guests can never create agents/),
+  ).toBeVisible();
+  // The organization's per-person limit, read-only.
+  expect(await within(form).findByText(/5 agents per person/)).toBeVisible();
+  await h.user.click(
+    within(form).getByRole("radio", { name: /Selected members/ }),
+  );
+  await h.user.click(
+    await within(form).findByRole("button", { name: "Add Luis" }),
+  );
+  await h.user.click(save(form));
+  await closed();
+  expect(b.updates).toEqual([{ mode: "selected", creators: [LUIS] }]);
+});
+
+it("removes a creator and sends only the creators", async () => {
+  const b = builderlab({ mode: "selected", creators: [LUIS, MARTA] });
+  const h = mount(undefined, undefined, b.port);
+  const form = await openCreation(h);
+  await h.user.click(
+    await within(form).findByRole("button", { name: "Remove Luis" }),
+  );
+  await h.user.click(save(form));
+  await closed();
+  expect(b.updates).toEqual([{ creators: [MARTA] }]);
+});
+
+it("shows the server's message when the change is refused", async () => {
+  const b = builderlab(
+    { mode: "everyone", creators: [] },
+    Object.assign(new Error("This community is archived."), { status: 409 }),
+  );
+  const h = mount(undefined, undefined, b.port);
+  const form = await openCreation(h);
+  await h.user.click(
+    await within(form).findByRole("radio", { name: /Admins only/ }),
+  );
+  await h.user.click(save(form));
+  expect(await within(form).findByRole("alert")).toHaveTextContent(
+    "This community is archived.",
+  );
+  expect(screen.getByRole("dialog")).toBeVisible();
+});
+
+it("omits the organization's limit for a community administrator", async () => {
+  const b = builderlab({ mode: "everyone", creators: [] });
+  const h = mount([general], { communityAdmin: [COMMUNITY_GENERAL] }, b.port);
+  const form = await openCreation(h);
+  await within(form).findByRole("radio", { name: /Everyone/ });
+  expect(within(form).queryByText(/agents per person/)).toBeNull();
 });

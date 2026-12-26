@@ -219,6 +219,28 @@ export function createAgentClient(
       return undefined;
     }
   }
+  /** The person-facing refusal of an agent creation (COL-446, D93): the
+   * server's own message, in the person's language. */
+  function creationRefusal(response: HostResponse) {
+    if (response.status !== 403 && response.status !== 409) return undefined;
+    try {
+      const error = JSON.parse(response.body)?.error;
+      const reason = error?.reason;
+      if (
+        typeof error?.message === "string" &&
+        error.message &&
+        ((response.status === 403 && reason === "agent_creation") ||
+          (response.status === 409 && reason === "max_agents_per_member"))
+      )
+        return Object.assign(new Error(error.message), {
+          status: response.status,
+          ...(typeof error.code === "string" ? { code: error.code } : {}),
+        });
+    } catch {
+      // Not a creation refusal.
+    }
+    return undefined;
+  }
   function hasCommunity(body: unknown) {
     return (
       !!body &&
@@ -254,6 +276,10 @@ export function createAgentClient(
     }
     check(credential, signal);
     refuseUnauthorized(response);
+    if (path === "register-agent" || path === "approve-agent-draft") {
+      const refusal = creationRefusal(response);
+      if (refusal) throw refusal;
+    }
     if (response.status === 403 || response.status === 404) {
       const code = errorCode(response.body);
       if (path === "register-agent" && hasCommunity(body)) {

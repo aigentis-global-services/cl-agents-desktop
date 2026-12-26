@@ -749,6 +749,63 @@ it("registers in the chosen community and explains community refusals", async ()
     });
   }
 });
+const NO_PERMISSION = {
+  code: "authorization_denied",
+  reason: "agent_creation",
+  message: "No tienes permiso para crear agentes en esta comunidad.",
+};
+const AT_LIMIT = {
+  code: "limit_reached",
+  reason: "max_agents_per_member",
+  limit: 5,
+  message: "Llegaste al límite de 5 agentes.",
+};
+it.each([
+  [403, NO_PERMISSION],
+  [409, AT_LIMIT],
+])(
+  "shows the server message of the %s creation refusal when registering",
+  async (status, error) => {
+    const h = await fixture();
+    vi.mocked(h.host.request).mockResolvedValueOnce(
+      response({ error }, status),
+    );
+    await expect(
+      h.client.register(
+        "Helper",
+        h.signal,
+        h.retain,
+        undefined,
+        "wss://agent.example",
+      ),
+    ).rejects.toMatchObject({ status, message: error.message });
+  },
+);
+it.each([
+  [403, NO_PERMISSION],
+  [409, AT_LIMIT],
+])(
+  "shows the server message of the %s creation refusal when approving a draft",
+  async (status, error) => {
+    const h = await fixture();
+    vi.mocked(h.host.request).mockResolvedValueOnce(
+      response({ error }, status),
+    );
+    await expect(h.client.approveDraft("d1", h.signal)).rejects.toMatchObject({
+      status,
+      message: error.message,
+    });
+  },
+);
+it("keeps the generic text for a 403 without the creation reason", async () => {
+  const h = await fixture();
+  vi.mocked(h.host.request).mockResolvedValueOnce(
+    response({ error: { code: "authorization_denied", message: "x" } }, 403),
+  );
+  await expect(h.client.approveDraft("d1", h.signal)).rejects.toThrow(
+    "cannot manage remote agents",
+  );
+});
 it("registers with a picture and replays it unchanged", async () => {
   const h = await fixture();
   const registered = response({

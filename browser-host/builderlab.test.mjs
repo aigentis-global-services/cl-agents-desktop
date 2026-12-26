@@ -673,6 +673,28 @@ it.each([
 );
 
 it.each([
+  "/v1/colmenis/communities/agent-creation/get",
+  "/v1/colmenis/communities/agent-creation/update",
+  "/v1/colmenis/communities/members/list",
+])("forwards the community route %s with the session", async (path) => {
+  const h = account({ [path]: () => Response.json({}) });
+  await signIn(h);
+  await h.builderlab.request(
+    {
+      revision: h.builderlab.snapshot().revision,
+      path,
+      method: "POST",
+      body: "{}",
+    },
+    new AbortController().signal,
+  );
+  expect(h.requests.at(-1).init.headers["X-BB-Session-Credential"]).toBe(
+    "secret",
+  );
+  h.builderlab.signOut();
+});
+
+it.each([
   "/v1/colmenis/admin/",
   "/v1/colmenis/admin/orgs",
   "/v1/colmenis/admin/orgs/list/extra",

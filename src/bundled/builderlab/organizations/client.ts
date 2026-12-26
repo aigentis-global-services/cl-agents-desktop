@@ -1,5 +1,12 @@
 import type { HostResponse } from "../../../features/host/service";
 import type { BuilderlabSession, Credential } from "../session";
+import {
+  parseAgentCreation,
+  parsePeople,
+  type AgentCreation,
+  type AgentCreationMode,
+  type CommunityPeoplePage,
+} from "./agent-creation";
 import type {
   CommunityRole,
   JoinedCommunity,
@@ -66,6 +73,37 @@ export type JoinedRead = Readonly<{
 
 const UNREADABLE = "Builderlab sent a reply this app can’t read.";
 
+/** A refusal of Builderlab, with the words it sent for the person. */
+export class BuilderlabRefusal extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code?: string,
+  ) {
+    super(message);
+  }
+}
+
+function refusal(status: number, body: string): BuilderlabRefusal {
+  let code: string | undefined;
+  let message: string | undefined;
+  try {
+    const error = JSON.parse(body)?.error;
+    if (typeof error === "string") code = error;
+    else if (error && typeof error === "object") {
+      code = text(error.code);
+      message = text(error.message);
+    }
+  } catch {
+    // Reported with the HTTP status.
+  }
+  return new BuilderlabRefusal(
+    message ?? `Builderlab request failed (HTTP ${status}).`,
+    status,
+    code,
+  );
+}
+
 /**
  * The organization and community reads of the signed-in Builderlab account.
  * Each read is one POST under the session's credential. A route the server
@@ -85,6 +123,8 @@ export function createOrganizationsClient(session: BuilderlabSession) {
     path: string,
     signal: AbortSignal,
     body: Record<string, unknown> = {},
+    /** Every status is a refusal with the server's message; no 404 shortcut. */
+    strict = false,
   ): Promise<Record<string, unknown> | undefined> {
     signal.throwIfAborted();
     const credential = session.credential();
@@ -104,7 +144,9 @@ export function createOrganizationsClient(session: BuilderlabSession) {
       throw new Error("Couldn’t reach Builderlab.");
     }
     check(credential, signal);
-    if (response.status === 404) return undefined;
+    if (!strict && response.status === 404) return undefined;
+    if (strict && (response.status < 200 || response.status >= 300))
+      throw refusal(response.status, response.body);
     if (response.status < 200 || response.status >= 300)
       throw new Error(`Builderlab request failed (HTTP ${response.status}).`);
     let value: unknown;
@@ -150,6 +192,73 @@ export function createOrganizationsClient(session: BuilderlabSession) {
         const community = parseJoined(row);
         return community ? [community] : [];
       });
+    },
+    /** Who may create agents in a community (administrators only). */
+    async agentCreation(
+      communityId: string,
+      signal: AbortSignal,
+    ): Promise<AgentCreation> {
+      const value = await post(
+        "communities/agent-creation/get",
+        signal,
+        { community_id: communityId },
+        true,
+      );
+      const settings = parseAgentCreation(value);
+      if (!settings) throw new Error(UNREADABLE);
+      return settings;
+    },
+    /** Sets the mode and/or replaces the creators; answers the new setting. */
+    async updateAgentCreation(
+      communityId: string,
+      changes: {
+        mode?: AgentCreationMode | undefined;
+        creators?: readonly string[] | undefined;
+      },
+      signal: AbortSignal,
+    ): Promise<AgentCreation> {
+      const value = await post(
+        "communities/agent-creation/update",
+        signal,
+        {
+          community_id: communityId,
+          ...(changes.mode ? { agent_creation: changes.mode } : {}),
+          ...(changes.creators ? { agent_creators: changes.creators } : {}),
+        },
+        true,
+      );
+      const settings = parseAgentCreation(value);
+      if (!settings) throw new Error(UNREADABLE);
+      return settings;
+    },
+    /** A page of the community's members (not guests), to pick creators from. */
+    async communityMembers(
+      communityId: string,
+      page: {
+        query?: string | undefined;
+        limit: number;
+        cursor?: string | undefined;
+      },
+      signal: AbortSignal,
+    ): Promise<CommunityPeoplePage> {
+      const value = await post(
+        "communities/members/list",
+        signal,
+        {
+          community_id: communityId,
+          role: "member",
+          ...(page.query ? { query: page.query } : {}),
+          limit: page.limit,
+          ...(page.cursor ? { cursor: page.cursor } : {}),
+        },
+        true,
+      );
+      if (!value) throw new Error(UNREADABLE);
+      const next = text(value.next_cursor);
+      return {
+        members: parsePeople(value.members),
+        ...(next ? { nextCursor: next } : {}),
+      };
     },
     /** The communities the account holds a live row in, guest rows included. */
     async joined(signal: AbortSignal): Promise<JoinedRead | undefined> {

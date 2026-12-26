@@ -457,6 +457,10 @@ const BUILDERLAB_FI_ROUTES: &[&str] = &[
     "v1/colmenis/communities/delete",
     "v1/colmenis/communities/transfer",
     "v1/colmenis/communities/joined",
+    // Who may create agents in a community, and the members to pick from.
+    "v1/colmenis/communities/agent-creation/get",
+    "v1/colmenis/communities/agent-creation/update",
+    "v1/colmenis/communities/members/list",
     // The organizations the account belongs to (organization model).
     "v1/colmenis/organizations/list",
     // Self-service onboarding of an account in no organization.
@@ -3278,6 +3282,22 @@ mod tests {
             super::apps_control_plane("https://builderlab.example"),
             None
         );
+    }
+
+    /// Agent creation permission (COL-446): the admin panel reads and sets it
+    /// per community and picks creators from the community members.
+    #[test]
+    fn builderlab_routes_include_the_agent_creation_permission() {
+        for path in [
+            "v1/colmenis/communities/agent-creation/get",
+            "v1/colmenis/communities/agent-creation/update",
+            "v1/colmenis/communities/members/list",
+        ] {
+            assert!(
+                super::BUILDERLAB_FI_ROUTES.contains(&path),
+                "missing {path}"
+            );
+        }
     }
 
     /// The organization admin API (contract section 3): every route is a POST

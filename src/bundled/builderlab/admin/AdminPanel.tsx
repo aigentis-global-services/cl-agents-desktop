@@ -341,6 +341,7 @@ function OrganizationTabs({
                   orgId={orgId}
                   communities={selected ? [selected] : byCommunity}
                   restricted={restricted}
+                  agentCreation={communities?.agentCreation}
                 />
               ) : (
                 <WorkspacesView key={orgId} client={client} orgId={orgId} />

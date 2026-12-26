@@ -551,7 +551,7 @@ export function createBuilderlab({
             ].includes(path)
           : apps
             ? /^\/v1\/agent\//.test(path)
-            : /^\/(?:v3\/beekeeper\/|v1\/colmenis\/known-communities\/(?:list|add|remove)$|v1\/colmenis\/admin\/[a-z]+\/[a-z-]+$)/.test(
+            : /^\/(?:v3\/beekeeper\/|v1\/colmenis\/known-communities\/(?:list|add|remove)$|v1\/colmenis\/communities\/(?:agent-creation\/(?:get|update)|members\/list)$|v1\/colmenis\/admin\/[a-z]+\/[a-z-]+$)/.test(
                 path,
               ))
       )
