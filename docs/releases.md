@@ -208,6 +208,112 @@ A repository admin does these before the first release
   nonempty `COLMENIS_BUILD_FEDERATED_IDENTITY_CONFIG` Actions variable adds more
   (see [configuration](configuration.md#federated-identity-build-input)).
 
+## Workflow map
+
+| Workflow | Runs | Publishes |
+| --- | --- | --- |
+| `desktop-dev-channel.yml` | daily 07:17 UTC when `main` moved in the last 26 hours, and on demand | dev feed |
+| `desktop-stable.yml` (calls `desktop-build.yml`) | push of a `colmenis-v*` tag | GitHub release only |
+| `desktop-stable-feed.yml` | on demand, after reviewer approval | stable or preview feed |
+| `desktop-candidates.yml` | pull request labelled `desktop-candidates`, or on demand | nothing (artifacts, 7 days) |
+| `release.yml`, `desktop-release-tag.yml` | never here | nothing |
+
+`release.yml` ("Desktop previews") and `desktop-release-tag.yml` are the upstream
+Block flow. Every job is gated on `github.repository == 'block/buzz-app'`, so
+in this repository the scheduled run ends as skipped in seconds and costs no
+build minutes. They stay in the tree because tests pin them as dormant and
+because they keep the upstream history reviewable; delete them together with
+those tests in a later cleanup. Colmenis never uses them.
+
+The dev feed is deliberately not a stale-sha problem: a scheduled run builds the
+head of `main` as of that moment and skips when `main` has no commit in 26 hours.
+
+## Platform signing status and plan
+
+Today macOS is ad-hoc signed (not notarized) and Windows is unsigned, because
+Colmenis has no Apple Developer ID (waiting on a DUNS number) and no Windows
+code-signing certificate (Azure Trusted Signing is the recommendation). The
+Windows asset keeps the name `Colmenis_<version>_x64_unsigned.exe` until that
+changes, because the feed scripts and tests depend on it.
+
+**Not implemented yet, on purpose.** `tests/integration/packaging.test.mjs`
+requires that no job in `desktop-build.yml` references `secrets.`, so a build
+dependency can never read a signing credential. Signing therefore needs its own
+stage, not extra steps in the build jobs:
+
+1. A `sign_macos` job (macOS runner, `colmenis-desktop-release` environment)
+   that takes the verified build artifacts, imports the Developer ID
+   certificate into a temporary keychain, signs the app with the reviewed
+   entitlements, notarizes and staples it, rebuilds the DMG and updater
+   archive, and repeats the existing verification (architectures, bundled
+   tools, embedded updater configuration) with `Authority=Developer ID
+   Application` and `stapler validate` in place of the ad-hoc check.
+2. A `sign_windows` job (Windows runner, same environment) that signs the NSIS
+   installer with Azure Trusted Signing and verifies it with
+   `Get-AuthenticodeSignature`. Signing the installer does not sign the app
+   binaries inside it; signing those needs Tauri's `signCommand` and is a
+   follow-up.
+3. Each job runs only when its credentials exist (a boolean expression such as
+   `secrets.APPLE_CERTIFICATE != ''`, never the value) and otherwise leaves the
+   ad-hoc or unsigned artifact in place, so the pipeline works unchanged until
+   the certificates arrive. The release notes then say which platforms are
+   signed.
+4. `updater_signatures` needs the signing jobs so the updater `.sig` covers the
+   final bytes.
+
+### Secrets and variables
+
+Stored in the `colmenis-desktop-release` environment (required reviewers,
+deployments only from `colmenis-v*` tags), never as repository secrets:
+
+| Name | Purpose |
+| --- | --- |
+| `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD` | Developer ID Application certificate (base64 `.p12`) and its password |
+| `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID` | Notarization with an Apple ID and an app-specific password |
+| `APPLE_API_ISSUER`, `APPLE_API_KEY`, `APPLE_API_KEY_P8` | Alternative to the Apple ID trio: App Store Connect API key |
+| `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` | Service principal that may sign with the Trusted Signing account |
+| `AZURE_SIGNING_ENDPOINT`, `AZURE_SIGNING_ACCOUNT`, `AZURE_SIGNING_PROFILE` | Trusted Signing region endpoint, account and certificate profile |
+
+The updater key is separate and stays in AWS Secrets Manager (see
+[one-time setup](#one-time-setup)). No agent or CI job generates it.
+
+### Infrastructure checklist
+
+Checked against the repository on 2026-12-26.
+
+| Item | State |
+| --- | --- |
+| `COLMENIS_UPDATER_PUBLIC_KEY` variable | set |
+| `COLMENIS_FEED_BUCKET` (`cmn-s3-colmenis-desktop-updates`), `COLMENIS_FEED_DISTRIBUTION_ID` | set |
+| Dev channel: `COLMENIS_DEV_*` variables, `colmenis-desktop-dev` environment, role `cmn-iam-gha-desktop-dev` | set |
+| `COLMENIS_FEED_ROLE_ARN` variable and its role (write `desktop/{stable,preview}/` and `desktop/releases/`, invalidate the distribution, no secret read) | **missing** |
+| `COLMENIS_RELEASE_SIGNING_ROLE_ARN` variable and its role (read the two updater secrets, trust only the `colmenis-desktop-release` environment subject) | **missing** |
+| `COLMENIS_UPDATER_KEY_SECRET_ID`, `COLMENIS_UPDATER_PASSWORD_SECRET_ID` variables and the two Secrets Manager secrets | **missing** (key generated by a person) |
+| Environments `colmenis-desktop-release`, `colmenis-desktop-feed` | **missing** (only `colmenis-desktop-dev` exists) |
+| `colmenis-v*` tag ruleset and `desktop-v*` ruleset | not verified |
+| Apple and Azure signing secrets | absent until the certificates exist |
+
+Until the missing items exist, a `colmenis-v*` tag fails in `updater_signatures`
+and nothing reaches the stable or preview feeds.
+
+### Monthly CI minutes (estimate)
+
+Billed minutes use the Linux multiplier (macOS 10x, Windows 2x). Wall times come
+from recent runs of the dev channel (38 to 52 minutes end to end); stable
+builds are heavier because each macOS leg took up to about 75 minutes.
+
+| Run | Billed minutes each | Cadence | Per month |
+| --- | --- | --- | --- |
+| Dev channel build (macOS 45 min x10, Windows 35 min x2, small jobs) | about 530 | at most daily, about 20 days when `main` moved | about 10,600 |
+| Stable or beta release (macOS 90 x10, Windows 40 x2, Linux 30, signer 5) | about 1,020 | about 2 | about 2,000 |
+| Candidates (all platforms, labelled pull requests) | about 1,100 | about 2 | about 2,200 |
+| Skipped upstream `release.yml` schedule | under 1 | daily | negligible |
+
+Total about 15,000 billed minutes a month, mostly macOS. The desktop repository
+is public, so standard hosted runners are free there; the figure matters only if
+the repository becomes private or runs move to larger runners. Lowering the
+dev cadence to weekdays removes about a quarter of it.
+
 ## Bundled tools
 
 **goose-acp.** Every package ships the upstream Goose release pinned in
@@ -247,8 +353,8 @@ bundled CLI doesn't know.
 To build installers from a branch without signing or publishing:
 
 ```sh
-gh workflow run release.yml --repo aigentis-global-services/cl-agents-desktop \
-  --ref <branch> -f candidates=true
+gh workflow run desktop-candidates.yml --repo aigentis-global-services/cl-agents-desktop \
+  --ref <branch>
 ```
 
 Download the `windows-x64-candidate` and `linux-x64-candidates` artifacts
