@@ -340,29 +340,28 @@ test("required gate executes its real shell: selected lanes succeed, only filter
     return env;
   };
   const pullRequest = scenario(
-    { CODE: "true", RUST: "true", PROTECTION: "true", FULL: "false" },
-    [
-      "JAVASCRIPT_CHECKS",
-      "JAVASCRIPT",
-      "FIXTURE",
-      "BROWSER_SMOKE",
-      "NATIVE",
-      "AGENT_PROTECTION",
-    ],
+    { CODE: "true", RUST: "true", PROTECTION: "false", FULL: "false" },
+    ["JAVASCRIPT_CHECKS", "JAVASCRIPT", "FIXTURE", "BROWSER_SMOKE", "NATIVE"],
   );
+  const fullLanes = [
+    "JAVASCRIPT_CHECKS",
+    "JAVASCRIPT",
+    "FIXTURE",
+    "BROWSER",
+    "NATIVE",
+    "MEASUREMENTS",
+    "PERF_SMOKE",
+    "MEDIA_RECORDER",
+  ];
+  // The merge queue does not select the protected agents lane.
+  const mergeQueue = scenario(
+    { CODE: "true", RUST: "true", PROTECTION: "false", FULL: "true" },
+    fullLanes,
+  );
+  // The nightly run does, and fails CI required when it does not succeed.
   const full = scenario(
     { CODE: "true", RUST: "true", PROTECTION: "true", FULL: "true" },
-    [
-      "JAVASCRIPT_CHECKS",
-      "JAVASCRIPT",
-      "FIXTURE",
-      "BROWSER",
-      "NATIVE",
-      "MEASUREMENTS",
-      "PERF_SMOKE",
-      "MEDIA_RECORDER",
-      "AGENT_PROTECTION",
-    ],
+    [...fullLanes, "AGENT_PROTECTION"],
   );
   const frontend = scenario(
     { CODE: "true", RUST: "false", PROTECTION: "false", FULL: "false" },
@@ -372,10 +371,10 @@ test("required gate executes its real shell: selected lanes succeed, only filter
     { CODE: "false", RUST: "false", PROTECTION: "false", FULL: "false" },
     [],
   );
-  for (const accepted of [pullRequest, full, frontend, docs])
+  for (const accepted of [pullRequest, mergeQueue, full, frontend, docs])
     assert.equal(execute(accepted).status, 0, JSON.stringify(accepted));
   // Every lane a scenario selected must fail on any non-success result.
-  for (const base of [pullRequest, full, frontend]) {
+  for (const base of [pullRequest, mergeQueue, full, frontend]) {
     for (const [lane, value] of Object.entries(base)) {
       if (value !== "success" || !(lane in lanes)) continue;
       for (const result of ["failure", "skipped", "cancelled", "", undefined]) {
@@ -387,7 +386,27 @@ test("required gate executes its real shell: selected lanes succeed, only filter
   }
   // A lane the filter turned off cannot count as a pass by running oddly.
   assert.equal(execute({ ...frontend, NATIVE: "failure" }).status, 1);
+  assert.equal(
+    execute({ ...mergeQueue, AGENT_PROTECTION: "cancelled" }).status,
+    1,
+  );
   assert.equal(execute({ ...docs, CHANGES: "failure" }).status, 1);
+});
+
+test("protected agents run nightly and on demand, never as a pull request or merge queue gate", () => {
+  const { on, jobs } = parse(workflow);
+  assert.deepEqual(on.workflow_dispatch.inputs.protected_agents, {
+    description: "Run the protected agents lane (macOS) on this ref",
+    type: "boolean",
+    default: false,
+  });
+  assert.ok(on.schedule, "the nightly run must stay scheduled");
+  assert.equal(jobs.agent_protection["runs-on"], "macos-15");
+  assert.deepEqual(jobs.agent_protection.needs, ["changes"]);
+  assert.equal(
+    jobs.agent_protection.if,
+    `\${{ !cancelled() && (github.event_name == 'workflow_dispatch' && inputs.protected_agents || github.event_name != 'workflow_dispatch' && needs.changes.outputs.protection == 'true') }}`,
+  );
 });
 
 test("image verification rejects version/image mismatch and never silently omits an engine", () => {
