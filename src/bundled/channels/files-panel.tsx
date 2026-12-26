@@ -25,7 +25,8 @@ function Launcher({
 }: ChannelLauncherProps & { relay: RelayData }) {
   const connection = useRelayConnection(relay);
   const current = connection.scope === context.scope;
-  // DMs, Solo chats and system channels have no file area.
+  // DMs, Solo chats and system channels have no file area. The relay answers
+  // agents (`bot`) 403 and non-members 404, so only human members see the tab.
   const eligible = useListedChannel(
     connection.session.channels,
     context.channelId,
@@ -36,7 +37,11 @@ function Launcher({
       !channel.huddle &&
       channel.channelType !== "dm" &&
       channel.channelType !== "solo" &&
-      channel.channelType !== "system",
+      channel.channelType !== "system" &&
+      (channel.viewerRole === "owner" ||
+        channel.viewerRole === "admin" ||
+        channel.viewerRole === "member" ||
+        channel.viewerRole === "guest"),
   );
   const available = current && eligible && !!connection.session.channelFiles;
   // The badge tells members their files are searchable by the channel's agents.

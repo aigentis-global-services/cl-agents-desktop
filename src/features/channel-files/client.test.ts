@@ -49,6 +49,9 @@ it.each([
   [409, "path_exists", /already exists/],
   [413, "too_large", /larger than/],
   [422, "invalid_path", /isn’t allowed/],
+  [422, "invalid_blob", /could not be attached/],
+  [422, "size_mismatch", /changed while/],
+  [422, "too_many_entries", /10,000/],
   [507, "quota_exceeded", /storage/],
 ])("explains a %i answer", async (status, kind, message) => {
   const { files, refusals } = fakeFiles();
@@ -57,6 +60,22 @@ it.each([
   expect(error).toBeInstanceOf(ChannelFilesError);
   expect(error).toMatchObject({ kind, status });
   expect(error.message).toMatch(message);
+});
+
+it("reads RFC 3339 timestamps", async () => {
+  const { files } = fakeFiles({ entries: [wireEntry("/a.pdf")] });
+  const [entry] = await files.list(CHANNEL);
+  expect(entry?.createdAt).toBe(Date.parse("2026-12-01T10:00:00Z"));
+});
+
+it("percent-encodes every reserved character of a path query", async () => {
+  const { files, calls } = fakeFiles({
+    entries: [wireEntry("/report (1)!.pdf")],
+  });
+  await files.remove(CHANNEL, "/report (1)!.pdf");
+  expect(calls.at(-1)?.path).toBe(
+    `/api/channels/${CHANNEL}/files?path=%2Freport%20%281%29%21.pdf`,
+  );
 });
 
 it("does not call a 404 with no error envelope a missing file", async () => {

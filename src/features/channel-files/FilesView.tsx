@@ -40,6 +40,7 @@ import {
   parentOf,
   pathProblem,
   ROOT,
+  within,
 } from "./paths";
 import { filePermissions } from "./permissions";
 import { channelFileStore, useFileList, useFileSettings } from "./react";
@@ -161,6 +162,14 @@ export function FilesView({
         icon={<FolderSimpleIcon />}
         title="Files are unavailable"
         description="This connection doesn’t support channel files."
+      />
+    );
+  if (role !== undefined && !permissions.read)
+    return (
+      <EmptyState
+        icon={<FolderSimpleIcon />}
+        title="Files are unavailable"
+        description="Agents reach channel files only through knowledge search."
       />
     );
   if (list.status === "loading")
@@ -418,7 +427,9 @@ export function FilesView({
                     }
                   />
                 )}
-                {permissions.remove({ uploadedBy: "" }) && (
+                {permissions.remove(
+                  entries.filter((entry) => within(folder.path, entry.path)),
+                ) && (
                   <IconButton
                     size="sm"
                     aria-label={`Delete ${folder.name}`}
@@ -473,7 +484,7 @@ export function FilesView({
                     }
                   />
                 )}
-                {permissions.remove(file) && (
+                {permissions.remove([file]) && (
                   <IconButton
                     size="sm"
                     aria-label={`Delete ${file.name}`}

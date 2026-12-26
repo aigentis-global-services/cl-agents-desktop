@@ -29,6 +29,7 @@ export type FileEntry = Readonly<{
   size: number;
   mime: string;
   uploadedBy: string;
+  /** Epoch milliseconds parsed from the relay's RFC 3339 strings; 0 if absent. */
   createdAt: number;
   updatedAt: number;
   indexState: IndexState;

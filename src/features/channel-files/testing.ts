@@ -17,8 +17,8 @@ export const wireEntry = (path: string, extra: Wire = {}): Wire => ({
   size: 2048,
   mime: "application/pdf",
   uploaded_by: ME,
-  created_at: 1_700_000_000,
-  updated_at: 1_700_000_000,
+  created_at: "2026-12-01T10:00:00Z",
+  updated_at: "2026-12-01T10:00:00Z",
   index_state: "off",
   ...extra,
 });

@@ -1,13 +1,16 @@
 import type { EventData } from "../relay/events";
-import { INDEX_STATES, CHANNEL_FILE_KIND, type IndexState } from "./types";
+import { parseEntry } from "./client";
+import { CHANNEL_FILE_KIND, type FileEntry } from "./types";
 
 /** What one kind 30624 event says changed (relay contract "Live updates"). */
 export type FileChange = Readonly<{
   channelId: string;
   path: string;
+  /** A tombstone: the path was deleted or moved away. */
   deleted: boolean;
-  sha256?: string | undefined;
-  indexState?: IndexState | undefined;
+  /** The entry as the relay now holds it (the event content); undefined on a
+   * tombstone or when the content is not a valid entry for this path. */
+  entry?: FileEntry | undefined;
 }>;
 
 const tag = (event: EventData, name: string) =>
@@ -31,14 +34,19 @@ export function fileChange(
   if (!channelId || !address?.startsWith(`${channelId}:`)) return undefined;
   const path = address.slice(channelId.length + 1);
   if (!path.startsWith("/")) return undefined;
-  const state = tag(event, "state");
-  return {
-    channelId,
-    path,
-    deleted: event.tags.some((entry) => entry[0] === "deleted"),
-    sha256: tag(event, "x"),
-    indexState: INDEX_STATES.includes(state as IndexState)
-      ? (state as IndexState)
-      : undefined,
-  };
+  const deleted = tag(event, "deleted") === "true";
+  if (deleted) return { channelId, path, deleted };
+  let entry: FileEntry | undefined;
+  try {
+    entry = parseEntry(JSON.parse(event.content));
+  } catch {
+    entry = undefined;
+  }
+  // The `d` tag is authoritative for the path; `folder` must agree too.
+  if (
+    entry &&
+    (entry.path !== path || entry.folder !== (tag(event, "folder") === "true"))
+  )
+    entry = undefined;
+  return { channelId, path, deleted, entry };
 }
