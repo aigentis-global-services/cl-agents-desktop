@@ -249,36 +249,6 @@ it("finds a conversation's history in goose when the app no longer lists its ses
   );
 });
 
-it("links a failed turn's refused key to Goose's own Agent setup, quoting goose", () => {
-  vi.spyOn(navigator, "platform", "get").mockReturnValue("Win32");
-  // The runtime the plugin made, as its sessions list reads it.
-  let runtime: GooseRuntime | undefined;
-  vi.spyOn(GooseRuntime.prototype, "conversations").mockImplementation(
-    function (this: GooseRuntime) {
-      runtime = this;
-      return [];
-    },
-  );
-  vi.spyOn(GooseRuntime.prototype, "sessions").mockReturnValue([]);
-  let type: AgentType | undefined;
-  apply({
-    pluginOwner: { id: "colmenis.goose", revision: "r1" },
-    host: { request: vi.fn() },
-    agentProtection: { registerModels: vi.fn() },
-    agents: {
-      register: (registered: AgentType) => {
-        type = registered;
-      },
-      relay: () => undefined,
-    },
-    effect: vi.fn(),
-  } as never);
-  type?.sessions?.list("a".repeat(64));
-  expect(runtime?.explain("Authentication required")).toBe(
-    "Goose's provider rejected its API key or sign-in. Head to [Settings](colmenis://settings?section=agents&provider=colmenis.goose%2Fgoose) to check its provider.\n\ngoose said:\n> Authentication required",
-  );
-});
-
 it("recommends a candidate only on a set-up provider whose live list has its model", async () => {
   vi.spyOn(navigator, "platform", "get").mockReturnValue("Win32");
   vi.spyOn(GooseSetup.prototype, "providers").mockResolvedValue({

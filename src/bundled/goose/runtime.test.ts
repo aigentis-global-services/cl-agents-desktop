@@ -61,8 +61,6 @@ import {
   type ForwardNative,
   GatewayForwarding,
   type Inherited,
-  NO_PROXY_UNREADABLE,
-  UNREACHED,
 } from "../../features/agents/gateway/forwarding";
 import type { GatewayRoute } from "../../features/agents/gateway/route";
 import { VECTOR_PROFILE } from "../../features/agents/gateway/vectors";
@@ -75,7 +73,6 @@ import {
   sessionTitle,
   standalonePrompt,
 } from "./runtime";
-import { explainTurn } from "./setup";
 
 describe("sessionTitle", () => {
   it("names the agent, the channel and a thread's root", () => {
@@ -753,7 +750,7 @@ it("keeps an ordinary agent stopped after a failed retirement, with its own goos
     await failed;
     await f.deliver(message("2", "Second"));
     await vi.waitFor(() =>
-      expect(f.published.at(-1)?.content).toContain("goose was stopped"),
+      expect(f.published.at(-1)?.content).toContain("error interno"),
     );
     expect(f.fake.geese).toHaveLength(1);
     expect(f.fake.geese[0]?.opened).toHaveLength(1);
@@ -814,9 +811,7 @@ it("drops a delivery queued while its agent retires, without posting that goose 
     held.release();
     await retiring;
     // Only the turn the retirement ended says so; the queued wake is dropped.
-    expect(f.published.map((post) => post.content)).toEqual([
-      "⚠️ I couldn't finish that: The session was closed",
-    ]);
+    expect(f.published.map((post) => post.content)).toEqual([INTERNAL]);
   } finally {
     held.release();
     f.runtime.dispose();
@@ -2447,7 +2442,7 @@ describe("GooseRuntime", () => {
     });
     await flush(100);
     expect(fake.geese[0]?.turns).toEqual([]);
-    expect(published.at(-1)?.content).toContain(refused);
+    expect(published.at(-1)?.content).toContain("error interno");
     // A watch or timer is checked the same way.
     await expect(
       runtime.runOnce({
@@ -2689,9 +2684,10 @@ const pluginWake = (root?: string) => ({
   at: 200_000,
 });
 
-const GOOSE_SETTINGS =
-  "colmenis://settings?section=agents&provider=colmenis.goose%2Fgoose";
-const REFUSED = `⚠️ I couldn't finish that: Goose's provider rejected its API key or sign-in. Head to [Settings](${GOOSE_SETTINGS}) to check its provider.`;
+const NOT_CONNECTED =
+  "⚠️ No pude completar tu solicitud: el agente no pudo conectarse a su servicio de modelos. Pide a tu administrador que revise la configuración del agente.";
+const INTERNAL =
+  "⚠️ No pude completar tu solicitud por un error interno. Inténtalo de nuevo en unos minutos; si el problema continúa, avisa a tu administrador.";
 /** ACP's refusal for credentials, as goose 1.57 sends it. */
 const AUTH_REQUIRED = {
   code: -32000,
@@ -2721,43 +2717,38 @@ const failing =
     };
   };
 
-// As goose 1.57 fails a turn.
+// As goose 1.57 fails a turn: the channel reads a plain notice, never goose's
+// own words.
 it.each([
   [
-    "lacks its provider's key, linking Goose's Settings and quoting goose",
+    "lacks its provider's key",
     "session/prompt",
     {
       code: -32603,
       message: "Internal error",
       data: "Error getting agent reply: Configuration value not found: ANTHROPIC_API_KEY",
     },
-    `⚠️ I couldn't finish that: Goose is missing an API key (ANTHROPIC_API_KEY). Head to [Settings](${GOOSE_SETTINGS}) to add it.\n\ngoose said:\n> Internal error: Error getting agent reply: Configuration value not found: ANTHROPIC_API_KEY`,
+    NOT_CONNECTED,
   ],
+  ["had its key refused", "session/prompt", AUTH_REQUIRED, NOT_CONNECTED],
   [
-    "had its key refused, linking Goose's Settings and quoting goose",
-    "session/prompt",
-    AUTH_REQUIRED,
-    `${REFUSED}\n\ngoose said:\n> Authentication required`,
-  ],
-  [
-    "had its key refused opening the session, linking Goose's Settings and quoting goose",
+    "had its key refused opening the session",
     "session/new",
     AUTH_REQUIRED,
-    `${REFUSED}\n\ngoose said:\n> goose could not start: Authentication required`,
+    NOT_CONNECTED,
   ],
   [
-    "failed otherwise, in goose's words",
+    "failed otherwise",
     "session/prompt",
     {
       code: -32603,
       message: "Internal error",
       data: "Error getting agent reply: Request failed: connection refused",
     },
-    "⚠️ I couldn't finish that: Internal error: Error getting agent reply: Request failed: connection refused",
+    INTERNAL,
   ],
 ])("reports a turn whose goose %s", async (_, method, error, content) => {
   const f = setup({ wrap: failing(method, error) });
-  f.runtime.explain = (failure) => explainTurn(failure, GOOSE_SETTINGS);
   try {
     await f.deliver(message("1", "@Gander hi"));
     await vi.waitFor(() =>
@@ -5580,15 +5571,15 @@ describe("goose turns through the agent gateway", () => {
   });
 
   it("refuses a turn it can't forward, visibly and before anything spawns", async () => {
-    const refusals: [Parameters<typeof setup>[0], string][] = [
-      [{ provider: "databricks" }, "Colmenis couldn't start forwarding"],
+    const refusals: Parameters<typeof setup>[0][] = [
+      { provider: "databricks" },
     ];
-    for (const [options, error] of refusals) {
+    for (const options of refusals) {
       const f = setup(options);
       try {
         await f.deliver(root, dispatched());
         await vi.waitFor(() => expect(f.published).toHaveLength(1));
-        expect(f.published[0]?.content).toContain(error);
+        expect(f.published[0]?.content).toContain("error interno");
         expect(f.fake.geese).toEqual([]);
       } finally {
         f.runtime.dispose();
@@ -5606,9 +5597,7 @@ describe("goose turns through the agent gateway", () => {
     try {
       await f.deliver(root, dispatched());
       await vi.waitFor(() =>
-        expect(f.published[0]?.content).toContain(
-          "Goose cannot use the agent gateway with Community session scope",
-        ),
+        expect(f.published[0]?.content).toContain("error interno"),
       );
       expect(g.opens).toEqual([]);
       expect(f.fake.geese).toEqual([]);
@@ -5664,7 +5653,7 @@ describe("goose turns through the agent gateway", () => {
     try {
       await f.deliver(root, dispatched());
       await vi.waitFor(() => expect(f.published).toHaveLength(1));
-      expect(f.published[0]?.content).toContain(NO_PROXY_UNREADABLE);
+      expect(f.published[0]?.content).toContain("error interno");
       expect(g.opens).toEqual([]);
       expect(f.fake.geese).toEqual([]);
     } finally {
@@ -5691,9 +5680,7 @@ describe("goose turns through the agent gateway", () => {
       });
       f.fake.geese[0]?.turns[0]?.finish("refusal");
       await vi.waitFor(() => expect(f.published).toHaveLength(1));
-      expect(f.published[0]?.content).toContain(
-        `${UNREACHED} goose refused the request`,
-      );
+      expect(f.published[0]?.content).toContain("error interno");
     } finally {
       f.runtime.dispose();
     }
@@ -5988,7 +5975,7 @@ describe("goose turns through the agent gateway", () => {
         const before = f.published.length;
         await f.deliver(root, dispatched());
         await vi.waitFor(() => expect(f.published).toHaveLength(before + 1));
-        expect(f.published.at(-1)?.content).toContain("unreadable");
+        expect(f.published.at(-1)?.content).toContain("error interno");
         expect(localSessions(f.storage, self).get(key)).toEqual(damaged);
         await vi.waitFor(() =>
           expect(f.runtime.sessionState(agent, place)).toBe("idle"),
@@ -6394,7 +6381,7 @@ describe("goose turns through the agent gateway", () => {
       vi.useRealTimers();
     }
     await vi.waitFor(() => expect(f.published).toHaveLength(1));
-    expect(f.published[0]?.content).toContain("didn't stop");
+    expect(f.published[0]?.content).toContain("error interno");
     // Refused, never forgotten as clean: the entry and its barrier stay.
     await expect(f.runtime.retire(self)).rejects.toThrow("didn't stop");
     expect(g.calls).not.toContain("close 1");
@@ -6420,7 +6407,7 @@ describe("goose turns through the agent gateway", () => {
     });
     await f.deliver(root, dispatched());
     await vi.waitFor(() => expect(f.published).toHaveLength(1));
-    expect(f.published[0]?.content).toContain("couldn't confirm");
+    expect(f.published[0]?.content).toContain("error interno");
     // Its goose exited, so the conversation's next message still runs,
     // resuming its session.
     await f.deliver(again, dispatched());
@@ -6509,7 +6496,7 @@ describe("goose turns through the agent gateway", () => {
       expect(f.fake.geese).toHaveLength(1);
       // As an ordinary message that waited too long says.
       expect(f.published).toHaveLength(1);
-      expect(f.published[0]?.content).toContain("goose did not start in time");
+      expect(f.published[0]?.content).toContain("error interno");
     } finally {
       f.runtime.dispose();
     }

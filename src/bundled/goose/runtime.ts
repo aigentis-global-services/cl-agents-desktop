@@ -1,3 +1,4 @@
+import { failureNotice } from "../../features/agent-harness/failure-notice";
 import { GooseVoiceSettings } from "./voice-settings";
 import { openVoice, seatBound, VOICE_STOP_TIMEOUT_MS } from "./voice";
 import { ownerInstructions } from "../../features/agent-harness/plugin-instructions";
@@ -300,9 +301,6 @@ export class GooseRuntime {
     AgentKey,
     ReturnType<AgentSessions["snapshot"]>
   >();
-  /** A failed turn's error as its report says it, such as where to fix
-   * goose's provider key. */
-  explain: (error: string) => string = (error) => error;
   /** Whether the Usage plugin is on, asked as each one-off turn starts: only
    * then is the turn's key kept with its session, for Usage. */
   usageOn: () => boolean = () => false;
@@ -1763,14 +1761,9 @@ export class GooseRuntime {
     error: string,
     topLevel: boolean,
   ) {
-    return this.post(
-      agent,
-      channel,
-      event,
-      `⚠️ I couldn't finish that: ${this.explain(error.slice(0, 500))}`,
-      topLevel,
-      [["p", agent.owner]],
-    );
+    return this.post(agent, channel, event, failureNotice(error), topLevel, [
+      ["p", agent.owner],
+    ]);
   }
 
   /** Replies as the agent in the event's thread, or at a Solo chat's top

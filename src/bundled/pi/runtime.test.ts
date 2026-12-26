@@ -1461,7 +1461,8 @@ it("reports a turn Pi left unanswered to the owner, in its thread", async () => 
   await vi.waitFor(() => expect(published).toHaveLength(1));
   expect(published[0]).toEqual({
     kind: 9,
-    content: "⚠️ I couldn't finish that: 401 invalid x-api-key",
+    content:
+      "⚠️ No pude completar tu solicitud: el agente no pudo conectarse a su servicio de modelos. Pide a tu administrador que revise la configuración del agente.",
     tags: [
       ["h", channel],
       ["e", root.id, "", "reply"],
@@ -2069,7 +2070,7 @@ it("takes on a run an earlier app left before compacting, with no mention since"
   expect(order).toEqual(["unfinished", "session"]);
   await vi.waitFor(() =>
     expect(published.map((event) => event.content)).toEqual([
-      expect.stringContaining("400 Bad model"),
+      expect.stringContaining("error interno"),
     ]),
   );
   expect(published[0]?.tags).toContainEqual(["e", "other-root", "", "reply"]);
@@ -2128,7 +2129,7 @@ it("refuses the turn of a conversation whose folder is gone, naming the folder",
   });
   // It never falls back to the workspace.
   expect(host.requests("deliver")).toEqual([]);
-  expect(published.at(-1)?.content).toContain("/repos/worktree");
+  expect(published.at(-1)?.content).toContain("error interno");
 });
 
 /** Reads that wait for Colmenis to be back, as `readyOwnerReads` does. */
@@ -2424,7 +2425,7 @@ it("gives up on a turn whose agent's storage fails again once it is opened again
   expect(host.requests("open")).toHaveLength(2);
   expect(host.requests("wait")).toHaveLength(2);
   await vi.waitFor(() => expect(published).toHaveLength(1));
-  expect(published[0]?.content).toContain("keeps failing");
+  expect(published[0]?.content).toContain("error interno");
 });
 
 it("reports the failure of a run an earlier app left unfinished in its thread, once a delivery in another thread continues it", async () => {
@@ -2450,7 +2451,7 @@ it("reports the failure of a run an earlier app left unfinished in its thread, o
   await turn.run;
   await vi.waitFor(() => expect(published).toHaveLength(1));
   expect(published[0]).toMatchObject({
-    content: expect.stringContaining("400 Bad model"),
+    content: expect.stringContaining("error interno"),
     tags: [
       ["h", channel],
       ["e", root.id, "", "reply"],
@@ -2533,7 +2534,7 @@ it("reports a run an earlier app left unfinished that fails, and stays silent fo
   });
   await deliver({ type: "mention", event: reply("2", "@Pi look") }).run;
   await vi.waitFor(() => expect(published).toHaveLength(1));
-  expect(published[0]?.content).toContain("400 Bad model");
+  expect(published[0]?.content).toContain("error interno");
 });
 
 it("ends the watch and timer runs an earlier app left once every left mention is marked, before any wait", async () => {
@@ -2656,7 +2657,7 @@ it("hands over no turn and waits for no left run while Pi could not end a left s
   expect(host.requests("wait")).toEqual([]);
   expect(runtime.working(self)).not.toContain(left.conversation);
   await vi.waitFor(() => expect(published).toHaveLength(1));
-  expect(published[0]?.content).toContain("database is locked");
+  expect(published[0]?.content).toContain("error interno");
 
   await deliver({ type: "mention", event: reply("3", "@Pi again") }).run;
   expect(host.requests("drop")).toHaveLength(2);
@@ -2819,12 +2820,12 @@ it("reports left runs of a conversation threads share in their mentions' thread,
     () => undefined,
   );
   await vi.waitFor(() => expect(published).toHaveLength(1));
-  expect(published[0]?.content).toContain("busy");
+  expect(published[0]?.content).toContain("error interno");
   await deliver({ type: "mention", event: reply("3", "@Pi again") }).run;
   await vi.waitFor(() => expect(published).toHaveLength(3));
   expect(published.slice(1).map(({ content }) => content)).toEqual([
-    expect.stringContaining("500 Overloaded"),
-    expect.stringContaining("400 Bad model"),
+    expect.stringContaining("saturado"),
+    expect.stringContaining("error interno"),
   ]);
   for (const { tags } of published)
     expect(tags.slice(0, 2)).toEqual([
@@ -2890,7 +2891,7 @@ it("ends a plugin wake's run an earlier app left, unless that would end a mentio
   expect(host.requests("deliver")).toHaveLength(1);
   // The run the wake shares goes on, and reports in the mention's thread.
   await vi.waitFor(() => expect(published).toHaveLength(1));
-  expect(published[0]?.content).toContain("400 Bad model");
+  expect(published[0]?.content).toContain("error interno");
   expect(published[0]?.tags.slice(0, 2)).toEqual([
     ["h", channel],
     ["e", root.id, "", "reply"],
@@ -2939,7 +2940,7 @@ it("still reports a left mention's failure when aborting a later wake's conversa
   // The first abort continued the mention's run, which is still waited for.
   await vi.waitFor(() =>
     expect(published.map((event) => event.content)).toContainEqual(
-      expect.stringContaining("400 Bad model"),
+      expect.stringContaining("error interno"),
     ),
   );
 });
@@ -2984,7 +2985,7 @@ it("waits silently for a left wake a queued mention is behind, whose failure fai
   // the wake.
   await vi.waitFor(() => expect(runtime.working(self)).not.toContain(12));
   expect(published).toHaveLength(1);
-  expect(published[0]?.content).toContain("invalid api key");
+  expect(published[0]?.content).toContain("no pudo conectarse");
   expect(published[0]?.tags.slice(0, 2)).toEqual([
     ["h", channel],
     ["e", root.id, "", "reply"],
@@ -4475,7 +4476,7 @@ it("uses a recovered community mention's saved destination and skips unknown des
     ).toEqual(expect.arrayContaining([41, 42]));
     expect(f.published).toEqual([
       expect.objectContaining({
-        content: expect.stringContaining("Failed 41"),
+        content: expect.stringContaining("error interno"),
         tags: [
           ["h", other],
           ["p", alice],

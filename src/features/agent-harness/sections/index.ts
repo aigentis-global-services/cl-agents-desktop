@@ -26,6 +26,7 @@ import sessionModelInConversation from "./session-model.in-conversation.md?raw";
 import sessionModelInThread from "./session-model.in-thread.md?raw";
 import sessionModelStandalone from "./session-model.standalone.md?raw";
 import sessionModelThread from "./session-model.thread.md?raw";
+import talkingToPeople from "./talking-to-people.md?raw";
 import threading from "./threading.md?raw";
 import tools from "./tools.md?raw";
 import trust from "./trust.md?raw";
@@ -106,6 +107,11 @@ export const SECTIONS: readonly Section[] = [
   { id: "waiting", title: "Waiting", text: waiting },
   { id: "etiquette", title: "Etiquette", owner: true, text: etiquette },
   { id: "audience", title: "Audience", text: audience },
+  {
+    id: "talking-to-people",
+    title: "Talking to People",
+    text: talkingToPeople,
+  },
   {
     id: "workspace-layout",
     title: "Workspace Layout",
