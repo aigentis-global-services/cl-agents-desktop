@@ -178,21 +178,23 @@ export function isRetryableAgentRead(error: unknown): boolean {
   );
 }
 
+type CostTier = NonNullable<RemoteAgentModel["costTier"]>;
+const COST_TIERS: readonly CostTier[] = ["low", "medium", "high"];
+type ModelDetailKey = "purposes" | "costTier" | "description" | "available";
+type ModelDetails = Partial<Pick<RemoteAgentModel, ModelDetailKey>>;
+
 /** The optional fields of a catalog model; a missing or unknown value is no
  * claim, never an error. */
-function modelDetails(model: Record<string, unknown>) {
+function modelDetails(model: Record<string, unknown>): ModelDetails {
   const purposes = Array.isArray(model.purposes)
     ? model.purposes.filter(
         (item): item is string => typeof item === "string" && !!item,
       )
     : [];
+  const costTier = COST_TIERS.find((tier) => tier === model.cost_tier);
   return {
     ...(purposes.length ? { purposes } : {}),
-    ...(model.cost_tier === "low" ||
-    model.cost_tier === "medium" ||
-    model.cost_tier === "high"
-      ? { costTier: model.cost_tier }
-      : {}),
+    ...(costTier ? { costTier } : {}),
     ...(typeof model.description === "string" && model.description.trim()
       ? { description: model.description.trim() }
       : {}),
