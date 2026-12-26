@@ -57,10 +57,29 @@ function refusal(action: Action, error: unknown): string | undefined {
       return action === "resume"
         ? "Colmenis couldn’t check whether the owner is still a member of the organization. Try again in a moment."
         : undefined;
+    case "protected_target":
+      return "This agent is managed by Colmenis and can’t be deleted or copied.";
     case "invalid_state":
       return action === "resume"
         ? "This agent can’t be resumed right now. It isn’t suspended, or its owner already has another agent waiting to be verified. Close this to see its current state."
         : "That isn’t possible while the agent is in its current state. Close this to see its current state.";
+    default:
+      return undefined;
+  }
+}
+
+/** Why a platform-managed agent is limited, in plain words. */
+function platformNoticeText(
+  notice: Agent["platformNotice"],
+  modelId: string | null,
+): string | undefined {
+  switch (notice) {
+    case "model_fallback":
+      return `Its usual model isn’t available, so it is using ${modelId ?? "another model"}.`;
+    case "no_model":
+      return "No model is available for it, so it only answers with a message asking people to contact an administrator.";
+    case "budget_reached":
+      return "The monthly budget is reached, so it only answers with a message asking people to contact an administrator.";
     default:
       return undefined;
   }
@@ -237,7 +256,12 @@ function HostedAgents({
             <AgentRow
               key={agent.agentId}
               agent={agent}
-              owner={ownerName(agent.ownerSubject)}
+              owner={
+                agent.managedBy === "platform"
+                  ? "Colmenis (managed by the platform)"
+                  : ownerName(agent.ownerSubject)
+              }
+              restricted={restricted}
               workspace={workspaceName(agent.workspaceId)}
               community={
                 communities && agent.communityId
@@ -308,10 +332,13 @@ function AgentRow({
   owner,
   workspace,
   community,
+  restricted,
   onAct,
   onDuplicate,
 }: {
   agent: Agent;
+  /** The reader administers only some communities. */
+  restricted: boolean;
   owner: string;
   workspace: string;
   /** The agent's community, where communities are named. */
@@ -329,6 +356,12 @@ function AgentRow({
       : agent.modelId
     : "No model chosen yet";
   const modelNote = modelStatusText(agent.modelStatus);
+  const platform = agent.managedBy === "platform";
+  const notice = platform
+    ? platformNoticeText(agent.platformNotice, agent.modelId)
+    : undefined;
+  // Only organization owners and administrators pause a platform agent.
+  const mayPause = !platform || !restricted;
   return (
     <li className="grid gap-3 rounded-lg border border-default p-3">
       <div className="flex flex-wrap items-start gap-3">
@@ -339,28 +372,30 @@ function AgentRow({
               {agentStatusLabel(agent.status)}
             </Badge>
             <Badge>{runtimeStateLabel(agent.runtimeState)}</Badge>
+            {platform && <Badge>Platform</Badge>}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {suspended ? (
-            <Button
-              size="sm"
-              aria-label={`Resume ${agent.name}`}
-              onClick={() => onAct("resume")}
-            >
-              Resume
-            </Button>
-          ) : (
-            <Button
-              size="sm"
-              aria-label={`Suspend ${agent.name}`}
-              disabled={moving}
-              onClick={() => onAct("suspend")}
-            >
-              Suspend
-            </Button>
-          )}
-          {onDuplicate && (
+          {mayPause &&
+            (suspended ? (
+              <Button
+                size="sm"
+                aria-label={`Resume ${agent.name}`}
+                onClick={() => onAct("resume")}
+              >
+                Resume
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                aria-label={`Suspend ${agent.name}`}
+                disabled={moving}
+                onClick={() => onAct("suspend")}
+              >
+                {platform ? "Pause" : "Suspend"}
+              </Button>
+            ))}
+          {onDuplicate && !platform && (
             <Button
               size="sm"
               aria-label={`Copy ${agent.name} to another community`}
@@ -369,14 +404,16 @@ function AgentRow({
               Copy to…
             </Button>
           )}
-          <Button
-            size="sm"
-            variant="destructive"
-            aria-label={`Delete ${agent.name}`}
-            onClick={() => onAct("delete")}
-          >
-            Delete
-          </Button>
+          {!platform && (
+            <Button
+              size="sm"
+              variant="destructive"
+              aria-label={`Delete ${agent.name}`}
+              onClick={() => onAct("delete")}
+            >
+              Delete
+            </Button>
+          )}
         </div>
       </div>
       <Facts
@@ -408,6 +445,7 @@ function AgentRow({
         </p>
       )}
       {modelNote && <p className="m-0 text-body-sm">{modelNote}</p>}
+      {notice && <p className="m-0 text-body-sm">{notice}</p>}
     </li>
   );
 }

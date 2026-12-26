@@ -698,6 +698,29 @@ it("lists every agent with its owner by name, workspace, harness, model, state a
   });
 });
 
+it("shows a platform-managed agent without Delete or Copy, with Pause and why it is limited", async () => {
+  const h = mount({
+    agents: [
+      {
+        managed_by: "platform",
+        platform_notice: "budget_reached",
+        owner_subject: "platform:community:c1",
+      },
+    ],
+  });
+  await openTab(h.user, "Agents");
+  const row = await rowOf("Ops helper");
+  expect(row.getByText("Colmenis (managed by the platform)")).toBeVisible();
+  expect(row.getByText("Platform")).toBeVisible();
+  expect(
+    row.getByRole("button", { name: /^Suspend/ }),
+  ).toHaveTextContent("Pause");
+  expect(row.getByText(/monthly budget is reached/)).toBeVisible();
+  expect(
+    row.queryByRole("button", { name: /^(Delete|Copy)/ }),
+  ).not.toBeInTheDocument();
+});
+
 it("falls back to the account's subject when the owner cannot be named", async () => {
   const h = mount({
     agents: [{ owner_subject: "ghost-subject-0001" }],
