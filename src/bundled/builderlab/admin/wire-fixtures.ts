@@ -30,6 +30,7 @@ export const wireQuota = (
     ? {
         scope,
         max_agents: 10,
+        max_agents_per_member: 5,
         max_workspaces: 5,
         volume_gib: 20,
         monthly_budget_usd: 50,

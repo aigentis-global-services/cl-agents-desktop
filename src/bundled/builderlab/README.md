@@ -327,6 +327,14 @@ workspace) authorizes every call. Nothing is read until the section is opened.
   contract's code, and the words shown come from this client, never from the
   server's message. A 404 without the runtime's code, or from `orgs/list`, means
   the API is not served yet and the panel says so instead of showing data.
+- Each community row has an "Agent creation" action (COL-446, D93) that reads
+  and sets, in Builderlab (not the admin API), who may create agents there:
+  everyone, selected members (picked from `communities/members/list`) or
+  administrators only (`communities/agent-creation/get|update`, server
+  messages shown as sent). The organization's per-person agent limit
+  (`max_agents_per_member` of `quotas/get`) is shown read-only. Creating an
+  agent that Builderlab refuses with `reason: "agent_creation"` or
+  `"max_agents_per_member"` shows the server's message (`agents/client.ts`).
 - `Communities` replaces `Workspaces` once `communities/list` (the live
   communities the account sees; `communities/joined` where it is not
   served) tells which organization each community belongs to

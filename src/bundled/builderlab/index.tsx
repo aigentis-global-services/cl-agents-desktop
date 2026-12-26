@@ -195,8 +195,10 @@ export const apply: PluginModule["apply"] = (ctx) => {
   }
   const agents = createAgentClient(agentSession);
   const admin = createAdminClient(session);
+  const organizationsClient = createOrganizationsClient(session);
   const adminCommunities = communitiesSource(
-    createOrganizationsClient(session),
+    organizationsClient,
+    organizationsClient,
   );
   if (loginAvailable)
     ctx.effect(() =>

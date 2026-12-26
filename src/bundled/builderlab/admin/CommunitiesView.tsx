@@ -5,7 +5,8 @@ import { LoadingRegion } from "../../../shared/design-system/ui/LoadingRegion";
 import { GlobeIcon } from "../../../shared/design-system/icons";
 import { ManagementRow } from "../ManagementRow";
 import type { AdminClient } from "./client";
-import type { AdminCommunity } from "./communities";
+import { AgentCreationForm } from "./AgentCreationForm";
+import type { AdminCommunity, AgentCreationPort } from "./communities";
 import { CommunitySettingsForm } from "./CommunitySettingsForm";
 import { LoadFailure } from "./parts";
 import type { CommunitySettings, Connection } from "./schema";
@@ -25,10 +26,13 @@ export function CommunitiesView({
   orgId,
   communities,
   restricted = false,
+  agentCreation,
 }: {
   client: AdminClient;
   orgId: string;
   communities: readonly AdminCommunity[];
+  /** Who may create agents, from Builderlab; without it the action is not offered. */
+  agentCreation?: AgentCreationPort | undefined;
   /** The reader administers only these communities: connections are an
    * organization administrator's, so they are not read. */
   restricted?: boolean;
@@ -63,6 +67,19 @@ export function CommunitiesView({
     }),
     orgId,
   );
+  // The organization's per-person agent limit, shown read-only; a community
+  // administrator is told none, and a server without it says nothing.
+  const personLimit = useLoad<number | undefined>(
+    async (signal) =>
+      agentCreation
+        ? await client
+            .quotas(orgId, signal)
+            .then((report) => report.org?.quota.maxAgentsPerMember)
+            .catch(() => undefined)
+        : undefined,
+    orgId,
+  );
+  const [creating, setCreating] = useState<AdminCommunity>();
   const [dialog, setDialog] = useState<Dialog>();
   const [opening, setOpening] = useState<string>();
   const [failure, setFailure] = useState<unknown>();
@@ -116,23 +133,49 @@ export function CommunitiesView({
               title={community.name}
               detail={community.host}
               actions={
-                <Button
-                  size="sm"
-                  aria-label={`Settings of ${community.name}`}
-                  loading={opening === community.id}
-                  disabled={
-                    connections.state.kind !== "ready" ||
-                    shared.state.kind !== "ready"
-                  }
-                  onClick={() => void open(community)}
-                >
-                  Settings
-                </Button>
+                <>
+                  {agentCreation && (
+                    <Button
+                      size="sm"
+                      aria-label={`Agent creation in ${community.name}`}
+                      onClick={() => setCreating(community)}
+                    >
+                      Agent creation
+                    </Button>
+                  )}
+                  <Button
+                    size="sm"
+                    aria-label={`Settings of ${community.name}`}
+                    loading={opening === community.id}
+                    disabled={
+                      connections.state.kind !== "ready" ||
+                      shared.state.kind !== "ready"
+                    }
+                    onClick={() => void open(community)}
+                  >
+                    Settings
+                  </Button>
+                </>
               }
             />
           </li>
         ))}
       </ul>
+      {creating && agentCreation && (
+        <AgentCreationForm
+          key={creating.id}
+          source={agentCreation}
+          communityId={creating.id}
+          name={creating.name}
+          limit={
+            personLimit.state.kind === "ready"
+              ? personLimit.state.value
+              : undefined
+          }
+          onClose={() => setCreating(undefined)}
+          onSaved={() => setCreating(undefined)}
+        />
+      )}
       {dialog &&
         connections.state.kind === "ready" &&
         shared.state.kind === "ready" && (

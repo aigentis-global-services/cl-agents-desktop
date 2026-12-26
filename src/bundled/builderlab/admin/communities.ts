@@ -11,10 +11,19 @@ export type AdminCommunity = Readonly<{
   role: CommunityRole;
 }>;
 
+/** Builderlab's agent creation permission of a community (COL-446). */
+export type AgentCreationPort = Pick<
+  OrganizationsClient,
+  "agentCreation" | "updateAgentCreation" | "communityMembers"
+>;
+
 /** Where the panel learns an organization's communities. */
 export type CommunitiesSource = Readonly<{
   /** The communities the person may administer. */
   list(orgId: string, signal: AbortSignal): Promise<AdminCommunity[]>;
+  /** Who may create agents in a community; absent where Builderlab is not
+   * the source of the communities. */
+  agentCreation?: AgentCreationPort | undefined;
 }>;
 
 /**
@@ -28,8 +37,10 @@ export type CommunitiesSource = Readonly<{
  */
 export function communitiesSource(
   client: Pick<OrganizationsClient, "joined" | "organizationCommunities">,
+  agentCreation?: AgentCreationPort,
 ): CommunitiesSource {
   return {
+    agentCreation,
     async list(orgId, signal) {
       const listed = await client.organizationCommunities(orgId, signal);
       const rows =

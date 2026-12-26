@@ -76,6 +76,9 @@ function oneOf<T extends string>(
 
 export type Quota = Readonly<{
   maxAgents: number;
+  /** The live agents one person may own in the organization (COL-446). Set
+   * for an organization only, and only by servers that have the limit. */
+  maxAgentsPerMember?: number;
   /** Set for an organization only. */
   maxWorkspaces: number | null;
   volumeGib: number;
@@ -84,12 +87,17 @@ export type Quota = Readonly<{
   tpm: number;
 }>;
 /** The workspace fields an admin may set; each is optional. */
-export type QuotaInput = Partial<Omit<Quota, "maxWorkspaces">>;
+export type QuotaInput = Partial<
+  Omit<Quota, "maxWorkspaces" | "maxAgentsPerMember">
+>;
 
 export function parseQuota(value: unknown): Quota {
   const raw = record(value, "quota");
   return {
     maxAgents: number(raw, "max_agents"),
+    ...(typeof raw.max_agents_per_member === "number"
+      ? { maxAgentsPerMember: raw.max_agents_per_member }
+      : {}),
     maxWorkspaces: nullableNumber(raw, "max_workspaces"),
     volumeGib: number(raw, "volume_gib"),
     monthlyBudgetUsd: number(raw, "monthly_budget_usd"),

@@ -183,3 +183,100 @@ it("answers undefined where communities/list is not served", async () => {
     await h.client.organizationCommunities("o1", h.signal),
   ).toBeUndefined();
 });
+
+const MEMBER = "5f0e0000-0000-4000-8000-000000000001";
+const LUIS = {
+  user_id: MEMBER,
+  email: "luis@acme.example",
+  name: "Luis",
+  role: "member",
+};
+const luis = {
+  userId: MEMBER,
+  email: "luis@acme.example",
+  name: "Luis",
+  role: "member",
+};
+const creation = {
+  settings: {
+    community_id: "c1",
+    agent_creation: "selected",
+    agent_creators: [LUIS, { email: "no-id@acme.example" }],
+  },
+};
+
+it("reads who may create agents in a community", async () => {
+  const h = await fixture(response(creation));
+  expect(await h.client.agentCreation("c1", h.signal)).toEqual({
+    communityId: "c1",
+    mode: "selected",
+    creators: [luis],
+  });
+  expect(h.host.request).toHaveBeenCalledWith(
+    expect.objectContaining({
+      url: route("communities/agent-creation/get"),
+      body: JSON.stringify({ community_id: "c1" }),
+    }),
+  );
+});
+
+it("sends only the changed agent creation fields", async () => {
+  const h = await fixture(response(creation));
+  await h.client.updateAgentCreation(
+    "c1",
+    { mode: "selected", creators: [MEMBER] },
+    h.signal,
+  );
+  expect(h.host.request).toHaveBeenCalledWith(
+    expect.objectContaining({
+      url: route("communities/agent-creation/update"),
+      body: JSON.stringify({
+        community_id: "c1",
+        agent_creation: "selected",
+        agent_creators: [MEMBER],
+      }),
+    }),
+  );
+});
+
+it("raises the server's own message when agent creation is refused", async () => {
+  const message = `${MEMBER} is not a member`;
+  const h = await fixture(
+    response({ error: { code: "not_community_member", message } }, 409),
+  );
+  await expect(
+    h.client.updateAgentCreation("c1", { creators: [MEMBER] }, h.signal),
+  ).rejects.toMatchObject({
+    status: 409,
+    code: "not_community_member",
+    message,
+  });
+});
+
+it("pages through the members of a community", async () => {
+  const h = await fixture(
+    response({
+      members: [LUIS, { email: "no-id@acme.example" }],
+      next_cursor: "50",
+    }),
+  );
+  expect(
+    await h.client.communityMembers(
+      "c1",
+      { query: "lu", limit: 50, cursor: "0" },
+      h.signal,
+    ),
+  ).toEqual({ members: [luis], nextCursor: "50" });
+  expect(h.host.request).toHaveBeenCalledWith(
+    expect.objectContaining({
+      url: route("communities/members/list"),
+      body: JSON.stringify({
+        community_id: "c1",
+        role: "member",
+        query: "lu",
+        limit: 50,
+        cursor: "0",
+      }),
+    }),
+  );
+});
