@@ -67,6 +67,11 @@ test("builds macOS on a standard Intel runner, both architectures", () => {
   // The arm64 pool did not acquire this job; standard (not -large/-xlarge)
   // runners only, since larger ones are billed per minute at a higher rate.
   assert.equal(job["runs-on"], "macos-15-intel");
+  // Hermit has no macOS Intel pnpm 11: the job installs the repository pins.
+  const uses = job.steps.map((step) => step.uses ?? "");
+  assert.ok(!uses.includes("./.github/actions/setup"));
+  assert.ok(uses.some((action) => action.startsWith("pnpm/action-setup@")));
+  assert.match(runs(job), /bin\/\."\$tool"-\*\.pkg/);
   assert.match(
     runs(job),
     /--target aarch64-apple-darwin --target x86_64-apple-darwin/,
