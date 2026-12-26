@@ -58,7 +58,11 @@ export const organizationBuild = () =>
 /** The gateway as native reports it: never the key. */
 export async function orgGatewayStatus(): Promise<OrgGatewayStatus> {
   try {
-    return await invoke<OrgGatewayStatus>("org_gateway_status");
+    return (
+      (await invoke<OrgGatewayStatus | undefined>("org_gateway_status")) ?? {
+        state: "unavailable",
+      }
+    );
   } catch {
     return { state: "unavailable" };
   }
@@ -73,6 +77,37 @@ export function gatewayModel(
     ? requested
     : undefined;
 }
+
+/** Claude's own model aliases, which native code maps onto the gateway's
+ * models. */
+const ALIAS = /^(default|best|opus|sonnet|haiku|opusplan)(\[1m\])?$/;
+
+/** The model an organization agent's Claude runs on when it asks for
+ * `requested` (an id or a Claude alias): that model when the gateway offers
+ * it, an alias's family model among the offered ones, else the gateway's
+ * default. `fellBack` is set when the gateway had nothing for what was asked. */
+export function resolveGatewayModel(
+  status: Pick<OrgGatewayStatus, "models" | "defaultModel">,
+  requested: string,
+): { model: string; fellBack: boolean } {
+  const offered = status.models ?? [];
+  const fallback = status.defaultModel ?? offered[0] ?? "";
+  if (offered.includes(requested)) return { model: requested, fellBack: false };
+  const alias = ALIAS.exec(requested)?.[1];
+  if (alias === "default" || alias === "best")
+    return { model: fallback, fellBack: false };
+  const word = alias === "opusplan" ? "opus" : alias;
+  const family = word
+    ? offered.find((model) => model.toLowerCase().includes(word))
+    : undefined;
+  return family
+    ? { model: family, fellBack: false }
+    : { model: fallback, fellBack: true };
+}
+
+/** The note for an owner whose agent runs on another model than it asked. */
+export const modelFallbackNote = (requested: string, used: string) =>
+  `Model ${requested} is not available in your organization; using ${used} instead.`;
 
 /** Why the gateway cannot run an agent, or undefined when it can. */
 export function refusal(status: OrgGatewayStatus) {

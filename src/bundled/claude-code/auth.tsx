@@ -20,13 +20,11 @@ import {
   ORG_GATEWAY_SECRET,
   orgGatewayStatus,
   refusal,
+  resolveGatewayModel,
 } from "../../features/agent-harness/org-gateway";
 import { PROCESS_LIMIT } from "./sessions";
 import type { ClaudeSetup } from "./setup";
 
-/** Claude's own model aliases, which `ANTHROPIC_DEFAULT_*_MODEL` maps onto
- * the organization gateway's models. */
-const ALIAS = /^(default|best|opus|sonnet|haiku|opusplan)(\[1m\])?$/;
 const NO_KEY =
   "Claude needs an Anthropic API key. Add one in Settings → Claude.";
 /** What setup says while Claude has no working setup: either way works. */
@@ -383,8 +381,8 @@ export class ClaudeAuth {
   }
 
   /** An organization agent's launch, once its gateway is ready, on a model
-   * the gateway offers: Claude's own aliases pass, as native maps them to
-   * the gateway's models; any other model is dropped for the default. */
+   * the gateway offers: an alias or an id the gateway lacks becomes the
+   * gateway's model for it, or its default. */
   private async organization(options: NonNullable<Parameters<Spawn>[1]>) {
     const status = await orgGatewayStatus();
     const why = refusal(status);
@@ -392,14 +390,9 @@ export class ClaudeAuth {
     const args = [...(options.args ?? [])];
     const at = args.indexOf("--model");
     const model = args[at + 1];
-    if (
-      at >= 0 &&
-      !(
-        model !== undefined &&
-        (status.models?.includes(model) || ALIAS.test(model))
-      )
-    )
-      args.splice(at, 2);
+    if (at >= 0)
+      if (model === undefined) args.splice(at, 1);
+      else args[at + 1] = resolveGatewayModel(status, model).model;
     return options.args ? { ...options, args } : options;
   }
 

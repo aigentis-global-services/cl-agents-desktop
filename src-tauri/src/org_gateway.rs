@@ -253,9 +253,15 @@ type Fetch = Arc<
 /// The revision of the session that is signed in now, if any.
 type Revision = Arc<dyn Fn() -> Option<String> + Send + Sync>;
 
+/// How long a kept answer is used before the server is asked again, whatever
+/// its `refresh_after`: the models the key may use change with the catalog,
+/// and the app must see that without a restart.
+const HELD_SECONDS: i64 = 300;
+
 struct Kept {
     revision: String,
     gateway: Gateway,
+    fetched_at: i64,
 }
 
 pub(crate) struct OrgGateway {
@@ -307,7 +313,10 @@ impl OrgGateway {
         };
         if !rotate {
             if let Some(held) = all.get(&slot) {
-                if now < held.gateway.refresh_after && now < held.gateway.expires_at {
+                if now < held.gateway.refresh_after
+                    && now < held.gateway.expires_at
+                    && now < held.fetched_at.saturating_add(HELD_SECONDS)
+                {
                     return Ok(held.gateway.clone());
                 }
             }
@@ -319,6 +328,7 @@ impl OrgGateway {
                     Kept {
                         revision,
                         gateway: gateway.clone(),
+                        fetched_at: now,
                     },
                 );
                 Ok(gateway)
@@ -537,9 +547,12 @@ pub(crate) fn env(
                 ("ANTHROPIC_DEFAULT_SONNET_MODEL", "sonnet"),
                 ("ANTHROPIC_DEFAULT_HAIKU_MODEL", "haiku"),
             ] {
-                if let Some(name) = family(&gateway.models, word) {
-                    set(variable, name);
-                }
+                // A family the gateway lacks maps to its default, so a Claude
+                // alias never reaches a model the key may not use.
+                set(
+                    variable,
+                    family(&gateway.models, word).unwrap_or(&gateway.default_model),
+                );
             }
             set("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "1");
         }
