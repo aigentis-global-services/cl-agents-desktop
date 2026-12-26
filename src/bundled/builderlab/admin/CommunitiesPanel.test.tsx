@@ -596,14 +596,19 @@ const people = [
 ];
 /** An in-memory Builderlab: the settings of one community and its members. */
 function builderlab(
-  initial: { mode: "everyone" | "selected" | "admins"; creators: string[] },
+  initial: {
+    mode: "everyone" | "selected" | "admins";
+    creators: string[];
+    channelCreation?: "draft" | "direct";
+  },
   refuse?: Error,
 ) {
-  const state = { ...initial };
+  const state = { channelCreation: "draft" as const, ...initial };
   const updates: unknown[] = [];
   const setting = () => ({
     communityId: COMMUNITY_GENERAL,
     mode: state.mode,
+    channelCreation: state.channelCreation,
     creators: people.filter((p) => state.creators.includes(p.userId)),
   });
   const port: AgentCreationPort = {
@@ -613,6 +618,8 @@ function builderlab(
       if (refuse) throw refuse;
       if (changes.mode) state.mode = changes.mode;
       if (changes.creators) state.creators = [...changes.creators];
+      if (changes.channelCreation)
+        state.channelCreation = changes.channelCreation;
       return setting();
     },
     communityMembers: async (_id, page) => ({
@@ -697,6 +704,55 @@ it("shows the server's message when the change is refused", async () => {
     "This community is archived.",
   );
   expect(screen.getByRole("dialog")).toBeVisible();
+});
+
+it("shows channel proposals as the default and saves a change to draft only when chosen", async () => {
+  const b = builderlab({
+    mode: "everyone",
+    creators: [],
+    channelCreation: "direct",
+  });
+  const h = mount(undefined, undefined, b.port);
+  const form = await openCreation(h);
+  expect(
+    await within(form).findByRole("radio", {
+      name: /Agents create channels directly/,
+    }),
+  ).toBeChecked();
+  await h.user.click(
+    within(form).getByRole("radio", { name: /require your acceptance/ }),
+  );
+  expect(within(form).queryByText(/2026-12-23/)).toBeNull();
+  await h.user.click(save(form));
+  await closed();
+  expect(b.updates).toEqual([{ channelCreation: "draft" }]);
+});
+
+it("warns before agents may create channels directly and saves only after confirming", async () => {
+  const b = builderlab({ mode: "everyone", creators: [] });
+  const h = mount(undefined, undefined, b.port);
+  const form = await openCreation(h);
+  expect(
+    await within(form).findByRole("radio", {
+      name: /require your acceptance/,
+    }),
+  ).toBeChecked();
+  expect(within(form).queryByText(/2026-12-23/)).toBeNull();
+  await h.user.click(
+    within(form).getByRole("radio", {
+      name: /Agents create channels directly/,
+    }),
+  );
+  const warning = within(form).getByRole("note");
+  expect(warning).toHaveTextContent("2026-12-23");
+  expect(warning).toHaveTextContent("12 channels");
+  expect(warning).toHaveTextContent("without asking anyone");
+  expect(b.updates).toEqual([]);
+  await h.user.click(
+    within(form).getByRole("button", { name: "Confirm and save" }),
+  );
+  await closed();
+  expect(b.updates).toEqual([{ channelCreation: "direct" }]);
 });
 
 it("omits the organization's limit for a community administrator", async () => {

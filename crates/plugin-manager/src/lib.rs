@@ -443,6 +443,12 @@ const BUILDERLAB_FI_ROUTES: &[&str] = &[
     "v3/beekeeper/get-agent-turn-status",
     "v3/beekeeper/list-agent-sessions",
     "v3/beekeeper/get-agent-session-messages",
+    // Agent and channel proposals the owner reviews (guided agent creation,
+    // COL-447; channel drafts, COL-450).
+    "v3/beekeeper/list-agent-drafts",
+    "v3/beekeeper/update-agent-draft",
+    "v3/beekeeper/approve-agent-draft",
+    "v3/beekeeper/reject-agent-draft",
     "GET v1/auth/me",
     "v1/colmenis/nostr-identities/current",
     "v1/colmenis/nostr-identities/delete",
@@ -3292,6 +3298,23 @@ mod tests {
             "v1/colmenis/communities/agent-creation/get",
             "v1/colmenis/communities/agent-creation/update",
             "v1/colmenis/communities/members/list",
+        ] {
+            assert!(
+                super::BUILDERLAB_FI_ROUTES.contains(&path),
+                "missing {path}"
+            );
+        }
+    }
+
+    /// Agent and channel drafts (COL-447, COL-450): the app lists, saves,
+    /// approves and rejects them with the native session.
+    #[test]
+    fn builderlab_routes_include_the_agent_draft_routes() {
+        for path in [
+            "v3/beekeeper/list-agent-drafts",
+            "v3/beekeeper/update-agent-draft",
+            "v3/beekeeper/approve-agent-draft",
+            "v3/beekeeper/reject-agent-draft",
         ] {
             assert!(
                 super::BUILDERLAB_FI_ROUTES.contains(&path),

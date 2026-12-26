@@ -6,6 +6,7 @@ import { LoadingRegion } from "../../../shared/design-system/ui/LoadingRegion";
 import { Radio, RadioGroup } from "../../../shared/design-system/ui/RadioGroup";
 import { SearchField } from "../../../shared/design-system/ui/SearchField";
 import type {
+  AgentChannelCreation,
   AgentCreation,
   AgentCreationMode,
   CommunityPerson,
@@ -36,6 +37,25 @@ const MODES: readonly {
     value: "admins",
     label: "Admins only",
     description: "Only the administrators of the community.",
+  },
+];
+
+// Colmenis addition (COL-450, ADR D98): how agents make channels.
+const CHANNEL_MODES: readonly {
+  value: AgentChannelCreation;
+  label: string;
+  description: string;
+}[] = [
+  {
+    value: "draft",
+    label: "Agent channel proposals require your acceptance",
+    description:
+      "An agent proposes a channel and the person who asked creates it, with their own account.",
+  },
+  {
+    value: "direct",
+    label: "Agents create channels directly",
+    description: "Every agent of this community creates channels on its own.",
   },
 ];
 
@@ -103,7 +123,7 @@ export function AgentCreationForm({
         </div>
       ) : (
         <Editor
-          key={`${current.state.value.mode}:${current.state.value.creators
+          key={`${current.state.value.mode}:${current.state.value.channelCreation}:${current.state.value.creators
             .map((person) => person.userId)
             .join(",")}`}
           source={source}
@@ -143,9 +163,14 @@ function Editor({
   const [creators, setCreators] = useState<readonly CommunityPerson[]>(
     start.creators,
   );
+  const [channelCreation, setChannelCreation] = useState(start.channelCreation);
   const startIds = start.creators.map((person) => person.userId);
   const ids = creators.map((person) => person.userId);
-  const changed = mode !== start.mode || !sameSet(ids, startIds);
+  const channelsChanged = channelCreation !== start.channelCreation;
+  const changed =
+    mode !== start.mode || !sameSet(ids, startIds) || channelsChanged;
+  // Turning direct creation on asks for one more click, after the warning.
+  const confirming = channelsChanged && channelCreation === "direct";
 
   const save = async () => {
     const saved = await run(async (signal) => {
@@ -154,6 +179,7 @@ function Editor({
         {
           ...(mode !== start.mode ? { mode } : {}),
           ...(!sameSet(ids, startIds) ? { creators: ids } : {}),
+          ...(channelsChanged ? { channelCreation } : {}),
         },
         signal,
       );
@@ -205,6 +231,32 @@ function Editor({
           again if you choose Selected members.
         </p>
       )}
+      <Field label="How agents create channels" nativeLabel={false}>
+        <RadioGroup
+          aria-label="How agents create channels"
+          value={channelCreation}
+          onValueChange={(value) =>
+            setChannelCreation(value as AgentChannelCreation)
+          }
+        >
+          {CHANNEL_MODES.map((choice) => (
+            <Radio
+              key={choice.value}
+              value={choice.value}
+              variant="card"
+              label={choice.label}
+              description={choice.description}
+            />
+          ))}
+        </RadioGroup>
+      </Field>
+      {confirming && (
+        <p role="note" className="m-0 text-body-sm text-danger">
+          On 2026-12-23 an agent created 12 channels without asking anyone. With
+          this setting every agent of this community can create channels without
+          asking anyone. Only continue if you want that.
+        </p>
+      )}
       {error !== undefined && (
         <ErrorLine error={error} message={words(error)} />
       )}
@@ -215,7 +267,7 @@ function Editor({
           disabled={!changed || pending}
           onClick={() => void save()}
         >
-          Save changes
+          {confirming ? "Confirm and save" : "Save changes"}
         </Button>
       </div>
     </div>

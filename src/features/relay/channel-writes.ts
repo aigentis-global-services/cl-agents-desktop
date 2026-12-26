@@ -754,11 +754,20 @@ export function createChannelWrites(
         /** NIP-CL system channel: left out of reads that do not name it. */
         system?: boolean | undefined;
         migration?: string | undefined;
+        /** Colmenis addition (COL-450): a forum, and the people and agents the
+         * relay adds in the create, as `p` tags (at most 32). */
+        channelType?: "stream" | "forum" | undefined;
+        members?: readonly string[] | undefined;
       }> = {},
     ) {
       writer();
       identifier(id);
       const { migration } = options;
+      const members = [...new Set(options.members ?? [])];
+      if (members.length > 32)
+        throw new Error("A channel starts with at most 32 members.");
+      if (members.some((key) => !/^[0-9a-f]{64}$/.test(key)))
+        throw new Error("Each initial member must be a public key.");
       if (migration !== undefined && !isMigrationSource(migration))
         throw new Error("Use a nonempty migration source.");
       const labelTags = channelLabelTags(options.labels ?? []);
@@ -785,11 +794,15 @@ export function createChannelWrites(
             ["h", id],
             ["name", name],
             ["visibility", visibility],
-            ["channel_type", options.system ? "system" : "stream"],
+            [
+              "channel_type",
+              options.system ? "system" : (options.channelType ?? "stream"),
+            ],
             ...(about ? [["about", about]] : []),
             ...(ttlSeconds ? [["ttl", String(ttlSeconds)]] : []),
             ...labelTags,
             ...(migration ? [["migration", migration]] : []),
+            ...members.map((key) => ["p", key]),
           ],
         },
         undefined,

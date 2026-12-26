@@ -1541,6 +1541,8 @@ export type RemoteAgentType = Readonly<{
    * owner reviews them. Approving a creation makes the agent unattested; the
    * app then sets it up as it does after `provision`. */
   drafts?: RemoteDrafts;
+  /** Colmenis addition (COL-450): channels agents in the cloud proposed. */
+  channelDrafts?: import("./channel-drafts").RemoteChannelDrafts;
 }>;
 /** A hosted agent's instructions, read and replaced through its provider. */
 export type HostedInstructions = Readonly<{

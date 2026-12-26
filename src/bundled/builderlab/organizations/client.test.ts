@@ -211,11 +211,49 @@ it("reads who may create agents in a community", async () => {
     communityId: "c1",
     mode: "selected",
     creators: [luis],
+    channelCreation: "draft",
   });
   expect(h.host.request).toHaveBeenCalledWith(
     expect.objectContaining({
       url: route("communities/agent-creation/get"),
       body: JSON.stringify({ community_id: "c1" }),
+    }),
+  );
+});
+
+it("reads how agents create channels, draft for an older server", async () => {
+  const withIt = await fixture(
+    response({
+      settings: { ...creation.settings, agent_channel_creation: "direct" },
+    }),
+  );
+  expect(
+    (await withIt.client.agentCreation("c1", withIt.signal)).channelCreation,
+  ).toBe("direct");
+  const unknown = await fixture(
+    response({
+      settings: { ...creation.settings, agent_channel_creation: "other" },
+    }),
+  );
+  expect(
+    (await unknown.client.agentCreation("c1", unknown.signal)).channelCreation,
+  ).toBe("draft");
+});
+
+it("sends the channel creation mode alone when only it changed", async () => {
+  const h = await fixture(response(creation));
+  await h.client.updateAgentCreation(
+    "c1",
+    { channelCreation: "direct" },
+    h.signal,
+  );
+  expect(h.host.request).toHaveBeenCalledWith(
+    expect.objectContaining({
+      url: route("communities/agent-creation/update"),
+      body: JSON.stringify({
+        community_id: "c1",
+        agent_channel_creation: "direct",
+      }),
     }),
   );
 });
