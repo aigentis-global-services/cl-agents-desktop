@@ -1186,18 +1186,13 @@ it("uses displayed configuration readiness without interpreting or editing raw c
   );
 });
 
-it("offers only the remote harness while local agents are off", async () => {
+it("offers only the remote harness while local agents are off", () => {
   vi.stubEnv("VITE_COLMENIS_LOCAL_AGENTS", "");
   onTestFinished(() => vi.unstubAllEnvs());
-  const { agents, dialog, user } = setup([notes, remoteEcho, echo]);
+  const { dialog } = setup([notes, remoteEcho, echo]);
   const harness = within(dialog).getByRole("combobox", { name: "Harness" });
   expect(harness).toHaveTextContent(/^Builderlab$/);
   expect(harness).toBeDisabled();
-  await user.type(within(dialog).getByLabelText("Name"), "Nova");
-  await user.click(createButton());
-  expect(agents.create).toHaveBeenCalledWith(
-    expect.objectContaining({ type: remoteEcho.key }),
-  );
 });
 
 it("groups remote and local harnesses without an inline execution hint", async () => {

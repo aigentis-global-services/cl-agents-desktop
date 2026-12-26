@@ -112,12 +112,39 @@ function RoutedDefaults({
   );
 }
 
-it("hides local harness defaults while local agents are off", () => {
+const noAgents: { type: string }[] = [];
+
+it("while local agents are off, hides setup for a harness that isn't installed but keeps installed and in-use ones", () => {
   vi.stubEnv("VITE_COLMENIS_LOCAL_AGENTS", "");
   onTestFinished(() => vi.unstubAllEnvs());
-  const { agents } = fixture();
-  render(<AgentDefaults agents={agents} />);
-  expect(screen.queryByRole("button", { name: /Echo/ })).not.toBeInTheDocument();
+  const needsSetup = fixture({ readiness: "attention" });
+  const list = (rows: { type: string }[]) =>
+    ({
+      ...needsSetup.agents,
+      snapshot: () => ({ agents: rows }),
+    }) as unknown as Agents;
+  const view = render(<AgentDefaults agents={list(noAgents)} />);
+  expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  view.unmount();
+  render(<AgentDefaults agents={list([{ type: "local/echo" }])} />);
+  expect(
+    screen.getByRole("button", { name: /Set up Echo/ }),
+  ).toBeInTheDocument();
+  cleanup();
+  const ready = fixture();
+  render(
+    <AgentDefaults
+      agents={
+        {
+          ...ready.agents,
+          snapshot: () => ({ agents: noAgents }),
+        } as unknown as Agents
+      }
+    />,
+  );
+  expect(
+    screen.getByRole("button", { name: "Echo, ready" }),
+  ).toBeInTheDocument();
 });
 
 it("keeps an unrouted provider a local dialog that Back does not close", async () => {

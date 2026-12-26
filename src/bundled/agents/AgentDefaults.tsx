@@ -5,7 +5,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { creatableTypes } from "../../features/agents/local-agents";
+import { localAgentsEnabled } from "../../features/agents/local-agents";
 import type {
   Agents,
   RegisteredAgentType,
@@ -22,6 +22,8 @@ import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
 import { ProviderDialog } from "./ProviderDialog";
 import type { PageNavigation } from "../../features/navigation/service";
 
+const NONE: readonly never[] = [];
+
 export function AgentDefaults({
   agents,
   navigation,
@@ -31,14 +33,23 @@ export function AgentDefaults({
   navigation?: PageNavigation | undefined;
   onProvider?: ((provider?: string) => void) | undefined;
 }) {
-  const registered = useSyncExternalStore(
+  const types = useSyncExternalStore(
     agents.subscribe,
     agents.types,
     agents.types,
   );
-  // Local harnesses' install and sign-in defaults stay hidden while the build
-  // doesn't create local agents.
-  const types = useMemo(() => creatableTypes(registered), [registered]);
+  // While the build doesn't create local agents, a local harness that isn't
+  // installed hides its setup; installed ones and those an existing agent uses
+  // keep their row, so those agents stay signed in.
+  const agentRows = useSyncExternalStore(
+    agents.subscribe,
+    () => (localAgentsEnabled() ? NONE : agents.snapshot().agents),
+    () => NONE,
+  );
+  const inUse = useMemo(
+    () => new Set(agentRows.map((agent) => agent.type)),
+    [agentRows],
+  );
   useEffect(() => {
     for (const { provider } of types) {
       if (!provider) continue;
@@ -77,6 +88,7 @@ export function AgentDefaults({
               <ProviderDefaults
                 type={type}
                 provider={type.provider}
+                inUse={inUse.has(type.key)}
                 navigation={navigation}
                 onProvider={onProvider}
               />
@@ -91,11 +103,13 @@ export function AgentDefaults({
 function ProviderDefaults({
   type,
   provider,
+  inUse,
   navigation,
   onProvider,
 }: {
   type: RegisteredAgentType;
   provider: NonNullable<RegisteredAgentType["provider"]>;
+  inUse: boolean;
   navigation?: PageNavigation | undefined;
   onProvider?: ((provider?: string) => void) | undefined;
 }) {
@@ -129,6 +143,11 @@ function ProviderDefaults({
       ? (state.attentionLabel ?? `Set up ${type.title}`)
       : type.title;
   const Icon = type.icon;
+  const notInstalled =
+    !localAgentsEnabled() &&
+    !type.remote &&
+    !inUse &&
+    state.readiness === "attention";
   const DefaultControl = provider.DefaultControl;
   const select = () => {
     if (state.readiness === "attention" && provider.attentionAction) {
@@ -141,6 +160,7 @@ function ProviderDefaults({
     }
     setOpen(true);
   };
+  if (notInstalled) return null;
   return (
     <>
       <PreferenceRow
