@@ -62,22 +62,62 @@ test("only the main-only dev environment's job reads the key and publishes", () 
   }
 });
 
-test("builds macOS on a standard Intel runner, both architectures", () => {
+test("builds each macOS architecture in its own Intel job", () => {
   const job = workflow.jobs.macos;
   // The arm64 pool did not acquire this job; standard (not -large/-xlarge)
   // runners only, since larger ones are billed per minute at a higher rate.
   assert.equal(job["runs-on"], "macos-15-intel");
+  // Both architectures in one job exceeded 90 minutes on a cold cache, so
+  // each builds in parallel, and one failing leg still lets the other finish
+  // and save its cache for the next run.
+  assert.deepEqual(job.strategy.matrix.include, [
+    { target: "aarch64-apple-darwin", arch: "aarch64", lipo: "arm64" },
+    { target: "x86_64-apple-darwin", arch: "x64", lipo: "x86_64" },
+  ]);
+  assert.equal(job.strategy["fail-fast"], false);
   // Hermit has no macOS Intel pnpm 11: the job installs the repository pins.
   const uses = job.steps.map((step) => step.uses ?? "");
   assert.ok(!uses.includes("./.github/actions/setup"));
   assert.ok(uses.some((action) => action.startsWith("pnpm/action-setup@")));
   assert.match(runs(job), /bin\/\."\$tool"-\*\.pkg/);
-  assert.match(
-    runs(job),
-    /--target aarch64-apple-darwin --target x86_64-apple-darwin/,
+  assert.match(runs(job), /--target "\$TARGET"/);
+  assert.match(runs(job), /build_leg "\$TARGET" "\$ARCH" "\$LIPO"/);
+  const upload = job.steps.find((step) =>
+    step.uses?.startsWith("actions/upload-artifact@"),
   );
-  assert.match(runs(job), /build_leg aarch64-apple-darwin aarch64 arm64/);
-  assert.match(runs(job), /build_leg x86_64-apple-darwin x64 x86_64/);
+  assert.match(upload.with.name, /^dev-macos-\$\{\{ matrix\.arch \}\}$/);
+  assert.match(
+    upload.with.path,
+    /^dev-assets\/macos-\$\{\{ matrix\.arch \}\}\/$/,
+  );
+});
+
+test("keeps each build's Rust cache even when the build fails or times out", () => {
+  for (const name of ["macos", "windows"]) {
+    const job = workflow.jobs[name];
+    const cache = job.steps.find((step) =>
+      step.uses?.startsWith("Swatinem/rust-cache@"),
+    );
+    assert.equal(cache.with["cache-on-failure"], true, name);
+    assert.match(
+      cache.with["save-if"],
+      /^\$\{\{ github\.ref == 'refs\/heads\/main' \}\}$/,
+      name,
+    );
+    // The build step times out before the job does, so the cache post step
+    // still runs and has time to upload.
+    const build = job.steps.find((step) => step["timeout-minutes"]);
+    assert.ok(build.run.includes("pnpm tauri build"), name);
+    assert.ok(build["timeout-minutes"] + 20 <= job["timeout-minutes"], name);
+  }
+  // Matrix legs need their own cache: the automatic key ignores the matrix.
+  assert.match(
+    workflow.jobs.macos.steps.find((step) =>
+      step.uses?.startsWith("Swatinem/rust-cache@"),
+    ).with.key,
+    /^macos-intel-colmenis-dev-\$\{\{ matrix\.arch \}\}$/,
+  );
+  assert.equal(workflow.jobs.macos["timeout-minutes"], 150);
 });
 
 test("skips an idle day but retries after a failed run, one build at a time", () => {
@@ -102,6 +142,18 @@ test("publishes every platform of one version or none", () => {
   const job = workflow.jobs.sign_and_publish;
   assert.deepEqual(job.needs, ["version", "macos", "windows"]);
   assert.equal(job.if, "github.ref == 'refs/heads/main'");
+  assert.equal(
+    job.steps.find((step) =>
+      step.uses?.startsWith("actions/download-artifact@"),
+    ).with.pattern,
+    "dev-*",
+  );
+  for (const platform of [
+    "dev-macos-aarch64",
+    "dev-macos-x64",
+    "dev-windows-x64",
+  ])
+    assert.ok(runs(job).includes(platform), platform);
   for (const asset of [
     "aarch64.app.tar.gz",
     "x64.app.tar.gz",
