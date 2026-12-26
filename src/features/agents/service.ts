@@ -2170,9 +2170,12 @@ export type Agents = {
   /** Reads the pending proposals again; safe to call often. */
   refreshAgentDrafts(): Promise<void>;
   /** Approves a proposal at the provider, and for a creation sets the new
-   * agent up here. */
-  approveAgentDraft(id: string): Promise<void>;
+   * agent up here. `"sent_to_admins"` when the person may not create agents
+   * in the community, so its administrators answer it (D97). */
+  approveAgentDraft(id: string): Promise<"sent_to_admins" | undefined>;
   rejectAgentDraft(id: string): Promise<void>;
+  /** Sets up here the agent an administrator approved for the person (D97). */
+  finishRequestedDraft(id: string): Promise<void>;
   /** Identities earlier agent systems saved on this machine that are not
    * Agents yet, the classic app's teams with all their members, and which of those
    * members are already in Yours. */
@@ -6239,12 +6242,21 @@ export class AgentsService extends Service implements Agents {
       if (this.draftState.status !== "ready")
         this.setDrafts({ ...this.draftState, status: "loading" });
       try {
-        const listed = await drafts.list({
-          signal: AbortSignal.timeout(30_000),
-        });
+        const signal = AbortSignal.timeout(30_000);
+        const [listed, requested] = await Promise.all([
+          drafts.list({ signal }),
+          // The requests sent to administrators are extra: a failure leaves
+          // the last ones read.
+          drafts.requested
+            ? drafts
+                .requested({ signal })
+                .catch(() => this.draftState.requested ?? [])
+            : [],
+        ]);
         this.setDrafts({
           status: "ready",
           drafts: listed.filter((draft) => draft.status === "pending"),
+          requested,
         });
       } catch (error) {
         this.setDrafts({
@@ -6275,13 +6287,13 @@ export class AgentsService extends Service implements Agents {
       throw error;
     }
   }
-  async approveAgentDraft(id: string) {
+  async approveAgentDraft(id: string): Promise<"sent_to_admins" | undefined> {
     const draft = this.draftState.drafts.find((item) => item.id === id);
     const type = this.types().find((entry) => entry.remote?.drafts);
     const drafts = type?.remote?.drafts;
     if (!draft || !type || !drafts)
       throw new Error("No such pending agent proposal");
-    if (this.approving.has(id)) return;
+    if (this.approving.has(id)) return undefined;
     // A creation is set up here, so its community must be connected before
     // the runtime makes the agent.
     const origin = draft.community ? originOf(draft.community) : undefined;
@@ -6297,7 +6309,19 @@ export class AgentsService extends Service implements Agents {
         drafts.approve({ draftId: id, signal: AbortSignal.timeout(60_000) }),
       );
       this.dropDraft(id);
-      if (draft.action !== "create") return;
+      if (approved.draft.status === "pending_admin_approval") {
+        this.setDrafts({
+          ...this.draftState,
+          requested: [
+            { draft: approved.draft, agent: undefined },
+            ...(this.draftState.requested ?? []).filter(
+              (item) => item.draft.id !== id,
+            ),
+          ],
+        });
+        return "sent_to_admins";
+      }
+      if (draft.action !== "create") return undefined;
       if (!approved.agent || !binding || !origin)
         throw new Error(
           "The agent was created, but its setup did not start. Finish it in Agents.",
@@ -6315,6 +6339,47 @@ export class AgentsService extends Service implements Agents {
           `${approved.agent.name} was created, but its setup did not finish: ${message(error)}. Finish it in Agents.`,
         );
       }
+    } finally {
+      this.approving.delete(id);
+    }
+    return undefined;
+  }
+  async finishRequestedDraft(id: string) {
+    const item = this.draftState.requested?.find(
+      (entry) => entry.draft.id === id,
+    );
+    const type = this.types().find((entry) => entry.remote?.drafts);
+    const agent = item?.agent;
+    if (!item || !type || !agent || item.draft.status !== "approved")
+      throw new Error("No such approved agent request");
+    if (this.approving.has(id)) return;
+    const origin = item.draft.community
+      ? originOf(item.draft.community)
+      : undefined;
+    const binding = origin ? this.bound.get(origin)?.binding : undefined;
+    if (!origin || !binding || binding.controller.signal.aborted)
+      throw new Error("Connect to the agent's community first.");
+    this.approving.add(id);
+    try {
+      await this.keepProvisioned({
+        type: type.key,
+        binding,
+        community: wssOf(origin),
+        name: agent.name,
+        pubkey: agent.pubkey,
+      });
+      this.setDrafts({
+        ...this.draftState,
+        requested: (this.draftState.requested ?? []).map((entry) =>
+          entry.draft.id === id
+            ? { ...entry, agent: { ...agent, status: "active" } }
+            : entry,
+        ),
+      });
+    } catch (error) {
+      throw new Error(
+        `${agent.name} was created, but its setup did not finish: ${message(error)}. Finish it in Agents.`,
+      );
     } finally {
       this.approving.delete(id);
     }

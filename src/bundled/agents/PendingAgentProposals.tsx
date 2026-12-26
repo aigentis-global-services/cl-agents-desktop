@@ -1,5 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import type { AgentDraft } from "../../features/agents/agent-drafts";
+import type {
+  AgentDraft,
+  RequestedDraft,
+} from "../../features/agents/agent-drafts";
 import type { Agents } from "../../features/agents/service";
 import { Button } from "../../shared/design-system/ui/Button";
 import { CountBadge } from "../../shared/design-system/ui/CountBadge";
@@ -47,41 +50,132 @@ function title(draft: AgentDraft) {
     : `Change ${draft.targetName ?? draft.name ?? "an agent"}`;
 }
 
-/** Proposals waiting for the owner, each opened in a review that answers it. */
+const REQUEST_STATUS: Record<AgentDraft["status"], string> = {
+  pending: "Waiting for you",
+  pending_admin_approval: "Waiting for an administrator",
+  approved: "Approved",
+  rejected: "Rejected",
+  expired: "Expired",
+};
+
+/** Proposals waiting for the owner, each opened in a review that answers it,
+ * and the ones sent to the community's administrators (D97). */
 export function PendingAgentProposals({ agents }: { agents: Agents }) {
-  const { drafts, status, error } = useAgentDrafts(agents);
+  const { drafts, status, error, requested = [] } = useAgentDrafts(agents);
   const [openId, setOpenId] = useState<string>();
+  const [notice, setNotice] = useState("");
   const open = drafts.find((draft) => draft.id === openId);
-  if (!drafts.length && status !== "error") return null;
+  if (!drafts.length && !requested.length && status !== "error") return null;
+  return (
+    <>
+      {(drafts.length > 0 || status === "error") && (
+        <section
+          aria-label="Pending agent proposals"
+          className="mb-4 grid gap-2 rounded-lg border border-default p-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="m-0 flex items-center gap-2 text-body-sm font-medium">
+              Pending agent proposals
+              <CountBadge
+                count={drafts.length}
+                label={`${drafts.length} pending agent proposals`}
+              />
+            </h2>
+            {status === "error" && (
+              <Button
+                variant="subtle"
+                onClick={() => void agents.refreshAgentDrafts()}
+              >
+                Try again
+              </Button>
+            )}
+          </div>
+          {status === "error" && (
+            <p role="alert" className="m-0 text-body-sm text-danger">
+              {error ?? "Could not read agent proposals."}
+            </p>
+          )}
+          <ul className="m-0 grid list-none gap-2 p-0">
+            {drafts.map((draft) => (
+              <li
+                key={draft.id}
+                className="flex items-center justify-between gap-3"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate text-body-sm">
+                    {title(draft)}
+                  </span>
+                  <span className="block truncate text-caption text-secondary">
+                    Proposed by {draft.requestedByName}
+                    {expires(draft) ? ` · ${expires(draft)}` : ""}
+                  </span>
+                </span>
+                <Button variant="subtle" onClick={() => setOpenId(draft.id)}>
+                  Review
+                </Button>
+              </li>
+            ))}
+          </ul>
+          {open && (
+            <DraftReview
+              key={open.id}
+              agents={agents}
+              draft={open}
+              onClose={(outcome) => {
+                setOpenId(undefined);
+                if (outcome === "sent_to_admins")
+                  setNotice(
+                    "You can't create agents in this community, so the proposal was sent to its administrators. Their answer appears here.",
+                  );
+              }}
+            />
+          )}
+        </section>
+      )}
+      {requested.length > 0 && (
+        <AgentRequests agents={agents} requested={requested} notice={notice} />
+      )}
+    </>
+  );
+}
+
+/** The proposals sent to the community's administrators, and the agents they
+ * approved, which are set up here. */
+function AgentRequests({
+  agents,
+  requested,
+  notice,
+}: {
+  agents: Agents;
+  requested: readonly RequestedDraft[];
+  notice: string;
+}) {
+  const [pending, setPending] = useState<string>();
+  const [error, setError] = useState("");
+  const finish = async (id: string) => {
+    setPending(id);
+    setError("");
+    try {
+      await agents.finishRequestedDraft(id);
+    } catch (reason) {
+      setError(message(reason));
+    } finally {
+      setPending(undefined);
+    }
+  };
   return (
     <section
-      aria-label="Pending agent proposals"
+      aria-label="Agent requests"
       className="mb-4 grid gap-2 rounded-lg border border-default p-3"
     >
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="m-0 flex items-center gap-2 text-body-sm font-medium">
-          Pending agent proposals
-          <CountBadge
-            count={drafts.length}
-            label={`${drafts.length} pending agent proposals`}
-          />
-        </h2>
-        {status === "error" && (
-          <Button
-            variant="subtle"
-            onClick={() => void agents.refreshAgentDrafts()}
-          >
-            Try again
-          </Button>
-        )}
-      </div>
-      {status === "error" && (
-        <p role="alert" className="m-0 text-body-sm text-danger">
-          {error ?? "Could not read agent proposals."}
+      <h2 className="m-0 text-body-sm font-medium">Agent requests</h2>
+      {notice && (
+        <p role="status" className="m-0 text-body-sm text-secondary">
+          {notice}
         </p>
       )}
       <ul className="m-0 grid list-none gap-2 p-0">
-        {drafts.map((draft) => (
+        {requested.map(({ draft, agent }) => (
           <li
             key={draft.id}
             className="flex items-center justify-between gap-3"
@@ -91,23 +185,26 @@ export function PendingAgentProposals({ agents }: { agents: Agents }) {
                 {title(draft)}
               </span>
               <span className="block truncate text-caption text-secondary">
-                Proposed by {draft.requestedByName}
-                {expires(draft) ? ` · ${expires(draft)}` : ""}
+                {REQUEST_STATUS[draft.status]}
               </span>
             </span>
-            <Button variant="subtle" onClick={() => setOpenId(draft.id)}>
-              Review
-            </Button>
+            {draft.status === "approved" && agent?.status === "unattested" && (
+              <Button
+                variant="subtle"
+                loading={pending === draft.id}
+                disabled={!!pending}
+                onClick={() => void finish(draft.id)}
+              >
+                Finish setup
+              </Button>
+            )}
           </li>
         ))}
       </ul>
-      {open && (
-        <DraftReview
-          key={open.id}
-          agents={agents}
-          draft={open}
-          onClose={() => setOpenId(undefined)}
-        />
+      {error && (
+        <p role="alert" className="m-0 text-body-sm text-danger">
+          {error}
+        </p>
       )}
     </section>
   );
@@ -120,7 +217,7 @@ function DraftReview({
 }: {
   agents: Agents;
   draft: AgentDraft;
-  onClose(): void;
+  onClose(outcome?: "sent_to_admins"): void;
 }) {
   const [pending, setPending] = useState<"approve" | "reject">();
   const [error, setError] = useState("");
@@ -128,9 +225,12 @@ function DraftReview({
     setPending(choice);
     setError("");
     try {
-      if (choice === "approve") await agents.approveAgentDraft(draft.id);
-      else await agents.rejectAgentDraft(draft.id);
-      onClose();
+      if (choice === "approve")
+        onClose(await agents.approveAgentDraft(draft.id));
+      else {
+        await agents.rejectAgentDraft(draft.id);
+        onClose();
+      }
     } catch (reason) {
       setError(message(reason));
       setPending(undefined);

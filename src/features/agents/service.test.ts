@@ -15886,6 +15886,63 @@ it("drops a proposal the runtime says is resolved, and reports it", async () => 
   expect(remote.activate).not.toHaveBeenCalled();
 });
 
+it("sends a proposal the person may not create to the administrators, then sets up the agent they approve", async () => {
+  const { service, plugin, authorize } = await setup();
+  const { type, remote } = cloud();
+  const approvedAgent = {
+    id: "a1",
+    name: "Sky",
+    pubkey: hostedKey,
+    status: "unattested",
+  };
+  const requested = vi.fn(
+    async (): Promise<
+      readonly {
+        draft: ReturnType<typeof proposal>;
+        agent: typeof approvedAgent | undefined;
+      }[]
+    > => [],
+  );
+  const drafts = {
+    list: vi.fn(async () => [proposal()]),
+    approve: vi.fn(async () => ({
+      draft: proposal({ status: "pending_admin_approval" }),
+      agent: undefined,
+    })),
+    reject: vi.fn(async () => proposal({ status: "rejected" })),
+    requested,
+  };
+  plugin.agents.register({ ...type, remote: { ...remote, drafts } });
+  await service.refreshAgentDrafts();
+  expect(requested).toHaveBeenCalled();
+  await expect(service.approveAgentDraft("draft-1")).resolves.toBe(
+    "sent_to_admins",
+  );
+  // Nothing was created or attested; it waits for the administrators.
+  expect(remote.activate).not.toHaveBeenCalled();
+  expect(service.agentDrafts().drafts).toEqual([]);
+  expect(
+    service.agentDrafts().requested?.map((item) => item.draft.status),
+  ).toEqual(["pending_admin_approval"]);
+
+  // An administrator approved it: the agent is the person's, set up here.
+  requested.mockResolvedValue([
+    { draft: proposal({ status: "approved" }), agent: approvedAgent },
+  ]);
+  drafts.list.mockResolvedValue([]);
+  await service.refreshAgentDrafts();
+  await service.finishRequestedDraft("draft-1");
+  expect(authorize).toHaveBeenCalledWith(hostedKey, expect.any(AbortSignal));
+  expect(remote.activate).toHaveBeenCalledWith(
+    expect.objectContaining({ pubkey: hostedKey, name: "Sky" }),
+  );
+  expect(service.find(hostedKey)).toMatchObject({ name: "Sky" });
+  expect(service.agentDrafts().requested?.[0]?.agent?.status).toBe("active");
+  await expect(service.finishRequestedDraft("draft-2")).rejects.toThrow(
+    "No such approved agent request",
+  );
+});
+
 it("rejects a proposal at the runtime and removes it", async () => {
   const { service, plugin } = await setup();
   const { type, remote } = cloud();

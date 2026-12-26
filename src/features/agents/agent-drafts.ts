@@ -3,7 +3,14 @@
 export type AgentDraft = Readonly<{
   id: string;
   action: "create" | "update";
-  status: "pending" | "approved" | "rejected" | "expired";
+  /** `pending_admin_approval`: the person may not create agents in the
+   * community, so its administrators answer it (D97). */
+  status:
+    | "pending"
+    | "pending_admin_approval"
+    | "approved"
+    | "rejected"
+    | "expired";
   community: string | undefined;
   requestId: string;
   requestedByName: string;
@@ -28,9 +35,15 @@ export type ApprovedDraft = Readonly<{
     | undefined;
 }>;
 
+/** A proposal the person sent to their community's administrators (D97),
+ * with the agent an approval created for them. */
+export type RequestedDraft = ApprovedDraft;
+
 export type AgentDraftsState = Readonly<{
   status: "idle" | "loading" | "ready" | "error";
   drafts: readonly AgentDraft[];
+  /** Sent to the administrators: waiting, or answered in the last 7 days. */
+  requested?: readonly RequestedDraft[];
   error?: string;
 }>;
 
@@ -45,6 +58,10 @@ export type RemoteDrafts = Readonly<{
   reject(
     input: Readonly<{ draftId: string; signal: AbortSignal }>,
   ): Promise<AgentDraft>;
+  /** The proposals the person sent to their administrators (D97). */
+  requested?(
+    input: Readonly<{ signal: AbortSignal }>,
+  ): Promise<readonly RequestedDraft[]>;
 }>;
 
 const text = (value: unknown) =>
@@ -63,9 +80,13 @@ export function parseAgentDraft(value: unknown): AgentDraft {
     typeof row !== "object" ||
     !text(row.draft_id) ||
     (row.action !== "create" && row.action !== "update") ||
-    !["pending", "approved", "rejected", "expired"].includes(
-      String(row.status),
-    ) ||
+    ![
+      "pending",
+      "pending_admin_approval",
+      "approved",
+      "rejected",
+      "expired",
+    ].includes(String(row.status)) ||
     (payload !== undefined && (payload === null || typeof payload !== "object"))
   )
     throw new Error("Builderlab returned an invalid agent draft.");
@@ -98,6 +119,10 @@ const DRAFT_ERRORS: Record<string, string> = {
   pending_registration:
     "Finish setup for an existing agent before approving another.",
   community_unavailable: "This community is not available right now.",
+  draft_awaiting_admin:
+    "This proposal is waiting for your community's administrators.",
+  requester_not_member:
+    "You are no longer a member of this community, so the agent can't be created for you.",
 };
 
 /** User-facing text for a runtime refusal of a draft route. */
@@ -114,4 +139,5 @@ export const DRAFT_GONE = new Set([
   "not_found",
   "draft_resolved",
   "draft_expired",
+  "draft_awaiting_admin",
 ]);

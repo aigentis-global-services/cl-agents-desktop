@@ -7,6 +7,7 @@ import {
 import { integrationFailureText } from "./integration-text";
 import {
   InvalidReply,
+  parseAdminAgentDraft,
   parseAgent,
   parseLocalAgent,
   parseConnection,
@@ -100,6 +101,18 @@ const MESSAGES: Record<string, string> = {
   directory_unavailable: "The member directory isn’t available.",
   api_unavailable:
     "The organization admin service isn’t available on this server yet.",
+  draft_resolved: "This request was already answered. Reload to see it.",
+  draft_expired:
+    "This request expired. The person can ask their agent to propose it again.",
+  requester_not_member:
+    "The person who asked is no longer a member of the community, so the agent can’t be created for them.",
+  limit_reached:
+    "The person who asked already has as many agents as the organization allows.",
+  name_conflict: "Another agent already has this name. Ask for another name.",
+  pending_registration:
+    "The person who asked has an agent whose setup isn’t finished. They need to finish it first.",
+  community_unavailable: "This community isn’t available right now.",
+  model_not_offered: "This community doesn’t offer the requested model.",
   network: "Couldn’t reach Colmenis. Check your connection and try again.",
   invalid_response: "Colmenis sent a reply this version of the app can’t read.",
 };
@@ -438,6 +451,7 @@ export function createAdminClient(session: BuilderlabSession) {
           "knowledge/list",
           "integrations/list",
           "agents/list",
+          "agent-drafts/list",
           "spend/summary",
           "users/list",
         ].includes(path) &&
@@ -493,6 +507,8 @@ export function createAdminClient(session: BuilderlabSession) {
     agent_id: agentId,
   });
   const oneAgent = (value: unknown) => parseOne(value, "agent", parseAgent);
+  const oneDraft = (value: unknown) =>
+    parseOne(value, "draft", parseAdminAgentDraft);
   const integrationIn = (orgId: string, integrationId: string) => ({
     org_id: orgId,
     integration_id: integrationId,
@@ -1059,6 +1075,39 @@ export function createAdminClient(session: BuilderlabSession) {
         },
         signal,
         oneKnowledge,
+      ),
+    /** Agent requests waiting for an administrator (D97), oldest first; with
+     * `history`, every request of the reader's communities, newest first. */
+    listAgentDrafts: (
+      orgId: string,
+      filter: { communityId?: string | undefined; history?: boolean },
+      signal: AbortSignal,
+    ) =>
+      read(
+        "agent-drafts/list",
+        {
+          org_id: orgId,
+          ...drop({ community_id: filter.communityId }),
+          ...(filter.history ? { history: true } : {}),
+        },
+        signal,
+        (value) => parseList(value, "drafts", parseAdminAgentDraft),
+      ),
+    /** Creates the agent for the person who asked; it is theirs, unattested
+     * until their device sets it up. */
+    approveAgentDraft: (orgId: string, draftId: string, signal: AbortSignal) =>
+      read(
+        "agent-drafts/approve",
+        { org_id: orgId, draft_id: draftId },
+        signal,
+        oneDraft,
+      ),
+    rejectAgentDraft: (orgId: string, draftId: string, signal: AbortSignal) =>
+      read(
+        "agent-drafts/reject",
+        { org_id: orgId, draft_id: draftId },
+        signal,
+        oneDraft,
       ),
     /** Removes it from Colmenis; the base and its documents stay in AWS. */
     deleteKnowledge: (

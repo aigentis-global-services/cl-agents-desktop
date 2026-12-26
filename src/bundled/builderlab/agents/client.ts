@@ -105,6 +105,22 @@ function modelSelectionStatus(
 
 export const MAX_INSTRUCTIONS_LENGTH = 20_000;
 const PUBLIC_KEY = /^[0-9a-f]{64}$/;
+/** The agent a draft's approval created, as the runtime sends it. */
+const draftAgent = (value: unknown): ApprovedDraft["agent"] => {
+  const agent = value as Record<string, unknown> | null | undefined;
+  return agent &&
+    typeof agent.agent_id === "string" &&
+    typeof agent.agent_name === "string" &&
+    typeof agent.agent_pubkey === "string" &&
+    PUBLIC_KEY.test(agent.agent_pubkey)
+    ? {
+        id: agent.agent_id,
+        name: agent.agent_name,
+        pubkey: agent.agent_pubkey,
+        status: String(agent.status ?? ""),
+      }
+    : undefined;
+};
 const CHANNEL_ID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const validChannels = (value: unknown): value is readonly string[] =>
@@ -615,7 +631,28 @@ export function createAgentClient(
         throw new Error("Builderlab returned an invalid agent draft list.");
       return result.drafts.map(parseAgentDraft);
     },
-    /** Approves a draft. A created agent is returned unattested. */
+    /** The proposals the person sent to their community's administrators
+     * (D97), newest first, each with the agent an approval created. A runtime
+     * without them answers its pending list, which holds none of these. */
+    async listRequestedDrafts(
+      signal: AbortSignal,
+    ): Promise<readonly ApprovedDraft[]> {
+      const result = await readRequest(
+        "list-agent-drafts",
+        { requested: true },
+        signal,
+      );
+      if (!Array.isArray(result.drafts))
+        throw new Error("Builderlab returned an invalid agent draft list.");
+      return result.drafts
+        .map((row: unknown) => ({
+          draft: parseAgentDraft(row),
+          agent: draftAgent((row as Record<string, unknown>).agent),
+        }))
+        .filter(({ draft }: ApprovedDraft) => draft.status !== "pending");
+    },
+    /** Approves a draft. A created agent is returned unattested; a draft the
+     * person may not create comes back `pending_admin_approval`, without one. */
     async approveDraft(
       draftId: string,
       signal: AbortSignal,
@@ -625,21 +662,10 @@ export function createAgentClient(
         { draft_id: draftId },
         signal,
       );
-      const agent = result.agent as Record<string, unknown> | null | undefined;
-      const created =
-        agent &&
-        typeof agent.agent_id === "string" &&
-        typeof agent.agent_name === "string" &&
-        typeof agent.agent_pubkey === "string" &&
-        PUBLIC_KEY.test(agent.agent_pubkey)
-          ? {
-              id: agent.agent_id,
-              name: agent.agent_name,
-              pubkey: agent.agent_pubkey,
-              status: String(agent.status ?? ""),
-            }
-          : undefined;
-      return { draft: parseAgentDraft(result.draft), agent: created };
+      return {
+        draft: parseAgentDraft(result.draft),
+        agent: draftAgent(result.agent),
+      };
     },
     async rejectDraft(
       draftId: string,

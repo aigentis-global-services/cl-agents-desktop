@@ -552,8 +552,9 @@ function setup(
     setNote: async () => {},
     agentDrafts: () => noDrafts,
     refreshAgentDrafts: async () => {},
-    approveAgentDraft: async () => {},
+    approveAgentDraft: async () => undefined,
     rejectAgentDraft: async () => {},
+    finishRequestedDraft: async () => {},
   } satisfies Agents;
   const disconnected = { status: "disconnected", generation: 0, scope };
   const relay = {

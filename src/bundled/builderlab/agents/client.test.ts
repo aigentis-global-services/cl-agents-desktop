@@ -1385,6 +1385,58 @@ it("approves a draft and returns the unattested agent for attestation", async ()
   });
 });
 
+it("lists the proposals sent to the administrators, with the agents they approved", async () => {
+  const h = await fixture();
+  vi.mocked(h.host.request).mockResolvedValueOnce(
+    response({
+      drafts: [
+        {
+          ...draftRow,
+          status: "approved",
+          agent: {
+            agent_id: "agent-2",
+            agent_name: "Helper",
+            agent_pubkey: "ab".repeat(32),
+            status: "unattested",
+          },
+        },
+        { ...draftRow, draft_id: "d2", status: "pending_admin_approval" },
+        // A runtime without the list answers its pending ones: not these.
+        { ...draftRow, draft_id: "d3" },
+      ],
+    }),
+  );
+  const listed = await h.client.listRequestedDrafts(h.signal);
+  expect(listed.map(({ draft }) => [draft.id, draft.status])).toEqual([
+    ["d1", "approved"],
+    ["d2", "pending_admin_approval"],
+  ]);
+  expect(listed[0]?.agent).toMatchObject({
+    id: "agent-2",
+    status: "unattested",
+  });
+  expect(listed[1]?.agent).toBeUndefined();
+  expect(
+    JSON.parse(sentTo(h, "/list-agent-drafts")[0]?.[0].body ?? ""),
+  ).toEqual({ requested: true });
+});
+
+it("reads an approval the administrators must answer", async () => {
+  const h = await fixture();
+  vi.mocked(h.host.request).mockResolvedValueOnce(
+    response(
+      {
+        draft: { ...draftRow, status: "pending_admin_approval" },
+        agent: null,
+      },
+      202,
+    ),
+  );
+  const approved = await h.client.approveDraft("d1", h.signal);
+  expect(approved.draft.status).toBe("pending_admin_approval");
+  expect(approved.agent).toBeUndefined();
+});
+
 it("rejects a draft", async () => {
   const h = await fixture();
   vi.mocked(h.host.request).mockResolvedValueOnce(

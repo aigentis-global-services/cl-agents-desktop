@@ -235,6 +235,16 @@ export function builderlabType(
             await session.ensureSignedIn(signal);
             return client.rejectDraft(draftId, signal);
           }),
+        requested: ({ signal }) =>
+          pinned(signal, async (signal) => {
+            const current = session.snapshot();
+            if (
+              current.status !== "signed-in" ||
+              !current.account?.canUseRemoteAgents
+            )
+              return [];
+            return client.listRequestedDrafts(signal);
+          }),
       },
       profile: ({ signal, ...profile }) =>
         pinned(signal, async (signal) => {

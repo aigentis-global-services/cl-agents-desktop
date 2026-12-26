@@ -95,6 +95,8 @@ export function createFakeAdmin(
      * communities (by community id): `orgs/list` says so, the community's own
      * routes work, and organization-wide ones are refused with 403. */
     communityAdmin?: string[];
+    /** Agent requests (`agent-drafts/*`, D97), as wire drafts; none by default. */
+    agentDrafts?: Json[];
   } = {},
 ) {
   const state = {
@@ -251,6 +253,7 @@ export function createFakeAdmin(
     lostReplies: new Set<string>(),
     /** Every request, in order, secrets included: tests assert on the wire. */
     calls: [] as { route: string; body: Json }[],
+    agentDrafts: (options.agentDrafts ?? []) as Json[],
     idempotent: new Map<string, { body: string; response: HostResponse }>(),
     nextId: 100,
   };
@@ -391,6 +394,7 @@ export function createFakeAdmin(
       );
     if (route.startsWith("workspaces/")) return workspaceRoute(route, body);
     if (route.startsWith("members/")) return memberRoute(route, body);
+    if (route.startsWith("agent-drafts/")) return agentDraftRoute(route, body);
     if (route === "directory/search") {
       if (!state.directory) return apiError(503, "directory_unavailable");
       const query = String(body.query ?? "").toLowerCase();
@@ -1143,6 +1147,56 @@ export function createFakeAdmin(
     secretState(connection, body.secret);
     bump(connection);
     return json({ connection });
+  }
+
+  /** The agent requests the caller administers, as the runtime answers them. */
+  function agentDraftRoute(route: string, body: Json): HostResponse {
+    const scope = state.communityAdmin;
+    const mine = (draft: Json) => !scope || scope.has(draft.community_id);
+    if (route === "agent-drafts/list") {
+      if (body.community_id && scope && !scope.has(body.community_id))
+        return apiError(403, "authorization_denied");
+      const drafts = state.agentDrafts.filter(
+        (draft) =>
+          mine(draft) &&
+          (!body.community_id || draft.community_id === body.community_id) &&
+          (body.history || draft.status === "pending_admin_approval"),
+      );
+      return json({ drafts: body.history ? [...drafts].reverse() : drafts });
+    }
+    const draft = state.agentDrafts.find(
+      (item) => item.draft_id === body.draft_id && mine(item),
+    );
+    if (!draft) return apiError(404, "not_found");
+    if (draft.status !== "pending_admin_approval")
+      return apiError(409, "draft_resolved");
+    const at = "2026-12-26T10:00:00Z";
+    if (route === "agent-drafts/approve") {
+      Object.assign(draft, {
+        status: "approved",
+        resolved_at: at,
+        resolved_agent_id: "0193f0a0-0000-4000-8000-0000000000e1",
+        audit: { ...draft.audit, approved_by_subject: "admin" },
+      });
+      return json({
+        draft,
+        agent: {
+          agent_id: "0193f0a0-0000-4000-8000-0000000000e1",
+          agent_name: draft.form?.agent_name,
+          agent_pubkey: "e1".repeat(32),
+          status: "unattested",
+        },
+      });
+    }
+    if (route === "agent-drafts/reject") {
+      Object.assign(draft, {
+        status: "rejected",
+        resolved_at: at,
+        audit: { ...draft.audit, rejected_by_subject: "admin" },
+      });
+      return json({ draft });
+    }
+    return apiError(404, "not_found");
   }
 
   return {
