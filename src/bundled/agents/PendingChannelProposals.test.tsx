@@ -116,7 +116,7 @@ it("opens a form prefilled from the proposal, with names for the people", async 
   setup();
   const dialog = await open(user);
   expect(within(dialog).getByLabelText("Channel name")).toHaveValue("Ops");
-  expect(within(dialog).getByLabelText("Purpose")).toHaveValue("Runbooks");
+  expect(within(dialog).getByLabelText(/^Purpose/)).toHaveValue("Runbooks");
   expect(within(dialog).getByRole("radio", { name: /Private/ })).toBeChecked();
   expect(within(dialog).getByRole("radio", { name: /Forum/ })).toBeChecked();
   expect(within(dialog).getByText("Ana")).toBeVisible();
