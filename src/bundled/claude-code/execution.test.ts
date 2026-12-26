@@ -846,7 +846,7 @@ it("clears remote turn ownership after a failed durable save", async () => {
     );
     expect(f.handle.publish).toHaveBeenCalledWith(
       expect.objectContaining({
-        content: expect.stringContaining("disk unavailable"),
+        content: expect.stringContaining("error interno"),
       }),
     );
     await f.runtime.session(f.agent, { channelId: "room" }, "new");
