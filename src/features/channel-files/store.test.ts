@@ -50,15 +50,17 @@ async function watching(
   return { ...fake, ...live, store, stop };
 }
 
-const entryEvent = (path: string, extra: Record<string, unknown> = {}) =>
+const entryEvent = (
+  path: string,
+  extra: Record<string, unknown> = {},
+): [string[][], string, string] => [
   [
-    [
-      ["d", `${CHANNEL}:${path}`],
-      ["state", String(extra.index_state ?? "pending")],
-    ],
-    RELAY,
-    JSON.stringify(wireEntry(path, extra)),
-  ] as const;
+    ["d", `${CHANNEL}:${path}`],
+    ["state", String(extra.index_state ?? "pending")],
+  ],
+  RELAY,
+  JSON.stringify(wireEntry(path, extra)),
+];
 
 it("follows a file's indexing state without reading the list again", async () => {
   const { store, emit, calls } = await watching();
