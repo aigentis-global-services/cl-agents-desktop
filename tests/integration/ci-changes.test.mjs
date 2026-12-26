@@ -114,3 +114,31 @@ test("a nightly run with no new commit on main runs nothing", () => {
   // Only the schedule may idle; the merge queue always verifies.
   assert.equal(classifyChanges([], "merge_group", { idle: true }).full, true);
 });
+
+test("a push to main runs nothing unless a cache input changed", () => {
+  const none = {
+    code: false,
+    rust: false,
+    protection: false,
+    recording: false,
+    full: false,
+  };
+  assert.deepEqual(
+    lanes(["src/app/App.tsx", "src-tauri/src/a.rs"], "push"),
+    none,
+  );
+  assert.deepEqual(lanes(["docs/releases.md"], "push"), none);
+  for (const file of [
+    "Cargo.lock",
+    "pnpm-lock.yaml",
+    "rust-toolchain.toml",
+    "crates/mesh-compute/Cargo.toml",
+    "bin/.node-24.pkg",
+    ".github/actions/setup/action.yml",
+  ])
+    assert.deepEqual(
+      lanes(["README.md", file], "push"),
+      { ...none, code: true, rust: true },
+      file,
+    );
+});

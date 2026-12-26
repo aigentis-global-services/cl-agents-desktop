@@ -22,8 +22,10 @@ on:
   push:
     branches: [main]
   # The merge queue and the nightly run are the only places the full browser
-  # matrix, measurements and perf run (see "changes"). Pull requests and
-  # pushes run the lanes their diff needs plus a Chromium smoke.
+  # matrix, measurements and perf run (see "changes"). Pull requests run the
+  # lanes their diff needs plus a Chromium smoke. A push to main repeats a tree
+  # the merge queue already verified, so it only seeds the caches that other
+  # runs restore, and only when a cache input changed (scripts/ci-changes.mjs).
   # The macOS lanes (protected agents, WebKit recording) run only nightly and
   # on demand: hosted macOS runners are often not acquired, and a lane with no
   # runner must not remove pull requests from the merge queue.
@@ -199,7 +201,7 @@ jobs:
         '"ubuntu-24.04"'
       ) }}
     # A Cargo.lock change rebuilds most crates from a cold cache, and only a
-    # finished main push saves a warm one, so leave room for that cold run:
+    # finished main push (or the nightly run) saves a warm one, so leave room for that cold run:
     # it takes 29 to 33 minutes, against 13 to 18 from a warm cache.
     timeout-minutes: 45
     steps:
@@ -555,7 +557,7 @@ jobs:
   # when a journey must block a pull request.
   browser_smoke:
     needs: [changes, browser_fixture]
-    if: github.event_name != 'workflow_dispatch' && needs.changes.outputs.code == 'true' && needs.changes.outputs.full != 'true'
+    if: github.event_name != 'workflow_dispatch' && github.event_name != 'push' && needs.changes.outputs.code == 'true' && needs.changes.outputs.full != 'true'
     name: Browser smoke (chromium, ${{ matrix.shard }}/2)
     runs-on: ubuntu-24.04
     container:
@@ -655,6 +657,7 @@ jobs:
       # because an earlier job failed still fails this check.
       - name: Require every lane the change selected
         env:
+          EVENT: ${{ github.event_name }}
           CHANGES: ${{ needs.changes.result }}
           CODE: ${{ needs.changes.outputs.code }}
           RUST: ${{ needs.changes.outputs.rust }}
@@ -678,7 +681,7 @@ jobs:
             if [ "$2" = true ]; then test "$1" = success; else test "$1" = skipped; fi
           }
           smoke=false
-          if [ "$CODE" = true ] && [ "$FULL" != true ]; then smoke=true; fi
+          if [ "$CODE" = true ] && [ "$FULL" != true ] && [ "$EVENT" != push ]; then smoke=true; fi
           lane "$JAVASCRIPT_CHECKS" "$CODE" || exit 1
           lane "$JAVASCRIPT" "$CODE" || exit 1
           lane "$FIXTURE" "$CODE" || exit 1

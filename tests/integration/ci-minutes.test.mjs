@@ -34,6 +34,11 @@ test("macOS lanes skip pull requests and the merge queue", () => {
     );
 });
 
+test("a push to main never runs the smoke or the full matrix again", () => {
+  assert.match(ci.jobs.browser_smoke.if, /event_name != 'push'/);
+  assert.match(ci.jobs.required.steps[0].env.EVENT, /github\.event_name/);
+});
+
 test("pull requests run a Chromium smoke subset of curated specs", () => {
   const smoke = ci.jobs.browser_smoke;
   assert.match(smoke.if, /full != 'true'/);
