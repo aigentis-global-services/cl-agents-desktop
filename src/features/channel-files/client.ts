@@ -20,6 +20,9 @@ export type ChannelFilesErrorKind =
   | "path_exists"
   | "too_large"
   | "invalid_path"
+  | "invalid_blob"
+  | "size_mismatch"
+  | "too_many_entries"
   | "quota_exceeded"
   | "busy"
   | "empty"
@@ -34,6 +37,11 @@ const MESSAGES: Record<ChannelFilesErrorKind, string> = {
   too_large: "That file is larger than this community allows.",
   invalid_path:
     "That name isn’t allowed. Avoid slashes, control characters and very long names.",
+  invalid_blob: "The uploaded file could not be attached. Upload it again.",
+  size_mismatch:
+    "The uploaded file changed while it was saved. Upload it again.",
+  too_many_entries:
+    "That folder holds more than 10,000 items. Move or delete smaller parts of it.",
   quota_exceeded:
     "This channel has used all of its file storage. Delete files to make room.",
   busy: "Too many requests. Try again in a moment.",
@@ -58,7 +66,7 @@ const BY_STATUS: Record<number, ChannelFilesErrorKind> = {
   404: "not_found",
   409: "path_exists",
   413: "too_large",
-  422: "invalid_path",
+  422: "invalid",
   429: "busy",
   507: "quota_exceeded",
 };
@@ -68,19 +76,23 @@ const BY_CODE: Record<string, ChannelFilesErrorKind> = {
   path_exists: "path_exists",
   too_large: "too_large",
   invalid_path: "invalid_path",
+  invalid_blob: "invalid_blob",
+  size_mismatch: "size_mismatch",
+  too_many_entries: "too_many_entries",
   quota_exceeded: "quota_exceeded",
 };
 
-/** The relay's error envelope decides when it names a code; its status
- * otherwise. A 404 with no envelope is a relay without this API (or a proxy),
- * not a missing file. */
+/** The relay's error envelope (`{"error": "<code>"}`) decides when it names a
+ * known code; its status otherwise. A 400 carries free text in `error`, which
+ * is not a code. A 404 with no envelope is a relay without this API (or a
+ * proxy), not a missing file. */
 async function failure(response: Response) {
   let code: unknown;
   let envelope = false;
   try {
-    const body = (await response.json()) as { code?: unknown; error?: unknown };
+    const body = (await response.json()) as { error?: unknown };
     envelope = !!body && typeof body === "object";
-    code = typeof body?.code === "string" ? body.code : body?.error;
+    code = body?.error;
   } catch {
     /* A proxy page or an empty body: the status decides. */
   }
@@ -113,6 +125,11 @@ export function parseEntry(value: unknown): FileEntry | undefined {
     : "off";
   const number = (n: unknown) =>
     typeof n === "number" && Number.isFinite(n) ? n : 0;
+  // RFC 3339 UTC strings ("2026-12-01T10:00:00Z"), kept as epoch milliseconds.
+  const time = (t: unknown) => {
+    const ms = typeof t === "string" ? Date.parse(t) : Number.NaN;
+    return Number.isFinite(ms) ? ms : 0;
+  };
   return Object.freeze({
     path: v.path,
     name: v.name,
@@ -121,8 +138,8 @@ export function parseEntry(value: unknown): FileEntry | undefined {
     size: number(v.size),
     mime: typeof v.mime === "string" ? v.mime : "",
     uploadedBy: typeof v.uploaded_by === "string" ? v.uploaded_by : "",
-    createdAt: number(v.created_at),
-    updatedAt: number(v.updated_at),
+    createdAt: time(v.created_at),
+    updatedAt: time(v.updated_at),
     indexState: state,
     ...(typeof v.index_reason === "string"
       ? { indexReason: v.index_reason }
@@ -164,7 +181,16 @@ export function createChannelFiles({
 }) {
   const base = (channelId: string) =>
     `/api/channels/${encodeURIComponent(channelId)}`;
-  const query = (path: string) => `?path=${encodeURIComponent(path)}`;
+  // RFC 3986 strict: `encodeURIComponent` leaves `!'()*`, which both hosts'
+  // allow-lists refuse, so "report (1).pdf" could be neither downloaded nor
+  // deleted. The relay decodes `%28` like `(`; the signed `u` tag is this
+  // exact string.
+  const strict = (value: string) =>
+    encodeURIComponent(value).replace(
+      /[!'()*]/g,
+      (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
+    );
+  const query = (path: string) => `?path=${strict(path)}`;
 
   async function send(
     method: "GET" | "PUT" | "POST" | "PATCH" | "DELETE",
@@ -205,8 +231,8 @@ export function createChannelFiles({
         const body = record(
           await send(
             "GET",
-            `${base(channelId)}/files?prefix=${encodeURIComponent("/")}&limit=${PAGE}${
-              cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""
+            `${base(channelId)}/files?prefix=${strict("/")}&limit=${PAGE}${
+              cursor ? `&cursor=${strict(cursor)}` : ""
             }`,
             undefined,
             signal,

@@ -6,7 +6,7 @@ const settings = (filesWrite: "members" | "admins") => ({
   knowledge: false,
 });
 const as = (
-  role: "owner" | "admin" | "member" | "guest",
+  role: "owner" | "admin" | "member" | "guest" | "bot" | undefined,
   filesWrite: "members" | "admins",
   archived = false,
 ) => filePermissions({ pubkey: "me", role, archived }, settings(filesWrite));
@@ -21,10 +21,27 @@ it("follows the relay's permission rules for channel files", () => {
 
 it("lets a member delete only their own files, an admin any", () => {
   const member = as("member", "members");
-  expect(member.remove({ uploadedBy: "me" })).toBe(true);
-  expect(member.remove({ uploadedBy: "other" })).toBe(false);
-  expect(as("admin", "members").remove({ uploadedBy: "other" })).toBe(true);
-  expect(as("guest", "members").remove({ uploadedBy: "me" })).toBe(false);
+  expect(member.remove([{ uploadedBy: "me" }])).toBe(true);
+  expect(member.remove([{ uploadedBy: "other" }])).toBe(false);
+  expect(as("admin", "members").remove([{ uploadedBy: "other" }])).toBe(true);
+  expect(as("guest", "members").remove([{ uploadedBy: "me" }])).toBe(false);
+});
+
+it("lets a member delete a folder only when it uploaded everything in it", () => {
+  const member = as("member", "members");
+  expect(member.remove([{ uploadedBy: "me" }, { uploadedBy: "me" }])).toBe(
+    true,
+  );
+  expect(member.remove([{ uploadedBy: "me" }, { uploadedBy: "other" }])).toBe(
+    false,
+  );
+  expect(member.remove([])).toBe(false);
+});
+
+it("gives agents and non-members no access", () => {
+  expect(as("bot", "members")).toMatchObject({ read: false, write: false });
+  expect(as(undefined, "members")).toMatchObject({ read: false, write: false });
+  expect(as("guest", "members").read).toBe(true);
 });
 
 it("offers only reading while settings are unknown or the channel is archived", () => {

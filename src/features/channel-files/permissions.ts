@@ -5,7 +5,11 @@ export type FilePermissions = Readonly<{
   write: boolean;
   /** Turn knowledge on or off and set who may write. */
   manage: boolean;
-  remove(entry: Pick<FileEntry, "uploadedBy">): boolean;
+  /** Whether the viewer may delete a path, given every entry at and below it
+   * (one entry for a file; the folder and all its descendants for a folder). */
+  remove(entries: readonly Pick<FileEntry, "uploadedBy">[]): boolean;
+  /** Agents (`bot`) and non-members have no access to channel files at all. */
+  read: boolean;
 }>;
 
 type Viewer = Readonly<{
@@ -29,9 +33,15 @@ export function filePermissions(
   const write =
     open && (admin || (member && settings.filesWrite === "members"));
   return {
+    read: admin || member || viewer.role === "guest",
     write,
     manage: !viewer.archived && admin,
-    remove: (entry) =>
-      write && (admin || (member && entry.uploadedBy === viewer.pubkey)),
+    // A member deletes a folder only when it uploaded every entry in it.
+    remove: (entries) =>
+      write &&
+      (admin ||
+        (member &&
+          entries.length > 0 &&
+          entries.every((entry) => entry.uploadedBy === viewer.pubkey))),
   };
 }
