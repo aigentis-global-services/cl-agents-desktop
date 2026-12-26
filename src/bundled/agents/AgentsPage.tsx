@@ -143,6 +143,7 @@ import {
   conversationOpener,
 } from "./routes";
 import { AgentCardCreate } from "./AgentCardCreate";
+import { PendingAgentProposals } from "./PendingAgentProposals";
 import { writeClipboardText } from "../../shared/clipboard";
 import { colmenisLinkTarget } from "../../features/navigation/colmenis-links";
 import type { ConversationExtensions } from "../../features/conversation/contracts";
@@ -838,7 +839,10 @@ export function AgentsPage({
           aria-labelledby={`agents-${tab}-tab`}
         >
           {tab === "yours" ? (
-            yours
+            <>
+              <PendingAgentProposals agents={agents} />
+              {yours}
+            </>
           ) : tab === "marketplace" ? (
             <AgentBrowse
               relay={relay}

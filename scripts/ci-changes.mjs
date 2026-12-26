@@ -9,11 +9,12 @@ import { pathToFileURL } from "node:url";
 
 // Events whose purpose is to verify everything.
 const FULL_EVENTS = new Set(["merge_group", "schedule", "workflow_call"]);
-// The protected agents lane needs a hosted macOS runner, which is often not
-// acquired. It runs only where a missing runner blocks nothing: the nightly
-// run and the Sunday cache refresh (plus workflow_dispatch, outside this
-// script). Pull requests, pushes and the merge queue never select it.
-const PROTECTION_EVENTS = new Set(["schedule", "workflow_call"]);
+// The macOS lanes (protected agents and WebKit recording) need a hosted macOS
+// runner, which is often not acquired. They run only where a missing runner
+// blocks nothing: the nightly run and the Sunday cache refresh (plus
+// workflow_dispatch, outside this script). Pull requests, pushes and the
+// merge queue never select them.
+const MACOS_EVENTS = new Set(["schedule", "workflow_call"]);
 
 const isDocs = (file) =>
   file.startsWith("docs/") ||
@@ -45,12 +46,19 @@ function isProtection(file) {
 export function classifyChanges(files, event, { idle = false } = {}) {
   // The nightly run re-verifies main only when main has moved since the last one.
   if (event === "schedule" && idle)
-    return { code: false, rust: false, protection: false, full: false };
+    return {
+      code: false,
+      rust: false,
+      protection: false,
+      recording: false,
+      full: false,
+    };
   if (FULL_EVENTS.has(event) || files.length === 0)
     return {
       code: true,
       rust: true,
-      protection: PROTECTION_EVENTS.has(event),
+      protection: MACOS_EVENTS.has(event),
+      recording: MACOS_EVENTS.has(event),
       full: FULL_EVENTS.has(event),
     };
   const changed = files.filter((file) => !isDocs(file));
@@ -58,6 +66,7 @@ export function classifyChanges(files, event, { idle = false } = {}) {
     code: changed.length > 0,
     rust: changed.some((file) => !isFrontendOnly(file)),
     protection: false,
+    recording: false,
     full: false,
   };
 }

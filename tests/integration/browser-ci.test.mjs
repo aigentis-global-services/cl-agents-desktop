@@ -340,7 +340,13 @@ test("required gate executes its real shell: selected lanes succeed, only filter
     return env;
   };
   const pullRequest = scenario(
-    { CODE: "true", RUST: "true", PROTECTION: "false", FULL: "false" },
+    {
+      CODE: "true",
+      RUST: "true",
+      PROTECTION: "false",
+      RECORDING: "false",
+      FULL: "false",
+    },
     ["JAVASCRIPT_CHECKS", "JAVASCRIPT", "FIXTURE", "BROWSER_SMOKE", "NATIVE"],
   );
   const fullLanes = [
@@ -351,24 +357,47 @@ test("required gate executes its real shell: selected lanes succeed, only filter
     "NATIVE",
     "MEASUREMENTS",
     "PERF_SMOKE",
-    "MEDIA_RECORDER",
   ];
-  // The merge queue does not select the protected agents lane.
+  // The merge queue does not select the macOS lanes.
   const mergeQueue = scenario(
-    { CODE: "true", RUST: "true", PROTECTION: "false", FULL: "true" },
+    {
+      CODE: "true",
+      RUST: "true",
+      PROTECTION: "false",
+      RECORDING: "false",
+      FULL: "true",
+    },
     fullLanes,
   );
-  // The nightly run does, and fails CI required when it does not succeed.
+  // The nightly run does, and fails CI required when one does not succeed.
   const full = scenario(
-    { CODE: "true", RUST: "true", PROTECTION: "true", FULL: "true" },
-    [...fullLanes, "AGENT_PROTECTION"],
+    {
+      CODE: "true",
+      RUST: "true",
+      PROTECTION: "true",
+      RECORDING: "true",
+      FULL: "true",
+    },
+    [...fullLanes, "AGENT_PROTECTION", "MEDIA_RECORDER"],
   );
   const frontend = scenario(
-    { CODE: "true", RUST: "false", PROTECTION: "false", FULL: "false" },
+    {
+      CODE: "true",
+      RUST: "false",
+      PROTECTION: "false",
+      RECORDING: "false",
+      FULL: "false",
+    },
     ["JAVASCRIPT_CHECKS", "JAVASCRIPT", "FIXTURE", "BROWSER_SMOKE"],
   );
   const docs = scenario(
-    { CODE: "false", RUST: "false", PROTECTION: "false", FULL: "false" },
+    {
+      CODE: "false",
+      RUST: "false",
+      PROTECTION: "false",
+      RECORDING: "false",
+      FULL: "false",
+    },
     [],
   );
   for (const accepted of [pullRequest, mergeQueue, full, frontend, docs])
@@ -386,27 +415,48 @@ test("required gate executes its real shell: selected lanes succeed, only filter
   }
   // A lane the filter turned off cannot count as a pass by running oddly.
   assert.equal(execute({ ...frontend, NATIVE: "failure" }).status, 1);
-  assert.equal(
-    execute({ ...mergeQueue, AGENT_PROTECTION: "cancelled" }).status,
-    1,
-  );
+  for (const lane of ["AGENT_PROTECTION", "MEDIA_RECORDER"])
+    assert.equal(execute({ ...mergeQueue, [lane]: "cancelled" }).status, 1);
   assert.equal(execute({ ...docs, CHANGES: "failure" }).status, 1);
 });
 
-test("protected agents run nightly and on demand, never as a pull request or merge queue gate", () => {
+test("macOS lanes run nightly and on demand, never as a pull request or merge queue gate", () => {
   const { on, jobs } = parse(workflow);
-  assert.deepEqual(on.workflow_dispatch.inputs.protected_agents, {
-    description: "Run the protected agents lane (macOS) on this ref",
-    type: "boolean",
-    default: false,
-  });
   assert.ok(on.schedule, "the nightly run must stay scheduled");
-  assert.equal(jobs.agent_protection["runs-on"], "macos-15");
-  assert.deepEqual(jobs.agent_protection.needs, ["changes"]);
-  assert.equal(
-    jobs.agent_protection.if,
-    `\${{ !cancelled() && (github.event_name == 'workflow_dispatch' && inputs.protected_agents || github.event_name != 'workflow_dispatch' && needs.changes.outputs.protection == 'true') }}`,
-  );
+  for (const [name, input, output, description] of [
+    [
+      "agent_protection",
+      "protected_agents",
+      "protection",
+      "Run the protected agents lane (macOS) on this ref",
+    ],
+    [
+      "media_recorder",
+      "webkit_recording",
+      "recording",
+      "Run the WebKit recording lane (macOS) on this ref",
+    ],
+  ]) {
+    assert.deepEqual(on.workflow_dispatch.inputs[input], {
+      description,
+      type: "boolean",
+      default: false,
+    });
+    assert.equal(jobs[name]["runs-on"], "macos-15");
+    assert.deepEqual(jobs[name].needs, ["changes"]);
+    assert.equal(
+      jobs[name].if,
+      `\${{ !cancelled() && (github.event_name == 'workflow_dispatch' && inputs.${input} || github.event_name != 'workflow_dispatch' && needs.changes.outputs.${output} == 'true') }}`,
+    );
+  }
+  // No other job may need a macOS or Windows runner outside a manual run.
+  for (const [name, job] of Object.entries(jobs))
+    if (/macos|windows/.test(JSON.stringify(job["runs-on"])))
+      assert.ok(
+        ["agent_protection", "media_recorder"].includes(name) ||
+          job.if === "github.event_name == 'workflow_dispatch'",
+        name,
+      );
 });
 
 test("image verification rejects version/image mismatch and never silently omits an engine", () => {
