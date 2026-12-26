@@ -132,18 +132,42 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup
-      - name: Select pinned Rust with both macOS standard libraries
+      # Hermit has no macOS Intel pnpm 11 (pnpm stopped publishing that
+      # binary), so ./.github/actions/setup cannot run here. Like the Windows
+      # job, read the same repository pins and install them directly.
+      - name: Read repository tool pins
+        id: pins
         run: |
-          version=$(rustc --version | cut -d' ' -f2)
-          rustup toolchain install "$version" --profile minimal --target aarch64-apple-darwin --target x86_64-apple-darwin
-          echo "RUSTUP_TOOLCHAIN=$version" >> "$GITHUB_ENV"
+          set -euo pipefail
+          for tool in node pnpm; do
+            pins=(bin/."$tool"-*.pkg)
+            [[ "${#pins[@]}" -eq 1 && -e "${pins[0]}" ]] || { echo "::error::Expected one $tool pin"; exit 1; }
+            version=${pins[0]#bin/."$tool"-}
+            echo "$tool=${version%.pkg}" >> "$GITHUB_OUTPUT"
+          done
+          rust=$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)
+          [[ -n "$rust" ]] || { echo "::error::Expected a rust-toolchain.toml channel"; exit 1; }
+          echo "rust=$rust" >> "$GITHUB_OUTPUT"
+      - name: Select pinned Rust with both macOS standard libraries
+        env:
+          RUST_VERSION: ${{ steps.pins.outputs.rust }}
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUST_VERSION" --profile minimal --target aarch64-apple-darwin --target x86_64-apple-darwin
+          echo "RUSTUP_TOOLCHAIN=$RUST_VERSION" >> "$GITHUB_ENV"
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
           key: macos-intel-colmenis-dev
           cache-all-crates: true
           save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ steps.pins.outputs.node }}
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          version: ${{ steps.pins.outputs.pnpm }}
+      - run: pnpm install --frozen-lockfile
 
       - name: Select the dev profile and the dev updater
         run: |
