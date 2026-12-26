@@ -18,6 +18,7 @@ import {
   UsersIcon,
 } from "../../../shared/design-system/icons";
 import { ManagementHeader } from "../BuilderlabSettings";
+import { AgentRequestsView } from "./AgentRequestsView";
 import { AgentsView } from "./AgentsView";
 import type { AdminClient } from "./client";
 import type { AdminCommunity, CommunitiesSource } from "./communities";
@@ -38,6 +39,7 @@ type Tab =
   | "workspaces"
   | "users"
   | "agents"
+  | "requests"
   | "usage"
   | "connections"
   | "knowledge"
@@ -178,6 +180,7 @@ const ORGANIZATION_WIDE: readonly Tab[] = [
 const COMMUNITY_SECTIONS: readonly Tab[] = [
   "workspaces",
   "agents",
+  "requests",
   "usage",
   "knowledge",
   "integrations",
@@ -223,6 +226,14 @@ function OrganizationTabs({
   const selected =
     byCommunity?.find((c) => c.id === pickedId) ??
     (restricted ? byCommunity?.[0] : undefined);
+  // Agent requests waiting for an answer (D97), counted on their tab; a
+  // runtime without them counts none.
+  const waiting = useLoad<number>(
+    async (signal) =>
+      (await client.listAgentDrafts(orgId, {}, signal).catch(() => [])).length,
+    orgId,
+  );
+  const requests = waiting.state.kind === "ready" ? waiting.state.value : 0;
   const visible = (value: string) =>
     !restricted || (COMMUNITY_SECTIONS as readonly string[]).includes(value);
   const shown: Tab = visible(tab) ? tab : "workspaces";
@@ -264,6 +275,11 @@ function OrganizationTabs({
     {
       value: "agents",
       label: "Agents",
+      icon: <RobotIcon size={16} />,
+    },
+    {
+      value: "requests",
+      label: requests > 0 ? `Agent requests (${requests})` : "Agent requests",
       icon: <RobotIcon size={16} />,
     },
     {
@@ -356,6 +372,15 @@ function OrganizationTabs({
                 communities={byCommunity}
                 community={selected}
                 restricted={restricted}
+              />
+            ) : value === "requests" ? (
+              <AgentRequestsView
+                key={orgId}
+                client={client}
+                orgId={orgId}
+                communities={byCommunity}
+                community={selected}
+                onAnswered={waiting.reload}
               />
             ) : value === "usage" ? (
               <UsageView

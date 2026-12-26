@@ -28,6 +28,7 @@ import {
   SUBJECT_BEN,
   WS_OPS,
   WS_RESEARCH,
+  wireAgentDraft,
 } from "./wire-fixtures";
 
 const written = vi.hoisted(() => ({ text: [] as string[] }));
@@ -1900,4 +1901,70 @@ it("says the section is not available yet when integrations aren't configured or
     await openTab(h.user, "Communities");
     expect(await screen.findByText("Research")).toBeVisible();
   }
+});
+
+it("counts the agent requests waiting for an administrator, and approves one for the person who asked", async () => {
+  const h = mount({
+    agentDrafts: [
+      wireAgentDraft(),
+      wireAgentDraft({
+        draft_id: "0193f0a0-0000-4000-8000-0000000000d2",
+        form: { agent_name: "Writer" },
+      }),
+    ],
+  });
+  await openTab(h.user, "Agent requests (2)");
+  const request = await screen.findByRole("listitem", {
+    name: "Sales scout for Ben (ben@acme.example)",
+  });
+  expect(within(request).getByText("Waiting for approval")).toBeVisible();
+  expect(within(request).getByText("Find sales leads")).toBeVisible();
+  expect(within(request).getByText(/through Jarvis/)).toBeVisible();
+  await h.user.click(within(request).getByRole("button", { name: "Approve" }));
+  await waitFor(() =>
+    expect(calls(h, "agent-drafts/approve")[0]?.body).toEqual({
+      org_id: h.fake.state.orgs[0]?.org_id,
+      draft_id: "0193f0a0-0000-4000-8000-0000000000d1",
+    }),
+  );
+  // It leaves the waiting list, and the count follows.
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("listitem", {
+        name: "Sales scout for Ben (ben@acme.example)",
+      }),
+    ).toBeNull(),
+  );
+  expect(await tab("Agent requests (1)")).toBeVisible();
+  // Answered requests say who answered.
+  await h.user.click(
+    screen.getByRole("button", { name: "Show answered requests" }),
+  );
+  const answered = await screen.findByRole("listitem", {
+    name: /^Sales scout for/,
+  });
+  expect(within(answered).getByText("Approved")).toBeVisible();
+  expect(
+    within(answered).queryByRole("button", { name: "Approve" }),
+  ).toBeNull();
+});
+
+it("rejects an agent request and says why an answer failed", async () => {
+  const h = mount({ agentDrafts: [wireAgentDraft()] });
+  h.fake.state.failures.set(
+    "agent-drafts/approve",
+    apiError(422, "requester_not_member"),
+  );
+  await openTab(h.user, "Agent requests (1)");
+  const request = await screen.findByRole("listitem", {
+    name: /^Sales scout for/,
+  });
+  await h.user.click(within(request).getByRole("button", { name: "Approve" }));
+  expect(await within(request).findByRole("alert")).toHaveTextContent(
+    "no longer a member of the community",
+  );
+  await h.user.click(within(request).getByRole("button", { name: "Reject" }));
+  await waitFor(() => expect(calls(h, "agent-drafts/reject")).toHaveLength(1));
+  expect(await screen.findByText("No requests waiting")).toBeVisible();
+  expect(await tab("Agent requests")).toBeVisible();
 });

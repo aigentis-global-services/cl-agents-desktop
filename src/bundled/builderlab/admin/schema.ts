@@ -1149,6 +1149,65 @@ export function parseIntegrationList(value: unknown): IntegrationList {
   };
 }
 
+// ---- Agent requests (guided agent creation D97) ------------------------
+
+const DRAFT_STATUSES = [
+  "pending",
+  "pending_admin_approval",
+  "approved",
+  "rejected",
+  "expired",
+] as const;
+
+export type AdminDraftStatus = (typeof DRAFT_STATUSES)[number] | "unknown";
+
+/** An agent a person asked an agent for but may not create in their
+ * community, waiting for its administrators (`agent-drafts/*`). */
+export type AdminAgentDraft = Readonly<{
+  draftId: string;
+  status: AdminDraftStatus;
+  communityId: string | null;
+  /** The person who asked, by Keycloak `sub`; the agent will be theirs. */
+  requestedBySubject: string | null;
+  /** The agent that proposed it. */
+  requestedByAgentName: string;
+  name: string | null;
+  purpose: string | null;
+  instructions: string | null;
+  modelId: string | null;
+  reasoningEffort: string | null;
+  createdAt: string;
+  expiresAt: string;
+  resolvedAt: string | null;
+  escalatedAt: string | null;
+  approvedBySubject: string | null;
+  rejectedBySubject: string | null;
+}>;
+
+export function parseAdminAgentDraft(value: unknown): AdminAgentDraft {
+  const raw = record(value, "draft");
+  const form = record(raw.form ?? {}, "form");
+  const audit = record(raw.audit ?? {}, "audit");
+  return {
+    draftId: text(raw, "draft_id"),
+    status: oneOf(DRAFT_STATUSES, raw.status),
+    communityId: nullableText(raw, "community_id"),
+    requestedBySubject: nullableText(raw, "requested_by_subject"),
+    requestedByAgentName: optionalText(raw, "requested_by_agent_name") ?? "",
+    name: nullableText(form, "agent_name"),
+    purpose: nullableText(form, "purpose"),
+    instructions: nullableText(form, "agent_instructions"),
+    modelId: nullableText(form, "model_id"),
+    reasoningEffort: nullableText(form, "reasoning_effort"),
+    createdAt: text(raw, "created_at"),
+    expiresAt: text(raw, "expires_at"),
+    resolvedAt: nullableText(raw, "resolved_at"),
+    escalatedAt: nullableText(audit, "escalated_at"),
+    approvedBySubject: nullableText(audit, "approved_by_subject"),
+    rejectedBySubject: nullableText(audit, "rejected_by_subject"),
+  };
+}
+
 // ---- Envelopes ---------------------------------------------------------
 
 export type Page<T> = Readonly<{ items: T[]; nextCursor?: string }>;

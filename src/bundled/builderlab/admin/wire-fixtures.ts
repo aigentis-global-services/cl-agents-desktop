@@ -462,3 +462,47 @@ export const wireIntegrationCatalog = () => [
     fields: ["product name", "reference", "quantity on hand"],
   },
 ];
+
+/** An agent request waiting for an administrator (`agent-drafts/*`, D97). */
+export function wireAgentDraft(patch: Record<string, unknown> = {}) {
+  return {
+    draft_id: "0193f0a0-0000-4000-8000-0000000000d1",
+    action: "create",
+    status: "pending_admin_approval",
+    org_id: ORG_ID,
+    community_id: COMMUNITY_GENERAL,
+    community_url: "wss://acme-general.relay.colmenis.ai",
+    requested_by_agent_id: "0193f0a0-0000-4000-8000-0000000000a1",
+    requested_by_agent_name: "Jarvis",
+    request_id: "0193f0a0-0000-4000-8000-0000000000f1",
+    requested_by_pubkey: "ab".repeat(32),
+    source_event_id: "cd".repeat(32),
+    resolver: "requester",
+    target_agent_id: null,
+    payload: { agent_name: "Sales scout", agent_instructions: "Find leads." },
+    edited_payload: null,
+    form: {
+      agent_name: "Sales scout",
+      agent_instructions: "Find leads.",
+      purpose: "Find sales leads",
+      model_id: "claude-sonnet",
+      reasoning_effort: "medium",
+    },
+    resolved_agent_id: null,
+    created_at: "2026-12-25T09:00:00Z",
+    expires_at: "2027-01-01T09:00:00Z",
+    resolved_at: null,
+    requested_by_subject: SUBJECT_BEN,
+    audit: {
+      escalated_at: "2026-12-25T09:05:00Z",
+      requester_edited_payload: null,
+      admin_edited_payload: null,
+      approved_by_subject: null,
+      rejected_by_subject: null,
+      approved_model_id: null,
+      approved_reasoning_effort: null,
+      model_recommended: null,
+    },
+    ...patch,
+  };
+}
