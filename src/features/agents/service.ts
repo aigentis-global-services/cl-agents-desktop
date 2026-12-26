@@ -209,6 +209,11 @@ import {
   archiveAgent,
   type OwnerConsent,
 } from "./relay-removal";
+import {
+  DRAFT_GONE,
+  type AgentDraftsState,
+  type RemoteDrafts,
+} from "./agent-drafts";
 import { UnattestedProfile } from "../relay/identity-archives";
 import { communityDestination, relayOrigin } from "../communities/destination";
 import type { Communities } from "../communities/service";
@@ -1531,6 +1536,10 @@ export type RemoteAgentType = Readonly<{
   remove(
     input: Readonly<{ pubkey: string; community: string; signal: AbortSignal }>,
   ): Promise<void>;
+  /** Changes agents in the cloud proposed that the provider keeps until the
+   * owner reviews them. Approving a creation makes the agent unattested; the
+   * app then sets it up as it does after `provision`. */
+  drafts?: RemoteDrafts;
 }>;
 /** A hosted agent's instructions, read and replaced through its provider. */
 export type HostedInstructions = Readonly<{
@@ -2155,6 +2164,14 @@ export type Agents = {
   ): Promise<void>;
   /** Continues an unfinished hosted agent's setup. */
   finish(pubkey: string): Promise<Agent>;
+  /** Proposals from agents in the cloud that wait for the owner. */
+  agentDrafts(): AgentDraftsState;
+  /** Reads the pending proposals again; safe to call often. */
+  refreshAgentDrafts(): Promise<void>;
+  /** Approves a proposal at the provider, and for a creation sets the new
+   * agent up here. */
+  approveAgentDraft(id: string): Promise<void>;
+  rejectAgentDraft(id: string): Promise<void>;
   /** Identities earlier agent systems saved on this machine that are not
    * Agents yet, the classic app's teams with all their members, and which of those
    * members are already in Yours. */
@@ -6135,6 +6152,36 @@ export class AgentsService extends Service implements Agents {
       ...(config !== undefined ? { config } : {}),
       signal: binding.controller.signal,
     });
+    return this.keepProvisioned({
+      type,
+      binding,
+      community,
+      name,
+      pubkey,
+      made,
+      config,
+    });
+  }
+
+  /** Keeps an agent its provider made, unfinished until set up, then sets it
+   * up. Shared by creation here and by an approved proposal. */
+  private async keepProvisioned({
+    type,
+    binding,
+    community,
+    name,
+    pubkey,
+    made,
+    config,
+  }: {
+    type: string;
+    binding: Binding;
+    community: string;
+    name: string;
+    pubkey: unknown;
+    made?: string | undefined;
+    config?: unknown;
+  }) {
     if (typeof pubkey !== "string" || !/^[0-9a-f]{64}$/.test(pubkey))
       throw new Error("The provider did not return the agent's key");
     if (
@@ -6165,6 +6212,120 @@ export class AgentsService extends Service implements Agents {
 
   finish(pubkey: string) {
     return this.exclusive(pubkey, () => this.setUp(pubkey));
+  }
+
+  private draftState: AgentDraftsState = { status: "idle", drafts: [] };
+  private draftRefresh: Promise<void> | undefined;
+  agentDrafts = () => this.draftState;
+  private setDrafts(next: AgentDraftsState) {
+    this.draftState = next;
+    this.notify();
+  }
+  private draftsOf() {
+    return this.types().find((type) => type.remote?.drafts)?.remote?.drafts;
+  }
+  refreshAgentDrafts() {
+    const drafts = this.draftsOf();
+    if (!drafts) return Promise.resolve();
+    // Focus, the interval and a frame can ask at once; they share one read.
+    this.draftRefresh ??= (async () => {
+      if (this.draftState.status !== "ready")
+        this.setDrafts({ ...this.draftState, status: "loading" });
+      try {
+        const listed = await drafts.list({
+          signal: AbortSignal.timeout(30_000),
+        });
+        this.setDrafts({
+          status: "ready",
+          drafts: listed.filter((draft) => draft.status === "pending"),
+        });
+      } catch (error) {
+        this.setDrafts({
+          status: "error",
+          // What was listed stays visible while the refresh fails.
+          drafts: this.draftState.drafts,
+          error: message(error),
+        });
+      }
+    })().finally(() => {
+      this.draftRefresh = undefined;
+    });
+    return this.draftRefresh;
+  }
+  private dropDraft(id: string) {
+    this.setDrafts({
+      ...this.draftState,
+      drafts: this.draftState.drafts.filter((draft) => draft.id !== id),
+    });
+  }
+  /** Answers the runtime; a proposal it no longer holds leaves the list. */
+  private async answerDraft<T>(id: string, step: () => Promise<T>) {
+    try {
+      return await step();
+    } catch (error) {
+      const code = (error as { code?: unknown })?.code;
+      if (typeof code === "string" && DRAFT_GONE.has(code)) this.dropDraft(id);
+      throw error;
+    }
+  }
+  async approveAgentDraft(id: string) {
+    const draft = this.draftState.drafts.find((item) => item.id === id);
+    const type = this.types().find((entry) => entry.remote?.drafts);
+    const drafts = type?.remote?.drafts;
+    if (!draft || !type || !drafts)
+      throw new Error("No such pending agent proposal");
+    if (this.approving.has(id)) return;
+    // A creation is set up here, so its community must be connected before
+    // the runtime makes the agent.
+    const origin = draft.community ? originOf(draft.community) : undefined;
+    const binding = origin ? this.bound.get(origin)?.binding : undefined;
+    if (
+      draft.action === "create" &&
+      (!binding || binding.controller.signal.aborted)
+    )
+      throw new Error("Connect to the agent's community first.");
+    this.approving.add(id);
+    try {
+      const approved = await this.answerDraft(id, () =>
+        drafts.approve({ draftId: id, signal: AbortSignal.timeout(60_000) }),
+      );
+      this.dropDraft(id);
+      if (draft.action !== "create") return;
+      if (!approved.agent || !binding || !origin)
+        throw new Error(
+          "The agent was created, but its setup did not start. Finish it in Agents.",
+        );
+      try {
+        await this.keepProvisioned({
+          type: type.key,
+          binding,
+          community: wssOf(origin),
+          name: approved.agent.name,
+          pubkey: approved.agent.pubkey,
+        });
+      } catch (error) {
+        throw new Error(
+          `${approved.agent.name} was created, but its setup did not finish: ${message(error)}. Finish it in Agents.`,
+        );
+      }
+    } finally {
+      this.approving.delete(id);
+    }
+  }
+  async rejectAgentDraft(id: string) {
+    const drafts = this.draftsOf();
+    if (!drafts || !this.draftState.drafts.some((item) => item.id === id))
+      throw new Error("No such pending agent proposal");
+    if (this.approving.has(id)) return;
+    this.approving.add(id);
+    try {
+      await this.answerDraft(id, () =>
+        drafts.reject({ draftId: id, signal: AbortSignal.timeout(30_000) }),
+      );
+      this.dropDraft(id);
+    } finally {
+      this.approving.delete(id);
+    }
   }
   private async setUp(pubkey: string) {
     const setup = this.unfinished.find((entry) => entry.pubkey === pubkey);

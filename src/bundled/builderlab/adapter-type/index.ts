@@ -212,6 +212,23 @@ export function builderlabType(
           await client.activate(pubkey, auth, community, signal);
           if (draft) await client.configure(pubkey, draft, signal);
         }),
+      drafts: {
+        list: ({ signal }) =>
+          pinned(signal, async (signal) => {
+            await session.ensureSignedIn(signal);
+            return client.listDrafts(signal);
+          }),
+        approve: ({ draftId, signal }) =>
+          pinned(signal, async (signal) => {
+            await session.ensureSignedIn(signal);
+            return client.approveDraft(draftId, signal);
+          }),
+        reject: ({ draftId, signal }) =>
+          pinned(signal, async (signal) => {
+            await session.ensureSignedIn(signal);
+            return client.rejectDraft(draftId, signal);
+          }),
+      },
       profile: ({ signal, ...profile }) =>
         pinned(signal, async (signal) => {
           await session.ensureSignedIn(signal);

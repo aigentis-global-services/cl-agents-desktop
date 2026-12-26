@@ -10,6 +10,12 @@ import type {
 } from "../../../features/host/service";
 import { managementTimestamp } from "../management-date";
 import {
+  draftErrorMessage,
+  parseAgentDraft,
+  type AgentDraft,
+  type ApprovedDraft,
+} from "../../../features/agents/agent-drafts";
+import {
   sessionTarget,
   UNAUTHORIZED,
   type BuilderlabSession,
@@ -148,6 +154,12 @@ const nativeOwner: OwnerIdentity = {
 
 class BuilderlabUnavailable extends Error {}
 
+const DRAFT_PATHS = new Set([
+  "list-agent-drafts",
+  "approve-agent-draft",
+  "reject-agent-draft",
+]);
+
 export function isRetryableAgentRead(error: unknown): boolean {
   return (
     error instanceof BuilderlabUnavailable ||
@@ -269,6 +281,16 @@ export function createAgentClient(
           { status: 403, ...(code ? { code } : {}) },
         );
     }
+    if (
+      DRAFT_PATHS.has(path) &&
+      (response.status < 200 || response.status >= 300)
+    ) {
+      const code = errorCode(response.body);
+      throw Object.assign(new Error(draftErrorMessage(response.status, code)), {
+        status: response.status,
+        ...(code ? { code } : {}),
+      });
+    }
     if (response.status < 200 || response.status >= 300)
       throw Object.assign(
         new Error(`Builderlab request failed (HTTP ${response.status}).`),
@@ -289,7 +311,8 @@ export function createAgentClient(
       | "list-agents"
       | "get-agent-turn-status"
       | "list-agent-sessions"
-      | "get-agent-session-messages",
+      | "get-agent-session-messages"
+      | "list-agent-drafts",
     body: unknown,
     signal: AbortSignal,
   ) {
@@ -559,6 +582,50 @@ export function createAgentClient(
     },
     link,
     activate,
+    /** The owner's pending agent proposals, oldest first. */
+    async listDrafts(signal: AbortSignal): Promise<readonly AgentDraft[]> {
+      const result = await readRequest("list-agent-drafts", {}, signal);
+      if (!Array.isArray(result.drafts))
+        throw new Error("Builderlab returned an invalid agent draft list.");
+      return result.drafts.map(parseAgentDraft);
+    },
+    /** Approves a draft. A created agent is returned unattested. */
+    async approveDraft(
+      draftId: string,
+      signal: AbortSignal,
+    ): Promise<ApprovedDraft> {
+      const result = await request(
+        "approve-agent-draft",
+        { draft_id: draftId },
+        signal,
+      );
+      const agent = result.agent as Record<string, unknown> | null | undefined;
+      const created =
+        agent &&
+        typeof agent.agent_id === "string" &&
+        typeof agent.agent_name === "string" &&
+        typeof agent.agent_pubkey === "string" &&
+        PUBLIC_KEY.test(agent.agent_pubkey)
+          ? {
+              id: agent.agent_id,
+              name: agent.agent_name,
+              pubkey: agent.agent_pubkey,
+              status: String(agent.status ?? ""),
+            }
+          : undefined;
+      return { draft: parseAgentDraft(result.draft), agent: created };
+    },
+    async rejectDraft(
+      draftId: string,
+      signal: AbortSignal,
+    ): Promise<AgentDraft> {
+      const result = await request(
+        "reject-agent-draft",
+        { draft_id: draftId },
+        signal,
+      );
+      return parseAgentDraft(result.draft);
+    },
     async modelCatalog(signal: AbortSignal): Promise<RemoteAgentModelCatalog> {
       const result = await readRequest("get-model-catalog", {}, signal);
       const models = result.models ?? [];

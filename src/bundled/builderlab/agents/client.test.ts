@@ -1265,3 +1265,95 @@ it("refuses an access change with nothing to change or a bad channel", async () 
   ).rejects.toThrow(/channel/i);
   expect(h.host.request).not.toHaveBeenCalled();
 });
+
+const draftRow = {
+  draft_id: "d1",
+  action: "create",
+  status: "pending",
+  community_url: "wss://acme-sales.relay.example",
+  requested_by_agent_name: "Jarvis",
+  request_id: "r1",
+  payload: { agent_name: "Helper", agent_instructions: "Help." },
+  expires_at: "2026-12-31T10:00:00Z",
+};
+const sentTo = (h: Awaited<ReturnType<typeof fixture>>, path: string) =>
+  vi
+    .mocked(h.host.request)
+    .mock.calls.filter(([input]) => input.url.endsWith(path));
+
+it("lists the owner's pending agent drafts from the runtime", async () => {
+  const h = await fixture();
+  vi.mocked(h.host.request).mockResolvedValueOnce(
+    response({ drafts: [draftRow] }),
+  );
+  const [draft] = await h.client.listDrafts(h.signal);
+  expect(draft).toMatchObject({
+    id: "d1",
+    action: "create",
+    requestedByName: "Jarvis",
+    name: "Helper",
+    instructions: "Help.",
+    community: "wss://acme-sales.relay.example",
+    expiresAt: Date.parse("2026-12-31T10:00:00Z"),
+  });
+  expect(
+    JSON.parse(sentTo(h, "/list-agent-drafts")[0]?.[0].body ?? ""),
+  ).toEqual({});
+});
+
+it("approves a draft and returns the unattested agent for attestation", async () => {
+  const h = await fixture();
+  vi.mocked(h.host.request).mockResolvedValueOnce(
+    response({
+      draft: { ...draftRow, status: "approved" },
+      agent: {
+        agent_id: "agent-2",
+        agent_name: "Helper",
+        agent_pubkey: "ab".repeat(32),
+        status: "unattested",
+      },
+    }),
+  );
+  const approved = await h.client.approveDraft("d1", h.signal);
+  expect(approved.agent).toEqual({
+    id: "agent-2",
+    name: "Helper",
+    pubkey: "ab".repeat(32),
+    status: "unattested",
+  });
+  expect(
+    JSON.parse(sentTo(h, "/approve-agent-draft")[0]?.[0].body ?? ""),
+  ).toEqual({
+    draft_id: "d1",
+  });
+});
+
+it("rejects a draft", async () => {
+  const h = await fixture();
+  vi.mocked(h.host.request).mockResolvedValueOnce(
+    response({ draft: { ...draftRow, status: "rejected" } }),
+  );
+  expect((await h.client.rejectDraft("d1", h.signal)).status).toBe("rejected");
+});
+
+it.each([
+  [404, "not_found", "no longer exists"],
+  [409, "draft_resolved", "already answered"],
+  [409, "draft_expired", "expired"],
+  [409, "limit_reached", "agent limit"],
+  [409, "name_conflict", "already has this name"],
+  [409, "model_not_offered", "does not offer"],
+])(
+  "explains a %s %s refusal of a draft in plain words",
+  async (status, code, text) => {
+    const h = await fixture();
+    vi.mocked(h.host.request).mockResolvedValueOnce(
+      response({ error: { code } }, status),
+    );
+    await expect(h.client.approveDraft("d1", h.signal)).rejects.toMatchObject({
+      message: expect.stringContaining(text),
+      status,
+      code,
+    });
+  },
+);

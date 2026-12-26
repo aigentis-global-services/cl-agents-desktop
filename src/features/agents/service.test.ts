@@ -15798,6 +15798,100 @@ it("shows hosted agents while a slow background read holds the relay's backgroun
   }
 });
 
+const proposal = (patch: Record<string, unknown> = {}) => ({
+  id: "draft-1",
+  action: "create" as const,
+  status: "pending" as const,
+  community: "wss://relay.example.test",
+  requestId: "req-1",
+  requestedByName: "Jarvis",
+  requestedById: "agent-9",
+  targetId: undefined,
+  targetName: undefined,
+  name: "Sky",
+  instructions: "Help.",
+  modelId: undefined,
+  reasoningEffort: undefined,
+  createdAt: undefined,
+  expiresAt: undefined,
+  ...patch,
+});
+
+it("attests an agent the provider created from an approved proposal", async () => {
+  const { service, plugin, authorize } = await setup();
+  const { type, remote } = cloud();
+  const drafts = {
+    list: vi.fn(async () => [proposal()]),
+    approve: vi.fn(async () => ({
+      draft: proposal({ status: "approved" }),
+      agent: { id: "a1", name: "Sky", pubkey: hostedKey, status: "unattested" },
+    })),
+    reject: vi.fn(async () => proposal({ status: "rejected" })),
+  };
+  plugin.agents.register({ ...type, remote: { ...remote, drafts } });
+  await service.refreshAgentDrafts();
+  expect(service.agentDrafts().drafts.map((draft) => draft.id)).toEqual([
+    "draft-1",
+  ]);
+  await service.approveAgentDraft("draft-1");
+  expect(drafts.approve).toHaveBeenCalledWith({
+    draftId: "draft-1",
+    signal: expect.any(AbortSignal),
+  });
+  // The runtime made no key here: approval attests the one it returned.
+  expect(remote.provision).not.toHaveBeenCalled();
+  expect(authorize).toHaveBeenCalledWith(hostedKey, expect.any(AbortSignal));
+  expect(remote.activate).toHaveBeenCalledWith(
+    expect.objectContaining({ pubkey: hostedKey, name: "Sky" }),
+  );
+  expect(service.find(hostedKey)).toMatchObject({ name: "Sky" });
+  expect(service.agentDrafts().drafts).toEqual([]);
+});
+
+it("drops a proposal the runtime says is resolved, and reports it", async () => {
+  const { service, plugin } = await setup();
+  const { type, remote } = cloud();
+  const gone = Object.assign(new Error("This proposal was already answered."), {
+    code: "draft_resolved",
+  });
+  const drafts = {
+    list: vi.fn(async () => [proposal()]),
+    approve: vi.fn(async () => {
+      throw gone;
+    }),
+    reject: vi.fn(async () => proposal({ status: "rejected" })),
+  };
+  plugin.agents.register({ ...type, remote: { ...remote, drafts } });
+  await service.refreshAgentDrafts();
+  await expect(service.approveAgentDraft("draft-1")).rejects.toThrow(
+    "already answered",
+  );
+  expect(service.agentDrafts().drafts).toEqual([]);
+  expect(remote.activate).not.toHaveBeenCalled();
+});
+
+it("rejects a proposal at the runtime and removes it", async () => {
+  const { service, plugin } = await setup();
+  const { type, remote } = cloud();
+  const drafts = {
+    list: vi.fn(async () => [proposal(), proposal({ id: "draft-2" })]),
+    approve: vi.fn(async () => {
+      throw new Error("unused");
+    }),
+    reject: vi.fn(async () => proposal({ status: "rejected" })),
+  };
+  plugin.agents.register({ ...type, remote: { ...remote, drafts } });
+  await service.refreshAgentDrafts();
+  await service.rejectAgentDraft("draft-1");
+  expect(drafts.reject).toHaveBeenCalledWith({
+    draftId: "draft-1",
+    signal: expect.any(AbortSignal),
+  });
+  expect(service.agentDrafts().drafts.map((draft) => draft.id)).toEqual([
+    "draft-2",
+  ]);
+});
+
 it("creates a hosted agent through its provider, attesting the key it returns", async () => {
   const { service, plugin, session, authorize, native, storage } =
     await setup();
