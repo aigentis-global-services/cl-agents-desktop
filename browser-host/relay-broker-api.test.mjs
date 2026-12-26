@@ -604,6 +604,52 @@ test("profile search forwards only the name-search shape to the relay endpoint, 
   }
 });
 
+test("channel file calls reach the relay signed, and a download redirect comes back as its location", async () => {
+  const channel = "7d0c1d1e-0000-4000-8000-000000000001";
+  const media = `${fixtureRelayUrl}/media/${blob}.pdf`;
+  const h = await harness(
+    (call) =>
+      call.url.includes("/files/download")
+        ? new Response(null, { status: 302, headers: { location: media } })
+        : Response.json({ files: [], next_cursor: null }),
+    { channelFiles: true },
+  );
+  try {
+    const { channelFiles } = await connectBrokerTransport(h.base);
+    expect(channelFiles).toBeDefined();
+    const listed = await channelFiles.call({
+      method: "GET",
+      path: `/api/channels/${channel}/files?prefix=%2F&limit=500`,
+    });
+    expect(await listed.json()).toEqual({ files: [], next_cursor: null });
+    const move = { from: "/a", to: "/b" };
+    await channelFiles.call({
+      method: "POST",
+      path: `/api/channels/${channel}/files/move`,
+      body: move,
+    });
+    expect(h.calls.at(-1)).toMatchObject({
+      method: "POST",
+      url: `${fixtureRelayUrl}/api/channels/${channel}/files/move`,
+      body: move,
+    });
+    const download = await channelFiles.call({
+      method: "GET",
+      path: `/api/channels/${channel}/files/download?path=%2Fa.pdf`,
+    });
+    expect(await download.json()).toEqual({ location: media });
+    const before = h.calls.length;
+    const other = await h.post("channel-files", {
+      method: "GET",
+      path: `/api/channels/${channel}/members`,
+    });
+    expect(other.status).toBe(400);
+    expect(h.calls).toHaveLength(before);
+  } finally {
+    await h.close();
+  }
+});
+
 test("media proxy returns generic files as neutralized authenticated downloads", async () => {
   const bytes = Buffer.from("%PDF-1.7\nfixture pdf\n");
   const h = await harness((call) => {

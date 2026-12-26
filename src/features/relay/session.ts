@@ -118,6 +118,7 @@ import {
   type UploadedAttachment,
   type UploadProgress,
 } from "./attachments";
+import { createChannelFiles } from "../channel-files/client";
 import { PRODUCT_FEEDBACK_KIND } from "./product-feedback";
 import { attemptEnded } from "./withdraw";
 import type { ReadTransport } from "./transport";
@@ -3365,6 +3366,15 @@ export function createRelaySession(
     archives: archives.queries,
     media: (url: string, size?: "small", channel?: string) =>
       transport?.media(url, size, channel),
+    /** A channel's files; absent when this host has no file API or uploads. */
+    channelFiles:
+      transport?.channelFiles && uploadAttachment
+        ? createChannelFiles({
+            host: transport.channelFiles,
+            upload: uploadAttachment,
+            media: (url) => transport?.media(url),
+          })
+        : undefined,
     /** A plugin may request writes from this same interface when the host supports them. */
     outbox: writes?.outbox,
     /** People by profile name only; see `createProfileSearch`. */

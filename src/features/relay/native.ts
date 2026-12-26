@@ -43,6 +43,8 @@ import {
 import { parseEvents, type RelayWriter } from "./transport";
 import type { ChannelMedia } from "./store";
 import { communityGitRepository } from "../repos/git";
+import { nativeChannelFiles } from "../channel-files/host";
+import type { ChannelFilesCall } from "../channel-files/types";
 import { validateLifecycleTemplate } from "./channel-lifecycle-protocol";
 import { validateMemberAdministrationTemplate } from "../channel-members/administration-protocol";
 import { validateDetailsTemplate } from "./channel-details-protocol";
@@ -178,6 +180,34 @@ export async function nativeRelayRequest(
   } finally {
     if (id) bounded.removeEventListener("abort", cancel);
   }
+}
+
+/** One signed call to the channel file API. `relay_http` allows only that
+ * API's paths for these methods (`channel_files` in `src-tauri/src/relay.rs`)
+ * and reports a community refusal itself, as for any signed request. */
+export async function nativeChannelFilesCall(
+  community: string,
+  call: ChannelFilesCall,
+  signal?: AbortSignal,
+): Promise<Response> {
+  const bounded = AbortSignal.any([
+    ...(signal ? [signal] : []),
+    AbortSignal.timeout(30_000),
+  ]);
+  bounded.throwIfAborted();
+  const result = await invoke<{
+    status: number;
+    headers: Record<string, string>;
+    body: string;
+  }>("relay_http", {
+    community: communityDestination(community).url,
+    path: call.path,
+    method: call.method,
+    body: call.body === undefined ? null : JSON.stringify(call.body),
+  });
+  // A write may have reached the relay; the caller still hears its outcome.
+  bounded.throwIfAborted();
+  return nativeResponse(result);
 }
 
 function nativeResponse(result: {
@@ -506,6 +536,10 @@ export async function connectNativeTransport(
   const searchSort =
     Array.isArray(info.supported_extensions) &&
     info.supported_extensions.includes("colmenis-search-sort");
+  // Channel files: the relay serves the channel file API.
+  const channelFiles =
+    Array.isArray(info.supported_extensions) &&
+    info.supported_extensions.includes("colmenis-channel-files");
   const artifacts = info.artifacts as
     | { sync?: { version?: unknown } }
     | undefined;
@@ -1066,6 +1100,13 @@ export async function connectNativeTransport(
     },
     uploadAttachment: (file, signal, progress) =>
       nativeAttachmentUpload(origin, file, signal, progress),
+    ...(channelFiles
+      ? {
+          channelFiles: nativeChannelFiles(origin, (call, signal) =>
+            nativeChannelFilesCall(origin, call, signal),
+          ),
+        }
+      : {}),
     ...(channelIdentity ? { channelIdentity: true as const } : {}),
     ...(searchSort ? { searchSort: true as const } : {}),
     ...(artifactSync ? { artifactSync: true as const } : {}),

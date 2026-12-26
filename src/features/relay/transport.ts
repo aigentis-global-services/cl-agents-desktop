@@ -10,6 +10,8 @@ import {
 import { publicationRefusal } from "../developer/traffic";
 import { migrationSource } from "./migration";
 import { avatarSource } from "../../shared/avatar-source";
+import type { ChannelFilesHost } from "../channel-files/types";
+import { brokerChannelFiles } from "../channel-files/host";
 import { brokerUpload, hostUpload, type AttachmentUpload } from "./attachments";
 import type { ChannelKitHost } from "../channel-templates/host";
 import type { PrivateRecord } from "../channel-templates/model";
@@ -134,6 +136,8 @@ export interface ReadTransport {
     repository: string,
   ) => Promise<{ repository: string; token: string } | null>;
   readonly uploadAttachment?: AttachmentUpload;
+  /** Host-signed calls to the channel file API; absent when the host has none. */
+  readonly channelFiles?: ChannelFilesHost;
   /** Host-owned idempotent DM opening, or with `history.channelId`, adding
    * `pubkeys` to that DM. Returns the DM the relay settled on; the session
    * verifies membership before use. */
@@ -551,6 +555,7 @@ export async function connectBrokerTransport(
     workflowReads?: boolean;
     projectGit?: boolean;
     attachmentUploads?: boolean;
+    channelFiles?: boolean;
     directMessages?: boolean;
     channelLifecycle?: boolean;
     channelDetails?: boolean;
@@ -665,6 +670,11 @@ export async function connectBrokerTransport(
     observeRefusal,
     ...(session.attachmentUploads === true && session.relayUrl
       ? { uploadAttachment: brokerUpload(endpoint, session.relayUrl, fetch) }
+      : {}),
+    ...(session.channelFiles === true && session.relayUrl
+      ? {
+          channelFiles: brokerChannelFiles(endpoint, session.relayUrl, fetch),
+        }
       : {}),
     ...(session.presence && session.live
       ? {

@@ -4,6 +4,7 @@ import { apply } from "./index";
 
 vi.mock("./canvas-panel", () => ({ registerCanvas: () => {} }));
 vi.mock("./pins-panel", () => ({ registerPins: () => {} }));
+vi.mock("./files-panel", () => ({ registerFiles: () => {} }));
 
 afterEach(() => {
   document.body.innerHTML = "";
