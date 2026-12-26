@@ -16,8 +16,16 @@ run-name: Dev channel build of ${{ github.sha }}
 # The dev key's private half and password live in AWS Secrets Manager and are
 # read only by sign_and_publish, through GitHub OIDC, in the colmenis-desktop-dev
 # environment (deployments only from main). The daily run builds only when main
-# received a commit in the last 26 hours; workflow_dispatch always builds. A
-# per-push build cost about an hour of macOS and Windows time each. Repository variables:
+# received a commit in the last 26 hours or the previous run of this workflow
+# did not succeed (so a missed build is retried once a day, never more);
+# workflow_dispatch always builds. A per-push build cost about an hour of macOS
+# and Windows time each.
+#
+# Publishing is all-or-nothing on purpose: latest.json has one top-level
+# version for every platform and the dev signatures are bound to it
+# (requireSignedVersion). Keeping an older macOS entry under a newer version
+# fails verification on every macOS install, and leaving it out makes every
+# macOS check fail with TargetNotFound. Repository variables:
 # COLMENIS_DEV_UPDATER_PUBLIC_KEY (without it nothing runs), COLMENIS_DEV_ROLE_ARN,
 # COLMENIS_DEV_UPDATER_KEY_SECRET_ID, COLMENIS_DEV_UPDATER_PASSWORD_SECRET_ID,
 # COLMENIS_FEED_BUCKET and, once the CDN exists, COLMENIS_FEED_DISTRIBUTION_ID.
@@ -58,6 +66,10 @@ jobs:
     name: Derive the dev version
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      # Reads this workflow's previous run.
+      actions: read
+      contents: read
     outputs:
       version: ${{ steps.version.outputs.version }}
       build: ${{ steps.fresh.outputs.build }}
@@ -67,20 +79,27 @@ jobs:
           persist-credentials: false
           sparse-checkout: src-tauri/tauri.conf.json
           sparse-checkout-cone-mode: false
-      # The scheduled run skips the expensive builds when main has not moved.
+      # The scheduled run skips the expensive builds when main has not moved,
+      # unless the previous run failed (for example, no macOS runner was acquired).
       - name: Check for new commits on main
         id: fresh
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           EVENT_NAME: ${{ github.event_name }}
+          RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
           build=true
           if [[ "$EVENT_NAME" == schedule ]]; then
             since=$(date -u -d '26 hours ago' +%Y-%m-%dT%H:%M:%SZ)
             count=$(gh api "repos/$GH_REPO/commits?sha=main&since=$since&per_page=1" --jq length)
-            [[ "$count" -gt 0 ]] || build=false
+            if [[ "$count" -eq 0 ]]; then
+              previous=$(gh api "repos/$GH_REPO/actions/workflows/desktop-dev-channel.yml/runs?branch=main&status=completed&per_page=5" \
+                --jq "[.workflow_runs[] | select(.id != $RUN_ID)][0].conclusion // \"success\"")
+              [[ "$previous" != success ]] || build=false
+              echo "No commits on main in 26 hours; the previous run concluded $previous."
+            fi
           fi
           echo "build=$build" >> "$GITHUB_OUTPUT"
       # SemVer orders X.Y.Z-dev.N by N numerically and below X.Y.Z, and the run
@@ -94,12 +113,18 @@ jobs:
           [[ "$base" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Unexpected version $base"; exit 1; }
           echo "version=$base-dev.$RUN_NUMBER" >> "$GITHUB_OUTPUT"
 
-  # One runner builds Apple Silicon, then Intel (as desktop-dev-build.yml).
+  # One standard Intel runner builds Apple Silicon (cross-compiled), then Intel.
+  # The arm64 pool (macos-latest, macos-15, macos-26: one pool) did not acquire
+  # this job on 2026-12-26 ("capacity constraints ... macOS arm64"); the Intel
+  # pool is separate and costs the same per minute. Apple Silicon artifacts are
+  # never executed here, only inspected (PlistBuddy, lipo, grep) and ad-hoc
+  # signed. macos-15-intel is the last Intel image (GitHub retires x86_64 macOS
+  # with macOS 15, fall 2027): move back to arm64 before then.
   macos:
     name: Build dev channel (macOS aarch64 + x64)
     needs: version
     if: needs.version.outputs.build == 'true'
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 90
     env:
       VERSION: ${{ needs.version.outputs.version }}
@@ -108,15 +133,15 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - name: Select pinned Rust with the Intel standard library
+      - name: Select pinned Rust with both macOS standard libraries
         run: |
           version=$(rustc --version | cut -d' ' -f2)
-          rustup toolchain install "$version" --profile minimal --target x86_64-apple-darwin
+          rustup toolchain install "$version" --profile minimal --target aarch64-apple-darwin --target x86_64-apple-darwin
           echo "RUSTUP_TOOLCHAIN=$version" >> "$GITHUB_ENV"
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
-          key: macos-colmenis-dev
+          key: macos-intel-colmenis-dev
           cache-all-crates: true
           save-if: ${{ github.ref == 'refs/heads/main' }}
 

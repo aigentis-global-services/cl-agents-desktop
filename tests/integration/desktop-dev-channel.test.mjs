@@ -61,3 +61,46 @@ test("only the main-only dev environment's job reads the key and publishes", () 
       assert.doesNotMatch(runs(other), /secretsmanager|TAURI_SIGNING/, name);
   }
 });
+
+test("builds macOS on a standard Intel runner, both architectures", () => {
+  const job = workflow.jobs.macos;
+  // The arm64 pool did not acquire this job; standard (not -large/-xlarge)
+  // runners only, since larger ones are billed per minute at a higher rate.
+  assert.equal(job["runs-on"], "macos-15-intel");
+  assert.match(
+    runs(job),
+    /--target aarch64-apple-darwin --target x86_64-apple-darwin/,
+  );
+  assert.match(runs(job), /build_leg aarch64-apple-darwin aarch64 arm64/);
+  assert.match(runs(job), /build_leg x86_64-apple-darwin x64 x86_64/);
+});
+
+test("skips an idle day but retries after a failed run, one build at a time", () => {
+  assert.deepEqual(workflow.concurrency, {
+    group: "desktop-dev-channel",
+    "cancel-in-progress": false,
+  });
+  const version = workflow.jobs.version;
+  assert.equal(version.permissions.actions, "read");
+  const fresh = runs(version);
+  assert.match(fresh, /date -u -d '26 hours ago'/);
+  assert.match(
+    fresh,
+    /actions\/workflows\/desktop-dev-channel\.yml\/runs\?branch=main&status=completed/,
+  );
+  assert.match(fresh, /\[\[ "\$previous" != success \]\] \|\| build=false/);
+});
+
+test("publishes every platform of one version or none", () => {
+  // latest.json has a single version and dev signatures are bound to it, so a
+  // partial feed would break the platforms it left out.
+  const job = workflow.jobs.sign_and_publish;
+  assert.deepEqual(job.needs, ["version", "macos", "windows"]);
+  assert.equal(job.if, "github.ref == 'refs/heads/main'");
+  for (const asset of [
+    "aarch64.app.tar.gz",
+    "x64.app.tar.gz",
+    "x64_unsigned.exe",
+  ])
+    assert.ok(runs(job).includes(asset), asset);
+});
