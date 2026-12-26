@@ -59,7 +59,7 @@ const catalog: RemoteAgentModelCatalog = {
 function setup(
   initial: AgentDraftsState,
   overrides: Partial<{
-    approve: () => Promise<DraftApproval | void>;
+    approve: () => Promise<DraftApproval | undefined>;
     reject: () => Promise<void>;
     catalog: RemoteAgentModelCatalog;
     channels: readonly DraftChannel[];
