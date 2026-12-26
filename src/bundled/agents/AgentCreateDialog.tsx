@@ -10,6 +10,10 @@ import {
   useRef,
   useState,
 } from "react";
+import {
+  creatableTypes,
+  localAgentsEnabled,
+} from "../../features/agents/local-agents";
 import { sessionScope } from "../../features/agent-harness/session-scope";
 import type { AgentCardDraft } from "../../features/agents/agent-card";
 import {
@@ -267,7 +271,7 @@ function ProposedSettings({
 
 export function AgentCreateDialog({
   agents,
-  types,
+  types: registered,
   community,
   onClose,
   onCreated,
@@ -296,6 +300,9 @@ export function AgentCreateDialog({
     onSave(input: NewAgent): Promise<void>;
   }>;
 }) {
+  // A new agent may take only the types this build allows; editing keeps an
+  // existing agent's own, local or not.
+  const types = update ? registered : creatableTypes(registered);
   const edited = update?.agent;
   const reviewingSettings = !!update?.request.settings;
   const [open, setOpen] = useState(true);
@@ -321,7 +328,10 @@ export function AgentCreateDialog({
   // A new agent starts on Recommended when this build has candidates and
   // this computer can run one; until that is known, the choice waits.
   const recommendable =
-    !update && !request && recommendedCandidates().length > 0;
+    !update &&
+    !request &&
+    localAgentsEnabled() &&
+    recommendedCandidates().length > 0;
   const [typeKey, setTypeKey] = useState(
     (update ? (update.request.type ?? update.agent.type) : request?.type) ??
       // Automatic is for local harnesses; it starts on one.

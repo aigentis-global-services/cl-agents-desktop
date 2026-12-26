@@ -119,6 +119,8 @@ export async function buildApp(
           : {}),
         ...(developmentReact ? { "import.meta.env.DEV": "true" } : {}),
         "import.meta.env.VITE_COLMENIS_LIVE": '"1"',
+        // Journeys exercise local harnesses, which a build leaves off by default.
+        "import.meta.env.VITE_COLMENIS_LOCAL_AGENTS": '"1"',
         "import.meta.env.VITE_COLMENIS_TEST_DIAGNOSTICS": diagnostics
           ? '"1"'
           : '"0"',

@@ -166,6 +166,14 @@ export default defineConfig(async ({ command, mode }) => {
         "COLMENIS_DATABRICKS_HOST must be an https:// URL without credentials.",
       );
   }
+  // Local agents (local harnesses and shared compute) are off unless the
+  // distributor turns them on: only "1"/"true" enable, "0"/"false"/empty disable.
+  const localAgentsValue = (env.COLMENIS_LOCAL_AGENTS ?? "")
+    .trim()
+    .toLowerCase();
+  if (!["", "0", "1", "true", "false"].includes(localAgentsValue))
+    throw new Error("COLMENIS_LOCAL_AGENTS must be 1, true, 0 or false.");
+  const localAgents = localAgentsValue === "1" || localAgentsValue === "true";
   // Packagers may link their mobile app's store listings from the mobile card.
   const [mobileIos, mobileAndroid] = (
     ["COLMENIS_MOBILE_APP_IOS_URL", "COLMENIS_MOBILE_APP_ANDROID_URL"] as const
@@ -276,6 +284,9 @@ export default defineConfig(async ({ command, mode }) => {
       "import.meta.env.VITE_COLMENIS_OPEN_RELAY": JSON.stringify(openOrigin),
       "import.meta.env.VITE_COLMENIS_DATABRICKS_HOST":
         JSON.stringify(databricksHost),
+      "import.meta.env.VITE_COLMENIS_LOCAL_AGENTS": JSON.stringify(
+        localAgents ? "1" : "",
+      ),
       "import.meta.env.VITE_COLMENIS_MOBILE_APP_IOS_URL":
         JSON.stringify(mobileIos),
       "import.meta.env.VITE_COLMENIS_MOBILE_APP_ANDROID_URL":

@@ -11,7 +11,7 @@ import {
 } from "@testing-library/react";
 import { useSyncExternalStore } from "react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { registerNavigationShortcuts } from "../../app/shortcuts";
 import type {
   AgentProviderSnapshot,
@@ -111,6 +111,43 @@ function RoutedDefaults({
     />
   );
 }
+
+const noAgents: { type: string }[] = [];
+
+it("while local agents are off, hides setup for a harness that isn't installed but keeps installed and in-use ones", () => {
+  vi.stubEnv("VITE_COLMENIS_LOCAL_AGENTS", "");
+  onTestFinished(() => {
+    vi.unstubAllEnvs();
+  });
+  const needsSetup = fixture({ readiness: "attention" });
+  const list = (rows: { type: string }[]) =>
+    ({
+      ...needsSetup.agents,
+      snapshot: () => ({ agents: rows }),
+    }) as unknown as Agents;
+  const view = render(<AgentDefaults agents={list(noAgents)} />);
+  expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  view.unmount();
+  render(<AgentDefaults agents={list([{ type: "local/echo" }])} />);
+  expect(
+    screen.getByRole("button", { name: /Set up Echo/ }),
+  ).toBeInTheDocument();
+  cleanup();
+  const ready = fixture();
+  render(
+    <AgentDefaults
+      agents={
+        {
+          ...ready.agents,
+          snapshot: () => ({ agents: noAgents }),
+        } as unknown as Agents
+      }
+    />,
+  );
+  expect(
+    screen.getByRole("button", { name: "Echo, ready" }),
+  ).toBeInTheDocument();
+});
 
 it("keeps an unrouted provider a local dialog that Back does not close", async () => {
   const { agents } = fixture();

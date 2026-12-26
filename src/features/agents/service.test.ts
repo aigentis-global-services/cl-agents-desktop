@@ -586,6 +586,22 @@ it("creates an agent in the community shown, with its type's defaults, and publi
   expect(service.find(bot)).toEqual(agent);
 });
 
+it("refuses to create or bring over a local agent while local agents are off", async () => {
+  vi.stubEnv("VITE_COLMENIS_LOCAL_AGENTS", "");
+  const { service, native } = await setup();
+  await expect(
+    service.create({ type: "example/echo", name: "Echo" }),
+  ).rejects.toThrow("Por ahora solo se pueden crear agentes remotos.");
+  await expect(
+    service.port({
+      source: "installed",
+      pubkey: sibling,
+      type: "example/echo",
+    }),
+  ).rejects.toThrow("Por ahora solo se pueden crear agentes remotos.");
+  expect(native.create).not.toHaveBeenCalled();
+});
+
 it("brings over an identity not already an agent, with its type's defaults and what it adopts, and publishes its profile", async () => {
   const { service, native } = await setup();
   await service.create({ type: "example/echo", name: "Echo" });

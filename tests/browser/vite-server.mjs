@@ -47,6 +47,12 @@ function fixtureConfig({ plugins = [], optimizeDeps: custom, css, ...config }) {
   return {
     ...config,
     root,
+    // Fixture pages exercise local harnesses, which a build leaves off by
+    // default (COLMENIS_LOCAL_AGENTS). Prepared and served configs agree.
+    define: {
+      "import.meta.env.VITE_COLMENIS_LOCAL_AGENTS": '"1"',
+      ...config.define,
+    },
     plugins: [
       ...(framework.length ? framework : react()),
       fixturePlugin(flat.filter((plugin) => !isReact(plugin))),

@@ -1,4 +1,5 @@
 import type { PublishOptions } from "../../colmenis-mcp/client";
+import { localAgentsEnabled, REMOTE_ONLY_MESSAGE } from "./local-agents";
 import { followUpQueue } from "../messages/follow-up-queue";
 import {
   OWNER_ONLY,
@@ -5693,6 +5694,7 @@ export class AgentsService extends Service implements Agents {
   async create({ type, name, picture, config }: NewAgent) {
     if (!name.trim()) throw new Error("Name the agent");
     const remote = this.types().find((entry) => entry.key === type)?.remote;
+    if (!remote && !localAgentsEnabled()) throw new Error(REMOTE_ONLY_MESSAGE);
     if (remote) {
       const listed = recordPicture(picture);
       if (picture && !listed)
@@ -5747,6 +5749,11 @@ export class AgentsService extends Service implements Agents {
     if (!binding || binding.controller.signal.aborted)
       throw new Error("Connect to the requesting community first");
     if (!input.name.trim()) throw new Error("Name the agent");
+    if (
+      !this.types().find((entry) => entry.key === input.type)?.remote &&
+      !localAgentsEnabled()
+    )
+      throw new Error(REMOTE_ONLY_MESSAGE);
     this.approving.add(id);
     try {
       const agent = await this.add(
@@ -6392,6 +6399,7 @@ export class AgentsService extends Service implements Agents {
 
   async port(input: PortInput): Promise<Ported> {
     const { type } = input;
+    if (!localAgentsEnabled()) throw new Error(REMOTE_ONLY_MESSAGE);
     if (input.source !== "shared")
       return this.portIdentity(
         input.source,
@@ -6531,6 +6539,7 @@ export class AgentsService extends Service implements Agents {
     id,
     type,
   }: Readonly<{ id: string; type: string }>): Promise<TeamPort> {
+    if (!localAgentsEnabled()) throw new Error(REMOTE_ONLY_MESSAGE);
     const native = this.native;
     if (!native) throw new Error("Agents run only in the desktop app");
     // Every member and the team land here, whatever is opened meanwhile.
