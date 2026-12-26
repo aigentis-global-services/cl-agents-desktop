@@ -1461,7 +1461,8 @@ it("reports a turn Pi left unanswered to the owner, in its thread", async () => 
   await vi.waitFor(() => expect(published).toHaveLength(1));
   expect(published[0]).toEqual({
     kind: 9,
-    content: "⚠️ I couldn't finish that: 401 invalid x-api-key",
+    content:
+      "⚠️ No pude completar tu solicitud: el agente no pudo conectarse a su servicio de modelos. Pide a tu administrador que revise la configuración del agente.",
     tags: [
       ["h", channel],
       ["e", root.id, "", "reply"],

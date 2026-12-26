@@ -1,3 +1,4 @@
+import { failureNotice } from "../../features/agent-harness/failure-notice";
 import { readSubthread } from "../../features/relay/subthread";
 import { ownerInstructions } from "../../features/agent-harness/plugin-instructions";
 import {
@@ -424,9 +425,6 @@ export class ClaudeRuntime {
     ) => EligibleRoute | undefined,
   ) {}
 
-  /** A failed turn's error as its report says it, such as where to fix
-   * Claude's credentials. */
-  explain: (error: string) => string = (error) => error;
   /** Whether the agent is an organization agent, asked as each of its
    * processes starts: those run on the organization's AI gateway. */
   organization: (agent: AgentKey) => boolean = () => false;
@@ -2131,7 +2129,7 @@ export class ClaudeRuntime {
     return agent
       .publish({
         kind: 9,
-        content: `⚠️ I couldn't finish that: ${this.explain(error.slice(0, 500))}`,
+        content: failureNotice(error),
         tags: [
           ["h", channel],
           ...(topLevel

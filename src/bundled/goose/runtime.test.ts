@@ -75,7 +75,6 @@ import {
   sessionTitle,
   standalonePrompt,
 } from "./runtime";
-import { explainTurn } from "./setup";
 
 describe("sessionTitle", () => {
   it("names the agent, the channel and a thread's root", () => {
@@ -814,9 +813,7 @@ it("drops a delivery queued while its agent retires, without posting that goose 
     held.release();
     await retiring;
     // Only the turn the retirement ended says so; the queued wake is dropped.
-    expect(f.published.map((post) => post.content)).toEqual([
-      "⚠️ I couldn't finish that: The session was closed",
-    ]);
+    expect(f.published.map((post) => post.content)).toEqual([INTERNAL]);
   } finally {
     held.release();
     f.runtime.dispose();
@@ -2689,9 +2686,10 @@ const pluginWake = (root?: string) => ({
   at: 200_000,
 });
 
-const GOOSE_SETTINGS =
-  "colmenis://settings?section=agents&provider=colmenis.goose%2Fgoose";
-const REFUSED = `⚠️ I couldn't finish that: Goose's provider rejected its API key or sign-in. Head to [Settings](${GOOSE_SETTINGS}) to check its provider.`;
+const NOT_CONNECTED =
+  "⚠️ No pude completar tu solicitud: el agente no pudo conectarse a su servicio de modelos. Pide a tu administrador que revise la configuración del agente.";
+const INTERNAL =
+  "⚠️ No pude completar tu solicitud por un error interno. Inténtalo de nuevo en unos minutos; si el problema continúa, avisa a tu administrador.";
 /** ACP's refusal for credentials, as goose 1.57 sends it. */
 const AUTH_REQUIRED = {
   code: -32000,
@@ -2721,43 +2719,38 @@ const failing =
     };
   };
 
-// As goose 1.57 fails a turn.
+// As goose 1.57 fails a turn: the channel reads a plain notice, never goose's
+// own words.
 it.each([
   [
-    "lacks its provider's key, linking Goose's Settings and quoting goose",
+    "lacks its provider's key",
     "session/prompt",
     {
       code: -32603,
       message: "Internal error",
       data: "Error getting agent reply: Configuration value not found: ANTHROPIC_API_KEY",
     },
-    `⚠️ I couldn't finish that: Goose is missing an API key (ANTHROPIC_API_KEY). Head to [Settings](${GOOSE_SETTINGS}) to add it.\n\ngoose said:\n> Internal error: Error getting agent reply: Configuration value not found: ANTHROPIC_API_KEY`,
+    NOT_CONNECTED,
   ],
+  ["had its key refused", "session/prompt", AUTH_REQUIRED, NOT_CONNECTED],
   [
-    "had its key refused, linking Goose's Settings and quoting goose",
-    "session/prompt",
-    AUTH_REQUIRED,
-    `${REFUSED}\n\ngoose said:\n> Authentication required`,
-  ],
-  [
-    "had its key refused opening the session, linking Goose's Settings and quoting goose",
+    "had its key refused opening the session",
     "session/new",
     AUTH_REQUIRED,
-    `${REFUSED}\n\ngoose said:\n> goose could not start: Authentication required`,
+    NOT_CONNECTED,
   ],
   [
-    "failed otherwise, in goose's words",
+    "failed otherwise",
     "session/prompt",
     {
       code: -32603,
       message: "Internal error",
       data: "Error getting agent reply: Request failed: connection refused",
     },
-    "⚠️ I couldn't finish that: Internal error: Error getting agent reply: Request failed: connection refused",
+    INTERNAL,
   ],
 ])("reports a turn whose goose %s", async (_, method, error, content) => {
   const f = setup({ wrap: failing(method, error) });
-  f.runtime.explain = (failure) => explainTurn(failure, GOOSE_SETTINGS);
   try {
     await f.deliver(message("1", "@Gander hi"));
     await vi.waitFor(() =>

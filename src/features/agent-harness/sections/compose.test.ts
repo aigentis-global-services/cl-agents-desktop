@@ -218,6 +218,7 @@ describe("composeBase", () => {
       "waiting | Waiting",
       "etiquette | Etiquette | owner",
       "audience | Audience",
+      "talking-to-people | Talking to People",
       "workspace-layout | Workspace Layout",
       "memory | Agent Memory | owner",
       "repo-conventions | Working in the Repo",
@@ -227,6 +228,24 @@ describe("composeBase", () => {
       "session-model | Session Model",
       "product-help | Product help",
     ]);
+  });
+
+  it("tells every agent how to talk to people, whatever the owner turns off", () => {
+    const text = composeBase(
+      { scope: "thread" },
+      every(() => ({ mode: "off" })),
+    ).text;
+    const rules = text.split("## Talking to People")[1] ?? "";
+    for (const rule of [
+      "Never ask anyone for a key, pubkey, npub, token",
+      "Look people and agents up by name with `users`",
+      "Never mention Nostr, relays, pubkeys",
+      "Claim only what a tool confirmed",
+      "pending, never as done",
+      "not visible to anyone else",
+      "say so plainly",
+    ])
+      expect(rules).toContain(rule);
   });
 
   it("gives the Session Model of the session's scope", () => {

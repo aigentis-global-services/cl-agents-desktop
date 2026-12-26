@@ -235,60 +235,6 @@ it.each([
   );
 });
 
-it.each([true, false])(
-  "links failed turns to the available auth setup (settings=%s)",
-  async (keySettings) => {
-    if (!keySettings)
-      vi.spyOn(ClaudeAuth.prototype, "Settings", "get").mockReturnValue(
-        undefined,
-      );
-    vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
-    // The runtime the plugin made, as its sessions list reads it.
-    let runtime: ClaudeRuntime | undefined;
-    vi.spyOn(ClaudeRuntime.prototype, "conversations").mockImplementation(
-      function (this: ClaudeRuntime) {
-        runtime = this;
-        return [];
-      },
-    );
-    vi.spyOn(ClaudeRuntime.prototype, "sessions").mockReturnValue([]);
-    let type: AgentType | undefined;
-    apply({
-      settingsCards: { register: vi.fn() },
-      agentProtection: { registerModels: vi.fn() },
-      pluginOwner: { id: "colmenis.claude-code", revision: "r1" },
-      host: { request: vi.fn() },
-      agents: {
-        register: (registered: AgentType) => {
-          type = registered;
-        },
-        relay: () => undefined,
-      },
-      effect: vi.fn(),
-    } as never);
-    type?.sessions?.list("a".repeat(64));
-    const settings = keySettings
-      ? "colmenis://settings?section=colmenis.claude-code%2Fcredentials"
-      : "colmenis://settings?section=agents&provider=colmenis.claude-code%2Fclaude-code";
-    const missing = await new ClaudeAuth(undefined)
-      .authorize(async () => {
-        throw new Error("unreachable");
-      }, true)("claude")
-      .then(
-        () => "",
-        (error: unknown) => String(error),
-      );
-    // Colmenis refused to start Claude: there are no words of Claude's to quote.
-    expect(runtime?.explain(missing)).toBe(
-      `Claude is missing an API key. Head to [Settings](${settings}) to add one.`,
-    );
-    expect(runtime?.explain("Invalid API key · Fix external API key")).toBe(
-      `Anthropic rejected Claude's API key. It may have been revoked or run out of credit. Head to [Settings](${settings}) to replace it.\n\nClaude said:\n> Invalid API key · Fix external API key`,
-    );
-    expect(runtime?.explain("Error: overloaded")).toBe("Error: overloaded");
-  },
-);
-
 it("recommends a candidate only when Claude is signed in and lists its model and level", async () => {
   vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
   let ready = true;

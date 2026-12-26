@@ -12,8 +12,7 @@ import {
   organizationBuild,
 } from "../../features/agent-harness/org-gateway";
 import { ownerReads, readyOwnerReads } from "../../features/agents/reads";
-import { withProviderWords } from "../../features/agents/failure-words";
-import { PROTECTED_NEEDS, refusedByColmenis } from "./auth";
+import { PROTECTED_NEEDS } from "./auth";
 import type { PluginModule } from "../../plugins/api";
 import { ClaudeLogoIcon } from "../../shared/design-system/icons";
 import { claudeRun, TYPE_ID } from "./run";
@@ -224,17 +223,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
         section: `${ctx.pluginOwner?.id ?? "colmenis.claude-code"}/credentials`,
       }
     : { section: "agents", provider: typeKey };
-  const settingsLink = `colmenis://settings?${new URLSearchParams(destination)}`;
   const openSetup = () =>
     void ctx.navigation.open({ version: 1, kind: "settings", ...destination });
-  // Failed turns' reports link to the same place, then quote Claude. Colmenis's
-  // own refusal to start Claude isn't Claude's words, and the link says it.
-  runtime.explain = (error) => {
-    const explained = setup.auth.explainTurn(error, settingsLink);
-    return explained === error || refusedByColmenis(error)
-      ? explained
-      : withProviderWords(explained, "Claude", error);
-  };
   const {
     Create,
     CreateAction,
