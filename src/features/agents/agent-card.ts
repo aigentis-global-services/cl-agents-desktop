@@ -11,13 +11,17 @@ type Environment = Readonly<{
   shares: Readonly<Record<string, string>>;
 }>;
 
-const PRODUCTION: Environment = {
-  cdn: "https://d2z0pbxrxbsiz5.cloudfront.net",
-  shares: { "app.builderlab.xyz": "a", "builderlab.xyz": "agents" },
-};
-// Keyed by the build's Builderlab, as Colmenis mobile's account environment; every
-// other build reads the production cards, which are public.
+/** No published cards: an aiGentis Builderlab has no agent card CDN, and a
+ * build never falls back to Block's (data residency). */
+const NONE: Environment = { cdn: "", shares: {} };
+// Keyed by the build's Builderlab, as Colmenis mobile's account environment.
+// Only a build explicitly configured with one of Block's Builderlabs reads
+// that Builderlab's public cards; every other build reads none.
 const ENVIRONMENTS: Readonly<Record<string, Environment>> = {
+  "https://app.builderlab.xyz": {
+    cdn: "https://d2z0pbxrxbsiz5.cloudfront.net",
+    shares: { "app.builderlab.xyz": "a", "builderlab.xyz": "agents" },
+  },
   "https://app.builderlabstaging.xyz": {
     cdn: "https://d10hx6rb3fdt3l.cloudfront.net",
     shares: { "app.builderlabstaging.xyz": "a" },
@@ -29,18 +33,18 @@ function environment(build: string) {
   try {
     origin = new URL(build).origin;
   } catch {}
-  return (
-    (Object.hasOwn(ENVIRONMENTS, origin) && ENVIRONMENTS[origin]) || PRODUCTION
-  );
+  return (Object.hasOwn(ENVIRONMENTS, origin) && ENVIRONMENTS[origin]) || NONE;
 }
 
-const BUILD = import.meta.env.VITE_COLMENIS_BUILDERLAB_URL ?? "";
-
-/** The avatars CDN that serves this build's cards. */
-export const agentCardCdn = (build = BUILD) => environment(build).cdn;
+/** The avatars CDN that serves this build's cards; empty when it has none. */
+export const agentCardCdn = (
+  build = import.meta.env.VITE_COLMENIS_BUILDERLAB_URL ?? "",
+) => environment(build).cdn;
 
 /** The Builderlab share pages of this build's cards, whose ids it can read. */
-export const agentCardShares = (build = BUILD) => environment(build).shares;
+export const agentCardShares = (
+  build = import.meta.env.VITE_COLMENIS_BUILDERLAB_URL ?? "",
+) => environment(build).shares;
 
 /** Far above any real card. */
 const MAX_BYTES = 2 * 1024 * 1024;
@@ -91,6 +95,8 @@ export async function fetchAgentCard(
   cdn = agentCardCdn(),
 ): Promise<AgentCardDraft> {
   if (!AGENT_CARD_ID.test(id)) throw new Error(INVALID);
+  // A build without a card CDN has no cards and contacts no other host.
+  if (!cdn) throw new Error("This agent card isn’t available.");
   let response: Response;
   try {
     response = await fetch(`${cdn}/${id}/agent.json`, {

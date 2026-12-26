@@ -9,7 +9,7 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { AgentCardDraft } from "../../features/agents/agent-card";
 import type { LinkRenderer } from "../../features/conversation/contracts";
 import { MessageLink } from "../../features/conversation/MessageLink";
@@ -23,8 +23,14 @@ import {
   type AgentCardReads,
 } from "./AgentCardLink";
 
+// Only a build on Block's Builderlab reads its cards (data residency).
+beforeEach(() => {
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://app.builderlab.xyz");
+});
+
 afterEach(() => {
   cleanup();
+  vi.unstubAllEnvs();
   Reflect.deleteProperty(HTMLElement.prototype, "showPopover");
 });
 
@@ -66,6 +72,12 @@ it("recognizes only this build's Builderlab share pages", () => {
     "not a url",
   ])
     expect(agentCardLinkId(other), other).toBeNull();
+});
+
+it("recognizes no share page in a build on an aiGentis Builderlab", () => {
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://builderlab.colmenis.ai");
+  expect(agentCardLinkId(share)).toBeNull();
+  expect(agentCardLinkId("https://builderlab.xyz/agents/tinker")).toBeNull();
 });
 
 it("reads each card once, and a failed one again only after a minute", async () => {

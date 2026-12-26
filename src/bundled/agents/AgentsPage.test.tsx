@@ -6833,6 +6833,8 @@ it("opens Create agent from an agent card's link and retires the link's visits w
     }),
   );
   vi.stubGlobal("fetch", fetch);
+  // Only a build on Block's Builderlab reads its public cards.
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://app.builderlab.xyz");
   try {
     const { agents } = setup([agent("Ada", 1)], {
       page: { navigator, navigation },
@@ -6865,6 +6867,7 @@ it("opens Create agent from an agent card's link and retires the link's visits w
     ).toBe(false);
   } finally {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   }
 });
 
@@ -6898,6 +6901,8 @@ it("explains an agent card that can't be loaded, and retries it", async () => {
   };
   const fetch = vi.fn(async () => new Response("", { status: 404 }));
   vi.stubGlobal("fetch", fetch);
+  // Only a build on Block's Builderlab reads its public cards.
+  vi.stubEnv("VITE_COLMENIS_BUILDERLAB_URL", "https://app.builderlab.xyz");
   try {
     setup([agent("Ada", 1)], { page: { navigator, navigation } });
     const dialog = await screen.findByRole("dialog", { name: "Agent card" });
@@ -6913,6 +6918,7 @@ it("explains an agent card that can't be loaded, and retries it", async () => {
     expect(screen.queryByRole("dialog", { name: "Create agent" })).toBeNull();
   } finally {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   }
 });
 

@@ -298,8 +298,8 @@ native asks the adapter once whether the session still stands.
 It offers Builderlab as a speech to text provider the same way, reading
 `capabilities.can_use_hosted_transcription`, but like remote agents it signs
 in at the server of the community in view, since the call bills that
-community: a Builderlab customer's community (`colmenis.{name}.builderlab.xyz`)
-transcribes at `{name}.builderlab.xyz`, not the build's server. Native
+community: a Builderlab customer's community (`colmenis.{name}.builderlab.colmenis.ai`)
+transcribes at `{name}.builderlab.colmenis.ai`, not the build's server. Native
 `speech_connect` routes the call by its community to that server's NIP-FI
 session, posts the host's WebRTC offer to `v3/builderlab/transcription/calls`
 with the community in `x-colmenis-community`, and returns Builderlab's SDP answer.
