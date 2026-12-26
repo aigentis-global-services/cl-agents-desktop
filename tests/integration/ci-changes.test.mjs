@@ -48,11 +48,22 @@ test("Rust, manifests, scripts, workflows and unknown paths run Rust", () => {
     assert.equal(lanes([file]).rust, true, file);
 });
 
-test("only protection paths run the macOS protection lane on a pull request", () => {
-  assert.equal(lanes(["src/bundled/pi/host.ts"]).protection, true);
-  assert.equal(lanes(["src/bundled/claude-code/hook.ts"]).protection, true);
-  assert.equal(lanes(["src-tauri/src/window_state.rs"]).protection, true);
-  assert.equal(lanes(["crates/mesh-compute/src/lib.rs"]).protection, false);
+test("pull requests and pushes never select the macOS protection lane", () => {
+  for (const event of ["pull_request", "push"])
+    for (const file of [
+      "src/bundled/pi/host.ts",
+      "src/bundled/claude-code/hook.ts",
+      "src-tauri/src/window_state.rs",
+      "crates/mesh-compute/src/lib.rs",
+    ])
+      assert.equal(lanes([file], event).protection, false, `${event} ${file}`);
+  // An empty diff fails safe for every lane except the macOS one.
+  assert.equal(lanes([]).protection, false);
+});
+
+test("protection paths are not frontend-only, so they still run Rust", () => {
+  assert.equal(lanes(["src/bundled/pi/host.ts"]).rust, true);
+  assert.equal(lanes(["src/bundled/claude-code/hook.ts"]).rust, true);
 });
 
 test("a mixed change takes the union of its files", () => {
@@ -61,14 +72,25 @@ test("a mixed change takes the union of its files", () => {
   assert.equal(result.rust, true);
 });
 
-test("merge queue, schedule and reuse run everything", () => {
-  for (const event of ["merge_group", "schedule", "workflow_call"])
+test("schedule and reuse run everything", () => {
+  for (const event of ["schedule", "workflow_call"])
     assert.deepEqual(lanes(["README.md"], event), {
       code: true,
       rust: true,
       protection: true,
       full: true,
     });
+});
+
+test("the merge queue runs everything except the macOS protection lane", () => {
+  // A hosted macOS runner that is never acquired must not remove a pull
+  // request from the queue; the nightly run covers this lane instead.
+  assert.deepEqual(lanes(["src/bundled/pi/host.ts"], "merge_group"), {
+    code: true,
+    rust: true,
+    protection: false,
+    full: true,
+  });
 });
 
 test("an empty diff fails safe", () => {
