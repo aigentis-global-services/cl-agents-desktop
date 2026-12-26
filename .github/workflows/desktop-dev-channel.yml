@@ -113,21 +113,35 @@ jobs:
           [[ "$base" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Unexpected version $base"; exit 1; }
           echo "version=$base-dev.$RUN_NUMBER" >> "$GITHUB_OUTPUT"
 
-  # One standard Intel runner builds Apple Silicon (cross-compiled), then Intel.
-  # The arm64 pool (macos-latest, macos-15, macos-26: one pool) did not acquire
+  # Standard Intel runners build Apple Silicon (cross-compiled) and Intel in
+  # parallel. One runner building both one after the other exceeded 90 minutes
+  # on a cold Rust cache (about an hour per architecture), so each architecture
+  # has its own job and Rust cache. fail-fast is off so a failing leg does not
+  # cancel the other, which still saves its cache for the next run; publishing
+  # needs both. The arm64 pool (macos-latest, macos-15, macos-26: one pool) did not acquire
   # this job on 2026-12-26 ("capacity constraints ... macOS arm64"); the Intel
   # pool is separate and costs the same per minute. Apple Silicon artifacts are
   # never executed here, only inspected (PlistBuddy, lipo, grep) and ad-hoc
   # signed. macos-15-intel is the last Intel image (GitHub retires x86_64 macOS
   # with macOS 15, fall 2027): move back to arm64 before then.
   macos:
-    name: Build dev channel (macOS aarch64 + x64)
+    name: Build dev channel (macOS ${{ matrix.arch }})
     needs: version
     if: needs.version.outputs.build == 'true'
     runs-on: macos-15-intel
-    timeout-minutes: 90
+    # The build step stops at 120 minutes, leaving time for the cache post step.
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: aarch64-apple-darwin, arch: aarch64, lipo: arm64 }
+          - { target: x86_64-apple-darwin, arch: x64, lipo: x86_64 }
     env:
       VERSION: ${{ needs.version.outputs.version }}
+      TARGET: ${{ matrix.target }}
+      ARCH: ${{ matrix.arch }}
+      LIPO: ${{ matrix.lipo }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -148,18 +162,22 @@ jobs:
           rust=$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)
           [[ -n "$rust" ]] || { echo "::error::Expected a rust-toolchain.toml channel"; exit 1; }
           echo "rust=$rust" >> "$GITHUB_OUTPUT"
-      - name: Select pinned Rust with both macOS standard libraries
+      - name: Select pinned Rust with the target's standard library
         env:
           RUST_VERSION: ${{ steps.pins.outputs.rust }}
         run: |
           set -euo pipefail
-          rustup toolchain install "$RUST_VERSION" --profile minimal --target aarch64-apple-darwin --target x86_64-apple-darwin
+          rustup toolchain install "$RUST_VERSION" --profile minimal --target "$TARGET"
           echo "RUSTUP_TOOLCHAIN=$RUST_VERSION" >> "$GITHUB_ENV"
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
-          key: macos-intel-colmenis-dev
+          # The automatic job key ignores the matrix: one cache per architecture.
+          key: macos-intel-colmenis-dev-${{ matrix.arch }}
           cache-all-crates: true
+          # Keep the compiled dependencies of a failed or timed-out build, so
+          # the next run (the daily retry) does not start cold again.
+          cache-on-failure: true
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -181,7 +199,8 @@ jobs:
               plugins: { updater: { pubkey, endpoints: [endpoint], requireSignedVersion: true } },
             }));' "$RUNNER_TEMP/dev-channel.json"
 
-      - name: Build, check, ad-hoc sign and stage each architecture
+      - name: Build, check, ad-hoc sign and stage the architecture
+        timeout-minutes: 120
         run: |
           set -euo pipefail
           name=$(node -p 'require("./config/colmenis/pilot.tauri.json").productName')
@@ -216,19 +235,12 @@ jobs:
             printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_COMMIT"
             (cd "$out" && shasum -a 256 ./*.tar.gz > SHA256SUMS)
           }
-          build_leg aarch64-apple-darwin aarch64 arm64
-          build_leg x86_64-apple-darwin x64 x86_64
+          build_leg "$TARGET" "$ARCH" "$LIPO"
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: dev-macos-aarch64
-          path: dev-assets/macos-aarch64/
-          if-no-files-found: error
-          retention-days: 7
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: dev-macos-x64
-          path: dev-assets/macos-x64/
+          name: dev-macos-${{ matrix.arch }}
+          path: dev-assets/macos-${{ matrix.arch }}/
           if-no-files-found: error
           retention-days: 7
 
@@ -237,7 +249,8 @@ jobs:
     needs: version
     if: needs.version.outputs.build == 'true'
     runs-on: windows-2025
-    timeout-minutes: 90
+    # The build step stops at 90 minutes, leaving time for the cache post step.
+    timeout-minutes: 120
     defaults:
       run:
         shell: bash
@@ -272,6 +285,7 @@ jobs:
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
           key: windows-colmenis-dev
+          cache-on-failure: true
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -296,6 +310,7 @@ jobs:
             }));' "$RUNNER_TEMP/dev-channel.json"
 
       - name: Build the NSIS installer
+        timeout-minutes: 90
         run: |
           rm -rf target/release/bundle
           pnpm tauri build --ci --no-sign --bundles nsis --config config/colmenis/pilot.tauri.json --config "$RUNNER_TEMP/dev-channel.json" -- --locked

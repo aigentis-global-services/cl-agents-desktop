@@ -40,12 +40,14 @@ signing in to `builderlab.dev.colmenis.ai`) as `X.Y.Z-dev.N`, where `X.Y.Z` is
 `desktop-dev-channel.yml`, and serves it on the dev feed. Dev builds install as
 the separate pilot app, check only the dev feed and trust only the dev updater
 key, so stable and beta installs never see a dev build and dev installs never
-see a release. The workflow builds macOS (Apple Silicon and Intel, both on one
-standard `macos-15-intel` runner) and Windows; there is no Linux dev build. It
-publishes all platforms of a version or none: the feed has one version and dev
-signatures are bound to it. A scheduled run with no new commits still builds
-when the previous run failed, so a build that could not get a runner is retried
-the next day.
+see a release. The workflow builds macOS (Apple Silicon and Intel, each in its
+own parallel job on a standard `macos-15-intel` runner, with its own Rust cache)
+and Windows; there is no Linux dev build. It publishes all platforms of a
+version or none: the feed has one version and dev signatures are bound to it. A
+scheduled run with no new commits still builds when the previous run failed, so
+a build that could not get a runner is retried the next day. Each build saves
+its Rust cache even when it fails or times out (its build step stops before the
+job's limit), so the retry does not start from a cold cache.
 
 | What | URL |
 | --- | --- |
