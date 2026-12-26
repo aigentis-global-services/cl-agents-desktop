@@ -16,6 +16,17 @@ const FULL_EVENTS = new Set(["merge_group", "schedule", "workflow_call"]);
 // merge queue never select them.
 const MACOS_EVENTS = new Set(["schedule", "workflow_call"]);
 
+// A push to main repeats a tree the merge queue already verified in full, so
+// it runs only to seed the caches that pull requests and the queue restore
+// (only main saves them). Those caches change only with these inputs.
+const isCacheInput = (file) =>
+  file === "Cargo.lock" ||
+  file === "pnpm-lock.yaml" ||
+  file === "rust-toolchain.toml" ||
+  /(^|\/)Cargo\.toml$/.test(file) ||
+  file.startsWith("bin/") ||
+  file.startsWith(".github/actions/setup/");
+
 const isDocs = (file) =>
   file.startsWith("docs/") ||
   file.startsWith(".github/ISSUE_TEMPLATE/") ||
@@ -61,6 +72,16 @@ export function classifyChanges(files, event, { idle = false } = {}) {
       recording: MACOS_EVENTS.has(event),
       full: FULL_EVENTS.has(event),
     };
+  if (event === "push") {
+    const warm = files.some(isCacheInput);
+    return {
+      code: warm,
+      rust: warm,
+      protection: false,
+      recording: false,
+      full: false,
+    };
+  }
   const changed = files.filter((file) => !isDocs(file));
   return {
     code: changed.length > 0,
