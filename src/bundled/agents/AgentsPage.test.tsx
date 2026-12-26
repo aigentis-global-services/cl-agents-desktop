@@ -84,6 +84,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const noDrafts = { status: "ready", drafts: [] } as const;
 const agent = (name: string, n: number): Agent => ({
   key: String(n).repeat(64),
   pubkey: String(n).repeat(64),
@@ -549,6 +550,10 @@ function setup(
     restoreSettings: async () => {},
     readNote: () => undefined,
     setNote: async () => {},
+    agentDrafts: () => noDrafts,
+    refreshAgentDrafts: async () => {},
+    approveAgentDraft: async () => {},
+    rejectAgentDraft: async () => {},
   } satisfies Agents;
   const disconnected = { status: "disconnected", generation: 0, scope };
   const relay = {
