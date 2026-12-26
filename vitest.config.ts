@@ -19,6 +19,8 @@ export default defineConfig({
       JSON.stringify(fixtureAliases),
   },
   test: {
+    // Tests exercise local harnesses; a test of the off state stubs this away.
+    env: { VITE_COLMENIS_LOCAL_AGENTS: "1" },
     maxWorkers,
     include: [
       "src/**/*.test.{ts,tsx,mjs}",

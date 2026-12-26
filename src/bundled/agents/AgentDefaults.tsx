@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { creatableTypes } from "../../features/agents/local-agents";
 import type {
   Agents,
   RegisteredAgentType,
@@ -24,11 +31,14 @@ export function AgentDefaults({
   navigation?: PageNavigation | undefined;
   onProvider?: ((provider?: string) => void) | undefined;
 }) {
-  const types = useSyncExternalStore(
+  const registered = useSyncExternalStore(
     agents.subscribe,
     agents.types,
     agents.types,
   );
+  // Local harnesses' install and sign-in defaults stay hidden while the build
+  // doesn't create local agents.
+  const types = useMemo(() => creatableTypes(registered), [registered]);
   useEffect(() => {
     for (const { provider } of types) {
       if (!provider) continue;

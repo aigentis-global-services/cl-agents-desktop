@@ -11,7 +11,7 @@ import {
 } from "@testing-library/react";
 import { useSyncExternalStore } from "react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { registerNavigationShortcuts } from "../../app/shortcuts";
 import type {
   AgentProviderSnapshot,
@@ -111,6 +111,14 @@ function RoutedDefaults({
     />
   );
 }
+
+it("hides local harness defaults while local agents are off", () => {
+  vi.stubEnv("VITE_COLMENIS_LOCAL_AGENTS", "");
+  onTestFinished(() => vi.unstubAllEnvs());
+  const { agents } = fixture();
+  render(<AgentDefaults agents={agents} />);
+  expect(screen.queryByRole("button", { name: /Echo/ })).not.toBeInTheDocument();
+});
 
 it("keeps an unrouted provider a local dialog that Back does not close", async () => {
   const { agents } = fixture();

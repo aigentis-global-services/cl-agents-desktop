@@ -1,4 +1,5 @@
 import { pubkeyOf } from "../../features/agents/membership";
+import { localAgentsEnabled } from "../../features/agents/local-agents";
 import { ownerReads } from "../../features/agents/reads";
 import { MeshGoose } from "./meshGoose";
 import { createMeshTranscriptTab } from "./MeshTranscriptTab";
@@ -716,6 +717,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
           </section>
         )}
         {isTauri() &&
+          localAgentsEnabled() &&
           status &&
           community &&
           ctx.agents &&
