@@ -13,6 +13,7 @@ import {
 import type { AgentType } from "../../../features/agents/service";
 import type { RelayData } from "../../../features/relay/service";
 import type { AgentClient } from "../agents/client";
+import { hostedChannelDrafts } from "../agents/channel-drafts";
 import {
   clearRegistration,
   type RegistrationIntent,
@@ -212,6 +213,7 @@ export function builderlabType(
           await client.activate(pubkey, auth, community, signal);
           if (draft) await client.configure(pubkey, draft, signal);
         }),
+      channelDrafts: hostedChannelDrafts(session, pinned),
       drafts: {
         list: ({ signal }) =>
           pinned(signal, async (signal) => {

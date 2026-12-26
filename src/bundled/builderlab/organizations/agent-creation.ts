@@ -9,9 +9,14 @@ export type CommunityPerson = Readonly<{
   role: string;
 }>;
 
+/** How agents of a community make channels (COL-450, ADR D98): `draft` asks
+ * the person who requested one to accept it; `direct` lets agents create it. */
+export type AgentChannelCreation = "draft" | "direct";
+
 export type AgentCreation = Readonly<{
   communityId: string;
   mode: AgentCreationMode;
+  channelCreation: AgentChannelCreation;
   /** The members marked as creators, whatever the mode. */
   creators: readonly CommunityPerson[];
 }>;
@@ -58,5 +63,12 @@ export function parseAgentCreation(value: unknown): AgentCreation | undefined {
   const communityId = text(raw.community_id);
   const mode = MODES.find((candidate) => candidate === raw.agent_creation);
   if (!communityId || !mode) return undefined;
-  return { communityId, mode, creators: parsePeople(raw.agent_creators) };
+  return {
+    communityId,
+    mode,
+    // An older server does not send it, and drafts are its behavior.
+    channelCreation:
+      raw.agent_channel_creation === "direct" ? "direct" : "draft",
+    creators: parsePeople(raw.agent_creators),
+  };
 }

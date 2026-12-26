@@ -2445,6 +2445,8 @@ export function createRelaySession(
                 labels: input.labels,
                 system: input.system,
                 migration: input.migration,
+                channelType: input.channelType,
+                members: input.members,
               },
             ),
           delivered: (id, active) =>
@@ -2655,6 +2657,10 @@ export function createRelaySession(
           ? { labels: Object.freeze([...new Set(input.labels)]) }
           : {}),
         ...(input.system ? { system: true as const } : {}),
+        ...(input.channelType ? { channelType: input.channelType } : {}),
+        ...(input.members?.length
+          ? { members: Object.freeze([...new Set(input.members)]) }
+          : {}),
         migration: input.migration,
       };
       const signature = JSON.stringify(normalized);
@@ -2677,6 +2683,8 @@ export function createRelaySession(
               labels: normalized.labels,
               system: normalized.system,
               migration: normalized.migration,
+              channelType: normalized.channelType,
+              members: normalized.members,
             },
           ),
         };

@@ -3,6 +3,7 @@ import type { BuilderlabSession, Credential } from "../session";
 import {
   parseAgentCreation,
   parsePeople,
+  type AgentChannelCreation,
   type AgentCreation,
   type AgentCreationMode,
   type CommunityPeoplePage,
@@ -214,6 +215,7 @@ export function createOrganizationsClient(session: BuilderlabSession) {
       changes: {
         mode?: AgentCreationMode | undefined;
         creators?: readonly string[] | undefined;
+        channelCreation?: AgentChannelCreation | undefined;
       },
       signal: AbortSignal,
     ): Promise<AgentCreation> {
@@ -224,6 +226,9 @@ export function createOrganizationsClient(session: BuilderlabSession) {
           community_id: communityId,
           ...(changes.mode ? { agent_creation: changes.mode } : {}),
           ...(changes.creators ? { agent_creators: changes.creators } : {}),
+          ...(changes.channelCreation
+            ? { agent_channel_creation: changes.channelCreation }
+            : {}),
         },
         true,
       );

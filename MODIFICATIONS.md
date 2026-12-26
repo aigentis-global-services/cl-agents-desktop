@@ -148,3 +148,17 @@ history: names in earlier entries are the ones in use at the time.
   owner, access state, last activity, channels and message counts, with
   removal from a channel and revoking or restoring access. Spend is not shown
   for them.
+
+- Channel drafts (COL-450, ADR D98): an agent in the cloud no longer creates a
+  channel on its own unless the community allows it. The **Agents** page lists
+  the channels agents proposed (`list-agent-drafts` with `kind: "channel"`);
+  the person who asked reviews each as a form (name, purpose, visibility,
+  type, people and agents, the community read-only), saves it
+  (`update-agent-draft`), rejects it, or accepts it: the app creates the
+  channel with the person's own key (kind 9007, now also with a forum type and
+  initial members as `p` tags) and then answers `approve-agent-draft` with the
+  new channel id, retrying only that step if it fails. The agent and channel
+  draft routes (`list-`, `update-`, `approve-`, `reject-agent-draft`) are added
+  to the native allow-list (82 of 128 operations). The per-community agent
+  creation settings in the admin panel gain **How agents create channels**
+  (`agent_channel_creation`: `draft`, the default, or `direct`, with a warning).

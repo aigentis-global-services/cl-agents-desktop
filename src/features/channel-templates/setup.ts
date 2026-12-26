@@ -19,6 +19,11 @@ export type ChannelCreationInput = Readonly<{
   /** Source label for an imported channel creation. */
   migration?: string | undefined;
   setup?: ChannelSetup | undefined;
+  /** Colmenis addition (COL-450): a forum instead of a stream. */
+  channelType?: "stream" | "forum" | undefined;
+  /** Colmenis addition (COL-450): people and agents the relay adds in the
+   * create, as `p` tags. */
+  members?: readonly string[] | undefined;
 }>;
 /** Whether a request asks for anything beyond the channel itself. A template
  * that currently resolves to nothing still names itself in `setup`. */

@@ -1257,6 +1257,70 @@ it("permits editing only after a definitive rejection, never an uncertain send",
   expect(test.outbox.dismiss).toHaveBeenCalledWith(event.id);
 });
 
+it("creates a forum with its initial members as p tags, at most 32", () => {
+  const test = setup();
+  const id = "11111111-1111-4111-8111-111111111111";
+  const first = "a".repeat(64);
+  const second = "b".repeat(64);
+  test.service.createChannel(
+    id,
+    "Ops",
+    "private",
+    "Runbooks",
+    undefined,
+    undefined,
+    {
+      channelType: "forum",
+      members: [first, second, first],
+    },
+  );
+  expect(test.outbox.send).toHaveBeenLastCalledWith(
+    {
+      kind: 9007,
+      content: "",
+      tags: [
+        ["h", id],
+        ["name", "Ops"],
+        ["visibility", "private"],
+        ["channel_type", "forum"],
+        ["about", "Runbooks"],
+        ["p", first],
+        ["p", second],
+      ],
+    },
+    undefined,
+    undefined,
+  );
+  expect(() =>
+    test.service.createChannel(
+      id,
+      "Ops",
+      "open",
+      undefined,
+      undefined,
+      undefined,
+      {
+        members: Array.from({ length: 33 }, (_, index) =>
+          index.toString(16).padStart(64, "0"),
+        ),
+      },
+    ),
+  ).toThrow(/at most 32/);
+  expect(() =>
+    test.service.createChannel(
+      id,
+      "Ops",
+      "open",
+      undefined,
+      undefined,
+      undefined,
+      {
+        members: ["not-a-key"],
+      },
+    ),
+  ).toThrow(/member/);
+});
+
 it("creates an ordinary stream with explicit visibility and optional description", () => {
   const test = setup();
   const id = "11111111-1111-4111-8111-111111111111";

@@ -144,6 +144,7 @@ import {
 } from "./routes";
 import { AgentCardCreate } from "./AgentCardCreate";
 import { PendingAgentProposals } from "./PendingAgentProposals";
+import { PendingChannelProposals } from "./PendingChannelProposals";
 import { writeClipboardText } from "../../shared/clipboard";
 import { colmenisLinkTarget } from "../../features/navigation/colmenis-links";
 import type { ConversationExtensions } from "../../features/conversation/contracts";
@@ -841,6 +842,13 @@ export function AgentsPage({
           {tab === "yours" ? (
             <>
               <PendingAgentProposals agents={agents} />
+              <PendingChannelProposals
+                source={
+                  types.find((type) => type.remote?.channelDrafts)?.remote
+                    ?.channelDrafts
+                }
+                relay={relay}
+              />
               {yours}
             </>
           ) : tab === "marketplace" ? (
