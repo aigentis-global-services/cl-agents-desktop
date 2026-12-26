@@ -14,6 +14,9 @@ import {
   parseAgentDraft,
   type AgentDraft,
   type ApprovedDraft,
+  type DraftChanges,
+  type RemoteAgentModel,
+  type RemoteAgentModelCatalog,
 } from "../../../features/agents/agent-drafts";
 import {
   sessionTarget,
@@ -68,19 +71,7 @@ const communityHost = (community: string) => {
   }
 };
 
-export type RemoteAgentModel = Readonly<{
-  id: string;
-  displayName: string;
-  supportedReasoningEfforts: readonly string[];
-  /** Served on low-latency inference hardware, such as Cerebras. */
-  fast?: boolean;
-}>;
-
-export type RemoteAgentModelCatalog = Readonly<{
-  models: readonly RemoteAgentModel[];
-  /** Builderlab's creation default; present only when the catalog offers it. */
-  recommended?: Readonly<{ modelId: string; reasoningEffort: string }>;
-}>;
+export type { RemoteAgentModel, RemoteAgentModelCatalog };
 
 function modelSelectionStatus(
   value: unknown,
@@ -172,6 +163,7 @@ class BuilderlabUnavailable extends Error {}
 
 const DRAFT_PATHS = new Set([
   "list-agent-drafts",
+  "update-agent-draft",
   "approve-agent-draft",
   "reject-agent-draft",
 ]);
@@ -184,6 +176,52 @@ export function isRetryableAgentRead(error: unknown): boolean {
       typeof error.status === "number" &&
       transientStatus(error.status))
   );
+}
+
+/** The optional fields of a catalog model; a missing or unknown value is no
+ * claim, never an error. */
+function modelDetails(model: Record<string, unknown>) {
+  const purposes = Array.isArray(model.purposes)
+    ? model.purposes.filter(
+        (item): item is string => typeof item === "string" && !!item,
+      )
+    : [];
+  return {
+    ...(purposes.length ? { purposes } : {}),
+    ...(model.cost_tier === "low" ||
+    model.cost_tier === "medium" ||
+    model.cost_tier === "high"
+      ? { costTier: model.cost_tier }
+      : {}),
+    ...(typeof model.description === "string" && model.description.trim()
+      ? { description: model.description.trim() }
+      : {}),
+    ...(typeof model.available === "boolean"
+      ? { available: model.available }
+      : {}),
+  };
+}
+
+/** A draft's changes as the runtime names them. */
+function wireChanges(changes: DraftChanges) {
+  return {
+    ...(changes.name !== undefined ? { agent_name: changes.name } : {}),
+    ...(changes.purpose !== undefined ? { purpose: changes.purpose } : {}),
+    ...(changes.instructions !== undefined
+      ? { agent_instructions: changes.instructions }
+      : {}),
+    ...(changes.model === undefined
+      ? {}
+      : changes.model === null
+        ? { model_id: null, reasoning_effort: null }
+        : {
+            model_id: changes.model.modelId,
+            reasoning_effort: changes.model.reasoningEffort,
+          }),
+    ...(changes.channelIds !== undefined
+      ? { channel_ids: changes.channelIds }
+      : {}),
+  };
 }
 
 const LINK_ERRORS: Record<string, string> = {
@@ -257,6 +295,17 @@ export function createAgentClient(
     }
     return undefined;
   }
+  /** The `reason` that qualifies a refusal, wherever the envelope puts it. */
+  function errorReason(text: string): string | undefined {
+    try {
+      const body = JSON.parse(text);
+      const reason =
+        body?.error?.reason ?? body?.error?.details?.reason ?? body?.reason;
+      return typeof reason === "string" ? reason : undefined;
+    } catch {
+      return undefined;
+    }
+  }
   function hasCommunity(body: unknown) {
     return (
       !!body &&
@@ -269,6 +318,7 @@ export function createAgentClient(
     path: string,
     body: unknown,
     signal: AbortSignal,
+    headers: Readonly<Record<string, string>> = {},
   ): Promise<Record<string, unknown>> {
     signal.throwIfAborted();
     const credential = await remoteCredential(
@@ -283,6 +333,7 @@ export function createAgentClient(
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json",
+          ...headers,
         },
         body: JSON.stringify(body),
       });
@@ -317,6 +368,18 @@ export function createAgentClient(
             { status: 403, code },
           );
       }
+      const reason = errorReason(response.body);
+      if (
+        DRAFT_PATHS.has(path) &&
+        response.status === 403 &&
+        code === "authorization_denied" &&
+        reason === "agent_creation"
+      )
+        throw Object.assign(new Error(draftErrorMessage(403, code, reason)), {
+          status: 403,
+          code,
+          reason,
+        });
       if (response.status === 403)
         throw Object.assign(
           new Error("This Builderlab account cannot manage remote agents."),
@@ -357,13 +420,14 @@ export function createAgentClient(
       | "list-agent-drafts",
     body: unknown,
     signal: AbortSignal,
+    headers?: Readonly<Record<string, string>>,
   ) {
     signal.throwIfAborted();
     const credential = session.credential();
     return retryRead(
       (signal) => {
         check(credential, signal);
-        return request(path, body, signal);
+        return request(path, body, signal, headers);
       },
       signal,
       isRetryableAgentRead,
@@ -656,16 +720,33 @@ export function createAgentClient(
     async approveDraft(
       draftId: string,
       signal: AbortSignal,
+      changes?: DraftChanges,
     ): Promise<ApprovedDraft> {
       const result = await request(
         "approve-agent-draft",
-        { draft_id: draftId },
+        {
+          draft_id: draftId,
+          ...(changes ? { changes: wireChanges(changes) } : {}),
+        },
         signal,
       );
       return {
         draft: parseAgentDraft(result.draft),
         agent: draftAgent(result.agent),
       };
+    },
+    /** Saves a create draft's form without approving it. */
+    async updateDraft(
+      draftId: string,
+      changes: DraftChanges,
+      signal: AbortSignal,
+    ): Promise<AgentDraft> {
+      const result = await request(
+        "update-agent-draft",
+        { draft_id: draftId, changes: wireChanges(changes) },
+        signal,
+      );
+      return parseAgentDraft(result.draft);
     },
     async rejectDraft(
       draftId: string,
@@ -678,8 +759,28 @@ export function createAgentClient(
       );
       return parseAgentDraft(result.draft);
     },
-    async modelCatalog(signal: AbortSignal): Promise<RemoteAgentModelCatalog> {
-      const result = await readRequest("get-model-catalog", {}, signal);
+    /** `community` (a `wss://` URL) asks for that community's models and
+     * `purpose` and `locale` for a recommendation. Without them the call is
+     * the one older servers know. */
+    async modelCatalog(
+      signal: AbortSignal,
+      options: Readonly<{
+        community?: string;
+        purpose?: string;
+        locale?: string;
+      }> = {},
+    ): Promise<RemoteAgentModelCatalog> {
+      const result = await readRequest(
+        "get-model-catalog",
+        {
+          ...(options.purpose ? { purpose: options.purpose } : {}),
+          ...(options.locale ? { locale: options.locale } : {}),
+        },
+        signal,
+        options.community
+          ? { "x-colmenis-community": communityHost(options.community) }
+          : undefined,
+      );
       const models = result.models ?? [];
       if (
         !Array.isArray(models) ||
@@ -701,13 +802,36 @@ export function createAgentClient(
       const { model_id: modelId, reasoning_effort: reasoningEffort } =
         (result.recommended_selection ?? {}) as Record<string, unknown>;
       const recommended = models.find((model) => model.id === modelId);
+      const advised = (result.recommendation ?? {}) as Record<string, unknown>;
+      const advisedModel = models.find(
+        (model) => model.id === advised.model_id,
+      );
+      const unavailable = result.recommendation_unavailable;
       return {
         models: models.map((model) => ({
           id: model.id,
           displayName: model.display_name,
           supportedReasoningEfforts: model.supported_reasoning_efforts,
           fast: model.fast === true,
+          ...modelDetails(model),
         })),
+        ...(typeof advised.reasoning_effort === "string" &&
+        advisedModel?.supported_reasoning_efforts.includes(
+          advised.reasoning_effort,
+        )
+          ? {
+              recommendation: {
+                modelId: advisedModel.id,
+                reasoningEffort: advised.reasoning_effort,
+                explanation:
+                  typeof advised.explanation === "string"
+                    ? advised.explanation.trim()
+                    : "",
+              },
+            }
+          : typeof unavailable === "string" && unavailable
+            ? { recommendationUnavailable: unavailable }
+            : {}),
         // Advisory: an unknown or unsupported pair is dropped, never an error.
         ...(typeof reasoningEffort === "string" &&
         recommended?.supported_reasoning_efforts.includes(reasoningEffort)

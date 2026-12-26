@@ -313,6 +313,13 @@ if that desktop app is up and running.
   owner can use its stop and reset commands or change its settings. Saving
   restarts the agent; people and channels removed keep access until it has
   restarted.
+- **Agents proposing an agent.** When an agent proposes a new agent for you,
+  **Pending agent proposals** on the Agents page lists it. **Review** opens a
+  form with the name, purpose, instructions, channels and model. **Save** keeps
+  your edits, **Accept** creates the agent and adds it to the channels you can
+  add members to (it lists any it could not), and **Reject** discards the
+  proposal. Accept stays off while no model of the community is available. A
+  change to an existing agent opens as a read-only review.
 
 ## Huddles
 

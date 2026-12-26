@@ -15825,9 +15825,13 @@ const proposal = (patch: Record<string, unknown> = {}) => ({
   targetId: undefined,
   targetName: undefined,
   name: "Sky",
+  purpose: undefined,
   instructions: "Help.",
   modelId: undefined,
   reasoningEffort: undefined,
+  channelIds: [] as string[],
+  resolver: "owner" as const,
+  requestedByPubkey: undefined,
   createdAt: undefined,
   expiresAt: undefined,
   ...patch,
@@ -15843,6 +15847,8 @@ it("attests an agent the provider created from an approved proposal", async () =
       agent: { id: "a1", name: "Sky", pubkey: hostedKey, status: "unattested" },
     })),
     reject: vi.fn(async () => proposal({ status: "rejected" })),
+    update: vi.fn(async () => proposal()),
+    catalog: vi.fn(async () => ({ models: [] })),
   };
   plugin.agents.register({ ...type, remote: { ...remote, drafts } });
   await service.refreshAgentDrafts();
@@ -15864,6 +15870,80 @@ it("attests an agent the provider created from an approved proposal", async () =
   expect(service.agentDrafts().drafts).toEqual([]);
 });
 
+it("sends the person's edits with the approval and adds the agent to the channels it can", async () => {
+  const { service, plugin, session } = await setup();
+  const { type, remote } = cloud();
+  const add = vi.fn(async (_: string, __: string) => {});
+  Object.assign(session, {
+    viewer,
+    outbox: { supports: () => true },
+    memberAdditions: { add },
+  });
+  const changes = { name: "Sky 2", channelIds: [channel, "missing"] };
+  const drafts = {
+    list: vi.fn(async () => [
+      proposal({ community: "wss://relay.example.test" }),
+    ]),
+    approve: vi.fn(async () => ({
+      draft: proposal({
+        status: "approved",
+        name: "Sky 2",
+        channelIds: [channel, "missing"],
+      }),
+      agent: {
+        id: "a1",
+        name: "Sky 2",
+        pubkey: hostedKey,
+        status: "unattested",
+      },
+    })),
+    reject: vi.fn(async () => proposal({ status: "rejected" })),
+    update: vi.fn(async () => proposal()),
+    catalog: vi.fn(async () => ({ models: [] })),
+  };
+  plugin.agents.register({ ...type, remote: { ...remote, drafts } });
+  await service.refreshAgentDrafts();
+  const result = await service.approveAgentDraft("draft-1", changes);
+  expect(drafts.approve).toHaveBeenCalledWith({
+    draftId: "draft-1",
+    changes,
+    signal: expect.any(AbortSignal),
+  });
+  expect(add).toHaveBeenCalledTimes(1);
+  expect(add).toHaveBeenCalledWith(channel, hostedKey);
+  expect(result.channelFailures).toHaveLength(1);
+  expect(result.channelFailures[0]).toContain("missing");
+});
+
+it("saves a creation's edits at the runtime and keeps the proposal listed with them", async () => {
+  const { service, plugin } = await setup();
+  const { type, remote } = cloud();
+  const drafts = {
+    list: vi.fn(async () => [proposal()]),
+    approve: vi.fn(async () => {
+      throw new Error("unused");
+    }),
+    reject: vi.fn(async () => proposal({ status: "rejected" })),
+    update: vi.fn(async () => proposal({ name: "Sky 2" })),
+    catalog: vi.fn(async () => ({ models: [] })),
+  };
+  plugin.agents.register({ ...type, remote: { ...remote, drafts } });
+  await service.refreshAgentDrafts();
+  await service.saveAgentDraft("draft-1", { name: "Sky 2" });
+  expect(drafts.update).toHaveBeenCalledWith({
+    draftId: "draft-1",
+    changes: { name: "Sky 2" },
+    signal: expect.any(AbortSignal),
+  });
+  expect(service.agentDrafts().drafts.map((draft) => draft.name)).toEqual([
+    "Sky 2",
+  ]);
+  await service.agentDraftCatalog("draft-1");
+  expect(drafts.catalog).toHaveBeenCalledWith(
+    expect.objectContaining({ community: "wss://relay.example.test" }),
+  );
+});
+
 it("drops a proposal the runtime says is resolved, and reports it", async () => {
   const { service, plugin } = await setup();
   const { type, remote } = cloud();
@@ -15876,6 +15956,8 @@ it("drops a proposal the runtime says is resolved, and reports it", async () => 
       throw gone;
     }),
     reject: vi.fn(async () => proposal({ status: "rejected" })),
+    update: vi.fn(async () => proposal()),
+    catalog: vi.fn(async () => ({ models: [] })),
   };
   plugin.agents.register({ ...type, remote: { ...remote, drafts } });
   await service.refreshAgentDrafts();
@@ -15910,14 +15992,17 @@ it("sends a proposal the person may not create to the administrators, then sets 
       agent: undefined,
     })),
     reject: vi.fn(async () => proposal({ status: "rejected" })),
+    update: vi.fn(async () => proposal()),
+    catalog: vi.fn(async () => ({ models: [] })),
     requested,
   };
   plugin.agents.register({ ...type, remote: { ...remote, drafts } });
   await service.refreshAgentDrafts();
   expect(requested).toHaveBeenCalled();
-  await expect(service.approveAgentDraft("draft-1")).resolves.toBe(
-    "sent_to_admins",
-  );
+  await expect(service.approveAgentDraft("draft-1")).resolves.toEqual({
+    channelFailures: [],
+    sentToAdmins: true,
+  });
   // Nothing was created or attested; it waits for the administrators.
   expect(remote.activate).not.toHaveBeenCalled();
   expect(service.agentDrafts().drafts).toEqual([]);
@@ -15952,6 +16037,8 @@ it("rejects a proposal at the runtime and removes it", async () => {
       throw new Error("unused");
     }),
     reject: vi.fn(async () => proposal({ status: "rejected" })),
+    update: vi.fn(async () => proposal()),
+    catalog: vi.fn(async () => ({ models: [] })),
   };
   plugin.agents.register({ ...type, remote: { ...remote, drafts } });
   await service.refreshAgentDrafts();

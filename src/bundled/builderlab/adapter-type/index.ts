@@ -227,10 +227,24 @@ export function builderlabType(
               return [];
             return client.listDrafts(signal);
           }),
-        approve: ({ draftId, signal }) =>
+        update: ({ draftId, changes, signal }) =>
           pinned(signal, async (signal) => {
             await session.ensureSignedIn(signal);
-            return client.approveDraft(draftId, signal);
+            return client.updateDraft(draftId, changes, signal);
+          }),
+        catalog: ({ community, purpose, locale, signal }) =>
+          pinned(signal, async (signal) => {
+            await session.ensureSignedIn(signal);
+            return client.modelCatalog(signal, {
+              community,
+              ...(purpose ? { purpose } : {}),
+              ...(locale ? { locale } : {}),
+            });
+          }),
+        approve: ({ draftId, changes, signal }) =>
+          pinned(signal, async (signal) => {
+            await session.ensureSignedIn(signal);
+            return client.approveDraft(draftId, signal, changes);
           }),
         reject: ({ draftId, signal }) =>
           pinned(signal, async (signal) => {
