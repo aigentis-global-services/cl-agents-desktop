@@ -107,7 +107,7 @@ export function resolveGatewayModel(
 
 /** The note for an owner whose agent runs on another model than it asked. */
 export const modelFallbackNote = (requested: string, used: string) =>
-  `Model ${requested} is not available in your organization; using ${used} instead.`;
+  `El modelo ${requested} no está disponible en tu organización; se usa ${used}.`;
 
 /** Why the gateway cannot run an agent, or undefined when it can. */
 export function refusal(status: OrgGatewayStatus) {
