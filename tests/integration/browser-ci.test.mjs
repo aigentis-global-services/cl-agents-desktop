@@ -405,7 +405,7 @@ test("protected agents run nightly and on demand, never as a pull request or mer
   assert.deepEqual(jobs.agent_protection.needs, ["changes"]);
   assert.equal(
     jobs.agent_protection.if,
-    "${{ !cancelled() && (github.event_name == 'workflow_dispatch' && inputs.protected_agents || github.event_name != 'workflow_dispatch' && needs.changes.outputs.protection == 'true') }}",
+    `\${{ !cancelled() && (github.event_name == 'workflow_dispatch' && inputs.protected_agents || github.event_name != 'workflow_dispatch' && needs.changes.outputs.protection == 'true') }}`,
   );
 });
 
