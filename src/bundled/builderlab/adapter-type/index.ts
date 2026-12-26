@@ -215,7 +215,14 @@ export function builderlabType(
       drafts: {
         list: ({ signal }) =>
           pinned(signal, async (signal) => {
-            await session.ensureSignedIn(signal);
+            // A background read never starts a sign-in or asks an account
+            // without remote agents.
+            const current = session.snapshot();
+            if (
+              current.status !== "signed-in" ||
+              !current.account?.canUseRemoteAgents
+            )
+              return [];
             return client.listDrafts(signal);
           }),
         approve: ({ draftId, signal }) =>

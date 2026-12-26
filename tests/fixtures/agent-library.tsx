@@ -48,6 +48,7 @@ const thinkingHarness = settingsSync
 const importing = new URLSearchParams(location.search).has("import");
 const teamImport = new URLSearchParams(location.search).has("teamImport");
 if (importing || teamImport) createAppearance();
+const noDrafts = { status: "ready", drafts: [] };
 const importTargets: { pubkey: string; type: string }[] = [];
 Object.assign(window, { importTargets });
 
@@ -597,6 +598,8 @@ const agents = {
     for (const listener of listeners) listener();
   },
   classifier: () => "unavailable",
+  agentDrafts: () => noDrafts,
+  refreshAgentDrafts: async () => {},
 } as unknown as Agents;
 
 if (new URLSearchParams(location.search).has("settingsRecovery")) {
