@@ -162,3 +162,11 @@ history: names in earlier entries are the ones in use at the time.
   to the native allow-list (82 of 128 operations). The per-community agent
   creation settings in the admin panel gain **How agents create channels**
   (`agent_channel_creation`: `draft`, the default, or `direct`, with a warning).
+
+- Agent cards without Block's CDN (data residency, 2026-12-26): a build reads
+  published agent cards (`src/features/agents/agent-card.ts`) only when it is
+  explicitly configured for one of Block's Builderlabs. Every other build,
+  including the default `builderlab.colmenis.ai`, recognizes no share page and
+  fetches no card, instead of falling back to Block's CDN and
+  `app.builderlab.xyz` share pages. `.env.example` and the Builderlab plugin
+  README name the aiGentis hosts.

@@ -47,22 +47,44 @@ it("refuses a card for another id, without a name or HTTPS avatar, or with hidde
     );
 });
 
-it("uses the staging CDN only for a staging build", () => {
+it("reads Block's card CDN only in a build configured for it", () => {
   expect(agentCardCdn("https://app.builderlabstaging.xyz/")).toBe(
     "https://d10hx6rb3fdt3l.cloudfront.net",
   );
-  for (const build of ["https://app.builderlab.xyz", "", "not a url"])
-    expect(agentCardCdn(build)).toBe("https://d2z0pbxrxbsiz5.cloudfront.net");
+  expect(agentCardCdn("https://app.builderlab.xyz")).toBe(
+    "https://d2z0pbxrxbsiz5.cloudfront.net",
+  );
+});
+
+it("never falls back to Block's CDN or share pages (data residency)", () => {
+  for (const build of [
+    "",
+    "not a url",
+    "https://builderlab.colmenis.ai",
+    "https://builderlab.dev.colmenis.ai",
+  ]) {
+    expect(agentCardCdn(build), build).toBe("");
+    expect(agentCardShares(build), build).toEqual({});
+  }
 });
 
 it("pairs each build's cards with that environment's share pages", () => {
   expect(agentCardShares("https://app.builderlabstaging.xyz")).toEqual({
     "app.builderlabstaging.xyz": "a",
   });
-  expect(agentCardShares("not a url")).toEqual({
+  expect(agentCardShares("https://app.builderlab.xyz/")).toEqual({
     "app.builderlab.xyz": "a",
     "builderlab.xyz": "agents",
   });
+});
+
+it("contacts no host for a card when the build has no card CDN", async () => {
+  const fetch = vi.fn(async () => Response.json(card));
+  vi.stubGlobal("fetch", fetch);
+  await expect(
+    fetchAgentCard("tinker", new AbortController().signal, ""),
+  ).rejects.toThrow("This agent card isn’t available.");
+  expect(fetch).not.toHaveBeenCalled();
 });
 
 it("fetches the card from the CDN without credentials or redirects", async () => {

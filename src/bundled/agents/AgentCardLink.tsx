@@ -24,9 +24,10 @@ import { LinkLabel } from "../links/InlineLink";
 import styles from "./AgentCardLink.module.css";
 
 /** The card id of a share link of this build's Builderlab, such as
- * `https://app.builderlab.xyz/a/av_…` or `https://builderlab.xyz/agents/tinker`.
- * Another environment's share link stays a web link: Add to Colmenis reads this
- * build's cards only. */
+ * `https://app.builderlab.xyz/a/av_…` in a build configured for Block's
+ * Builderlab. Another environment's share link, and every link in a build on
+ * an aiGentis Builderlab (which publishes no cards), stays a web link: Add to
+ * Colmenis reads this build's cards only. */
 export function agentCardLinkId(href: string, shares = agentCardShares()) {
   try {
     const url = new URL(href);
