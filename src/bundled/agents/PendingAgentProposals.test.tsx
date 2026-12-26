@@ -256,7 +256,8 @@ it("reports the channels the agent could not be added to", async () => {
     "#ops: you can't add members to this channel.",
   );
   expect(within(dialog).queryByRole("button", { name: "Accept" })).toBeNull();
-  await user.click(within(dialog).getByRole("button", { name: "Close" }));
+  // The footer's Close; the dialog's icon button is also named Close.
+  await user.click(within(dialog).getByText("Close"));
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
