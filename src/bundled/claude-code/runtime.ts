@@ -79,7 +79,12 @@ import type {
 } from "../../features/agents/service";
 import { pubkeyOf, type AgentKey } from "../../features/agents/membership";
 import { hasOwnEnv } from "../agents/agent-env";
-import { ORG_GATEWAY_SECRET } from "../../features/agent-harness/org-gateway";
+import {
+  modelFallbackNote,
+  ORG_GATEWAY_SECRET,
+  orgGatewayStatus,
+  resolveGatewayModel,
+} from "../../features/agent-harness/org-gateway";
 import type { Host } from "../../features/host/service";
 import type { EventData } from "../../features/relay/events";
 import type { ChannelLabel } from "../../features/channels/channel-icon";
@@ -371,6 +376,9 @@ export class ClaudeRuntime {
   private readonly titled = new Set<string>();
   /** Each agent's turn notices, by the id of the message each ran from. */
   private readonly notices = new Map<AgentKey, Map<string, string>>();
+  /** Why an organization agent's process runs on another model than its
+   * owner chose: the gateway lacks it. Kept until its next process starts. */
+  private readonly modelNotes = new Map<AgentKey, string>();
   /** Counts changes of credentials, which start processes again. */
   private credentials = 0;
   /** One process started ahead of need, for any agent's next new conversation. */
@@ -783,7 +791,25 @@ export class ClaudeRuntime {
       };
     }
     const { current, models } = await this.catalog(agent);
-    return { current, models };
+    if (!this.organization(agent)) return { current, models };
+    // An organization agent runs on its gateway: only what it offers.
+    const status = await orgGatewayStatus();
+    if (!status.models?.length) return { current, models };
+    const offered = models.filter(
+      (model) => !resolveGatewayModel(status, model.id).fellBack,
+    );
+    const used = current ? resolveGatewayModel(status, current).model : current;
+    const listed = offered.length
+      ? offered
+      : status.models.map((id) => ({ id, label: id, efforts: [] }));
+    return {
+      current: used,
+      // What the agent runs on is always listed.
+      models:
+        !used || listed.some((model) => model.id === used)
+          ? listed
+          : [...listed, { id: used, label: used, efforts: [] }],
+    };
   }
 
   /** `models`, saying whether Claude itself lists the current model. */
@@ -993,6 +1019,33 @@ export class ClaudeRuntime {
         },
     );
   }
+  /** `options` for an organization agent's `claude`, with a model its gateway
+   * does not offer replaced by one it does, and the owner told in Activity. */
+  private async onGatewayModel(
+    agent: AgentKey,
+    id: string,
+    options: Parameters<Spawn>[1],
+  ) {
+    if (!this.organization(agent) || !id.startsWith("claude")) return options;
+    const args = options?.args;
+    const at = args?.indexOf("--model") ?? -1;
+    const requested = args?.[at + 1];
+    if (!options || !args || requested === undefined) {
+      this.modelNotes.delete(agent);
+      return options;
+    }
+    const status = await orgGatewayStatus();
+    const { model, fellBack } = resolveGatewayModel(status, requested);
+    if (!model) return options;
+    if (fellBack)
+      this.modelNotes.set(agent, modelFallbackNote(requested, model));
+    else this.modelNotes.delete(agent);
+    return {
+      ...options,
+      args: args.map((arg, i) => (i === at + 1 ? model : arg)),
+    };
+  }
+
   /** Keeps a turn's notice for its Activity, by the id of the message it
    * ran from, while the app runs. */
   private noted(agent: AgentKey, uuid: string, notice: string) {
@@ -2005,7 +2058,10 @@ export class ClaudeRuntime {
     return {
       attribute,
       submitted: (uuid: string) => {
-        if (notice) this.noted(agent, uuid, notice);
+        const shown = [notice, this.modelNotes.get(agent)]
+          .filter(Boolean)
+          .join(" ");
+        if (shown) this.noted(agent, uuid, shown);
       },
     };
   }
@@ -2434,12 +2490,12 @@ export class ClaudeRuntime {
       };
     const saved = this.savedSessions(agent);
     entry.sessions = new AgentSessions({
-      spawn: (id, options) =>
+      spawn: async (id, options) =>
         this.spawn(
           id,
           agentEnv(
             id,
-            options,
+            await this.onGatewayModel(agent, id, options),
             agent,
             this.organization(agent),
             entry.handle?.relay,

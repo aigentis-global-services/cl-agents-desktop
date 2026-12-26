@@ -1407,6 +1407,28 @@ it("discovers models and effort without a turn or retaining a per-agent spare", 
     runtime.dispose();
   }
 });
+it("offers an organization agent only the models its gateway offers", async () => {
+  native.invoke.mockImplementation(async (command: string) =>
+    command === "org_gateway_status"
+      ? {
+          state: "ready",
+          models: ["haiku", "kimi-k3-1"],
+          defaultModel: "kimi-k3-1",
+        }
+      : undefined,
+  );
+  const { runtime } = setup([], { organization: true });
+  runtime.sync([{ key: self, pubkey: self, config: DEFAULT_CONFIG } as Agent]);
+  try {
+    const { current, models } = await runtime.models(self);
+    // Opus and Legacy are not on the gateway; the current one gives way.
+    expect(models.map((model) => model.id)).toEqual(["haiku", "kimi-k3-1"]);
+    expect(current).toBe("kimi-k3-1");
+  } finally {
+    runtime.dispose();
+    native.invoke.mockReset();
+  }
+});
 it("still offers a configured model Claude does not list", async () => {
   const { runtime } = setup();
   const config = { ...DEFAULT_CONFIG, model: "claude-sonnet-9-9" };

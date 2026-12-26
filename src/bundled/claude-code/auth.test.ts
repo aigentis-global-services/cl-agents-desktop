@@ -556,19 +556,29 @@ it("refuses an organization agent's claude while the gateway cannot serve it", a
   expect(started).toEqual([]);
 });
 
-it("keeps an organization agent on models its gateway offers", async () => {
+it("runs an organization agent only on models its gateway offers", async () => {
   const { spawn, started } = host();
+  state.gateway = {
+    state: "ready",
+    models: ["claude-haiku-4-5", "kimi-k3-1"],
+    defaultModel: "kimi-k3-1",
+  };
   const authorized = new ClaudeAuth(spawn).authorize(spawn, true);
-  for (const [model, kept] of [
-    ["claude-opus-5-5", "claude-opus-5-5"],
-    ["opus", "opus"],
-    ["sonnet[1m]", "sonnet[1m]"],
-    ["claude-opus-4-1-20250805", undefined],
-    ["gpt-9", undefined],
+  for (const [model, used] of [
+    ["kimi-k3-1", "kimi-k3-1"],
+    ["haiku[1m]", "claude-haiku-4-5"],
+    ["default", "kimi-k3-1"],
+    // A family the gateway no longer offers, as an id or an alias.
+    ["claude-opus-5-5", "kimi-k3-1"],
+    ["opus", "kimi-k3-1"],
+    ["sonnet", "kimi-k3-1"],
+    ["gpt-9", "kimi-k3-1"],
   ] as const) {
     await authorized("claude", organization(["--model", model, "--verbose"]));
-    expect(started.at(-1)?.options?.args).toEqual(
-      kept ? ["--model", kept, "--verbose"] : ["--verbose"],
-    );
+    expect(started.at(-1)?.options?.args).toEqual([
+      "--model",
+      used,
+      "--verbose",
+    ]);
   }
 });

@@ -194,13 +194,14 @@ fn calls(server: &Server) -> usize {
 }
 
 #[tokio::test]
-async fn the_key_is_fetched_once_and_kept_until_refresh_after() {
+async fn the_answer_is_kept_for_minutes_so_catalog_changes_reach_the_app() {
     let (server, host) = serve(vec![Ok(gateway())]);
     host.ready(None, NOW, false).await.unwrap();
-    host.ready(None, NOW + 86_400, false).await.unwrap();
+    host.ready(None, NOW + 60, false).await.unwrap();
     assert_eq!(calls(&server), 1);
-    host.ready(None, NOW + 23 * 86_400, false).await.unwrap();
+    host.ready(None, NOW + 301, false).await.unwrap();
     assert_eq!(calls(&server), 2);
+    assert_eq!(*server.rotated.lock().unwrap(), vec![false, false]);
 }
 
 #[tokio::test]
@@ -350,7 +351,7 @@ fn claude_code_is_pointed_at_the_gateway_with_the_agents_tag() {
 }
 
 #[test]
-fn a_family_without_a_gateway_model_is_left_unset() {
+fn a_family_without_a_gateway_model_maps_to_the_default() {
     let only = interpret(
         200,
         &body(|g| {
@@ -362,7 +363,13 @@ fn a_family_without_a_gateway_model_is_left_unset() {
     .unwrap();
     let env = pairs(env(&only, Harness::Claude, AGENT, None).unwrap());
     assert_eq!(env.get("ANTHROPIC_MODEL"), Some(&Some("team-model".into())));
-    assert_eq!(env.get("ANTHROPIC_DEFAULT_OPUS_MODEL"), Some(&None));
+    for variable in [
+        "ANTHROPIC_DEFAULT_OPUS_MODEL",
+        "ANTHROPIC_DEFAULT_SONNET_MODEL",
+        "ANTHROPIC_DEFAULT_HAIKU_MODEL",
+    ] {
+        assert_eq!(env.get(variable), Some(&Some("team-model".into())), "{variable}");
+    }
 }
 
 #[test]
