@@ -1166,11 +1166,7 @@ impl FederatedIdentity {
         };
         let result = async {
             let response = response?;
-            if let Some((_, error)) = response
-                .parameters
-                .iter()
-                .find(|(name, _)| name == "error")
-            {
+            if let Some((_, error)) = response.parameters.iter().find(|(name, _)| name == "error") {
                 return Err(callback_error_failure(error).into());
             }
             let mut codes = response
