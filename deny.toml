@@ -32,6 +32,12 @@ ignore = [
     { id = "RUSTSEC-2026-0370", reason = "zvariant via zbus 5 (Colmenis, tauri-plugin-opener, tauri-plugin-single-instance); unmaintained, not vulnerable" },
     { id = "RUSTSEC-2026-0371", reason = "zbus_names via zbus 5 (Colmenis, tauri-plugin-opener, tauri-plugin-single-instance); unmaintained, not vulnerable" },
     { id = "RUSTSEC-2026-0372", reason = "zvariant_derive via zbus 5 (Colmenis, tauri-plugin-opener, tauri-plugin-single-instance); unmaintained, not vulnerable" },
+    # zbus 5.19.0 via Colmenis, tauri-plugin-opener, tauri-plugin-single-instance
+    # and mesh-llm-identity (keyring 4.2.0). Linux session bus only: a same-user
+    # message can interrupt notifications, file reveal, single-instance handling
+    # or keychain access until restart. We ship macOS and Windows only. Ported
+    # from upstream 36a31b81e. Remove when zbus >= 6.9 is adopted.
+    { id = "RUSTSEC-2026-0724", reason = "zbus 5 Linux session-bus denial of service; Linux not shipped; remove when zbus >= 6.9 is adopted" },
     # mach 0.1.2/0.3.2 — unmaintained, not vulnerable. macOS only: user-idle 0.6
     # → mach, and user-idle → IOKit-sys/CoreFoundation-sys → mach.
     # Remove when user-idle moves to mach2 or colmenis-app replaces user-idle.
