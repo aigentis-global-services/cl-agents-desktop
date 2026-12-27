@@ -771,6 +771,38 @@ it("ends the shared session at its advertised expiry", async () => {
   }
 });
 
+it("forwards the UI language as Accept-Language, and only es or en", async () => {
+  const h = account({
+    "/v3/beekeeper/list-agents": () => Response.json({ status: 1, agents: [] }),
+  });
+  await signIn(h);
+  const revision = h.builderlab.snapshot().revision;
+  const call = async (headers) => {
+    await h.builderlab.request(
+      {
+        revision,
+        path: "/v3/beekeeper/list-agents",
+        method: "POST",
+        body: "{}",
+        headers,
+      },
+      new AbortController().signal,
+    );
+    return h.requests.at(-1).init.headers;
+  };
+  expect(await call({ "Accept-Language": "es" })).toMatchObject({
+    "Accept-Language": "es",
+  });
+  expect(await call({ "Accept-Language": "en" })).toMatchObject({
+    "Accept-Language": "en",
+  });
+  expect(
+    await call({ "Accept-Language": "fr, x\r\nforged" }),
+  ).not.toHaveProperty("Accept-Language");
+  expect(await call({})).not.toHaveProperty("Accept-Language");
+  h.builderlab.signOut();
+});
+
 it("forwards native-validated Decisions through the same server session and community", async () => {
   const h = account();
   await signIn(h);

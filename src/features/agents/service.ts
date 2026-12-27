@@ -1,5 +1,6 @@
 import type { PublishOptions } from "../../colmenis-mcp/client";
 import { localAgentsEnabled, REMOTE_ONLY_MESSAGE } from "./local-agents";
+import { activeLanguage } from "../../i18n/locale";
 import { followUpQueue } from "../messages/follow-up-queue";
 import {
   OWNER_ONLY,
@@ -6330,7 +6331,8 @@ export class AgentsService extends Service implements Agents {
       throw new Error("No such pending agent proposal");
     return drafts.catalog({
       community: draft.community,
-      locale: "en",
+      // The model explanations follow the UI language (`es` or `en`).
+      locale: activeLanguage(),
       signal: AbortSignal.timeout(30_000),
     });
   }

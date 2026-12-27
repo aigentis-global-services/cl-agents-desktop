@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   gatewayModel,
+  modelFallbackNote,
   organizationAgents,
   orgGatewayStatus,
   refusal,
@@ -106,5 +107,16 @@ describe("refusal", () => {
     ] as const)
       expect(refusal({ state })).toMatch(/\w/);
     expect(refusal({ state: "revoked" })).toMatch(/revoked/i);
+  });
+});
+
+describe("modelFallbackNote", () => {
+  it("tells the channel in the organization's language, Spanish by default", () => {
+    expect(modelFallbackNote("opus", "sonnet")).toBe(
+      "El modelo opus no está disponible en tu organización; se usa sonnet.",
+    );
+    expect(modelFallbackNote("opus", "sonnet", "en")).toBe(
+      "The model opus isn’t available in your organization; sonnet is used instead.",
+    );
   });
 });

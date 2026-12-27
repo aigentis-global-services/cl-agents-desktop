@@ -124,6 +124,7 @@ const text = (value: unknown, name: string, max = BODY_LIMIT) => {
   if (typeof value !== "string" || value.includes("\0"))
     fail(`${name} must be text`);
   if (bytes(value as string) > max)
+    // Read by agents, not people: explicit English.
     fail(`${name} is longer than ${max.toLocaleString("en-US")} bytes`);
   return value as string;
 };

@@ -51,6 +51,8 @@ env:
   COLMENIS_NSEC_BACKUP_NAMESPACE: colmenis
   COLMENIS_NSEC_BACKUP_CONSENT: managed
   COLMENIS_KEYCHAIN_PREFIX: com.colmenis.desktop.pilot
+  # The language choice is on in dev builds until the core flows are translated.
+  COLMENIS_LOCALIZATION: "1"
   CARGO_TERM_COLOR: always
   CI: "true"
   # Public verification inputs; the native build and plugins.updater must match.

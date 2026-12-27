@@ -5,6 +5,9 @@
 // decides which agents are organization agents and reads the key's status,
 // which never carries the key.
 import { invoke } from "@tauri-apps/api/core";
+import { defineMessage } from "react-intl";
+import { intlFor } from "../../i18n/intl";
+import type { Language } from "../../i18n/locale";
 import { coversCommunity } from "../federated-identity/community-hosts";
 import type { FederatedIdentity } from "../federated-identity/service";
 
@@ -105,9 +108,19 @@ export function resolveGatewayModel(
     : { model: fallback, fellBack: true };
 }
 
-/** The note for an owner whose agent runs on another model than it asked. */
-export const modelFallbackNote = (requested: string, used: string) =>
-  `El modelo ${requested} no está disponible en tu organización; se usa ${used}.`;
+const MODEL_FALLBACK = defineMessage({
+  id: "agentHarness.modelFallback",
+  defaultMessage:
+    "The model {requested} isn’t available in your organization; {used} is used instead.",
+});
+
+/** The note for an owner whose agent runs on another model than it asked, in
+ * `language` (the organization's, Spanish by default). */
+export const modelFallbackNote = (
+  requested: string,
+  used: string,
+  language: Language = "es",
+) => intlFor(language).formatMessage(MODEL_FALLBACK, { requested, used });
 
 /** Why the gateway cannot run an agent, or undefined when it can. */
 export function refusal(status: OrgGatewayStatus) {

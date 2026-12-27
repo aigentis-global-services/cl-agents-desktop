@@ -1,3 +1,5 @@
+import { LanguageSetting } from "../i18n/LanguageSetting";
+import { localizationEnabled } from "../i18n/locale";
 import { Select } from "../shared/design-system/ui/Select";
 import { ACCENTS, accentButtonStyle } from "../shared/theme/accent";
 
@@ -139,6 +141,7 @@ export function AppearanceSettings({
       <div>
         <InlineHeader title="Interface" />
         <SettingsGroup>
+          {localizationEnabled() && <LanguageSetting />}
           <PreferenceRow
             id="setting-mode"
             title="Mode"

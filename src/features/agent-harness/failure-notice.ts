@@ -5,8 +5,13 @@
 // provider error is not actionable for the people in a channel and can
 // expose configuration. The categories and texts mirror the cloud harness.
 //
-// The notices are Spanish: user-facing chat text in this distribution is
-// Spanish, and the runtimes have no locale mechanism yet.
+// A notice is text a whole channel reads, so it follows the language chosen
+// for the channel's organization, not the reader's: Spanish until the
+// organization default language reaches the runtimes. The wording lives in the
+// catalogs (src/i18n/messages).
+import { defineMessages } from "react-intl";
+import { intlFor } from "../../i18n/intl";
+import type { Language } from "../../i18n/locale";
 
 type FailureKind =
   | "model-unavailable"
@@ -87,22 +92,41 @@ function classify(error: string): FailureKind {
   return "other";
 }
 
-const NOTICES: Record<FailureKind, string> = {
-  "model-unavailable":
-    "No pude completar tu solicitud: el modelo configurado para este agente no está disponible en este momento. Pide a tu administrador que elija otro modelo.",
-  auth: "No pude completar tu solicitud: el agente no pudo conectarse a su servicio de modelos. Pide a tu administrador que revise la configuración del agente.",
-  budget:
-    "No pude completar tu solicitud: este agente alcanzó su límite de uso. Pide a tu administrador que revise el presupuesto del agente.",
-  "rate-limited":
-    "No pude completar tu solicitud porque el servicio de modelos está saturado en este momento. Inténtalo de nuevo en unos minutos.",
-  timeout:
-    "No pude completar tu solicitud porque tardó demasiado. Inténtalo de nuevo; si es una tarea larga, divídela en pasos más pequeños.",
-  other:
-    "No pude completar tu solicitud por un error interno. Inténtalo de nuevo en unos minutos; si el problema continúa, avisa a tu administrador.",
-};
+const NOTICES = defineMessages({
+  "model-unavailable": {
+    id: "agentHarness.failure.modelUnavailable",
+    defaultMessage:
+      "I couldn’t complete your request: the model set for this agent isn’t available right now. Ask your administrator to choose another model.",
+  },
+  auth: {
+    id: "agentHarness.failure.auth",
+    defaultMessage:
+      "I couldn’t complete your request: the agent couldn’t connect to its model service. Ask your administrator to check the agent’s configuration.",
+  },
+  budget: {
+    id: "agentHarness.failure.budget",
+    defaultMessage:
+      "I couldn’t complete your request: this agent reached its usage limit. Ask your administrator to review the agent’s budget.",
+  },
+  "rate-limited": {
+    id: "agentHarness.failure.rateLimited",
+    defaultMessage:
+      "I couldn’t complete your request because the model service is overloaded right now. Try again in a few minutes.",
+  },
+  timeout: {
+    id: "agentHarness.failure.timeout",
+    defaultMessage:
+      "I couldn’t complete your request because it took too long. Try again; if it’s a long task, split it into smaller steps.",
+  },
+  other: {
+    id: "agentHarness.failure.other",
+    defaultMessage:
+      "I couldn’t complete your request because of an internal error. Try again in a few minutes; if the problem continues, let your administrator know.",
+  },
+});
 
-/** The channel text for a turn that failed with `error`. Never includes the
- * error itself. */
-export function failureNotice(error: string) {
-  return `⚠️ ${NOTICES[classify(error)]}`;
+/** The channel text for a turn that failed with `error`, in `language` (the
+ * organization's, Spanish by default). Never includes the error itself. */
+export function failureNotice(error: string, language: Language = "es") {
+  return `⚠️ ${intlFor(language).formatMessage(NOTICES[classify(error)])}`;
 }

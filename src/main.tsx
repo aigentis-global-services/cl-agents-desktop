@@ -14,6 +14,7 @@ import { useRejectUnclaimedDrops } from "./features/messages/use-file-drop";
 import { TooltipProvider } from "./shared/design-system/ui/Tooltip";
 import { clearReactDevMeasures } from "./features/developer/react-dev-timing";
 import { showStartupFailure, startupHandedToReact } from "./app/launch";
+import { LocaleProvider } from "./i18n/LocaleProvider";
 import { persistAgentAccessLog } from "./shared/agent-access-log";
 
 // React dev builds otherwise fill the User Timing buffer without limit.
@@ -44,9 +45,11 @@ void loadAgentStorage().finally(() => {
       useKeyboardFocusVisibility();
       useRejectUnclaimedDrops();
       return (
-        <TooltipProvider>
-          <App services={services} />
-        </TooltipProvider>
+        <LocaleProvider>
+          <TooltipProvider>
+            <App services={services} />
+          </TooltipProvider>
+        </LocaleProvider>
       );
     }
     root.render(

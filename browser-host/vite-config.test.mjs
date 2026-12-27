@@ -277,6 +277,16 @@ it("loads the broker's Vite config without native-compatibility warnings", () =>
             process.env.COLMENIS_LOCAL_AGENTS = 'maybe';
             await assert.rejects(configure({ command: 'build', mode: 'production' }), /COLMENIS_LOCAL_AGENTS/);
             delete process.env.COLMENIS_LOCAL_AGENTS;
+            // The language choice is off unless explicitly enabled.
+            for (const [value, expected] of [[undefined, ''], ['0', ''], ['false', ''], ['1', '1'], [' TRUE ', '1']]) {
+              if (value === undefined) delete process.env.COLMENIS_LOCALIZATION;
+              else process.env.COLMENIS_LOCALIZATION = value;
+              const result = await configure({ command: 'build', mode: 'production' });
+              assert.equal(result.define['import.meta.env.VITE_COLMENIS_LOCALIZATION'], JSON.stringify(expected));
+            }
+            process.env.COLMENIS_LOCALIZATION = 'maybe';
+            await assert.rejects(configure({ command: 'build', mode: 'production' }), /COLMENIS_LOCALIZATION/);
+            delete process.env.COLMENIS_LOCALIZATION;
             // Mobile app store listings reach the mobile card verbatim; invalid
             // links fail the build without echoing credentials.
             const mobileApps = ['COLMENIS_MOBILE_APP_IOS_URL', 'COLMENIS_MOBILE_APP_ANDROID_URL'];

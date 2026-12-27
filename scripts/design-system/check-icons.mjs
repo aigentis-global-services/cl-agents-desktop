@@ -21,6 +21,9 @@ const nonIconDependencies = new Set([
   "@emoji-mart/data",
   "@fontsource-variable/inter",
   "@fontsource/jetbrains-mono",
+  "@formatjs/cli", // Extracts the English message catalog.
+  "@formatjs/icu-messageformat-parser", // Parses ICU messages for catalog checks and the pseudo-locale.
+  "@formatjs/intl", // Message formatting outside React.
   "@hypothesi/tauri-mcp-server", // Native MCP client.
   "@jsquash/webp", // Lossless media encoder, not an icon catalog.
   "@modelcontextprotocol/server", // The standalone Colmenis MCP server.
@@ -80,6 +83,7 @@ const nonIconDependencies = new Set([
   "react",
   "react-day-picker", // Calendar behavior; navigation icons use our Tabler gateway.
   "react-dom",
+  "react-intl", // Message catalogs and formatting; not an icon library.
   "react-markdown",
   "remark-breaks",
   "remark-gfm",

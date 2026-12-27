@@ -33,6 +33,12 @@ importers:
       '@fontsource/jetbrains-mono':
         specifier: ^5.3.0
         version: 5.3.0
+      '@formatjs/icu-messageformat-parser':
+        specifier: 3.5.23
+        version: 3.5.23
+      '@formatjs/intl':
+        specifier: 6.2.3
+        version: 6.2.3
       '@jsquash/webp':
         specifier: 1.5.0
         version: 1.5.0
@@ -162,6 +168,9 @@ importers:
       react-dom:
         specifier: 19.2.8
         version: 19.2.8(react@19.2.8)
+      react-intl:
+        specifier: 13.0.0
+        version: 13.0.0(@types/react@19.2.18)(react@19.2.8)
       react-markdown:
         specifier: 10.1.0
         version: 10.1.0(@types/react@19.2.18)(react@19.2.8)
@@ -184,6 +193,9 @@ importers:
       '@biomejs/biome':
         specifier: 2.5.14
         version: 2.5.14
+      '@formatjs/cli':
+        specifier: 6.24.8
+        version: 6.24.8
       '@hypothesi/tauri-mcp-server':
         specifier: 0.13.1
         version: 0.13.1
@@ -441,6 +453,15 @@ packages:
     peerDependencies:
       react: '>=16.8.0'
 
+  '@emnapi/core@2.0.0-beta.6':
+    resolution: {integrity: sha512-gy6sVz/5Zd8ng/46NqnYvef/vGK36Xl4u42VikNBXC2w+T2ISp8x2yRG7yhSEMKTAlAcih3wv4CttlRV8Mg3LA==}
+
+  '@emnapi/runtime@2.0.0-beta.6':
+    resolution: {integrity: sha512-V2j0kebemt51/qkCE7vG9O+XERr8PGKExGEV1JiaCyF/l03+8hAD22gxZkb1YfOQmfcJnrg2WresbRIx3M+TiA==}
+
+  '@emnapi/wasi-threads@2.3.0':
+    resolution: {integrity: sha512-fROxOJj+d7zgWn3oX53EV7ivZoHXQh6JxmtKKp5WmbiymusFC9aZSEujS1LjHHgxxCwxLhGn2Mtb+KknBq1ICw==}
+
   '@emoji-mart/data@1.2.1':
     resolution: {integrity: sha512-no2pQMWiBy6gpBEiqGeU77/bFejDqUTRY7KX+0+iur13op3bqUsXdnwoZs6Xb1zbv0gAj5VvS1PWoUUckSr5Dw==}
 
@@ -473,6 +494,67 @@ packages:
 
   '@fontsource/jetbrains-mono@5.3.0':
     resolution: {integrity: sha512-fqDfB5I9f1p1TV486aUgB9t8zP84P0O1FtQR5Ol9vjwPy+S+EIGlVYm1cvj2W5shcZMTg2nZFdVMoH5wFu8a1A==}
+
+  '@formatjs/cli-native-darwin-arm64@1.1.55':
+    resolution: {integrity: sha512-GYMt3VI3kgLhqOc0uAyzy2UqRN2Pi8etJhxl6NNJVyfxJL9XMxfr0GCaQaiqzbdOOgYK4kylAK2PXNv7Ml1Gtg==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@formatjs/cli-native-darwin-x64@1.1.23':
+    resolution: {integrity: sha512-4ZJdBSfj+yvsr503RV6vskyCADeCVH8uuWvghZ72HItOIlP5ke2yDf+bS2FrcYhR5mNyA/dDgHWS9jREU3aa1g==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@formatjs/cli-native-linux-arm64-musl@1.1.7':
+    resolution: {integrity: sha512-ANt3g+Ijru/SZJSr9Q+UXjRFIDBChI84Hj0a4x3f0u7u5hLpRuq3L7JGNwcXs5qSJHPPkA3TZf/7cDHPqbybwQ==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@formatjs/cli-native-linux-arm64@1.2.55':
+    resolution: {integrity: sha512-+x/HzAiXhijpDTDevegI9GUC/h85O8q4fDFkDHeg4lJFnI0YA5hsEN77hoKO6GrZhNwCY5BiEwQ+Q0TXVuLlNg==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@formatjs/cli-native-linux-x64-musl@1.1.7':
+    resolution: {integrity: sha512-rlgSnVPW808RDfcgOUD9s8wnj4ZaFG3WhnSyK6abIcIY81T5Z4zGqZnjDGwbneW/LQ4SZe9oY0liCybGNj80bA==}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@formatjs/cli-native-linux-x64@1.1.55':
+    resolution: {integrity: sha512-6yDzaMgBz3Bzj3+9VEAoWiRuUOvdVyLruco8wCv4/PrKKk6TsHFzTxKjub7UtsHHHQrj2lFee5cd+8SfPD80Hg==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@formatjs/cli-native-win32-arm64@1.1.23':
+    resolution: {integrity: sha512-GBVnBme7y4lZavFsmDWYghH6Ur/TZqpb36qEsdw9rU/0MV6euv/cv/1mf/ufEfiwGtuHkMN8b5D60fxZRZ2r4A==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@formatjs/cli-native-win32-x64@1.1.56':
+    resolution: {integrity: sha512-NqI31YeZtWjOnjLf+4jptw7xlmZjWwTBywXsKhS/kEvaMlA44F23R78PhIHoy5QigmPuzTz7uqfzGLA0haO+xA==}
+    cpu: [x64]
+    os: [win32]
+
+  '@formatjs/cli@6.24.8':
+    resolution: {integrity: sha512-3vlSqSdX27lQJ5eB+88VnKQqKcUirUYqK9KUIdFuQ5sf2ikBbXTQo9b9NprblwHE3/2/OZ/ccwJhtdq+ep/xig==}
+    engines: {node: '>= 20.12.0'}
+    hasBin: true
+
+  '@formatjs/fast-memoize@3.1.8':
+    resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
+
+  '@formatjs/icu-messageformat-parser@3.5.23':
+    resolution: {integrity: sha512-iB1fYfhtSGd8uH9A8b1m01Ujcv6QtQnJasefP3jPApmz72L/zNipzf3BdoinTMd1xuviVChjUJWL60iTwjUQ+w==}
+
+  '@formatjs/icu-skeleton-parser@2.1.13':
+    resolution: {integrity: sha512-IdAJ9NrHn7AF0zqncD9UpxQozTYyJtbwwrZnJMEKVxTcOOXtVkUb2XYTpNOGTAv58NCsk0rjRB9G+i2SvBmGAQ==}
+
+  '@formatjs/intl@6.2.3':
+    resolution: {integrity: sha512-xvKVZ+qPcl71oWeiHETCiUCoYioxzXkG+qhiFyW+t20za1jb7NvyeQtYifCY2O8LFkb2qydfSXl+aqu1943bsw==}
 
   '@hypothesi/tauri-mcp-server@0.13.1':
     resolution: {integrity: sha512-2WjSqGXrhB1t+Z6YY7CLyLHwJM/RvVBGbPQuXOSGSaFRGKlN/sV6q/Gw9c0pKJa3ZjlzOl6IF1pvbQUMsrZ+DQ==}
@@ -1488,6 +1570,9 @@ packages:
     resolution: {integrity: sha512-5Hh7Y1wQbvY5ooGgPbDaL5iYLAPzMTUrjMulskHLH6wnv/A+1q5rgEaiuqEjB+oxGXIVZs1FF+R/KPN3ZSQYYg==}
     engines: {node: '>=12'}
 
+  intl-messageformat@13.0.0:
+    resolution: {integrity: sha512-vsGvnD+9LZNd069hpMX8kOQKFQLcoRoFhnO9bTtDUIG1oaBN1/zhk2XxmDZaEZKO0VTazCfB3MK3P6YL7B3Qrg==}
+
   is-alphabetical@2.0.1:
     resolution: {integrity: sha512-FWyyY60MeTNyeSRpkM2Iry0G9hpr7/9kD40mD/cGQEuilcZYS4okz8SN2Q6rLCJ8gbCt6fN+rC+6tMGS99LaxQ==}
 
@@ -1924,6 +2009,12 @@ packages:
     resolution: {integrity: sha512-rVprimfGBG3DR+Tq0IQG2DT5PxKth1WIGDmj5yPmlzr4YBe7uyE+Du4oVqTDXZSHGGGXRtTJEGSSePyQCMBglQ==}
     peerDependencies:
       react: ^19.2.8
+
+  react-intl@13.0.0:
+    resolution: {integrity: sha512-JWHmE/nY69LAQ82EZJVRgZLmohP5SzwLjK28sGxAMx+qoUGiGMGeRpScyaYHx+qAt0SnWnIZIGv/CiFNoBWz4w==}
+    peerDependencies:
+      '@types/react': '>=18.0.0'
+      react: '>=18.0.0'
 
   react-is@17.0.2:
     resolution: {integrity: sha512-w2GsyukL62IJnlaff/nRegPQR94C/XXamvMWmSHRJ4y7Ts/4ocGRmTHvOs8PSE6pB3dWOrD/nueuU5sduBsQ4w==}
@@ -2505,6 +2596,19 @@ snapshots:
       react: 19.2.8
       tslib: 2.8.1
 
+  '@emnapi/core@2.0.0-beta.6':
+    dependencies:
+      '@emnapi/wasi-threads': 2.3.0
+      tslib: 2.8.1
+
+  '@emnapi/runtime@2.0.0-beta.6':
+    dependencies:
+      tslib: 2.8.1
+
+  '@emnapi/wasi-threads@2.3.0':
+    dependencies:
+      tslib: 2.8.1
+
   '@emoji-mart/data@1.2.1': {}
 
   '@exodus/bytes@1.15.1(@noble/hashes@2.0.1)':
@@ -2531,6 +2635,58 @@ snapshots:
   '@fontsource-variable/inter@5.3.0': {}
 
   '@fontsource/jetbrains-mono@5.3.0': {}
+
+  '@formatjs/cli-native-darwin-arm64@1.1.55':
+    optional: true
+
+  '@formatjs/cli-native-darwin-x64@1.1.23':
+    optional: true
+
+  '@formatjs/cli-native-linux-arm64-musl@1.1.7':
+    optional: true
+
+  '@formatjs/cli-native-linux-arm64@1.2.55':
+    optional: true
+
+  '@formatjs/cli-native-linux-x64-musl@1.1.7':
+    optional: true
+
+  '@formatjs/cli-native-linux-x64@1.1.55':
+    optional: true
+
+  '@formatjs/cli-native-win32-arm64@1.1.23':
+    optional: true
+
+  '@formatjs/cli-native-win32-x64@1.1.56':
+    optional: true
+
+  '@formatjs/cli@6.24.8':
+    dependencies:
+      '@emnapi/core': 2.0.0-beta.6
+      '@emnapi/runtime': 2.0.0-beta.6
+    optionalDependencies:
+      '@formatjs/cli-native-darwin-arm64': 1.1.55
+      '@formatjs/cli-native-darwin-x64': 1.1.23
+      '@formatjs/cli-native-linux-arm64': 1.2.55
+      '@formatjs/cli-native-linux-arm64-musl': 1.1.7
+      '@formatjs/cli-native-linux-x64': 1.1.55
+      '@formatjs/cli-native-linux-x64-musl': 1.1.7
+      '@formatjs/cli-native-win32-arm64': 1.1.23
+      '@formatjs/cli-native-win32-x64': 1.1.56
+
+  '@formatjs/fast-memoize@3.1.8': {}
+
+  '@formatjs/icu-messageformat-parser@3.5.23':
+    dependencies:
+      '@formatjs/icu-skeleton-parser': 2.1.13
+
+  '@formatjs/icu-skeleton-parser@2.1.13': {}
+
+  '@formatjs/intl@6.2.3':
+    dependencies:
+      '@formatjs/fast-memoize': 3.1.8
+      '@formatjs/icu-messageformat-parser': 3.5.23
+      intl-messageformat: 13.0.0
 
   '@hypothesi/tauri-mcp-server@0.13.1':
     dependencies:
@@ -3366,6 +3522,11 @@ snapshots:
 
   internmap@2.0.3: {}
 
+  intl-messageformat@13.0.0:
+    dependencies:
+      '@formatjs/fast-memoize': 3.1.8
+      '@formatjs/icu-messageformat-parser': 3.5.23
+
   is-alphabetical@2.0.1: {}
 
   is-alphanumerical@2.0.1:
@@ -3993,6 +4154,14 @@ snapshots:
     dependencies:
       react: 19.2.8
       scheduler: 0.27.0
+
+  react-intl@13.0.0(@types/react@19.2.18)(react@19.2.8):
+    dependencies:
+      '@formatjs/icu-messageformat-parser': 3.5.23
+      '@formatjs/intl': 6.2.3
+      '@types/react': 19.2.18
+      intl-messageformat: 13.0.0
+      react: 19.2.8
 
   react-is@17.0.2: {}
 

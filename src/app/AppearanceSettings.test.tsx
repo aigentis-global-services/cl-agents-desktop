@@ -9,7 +9,9 @@ import {
   waitFor,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
+import { LocaleProvider } from "../i18n/LocaleProvider";
 import { ToastProvider } from "../shared/design-system/ui/Toast";
 import { createAppearance } from "../shared/theme/service";
 import { AppearanceSettings } from "./AppearanceSettings";
@@ -693,4 +695,22 @@ it("offers a choice between usernames and full names only where the community ve
   await user.click(await screen.findByRole("option", { name: "Full name" }));
   expect(namePreference()).toBe("full-name");
   setNamePreference("username");
+});
+
+it("offers the language choice only in builds that turn it on", () => {
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <LocaleProvider>
+      <ToastProvider>{children}</ToastProvider>
+    </LocaleProvider>
+  );
+  const view = render(preferencesPage(), { wrapper });
+  expect(screen.queryByRole("combobox", { name: "Language" })).toBeNull();
+  view.unmount();
+  vi.stubEnv("VITE_COLMENIS_LOCALIZATION", "1");
+  try {
+    render(preferencesPage(), { wrapper });
+    expect(screen.getByRole("combobox", { name: "Language" })).toBeVisible();
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });

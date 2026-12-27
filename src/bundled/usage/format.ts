@@ -1,21 +1,13 @@
+import { formatCompactNumber, formatUsd } from "../../i18n/format";
 import type { Total } from "./stats";
-
-const compact = new Intl.NumberFormat("en-US", {
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
-const dollars = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
 
 /** USD to the cent; a nonzero amount under a cent as such. */
 export const cost = (usd: number) =>
-  usd > 0 && usd < 0.005 ? "<$0.01" : dollars.format(usd);
+  usd > 0 && usd < 0.005 ? `<${formatUsd(0.01)}` : formatUsd(usd);
 export const percent = (share: number) => `${Math.round(share * 100)}%`;
 /** A count in compact form, e.g. 12.4M, with `noun` pluralized. */
 export function count(value: number, noun?: string) {
-  const number = compact.format(value);
+  const number = formatCompactNumber(value);
   return noun ? `${number} ${noun}${value === 1 ? "" : "s"}` : number;
 }
 /** A cost total as text: `Unavailable` when unknown, marked when partial. */

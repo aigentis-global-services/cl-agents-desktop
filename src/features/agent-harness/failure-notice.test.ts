@@ -69,3 +69,9 @@ it("never leaks the error, a provider, a status or JSON, whatever failed", () =>
       expect(notice, `${error} leaks ${leaked}`).not.toContain(leaked);
   }
 });
+
+it("speaks the language of the organization when it is not Spanish", () => {
+  expect(failureNotice(INCIDENT, "en")).toBe(
+    "⚠️ I couldn’t complete your request: the model set for this agent isn’t available right now. Ask your administrator to choose another model.",
+  );
+});
