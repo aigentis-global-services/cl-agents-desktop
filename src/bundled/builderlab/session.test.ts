@@ -45,7 +45,7 @@ it("reads each native session's account once and fences requests and viewers to 
   expect(h.request).toHaveBeenLastCalledWith({
     path: "/api/goose/v1/auth/me",
     method: "GET",
-    headers: { Accept: "application/json" },
+    headers: { Accept: "application/json", "Accept-Language": "en" },
   });
   const first = session.credential();
   const viewer = session.viewerSession();
@@ -55,6 +55,7 @@ it("reads each native session's account once and fences requests and viewers to 
   await session.request(first, { path: "/v1/colmenis/communities/list" });
   expect(h.request).toHaveBeenLastCalledWith({
     path: "/api/goose/v1/colmenis/communities/list",
+    headers: { "Accept-Language": "en" },
   });
 
   h.request.mockResolvedValueOnce(me("second"));
@@ -391,7 +392,7 @@ it("follows the selected community to its own sign-in server, else the build's",
   expect(build.request).toHaveBeenLastCalledWith({
     path: "/goose/v1/auth/me",
     method: "GET",
-    headers: { Accept: "application/json" },
+    headers: { Accept: "application/json", "Accept-Language": "en" },
     relay: "wss://team.peer.example",
   });
   expect(peer.request).not.toHaveBeenCalled();

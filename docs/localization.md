@@ -50,6 +50,12 @@ Catalogs map a dotted id to an ICU message (`errors.limit_reached`,
 Dates, numbers and currency go through `src/i18n/format.ts`. Machine formats
 (ISO dates, parsed zone names, text read by agents) stay explicit and say so.
 
+## Requests
+
+Every Builderlab and runtime request carries `Accept-Language` with the UI
+language (`es` or `en`). A build without the language choice sends `en`, since
+the servers answer in Spanish when the header is missing.
+
 ## Server errors
 
 The server's `error.code` and `error.reason` are the stable API. Add the text

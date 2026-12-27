@@ -8,12 +8,13 @@ afterEach(() => {
   localStorage.clear();
 });
 
-it("sends the UI language, only when the build offers a language choice", () => {
+it("always sends the UI language, English while the build has no language choice", () => {
   setLocalePreference("es");
   expect(withAcceptLanguage({ Accept: "application/json" })).toEqual({
     Accept: "application/json",
+    "Accept-Language": "en",
   });
-  expect(withAcceptLanguage(undefined)).toBeUndefined();
+  expect(withAcceptLanguage(undefined)).toEqual({ "Accept-Language": "en" });
   vi.stubEnv("VITE_COLMENIS_LOCALIZATION", "1");
   expect(withAcceptLanguage({ Accept: "application/json" })).toEqual({
     Accept: "application/json",

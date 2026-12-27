@@ -235,7 +235,7 @@ describe("the NIP-FI sign-in", () => {
         {
           path: "/api/goose/v1/auth/me",
           method: "GET",
-          headers: { Accept: "application/json" },
+          headers: { Accept: "application/json", "Accept-Language": "en" },
         },
       ],
     ]);
