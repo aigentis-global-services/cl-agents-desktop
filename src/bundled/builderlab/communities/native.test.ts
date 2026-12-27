@@ -146,6 +146,84 @@ it("forwards only allowlisted fields to the configured Builderlab", async () => 
   );
 });
 
+it("reads the account's organizations and creates communities in one (D51, D63)", async () => {
+  const { backend, signIn, requests } = setup({
+    "/v1/auth/me": {
+      body: {
+        email: "a@example.com",
+        expires_at: "2030",
+        capabilities: {},
+        organizations: [
+          {
+            id: "o1",
+            slug: "acme",
+            name: "Acme",
+            role: "owner",
+            capabilities: { can_create_communities: true },
+          },
+          {
+            id: "o2",
+            slug: "globex",
+            role: "member",
+            capabilities: { can_create_communities: "yes" },
+          },
+          { id: "", slug: "unnamed" },
+        ],
+      },
+    },
+    "/v1/colmenis/communities/availability": {
+      body: { available: true, host: "acme-sales.relay.colmenis.ai" },
+    },
+    "/v1/colmenis/communities": {
+      status: 201,
+      body: { community: { id: "c" } },
+    },
+  });
+  await signIn();
+  await expect(backend.auth()).resolves.toEqual({
+    email: "a@example.com",
+    expiresAt: "2030",
+    capabilities: { can_delete_colmenis_communities: false },
+    organizations: [
+      { id: "o1", slug: "acme", name: "Acme", canCreateCommunities: true },
+      {
+        id: "o2",
+        slug: "globex",
+        name: "globex",
+        canCreateCommunities: false,
+      },
+    ],
+  });
+  await backend.send("organization-availability", {
+    organization_id: "o1",
+    slug: "sales",
+    name: "dropped",
+  });
+  expect(requests.at(-1)?.body).toBe(
+    JSON.stringify({ organization_id: "o1", slug: "sales" }),
+  );
+  await expect(
+    backend.send("organization-create", {
+      organization_id: "o1",
+      slug: "sales",
+      name: "sales",
+      idempotency_key: "k1",
+    }),
+  ).resolves.toEqual({ status: 201, value: { community: { id: "c" } } });
+  expect(requests.at(-1)).toMatchObject({
+    url: `${API}/v1/colmenis/communities`,
+    body: JSON.stringify({
+      organization_id: "o1",
+      slug: "sales",
+      name: "sales",
+      idempotency_key: "k1",
+    }),
+  });
+  await expect(
+    backend.send("organization-create", { organization_id: "o1" }),
+  ).rejects.toThrow("Missing slug");
+});
+
 it("passes structured errors through with their status and rejects others", async () => {
   let reply: Reply = {
     status: 409,

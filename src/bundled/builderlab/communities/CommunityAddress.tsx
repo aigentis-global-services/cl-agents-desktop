@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import {
   CheckCircleIcon,
   XCircleIcon,
@@ -19,6 +19,8 @@ export type CommunityAddress = Readonly<{
   name: string;
   setName(name: string): void;
   enabled: boolean;
+  /** The longest address label accepted. */
+  maxLength: number;
   valid: boolean;
   available: boolean | null;
   failed: string;
@@ -31,12 +33,14 @@ export type CommunityAddress = Readonly<{
 export function useCommunityAddress(
   availability: (name: string) => Promise<boolean>,
   enabled: boolean,
+  /** 63 for a host label; an organization's community slug allows 32. */
+  maxLength = 63,
 ): CommunityAddress {
   const [name, setName] = useState("");
   const [available, setAvailable] = useState<boolean | null>(null);
   const [failed, setFailed] = useState("");
   const [attempt, setAttempt] = useState(0);
-  const valid = name.length <= 63 && VALID_NAME.test(name);
+  const valid = name.length <= maxLength && VALID_NAME.test(name);
   // biome-ignore lint/correctness/useExhaustiveDependencies: attempt re-runs the same check on retry.
   useEffect(() => {
     setAvailable(null);
@@ -63,6 +67,7 @@ export function useCommunityAddress(
     name,
     setName,
     enabled,
+    maxLength,
     valid,
     available,
     failed,
@@ -74,17 +79,24 @@ export function useCommunityAddress(
 /**
  * The address field with its fixed suffix, and the availability check's
  * status or failure; a create's `refusal` of this address replaces both.
+ * `suffix` null shows none (an organization's community host is
+ * `<organization>-<slug>.<suffix>`, which `available` names instead).
  */
 export function CommunityAddressField({
   address,
   busy,
   refusal,
   inputRef,
+  suffix = `.${HOST_SUFFIX}`,
+  available: availableText,
 }: {
   address: CommunityAddress;
   busy: boolean;
   refusal?: string | undefined;
   inputRef?: Ref<HTMLInputElement>;
+  suffix?: string | null;
+  /** Replaces "That address is available." */
+  available?: ReactNode;
 }) {
   const suffixId = useId();
   const { name, enabled, valid, available, failed } = address;
@@ -111,21 +123,23 @@ export function CommunityAddressField({
             textSize="large"
             autoComplete="off"
             spellCheck={false}
-            maxLength={63}
+            maxLength={address.maxLength}
             placeholder="north-star"
-            aria-describedby={suffixId}
+            aria-describedby={suffix === null ? undefined : suffixId}
             disabled={!enabled || busy}
             value={name}
             onValueChange={(value) =>
               address.setName(value.trim().toLowerCase())
             }
           />
-          <span
-            id={suffixId}
-            className="min-w-0 wrap-anywhere text-body-lg text-primary"
-          >
-            .{HOST_SUFFIX}
-          </span>
+          {suffix !== null && (
+            <span
+              id={suffixId}
+              className="min-w-0 wrap-anywhere text-body-lg text-primary"
+            >
+              {suffix}
+            </span>
+          )}
         </InputGroup>
       </Field>
       {refusal ? (
@@ -154,7 +168,7 @@ export function CommunityAddressField({
             ) : available ? (
               <>
                 <CheckCircleIcon size={16} aria-hidden="true" />
-                That address is available.
+                {availableText ?? "That address is available."}
               </>
             ) : null
           ) : null}

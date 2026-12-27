@@ -29,7 +29,8 @@ export type OwnedCommunity = Readonly<{ host: string; url: string }>;
  * The account's community list. `canCreate` is the Builderlab communities
  * section's verdict before it enables Create a community, short of which key
  * is bound: the account is linked (no missing-mapping refusal), and the list's
- * quota (`api.ts` `quota`) does not refuse. A list with no readable quota does
+ * quota (`api.ts` `quota`) does not refuse, and allows personal communities at
+ * all (`quota_limit` above 0). A list with no readable quota does
  * not refuse, as there; kgoose still enforces its limit on create, and
  * `quotaLimit`, when readable, words that refusal.
  */
@@ -659,7 +660,13 @@ function kgooseAccount(
           const readable = reply && quota(reply);
           return {
             owned: reply?.communities?.flatMap(owned) ?? [],
-            canCreate: reply !== null && readable?.canCreate !== false,
+            // In the organization model (D51) Builderlab allows no personal
+            // community (`quota_limit` 0), whatever `can_create` says about
+            // creating one in an organization, which this create cannot do.
+            canCreate:
+              reply !== null &&
+              readable?.canCreate !== false &&
+              readable?.limit !== 0,
             quotaLimit: readable?.limit,
           };
         },

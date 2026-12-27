@@ -2926,3 +2926,159 @@ it("shares owned/newer active previews and refreshes them on focus", async () =>
     3,
   );
 });
+
+// Organization model (D51, D63): `me` lists the account's organizations, and
+// a community is created inside one the account owns or administers.
+const organizationAuth = (
+  organizations: { id: string; slug: string; name: string; can: boolean }[],
+) => ({
+  auth: {
+    email: "a@example.com",
+    name: "Ada",
+    expiresAt: "2030",
+    capabilities: {},
+    organizations: organizations.map(({ id, slug, name, can }) => ({
+      id,
+      slug,
+      name,
+      role: can ? "owner" : "member",
+      capabilities: { can_create_communities: can },
+    })),
+  },
+});
+const organizationList = () => ({
+  communities: [],
+  quota_used: 0,
+  quota_limit: 0,
+  can_create: true,
+});
+
+it("creates a community in the organization the account administers", async () => {
+  routes["/api/builderlab/auth"] = () =>
+    organizationAuth([
+      { id: "o1", slug: "acme", name: "Acme", can: true },
+      { id: "o2", slug: "globex", name: "Globex", can: false },
+    ]);
+  routes["/api/builderlab/list"] = organizationList;
+  routes["/api/builderlab/organization-availability"] = () => ({
+    slug: "sales",
+    available: true,
+    host: "acme-sales.relay.colmenis.ai",
+    normalized_host: "acme-sales.relay.colmenis.ai",
+  });
+  routes["/api/builderlab/organization-create"] = () => ({
+    community: { id: "c1", normalized_host: "acme-sales.relay.colmenis.ai" },
+  });
+  const writeText = vi.fn(async () => {});
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  renderCard();
+  await typeName("sales");
+  expect(
+    screen.queryByRole("combobox", { name: "Organization" }),
+  ).not.toBeInTheDocument();
+  expect(
+    await screen.findByText(
+      "acme-sales.relay.colmenis.ai is available.",
+      {},
+      { timeout: 2000 },
+    ),
+  ).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Create community" }));
+  await waitFor(() =>
+    expect(writeText).toHaveBeenCalledWith(
+      "wss://acme-sales.relay.colmenis.ai",
+    ),
+  );
+  expect(calls).toContainEqual([
+    "/api/builderlab/organization-availability",
+    { organization_id: "o1", slug: "sales" },
+  ]);
+  const created = calls.filter(
+    ([url]) => url === "/api/builderlab/organization-create",
+  );
+  expect(created).toEqual([
+    [
+      "/api/builderlab/organization-create",
+      {
+        organization_id: "o1",
+        slug: "sales",
+        name: "sales",
+        idempotency_key: expect.stringMatching(/^[0-9a-f-]{36}$/),
+      },
+    ],
+  ]);
+  const urls = calls.map(([url]) => url);
+  expect(urls).not.toContain("/api/builderlab/create");
+  expect(urls).not.toContain("/api/builderlab/availability");
+});
+
+it("lets an owner of several organizations choose where to create", async () => {
+  routes["/api/builderlab/auth"] = () =>
+    organizationAuth([
+      { id: "o1", slug: "acme", name: "Acme", can: true },
+      { id: "o2", slug: "globex", name: "Globex", can: true },
+    ]);
+  routes["/api/builderlab/list"] = organizationList;
+  routes["/api/builderlab/organization-availability"] = (body) => ({
+    available: true,
+    host: `${body.organization_id === "o2" ? "globex" : "acme"}-${body.slug}.relay.colmenis.ai`,
+  });
+  routes["/api/builderlab/organization-create"] = () => ({
+    community: { id: "c1", normalized_host: "globex-ops.relay.colmenis.ai" },
+  });
+  vi.stubGlobal("navigator", {
+    clipboard: { writeText: vi.fn(async () => {}) },
+  });
+  renderCard();
+  await openCreate();
+  const organization = await screen.findByRole("combobox", {
+    name: "Organization",
+  });
+  expect(organization).toHaveTextContent("Acme");
+  await userEvent.click(organization);
+  await userEvent.click(await screen.findByRole("option", { name: "Globex" }));
+  expect(organization).toHaveTextContent("Globex");
+  await typeName("ops");
+  expect(
+    await screen.findByText(
+      "globex-ops.relay.colmenis.ai is available.",
+      {},
+      { timeout: 2000 },
+    ),
+  ).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Create community" }));
+  await waitFor(() =>
+    expect(calls).toContainEqual([
+      "/api/builderlab/organization-create",
+      {
+        organization_id: "o2",
+        slug: "ops",
+        name: "ops",
+        idempotency_key: expect.any(String),
+      },
+    ]),
+  );
+});
+
+it("disables Create when the account may create in no organization", async () => {
+  routes["/api/builderlab/auth"] = () =>
+    organizationAuth([
+      { id: "o2", slug: "globex", name: "Globex", can: false },
+    ]);
+  routes["/api/builderlab/list"] = () => ({
+    ...organizationList(),
+    can_create: false,
+  });
+  renderCard();
+  expect(
+    await screen.findByText(
+      "Only owners and admins of an organization with room for more communities can create one.",
+    ),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "Create community" }),
+  ).toBeDisabled();
+  const urls = calls.map(([url]) => url);
+  expect(urls).not.toContain("/api/builderlab/create");
+  expect(urls).not.toContain("/api/builderlab/organization-create");
+});
