@@ -1189,7 +1189,6 @@ it("jitters each catalog retry within the upper half of its capped delay", async
   }
 });
 
-
 it("refuses custom emoji edits with a clock-skew error before signing when the viewer's set is >300s in the future", async () => {
   const now = Math.floor(Date.now() / 1000);
   const futureOwnSet = set(viewer, now + 400);

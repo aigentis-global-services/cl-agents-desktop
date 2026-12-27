@@ -2408,7 +2408,6 @@ it("a refused unsigned GET reports no community refusal", async () => {
   stop?.();
 });
 
-
 it("routes 4-tag kind 9000 admin additions through member-administration instead of relay_sign", async () => {
   const transport = await connectNativeTransport(community);
   const writer = transport.writer;
