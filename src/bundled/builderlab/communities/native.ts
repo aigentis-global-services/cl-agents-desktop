@@ -10,7 +10,12 @@ import {
   type BuilderlabSession,
   type Credential,
 } from "../session";
-import { boundKey, type Account, type Backend } from "./api";
+import {
+  accountOrganizations,
+  boundKey,
+  type Account,
+  type Backend,
+} from "./api";
 
 const MAX_RESPONSE_BYTES = 64 * 1024;
 
@@ -21,6 +26,15 @@ const ROUTES: Record<string, readonly [string, readonly string[]]> = {
   list: ["/v1/colmenis/communities/list", []],
   availability: ["/v1/colmenis/communities/availability", ["name"]],
   create: ["/v1/colmenis/communities", ["name"]],
+  // The organization model (contract §6): a community belongs to an organization.
+  "organization-availability": [
+    "/v1/colmenis/communities/availability",
+    ["organization_id", "slug"],
+  ],
+  "organization-create": [
+    "/v1/colmenis/communities",
+    ["organization_id", "slug", "name", "idempotency_key"],
+  ],
   archive: ["/v1/colmenis/communities/archive", ["community_id"]],
   unarchive: ["/v1/colmenis/communities/unarchive", ["community_id"]],
   delete: [
@@ -124,15 +138,18 @@ export function createNativeBackend(
       throw new Error(
         `Builderlab session check failed with HTTP ${response.status}`,
       );
-    const { email, name, expires_at, capabilities } = (parse(response.body) ??
-      {}) as {
+    const { email, name, expires_at, capabilities, organizations } = (parse(
+      response.body,
+    ) ?? {}) as {
       email?: unknown;
       name?: unknown;
       expires_at?: unknown;
       capabilities?: { can_delete_colmenis_communities?: unknown };
+      organizations?: unknown;
     };
     if (typeof expires_at !== "string")
       throw new Error("Builderlab returned an invalid response");
+    const parsed = accountOrganizations(organizations);
     return {
       ...(typeof email === "string" ? { email } : {}),
       ...(typeof name === "string" ? { name } : {}),
@@ -141,6 +158,7 @@ export function createNativeBackend(
         can_delete_colmenis_communities:
           capabilities?.can_delete_colmenis_communities === true,
       },
+      ...(parsed ? { organizations: parsed } : {}),
     };
   };
   const bind = async () => {

@@ -308,6 +308,16 @@ describe("hosted community creation", () => {
     ).toEqual({ owned: [], canCreate: false, quotaLimit: 1 });
   });
 
+  it("offers no personal community where Builderlab allows none (organization model, D51)", async () => {
+    // `can_create` then says the account may create one in an organization,
+    // which first run's name-only create cannot do.
+    expect(
+      await create(
+        listed({ quota_used: 0, quota_limit: 0, can_create: true }),
+      ).communityList(),
+    ).toEqual({ owned: [], canCreate: false, quotaLimit: 0 });
+  });
+
   it("checks and creates an address through the card's routes, resolving the origin a join uses", async () => {
     const { request, sent } = kgoose(
       answer(200, { available: true }),

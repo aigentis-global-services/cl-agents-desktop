@@ -10,12 +10,48 @@ const MAX_RESPONSE_BYTES = 64 * 1024;
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
+/** An organization of `v1/auth/me` (contract §3) the account belongs to. */
+export type AccountOrganization = Readonly<{
+  id: string;
+  slug: string;
+  name: string;
+  /** Owner or admin of an active organization under its community limit
+   * (D63); only a literal `true` from Builderlab enables it. */
+  canCreateCommunities: boolean;
+}>;
 export type Account = {
   email?: string;
   name?: string;
   expiresAt: string;
   capabilities?: { can_delete_colmenis_communities?: boolean };
+  /** Absent while Builderlab has no organization model: communities are then
+   * created by name, owned by the account's key. */
+  organizations?: AccountOrganization[];
 };
+
+/** `me`'s `organizations`, or undefined when Builderlab sends none (no
+ * organization model). Rows without an id or slug are left out. */
+export function accountOrganizations(
+  rows: unknown,
+): AccountOrganization[] | undefined {
+  if (!Array.isArray(rows)) return undefined;
+  return rows.flatMap((row) => {
+    if (!row || typeof row !== "object") return [];
+    const { id, slug, name, capabilities } = row as Record<string, unknown>;
+    if (typeof id !== "string" || !id || typeof slug !== "string" || !slug)
+      return [];
+    return [
+      {
+        id,
+        slug,
+        name: typeof name === "string" && name.trim() ? name : slug,
+        canCreateCommunities:
+          (capabilities as { can_create_communities?: unknown } | null)
+            ?.can_create_communities === true,
+      },
+    ];
+  });
+}
 export type ApiError = {
   code?: string;
   message?: string;
@@ -69,6 +105,7 @@ const messages: Record<string, string> = {
   invalid_name: "Use lowercase letters, numbers, and hyphens.",
   taken: "That Colmenis address is already taken.",
   limit_reached: "You've reached your community limit.",
+  organization_required: "Create the community inside an organization.",
   unauthorized:
     "This Builderlab account can't manage Colmenis identities right now. Try signing in again.",
   relay_unavailable: "Community provisioning is temporarily unavailable.",
@@ -144,8 +181,16 @@ export const broker: Backend = {
       value &&
       "auth" in value &&
       (auth === null || typeof auth?.expiresAt === "string")
-    )
-      return auth;
+    ) {
+      if (!auth) return null;
+      // The broker forwards `me`'s rows; only what this client reads is kept.
+      const { organizations, ...account } = auth as Omit<
+        Account,
+        "organizations"
+      > & { organizations?: unknown };
+      const parsed = accountOrganizations(organizations);
+      return parsed ? { ...account, organizations: parsed } : account;
+    }
     if (response.ok || response.status === 404)
       throw new Unsupported(
         "Hosted communities need the Colmenis development broker and are unavailable in this build.",

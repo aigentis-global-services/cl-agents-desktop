@@ -75,6 +75,15 @@ const ROUTES = {
   list: ["/v1/colmenis/communities/list", []],
   availability: ["/v1/colmenis/communities/availability", ["name"]],
   create: ["/v1/colmenis/communities", ["name"]],
+  // The organization model (contract §6): a community belongs to an organization.
+  "organization-availability": [
+    "/v1/colmenis/communities/availability",
+    ["organization_id", "slug"],
+  ],
+  "organization-create": [
+    "/v1/colmenis/communities",
+    ["organization_id", "slug", "name", "idempotency_key"],
+  ],
   archive: ["/v1/colmenis/communities/archive", ["community_id"]],
   unarchive: ["/v1/colmenis/communities/unarchive", ["community_id"]],
   delete: [
@@ -342,7 +351,7 @@ export function createBuilderlab({
         capabilities: capabilityFlags(capabilities),
       };
     }
-    const { subject, email, name, expires_at, capabilities } =
+    const { subject, email, name, expires_at, capabilities, organizations } =
       await response.json();
     if (
       typeof subject !== "string" ||
@@ -356,6 +365,8 @@ export function createBuilderlab({
       name,
       expiresAt: expires_at,
       capabilities: capabilityFlags(capabilities),
+      // The organization model's memberships; the page reads what it needs.
+      ...(Array.isArray(organizations) ? { organizations } : {}),
     };
   };
   // Sign-in and sign-out bump the generation; late results from an older one never

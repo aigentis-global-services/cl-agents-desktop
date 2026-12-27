@@ -19,6 +19,7 @@ import {
   MenuIcon,
 } from "../../../shared/design-system/ui/Menu";
 import { SettingsGroup } from "../../../shared/design-system/ui/SettingsGroup";
+import { Select } from "../../../shared/design-system/ui/Select";
 import {
   type ReactNode,
   useCallback,
@@ -67,6 +68,7 @@ import {
   relayUrl,
   Unsupported,
   type Account,
+  type AccountOrganization,
   type Api,
   type Community,
   type Identity,
@@ -81,6 +83,11 @@ const sectionClassName = "mt-section-gap";
 const refreshFailure =
   "The change was saved, but the list could not be refreshed.";
 const npub = (hex?: string | null) => (hex ? npubEncode(hex) : "Unavailable");
+/** D63: shown when the account may create a community in no organization. */
+const NO_ORGANIZATION_TO_CREATE_IN =
+  "Only owners and admins of an organization with room for more communities can create one.";
+/** The longest community slug of an organization (contract §6). */
+const MAX_ORGANIZATION_SLUG = 32;
 const message = (reason: unknown) =>
   reason instanceof Error ? reason.message : String(reason);
 type Confirm = {
@@ -156,6 +163,9 @@ export function HostedCommunities({
   const actionOwner = useRef(0);
   const acceptedDeletions = useRef(new Map<string, PendingDeletion>());
   const loadedOwner = useRef<string | null | undefined>(undefined);
+  // One idempotency key per organization and slug, kept until that create
+  // succeeds, so a retry after a lost reply cannot create twice.
+  const createKeys = useRef(new Map<string, string>());
 
   const load = useCallback(
     async (reconcileAccepted = false) => {
@@ -700,6 +710,22 @@ export function HostedCommunities({
     </>
   ) : null;
 
+  // With the organization model (D51, D63) `me` lists the account's
+  // organizations, and a community is created inside one the account owns or
+  // administers; without it, by name under the account's own quota.
+  const organizationModel = auth?.organizations !== undefined;
+  const creatable =
+    auth?.organizations?.filter(
+      (organization) => organization.canCreateCommunities,
+    ) ?? [];
+  const createRefusal = organizationModel
+    ? creatable.length === 0
+      ? NO_ORGANIZATION_TO_CREATE_IN
+      : null
+    : quotaState?.canCreate === false
+      ? quotaLimitMessage(quotaState.limit)
+      : null;
+
   return (
     <section
       aria-busy={busy}
@@ -723,9 +749,7 @@ export function HostedCommunities({
             ref={createTrigger}
             variant="prominent"
             aria-label="Create community"
-            disabled={
-              !auth || !ready || busy || quotaState?.canCreate === false
-            }
+            disabled={!auth || !ready || busy || createRefusal !== null}
             onClick={() => {
               if (activeRef.current()) setCreateOpen(true);
             }}
@@ -754,13 +778,11 @@ export function HostedCommunities({
               ]),
         ]}
         aside={
-          (!sharedSignIn || !ready || quotaState?.canCreate === false) && (
+          (!sharedSignIn || !ready || createRefusal !== null) && (
             <>
               {(!sharedSignIn || !ready) && identityControls}
-              {quotaState?.canCreate === false && (
-                <p className="text-body-sm text-subtle">
-                  {quotaLimitMessage(quotaState.limit)}
-                </p>
+              {createRefusal !== null && (
+                <p className="text-body-sm text-subtle">{createRefusal}</p>
               )}
             </>
           )
@@ -1181,29 +1203,40 @@ export function HostedCommunities({
                 onCreateClose?.();
               }}
               quotaLabel={
-                quotaState
+                quotaState && !organizationModel
                   ? `${quotaState.used} of ${quotaState.limit} communities used`
                   : null
               }
               failure={failure}
               api={api}
-              enabled={ready && quotaState?.canCreate !== false}
-              atLimit={
-                quotaState?.canCreate === false
-                  ? quotaLimitMessage(quotaState.limit)
-                  : null
-              }
+              organizations={organizationModel ? creatable : undefined}
+              enabled={ready && createRefusal === null}
+              atLimit={createRefusal}
               busy={busy}
               creating={action === "create"}
-              onCreate={(name) =>
+              onCreate={(name, organization) =>
                 run("create", async () => {
                   // `run` has just started this operation's generation.
                   const at = generation.current;
+                  const intent = organization && `${organization}/${name}`;
+                  let key = intent && createKeys.current.get(intent);
+                  if (intent && !key) {
+                    key = crypto.randomUUID();
+                    createKeys.current.set(intent, key);
+                  }
                   const reply = check(
-                    await api.call("create", { name }),
+                    organization && key
+                      ? await api.call("organization-create", {
+                          organization_id: organization,
+                          slug: name,
+                          name,
+                          idempotency_key: key,
+                        })
+                      : await api.call("create", { name }),
                     "Could not create the community.",
-                    quotaState?.limit,
+                    organizationModel ? undefined : quotaState?.limit,
                   );
+                  if (intent) createKeys.current.delete(intent);
                   // Join or hand off the address before refreshing, so a failed
                   // refresh cannot lose it. The join dialog connects at once, as
                   // first run's Create community does. Like the clipboard, a
@@ -1429,6 +1462,7 @@ function CreateCommunity({
   quotaLabel,
   failure,
   api,
+  organizations,
   enabled,
   atLimit,
   busy,
@@ -1440,11 +1474,14 @@ function CreateCommunity({
   quotaLabel: string | null;
   failure: ReactNode;
   api: Api;
+  /** The organizations the account may create a community in; undefined
+   * without the organization model (the community is named by host). */
+  organizations: readonly AccountOrganization[] | undefined;
   enabled: boolean;
   atLimit: string | null;
   busy: boolean;
   creating: boolean;
-  onCreate(name: string): Promise<boolean>;
+  onCreate(name: string, organization?: string): Promise<boolean>;
 }) {
   const formId = useId();
   const addressInput = useRef<HTMLInputElement>(null);
@@ -1461,17 +1498,44 @@ function CreateCommunity({
       deferredFocus.current = null;
     }
   }, [open, enabled, busy]);
+  const [chosen, setChosen] = useState<string>();
+  const organization = (
+    organizations?.find((candidate) => candidate.id === chosen) ??
+    organizations?.[0]
+  )?.id;
+  // The host Builderlab named for an organization's slug, for the status line.
+  const [named, setNamed] = useState<{ key: string; host: string }>();
   const availability = useCallback(
-    async (name: string) =>
-      Boolean(
-        check(
-          await api.call("availability", { name }),
-          "Could not check that address.",
-        ).available,
-      ),
-    [api],
+    async (name: string) => {
+      if (!organization)
+        return Boolean(
+          check(
+            await api.call("availability", { name }),
+            "Could not check that address.",
+          ).available,
+        );
+      const reply = check(
+        await api.call("organization-availability", {
+          organization_id: organization,
+          slug: name,
+        }),
+        "Could not check that address.",
+      );
+      if (typeof reply.host === "string")
+        setNamed({ key: `${organization}/${name}`, host: reply.host });
+      return Boolean(reply.available);
+    },
+    [api, organization],
   );
-  const address = useCommunityAddress(availability, enabled);
+  const address = useCommunityAddress(
+    availability,
+    enabled,
+    organization ? MAX_ORGANIZATION_SLUG : undefined,
+  );
+  const host =
+    organization && named?.key === `${organization}/${address.name}`
+      ? named.host
+      : undefined;
   return (
     <Dialog
       open={open}
@@ -1490,7 +1554,11 @@ function CreateCommunity({
       }}
       preventClose={creating}
       title="Create community"
-      description="Choose your community’s address."
+      description={
+        organizations && organizations.length > 1
+          ? "Choose the organization and the community’s address."
+          : "Choose your community’s address."
+      }
       leadingActions={
         quotaLabel && (
           <p className="m-0 text-body-sm text-muted">{quotaLabel}</p>
@@ -1528,7 +1596,7 @@ function CreateCommunity({
         onSubmit={(event) => {
           event.preventDefault();
           if (address.ready)
-            void onCreate(address.name).then((ok) => {
+            void onCreate(address.name, organization).then((ok) => {
               if (ok) {
                 address.setName("");
                 close();
@@ -1537,10 +1605,33 @@ function CreateCommunity({
         }}
       >
         {atLimit && <p className="m-0 text-body-sm text-muted">{atLimit}</p>}
+        {organizations && organizations.length > 1 && organization && (
+          <Select
+            label="Organization"
+            value={organization}
+            disabled={busy}
+            onValueChange={setChosen}
+            groups={[
+              {
+                label: "",
+                options: organizations.map((candidate) => ({
+                  value: candidate.id,
+                  label: candidate.name,
+                })),
+              },
+            ]}
+          />
+        )}
         <CommunityAddressField
           address={address}
           busy={busy}
           inputRef={addressInput}
+          {...(organization
+            ? {
+                suffix: null,
+                available: host ? `${host} is available.` : undefined,
+              }
+            : {})}
         />
       </form>
     </Dialog>
