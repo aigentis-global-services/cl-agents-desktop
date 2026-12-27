@@ -21,6 +21,8 @@ export function recoveryMessage(code: string) {
     return "Colmenis can’t read its saved sign-in for this server, and signing in again may not replace it. If this keeps happening, contact support.";
   if (code.startsWith("storage-"))
     return "Sign-in could not access secure storage. Check your system’s credential permissions and try again.";
+  if (code === "access-denied")
+    return "Your account doesn’t have access. Contact your administrator.";
   if (code === "sign-in-canceled")
     return "Sign-in was canceled. Sign in when you’re ready.";
   if (code === "sign-in-link-unavailable")

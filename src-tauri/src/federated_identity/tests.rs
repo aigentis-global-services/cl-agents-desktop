@@ -448,6 +448,13 @@ async fn restored_snapshots_do_not_wait_for_an_interactive_operation() {
 }
 
 #[test]
+fn a_callback_error_of_access_denied_keeps_its_own_failure_code() {
+    // Builderlab answers access_denied when the account has no access to Colmenis.
+    assert_eq!(callback_error_failure("access_denied"), "access-denied");
+    assert_eq!(callback_error_failure("server_error"), "login-refused");
+}
+
+#[test]
 fn a_callback_timeout_keeps_its_own_failure_code() {
     assert_eq!(callback_failure("Sign-in canceled."), "sign-in-canceled");
     assert_eq!(

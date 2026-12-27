@@ -599,9 +599,9 @@ async fn recover_returning(host: &NsecBackupHost, query: &str) -> Result<Restore
 }
 
 #[tokio::test]
-async fn a_declined_browser_sign_in_reads_as_canceled_and_other_errors_as_retry() {
+async fn a_denied_browser_sign_in_reads_as_access_denied_and_other_errors_as_retry() {
     for (query, expected) in [
-        ("error=access_denied", CANCELED),
+        ("error=access_denied", ACCESS_DENIED),
         ("error=server_error", RETRY),
     ] {
         let service = Service::new().await;

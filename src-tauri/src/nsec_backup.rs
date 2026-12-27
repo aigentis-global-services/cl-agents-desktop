@@ -37,6 +37,9 @@ const UNAVAILABLE: &str = "Backup recovery is unavailable.";
 const STEP_UP: &str =
     "For your security, confirm your identity by signing in again, then try restoring once more.";
 const REFUSED: &str = "Backup recovery is not offered for this account.";
+/// Builderlab's `access_denied`: the account has no access to Colmenis. Not a
+/// cancellation; an administrator has to grant access first.
+const ACCESS_DENIED: &str = "Your account doesn't have access. Contact your administrator.";
 /// Restore's own callback slot, so it never waits on a server's FI sign-in.
 const RESTORE_CALLBACK_OWNER: &str = "nsec-restore";
 type Result<T> = std::result::Result<T, String>;
@@ -904,9 +907,8 @@ impl NsecBackupHost {
             .iter()
             .find(|(name, _)| name == "error")
         {
-            // RFC 6749 4.1.2.1: the user declined or closed the sign-in page.
             return Err(if error == "access_denied" {
-                CANCELED
+                ACCESS_DENIED
             } else {
                 RETRY
             }

@@ -1166,8 +1166,8 @@ impl FederatedIdentity {
         };
         let result = async {
             let response = response?;
-            if response.parameters.iter().any(|(name, _)| name == "error") {
-                return Err("login-refused".into());
+            if let Some((_, error)) = response.parameters.iter().find(|(name, _)| name == "error") {
+                return Err(callback_error_failure(error).into());
             }
             let mut codes = response
                 .parameters
@@ -1501,6 +1501,16 @@ fn callback_failure(error: &str) -> &'static str {
         "Sign-in canceled." => "sign-in-canceled",
         crate::oauth_callback::TIMED_OUT => "sign-in-timed-out",
         _ => "callback-refused",
+    }
+}
+
+/// The failure code for a browser callback that carries an OAuth `error`.
+/// Builderlab answers `access_denied` when the account has no access, which no
+/// retry changes, so it keeps its own code.
+fn callback_error_failure(error: &str) -> &'static str {
+    match error {
+        "access_denied" => "access-denied",
+        _ => "login-refused",
     }
 }
 

@@ -11,7 +11,11 @@ import {
 import type { SessionSnapshot } from "./service";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
-import { CommunitySignIn, useExplainedRefusal } from "./CommunitySignIn";
+import {
+  CommunitySignIn,
+  recoveryMessage,
+  useExplainedRefusal,
+} from "./CommunitySignIn";
 import { federatedFixture } from "./testing";
 afterEach(cleanup);
 it.each(["storage-unavailable", "storage-denied"])(
@@ -373,4 +377,10 @@ it("adds no clock hint without a measured offset", () => {
     />,
   );
   expect(screen.queryByText(/clock looks about/)).toBeNull();
+});
+
+it("tells an account without access to contact its administrator", () => {
+  expect(recoveryMessage("access-denied")).toBe(
+    "Your account doesn’t have access. Contact your administrator.",
+  );
 });
