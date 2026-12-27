@@ -31,6 +31,14 @@ export type EmojiAuthoring = Readonly<{
 }>;
 const LIMIT = 500;
 const MAX_BYTES = 2 * 1024 * 1024;
+class EmojiClockError extends Error {
+  constructor() {
+    super(
+      "Your custom emoji list is dated too far in the future. Check your devices’ clocks and try again later.",
+    );
+    this.name = "EmojiClockError";
+  }
+}
 /** Community-owned latest complete member sets, including empty replacement evidence.
  * No LRU eviction: forgetting a replacement can resurrect a removed shortcode. */
 export function createEmojiDirectory(
@@ -218,12 +226,12 @@ export function createEmojiDirectory(
       if (url === undefined && entries.length === ownEntries.length)
         return shortcode;
       if (url !== undefined) entries.push({ shortcode, url });
+      const now = Math.floor(Date.now() / 1000);
+      const createdAt = Math.max(now, (current?.created_at ?? 0) + 1);
+      if (createdAt > now + 300) throw new EmojiClockError();
       const template = {
         kind: EMOJI_SET_KIND,
-        created_at: Math.max(
-          Math.floor(Date.now() / 1000),
-          (current?.created_at ?? 0) + 1,
-        ),
+        created_at: createdAt,
         content: "",
         tags: [
           ["d", EMOJI_SET],
@@ -244,7 +252,8 @@ export function createEmojiDirectory(
       signal.throwIfAborted();
       accept([event]);
       return shortcode;
-    } catch {
+    } catch (error) {
+      if (error instanceof EmojiClockError) throw error;
       throw new Error(
         timeout.aborted
           ? url === undefined
