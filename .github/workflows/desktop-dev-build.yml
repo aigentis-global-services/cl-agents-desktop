@@ -28,9 +28,10 @@ env:
   # build.rs and the runtime read these from the process environment only, never
   # from .env.local. The URL must share the dev descriptor's identityOrigin and
   # apiBasePath, and the namespace must equal the dev BuilderLab's
-  # NSEC_BACKUP_NAMESPACE: it is part of every sealed backup.
+  # NSEC_BACKUP_NAMESPACE: it is part of every sealed backup, so it stays `buzz`
+  # through the Colmenis rename (a kept wire value).
   COLMENIS_NSEC_BACKUP_SERVICE_URL: https://builderlab.dev.colmenis.ai/api/goose
-  COLMENIS_NSEC_BACKUP_NAMESPACE: colmenis
+  COLMENIS_NSEC_BACKUP_NAMESPACE: buzz
   COLMENIS_NSEC_BACKUP_CONSENT: managed
   CARGO_TERM_COLOR: always
   CI: "true"
