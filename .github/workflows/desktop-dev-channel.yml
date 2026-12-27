@@ -48,7 +48,7 @@ env:
   # As desktop-dev-build.yml: the dev backup service, read from the process
   # environment only, with organization-managed consent (dev only).
   COLMENIS_NSEC_BACKUP_SERVICE_URL: https://builderlab.dev.colmenis.ai/api/goose
-  COLMENIS_NSEC_BACKUP_NAMESPACE: colmenis
+  COLMENIS_NSEC_BACKUP_NAMESPACE: buzz
   COLMENIS_NSEC_BACKUP_CONSENT: managed
   COLMENIS_KEYCHAIN_PREFIX: com.colmenis.desktop.pilot
   CARGO_TERM_COLOR: always

@@ -131,7 +131,10 @@ test("collects every installer under one checksum file", () => {
 
 test("backs keys up to the dev BuilderLab the build signs in to", () => {
   const env = dev.env;
-  assert.equal(env.COLMENIS_NSEC_BACKUP_NAMESPACE, "colmenis");
+  // A sealed wire value kept through the Colmenis rename: the dev BuilderLab
+  // enrolls with service_namespace `buzz` (NSEC_BACKUP_NAMESPACE default), and
+  // the desktop refuses an enrollment whose namespace differs from its own.
+  assert.equal(env.COLMENIS_NSEC_BACKUP_NAMESPACE, "buzz");
   assert.equal(env.COLMENIS_NSEC_BACKUP_CONSENT, "managed");
   // Runtime `service_allowed_for`: same origin and API base path as sign-in.
   const { identityOrigin, apiBasePath } = descriptor();
@@ -298,5 +301,14 @@ test("tells testers how to capture logs the pilot actually writes", () => {
   assert.match(
     guide,
     /"\/Applications\/Colmenis Pilot\.app\/Contents\/MacOS\/Colmenis" 2>&1/,
+  );
+});
+
+test("the dev channel backs keys up under the same namespace as the dev build", () => {
+  const channel = workflow("desktop-dev-channel.yml");
+  assert.equal(channel.env.COLMENIS_NSEC_BACKUP_NAMESPACE, "buzz");
+  assert.equal(
+    channel.env.COLMENIS_NSEC_BACKUP_NAMESPACE,
+    dev.env.COLMENIS_NSEC_BACKUP_NAMESPACE,
   );
 });

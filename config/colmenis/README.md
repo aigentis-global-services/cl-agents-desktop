@@ -51,7 +51,7 @@ notes.
 | Input | Dev value |
 | --- | --- |
 | `COLMENIS_NSEC_BACKUP_SERVICE_URL` | `https://builderlab.dev.colmenis.ai/api/goose` |
-| `COLMENIS_NSEC_BACKUP_NAMESPACE` | `colmenis` (must equal the dev BuilderLab's `NSEC_BACKUP_NAMESPACE`) |
+| `COLMENIS_NSEC_BACKUP_NAMESPACE` | `buzz` (must equal the dev BuilderLab's `NSEC_BACKUP_NAMESPACE`, default `buzz`; sealed into every backup, so kept through the rename) |
 | `COLMENIS_NSEC_BACKUP_CONSENT` | `managed` (dev only; production stays on explicit consent) |
 
 Every push to `main` also builds this profile with the same inputs plus the
