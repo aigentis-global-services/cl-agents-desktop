@@ -1,3 +1,4 @@
+import type { FormatNumberOptions } from "@formatjs/intl";
 import { activeIntl, formatLocale } from "./intl";
 import { activeLanguage, activeLocale } from "./locale";
 
@@ -5,10 +6,8 @@ import { activeLanguage, activeLocale } from "./locale";
 // Machine formats (ISO dates, file names, parsed zone names) stay explicit
 // at their call sites and say so.
 
-export const formatNumber = (
-  value: number,
-  options?: Intl.NumberFormatOptions,
-) => activeIntl().formatNumber(value, options);
+export const formatNumber = (value: number, options?: FormatNumberOptions) =>
+  activeIntl().formatNumber(value, options);
 
 /** 12.4M, with one decimal at most. */
 export const formatCompactNumber = (value: number) =>
@@ -19,7 +18,7 @@ export const formatCompactNumber = (value: number) =>
 
 /** An amount of USD (spend and budgets stay in USD, no conversion): `$1.00`
  * in English, `USD 1.00` in Spanish. */
-export const formatUsd = (value: number, options?: Intl.NumberFormatOptions) =>
+export const formatUsd = (value: number, options?: FormatNumberOptions) =>
   activeIntl().formatNumber(value, {
     style: "currency",
     currency: "USD",

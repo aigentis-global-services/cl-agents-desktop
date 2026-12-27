@@ -1,27 +1,31 @@
 import { defineMessages } from "react-intl";
+import { plain } from "../i18n/descriptors";
 import { formatDate } from "../i18n/format";
 import { activeIntl } from "../i18n/intl";
 
-const text = defineMessages({
-  justNow: { id: "time.relative.justNow", defaultMessage: "just now" },
-  minutes: {
-    id: "time.relative.minutes",
-    defaultMessage: "{count, plural, one {# minute ago} other {# minutes ago}}",
-  },
-  hours: {
-    id: "time.relative.hours",
-    defaultMessage: "{count, plural, one {# hour ago} other {# hours ago}}",
-  },
-  days: {
-    id: "time.relative.days",
-    defaultMessage: "{count, plural, one {# day ago} other {# days ago}}",
-  },
-  onDate: { id: "time.relative.onDate", defaultMessage: "on {date}" },
-  shortNow: { id: "time.short.now", defaultMessage: "now" },
-  shortMinutes: { id: "time.short.minutes", defaultMessage: "{count}m" },
-  shortHours: { id: "time.short.hours", defaultMessage: "{count}h" },
-  shortDays: { id: "time.short.days", defaultMessage: "{count}d" },
-});
+const text = plain(
+  defineMessages({
+    justNow: { id: "time.relative.justNow", defaultMessage: "just now" },
+    minutes: {
+      id: "time.relative.minutes",
+      defaultMessage:
+        "{count, plural, one {# minute ago} other {# minutes ago}}",
+    },
+    hours: {
+      id: "time.relative.hours",
+      defaultMessage: "{count, plural, one {# hour ago} other {# hours ago}}",
+    },
+    days: {
+      id: "time.relative.days",
+      defaultMessage: "{count, plural, one {# day ago} other {# days ago}}",
+    },
+    onDate: { id: "time.relative.onDate", defaultMessage: "on {date}" },
+    shortNow: { id: "time.short.now", defaultMessage: "now" },
+    shortMinutes: { id: "time.short.minutes", defaultMessage: "{count}m" },
+    shortHours: { id: "time.short.hours", defaultMessage: "{count}h" },
+    shortDays: { id: "time.short.days", defaultMessage: "{count}d" },
+  }),
+);
 
 /** A date a week old or older; one outside the current year shows its year. */
 const calendarDate = (unixSeconds: number, nowSeconds: number) => {

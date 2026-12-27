@@ -46,6 +46,7 @@ import {
 } from "./prompt-sections";
 import type { AgentStore } from "./store";
 import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
 import { formatList } from "../../i18n/format";
 import { activeIntl } from "../../i18n/intl";
 import { useActiveLocale } from "../../i18n/locale";
@@ -107,22 +108,24 @@ function InstructionReadingArea({ children }: { children: ReactNode }) {
   );
 }
 
-const messages = defineMessages({
-  canReplace: {
-    id: "agents.baseInstructions.canReplace",
-    defaultMessage:
-      "{names} can replace this in chats {count, plural, one {it manages} other {they manage}}.",
-  },
-  choiceAlsoApplies: {
-    id: "agents.baseInstructions.choiceAlsoApplies",
-    defaultMessage:
-      "Your choice also applies in chats that {names} {count, plural, one {manages} other {manage}}.",
-  },
-  byteCount: {
-    id: "agents.baseInstructions.byteCount",
-    defaultMessage: "{count, number} of {limit, number} bytes",
-  },
-});
+const messages = plain(
+  defineMessages({
+    canReplace: {
+      id: "agents.baseInstructions.canReplace",
+      defaultMessage:
+        "{names} can replace this in chats {count, plural, one {it manages} other {they manage}}.",
+    },
+    choiceAlsoApplies: {
+      id: "agents.baseInstructions.choiceAlsoApplies",
+      defaultMessage:
+        "Your choice also applies in chats that {names} {count, plural, one {manages} other {manage}}.",
+    },
+    byteCount: {
+      id: "agents.baseInstructions.byteCount",
+      defaultMessage: "{count, number} of {limit, number} bytes",
+    },
+  }),
+);
 const canReplace = (plugins: readonly string[]) =>
   activeIntl().formatMessage(messages.canReplace, {
     names: formatList(plugins),

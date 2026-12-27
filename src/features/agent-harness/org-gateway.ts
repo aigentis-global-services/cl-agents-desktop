@@ -6,6 +6,7 @@
 // which never carries the key.
 import { invoke } from "@tauri-apps/api/core";
 import { defineMessage } from "react-intl";
+import { plainMessage } from "../../i18n/descriptors";
 import { intlFor } from "../../i18n/intl";
 import type { Language } from "../../i18n/locale";
 import { coversCommunity } from "../federated-identity/community-hosts";
@@ -108,11 +109,13 @@ export function resolveGatewayModel(
     : { model: fallback, fellBack: true };
 }
 
-const MODEL_FALLBACK = defineMessage({
-  id: "agentHarness.modelFallback",
-  defaultMessage:
-    "The model {requested} isn’t available in your organization; {used} is used instead.",
-});
+const MODEL_FALLBACK = plainMessage(
+  defineMessage({
+    id: "agentHarness.modelFallback",
+    defaultMessage:
+      "The model {requested} isn’t available in your organization; {used} is used instead.",
+  }),
+);
 
 /** The note for an owner whose agent runs on another model than it asked, in
  * `language` (the organization's, Spanish by default). */

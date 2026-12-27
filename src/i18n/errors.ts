@@ -1,30 +1,33 @@
 import type { IntlShape } from "@formatjs/intl";
 import { defineMessages } from "react-intl";
+import { plain } from "./descriptors";
 
 /** The text people see for a server error. The server's `error.code`,
  * and `error.reason` when present, are the stable API; the wording lives here.
  * Keys are `code` or `code.reason`; the catalog ids are `errors.<key>`. Add
  * an entry per code and reason the contract documents for people. */
-const messages = defineMessages({
-  "authorization_denied.agent_creation": {
-    id: "errors.authorization_denied.agent_creation",
-    defaultMessage:
-      "You don’t have permission to create agents in this community.",
-  },
-  "limit_reached.max_agents_per_member": {
-    id: "errors.limit_reached.max_agents_per_member",
-    defaultMessage:
-      "You’ve reached the limit of {limit, plural, one {# agent} other {# agents}}.",
-  },
-  limit_reached: {
-    id: "errors.limit_reached",
-    defaultMessage: "You’ve reached a limit.",
-  },
-  unknown: {
-    id: "errors.unknown",
-    defaultMessage: "Something went wrong. Try again in a few minutes.",
-  },
-});
+const messages = plain(
+  defineMessages({
+    "authorization_denied.agent_creation": {
+      id: "errors.authorization_denied.agent_creation",
+      defaultMessage:
+        "You don’t have permission to create agents in this community.",
+    },
+    "limit_reached.max_agents_per_member": {
+      id: "errors.limit_reached.max_agents_per_member",
+      defaultMessage:
+        "You’ve reached the limit of {limit, plural, one {# agent} other {# agents}}.",
+    },
+    limit_reached: {
+      id: "errors.limit_reached",
+      defaultMessage: "You’ve reached a limit.",
+    },
+    unknown: {
+      id: "errors.unknown",
+      defaultMessage: "Something went wrong. Try again in a few minutes.",
+    },
+  }),
+);
 
 /** The fields of the §4 error envelope that decide the text. */
 export type ServerError = {
