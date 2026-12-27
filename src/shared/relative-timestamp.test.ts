@@ -1,8 +1,15 @@
-import { expect, it } from "vitest";
+// @vitest-environment jsdom
+import { afterEach, expect, it, vi } from "vitest";
+import { setLocalePreference } from "../i18n/locale";
 import {
   relativeTimestamp,
   shortRelativeTimestamp,
 } from "./relative-timestamp";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  localStorage.clear();
+});
 
 const now = new Date(2026, 8, 13, 12).getTime() / 1000;
 it.each([
@@ -73,4 +80,16 @@ it("reads the year in the local time zone, not UTC", () => {
     if (zone === undefined) delete process.env.TZ;
     else process.env.TZ = zone;
   }
+});
+
+it("reads in Spanish once the build offers the language choice", () => {
+  vi.stubEnv("VITE_COLMENIS_LOCALIZATION", "1");
+  setLocalePreference("es");
+  expect(relativeTimestamp(now - 30, now)).toBe("justo ahora");
+  expect(relativeTimestamp(now - 60, now)).toBe("hace 1 minuto");
+  expect(relativeTimestamp(now - 300, now)).toBe("hace 5 minutos");
+  expect(relativeTimestamp(now - 7200, now)).toBe("hace 2 horas");
+  expect(relativeTimestamp(now - 86400 * 3, now)).toBe("hace 3 días");
+  expect(shortRelativeTimestamp(now - 30, now)).toBe("ahora");
+  expect(shortRelativeTimestamp(now - 300, now)).toBe("5 min");
 });

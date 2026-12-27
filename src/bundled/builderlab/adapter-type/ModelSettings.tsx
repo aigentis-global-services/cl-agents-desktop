@@ -10,6 +10,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { AgentSaveButton } from "../../../features/agents/AgentSaveButton";
 import { ModelFamilyMenu } from "../../../features/agents/ModelFamilyMenu";
 import { BuilderlabLogoIcon } from "../../../shared/design-system/icons";
+import { formatNumber } from "../../../i18n/format";
 import { Button } from "../../../shared/design-system/ui/Button";
 import { Field } from "../../../shared/design-system/ui/Field";
 import { LoadingRegion } from "../../../shared/design-system/ui/LoadingRegion";
@@ -406,7 +407,7 @@ export function ModelSettings({
             >
               <Field
                 label="Instructions"
-                description={`Up to ${MAX_INSTRUCTIONS_LENGTH.toLocaleString("en-US")} characters.`}
+                description={`Up to ${formatNumber(MAX_INSTRUCTIONS_LENGTH)} characters.`}
                 error={
                   hasAccess && !validInstructions(instructions)
                     ? "Use text or leave this empty."

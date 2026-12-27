@@ -583,6 +583,14 @@ export function createBuilderlab({
             }
           : { "X-BB-Session-Credential": secret, Origin: new URL(api).origin }),
       };
+      // The UI language, for the text of the server's answers. Only
+      // the two supported values go on; the caller's other headers do not.
+      if (
+        !apps &&
+        (input.headers?.["Accept-Language"] === "es" ||
+          input.headers?.["Accept-Language"] === "en")
+      )
+        headers["Accept-Language"] = input.headers["Accept-Language"];
       // Decisions and speech bill the community they name.
       if (
         path === "/v3/builderlab/decisions" ||

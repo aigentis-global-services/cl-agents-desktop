@@ -1,6 +1,7 @@
 import { useId, type ReactNode, type Ref } from "react";
 import { Field } from "../../shared/design-system/ui/Field";
 import { Input } from "../../shared/design-system/ui/Input";
+import { formatNumber } from "../../i18n/format";
 import { InputGroup } from "../../shared/design-system/ui/InputGroup";
 import { Textarea } from "../../shared/design-system/ui/Textarea";
 import styles from "./ChannelTextField.module.css";
@@ -28,8 +29,8 @@ export function ChannelTextField(props: Props) {
   const limit = isName ? 120 : 1000;
   const count = [...props.value].length;
   const showCount = count >= limit * 0.9 && !props.error;
-  const countLabel = count.toLocaleString("en-US");
-  const limitLabel = limit.toLocaleString("en-US");
+  const countLabel = formatNumber(count);
+  const limitLabel = formatNumber(limit);
   const control = {
     value: props.value,
     disabled: props.disabled,

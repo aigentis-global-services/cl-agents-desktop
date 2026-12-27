@@ -20,6 +20,7 @@ import {
   type RemoteAgentModelCatalog,
   validInstructions,
 } from "../agents/client";
+import { formatNumber } from "../../../i18n/format";
 import { oauthTarget } from "../oauth/browser";
 import { sessionSite, type BuilderlabSession } from "../session";
 import { SignInAction } from "./SignInAction";
@@ -260,7 +261,7 @@ export function createCreationFields(
     return (
       <AgentInstructions
         creation
-        description={`Up to ${MAX_INSTRUCTIONS_LENGTH.toLocaleString("en-US")} characters.`}
+        description={`Up to ${formatNumber(MAX_INSTRUCTIONS_LENGTH)} characters.`}
         value={draft.instructions}
         disabled={disabled}
         onChange={(instructions) => onChange({ ...draft, instructions })}

@@ -9,6 +9,7 @@ import type { BuilderlabViewerSession } from "../../features/browser/api";
 import type { FederatedIdentity } from "../../features/federated-identity/service";
 import type { HostResponse } from "../../features/host/service";
 import { serverName } from "../../features/federated-identity/community-servers";
+import { withAcceptLanguage } from "../../i18n/request";
 import { oauthTarget } from "./oauth/browser";
 
 export type Account = Capabilities &
@@ -112,7 +113,7 @@ export async function federatedAccount(
   const response = await identity.request({
     path: `${authority.apiBasePath}v1/auth/me`,
     method: "GET",
-    headers: { Accept: "application/json" },
+    headers: withAcceptLanguage({ Accept: "application/json" }),
   });
   if (response.status < 200 || response.status >= 300) return undefined;
   const value = JSON.parse(response.body) as {
@@ -327,9 +328,12 @@ export function createNativeSession(
       const authority = identity.snapshot().authority;
       if (disposed || owner !== credential || !authority)
         throw new DOMException("Builderlab session changed.", "AbortError");
-      // The service fences the call to the revision it starts under.
+      // The service fences the call to the revision it starts under. Every
+      // request carries the UI language for the server's answers.
+      const headers = withAcceptLanguage(input.headers);
       return identity.request({
         ...input,
+        ...(headers ? { headers } : {}),
         path: `${authority.apiBasePath}${input.path.slice(1)}`,
       });
     },

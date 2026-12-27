@@ -3,6 +3,7 @@ import {
   formatFullTimestamp,
   formatItemTimestamp,
 } from "../../shared/datetime";
+import { formatNumber } from "../../i18n/format";
 import { useClockFormat } from "../../shared/clock-preference";
 import { relativeTimestamp } from "../../shared/relative-timestamp";
 import type { RelayEvent } from "../relay/events";
@@ -33,12 +34,12 @@ import {
 import styles from "./AgentConfigHistory.module.css";
 import { AGENT_SETTINGS_TYPE } from "../../shared/wire-format";
 
-const GAP_TEXT: Record<Gap, string> = {
+const gapText = (): Record<Gap, string> => ({
   unloaded: "Older revisions aren't loaded yet.",
-  capped: `Older history isn't available from this relay (limit ${HISTORY_LIMIT.toLocaleString("en-US")} revisions).`,
+  capped: `Older history isn't available from this relay (limit ${formatNumber(HISTORY_LIMIT)} revisions).`,
   failed: "Couldn't load older revisions.",
   unavailable: "A revision here isn't available (removed or expired).",
-};
+});
 
 /** The text a person edits, for the line diff. */
 function text(expected: Expected, event: RelayEvent) {
@@ -271,7 +272,7 @@ export function AgentConfigHistory({
         )}
       {!history.revisions.length && history.failed && (
         <div className={styles.gap}>
-          <span className={styles.label}>{GAP_TEXT.failed}</span>
+          <span className={styles.label}>{gapText().failed}</span>
           {gapAction("failed")}
         </div>
       )}
@@ -279,7 +280,7 @@ export function AgentConfigHistory({
         segment.gap ? (
           <div className={styles.gap} key={segment.revisions[0]?.id}>
             <span className={`text-caption ${styles.label}`}>
-              {title}: {GAP_TEXT[segment.gap]}
+              {title}: {gapText()[segment.gap]}
             </span>
             {gapAction(segment.gap)}
           </div>

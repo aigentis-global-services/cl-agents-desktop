@@ -41,6 +41,7 @@ export function orderPages(
     const slot = order.indexOf(page.key);
     return slot === -1 ? order.length : slot;
   };
+  // A stable order of product names, not display text: explicit English.
   return [...pages].sort(
     (a, b) =>
       rank(a) - rank(b) ||

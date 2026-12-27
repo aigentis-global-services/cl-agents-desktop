@@ -45,6 +45,11 @@ import {
   saveOwnerSections,
 } from "./prompt-sections";
 import type { AgentStore } from "./store";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { formatList } from "../../i18n/format";
+import { activeIntl } from "../../i18n/intl";
+import { useActiveLocale } from "../../i18n/locale";
 import styles from "./BaseInstructions.module.css";
 
 type Mode = "default" | "off" | "custom";
@@ -103,9 +108,29 @@ function InstructionReadingArea({ children }: { children: ReactNode }) {
   );
 }
 
-const names = new Intl.ListFormat("en", { type: "conjunction" });
+const messages = plain(
+  defineMessages({
+    canReplace: {
+      id: "agents.baseInstructions.canReplace",
+      defaultMessage:
+        "{names} can replace this in chats {count, plural, one {it manages} other {they manage}}.",
+    },
+    choiceAlsoApplies: {
+      id: "agents.baseInstructions.choiceAlsoApplies",
+      defaultMessage:
+        "Your choice also applies in chats that {names} {count, plural, one {manages} other {manage}}.",
+    },
+    byteCount: {
+      id: "agents.baseInstructions.byteCount",
+      defaultMessage: "{count, number} of {limit, number} bytes",
+    },
+  }),
+);
 const canReplace = (plugins: readonly string[]) =>
-  `${names.format(plugins)} can replace this in chats ${plugins.length > 1 ? "they manage" : "it manages"}.`;
+  activeIntl().formatMessage(messages.canReplace, {
+    names: formatList(plugins),
+    count: plugins.length,
+  });
 const sectionTitle = (section: Section) => section.title ?? "Opening lines";
 const instructionStatus = (mode: Mode | undefined) =>
   mode === "custom" ? "Modified" : mode === "off" ? "Disabled" : undefined;
@@ -184,6 +209,7 @@ export function BaseInstructions({
    * chats they manage. */
   replacedBy?: ((section: string) => readonly string[]) | undefined;
 }) {
+  useActiveLocale();
   const notify = useToastNotification();
   const savedTrigger = useRef<HTMLButtonElement | null>(null);
   const [start] = useState(() => committedOwnerSections(store));
@@ -343,7 +369,10 @@ export function BaseInstructions({
       dirty && mode !== "off" && !usesDefault ? textProblem(source) : undefined;
     const byteCount = bytes(source);
     const showCount = byteCount >= SECTION_TEXT_BYTES * 0.9;
-    const count = `${byteCount.toLocaleString("en")} of ${SECTION_TEXT_BYTES.toLocaleString("en")} bytes`;
+    const count = activeIntl().formatMessage(messages.byteCount, {
+      count: byteCount,
+      limit: SECTION_TEXT_BYTES,
+    });
     const changed = !dirty && defaultHasChanged;
     const basedOn = defaultHash(section);
     const notice = `${noticeId}-${id}-default-changed`;
@@ -353,7 +382,10 @@ export function BaseInstructions({
       ? undefined
       : mode === "default" && !dirty
         ? canReplace(able)
-        : `Your choice also applies in chats that ${names.format(able)} ${able.length > 1 ? "manage" : "manages"}.`;
+        : activeIntl().formatMessage(messages.choiceAlsoApplies, {
+            names: formatList(able),
+            count: able.length,
+          });
     const pluginNoteId = `${noticeId}-${id}-plugin-note`;
     const restartNoteId = `${noticeId}-${id}-restart-note`;
     const restartNote = mayRestart && enabled ? restartNoteId : undefined;

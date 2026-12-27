@@ -1,4 +1,5 @@
 import { expect, it, vi } from "vitest";
+import { setLocalePreference } from "../../i18n/locale";
 import { federatedFixture } from "../../features/federated-identity/testing";
 import { deferred } from "./test-helpers";
 import type { HostResponse } from "../../features/host/service";
@@ -44,7 +45,7 @@ it("reads each native session's account once and fences requests and viewers to 
   expect(h.request).toHaveBeenLastCalledWith({
     path: "/api/goose/v1/auth/me",
     method: "GET",
-    headers: { Accept: "application/json" },
+    headers: { Accept: "application/json", "Accept-Language": "en" },
   });
   const first = session.credential();
   const viewer = session.viewerSession();
@@ -54,6 +55,7 @@ it("reads each native session's account once and fences requests and viewers to 
   await session.request(first, { path: "/v1/colmenis/communities/list" });
   expect(h.request).toHaveBeenLastCalledWith({
     path: "/api/goose/v1/colmenis/communities/list",
+    headers: { "Accept-Language": "en" },
   });
 
   h.request.mockResolvedValueOnce(me("second"));
@@ -390,7 +392,7 @@ it("follows the selected community to its own sign-in server, else the build's",
   expect(build.request).toHaveBeenLastCalledWith({
     path: "/goose/v1/auth/me",
     method: "GET",
-    headers: { Accept: "application/json" },
+    headers: { Accept: "application/json", "Accept-Language": "en" },
     relay: "wss://team.peer.example",
   });
   expect(peer.request).not.toHaveBeenCalled();
@@ -497,4 +499,36 @@ it("names the build's site, else the selected server's origin, for usage and bil
     "https://peer.example/",
   );
   vi.unstubAllEnvs();
+});
+
+it("sends the UI language to Builderlab and the runtime when the build has a language choice", async () => {
+  vi.stubEnv("VITE_COLMENIS_LOCALIZATION", "1");
+  setLocalePreference("es");
+  try {
+    const h = federatedFixture();
+    h.request.mockResolvedValueOnce(me("first"));
+    const session = createNativeSession(h.service);
+    await session.signIn();
+    await expect.poll(() => session.snapshot().status).toBe("signed-in");
+    expect(h.request).toHaveBeenLastCalledWith({
+      path: "/api/goose/v1/auth/me",
+      method: "GET",
+      headers: { Accept: "application/json", "Accept-Language": "es" },
+    });
+    h.request.mockResolvedValueOnce({ status: 200, headers: {}, body: "{}" });
+    await session.request(session.credential(), {
+      path: "/v3/beekeeper/list-agents",
+      method: "POST",
+      headers: { Accept: "application/json" },
+    });
+    expect(h.request).toHaveBeenLastCalledWith({
+      path: "/api/goose/v3/beekeeper/list-agents",
+      method: "POST",
+      headers: { Accept: "application/json", "Accept-Language": "es" },
+    });
+    session.dispose();
+  } finally {
+    setLocalePreference("system");
+    vi.unstubAllEnvs();
+  }
 });

@@ -174,6 +174,15 @@ export default defineConfig(async ({ command, mode }) => {
   if (!["", "0", "1", "true", "false"].includes(localAgentsValue))
     throw new Error("COLMENIS_LOCAL_AGENTS must be 1, true, 0 or false.");
   const localAgents = localAgentsValue === "1" || localAgentsValue === "true";
+  // The language choice and device-language detection (Settings → Language)
+  // are off unless the distributor turns them on, as for local agents.
+  const localizationValue = (env.COLMENIS_LOCALIZATION ?? "")
+    .trim()
+    .toLowerCase();
+  if (!["", "0", "1", "true", "false"].includes(localizationValue))
+    throw new Error("COLMENIS_LOCALIZATION must be 1, true, 0 or false.");
+  const localization =
+    localizationValue === "1" || localizationValue === "true";
   // Packagers may link their mobile app's store listings from the mobile card.
   const [mobileIos, mobileAndroid] = (
     ["COLMENIS_MOBILE_APP_IOS_URL", "COLMENIS_MOBILE_APP_ANDROID_URL"] as const
@@ -286,6 +295,9 @@ export default defineConfig(async ({ command, mode }) => {
         JSON.stringify(databricksHost),
       "import.meta.env.VITE_COLMENIS_LOCAL_AGENTS": JSON.stringify(
         localAgents ? "1" : "",
+      ),
+      "import.meta.env.VITE_COLMENIS_LOCALIZATION": JSON.stringify(
+        localization ? "1" : "",
       ),
       "import.meta.env.VITE_COLMENIS_MOBILE_APP_IOS_URL":
         JSON.stringify(mobileIos),
