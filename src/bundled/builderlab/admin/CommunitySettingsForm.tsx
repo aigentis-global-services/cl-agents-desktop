@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { activeIntl } from "../../../i18n/intl";
 import { Button } from "../../../shared/design-system/ui/Button";
 import { Checkbox } from "../../../shared/design-system/ui/Checkbox";
 import { Dialog } from "../../../shared/design-system/ui/Dialog";
@@ -20,6 +21,7 @@ import {
   type Knowledge,
   type QuotaInput,
 } from "./schema";
+import { knowledgeText } from "./knowledge-text";
 import { useSubmit } from "./use-submit";
 
 const QUOTA_FIELDS = [
@@ -118,9 +120,9 @@ const toggled = (set: ReadonlySet<string>, id: string, on: boolean) => {
  * administrator's to set, which the panel's reader is.
  *
  * Where the runtime names the community's workspace row, it also chooses the
- * knowledge bases agents may search and the integration accounts they may
- * use, saved with the settings through `workspace_ids` of `knowledge/update`
- * and `integrations/update`. */
+ * integration accounts agents may use, saved with the settings through
+ * `workspace_ids` of `integrations/update`. A knowledge base belongs to one
+ * community, so its bases are listed here and managed in Knowledge. */
 export function CommunitySettingsForm({
   client,
   orgId,
@@ -158,9 +160,11 @@ export function CommunitySettingsForm({
   const { pending, error, run } = useSubmit();
   const [reloading, setReloading] = useState(false);
   const workspaceId = settings.workspaceId;
-  const startKnowledge = new Set(settings.enabledKnowledgeIds);
+  const intl = activeIntl();
+  const owned = knowledge.filter(
+    (base) => base.communityId === settings.communityId,
+  );
   const startIntegrations = new Set(settings.integrationAccountIds);
-  const [knowledgeOn, setKnowledgeOn] = useState(startKnowledge);
   const [integrationsOn, setIntegrationsOn] = useState(startIntegrations);
   const formId = useId();
   const archived =
@@ -299,23 +303,6 @@ export function CommunitySettingsForm({
         on
           ? [...new Set([...ids, workspaceId])]
           : ids.filter((id) => id !== workspaceId);
-      for (const base of knowledge)
-        if (
-          knowledgeOn.has(base.knowledgeId) !==
-          startKnowledge.has(base.knowledgeId)
-        )
-          await client.updateKnowledge(
-            orgId,
-            base.knowledgeId,
-            {
-              workspaceIds: sharedWith(
-                base.workspaceIds,
-                knowledgeOn.has(base.knowledgeId),
-              ),
-            },
-            base.revision,
-            signal,
-          );
       for (const account of integrations)
         if (
           integrationsOn.has(account.integrationId) !==
@@ -463,29 +450,25 @@ export function CommunitySettingsForm({
             />
           ))}
         </fieldset>
-        {workspaceId && knowledge.length > 0 && (
+        {owned.length > 0 && (
           <fieldset className="m-0 grid gap-2 border-0 p-0">
             <legend className="text-label-sm">
-              Knowledge agents may search
+              {intl.formatMessage(knowledgeText.settingsLegend)}
             </legend>
-            {restricted && (
-              <p className="m-0 text-caption text-subtle">
-                An organization administrator chooses these.
-              </p>
-            )}
-            {knowledge.map((base) => (
-              <Checkbox
-                key={base.knowledgeId}
-                label={base.name}
-                disabled={restricted}
-                checked={knowledgeOn.has(base.knowledgeId)}
-                onCheckedChange={(on) =>
-                  setKnowledgeOn((previous) =>
-                    toggled(previous, base.knowledgeId, on === true),
-                  )
-                }
-              />
-            ))}
+            <ul className="m-0 grid list-none gap-1 p-0 text-body-sm">
+              {owned.map((base) => (
+                <li key={base.knowledgeId}>
+                  {base.paused
+                    ? intl.formatMessage(knowledgeText.settingsPaused, {
+                        name: base.name,
+                      })
+                    : base.name}
+                </li>
+              ))}
+            </ul>
+            <p className="m-0 text-caption text-subtle">
+              {intl.formatMessage(knowledgeText.settingsNote)}
+            </p>
           </fieldset>
         )}
         {workspaceId && integrations.length > 0 && (

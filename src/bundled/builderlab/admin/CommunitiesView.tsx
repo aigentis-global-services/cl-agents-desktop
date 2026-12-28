@@ -56,10 +56,22 @@ export function CommunitiesView({
   // What a community may share; where they are not served the form omits them.
   const shared = useLoad(
     async (signal) => ({
-      knowledge: await client
-        .listKnowledge(orgId, signal)
-        .then((list) => list.knowledge)
-        .catch(() => []),
+      // A community administrator may only list the bases of one community.
+      knowledge: restricted
+        ? (
+            await Promise.all(
+              communities.map((community) =>
+                client
+                  .listKnowledge(orgId, signal, { communityId: community.id })
+                  .then((list) => list.knowledge)
+                  .catch(() => []),
+              ),
+            )
+          ).flat()
+        : await client
+            .listKnowledge(orgId, signal)
+            .then((list) => list.knowledge)
+            .catch(() => []),
       integrations: await client
         .listIntegrations(orgId, signal)
         .then((list) => list.integrations)

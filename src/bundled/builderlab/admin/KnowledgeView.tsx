@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { activeIntl } from "../../../i18n/intl";
 import { AlertDialog } from "../../../shared/design-system/ui/AlertDialog";
 import { Button } from "../../../shared/design-system/ui/Button";
 import { EmptyState } from "../../../shared/design-system/ui/EmptyState";
@@ -9,9 +10,9 @@ import { ManagementRow } from "../ManagementRow";
 import type { AdminClient } from "./client";
 import type { AdminCommunity } from "./communities";
 import { KnowledgeForm } from "./KnowledgeForm";
+import { knowledgeText } from "./knowledge-text";
 import { ErrorLine, LoadFailure } from "./parts";
-import type { Knowledge, Workspace } from "./schema";
-import { useCommunityShares } from "./use-community-shares";
+import type { Knowledge } from "./schema";
 import { useLoad } from "./use-load";
 import { useSubmit } from "./use-submit";
 
@@ -23,39 +24,32 @@ type Dialogs =
 const GRANT_NOTE =
   "aiGentis grants a base to your organization before you can register it, and the documents are loaded in AWS, not here. To get a base, ask aiGentis to grant it.";
 
-/** Knowledge bases: register a granted base, choose its communities, edit, remove. */
+/** Knowledge bases: register a granted base in one community, edit, remove,
+ * and give a paused base its community. */
 export function KnowledgeView({
   client,
   orgId,
   community,
+  communities,
   readOnly = false,
 }: {
   client: AdminClient;
   orgId: string;
   /** Show only the bases this community owns. */
   community?: AdminCommunity | undefined;
+  /** The communities a base may be put in; none where Builderlab does not
+   * name them. */
+  communities?: readonly AdminCommunity[] | undefined;
   /** Registering, editing and removing bases is an organization
    * administrator's: a community administrator only reads the list. */
   readOnly?: boolean;
 }) {
-  const bases = useLoad((signal) => client.listKnowledge(orgId, signal), orgId);
-  const shares = useCommunityShares(client, orgId, community);
-  // Names for the rows, and the choices of the form.
-  const workspaces = useLoad<Workspace[]>(async (signal) => {
-    const all: Workspace[] = [];
-    if (readOnly) return all;
-    let cursor: string | undefined;
-    do {
-      const page = await client.listWorkspaces(
-        orgId,
-        { cursor, limit: 100 },
-        signal,
-      );
-      all.push(...page.items);
-      cursor = page.nextCursor;
-    } while (cursor);
-    return all;
-  }, orgId);
+  const bases = useLoad(
+    (signal) =>
+      client.listKnowledge(orgId, signal, { communityId: community?.id }),
+    `${orgId}|${community?.id ?? ""}`,
+  );
+  const intl = activeIntl();
   const [dialog, setDialog] = useState<Dialogs>();
 
   if (bases.state.kind === "loading")
@@ -72,31 +66,20 @@ export function KnowledgeView({
         what="knowledge bases"
       />
     );
-  if (shares.kind === "loading")
-    return (
-      <LoadingRegion pending label="Loading knowledge bases">
-        <div className="min-h-24" />
-      </LoadingRegion>
-    );
-  if (shares.kind === "failed")
-    return (
-      <LoadFailure
-        error={shares.error}
-        onRetry={bases.reload}
-        what="the community’s knowledge bases"
-      />
-    );
   const { available } = bases.state.value;
-  const knowledge =
-    shares.kind === "ready"
-      ? bases.state.value.knowledge.filter((base) =>
-          shares.knowledgeIds.has(base.knowledgeId),
-        )
-      : bases.state.value.knowledge;
-  const known = workspaces.state.kind === "ready" ? workspaces.state.value : [];
-  const canChange = !readOnly && workspaces.state.kind === "ready";
+  const { knowledge } = bases.state.value;
+  const known = communities ?? [];
+  const canChange = !readOnly && known.length > 0;
   const nameOf = (id: string) =>
-    known.find((w) => w.workspaceId === id)?.name ?? "A removed community";
+    known.find((c) => c.id === id)?.name ?? "A removed community";
+  const storeText = (base: Knowledge) =>
+    base.vectorStore.state === "registered"
+      ? intl.formatMessage(knowledgeText.storeRegistered)
+      : base.vectorStore.state === "pending"
+        ? intl.formatMessage(knowledgeText.storePending)
+        : base.vectorStore.state === "failed"
+          ? intl.formatMessage(knowledgeText.storeFailed)
+          : undefined;
   const close = () => setDialog(undefined);
   return (
     <div className="grid gap-4">
@@ -104,8 +87,10 @@ export function KnowledgeView({
         title="Knowledge"
         subtitle={
           community
-            ? `Documents that agents of ${community.name} can search and cite.`
-            : "Documents that agents of chosen communities can search and cite."
+            ? intl.formatMessage(knowledgeText.subtitleCommunity, {
+                name: community.name,
+              })
+            : intl.formatMessage(knowledgeText.subtitleAll)
         }
         actions={
           readOnly ? undefined : (
@@ -124,10 +109,9 @@ export function KnowledgeView({
           An organization administrator registers and changes knowledge bases.
         </p>
       )}
-      {!readOnly && workspaces.state.kind === "failed" && (
+      {!readOnly && !canChange && (
         <p className="m-0 text-body-sm text-subtle">
-          Communities couldn’t be loaded, so bases can’t be registered or edited
-          right now.
+          {intl.formatMessage(knowledgeText.noCommunitySource)}
         </p>
       )}
       {knowledge.length === 0 ? (
@@ -139,7 +123,7 @@ export function KnowledgeView({
               ? "No knowledge base is shared with this community yet."
               : available.length === 0
                 ? GRANT_NOTE
-                : "Register a base that aiGentis granted to your organization, and choose the communities whose agents may search it."
+                : intl.formatMessage(knowledgeText.emptyRegister)
           }
         />
       ) : (
@@ -150,19 +134,36 @@ export function KnowledgeView({
                 <ManagementRow
                   icon={<BookIcon size={20} />}
                   title={base.name}
-                  detail={
-                    readOnly
-                      ? base.description
-                      : [
-                          base.description,
-                          base.workspaceIds.length
-                            ? `Communities: ${base.workspaceIds.map(nameOf).join(", ")}`
-                            : "No community can search it yet",
-                        ].join(" · ")
-                  }
+                  detail={[
+                    base.description,
+                    intl.formatMessage(knowledgeText.rowCommunity, {
+                      name: nameOf(base.communityId),
+                    }),
+                    base.paused
+                      ? intl.formatMessage(knowledgeText.rowPaused)
+                      : storeText(base),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                   actions={
                     readOnly ? undefined : (
                       <>
+                        {base.paused && (
+                          <Button
+                            size="sm"
+                            variant="prominent"
+                            aria-label={intl.formatMessage(
+                              knowledgeText.pickActionFor,
+                              { name: base.name },
+                            )}
+                            disabled={!canChange}
+                            onClick={() =>
+                              setDialog({ kind: "edit", knowledge: base })
+                            }
+                          >
+                            {intl.formatMessage(knowledgeText.pickAction)}
+                          </Button>
+                        )}
                         <Button
                           size="sm"
                           aria-label={`Edit ${base.name}`}
@@ -207,7 +208,8 @@ export function KnowledgeView({
           knowledge={dialog.kind === "edit" ? dialog.knowledge : undefined}
           notice={dialog.kind === "edit" ? dialog.notice : undefined}
           available={available}
-          workspaces={known}
+          communities={known}
+          defaultCommunityId={community?.id}
           onClose={close}
           onSaved={() => {
             close();
@@ -261,7 +263,7 @@ function RemoveKnowledge({
   return (
     <AlertDialog
       title={`Remove ${knowledge.name}?`}
-      description="Agents can no longer search it, and the agents of its communities restart, which interrupts what they are doing. The base is not deleted: it and its documents stay in AWS."
+      description={activeIntl().formatMessage(knowledgeText.removeDescription)}
       pending={pending}
       onClose={onClose}
       actions={

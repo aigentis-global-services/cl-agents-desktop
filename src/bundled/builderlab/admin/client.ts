@@ -233,10 +233,11 @@ export type ConnectionCreate = Readonly<{
   models?: readonly ModelInput[];
 }>;
 export type KnowledgeCreate = Readonly<{
+  /** The one community whose agents may search the base. */
+  communityId: string;
   name: string;
   description: string;
   knowledgeBaseId: string;
-  workspaceIds: readonly string[];
 }>;
 export type IntegrationSettingsInput = Readonly<{
   url: string;
@@ -279,8 +280,12 @@ const settingsWire = (settings: IntegrationSettingsInput) => ({
 export type KnowledgeUpdate = Readonly<{
   name?: string;
   description?: string;
-  /** Replaces the whole set. */
-  workspaceIds?: readonly string[];
+  /** Only the base's own community, or the one a paused base is given. */
+  communityId?: string;
+}>;
+export type KnowledgeFilter = Readonly<{
+  communityId?: string | undefined;
+  includeDeleted?: boolean;
 }>;
 export type ConnectionUpdate = Readonly<{
   name?: string;
@@ -1033,8 +1038,23 @@ export function createAdminClient(session: BuilderlabSession) {
         () => undefined,
       ),
 
-    listKnowledge: (orgId: string, signal: AbortSignal) =>
-      read("knowledge/list", { org_id: orgId }, signal, parseKnowledgeList),
+    listKnowledge: (
+      orgId: string,
+      signal: AbortSignal,
+      filter: KnowledgeFilter = {},
+    ) =>
+      read(
+        "knowledge/list",
+        {
+          org_id: orgId,
+          ...drop({
+            community_id: filter.communityId,
+            include_deleted: filter.includeDeleted,
+          }),
+        },
+        signal,
+        parseKnowledgeList,
+      ),
     /** Registers a base aiGentis granted; the same key replays the first reply. */
     createKnowledge: (
       orgId: string,
@@ -1047,10 +1067,10 @@ export function createAdminClient(session: BuilderlabSession) {
         {
           org_id: orgId,
           idempotency_key: idempotencyKey,
+          community_id: input.communityId,
           name: input.name,
           description: input.description,
           knowledge_base_id: input.knowledgeBaseId,
-          workspace_ids: input.workspaceIds,
         },
         signal,
         oneKnowledge,
@@ -1070,7 +1090,7 @@ export function createAdminClient(session: BuilderlabSession) {
           ...drop({
             name: patch.name,
             description: patch.description,
-            workspace_ids: patch.workspaceIds,
+            community_id: patch.communityId,
           }),
         },
         signal,

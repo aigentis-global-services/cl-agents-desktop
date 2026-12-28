@@ -571,16 +571,33 @@ export function parsePerson(value: unknown): Person {
 
 // ---- Knowledge bases ---------------------------------------------------
 
+export const KNOWLEDGE_PROVIDERS = ["bedrock", "colmenis"] as const;
+export const VECTOR_STORE_STATES = ["registered", "pending", "failed"] as const;
+
 export type Knowledge = Readonly<{
   knowledgeId: string;
   orgId: string;
+  /** The one community whose agents may search the base. */
+  communityId: string;
+  provider: (typeof KNOWLEDGE_PROVIDERS)[number] | "unknown";
   name: string;
   description: string;
-  /** The base in AWS; never changes. */
-  knowledgeBaseId: string;
-  workspaceIds: readonly string[];
+  /** The base in AWS, which never changes; null for a base that has none. */
+  knowledgeBaseId: string | null;
+  /** Whether the search index is registered with the model gateway. */
+  vectorStore: Readonly<{
+    id: string | null;
+    state: (typeof VECTOR_STORE_STATES)[number] | "unknown";
+  }>;
+  /** Several communities could search it before bases had one community; no
+   * agent can until an organization administrator picks its community. */
+  paused: boolean;
   createdAt: string;
+  createdBy: string | null;
   updatedAt: string;
+  updatedBy: string | null;
+  /** Set on a deleted base, which only `include_deleted` lists. */
+  deletedAt: string | null;
   revision: number;
 }>;
 export type KnowledgeList = Readonly<{
@@ -591,15 +608,32 @@ export type KnowledgeList = Readonly<{
 
 export function parseKnowledge(value: unknown): Knowledge {
   const raw = record(value, "knowledge");
+  const store =
+    raw.vector_store && typeof raw.vector_store === "object"
+      ? record(raw.vector_store, "vector_store")
+      : {};
   return {
     knowledgeId: text(raw, "knowledge_id"),
     orgId: text(raw, "org_id"),
+    communityId: text(raw, "community_id"),
+    // A reply without a provider comes from a runtime that only had Bedrock.
+    provider:
+      raw.provider === undefined
+        ? "bedrock"
+        : oneOf(KNOWLEDGE_PROVIDERS, raw.provider),
     name: text(raw, "name"),
     description: text(raw, "description"),
-    knowledgeBaseId: text(raw, "knowledge_base_id"),
-    workspaceIds: strings(raw, "workspace_ids"),
+    knowledgeBaseId: nullableText(raw, "knowledge_base_id"),
+    vectorStore: {
+      id: nullableText(store, "id"),
+      state: oneOf(VECTOR_STORE_STATES, store.state),
+    },
+    paused: raw.paused === true,
     createdAt: text(raw, "created_at"),
+    createdBy: nullableText(raw, "created_by"),
     updatedAt: text(raw, "updated_at"),
+    updatedBy: nullableText(raw, "updated_by"),
+    deletedAt: nullableText(raw, "deleted_at"),
     revision: integer(raw, "revision"),
   };
 }
