@@ -42,6 +42,14 @@ for asset in "${assets[@]}"; do
   [[ -s "$assets_dir/$asset" && -s "$assets_dir/$asset.sig" ]] ||
     { echo "::error::Missing $asset or its signature"; exit 1; }
 done
+# Manual-install disk images: downloads only, never referenced by latest.json.
+downloads=(
+  "Colmenis_${VERSION}_aarch64.dmg"
+  "Colmenis_${VERSION}_x64.dmg"
+)
+for download in "${downloads[@]}"; do
+  [[ -s "$assets_dir/$download" ]] || { echo "::error::Missing $download"; exit 1; }
+done
 work="$RUNNER_TEMP/dev-feed"
 mkdir -p "$work/app" "$work/current" "$work/served"
 # The Apple Silicon executable proves the build embeds this feed and key.
@@ -64,7 +72,7 @@ node scripts/preview-feed.mjs generate "$VERSION" "$assets_dir" "$work/latest.js
 node scripts/preview-feed.mjs verify "$VERSION" "$assets_dir" "$work/latest.json" "${executables[0]}" ${current:+"$current"}
 
 # Release objects are write-once; a retry may find them, so require identical bytes.
-for file in "${assets[@]}" "${assets[@]/%/.sig}"; do
+for file in "${assets[@]}" "${assets[@]/%/.sig}" "${downloads[@]}"; do
   key="$release_prefix/$file"
   if ! aws s3api put-object --bucket "$FEED_BUCKET" --key "$key" --body "$assets_dir/$file" \
       --if-none-match '*' --cache-control 'public, max-age=31536000, immutable' >/dev/null 2>"$work/put-error"; then

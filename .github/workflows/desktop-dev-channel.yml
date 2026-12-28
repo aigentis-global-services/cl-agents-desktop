@@ -234,8 +234,17 @@ jobs:
             local out="dev-assets/macos-$arch"
             mkdir -p "$out"
             (cd "$(dirname "$app")" && COPYFILE_DISABLE=1 tar -czf "$OLDPWD/$out/Colmenis_${VERSION}_${arch}.app.tar.gz" "$name.app")
+            # Manual-install disk image of the same signed bundle (drag to Applications).
+            # Not an updater artifact: it gets no .sig and is not in latest.json.
+            local stage="$RUNNER_TEMP/dmg-$arch"
+            rm -rf "$stage" && mkdir -p "$stage"
+            ditto "$app" "$stage/$name.app"
+            ln -s /Applications "$stage/Applications"
+            hdiutil create -volname "$name" -srcfolder "$stage" -fs HFS+ -format UDZO -ov \
+              "$out/Colmenis_${VERSION}_${arch}.dmg" > /dev/null
+            hdiutil verify "$out/Colmenis_${VERSION}_${arch}.dmg" > /dev/null
             printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_COMMIT"
-            (cd "$out" && shasum -a 256 ./*.tar.gz > SHA256SUMS)
+            (cd "$out" && shasum -a 256 ./*.tar.gz ./*.dmg > SHA256SUMS)
           }
           build_leg "$TARGET" "$ARCH" "$LIPO"
 
