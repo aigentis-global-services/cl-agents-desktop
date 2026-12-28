@@ -2,6 +2,7 @@
 // the card's id; its draft is `<id>/agent.json` on this build's avatars CDN,
 // never on a host the link names, so a printed QR stays small however long
 // the instructions are. Colmenis mobile reads the same file.
+import { currentAssetUrl } from "../../shared/avatar-source";
 import { AGENT_CARD_ID } from "../navigation/colmenis-links";
 import { checkText } from "./agent-share";
 
@@ -85,7 +86,11 @@ export function parseAgentCard(json: unknown, id: string): AgentCardDraft {
   } catch {
     throw new Error(INVALID);
   }
-  return { name, picture: avatar.href, instructions: instructions.trim() };
+  return {
+    name,
+    picture: currentAssetUrl(avatar.href),
+    instructions: instructions.trim(),
+  };
 }
 
 /** Fetches card `id` from `cdn`. Errors carry wording for the owner. */

@@ -14,6 +14,7 @@ import {
   type TimerState,
   type TimerWatch,
 } from "./attention";
+import { currentAssetUrl } from "../../shared/avatar-source";
 import { parseAccess, sharesAccess, type AgentAccess } from "./access-policy";
 import { AGENT_KEY, type AgentKey } from "./membership";
 import { loadedRoute, savedRoute } from "./synced-route";
@@ -696,7 +697,7 @@ export function readUnfinished(storage: AgentStore): readonly Unfinished[] {
             relay: agent.relay,
             owner: agent.owner as string,
             ...(typeof agent.picture === "string"
-              ? { picture: agent.picture }
+              ? { picture: currentAssetUrl(agent.picture) }
               : {}),
             ...(agent.config !== undefined ? { config: agent.config } : {}),
           },

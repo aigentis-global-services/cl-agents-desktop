@@ -1,11 +1,16 @@
 # Agent avatar packs
 
+The pack artwork comes from [block/berd](https://github.com/block/berd)
+(Apache-2.0, Block, Inc.). The files are unmodified and are now served from the
+aiGentis host `assets.colmenis.ai`, at the same paths as the upstream CDN.
+Pictures saved with the upstream CDN address are read from the new host.
+
 PNG posters from Block's Berd avatar catalog `20260925T154625166Z`, plus
 Bees (catalog collection `buzzies`) from catalog `20261030T174937230Z`, with their animated WebM/HEVC
-variants streamed from the same CDN. Each asset keeps the URLs of the catalog it
-was added from, so saved profile pictures continue to match.
+variants streamed from the same host. Each asset keeps the paths of the catalog
+it was added from, so saved profile pictures continue to match.
 Berd's `scripts/avatar-manifest.mjs` and `src-tauri/src/commands/avatars.rs`
-define the collections and published CDN. Source: https://github.com/block/berd.
+define the collections and the upstream CDN.
 
 The 79 original PNGs are unmodified and verified against the upstream manifests'
 SHA-256 checksums, retained in `catalog.json`. Bees has 30 images, Fuzzies 19,

@@ -8407,6 +8407,23 @@ it("changes an agent's type between turns, carrying what the new type adopts", a
   expect(native.setType).toHaveBeenCalledOnce();
 });
 
+it("shows a picture saved on the old asset host on the new one without writing it", async () => {
+  const art = "/avatars/pack/fuzzies-1.png";
+  const shown = `https://assets.colmenis.ai${art}`;
+  const { service, native } = await setup({
+    identities: [
+      {
+        ...here(birch),
+        picture: `https://dwwgwmfqqjotj.cloudfront.net${art}`,
+      },
+    ],
+  });
+  await vi.waitFor(() => expect(service.find(birch)?.picture).toBe(shown));
+  // Saving what is shown changes nothing.
+  await service.save(birch, { picture: shown });
+  expect(native.setPicture).not.toHaveBeenCalled();
+});
+
 it("sets and clears a picture through native, and publishes it", async () => {
   const { service, native } = await setup();
   await service.create({ type: "example/echo", name: "Echo" });
