@@ -1,5 +1,8 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
+import { defineMessage, defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
 import { AvatarCropFrame } from "../../features/profiles/AvatarCrop";
 import { useAvatarPreview } from "../../features/profiles/use-avatar-preview";
 import { BuilderlabLogoIcon } from "../../shared/design-system/icons";
@@ -10,17 +13,86 @@ import { EmojiSwap } from "./EmojiSwap";
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const endings = [
-  "So… what are we getting into?",
-  "Got a weird idea? I’m listening.",
-  "Big plans? Tiny question? Hit me.",
-  "What’s our first side quest?",
-  "I’m new here. What should I know?",
-  "Tell me your most ‘hear me out’ idea.",
-  "Your next rabbit hole has a plus-one.",
-  "You bring the half-baked idea. We’ll figure out the rest.",
-  "Go on, I’m all ears. Metaphorically.",
-  "All right. What’s the plot?",
+  defineMessage({
+    id: "agentCreation.intro.ending1",
+    defaultMessage: "So… what are we getting into?",
+  }),
+  defineMessage({
+    id: "agentCreation.intro.ending2",
+    defaultMessage: "Got a weird idea? I’m listening.",
+  }),
+  defineMessage({
+    id: "agentCreation.intro.ending3",
+    defaultMessage: "Big plans? Tiny question? Hit me.",
+  }),
+  defineMessage({
+    id: "agentCreation.intro.ending4",
+    defaultMessage: "What’s our first side quest?",
+  }),
+  defineMessage({
+    id: "agentCreation.intro.ending5",
+    defaultMessage: "I’m new here. What should I know?",
+  }),
+  defineMessage({
+    id: "agentCreation.intro.ending6",
+    defaultMessage: "Tell me your most ‘hear me out’ idea.",
+  }),
+  defineMessage({
+    id: "agentCreation.intro.ending7",
+    defaultMessage: "Your next rabbit hole has a plus-one.",
+  }),
+  defineMessage({
+    id: "agentCreation.intro.ending8",
+    defaultMessage: "You bring the half-baked idea. We’ll figure out the rest.",
+  }),
+  defineMessage({
+    id: "agentCreation.intro.ending9",
+    defaultMessage: "Go on, I’m all ears. Metaphorically.",
+  }),
+  defineMessage({
+    id: "agentCreation.intro.ending10",
+    defaultMessage: "All right. What’s the plot?",
+  }),
 ] as const;
+
+const messages = plain(
+  defineMessages({
+    hello: {
+      id: "agentCreation.intro.hello",
+      defaultMessage: "Hi, I’m {name}.",
+    },
+    hostedBy: {
+      id: "agentCreation.intro.hostedBy",
+      defaultMessage:
+        "Since I’m a remote agent hosted by {provider}, I’m always ready for you.",
+    },
+    otherComputer: {
+      id: "agentCreation.intro.otherComputer",
+      defaultMessage: "I work on another computer.",
+    },
+    phone: {
+      id: "agentCreation.intro.phone",
+      defaultMessage:
+        "You can chat with me from your phone, even when this computer is off.",
+    },
+    availability: {
+      id: "agentCreation.intro.availability",
+      defaultMessage:
+        "My availability and file access depend on that computer’s setup.",
+    },
+    noFiles: {
+      id: "agentCreation.intro.noFiles",
+      defaultMessage: "I just won’t be able to open files on this computer.",
+    },
+    avatar: {
+      id: "agentCreation.intro.avatar",
+      defaultMessage: "{name}’s avatar",
+    },
+  }),
+);
+/** Stands for the provider's logo and name in the sentence, so a translation
+ * can place it where its grammar needs. */
+const PROVIDER_MARK = "\u0001";
 
 export function RemoteAgentIntroduction({
   name,
@@ -33,9 +105,9 @@ export function RemoteAgentIntroduction({
   community?: string | undefined;
   builderlab: boolean;
 }) {
-  const [finish] = useState(
-    () => endings[Math.floor(Math.random() * endings.length)] ?? endings[0],
-  );
+  const intl = activeIntl();
+  const [ending] = useState(() => Math.floor(Math.random() * endings.length));
+  const finish = intl.formatMessage(endings[ending] ?? endings[0]);
   // The picture is still the original upload; the crop is painted on save.
   // If it fails to load, the portrait's own fallback and retries take over.
   const [unframed, setUnframed] = useState(false);
@@ -45,18 +117,17 @@ export function RemoteAgentIntroduction({
     community,
     "small",
   );
-  const hello = `Hi, I’m ${name}.`;
-  const opening = builderlab
-    ? "Since I’m a remote agent hosted by "
-    : "I work on another computer";
+  const hello = intl.formatMessage(messages.hello, { name });
+  const [opening = "", ready = ""] = builderlab
+    ? intl
+        .formatMessage(messages.hostedBy, { provider: PROVIDER_MARK })
+        .split(PROVIDER_MARK)
+    : [intl.formatMessage(messages.otherComputer), ""];
   const provider = builderlab ? "Builderlab" : "";
-  const ready = builderlab ? ", I’m always ready for you." : ".";
   const online = builderlab
-    ? "You can chat with me from your phone, even when this computer is off. "
-    : "My availability and file access depend on that computer’s setup.";
-  const files = builderlab
-    ? "I just won’t be able to open files on this computer."
-    : "";
+    ? `${intl.formatMessage(messages.phone)} `
+    : intl.formatMessage(messages.availability);
+  const files = builderlab ? intl.formatMessage(messages.noFiles) : "";
   const openingStart = hello.length;
   const providerStart = openingStart + opening.length;
   const readyStart = providerStart + provider.length;
@@ -154,7 +225,7 @@ export function RemoteAgentIntroduction({
       <motion.div
         className={styles.remotePortrait}
         role="img"
-        aria-label={`${name}’s avatar`}
+        aria-label={intl.formatMessage(messages.avatar, { name })}
         initial={reducedMotion ? false : { opacity: 0, scale: 0.75 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: reducedMotion ? 0 : 0.28, ease: "easeOut" }}

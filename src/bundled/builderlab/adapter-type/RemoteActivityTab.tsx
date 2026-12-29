@@ -7,6 +7,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../../i18n/intl";
 import activityStyles from "../../../features/agents/ActivityLayout.module.css";
 import { ownerReads } from "../../../features/agents/reads";
 import type { AgentViewProps } from "../../../features/agents/service";
@@ -18,6 +20,13 @@ import type { BuilderlabSession } from "../session";
 import { createActivityTab } from "./Activity";
 import { canReadSessions, listSessions } from "./history";
 import { type ListedSessions, StoredActivity } from "./StoredActivity";
+
+const messages = defineMessages({
+  live: {
+    id: "builderlabAgents.activity.live",
+    defaultMessage: "Live activity",
+  },
+});
 
 const EMPTY = { status: "loaded", sessions: [], more: false } as const;
 
@@ -115,7 +124,7 @@ export function createRemoteActivityTab(
           />
         )}
         <section className={activityStyles.section}>
-          <InlineHeader title="Live activity" />
+          <InlineHeader title={activeIntl().formatMessage(messages.live)} />
           <Live
             {...props}
             // The stored transcript answers the request; the live feed only

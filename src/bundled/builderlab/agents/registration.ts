@@ -1,3 +1,24 @@
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../../i18n/intl";
+
+const messages = defineMessages({
+  cannotRead: {
+    id: "builderlabAgents.registration.cannotRead",
+    defaultMessage:
+      "Could not read the pending creation. No new agent was registered.",
+  },
+  cannotRetry: {
+    id: "builderlabAgents.registration.cannotRetry",
+    defaultMessage:
+      "This pending creation cannot be retried safely. Check the agent list before creating with a different name.",
+  },
+  cannotSave: {
+    id: "builderlabAgents.registration.cannotSave",
+    defaultMessage:
+      "Could not save the pending creation. No new agent was registered.",
+  },
+});
+
 const PREFIX = "colmenis.builderlab.registration.v1:";
 // Beekeeper guarantees registration replay for seven days. Leave a margin.
 const RETRY_WINDOW = 7 * 24 * 60 * 60 * 1000 - 5 * 60 * 1000;
@@ -23,9 +44,7 @@ export function registrationIntent(
   try {
     saved = JSON.parse(localStorage.getItem(storageKey) ?? "null");
   } catch {
-    throw new Error(
-      "Could not read the pending creation. No new agent was registered.",
-    );
+    throw new Error(activeIntl().formatMessage(messages.cannotRead));
   }
   const now = Date.now();
   if (saved) {
@@ -37,9 +56,7 @@ export function registrationIntent(
       now - saved.createdAt >= RETRY_WINDOW ||
       (saved.picture !== undefined && typeof saved.picture !== "string")
     )
-      throw new Error(
-        "This pending creation cannot be retried safely. Check the agent list before creating with a different name.",
-      );
+      throw new Error(activeIntl().formatMessage(messages.cannotRetry));
     return {
       storageKey,
       key: saved.key,
@@ -53,9 +70,7 @@ export function registrationIntent(
       JSON.stringify({ key, createdAt: now, ...(picture ? { picture } : {}) }),
     );
   } catch {
-    throw new Error(
-      "Could not save the pending creation. No new agent was registered.",
-    );
+    throw new Error(activeIntl().formatMessage(messages.cannotSave));
   }
   return { storageKey, key, ...(picture ? { picture } : {}) };
 }

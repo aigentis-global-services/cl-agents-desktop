@@ -1,3 +1,5 @@
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../../i18n/intl";
 import { BuilderlabLogoIcon } from "../../../shared/design-system/icons";
 import { createAccessTab } from "./Access";
 import { createRemoteActivityTab } from "./RemoteActivityTab";
@@ -19,6 +21,55 @@ import {
   type RegistrationIntent,
 } from "../agents/registration";
 import { sessionTarget, type BuilderlabSession } from "../session";
+
+const messages = defineMessages({
+  invalidIdentity: {
+    id: "builderlabAgents.type.invalidIdentity",
+    defaultMessage: "Saved Builderlab agent identity is invalid.",
+  },
+  otherServer: {
+    id: "builderlabAgents.type.otherServer",
+    defaultMessage:
+      "This agent is on another Builderlab server. Open one of its communities to manage it.",
+  },
+  otherAccount: {
+    id: "builderlabAgents.type.otherAccount",
+    defaultMessage:
+      "Sign in to the Builderlab account that created this agent.",
+  },
+  notFound: {
+    id: "builderlabAgents.access.notFound",
+    defaultMessage: "Agent not found in this Builderlab account.",
+  },
+  moved: {
+    id: "builderlabAgents.type.moved",
+    defaultMessage:
+      "The selected community uses another Builderlab server. Try again from this agent's community.",
+  },
+  otherSelection: {
+    id: "builderlabAgents.type.otherSelection",
+    defaultMessage:
+      "Sign in to the Builderlab account that selected these model settings.",
+  },
+  notOffered: {
+    id: "builderlabAgents.type.notOffered",
+    defaultMessage:
+      "Choose a model and thinking level offered in the model catalog.",
+  },
+  description: {
+    id: "builderlabAgents.type.description",
+    defaultMessage: "Sign in to Builderlab when creating an agent.",
+  },
+  settings: {
+    id: "builderlabAgents.type.settings",
+    defaultMessage: "Settings",
+  },
+  access: { id: "builderlabAgents.type.access", defaultMessage: "Access" },
+  activity: {
+    id: "builderlabAgents.type.activity",
+    defaultMessage: "Activity",
+  },
+});
 
 const PREFIX = "colmenis.builderlab.adapter-identity.v1:";
 type Identity = {
@@ -63,17 +114,13 @@ export function builderlabType(
       typeof value.id !== "string" ||
       !value.id.trim()
     )
-      throw new Error("Saved Builderlab agent identity is invalid.");
+      throw new Error(activeIntl().formatMessage(messages.invalidIdentity));
     const current = scope();
     // Another server's agent is managed only from one of its communities.
     if (value.target !== current.target)
-      throw new Error(
-        "This agent is on another Builderlab server. Open one of its communities to manage it.",
-      );
+      throw new Error(activeIntl().formatMessage(messages.otherServer));
     if (value.subject !== current.subject)
-      throw new Error(
-        "Sign in to the Builderlab account that created this agent.",
-      );
+      throw new Error(activeIntl().formatMessage(messages.otherAccount));
     return value;
   }
   /** The agent's saved identity, else the signed-in account's listing of it. */
@@ -86,7 +133,7 @@ export function builderlabType(
     );
     if (session.credential() !== credential)
       throw new DOMException("Builderlab session changed.", "AbortError");
-    if (!agent) throw new Error("Agent not found in this Builderlab account.");
+    if (!agent) throw new Error(activeIntl().formatMessage(messages.notFound));
     return remember(pubkey, agent.id);
   }
   /** The signed-in account's listing of the agent, with its instructions.
@@ -99,7 +146,7 @@ export function builderlabType(
     );
     if (session.credential() !== credential)
       throw new DOMException("Builderlab session changed.", "AbortError");
-    if (!agent) throw new Error("Agent not found in this Builderlab account.");
+    if (!agent) throw new Error(activeIntl().formatMessage(messages.notFound));
     return agent;
   }
   /** Runs an operation on the server it started on: a selection that moves
@@ -112,11 +159,7 @@ export function builderlabType(
     const moved = new AbortController();
     const stop = session.subscribe(() => {
       if (sessionTarget(session) !== target)
-        moved.abort(
-          new Error(
-            "The selected community uses another Builderlab server. Try again from this agent's community.",
-          ),
-        );
+        moved.abort(new Error(activeIntl().formatMessage(messages.moved)));
     });
     try {
       return await run(AbortSignal.any([signal, moved.signal]));
@@ -129,24 +172,20 @@ export function builderlabType(
     const catalog = await client.modelCatalog(signal);
     const draft = creationConfig(config);
     if (draft.subject !== session.credential().account.subject)
-      throw new Error(
-        "Sign in to the Builderlab account that selected these model settings.",
-      );
+      throw new Error(activeIntl().formatMessage(messages.otherSelection));
     if (
       !catalog.models
         .find((model) => model.id === draft.modelId)
         ?.supportedReasoningEfforts.includes(draft.reasoningEffort)
     )
-      throw new Error(
-        "Choose a model and thinking level offered in the model catalog.",
-      );
+      throw new Error(activeIntl().formatMessage(messages.notOffered));
     return draft;
   }
   return {
     id: "builderlab",
     title: "Builderlab",
     icon: BuilderlabLogoIcon,
-    description: "Sign in to Builderlab when creating an agent.",
+    description: activeIntl().formatMessage(messages.description),
     defaults: () => ({ config: { ...EMPTY_CREATION } }),
     // Instructions brought to a new agent, as from an agent card.
     adopt: (carry, saved) => ({
@@ -160,19 +199,19 @@ export function builderlabType(
     tabs: [
       {
         id: "settings",
-        title: "Settings",
+        title: activeIntl().formatMessage(messages.settings),
         role: "settings",
         splitSettings: true,
         component: createSettingsTab(client, session, openIdentity),
       },
       {
         id: "access",
-        title: "Access",
+        title: activeIntl().formatMessage(messages.access),
         component: createAccessTab(relay, client, session),
       },
       {
         id: "activity",
-        title: "Activity",
+        title: activeIntl().formatMessage(messages.activity),
         role: "activity",
         component: createRemoteActivityTab(
           relay,

@@ -12,10 +12,153 @@ import {
   type ConnectionSettingsInput,
   type ModelInput,
 } from "./client";
+import { commonText } from "./common-text";
 import { kindLabel } from "./format";
 import { ErrorLine } from "./parts";
 import type { Connection, ConnectionKind } from "./schema";
 import { useIdempotencyKey, useSubmit } from "./use-submit";
+
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const connectionFormText = plain(
+  defineMessages({
+    problemName: {
+      id: "admin.connectionForm.problemName",
+      defaultMessage: "Enter a name of 1 to 64 characters.",
+    },
+    problemRoleArn: {
+      id: "admin.connectionForm.problemRoleArn",
+      defaultMessage: "Enter the role’s ARN, such as {example}.",
+    },
+    problemUrl: {
+      id: "admin.connectionForm.problemUrl",
+      defaultMessage:
+        "Enter an https:// address with no credentials, query or fragment.",
+    },
+    problemSecret: {
+      id: "admin.connectionForm.problemSecret",
+      defaultMessage: "Enter the API key.",
+    },
+    problemModelCount: {
+      id: "admin.connectionForm.problemModelCount",
+      defaultMessage: "Define 1 to {max} models.",
+    },
+    problemModelNames: {
+      id: "admin.connectionForm.problemModelNames",
+      defaultMessage:
+        "Model names use lowercase letters, numbers, dots, hyphens and underscores, and start with a letter or number.",
+    },
+    problemModelUnique: {
+      id: "admin.connectionForm.problemModelUnique",
+      defaultMessage: "Each model needs its own name.",
+    },
+    problemModelFields: {
+      id: "admin.connectionForm.problemModelFields",
+      defaultMessage:
+        "Give each model an upstream model, a display name and at least one reasoning effort.",
+    },
+    editTitle: {
+      id: "admin.connectionForm.editTitle",
+      defaultMessage: "Edit {name}",
+    },
+    newTitle: {
+      id: "admin.connectionForm.newTitle",
+      defaultMessage: "New model connection",
+    },
+    description: {
+      id: "admin.connectionForm.description",
+      defaultMessage: "A connection is how a community reaches its models.",
+    },
+    create: {
+      id: "admin.connectionForm.create",
+      defaultMessage: "Create connection",
+    },
+    typeFixed: {
+      id: "admin.connectionForm.typeFixed",
+      defaultMessage: "Type: {kind}. The type can’t be changed.",
+    },
+    aigentisNote: {
+      id: "admin.connectionForm.aigentisNote",
+      defaultMessage:
+        "Models come from the aiGentis catalog and are billed by aiGentis.",
+    },
+    roleArnHint: {
+      id: "admin.connectionForm.roleArnHint",
+      defaultMessage:
+        "The IAM role in your AWS account that Colmenis may assume.",
+    },
+    afterCreate: {
+      id: "admin.connectionForm.afterCreate",
+      defaultMessage:
+        "After you create the connection, Colmenis shows the external ID and trusted principal to put in the role’s trust policy.",
+    },
+    endpointAddress: {
+      id: "admin.connectionForm.endpointAddress",
+      defaultMessage: "Endpoint address",
+    },
+    endpointHint: {
+      id: "admin.connectionForm.endpointHint",
+      defaultMessage: "An https:// address.",
+    },
+    replaceKey: {
+      id: "admin.connectionForm.replaceKey",
+      defaultMessage: "Replace API key",
+    },
+    keyStored: {
+      id: "admin.connectionForm.keyStored",
+      defaultMessage:
+        "A key is stored and can’t be shown. Enter a new one to replace it, or leave this empty to keep it.",
+    },
+    keyNone: {
+      id: "admin.connectionForm.keyNone",
+      defaultMessage: "No key is stored. Enter one to store it.",
+    },
+    keyNew: {
+      id: "admin.connectionForm.keyNew",
+      defaultMessage:
+        "Stored for this connection only. It can’t be shown again.",
+    },
+    modelName: {
+      id: "admin.connectionForm.modelName",
+      defaultMessage: "Model {n} name",
+    },
+    modelDisplayName: {
+      id: "admin.connectionForm.modelDisplayName",
+      defaultMessage: "Model {n} display name",
+    },
+    modelUpstream: {
+      id: "admin.connectionForm.modelUpstream",
+      defaultMessage: "Model {n} upstream model",
+    },
+    modelEfforts: {
+      id: "admin.connectionForm.modelEfforts",
+      defaultMessage: "Model {n} reasoning efforts",
+    },
+    commaSeparated: {
+      id: "admin.connectionForm.commaSeparated",
+      defaultMessage: "Separated by commas.",
+    },
+    fastInference: {
+      id: "admin.connectionForm.fastInference",
+      defaultMessage: "Fast inference",
+    },
+    removeModel: {
+      id: "admin.connectionForm.removeModel",
+      defaultMessage: "Remove model {n}",
+    },
+    addModel: {
+      id: "admin.connectionForm.addModel",
+      defaultMessage: "Add a model",
+    },
+    keyCleared: {
+      id: "admin.connectionForm.keyCleared",
+      defaultMessage:
+        "The API key was cleared when you submitted. Enter it again to retry.",
+    },
+  }),
+);
 
 type Kind = Exclude<ConnectionKind, "unknown">;
 const REGIONS = ["us-east-1", "us-east-2", "us-west-2"];
@@ -138,6 +281,7 @@ export function ConnectionForm({
   onSaved(connection: Connection): void;
   onLatest(connection: Connection): void;
 }) {
+  const intl = activeIntl();
   const editing = connection !== undefined;
   const [draft, setDraft] = useState(() =>
     initialDraft(connection, "customer_bedrock"),
@@ -157,21 +301,25 @@ export function ConnectionForm({
 
   const problem =
     !name || name.length > 64
-      ? "Enter a name of 1 to 64 characters."
+      ? intl.formatMessage(connectionFormText.problemName)
       : kind === "customer_bedrock" && !ROLE_ARN.test(draft.roleArn.trim())
-        ? "Enter the role’s ARN, such as arn:aws:iam::123456789012:role/name."
+        ? intl.formatMessage(connectionFormText.problemRoleArn, {
+            example: "arn:aws:iam::123456789012:role/name",
+          })
         : kind === "customer_openai_compatible" &&
             !validBaseUrl(draft.baseUrl.trim())
-          ? "Enter an https:// address with no credentials, query or fragment."
+          ? intl.formatMessage(connectionFormText.problemUrl)
           : needsSecret && !editing && !draft.secret
-            ? "Enter the API key."
+            ? intl.formatMessage(connectionFormText.problemSecret)
             : customer &&
                 (draft.models.length < 1 || draft.models.length > MAX_MODELS)
-              ? `Define 1 to ${MAX_MODELS} models.`
+              ? intl.formatMessage(connectionFormText.problemModelCount, {
+                  max: MAX_MODELS,
+                })
               : customer && names.some((n) => !MODEL_NAME.test(n))
-                ? "Model names use lowercase letters, numbers, dots, hyphens and underscores, and start with a letter or number."
+                ? intl.formatMessage(connectionFormText.problemModelNames)
                 : customer && new Set(names).size !== names.length
-                  ? "Each model needs its own name."
+                  ? intl.formatMessage(connectionFormText.problemModelUnique)
                   : customer &&
                       draft.models.some(
                         (m) =>
@@ -179,7 +327,7 @@ export function ConnectionForm({
                           !m.displayName.trim() ||
                           efforts(m.efforts).length === 0,
                       )
-                    ? "Give each model an upstream model, a display name and at least one reasoning effort."
+                    ? intl.formatMessage(connectionFormText.problemModelFields)
                     : undefined;
 
   const submit = async () => {
@@ -268,12 +416,18 @@ export function ConnectionForm({
       onOpenChange={(open) => !open && !pending && onClose()}
       size="wide"
       preventClose={pending}
-      title={editing ? `Edit ${connection.name}` : "New model connection"}
-      description="A connection is how a community reaches its models."
+      title={
+        editing
+          ? intl.formatMessage(connectionFormText.editTitle, {
+              name: connection.name,
+            })
+          : intl.formatMessage(connectionFormText.newTitle)
+      }
+      description={intl.formatMessage(connectionFormText.description)}
       actions={
         <>
           <Button disabled={pending} onClick={onClose}>
-            Cancel
+            {intl.formatMessage(commonText.cancel)}
           </Button>
           <Button
             type="submit"
@@ -282,7 +436,9 @@ export function ConnectionForm({
             loading={pending}
             disabled={!!problem || pending}
           >
-            {editing ? "Save changes" : "Create connection"}
+            {editing
+              ? intl.formatMessage(commonText.saveChanges)
+              : intl.formatMessage(connectionFormText.create)}
           </Button>
         </>
       }
@@ -302,12 +458,14 @@ export function ConnectionForm({
         )}
         {editing ? (
           <p className="m-0 text-body-sm text-subtle">
-            Type: {kindLabel(kind)}. The type can’t be changed.
+            {intl.formatMessage(connectionFormText.typeFixed, {
+              kind: kindLabel(kind),
+            })}
           </p>
         ) : (
           <Select
             variant="field"
-            label="Type"
+            label={intl.formatMessage(commonText.type)}
             value={kind}
             onValueChange={(value) =>
               patch({
@@ -323,7 +481,7 @@ export function ConnectionForm({
             ]}
           />
         )}
-        <Field label="Name">
+        <Field label={intl.formatMessage(commonText.name)}>
           <Input
             autoComplete="off"
             maxLength={64}
@@ -333,14 +491,14 @@ export function ConnectionForm({
         </Field>
         {kind === "aigentis_bedrock" && (
           <p className="m-0 text-body-sm text-subtle">
-            Models come from the aiGentis catalog and are billed by aiGentis.
+            {intl.formatMessage(connectionFormText.aigentisNote)}
           </p>
         )}
         {kind === "customer_bedrock" && (
           <>
             <Field
-              label="Role ARN"
-              description="The IAM role in your AWS account that Colmenis may assume."
+              label={intl.formatMessage(commonText.roleArn)}
+              description={intl.formatMessage(connectionFormText.roleArnHint)}
             >
               <Input
                 autoComplete="off"
@@ -351,7 +509,7 @@ export function ConnectionForm({
             </Field>
             <Select
               variant="field"
-              label="AWS region"
+              label={intl.formatMessage(commonText.awsRegion)}
               value={draft.region}
               onValueChange={(value) => patch({ region: value })}
               groups={[
@@ -366,14 +524,16 @@ export function ConnectionForm({
             />
             {!editing && (
               <p className="m-0 text-caption text-subtle">
-                After you create the connection, Colmenis shows the external ID
-                and trusted principal to put in the role’s trust policy.
+                {intl.formatMessage(connectionFormText.afterCreate)}
               </p>
             )}
           </>
         )}
         {kind === "customer_openai_compatible" && (
-          <Field label="Endpoint address" description="An https:// address.">
+          <Field
+            label={intl.formatMessage(connectionFormText.endpointAddress)}
+            description={intl.formatMessage(connectionFormText.endpointHint)}
+          >
             <Input
               autoComplete="off"
               spellCheck={false}
@@ -384,13 +544,17 @@ export function ConnectionForm({
         )}
         {needsSecret && (
           <Field
-            label={editing ? "Replace API key" : "API key"}
+            label={
+              editing
+                ? intl.formatMessage(connectionFormText.replaceKey)
+                : intl.formatMessage(commonText.apiKey)
+            }
             description={
               editing
                 ? connection.hasSecret
-                  ? "A key is stored and can’t be shown. Enter a new one to replace it, or leave this empty to keep it."
-                  : "No key is stored. Enter one to store it."
-                : "Stored for this connection only. It can’t be shown again."
+                  ? intl.formatMessage(connectionFormText.keyStored)
+                  : intl.formatMessage(connectionFormText.keyNone)
+                : intl.formatMessage(connectionFormText.keyNew)
             }
             optional={editing}
           >
@@ -405,14 +569,20 @@ export function ConnectionForm({
         )}
         {customer && (
           <fieldset className="m-0 grid gap-3 border-0 p-0">
-            <legend className="text-label-sm">Models</legend>
+            <legend className="text-label-sm">
+              {intl.formatMessage(commonText.models)}
+            </legend>
             {draft.models.map((model, index) => (
               <div
                 key={model.rowId}
                 className="grid gap-3 rounded-lg border border-default p-3"
               >
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label={`Model ${index + 1} name`}>
+                  <Field
+                    label={intl.formatMessage(connectionFormText.modelName, {
+                      n: index + 1,
+                    })}
+                  >
                     <Input
                       autoComplete="off"
                       spellCheck={false}
@@ -422,7 +592,12 @@ export function ConnectionForm({
                       }
                     />
                   </Field>
-                  <Field label={`Model ${index + 1} display name`}>
+                  <Field
+                    label={intl.formatMessage(
+                      connectionFormText.modelDisplayName,
+                      { n: index + 1 },
+                    )}
+                  >
                     <Input
                       autoComplete="off"
                       value={model.displayName}
@@ -431,7 +606,12 @@ export function ConnectionForm({
                       }
                     />
                   </Field>
-                  <Field label={`Model ${index + 1} upstream model`}>
+                  <Field
+                    label={intl.formatMessage(
+                      connectionFormText.modelUpstream,
+                      { n: index + 1 },
+                    )}
+                  >
                     <Input
                       autoComplete="off"
                       spellCheck={false}
@@ -442,8 +622,12 @@ export function ConnectionForm({
                     />
                   </Field>
                   <Field
-                    label={`Model ${index + 1} reasoning efforts`}
-                    description="Separated by commas."
+                    label={intl.formatMessage(connectionFormText.modelEfforts, {
+                      n: index + 1,
+                    })}
+                    description={intl.formatMessage(
+                      connectionFormText.commaSeparated,
+                    )}
                   >
                     <Input
                       autoComplete="off"
@@ -457,14 +641,19 @@ export function ConnectionForm({
                 </div>
                 <div className="flex items-center justify-between gap-3">
                   <Checkbox
-                    label="Fast inference"
+                    label={intl.formatMessage(connectionFormText.fastInference)}
                     checked={model.fast}
                     onCheckedChange={(on) => setModel(index, { fast: on })}
                   />
                   <Button
                     size="sm"
                     variant="ghost"
-                    aria-label={`Remove model ${index + 1}`}
+                    aria-label={intl.formatMessage(
+                      connectionFormText.removeModel,
+                      {
+                        n: index + 1,
+                      },
+                    )}
                     disabled={draft.models.length <= 1}
                     onClick={() =>
                       patch({
@@ -472,7 +661,8 @@ export function ConnectionForm({
                       })
                     }
                   >
-                    <TrashIcon size={16} aria-hidden="true" /> Remove
+                    <TrashIcon size={16} aria-hidden="true" />{" "}
+                    {intl.formatMessage(commonText.remove)}
                   </Button>
                 </div>
               </div>
@@ -484,7 +674,8 @@ export function ConnectionForm({
                   patch({ models: [...draft.models, blankModel()] })
                 }
               >
-                <PlusIcon size={16} aria-hidden="true" /> Add a model
+                <PlusIcon size={16} aria-hidden="true" />{" "}
+                {intl.formatMessage(connectionFormText.addModel)}
               </Button>
             </div>
           </fieldset>
@@ -495,14 +686,13 @@ export function ConnectionForm({
             {conflict && (
               <div>
                 <Button loading={reloading} onClick={() => void loadLatest()}>
-                  Load the latest changes
+                  {intl.formatMessage(commonText.loadLatest)}
                 </Button>
               </div>
             )}
             {needsSecret && !editing && !draft.secret && (
               <p className="m-0 text-caption text-subtle">
-                The API key was cleared when you submitted. Enter it again to
-                retry.
+                {intl.formatMessage(connectionFormText.keyCleared)}
               </p>
             )}
           </div>

@@ -1,6 +1,8 @@
 // A remote agent's stored sessions as the host's turn-transcript model.
 // Builderlab keeps the messages; nothing here writes or keeps them.
 import { npubEncode } from "nostr-tools/nip19";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../../i18n/intl";
 import { isMessageTool } from "../../../colmenis-mcp/message-tools";
 import { readEventBody } from "../../../features/agent-harness/turn-records";
 import {
@@ -17,6 +19,18 @@ import { terminalOutcome } from "../../../features/agents/observer";
 import type { AgentClient, AgentSession } from "../agents/client";
 import { managementTimestamp as millis } from "../management-date";
 import type { BuilderlabSession, LoginSnapshot } from "../session";
+
+const texts = defineMessages({
+  callFailed: {
+    id: "builderlabAgents.history.callFailed",
+    defaultMessage: "The model call failed.",
+  },
+  tool: { id: "builderlabAgents.history.tool", defaultMessage: "Tool" },
+  summarized: {
+    id: "builderlabAgents.history.summarized",
+    defaultMessage: "Earlier messages were summarized.",
+  },
+});
 
 type Json = Record<string, unknown>;
 type Names = (pubkey: string) => string | undefined;
@@ -206,7 +220,8 @@ export function sessionTurns(
     const events = prompts.get(id);
     const error = object(message.llm_call_error_info);
     if (error?.is_error === true)
-      turn.error = str(error.cause) || "The model call failed.";
+      turn.error =
+        str(error.cause) || activeIntl().formatMessage(texts.callFailed);
     list(message.content).forEach((content, index) => {
       const key = `${id}:${index}`;
       const text = str(object(content.text)?.text);
@@ -251,7 +266,7 @@ export function sessionTurns(
           at,
           type: "tool",
           toolCallId: callId,
-          title: title || "Tool",
+          title: title || activeIntl().formatMessage(texts.tool),
           kind: "other",
           status: str(request.error) ? "failed" : "in_progress",
           input: args ? JSON.stringify(args, null, 2) : input,
@@ -270,7 +285,7 @@ export function sessionTurns(
           id: key,
           at,
           type: "status",
-          text: "Earlier messages were summarized.",
+          text: activeIntl().formatMessage(texts.summarized),
         });
       } else if (object(content.thinking)) {
         const thought = str(object(content.thinking)?.thinking);

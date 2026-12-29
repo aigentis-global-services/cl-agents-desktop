@@ -6,20 +6,72 @@ import { Input } from "../../../shared/design-system/ui/Input";
 import { Select } from "../../../shared/design-system/ui/Select";
 import { AdminApiError, type AdminClient } from "./client";
 import type { AdminCommunity } from "./communities";
+import { commonText } from "./common-text";
 import { ErrorLine } from "./parts";
 import type { Agent } from "./schema";
 import { useIdempotencyKey, useSubmit } from "./use-submit";
 
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const duplicateText = plain(
+  defineMessages({
+    nameTaken: {
+      id: "admin.duplicateAgent.nameTaken",
+      defaultMessage:
+        "Its owner already has an agent with that name in the other community. Choose another name.",
+    },
+    quota: {
+      id: "admin.duplicateAgent.quota",
+      defaultMessage:
+        "The other community or the organization has reached its limit on agents. Delete or suspend another agent, or ask a Colmenis operator to raise the limit.",
+    },
+    invalidState: {
+      id: "admin.duplicateAgent.invalidState",
+      defaultMessage:
+        "That isn’t possible right now: the agent is already in that community, or its owner has another agent waiting to be verified.",
+    },
+    problemTarget: {
+      id: "admin.duplicateAgent.problemTarget",
+      defaultMessage: "Choose the community to copy it to.",
+    },
+    problemName: {
+      id: "admin.duplicateAgent.problemName",
+      defaultMessage: "Use at most 64 characters for the name.",
+    },
+    title: {
+      id: "admin.duplicateAgent.title",
+      defaultMessage: "Copy {name} to another community",
+    },
+    description: {
+      id: "admin.duplicateAgent.description",
+      defaultMessage:
+        "This makes a new agent there, with a new key and the same owner, who verifies it from their computer. It copies the instructions, harness and model where the other community allows them. People, channels, memory and files aren’t copied, and the original stays as it is.",
+    },
+    copyAgent: {
+      id: "admin.duplicateAgent.copyAgent",
+      defaultMessage: "Copy agent",
+    },
+    copyTo: { id: "admin.duplicateAgent.copyTo", defaultMessage: "Copy to" },
+    nameHint: {
+      id: "admin.duplicateAgent.nameHint",
+      defaultMessage: "Leave blank to keep the agent’s name.",
+    },
+  }),
+);
+
 /** What a refusal of `agents/duplicate` means here, in plain words. */
 function refusal(error: unknown): string | undefined {
   if (!(error instanceof AdminApiError)) return undefined;
+  const intl = activeIntl();
   switch (error.code) {
     case "name_taken":
-      return "Its owner already has an agent with that name in the other community. Choose another name.";
+      return intl.formatMessage(duplicateText.nameTaken);
     case "quota_exceeded":
-      return "The other community or the organization has reached its limit on agents. Delete or suspend another agent, or ask a Colmenis operator to raise the limit.";
+      return intl.formatMessage(duplicateText.quota);
     case "invalid_state":
-      return "That isn’t possible right now: the agent is already in that community, or its owner has another agent waiting to be verified.";
+      return intl.formatMessage(duplicateText.invalidState);
     default:
       return undefined;
   }
@@ -47,6 +99,7 @@ export function DuplicateAgent({
   onClose(): void;
   onDone(): void;
 }) {
+  const intl = activeIntl();
   const targets = communities.filter((c) => c.id !== agent.communityId);
   const [target, setTarget] = useState(targets[0]?.id ?? "");
   const [name, setName] = useState("");
@@ -55,9 +108,9 @@ export function DuplicateAgent({
   const formId = useId();
   const trimmed = name.trim();
   const problem = !target
-    ? "Choose the community to copy it to."
+    ? intl.formatMessage(duplicateText.problemTarget)
     : trimmed.length > 64
-      ? "Use at most 64 characters for the name."
+      ? intl.formatMessage(duplicateText.problemName)
       : undefined;
 
   const submit = async () => {
@@ -85,12 +138,12 @@ export function DuplicateAgent({
       open
       onOpenChange={(open) => !open && !pending && onClose()}
       preventClose={pending}
-      title={`Copy ${agent.name} to another community`}
-      description="This makes a new agent there, with a new key and the same owner, who verifies it from their computer. It copies the instructions, harness and model where the other community allows them. People, channels, memory and files aren’t copied, and the original stays as it is."
+      title={intl.formatMessage(duplicateText.title, { name: agent.name })}
+      description={intl.formatMessage(duplicateText.description)}
       actions={
         <>
           <Button disabled={pending} onClick={onClose}>
-            Cancel
+            {intl.formatMessage(commonText.cancel)}
           </Button>
           <Button
             type="submit"
@@ -99,7 +152,7 @@ export function DuplicateAgent({
             loading={pending}
             disabled={!!problem || pending}
           >
-            Copy agent
+            {intl.formatMessage(duplicateText.copyAgent)}
           </Button>
         </>
       }
@@ -114,7 +167,7 @@ export function DuplicateAgent({
       >
         <Select
           variant="field"
-          label="Copy to"
+          label={intl.formatMessage(duplicateText.copyTo)}
           value={target}
           onValueChange={setTarget}
           groups={[
@@ -125,9 +178,9 @@ export function DuplicateAgent({
           ]}
         />
         <Field
-          label="Name"
+          label={intl.formatMessage(commonText.name)}
           optional
-          description="Leave blank to keep the agent’s name."
+          description={intl.formatMessage(duplicateText.nameHint)}
         >
           <Input
             autoComplete="off"

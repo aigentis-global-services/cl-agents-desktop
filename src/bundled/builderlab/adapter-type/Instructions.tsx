@@ -4,6 +4,9 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
 import type { AgentViewProps } from "../../../features/agents/service";
 import { AgentExecutionNote } from "../../../features/agents/AgentExecutionNote";
 import { executionCopy } from "../../../features/agents/execution-location";
@@ -13,6 +16,49 @@ import inlineStyles from "../../../shared/InlineReference.module.css";
 import type { AgentClient, RemoteAgent } from "../agents/client";
 import { sessionSite, type BuilderlabSession } from "../session";
 import { ModelSettings } from "./ModelSettings";
+
+const messages = plain(
+  defineMessages({
+    notFound: {
+      id: "builderlabAgents.access.notFound",
+      defaultMessage: "Agent not found in this Builderlab account.",
+    },
+    activeOnly: {
+      id: "builderlabAgents.settings.activeOnly",
+      defaultMessage: "Only Active agents can have their settings edited.",
+    },
+    runsOn: {
+      id: "builderlabAgents.settings.runsOn",
+      defaultMessage:
+        "Runs on a Builderlab machine. <link>See usage and billing</link>.",
+    },
+    runtime: {
+      id: "builderlabAgents.settings.runtime",
+      defaultMessage: "Runtime",
+    },
+    hosted: {
+      id: "builderlabAgents.settings.hosted",
+      defaultMessage: "Hosted and managed by <link>Builderlab</link>.",
+    },
+    workspace: {
+      id: "builderlabAgents.settings.workspace",
+      defaultMessage: "Workspace",
+    },
+    workspaceHint: {
+      id: "builderlabAgents.settings.workspaceHint",
+      defaultMessage:
+        "Remote runtime shared with your other agents in this workspace by default. {description}",
+    },
+    scope: {
+      id: "builderlabAgents.settings.scope",
+      defaultMessage: "Session scope",
+    },
+    scopeValue: {
+      id: "builderlabAgents.settings.scopeValue",
+      defaultMessage: "One session per thread",
+    },
+  }),
+);
 
 /** Hosted settings belong to Builderlab, rather than Agents' local config. */
 export function createSettingsTab(
@@ -54,9 +100,9 @@ export function createSettingsTab(
         if (session.credential() !== credential)
           throw new DOMException("Builderlab session changed.", "AbortError");
         if (!remote)
-          throw new Error("Agent not found in this Builderlab account.");
+          throw new Error(activeIntl().formatMessage(messages.notFound));
         if (remote.status !== "Active")
-          throw new Error("Only Active agents can have their settings edited.");
+          throw new Error(activeIntl().formatMessage(messages.activeOnly));
         setLoaded({
           agent: remote,
           subject: credential.account.subject,
@@ -94,6 +140,7 @@ export function createSettingsTab(
     settingsContent,
     settingsHost,
   }: AgentViewProps) {
+    const intl = activeIntl();
     const [revision, setRevision] = useState(0);
     const login = useSyncExternalStore(session.subscribe, session.snapshot);
     const signedIn = login.status === "signed-in";
@@ -102,20 +149,19 @@ export function createSettingsTab(
         {settingsSection !== "runtime" && signedIn && (
           <AgentExecutionNote
             runtime={agent.type}
-            description={
-              <>
-                Runs on a Builderlab machine.{" "}
+            description={intl.formatMessage(messages.runsOn, {
+              link: (label) => (
                 <a
+                  key="usage"
                   className={inlineStyles.link}
                   href={sessionSite(session)}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  See usage and billing
+                  {label}
                 </a>
-                .
-              </>
-            }
+              ),
+            })}
           />
         )}
         {settingsSection !== "runtime" && (
@@ -132,31 +178,32 @@ export function createSettingsTab(
           <>
             <SettingsGroup>
               <PreferenceRow
-                title="Runtime"
-                subtitle={
-                  <>
-                    Hosted and managed by{" "}
+                title={intl.formatMessage(messages.runtime)}
+                subtitle={intl.formatMessage(messages.hosted, {
+                  link: (label) => (
                     <a
+                      key="builderlab"
                       className={inlineStyles.link}
                       href={sessionSite(session)}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      Builderlab
+                      {label}
                     </a>
-                    .
-                  </>
-                }
+                  ),
+                })}
               />
               {signedIn && (
                 <PreferenceRow
-                  title="Workspace"
-                  subtitle={`Remote runtime shared with your other agents in this workspace by default. ${executionCopy.remote.description}`}
+                  title={intl.formatMessage(messages.workspace)}
+                  subtitle={intl.formatMessage(messages.workspaceHint, {
+                    description: executionCopy.remote.description,
+                  })}
                 />
               )}
               <PreferenceRow
-                title="Session scope"
-                subtitle="One session per thread"
+                title={intl.formatMessage(messages.scope)}
+                subtitle={intl.formatMessage(messages.scopeValue)}
               />
             </SettingsGroup>
             {settingsContent}

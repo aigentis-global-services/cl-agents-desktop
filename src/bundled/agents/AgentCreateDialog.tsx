@@ -10,6 +10,9 @@ import {
   useRef,
   useState,
 } from "react";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
 import {
   creatableTypes,
   localAgentsEnabled,
@@ -75,6 +78,177 @@ import { RemoteAgentIntroduction } from "./RemoteAgentIntroduction";
 
 const message = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
+
+const messages = plain(
+  defineMessages({
+    setUpFirstTip: {
+      id: "agentCreation.dialog.setUpFirstTip",
+      defaultMessage: "Set up Goose, Codex or Claude first.",
+    },
+    labelModel: {
+      id: "agentCreation.dialog.label.model",
+      defaultMessage: "Model",
+    },
+    labelEffort: {
+      id: "agentCreation.dialog.label.effort",
+      defaultMessage: "Thinking",
+    },
+    labelScope: {
+      id: "agentCreation.dialog.label.scope",
+      defaultMessage: "Session scope",
+    },
+    labelWorkspace: {
+      id: "agentCreation.dialog.label.workspace",
+      defaultMessage: "Workspace",
+    },
+    labelVoice: {
+      id: "agentCreation.dialog.label.voice",
+      defaultMessage: "Huddle voice",
+    },
+    labelApps: {
+      id: "agentCreation.dialog.label.apps",
+      defaultMessage: "Codex apps and plugins",
+    },
+    labelCompactAt: {
+      id: "agentCreation.dialog.label.compactAt",
+      defaultMessage: "Auto-compact at",
+    },
+    scopeValue: {
+      id: "agentCreation.dialog.value.scope",
+      defaultMessage: "One session per {scope}",
+    },
+    on: { id: "agentCreation.dialog.value.on", defaultMessage: "On" },
+    off: { id: "agentCreation.dialog.value.off", defaultMessage: "Off" },
+    tokens: {
+      id: "agentCreation.dialog.value.tokens",
+      defaultMessage: "{thousands}K tokens",
+    },
+    harnessDefault: {
+      id: "agentCreation.dialog.value.harnessDefault",
+      defaultMessage: "Harness default",
+    },
+    recommended: {
+      id: "agentCreation.dialog.value.recommended",
+      defaultMessage: "Recommended",
+    },
+    default: {
+      id: "agentCreation.dialog.value.default",
+      defaultMessage: "Default",
+    },
+    proposedSettings: {
+      id: "agentCreation.dialog.proposedSettings",
+      defaultMessage: "Proposed settings",
+    },
+    changeTo: { id: "agentCreation.dialog.changeTo", defaultMessage: "to" },
+    settingsMatch: {
+      id: "agentCreation.dialog.settingsMatch",
+      defaultMessage: "The proposed settings match the saved settings.",
+    },
+    pictureWait: {
+      id: "agentCreation.dialog.pictureWait",
+      defaultMessage: "Wait for the picture to finish preparing",
+    },
+    nameTheAgent: {
+      id: "agentCreation.dialog.nameTheAgent",
+      defaultMessage: "Name the agent",
+    },
+    addName: {
+      id: "agentCreation.dialog.addName",
+      defaultMessage: "Add a name to create your agent",
+    },
+    notReady: {
+      id: "agentCreation.dialog.notReady",
+      defaultMessage: "{harness} isn’t ready on this computer.",
+    },
+    cannotCheck: {
+      id: "agentCreation.dialog.cannotCheck",
+      defaultMessage:
+        "Couldn’t check whether {harness} can make this agent. Try again.",
+    },
+    harness: { id: "agentCreation.dialog.harness", defaultMessage: "Harness" },
+    remote: { id: "agentCreation.dialog.remote", defaultMessage: "Remote" },
+    local: { id: "agentCreation.dialog.local", defaultMessage: "Local" },
+    model: { id: "agentCreation.dialog.model", defaultMessage: "Model" },
+    thinking: {
+      id: "agentCreation.dialog.thinking",
+      defaultMessage: "Thinking",
+    },
+    meetRemote: {
+      id: "agentCreation.dialog.meetRemote",
+      defaultMessage: "Meet your remote agent",
+    },
+    editNamed: {
+      id: "agentCreation.dialog.editNamed",
+      defaultMessage: "Edit {name}",
+    },
+    createAgent: {
+      id: "agentCreation.dialog.createAgent",
+      defaultMessage: "Create agent",
+    },
+    proposedChanges: {
+      id: "agentCreation.dialog.proposedChanges",
+      defaultMessage:
+        "{name} proposed these changes. Nothing changes until you save.",
+    },
+    requested: {
+      id: "agentCreation.dialog.requested",
+      defaultMessage:
+        "{name} requested this agent. Review its settings before creating it.",
+    },
+    fromCard: {
+      id: "agentCreation.dialog.fromCard",
+      defaultMessage:
+        "From an agent card. Review its settings before creating it.",
+    },
+    backToSettings: {
+      id: "agentCreation.dialog.backToSettings",
+      defaultMessage: "Back to agent settings",
+    },
+    close: { id: "agentCreation.dialog.close", defaultMessage: "Close" },
+    back: { id: "agentCreation.dialog.back", defaultMessage: "Back" },
+    letsGo: { id: "agentCreation.dialog.letsGo", defaultMessage: "Let’s go" },
+    saveChanges: {
+      id: "agentCreation.dialog.saveChanges",
+      defaultMessage: "Save changes",
+    },
+    newAgent: {
+      id: "agentCreation.dialog.newAgent",
+      defaultMessage: "New agent",
+    },
+    identity: {
+      id: "agentCreation.dialog.identity",
+      defaultMessage: "Identity",
+    },
+    name: { id: "agentCreation.dialog.name", defaultMessage: "Name" },
+    aiConfiguration: {
+      id: "agentCreation.dialog.aiConfiguration",
+      defaultMessage: "AI configuration",
+    },
+    setUpFirst: {
+      id: "agentCreation.dialog.setUpFirstTitle",
+      defaultMessage: "One thing to set up first",
+    },
+    setUpFirstHint: {
+      id: "agentCreation.dialog.setUpFirstHint",
+      defaultMessage:
+        "Set up a local harness for Automatic, or choose Custom to select another harness.",
+    },
+    setUp: { id: "agentCreation.dialog.setUp", defaultMessage: "Set up" },
+    cannotCheckNow: {
+      id: "agentCreation.dialog.cannotCheckNow",
+      defaultMessage: "Couldn’t check whether {harness} can make this agent.",
+    },
+    retry: { id: "agentCreation.dialog.retry", defaultMessage: "Retry" },
+    settingsUnavailable: {
+      id: "agentCreation.dialog.settingsUnavailable",
+      defaultMessage: "Settings are unavailable for this harness.",
+    },
+    setUpLater: {
+      id: "agentCreation.dialog.setUpLater",
+      defaultMessage: "Set it up after it is made.",
+    },
+  }),
+);
 // Focused controls and save errors must clear the dialog's sticky chrome.
 const reveal = (element: HTMLElement | null) => {
   if (!element) return;
@@ -168,7 +342,9 @@ const SetUpFirst = ({
   children: ReactElement<Pick<AriaAttributes, "aria-describedby">>;
 }>) =>
   when ? (
-    <Tooltip content="Set up Goose, Codex or Claude first.">{children}</Tooltip>
+    <Tooltip content={activeIntl().formatMessage(messages.setUpFirstTip)}>
+      {children}
+    </Tooltip>
   ) : (
     children
   );
@@ -192,35 +368,47 @@ function ProposedSettings({
   proposed: AgentSettingsProposal;
   draft: unknown;
 }) {
+  const intl = activeIntl();
   const headingId = useId();
   const current = (saved ?? {}) as AgentSettingsProposal;
   const next = (draft ?? {}) as AgentSettingsProposal;
   const leavingRecommended = onRecommended(current) && !onRecommended(next);
   const labels = {
-    model: "Model",
-    effort: "Thinking",
-    scope: "Session scope",
-    workspace: "Workspace",
-    voice: "Huddle voice",
-    apps: "Codex apps and plugins",
-    compactAt: "Auto-compact at",
+    model: intl.formatMessage(messages.labelModel),
+    effort: intl.formatMessage(messages.labelEffort),
+    scope: intl.formatMessage(messages.labelScope),
+    workspace: intl.formatMessage(messages.labelWorkspace),
+    voice: intl.formatMessage(messages.labelVoice),
+    apps: intl.formatMessage(messages.labelApps),
+    compactAt: intl.formatMessage(messages.labelCompactAt),
   } as const;
   const value = (settings: AgentSettingsProposal, key: keyof typeof labels) => {
     if (key === "scope")
-      return `One session per ${sessionScope(settings.scope)}`;
-    if (key === "apps") return settings.apps === true ? "On" : "Off";
+      return intl.formatMessage(messages.scopeValue, {
+        scope: sessionScope(settings.scope),
+      });
+    if (key === "apps")
+      return intl.formatMessage(
+        settings.apps === true ? messages.on : messages.off,
+      );
     if (key === "compactAt") {
       const tokens = compactAt(settings.compactAt);
-      return tokens ? `${tokens / 1000}K tokens` : "Harness default";
+      return tokens
+        ? intl.formatMessage(messages.tokens, {
+            thousands: String(tokens / 1000),
+          })
+        : intl.formatMessage(messages.harnessDefault);
     }
     if (key === "workspace")
       return typeof settings.workspace === "string" && settings.workspace.trim()
         ? settings.workspace.trim()
         : "~/.colmenis";
     if ((key === "model" || key === "effort") && onRecommended(settings))
-      return "Recommended";
+      return intl.formatMessage(messages.recommended);
     const text = settings[key];
-    return typeof text === "string" && text ? text : "Default";
+    return typeof text === "string" && text
+      ? text
+      : intl.formatMessage(messages.default);
   };
   const rows = (Object.keys(labels) as (keyof typeof labels)[]).flatMap(
     (key) => {
@@ -240,7 +428,7 @@ function ProposedSettings({
         ref={headingRef}
         id={headingId}
         level={2}
-        title="Proposed settings"
+        title={intl.formatMessage(messages.proposedSettings)}
         tabIndex={-1}
       />
       {rows.length ? (
@@ -253,7 +441,10 @@ function ProposedSettings({
                 <>
                   {before}
                   <span aria-hidden="true"> → </span>
-                  <span className="sr-only"> to </span>
+                  <span className="sr-only">
+                    {" "}
+                    {intl.formatMessage(messages.changeTo)}{" "}
+                  </span>
                   {after}
                 </>
               }
@@ -262,7 +453,7 @@ function ProposedSettings({
         </SettingsGroup>
       ) : (
         <p className="m-0 text-body-sm text-subtle">
-          The proposed settings match the saved settings.
+          {intl.formatMessage(messages.settingsMatch)}
         </p>
       )}
     </section>
@@ -300,6 +491,7 @@ export function AgentCreateDialog({
     onSave(input: NewAgent): Promise<void>;
   }>;
 }) {
+  const intl = activeIntl();
   // A new agent may take only the types this build allows; editing keeps an
   // existing agent's own, local or not.
   const types = update ? registered : creatableTypes(registered);
@@ -566,12 +758,12 @@ export function AgentCreateDialog({
   const create = async (introduced = false, settings?: { config: unknown }) => {
     if (!type || pending || waiting || (!settings && !canCreate)) return;
     if (avatarBusy) {
-      if (settings) throw new Error("Wait for the picture to finish preparing");
+      if (settings) throw new Error(intl.formatMessage(messages.pictureWait));
       return;
     }
     if (!name.trim()) {
       namePrompt.prompt();
-      if (settings) throw new Error("Name the agent");
+      if (settings) throw new Error(intl.formatMessage(messages.nameTheAgent));
       return;
     }
     if (!update && type.remote && !introduced) {
@@ -585,7 +777,9 @@ export function AgentCreateDialog({
       // A check that fails or takes too long counts as not ready.
       if (picked && !(await bounded(pick.type.recommends?.(pick.candidate)))) {
         setAsked((count) => count + 1);
-        setError(`${pick.type.title} isn’t ready on this computer.`);
+        setError(
+          intl.formatMessage(messages.notReady, { harness: pick.type.title }),
+        );
         setPending(false);
         return;
       }
@@ -596,7 +790,7 @@ export function AgentCreateDialog({
         setError(
           admitted.state === "held"
             ? admitted.reason
-            : `Couldn’t check whether ${type.title} can make this agent. Try again.`,
+            : intl.formatMessage(messages.cannotCheck, { harness: type.title }),
         );
         setPending(false);
         return;
@@ -632,11 +826,11 @@ export function AgentCreateDialog({
   const harnessControl = (
     <PreferenceRow
       id={harnessId}
-      title="Harness"
+      title={intl.formatMessage(messages.harness)}
       trailing={
         <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
           <Select
-            label="Harness"
+            label={intl.formatMessage(messages.harness)}
             variant="compact"
             align="end"
             value={type?.key ?? ""}
@@ -644,7 +838,9 @@ export function AgentCreateDialog({
             disabled={pending || choices.length < 2}
             groups={[true, false]
               .map((remote) => ({
-                label: remote ? "Remote" : "Local",
+                label: intl.formatMessage(
+                  remote ? messages.remote : messages.local,
+                ),
                 options: choices
                   .filter((item) => Boolean(item.remote) === remote)
                   .map((item) => ({
@@ -683,7 +879,7 @@ export function AgentCreateDialog({
       {harnessControl}
       {Model && (
         <PreferenceRow
-          title="Model"
+          title={intl.formatMessage(messages.model)}
           trailing={
             <Model
               key={type.key}
@@ -698,7 +894,7 @@ export function AgentCreateDialog({
       )}
       {Thinking && (
         <PreferenceRow
-          title="Thinking"
+          title={intl.formatMessage(messages.thinking)}
           trailing={
             <Thinking
               key={type.key}
@@ -723,24 +919,32 @@ export function AgentCreateDialog({
       }}
       title={
         showRemoteIntro
-          ? "Meet your remote agent"
+          ? intl.formatMessage(messages.meetRemote)
           : edited
-            ? `Edit ${edited.name}`
-            : "Create agent"
+            ? intl.formatMessage(messages.editNamed, { name: edited.name })
+            : intl.formatMessage(messages.createAgent)
       }
       description={
         showRemoteIntro
           ? undefined
           : update
-            ? `${update.request.requesterName} proposed these changes. Nothing changes until you save.`
+            ? intl.formatMessage(messages.proposedChanges, {
+                name: update.request.requesterName,
+              })
             : request
-              ? `${request.requesterName} requested this agent. Review its settings before creating it.`
+              ? intl.formatMessage(messages.requested, {
+                  name: request.requesterName,
+                })
               : draft
-                ? "From an agent card. Review its settings before creating it."
+                ? intl.formatMessage(messages.fromCard)
                 : undefined
       }
       size={showRemoteIntro ? "compact" : "default"}
-      closeLabel={showRemoteIntro ? "Back to agent settings" : "Close"}
+      closeLabel={
+        showRemoteIntro
+          ? intl.formatMessage(messages.backToSettings)
+          : intl.formatMessage(messages.close)
+      }
       height="content"
       chromeSpacing="padded"
       initialFocus={reviewingSettings ? proposalHeading : nameField}
@@ -759,7 +963,7 @@ export function AgentCreateDialog({
               disabled={pending}
               onClick={() => setShowRemoteIntro(false)}
             >
-              Back
+              {intl.formatMessage(messages.back)}
             </Button>
             <Button
               ref={introContinue}
@@ -768,7 +972,7 @@ export function AgentCreateDialog({
               disabled={!canCreate || avatarBusy}
               onClick={() => void create(true)}
             >
-              Let’s go
+              {intl.formatMessage(messages.letsGo)}
             </Button>
           </>
         ) : reviewingSettings ? (
@@ -792,7 +996,9 @@ export function AgentCreateDialog({
                 !name.trim()
               }
             >
-              {update ? "Save changes" : "Create agent"}
+              {update
+                ? intl.formatMessage(messages.saveChanges)
+                : intl.formatMessage(messages.createAgent)}
             </Button>
           </SetUpFirst>
         )
@@ -808,8 +1014,8 @@ export function AgentCreateDialog({
           reviewingSettings
             ? undefined
             : edited
-              ? `Edit ${edited.name}`
-              : "New agent"
+              ? intl.formatMessage(messages.editNamed, { name: edited.name })
+              : intl.formatMessage(messages.newAgent)
         }
         onFocusCapture={
           reviewingSettings
@@ -837,7 +1043,10 @@ export function AgentCreateDialog({
               draft={proposedConfig}
             />
           )}
-          <section aria-label="Identity" className={styles.profileIdentity}>
+          <section
+            aria-label={intl.formatMessage(messages.identity)}
+            className={styles.profileIdentity}
+          >
             <div>
               <AgentAvatarPicker
                 name={name}
@@ -856,19 +1065,19 @@ export function AgentCreateDialog({
           </section>
           <div>
             <Field
-              label="Name"
+              label={intl.formatMessage(messages.name)}
               error={
                 namePrompt.attempts
                   ? update
-                    ? "Name the agent"
-                    : "Add a name to create your agent"
+                    ? intl.formatMessage(messages.nameTheAgent)
+                    : intl.formatMessage(messages.addName)
                   : undefined
               }
             >
               <div ref={nameControl}>
                 <Input
                   ref={nameField}
-                  placeholder="Name"
+                  placeholder={intl.formatMessage(messages.name)}
                   value={name}
                   disabled={pending}
                   onKeyDown={
@@ -895,7 +1104,7 @@ export function AgentCreateDialog({
             </Field>
           </div>
           <section
-            aria-label="AI configuration"
+            aria-label={intl.formatMessage(messages.aiConfiguration)}
             className={styles.configuration}
             onFocusCapture={(event) =>
               reveal(event.target instanceof HTMLElement ? event.target : null)
@@ -959,8 +1168,8 @@ export function AgentCreateDialog({
                 {nothingSetUp && (
                   <PreferenceRow
                     icon={<PlugIcon size={20} aria-hidden="true" />}
-                    title="One thing to set up first"
-                    subtitle="Set up a local harness for Automatic, or choose Custom to select another harness."
+                    title={intl.formatMessage(messages.setUpFirst)}
+                    subtitle={intl.formatMessage(messages.setUpFirstHint)}
                     trailing={
                       openSettings && (
                         <Button
@@ -968,7 +1177,7 @@ export function AgentCreateDialog({
                           size="sm"
                           onClick={() => openSettings("agents")}
                         >
-                          Set up
+                          {intl.formatMessage(messages.setUp)}
                         </Button>
                       )
                     }
@@ -997,7 +1206,7 @@ export function AgentCreateDialog({
                     size="sm"
                     onClick={() => setSettingUp(true)}
                   >
-                    Set up
+                    {intl.formatMessage(messages.setUp)}
                   </Button>
                 )}
               </p>
@@ -1007,9 +1216,11 @@ export function AgentCreateDialog({
                 role="status"
                 className="m-0 flex items-center gap-2 text-body-sm"
               >
-                Couldn’t check whether {type.title} can make this agent.
+                {intl.formatMessage(messages.cannotCheckNow, {
+                  harness: type.title,
+                })}
                 <Button size="sm" onClick={retry}>
-                  Retry
+                  {intl.formatMessage(messages.retry)}
                 </Button>
               </p>
             )}
@@ -1039,7 +1250,7 @@ export function AgentCreateDialog({
             ) : (
               <p role="alert" className="m-0 text-body-sm text-danger">
                 {edited?.configProblem ??
-                  "Settings are unavailable for this harness."}
+                  intl.formatMessage(messages.settingsUnavailable)}
               </p>
             )
           ) : Create ? (
@@ -1054,7 +1265,7 @@ export function AgentCreateDialog({
             />
           ) : (
             <p className="m-0 text-body-sm text-secondary">
-              Set it up after it is made.
+              {intl.formatMessage(messages.setUpLater)}
             </p>
           )}
           {preview && type && (

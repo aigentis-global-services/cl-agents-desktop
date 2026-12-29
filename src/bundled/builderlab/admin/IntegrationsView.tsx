@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { defineMessages, type MessageDescriptor } from "react-intl";
 import { AlertDialog } from "../../../shared/design-system/ui/AlertDialog";
 import { Badge } from "../../../shared/design-system/ui/Badge";
 import { Button } from "../../../shared/design-system/ui/Button";
@@ -15,6 +16,7 @@ import {
   integrationFailureText,
   keyAge,
 } from "./integration-text";
+import { commonText } from "./common-text";
 import { IntegrationForm } from "./IntegrationForm";
 import { ErrorLine, LoadFailure } from "./parts";
 import {
@@ -28,25 +30,235 @@ import { useCommunityShares } from "./use-community-shares";
 import { useLoad } from "./use-load";
 import { useSubmit } from "./use-submit";
 
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const integrationsText = plain(
+  defineMessages({
+    checkOk: { id: "admin.integrations.checkOk", defaultMessage: "Readable" },
+    checkCanWrite: {
+      id: "admin.integrations.checkCanWrite",
+      defaultMessage:
+        "Readable, and the Odoo user can also write here. Use a read-only user",
+    },
+    checkNotPermitted: {
+      id: "admin.integrations.checkNotPermitted",
+      defaultMessage: "The Odoo user can’t read this",
+    },
+    checkUnavailable: {
+      id: "admin.integrations.checkUnavailable",
+      defaultMessage: "The Odoo app or a field is missing",
+    },
+    checkUnknown: {
+      id: "admin.integrations.checkUnknown",
+      defaultMessage: "Not checked",
+    },
+    loading: {
+      id: "admin.integrations.loading",
+      defaultMessage: "Loading integrations",
+    },
+    loadWhat: {
+      id: "admin.integrations.loadWhat",
+      defaultMessage: "integrations",
+    },
+    loadWhatCommunity: {
+      id: "admin.integrations.loadWhatCommunity",
+      defaultMessage: "the community’s integrations",
+    },
+    removedCommunity: {
+      id: "admin.integrations.removedCommunity",
+      defaultMessage: "A removed community",
+    },
+    subtitleCommunity: {
+      id: "admin.integrations.subtitleCommunity",
+      defaultMessage: "Lets agents of {name} read your Odoo, never change it.",
+    },
+    subtitleAll: {
+      id: "admin.integrations.subtitleAll",
+      defaultMessage:
+        "Lets agents of chosen communities read your Odoo, never change it.",
+    },
+    connectOdoo: {
+      id: "admin.integrations.connectOdoo",
+      defaultMessage: "Connect Odoo",
+    },
+    adminConnects: {
+      id: "admin.integrations.adminConnects",
+      defaultMessage:
+        "An organization administrator connects and changes Odoo accounts.",
+    },
+    communitiesFailed: {
+      id: "admin.integrations.communitiesFailed",
+      defaultMessage:
+        "Communities couldn’t be loaded, so integrations can’t be connected or edited right now.",
+    },
+    emptyTitle: {
+      id: "admin.integrations.emptyTitle",
+      defaultMessage: "No Odoo integrations yet",
+    },
+    emptyReadOnly: {
+      id: "admin.integrations.emptyReadOnly",
+      defaultMessage: "No Odoo account is shared with this community yet.",
+    },
+    emptyDescription: {
+      id: "admin.integrations.emptyDescription",
+      defaultMessage:
+        "Connect an Odoo with a dedicated user’s API key, then choose the areas and the communities whose agents may read it.",
+    },
+    testAria: {
+      id: "admin.integrations.testAria",
+      defaultMessage: "Test connection {name}",
+    },
+    test: { id: "admin.integrations.test", defaultMessage: "Test connection" },
+    editAria: {
+      id: "admin.integrations.editAria",
+      defaultMessage: "Edit {name}",
+    },
+    disconnectAria: {
+      id: "admin.integrations.disconnectAria",
+      defaultMessage: "Disconnect {name}",
+    },
+    disconnect: {
+      id: "admin.integrations.disconnect",
+      defaultMessage: "Disconnect",
+    },
+    odooVersion: {
+      id: "admin.integrations.odooVersion",
+      defaultMessage: "Odoo {version}",
+    },
+    odooUser: {
+      id: "admin.integrations.odooUser",
+      defaultMessage: "Odoo user {name}",
+    },
+    statusActive: {
+      id: "admin.integrations.statusActive",
+      defaultMessage: "Active",
+    },
+    statusFailed: {
+      id: "admin.integrations.statusFailed",
+      defaultMessage: "Failed",
+    },
+    statusUnknown: {
+      id: "admin.integrations.statusUnknown",
+      defaultMessage: "Status unknown",
+    },
+    enabled: { id: "admin.integrations.enabled", defaultMessage: "Enabled" },
+    disabled: { id: "admin.integrations.disabled", defaultMessage: "Disabled" },
+    keyAdminRights: {
+      id: "admin.integrations.keyAdminRights",
+      defaultMessage: "Key has admin rights",
+    },
+    riskAcceptedOn: {
+      id: "admin.integrations.riskAcceptedOn",
+      defaultMessage: "The Settings-right risk was accepted on {date}.",
+    },
+    riskAccepted: {
+      id: "admin.integrations.riskAccepted",
+      defaultMessage: "The Settings-right risk was accepted.",
+    },
+    envStaging: {
+      id: "admin.integrations.envStaging",
+      defaultMessage: "Staging",
+    },
+    envProduction: {
+      id: "admin.integrations.envProduction",
+      defaultMessage: "Production",
+    },
+    envUnknown: {
+      id: "admin.integrations.envUnknown",
+      defaultMessage: "Environment unknown",
+    },
+    database: {
+      id: "admin.integrations.database",
+      defaultMessage: "Database {name}",
+    },
+    communities: {
+      id: "admin.integrations.communities",
+      defaultMessage: "Communities: {names}",
+    },
+    noCommunity: {
+      id: "admin.integrations.noCommunity",
+      defaultMessage: "No community can read it yet",
+    },
+    notCheckedYet: {
+      id: "admin.integrations.notCheckedYet",
+      defaultMessage: "Not checked yet",
+    },
+    checkedAt: {
+      id: "admin.integrations.checkedAt",
+      defaultMessage: "{reason} ({when})",
+    },
+    lastCheckWorkedOn: {
+      id: "admin.integrations.lastCheckWorkedOn",
+      defaultMessage: "Last check worked on {when}",
+    },
+    lastCheckWorked: {
+      id: "admin.integrations.lastCheckWorked",
+      defaultMessage: "Last check worked",
+    },
+    checkResultUnknown: {
+      id: "admin.integrations.checkResultUnknown",
+      defaultMessage: "Check result unknown",
+    },
+    areaLine: {
+      id: "admin.integrations.areaLine",
+      defaultMessage: "{area}: {result}",
+    },
+    noAreaShared: {
+      id: "admin.integrations.noAreaShared",
+      defaultMessage: "No area is shared yet",
+    },
+    keyChanged: {
+      id: "admin.integrations.keyChanged",
+      defaultMessage: "Key changed {age}",
+    },
+    keyExpiresOn: {
+      id: "admin.integrations.keyExpiresOn",
+      defaultMessage: "Key expires on {date}",
+    },
+    tools: { id: "admin.integrations.tools", defaultMessage: "Tools: {tools}" },
+    returns: {
+      id: "admin.integrations.returns",
+      defaultMessage: "Returns: {fields}",
+    },
+    catalogNote: {
+      id: "admin.integrations.catalogNote",
+      defaultMessage:
+        "An area also shows the names of linked records: Sales shows the customer’s name without Contacts. Colmenis never returns salaries, bank accounts, costs and margins, passwords or tokens, attachments, notes or street addresses.",
+    },
+    disconnectTitle: {
+      id: "admin.integrations.disconnectTitle",
+      defaultMessage: "Disconnect {name}?",
+    },
+    disconnectDescription: {
+      id: "admin.integrations.disconnectDescription",
+      defaultMessage:
+        "Agents can no longer read this Odoo, the stored key is destroyed, and the agents of its communities restart, which interrupts what they are doing. To stop access at once whatever Colmenis does, also delete the key in Odoo: that is the emergency stop.",
+    },
+  }),
+);
+
 type Dialogs =
   | { kind: "connect" }
   | { kind: "edit"; integration: Integration; notice?: string }
   | { kind: "disconnect"; integration: Integration };
 
 const AREA_NAMES = {
-  contacts: "Contacts",
-  sales: "Sales",
-  inventory: "Inventory",
+  contacts: commonText.areaContacts,
+  sales: commonText.areaSales,
+  inventory: commonText.areaInventory,
 };
-const CHECK_TEXT: Record<AreaCheck, string> = {
-  ok: "Readable",
-  can_write:
-    "Readable, and the Odoo user can also write here. Use a read-only user",
-  not_permitted: "The Odoo user can’t read this",
-  unavailable: "The Odoo app or a field is missing",
-  unknown: "Not checked",
+const CHECK_TEXT: Record<AreaCheck, MessageDescriptor> = {
+  ok: integrationsText.checkOk,
+  can_write: integrationsText.checkCanWrite,
+  not_permitted: integrationsText.checkNotPermitted,
+  unavailable: integrationsText.checkUnavailable,
+  unknown: integrationsText.checkUnknown,
 };
-const title = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const title = (text: string) =>
+  text in AREA_NAMES
+    ? activeIntl().formatMessage(AREA_NAMES[text as keyof typeof AREA_NAMES])
+    : text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Odoo integrations: connect, choose areas and communities, test, edit, disconnect. */
 export function IntegrationsView({
@@ -63,6 +275,7 @@ export function IntegrationsView({
    * organization administrator's: a community administrator only reads. */
   readOnly?: boolean;
 }) {
+  const intl = activeIntl();
   const loaded = useLoad(
     (signal) => client.listIntegrations(orgId, signal),
     orgId,
@@ -89,7 +302,10 @@ export function IntegrationsView({
 
   if (loaded.state.kind === "loading")
     return (
-      <LoadingRegion pending label="Loading integrations">
+      <LoadingRegion
+        pending
+        label={intl.formatMessage(integrationsText.loading)}
+      >
         <div className="min-h-24" />
       </LoadingRegion>
     );
@@ -98,12 +314,15 @@ export function IntegrationsView({
       <LoadFailure
         error={loaded.state.error}
         onRetry={loaded.reload}
-        what="integrations"
+        what={intl.formatMessage(integrationsText.loadWhat)}
       />
     );
   if (shares.kind === "loading")
     return (
-      <LoadingRegion pending label="Loading integrations">
+      <LoadingRegion
+        pending
+        label={intl.formatMessage(integrationsText.loading)}
+      >
         <div className="min-h-24" />
       </LoadingRegion>
     );
@@ -112,7 +331,7 @@ export function IntegrationsView({
       <LoadFailure
         error={shares.error}
         onRetry={loaded.reload}
-        what="the community’s integrations"
+        what={intl.formatMessage(integrationsText.loadWhatCommunity)}
       />
     );
   const { catalog } = loaded.state.value;
@@ -125,7 +344,8 @@ export function IntegrationsView({
   const known = workspaces.state.kind === "ready" ? workspaces.state.value : [];
   const canChange = !readOnly && workspaces.state.kind === "ready";
   const nameOf = (id: string) =>
-    known.find((w) => w.workspaceId === id)?.name ?? "A removed community";
+    known.find((w) => w.workspaceId === id)?.name ??
+    intl.formatMessage(integrationsText.removedCommunity);
   const close = () => setDialog(undefined);
   const verify = async (integration: Integration) => {
     setVerifying(integration.integrationId);
@@ -149,8 +369,10 @@ export function IntegrationsView({
         title="Odoo"
         subtitle={
           community
-            ? `Lets agents of ${community.name} read your Odoo, never change it.`
-            : "Lets agents of chosen communities read your Odoo, never change it."
+            ? intl.formatMessage(integrationsText.subtitleCommunity, {
+                name: community.name,
+              })
+            : intl.formatMessage(integrationsText.subtitleAll)
         }
         actions={
           readOnly ? undefined : (
@@ -159,31 +381,31 @@ export function IntegrationsView({
               disabled={!canChange}
               onClick={() => setDialog({ kind: "connect" })}
             >
-              <PlusIcon size={16} aria-hidden="true" /> Connect Odoo
+              <PlusIcon size={16} aria-hidden="true" />{" "}
+              {intl.formatMessage(integrationsText.connectOdoo)}
             </Button>
           )
         }
       />
       {readOnly && (
         <p className="m-0 text-body-sm text-subtle">
-          An organization administrator connects and changes Odoo accounts.
+          {intl.formatMessage(integrationsText.adminConnects)}
         </p>
       )}
       {!readOnly && workspaces.state.kind === "failed" && (
         <p className="m-0 text-body-sm text-subtle">
-          Communities couldn’t be loaded, so integrations can’t be connected or
-          edited right now.
+          {intl.formatMessage(integrationsText.communitiesFailed)}
         </p>
       )}
       {failure !== undefined && <ErrorLine error={failure} />}
       {integrations.length === 0 ? (
         <EmptyState
           icon={<LinkIcon size={24} aria-hidden="true" />}
-          title="No Odoo integrations yet"
+          title={intl.formatMessage(integrationsText.emptyTitle)}
           description={
             readOnly
-              ? "No Odoo account is shared with this community yet."
-              : "Connect an Odoo with a dedicated user’s API key, then choose the areas and the communities whose agents may read it."
+              ? intl.formatMessage(integrationsText.emptyReadOnly)
+              : intl.formatMessage(integrationsText.emptyDescription)
           }
         />
       ) : (
@@ -204,29 +426,42 @@ export function IntegrationsView({
                     <>
                       <Button
                         size="sm"
-                        aria-label={`Test connection ${integration.name}`}
+                        aria-label={intl.formatMessage(
+                          integrationsText.testAria,
+                          {
+                            name: integration.name,
+                          },
+                        )}
                         loading={verifying === integration.integrationId}
                         onClick={() => void verify(integration)}
                       >
-                        Test connection
+                        {intl.formatMessage(integrationsText.test)}
                       </Button>
                       <Button
                         size="sm"
-                        aria-label={`Edit ${integration.name}`}
+                        aria-label={intl.formatMessage(
+                          integrationsText.editAria,
+                          {
+                            name: integration.name,
+                          },
+                        )}
                         disabled={!canChange}
                         onClick={() => setDialog({ kind: "edit", integration })}
                       >
-                        Edit
+                        {intl.formatMessage(commonText.edit)}
                       </Button>
                       <Button
                         size="sm"
                         variant="destructive"
-                        aria-label={`Disconnect ${integration.name}`}
+                        aria-label={intl.formatMessage(
+                          integrationsText.disconnectAria,
+                          { name: integration.name },
+                        )}
                         onClick={() =>
                           setDialog({ kind: "disconnect", integration })
                         }
                       >
-                        Disconnect
+                        {intl.formatMessage(integrationsText.disconnect)}
                       </Button>
                     </>
                   )
@@ -259,8 +494,7 @@ export function IntegrationsView({
             setDialog({
               kind: "edit",
               integration: latest,
-              notice:
-                "This is the latest version. Your earlier changes weren’t saved; make them again if you still want them.",
+              notice: intl.formatMessage(commonText.latestNotice),
             });
           }}
           onGone={() => {
@@ -292,14 +526,21 @@ function IntegrationFacts({
   integration: Integration;
   nameOf: ((id: string) => string) | undefined;
 }) {
+  const intl = activeIntl();
   const check = integration.lastVerification;
   const when = managementDate(check?.at);
   const age = keyAge(integration.secretUpdatedAt);
   const expires = integration.secretExpiresAt;
   const warning = expiryWarning(expires);
   const about = [
-    check?.odooVersion ? `Odoo ${check.odooVersion}` : undefined,
-    check?.userName ? `Odoo user ${check.userName}` : undefined,
+    check?.odooVersion
+      ? intl.formatMessage(integrationsText.odooVersion, {
+          version: check.odooVersion,
+        })
+      : undefined,
+    check?.userName
+      ? intl.formatMessage(integrationsText.odooUser, { name: check.userName })
+      : undefined,
     check?.companies.length ? check.companies.join(", ") : undefined,
   ].filter(Boolean);
   const checked = INTEGRATION_AREAS.filter(
@@ -311,55 +552,75 @@ function IntegrationFacts({
       <span className="flex flex-wrap items-center gap-2">
         <Badge tone={integration.status === "active" ? "success" : "neutral"}>
           {integration.status === "active"
-            ? "Active"
+            ? intl.formatMessage(integrationsText.statusActive)
             : integration.status === "failed"
-              ? "Failed"
-              : "Status unknown"}
+              ? intl.formatMessage(integrationsText.statusFailed)
+              : intl.formatMessage(integrationsText.statusUnknown)}
         </Badge>
-        <Badge>{integration.enabled ? "Enabled" : "Disabled"}</Badge>
+        <Badge>
+          {integration.enabled
+            ? intl.formatMessage(integrationsText.enabled)
+            : intl.formatMessage(integrationsText.disabled)}
+        </Badge>
         {check?.warnings.includes("administrator_user") && (
-          <Badge>Key has admin rights</Badge>
+          <Badge>{intl.formatMessage(integrationsText.keyAdminRights)}</Badge>
         )}
       </span>
       {integration.adminUserRiskAcceptance && (
         <span className="block">
-          The Settings-right risk was accepted
           {managementDate(integration.adminUserRiskAcceptance.acceptedAt)
-            ? ` on ${managementDate(integration.adminUserRiskAcceptance.acceptedAt)}`
-            : ""}
-          .
+            ? intl.formatMessage(integrationsText.riskAcceptedOn, {
+                date: managementDate(
+                  integration.adminUserRiskAcceptance.acceptedAt,
+                ),
+              })
+            : intl.formatMessage(integrationsText.riskAccepted)}
         </span>
       )}
       <span className="block break-words">
         {integration.url} ·{" "}
         {integration.environment === "staging"
-          ? "Staging"
+          ? intl.formatMessage(integrationsText.envStaging)
           : integration.environment === "production"
-            ? "Production"
-            : "Environment unknown"}
-        {integration.database ? ` · Database ${integration.database}` : ""}
+            ? intl.formatMessage(integrationsText.envProduction)
+            : intl.formatMessage(integrationsText.envUnknown)}
+        {integration.database
+          ? ` · ${intl.formatMessage(integrationsText.database, { name: integration.database })}`
+          : ""}
       </span>
       {nameOf && (
         <span className="block">
           {integration.workspaceIds.length
-            ? `Communities: ${integration.workspaceIds.map(nameOf).join(", ")}`
-            : "No community can read it yet"}
+            ? intl.formatMessage(integrationsText.communities, {
+                names: integration.workspaceIds.map(nameOf).join(", "),
+              })
+            : intl.formatMessage(integrationsText.noCommunity)}
         </span>
       )}
       {check === null ? (
-        <span className="block">Not checked yet</span>
+        <span className="block">
+          {intl.formatMessage(integrationsText.notCheckedYet)}
+        </span>
       ) : (
         <>
           {check.result === "failed" ? (
             <span className="block">
-              {integrationFailureText(check.errorCode)}
-              {when ? ` (${when})` : ""}
+              {when
+                ? intl.formatMessage(integrationsText.checkedAt, {
+                    reason: integrationFailureText(check.errorCode),
+                    when,
+                  })
+                : integrationFailureText(check.errorCode)}
             </span>
           ) : (
             <span className="block">
               {check.result === "succeeded"
-                ? `Last check worked${when ? ` on ${when}` : ""}`
-                : "Check result unknown"}
+                ? when
+                  ? intl.formatMessage(integrationsText.lastCheckWorkedOn, {
+                      when,
+                    })
+                  : intl.formatMessage(integrationsText.lastCheckWorked)
+                : intl.formatMessage(integrationsText.checkResultUnknown)}
             </span>
           )}
           {about.length > 0 && (
@@ -369,19 +630,29 @@ function IntegrationFacts({
       )}
       {checked.map((area) => (
         <span key={area} className="block">
-          {AREA_NAMES[area]}:{" "}
-          {check?.areas[area]
-            ? CHECK_TEXT[check.areas[area]]
-            : "Not checked yet"}
+          {intl.formatMessage(integrationsText.areaLine, {
+            area: intl.formatMessage(AREA_NAMES[area]),
+            result: check?.areas[area]
+              ? intl.formatMessage(CHECK_TEXT[check.areas[area]])
+              : intl.formatMessage(integrationsText.notCheckedYet),
+          })}
         </span>
       ))}
       {INTEGRATION_AREAS.every((a) => integration.areas[a] === "none") && (
-        <span className="block">No area is shared yet</span>
+        <span className="block">
+          {intl.formatMessage(integrationsText.noAreaShared)}
+        </span>
       )}
-      {age && <span className="block">Key changed {age}</span>}
+      {age && (
+        <span className="block">
+          {intl.formatMessage(integrationsText.keyChanged, { age })}
+        </span>
+      )}
       {expires && !warning && (
         <span className="block">
-          Key expires on {managementDate(expires) ?? expires}
+          {intl.formatMessage(integrationsText.keyExpiresOn, {
+            date: managementDate(expires) ?? expires,
+          })}
         </span>
       )}
       {warning && (
@@ -397,29 +668,33 @@ function IntegrationFacts({
 }
 
 function Catalog({ catalog }: { catalog: readonly IntegrationCatalogEntry[] }) {
+  const intl = activeIntl();
   if (catalog.length === 0) return null;
   return (
     <section
-      aria-label="What agents can read"
+      aria-label={intl.formatMessage(commonText.whatAgentsCanRead)}
       className="grid gap-2 rounded-lg border border-default p-3 text-body-sm"
     >
-      <h3 className="m-0 text-label-sm">What agents can read</h3>
+      <h3 className="m-0 text-label-sm">
+        {intl.formatMessage(commonText.whatAgentsCanRead)}
+      </h3>
       {catalog.map((entry) => (
         <div key={entry.area} className="grid gap-0.5">
           <span className="text-label-sm">{title(entry.area)}</span>
           <span className="text-caption text-subtle">
-            Tools: {entry.tools.join(", ")}
+            {intl.formatMessage(integrationsText.tools, {
+              tools: entry.tools.join(", "),
+            })}
           </span>
           <span className="text-caption text-subtle">
-            Returns: {entry.fields.join(", ")}
+            {intl.formatMessage(integrationsText.returns, {
+              fields: entry.fields.join(", "),
+            })}
           </span>
         </div>
       ))}
       <p className="m-0 text-caption text-subtle">
-        An area also shows the names of linked records: Sales shows the
-        customer’s name without Contacts. Colmenis never returns salaries, bank
-        accounts, costs and margins, passwords or tokens, attachments, notes or
-        street addresses.
+        {intl.formatMessage(integrationsText.catalogNote)}
       </p>
     </section>
   );
@@ -438,17 +713,20 @@ function Disconnect({
   onClose(): void;
   onDone(): void;
 }) {
+  const intl = activeIntl();
   const { pending, error, run } = useSubmit();
   return (
     <AlertDialog
-      title={`Disconnect ${integration.name}?`}
-      description="Agents can no longer read this Odoo, the stored key is destroyed, and the agents of its communities restart, which interrupts what they are doing. To stop access at once whatever Colmenis does, also delete the key in Odoo: that is the emergency stop."
+      title={intl.formatMessage(integrationsText.disconnectTitle, {
+        name: integration.name,
+      })}
+      description={intl.formatMessage(integrationsText.disconnectDescription)}
       pending={pending}
       onClose={onClose}
       actions={
         <>
           <Button disabled={pending} onClick={onClose}>
-            Cancel
+            {intl.formatMessage(commonText.cancel)}
           </Button>
           <Button
             variant="destructive"
@@ -463,7 +741,7 @@ function Disconnect({
               }).then((done) => done && onDone())
             }
           >
-            Disconnect
+            {intl.formatMessage(integrationsText.disconnect)}
           </Button>
         </>
       }

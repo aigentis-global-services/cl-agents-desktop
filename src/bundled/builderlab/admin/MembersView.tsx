@@ -13,18 +13,114 @@ import { Select } from "../../../shared/design-system/ui/Select";
 import { UsersPlusIcon } from "../../../shared/design-system/icons";
 import { AdminApiError, type AdminClient } from "./client";
 import { personLabel, roleLabel } from "./format";
+import { commonText } from "./common-text";
 import { ErrorLine, LoadFailure } from "./parts";
 import type { Member, Person, Workspace } from "./schema";
 import { useLoad, usePagedList } from "./use-load";
 import { useSubmit } from "./use-submit";
 
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const membersText = plain(
+  defineMessages({
+    title: { id: "admin.members.title", defaultMessage: "Members of {name}" },
+    addMember: {
+      id: "admin.members.addMember",
+      defaultMessage: "Add a member",
+    },
+    deleting: {
+      id: "admin.members.deleting",
+      defaultMessage:
+        "This community is being deleted. Restore it to change its members.",
+    },
+    loading: { id: "admin.members.loading", defaultMessage: "Loading members" },
+    loadWhat: { id: "admin.members.loadWhat", defaultMessage: "members" },
+    emptyTitle: {
+      id: "admin.members.emptyTitle",
+      defaultMessage: "No members yet",
+    },
+    emptyDescription: {
+      id: "admin.members.emptyDescription",
+      defaultMessage: "Add the people who may run agents in this community.",
+    },
+    defaultCommunity: {
+      id: "admin.members.defaultCommunity",
+      defaultMessage: "Default community",
+    },
+    makeDefault: {
+      id: "admin.members.makeDefault",
+      defaultMessage: "Make default",
+    },
+    makeMember: {
+      id: "admin.members.makeMember",
+      defaultMessage: "Make member",
+    },
+    makeAdmin: { id: "admin.members.makeAdmin", defaultMessage: "Make admin" },
+    removeAria: {
+      id: "admin.members.removeAria",
+      defaultMessage: "Remove {name}",
+    },
+    removeTitle: {
+      id: "admin.members.removeTitle",
+      defaultMessage: "Remove {name}?",
+    },
+    removeDescription: {
+      id: "admin.members.removeDescription",
+      defaultMessage:
+        "They will no longer be able to run agents in {community}.",
+    },
+    removeConfirm: {
+      id: "admin.members.removeConfirm",
+      defaultMessage: "Remove member",
+    },
+    addTitle: {
+      id: "admin.members.addTitle",
+      defaultMessage: "Add a member to {name}",
+    },
+    directoryDown: {
+      id: "admin.members.directoryDown",
+      defaultMessage:
+        "The member directory isn’t available, so enter the account’s subject.",
+    },
+    directorySearch: {
+      id: "admin.members.directorySearch",
+      defaultMessage: "Search your organization by name or email.",
+    },
+    addMemberConfirm: {
+      id: "admin.members.addMemberConfirm",
+      defaultMessage: "Add member",
+    },
+    accountSubject: {
+      id: "admin.members.accountSubject",
+      defaultMessage: "Account subject",
+    },
+    accountSubjectHint: {
+      id: "admin.members.accountSubjectHint",
+      defaultMessage:
+        "The account’s identifier in Colmenis, exactly as it appears there.",
+    },
+    searching: { id: "admin.members.searching", defaultMessage: "Searching…" },
+    noOneFound: {
+      id: "admin.members.noOneFound",
+      defaultMessage: "No one found.",
+    },
+    alreadyMember: {
+      id: "admin.members.alreadyMember",
+      defaultMessage: "Already a member",
+    },
+    addAria: { id: "admin.members.addAria", defaultMessage: "Add {name}" },
+  }),
+);
+
 type Role = "member" | "admin";
-const ROLE_GROUP = [
+const roleGroup = () => [
   {
     label: "",
     options: [
-      { value: "member", label: "Member" },
-      { value: "admin", label: "Admin" },
+      { value: "member", label: roleLabel("member") },
+      { value: "admin", label: roleLabel("admin") },
     ],
   },
 ];
@@ -42,6 +138,7 @@ export function MembersView({
   /** Member counts changed; the workspace list should read them again. */
   onChanged(): void;
 }) {
+  const intl = activeIntl();
   const list = usePagedList(
     (cursor, signal) =>
       client.listMembers(orgId, workspace.workspaceId, { cursor }, signal),
@@ -71,38 +168,39 @@ export function MembersView({
   return (
     <div className="grid gap-4">
       <InlineHeader
-        title={`Members of ${workspace.name}`}
+        title={intl.formatMessage(membersText.title, { name: workspace.name })}
         actions={
           <Button
             variant="prominent"
             disabled={readOnly}
             onClick={() => setAdding(true)}
           >
-            <UsersPlusIcon size={16} aria-hidden="true" /> Add a member
+            <UsersPlusIcon size={16} aria-hidden="true" />{" "}
+            {intl.formatMessage(membersText.addMember)}
           </Button>
         }
       />
       {readOnly && (
         <p role="status" className="m-0 text-body-sm">
-          This community is being deleted. Restore it to change its members.
+          {intl.formatMessage(membersText.deleting)}
         </p>
       )}
       {failure !== undefined && <ErrorLine error={failure} />}
       {list.state.kind === "loading" ? (
-        <LoadingRegion pending label="Loading members">
+        <LoadingRegion pending label={intl.formatMessage(membersText.loading)}>
           <div className="min-h-16" />
         </LoadingRegion>
       ) : list.state.kind === "failed" ? (
         <LoadFailure
           error={list.state.error}
           onRetry={list.reload}
-          what="members"
+          what={intl.formatMessage(membersText.loadWhat)}
         />
       ) : list.items.length === 0 ? (
         <EmptyState
           icon={<UsersPlusIcon size={24} aria-hidden="true" />}
-          title="No members yet"
-          description="Add the people who may run agents in this community."
+          title={intl.formatMessage(membersText.emptyTitle)}
+          description={intl.formatMessage(membersText.emptyDescription)}
         />
       ) : (
         <ul className="m-0 grid list-none gap-2 p-0">
@@ -118,7 +216,9 @@ export function MembersView({
                 <p className="m-0 flex flex-wrap gap-2 text-caption text-subtle">
                   <Badge>{roleLabel(member.role)}</Badge>
                   {member.isDefault && (
-                    <Badge tone="success">Default community</Badge>
+                    <Badge tone="success">
+                      {intl.formatMessage(membersText.defaultCommunity)}
+                    </Badge>
                   )}
                 </p>
               </div>
@@ -138,7 +238,7 @@ export function MembersView({
                       )
                     }
                   >
-                    Make default
+                    {intl.formatMessage(membersText.makeDefault)}
                   </Button>
                 )}
                 {member.role !== "unknown" && (
@@ -157,17 +257,21 @@ export function MembersView({
                       )
                     }
                   >
-                    {member.role === "admin" ? "Make member" : "Make admin"}
+                    {member.role === "admin"
+                      ? intl.formatMessage(membersText.makeMember)
+                      : intl.formatMessage(membersText.makeAdmin)}
                   </Button>
                 )}
                 <Button
                   size="sm"
                   variant="destructive"
                   disabled={readOnly || busy === member.subject}
-                  aria-label={`Remove ${personLabel(member)}`}
+                  aria-label={intl.formatMessage(membersText.removeAria, {
+                    name: personLabel(member),
+                  })}
                   onClick={() => setRemoving(member)}
                 >
-                  Remove
+                  {intl.formatMessage(commonText.remove)}
                 </Button>
               </div>
             </li>
@@ -180,7 +284,7 @@ export function MembersView({
             loading={list.loadingMore}
             onClick={() => void list.loadMore()}
           >
-            Show more
+            {intl.formatMessage(commonText.showMore)}
           </Button>
         </div>
       )}
@@ -232,17 +336,22 @@ function RemoveMember({
   onClose(): void;
   onRemoved(): void;
 }) {
+  const intl = activeIntl();
   const { pending, error, run } = useSubmit();
   return (
     <AlertDialog
-      title={`Remove ${personLabel(member)}?`}
-      description={`They will no longer be able to run agents in ${workspace.name}.`}
+      title={intl.formatMessage(membersText.removeTitle, {
+        name: personLabel(member),
+      })}
+      description={intl.formatMessage(membersText.removeDescription, {
+        community: workspace.name,
+      })}
       pending={pending}
       onClose={onClose}
       actions={
         <>
           <Button disabled={pending} onClick={onClose}>
-            Cancel
+            {intl.formatMessage(commonText.cancel)}
           </Button>
           <Button
             variant="destructive"
@@ -258,7 +367,7 @@ function RemoveMember({
               }).then((done) => done && onRemoved())
             }
           >
-            Remove member
+            {intl.formatMessage(membersText.removeConfirm)}
           </Button>
         </>
       }
@@ -284,6 +393,7 @@ function AddMember({
   onClose(): void;
   onAdded(): void;
 }) {
+  const intl = activeIntl();
   const [query, setQuery] = useState("");
   const [subject, setSubject] = useState("");
   const [role, setRole] = useState<Role>("member");
@@ -318,17 +428,17 @@ function AddMember({
       onOpenChange={(open) => !open && !pending && onClose()}
       size="default"
       preventClose={pending}
-      title={`Add a member to ${workspace.name}`}
+      title={intl.formatMessage(membersText.addTitle, { name: workspace.name })}
       description={
         directoryDown
-          ? "The member directory isn’t available, so enter the account’s subject."
-          : "Search your organization by name or email."
+          ? intl.formatMessage(membersText.directoryDown)
+          : intl.formatMessage(membersText.directorySearch)
       }
       initialFocus={first}
       actions={
         <>
           <Button disabled={pending} onClick={onClose}>
-            Cancel
+            {intl.formatMessage(commonText.cancel)}
           </Button>
           {directoryDown && (
             <Button
@@ -337,7 +447,7 @@ function AddMember({
               disabled={!subject.trim() || pending}
               onClick={() => void add(subject.trim())}
             >
-              Add member
+              {intl.formatMessage(membersText.addMemberConfirm)}
             </Button>
           )}
         </>
@@ -346,17 +456,17 @@ function AddMember({
       <div className="grid gap-4">
         <Select
           variant="field"
-          label="Role"
+          label={intl.formatMessage(commonText.role)}
           value={role}
           onValueChange={(value) =>
             setRole(value === "admin" ? "admin" : "member")
           }
-          groups={ROLE_GROUP}
+          groups={roleGroup()}
         />
         {directoryDown ? (
           <Field
-            label="Account subject"
-            description="The account’s identifier in Colmenis, exactly as it appears there."
+            label={intl.formatMessage(membersText.accountSubject)}
+            description={intl.formatMessage(membersText.accountSubjectHint)}
           >
             <Input
               ref={first}
@@ -370,18 +480,22 @@ function AddMember({
           <>
             <SearchField
               inputRef={first}
-              label="Search people"
-              placeholder="Name or email"
+              label={intl.formatMessage(commonText.searchPeople)}
+              placeholder={intl.formatMessage(commonText.nameOrEmail)}
               value={query}
               onValueChange={setQuery}
             />
             <div className="grid gap-2">
               {found.state.kind === "loading" && (
-                <p className="m-0 text-body-sm text-subtle">Searching…</p>
+                <p className="m-0 text-body-sm text-subtle">
+                  {intl.formatMessage(membersText.searching)}
+                </p>
               )}
               {found.state.kind === "ready" &&
                 found.state.value.length === 0 && (
-                  <p className="m-0 text-body-sm text-subtle">No one found.</p>
+                  <p className="m-0 text-body-sm text-subtle">
+                    {intl.formatMessage(membersText.noOneFound)}
+                  </p>
                 )}
               {found.state.kind === "failed" && !directoryDown && (
                 <ErrorLine error={found.state.error} />
@@ -397,15 +511,19 @@ function AddMember({
                         {personLabel(person)}
                       </span>
                       {existing.includes(person.subject) ? (
-                        <Badge>Already a member</Badge>
+                        <Badge>
+                          {intl.formatMessage(membersText.alreadyMember)}
+                        </Badge>
                       ) : (
                         <Button
                           size="sm"
                           disabled={pending}
-                          aria-label={`Add ${personLabel(person)}`}
+                          aria-label={intl.formatMessage(membersText.addAria, {
+                            name: personLabel(person),
+                          })}
                           onClick={() => void add(person.subject)}
                         >
-                          Add
+                          {intl.formatMessage(commonText.add)}
                         </Button>
                       )}
                     </li>

@@ -9,9 +9,32 @@ import type { AdminClient } from "./client";
 import type { AdminCommunity } from "./communities";
 import { knowledgeText } from "./knowledge-text";
 import { knowledgeErrorMessage, ownKnowledgeText } from "./own-knowledge-text";
+import { commonText } from "./common-text";
 import { ErrorLine } from "./parts";
 import type { Knowledge } from "./schema";
 import { useIdempotencyKey, useSubmit } from "./use-submit";
+
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+
+const ownFormText = plain(
+  defineMessages({
+    ownFormProblemName: {
+      id: "admin.knowledge.ownFormProblemName",
+      defaultMessage:
+        "Enter a name of up to 40 characters: lowercase letters, digits and hyphens, starting with a letter or digit.",
+    },
+    ownFormProblemDescription: {
+      id: "admin.knowledge.ownFormProblemDescription",
+      defaultMessage:
+        "Describe what the base holds in 1 to 300 characters. Agents read this to decide when to search it.",
+    },
+    ownFormNameHint: {
+      id: "admin.knowledge.ownFormNameHint",
+      defaultMessage: "What agents type to search it, such as hr-policies.",
+    },
+  }),
+);
 
 const NAME = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const hasControl = (text: string) =>
@@ -51,11 +74,11 @@ export function OwnKnowledgeForm({
   const problem = !communityId
     ? intl.formatMessage(knowledgeText.formChooseCommunity)
     : !NAME.test(trimmedName)
-      ? "Enter a name of up to 40 characters: lowercase letters, digits and hyphens, starting with a letter or digit."
+      ? intl.formatMessage(ownFormText.ownFormProblemName)
       : !trimmedDescription ||
           trimmedDescription.length > 300 ||
           hasControl(trimmedDescription)
-        ? "Describe what the base holds in 1 to 300 characters. Agents read this to decide when to search it."
+        ? intl.formatMessage(ownFormText.ownFormProblemDescription)
         : undefined;
 
   const submit = async () => {
@@ -131,8 +154,8 @@ export function OwnKnowledgeForm({
           />
         )}
         <Field
-          label="Name"
-          description="What agents type to search it, such as hr-policies."
+          label={intl.formatMessage(commonText.name)}
+          description={intl.formatMessage(ownFormText.ownFormNameHint)}
         >
           <Input
             autoComplete="off"
@@ -141,7 +164,7 @@ export function OwnKnowledgeForm({
             onValueChange={setName}
           />
         </Field>
-        <Field label="Description">
+        <Field label={intl.formatMessage(commonText.description)}>
           <Input
             autoComplete="off"
             value={description}

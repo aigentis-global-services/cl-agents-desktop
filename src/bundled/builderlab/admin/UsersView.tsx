@@ -14,9 +14,75 @@ import {
   keycloakRoleLabel,
   spendMoney,
 } from "./format";
+import { commonText } from "./common-text";
 import { ErrorLine, Facts, LoadFailure } from "./parts";
 import type { OrgUser, UsersPage } from "./schema";
 import { usePagedList } from "./use-load";
+
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const usersText = plain(
+  defineMessages({
+    title: { id: "admin.users.title", defaultMessage: "Users" },
+    subtitle: {
+      id: "admin.users.subtitle",
+      defaultMessage:
+        "Everyone in your organization who has signed in to Colmenis, with their roles, the agents they own and what those agents spent this month.",
+    },
+    note: {
+      id: "admin.users.note",
+      defaultMessage:
+        "Roles, administrator rights and revoked access are shown as of each person’s last sign-in. A change made in Keycloak appears here, and takes effect, at their next sign-in. People who haven’t signed in since your organization was set up in Colmenis aren’t listed.",
+    },
+    loading: { id: "admin.users.loading", defaultMessage: "Loading users" },
+    loadWhat: { id: "admin.users.loadWhat", defaultMessage: "users" },
+    noMatchTitle: {
+      id: "admin.users.noMatchTitle",
+      defaultMessage: "No one matches",
+    },
+    noneTitle: { id: "admin.users.noneTitle", defaultMessage: "No users yet" },
+    noMatchDescription: {
+      id: "admin.users.noMatchDescription",
+      defaultMessage: "No one’s name or email starts with that.",
+    },
+    noneDescription: {
+      id: "admin.users.noneDescription",
+      defaultMessage:
+        "People appear here after they sign in to Colmenis with your organization.",
+    },
+    spendSince: {
+      id: "admin.users.spendSince",
+      defaultMessage:
+        "Spend since {since}, as of {asOf}, includes agents that were deleted. Only calls through the Colmenis model gateway are counted.",
+    },
+    spendUnavailable: {
+      id: "admin.users.spendUnavailable",
+      defaultMessage:
+        "This month’s spend isn’t available right now. Try again later.",
+    },
+    orgAdmin: {
+      id: "admin.users.orgAdmin",
+      defaultMessage: "Organization administrator",
+    },
+    accessRevoked: {
+      id: "admin.users.accessRevoked",
+      defaultMessage: "Access revoked",
+    },
+    roles: { id: "admin.users.roles", defaultMessage: "Roles" },
+    noRoles: { id: "admin.users.noRoles", defaultMessage: "No Colmenis roles" },
+    lastSignIn: {
+      id: "admin.users.lastSignIn",
+      defaultMessage: "Last sign-in",
+    },
+    revokedOn: {
+      id: "admin.users.revokedOn",
+      defaultMessage:
+        "Access revoked on {date}. They can’t use Colmenis until they sign in again.",
+    },
+  }),
+);
 
 /**
  * The people of the organization, read-only: their Keycloak roles as of their
@@ -30,6 +96,7 @@ export function UsersView({
   client: AdminClient;
   orgId: string;
 }) {
+  const intl = activeIntl();
   const [query, setQuery] = useState("");
   // Search as the person types, after a short pause; the newest query wins.
   const [search, setSearch] = useState("");
@@ -52,41 +119,42 @@ export function UsersView({
   return (
     <div className="grid gap-4">
       <InlineHeader
-        title="Users"
-        subtitle="Everyone in your organization who has signed in to Colmenis, with their roles, the agents they own and what those agents spent this month."
+        title={intl.formatMessage(usersText.title)}
+        subtitle={intl.formatMessage(usersText.subtitle)}
       />
       <p className="m-0 text-caption text-subtle">
-        Roles, administrator rights and revoked access are shown as of each
-        person’s last sign-in. A change made in Keycloak appears here, and takes
-        effect, at their next sign-in. People who haven’t signed in since your
-        organization was set up in Colmenis aren’t listed.
+        {intl.formatMessage(usersText.note)}
       </p>
       {list.state.kind !== "failed" && (
         <SearchField
-          label="Search people"
-          placeholder="Name or email"
+          label={intl.formatMessage(commonText.searchPeople)}
+          placeholder={intl.formatMessage(commonText.nameOrEmail)}
           value={query}
           onValueChange={setQuery}
         />
       )}
       {list.state.kind === "loading" ? (
-        <LoadingRegion pending label="Loading users">
+        <LoadingRegion pending label={intl.formatMessage(usersText.loading)}>
           <div className="min-h-24" />
         </LoadingRegion>
       ) : list.state.kind === "failed" ? (
         <LoadFailure
           error={list.state.error}
           onRetry={list.reload}
-          what="users"
+          what={intl.formatMessage(usersText.loadWhat)}
         />
       ) : list.items.length === 0 ? (
         <EmptyState
           icon={<UsersIcon size={24} aria-hidden="true" />}
-          title={search ? "No one matches" : "No users yet"}
+          title={
+            search
+              ? intl.formatMessage(usersText.noMatchTitle)
+              : intl.formatMessage(usersText.noneTitle)
+          }
           description={
             search
-              ? "No one’s name or email starts with that."
-              : "People appear here after they sign in to Colmenis with your organization."
+              ? intl.formatMessage(usersText.noMatchDescription)
+              : intl.formatMessage(usersText.noneDescription)
           }
         />
       ) : (
@@ -102,7 +170,7 @@ export function UsersView({
             loading={list.loadingMore}
             onClick={() => void list.loadMore()}
           >
-            Show more
+            {intl.formatMessage(commonText.showMore)}
           </Button>
         </div>
       )}
@@ -110,8 +178,11 @@ export function UsersView({
       {list.state.kind === "ready" && (
         <p className="m-0 text-caption text-subtle">
           {spend
-            ? `Spend since ${date(spend.periodStart)}, as of ${dateTime(spend.asOf)}, includes agents that were deleted. Only calls through the Colmenis model gateway are counted.`
-            : "This month’s spend isn’t available right now. Try again later."}
+            ? intl.formatMessage(usersText.spendSince, {
+                since: date(spend.periodStart),
+                asOf: dateTime(spend.asOf),
+              })
+            : intl.formatMessage(usersText.spendUnavailable)}
         </p>
       )}
     </div>
@@ -119,6 +190,7 @@ export function UsersView({
 }
 
 function UserRow({ user }: { user: OrgUser }) {
+  const intl = activeIntl();
   const revoked = user.accessRevokedAt !== null;
   return (
     <li className="grid gap-3 rounded-lg border border-default p-3">
@@ -133,18 +205,22 @@ function UserRow({ user }: { user: OrgUser }) {
         )}
         {(user.orgAdmin || revoked) && (
           <p className="m-0 mt-1 flex flex-wrap gap-2">
-            {user.orgAdmin && <Badge>Organization administrator</Badge>}
-            {revoked && <Badge>Access revoked</Badge>}
+            {user.orgAdmin && (
+              <Badge>{intl.formatMessage(usersText.orgAdmin)}</Badge>
+            )}
+            {revoked && (
+              <Badge>{intl.formatMessage(usersText.accessRevoked)}</Badge>
+            )}
           </p>
         )}
       </div>
       <Facts
         items={[
           {
-            label: "Roles",
+            label: intl.formatMessage(usersText.roles),
             value:
               user.roles.length === 0 ? (
-                "No Colmenis roles"
+                intl.formatMessage(usersText.noRoles)
               ) : (
                 <>
                   <span className="flex flex-wrap gap-1">
@@ -158,21 +234,28 @@ function UserRow({ user }: { user: OrgUser }) {
                 </>
               ),
           },
-          { label: "Last sign-in", value: dateTime(user.lastSignInAt) },
-          { label: "Agents", value: agentCount(user.agents) },
           {
-            label: "Spend this month",
+            label: intl.formatMessage(usersText.lastSignIn),
+            value: dateTime(user.lastSignInAt),
+          },
+          {
+            label: intl.formatMessage(commonText.agents),
+            value: agentCount(user.agents),
+          },
+          {
+            label: intl.formatMessage(commonText.spendThisMonth),
             value:
               user.spendUsd === null
-                ? "Not available"
+                ? intl.formatMessage(commonText.notAvailable)
                 : spendMoney(user.spendUsd),
           },
         ]}
       />
       {revoked && (
         <p className="m-0 text-body-sm">
-          Access revoked on {dateTime(user.accessRevokedAt)}. They can’t use
-          Colmenis until they sign in again.
+          {intl.formatMessage(usersText.revokedOn, {
+            date: dateTime(user.accessRevokedAt),
+          })}
         </p>
       )}
     </li>

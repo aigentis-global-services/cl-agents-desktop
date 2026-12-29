@@ -104,6 +104,7 @@ const ROUTES = {
  * `crates/plugin-manager/src/lib.rs`, so the two allow-lists cannot diverge.
  */
 export const REQUEST_ROUTES = new Set([
+  "/v1/auth/locale",
   "/v1/colmenis/admin/agents/delete",
   "/v1/colmenis/admin/agents/duplicate",
   "/v1/colmenis/admin/agents/get",
@@ -166,8 +167,10 @@ export const REQUEST_ROUTES = new Set([
   "/v1/colmenis/known-communities/remove",
   "/v1/colmenis/nsec-backups/status",
   "/v1/colmenis/organizations/create",
+  "/v1/colmenis/organizations/get",
   "/v1/colmenis/organizations/list",
   "/v1/colmenis/organizations/slug-suggestion",
+  "/v1/colmenis/organizations/update",
 ]);
 
 /** Paths the broker calls itself while binding the device key. */
@@ -178,11 +181,13 @@ export const BINDING_ROUTES = [
 
 /** Every `/v1/colmenis/*` path the broker can forward, by any entry point. */
 export const forwardedColmenisRoutes = () =>
-  new Set([
-    ...Object.values(ROUTES).map(([path]) => path),
-    ...BINDING_ROUTES,
-    ...REQUEST_ROUTES,
-  ]);
+  new Set(
+    [
+      ...Object.values(ROUTES).map(([path]) => path),
+      ...BINDING_ROUTES,
+      ...REQUEST_ROUTES,
+    ].filter((path) => path.startsWith("/v1/colmenis/")),
+  );
 
 /** Upstream status is metadata, not part of the public JSON body. */
 export const builderlabResponseStatus = (value) =>

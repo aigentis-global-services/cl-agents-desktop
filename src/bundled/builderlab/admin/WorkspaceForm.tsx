@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { defineMessages, type MessageDescriptor } from "react-intl";
 import { Button } from "../../../shared/design-system/ui/Button";
 import { Checkbox } from "../../../shared/design-system/ui/Checkbox";
 import { Dialog } from "../../../shared/design-system/ui/Dialog";
@@ -10,6 +11,7 @@ import {
   type AdminClient,
   type WorkspaceUpdate,
 } from "./client";
+import { commonText } from "./common-text";
 import { effortLabel, harnessLabel } from "./format";
 import { ErrorLine } from "./parts";
 import {
@@ -20,15 +22,54 @@ import {
 } from "./schema";
 import { useIdempotencyKey, useSubmit } from "./use-submit";
 
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const workspaceFormText = plain(
+  defineMessages({
+    problemName: {
+      id: "admin.workspaceForm.problemName",
+      defaultMessage: "Enter a name of 1 to 64 characters.",
+    },
+    editTitle: {
+      id: "admin.workspaceForm.editTitle",
+      defaultMessage: "Edit {name}",
+    },
+    newTitle: {
+      id: "admin.workspaceForm.newTitle",
+      defaultMessage: "New community",
+    },
+    description: {
+      id: "admin.workspaceForm.description",
+      defaultMessage:
+        "A community is where agents run, with its own members, harnesses and model access.",
+    },
+    create: {
+      id: "admin.workspaceForm.create",
+      defaultMessage: "Create community",
+    },
+    limitsEditing: {
+      id: "admin.workspaceForm.limitsEditing",
+      defaultMessage:
+        "Leave a limit as it is to keep it. A limit can’t be higher than the organization’s.",
+    },
+    limitsCreating: {
+      id: "admin.workspaceForm.limitsCreating",
+      defaultMessage:
+        "Leave a limit blank to use the default. A limit can’t be higher than the organization’s.",
+    },
+  }),
+);
+
 const QUOTA_FIELDS = [
-  { key: "maxAgents", label: "Agents", whole: true },
-  { key: "volumeGib", label: "Storage (GiB)", whole: true },
-  { key: "monthlyBudgetUsd", label: "Monthly budget (USD)", whole: false },
-  { key: "rpm", label: "Requests per minute", whole: true },
-  { key: "tpm", label: "Tokens per minute", whole: true },
+  { key: "maxAgents", label: commonText.agents, whole: true },
+  { key: "volumeGib", label: commonText.quotaStorage, whole: true },
+  { key: "monthlyBudgetUsd", label: commonText.quotaBudget, whole: false },
+  { key: "rpm", label: commonText.quotaRpm, whole: true },
+  { key: "tpm", label: commonText.quotaTpm, whole: true },
 ] as const satisfies readonly {
   key: keyof QuotaInput;
-  label: string;
+  label: MessageDescriptor;
   whole: boolean;
 }[];
 type QuotaKey = (typeof QUOTA_FIELDS)[number]["key"];
@@ -141,6 +182,7 @@ export function WorkspaceForm({
   /** Loads the latest version into the form, discarding this draft. */
   onLatest(workspace: Workspace): void;
 }) {
+  const intl = activeIntl();
   const [draft, setDraft] = useState(() =>
     initialDraft(workspace, connections),
   );
@@ -161,7 +203,10 @@ export function WorkspaceForm({
     })),
     ...draft.models
       .filter((id) => !offered.some((model) => model.modelId === id))
-      .map((id) => ({ id, label: `${id} (no longer offered)` })),
+      .map((id) => ({
+        id,
+        label: intl.formatMessage(commonText.noLongerOffered, { id }),
+      })),
   ];
   const patch = (changes: Partial<Draft>) =>
     setDraft((d) => ({ ...d, ...changes }));
@@ -175,19 +220,19 @@ export function WorkspaceForm({
   const name = draft.name.trim();
   const problem =
     !name || name.length > 64
-      ? "Enter a name of 1 to 64 characters."
+      ? intl.formatMessage(workspaceFormText.problemName)
       : draft.harnesses.length === 0
-        ? "Allow at least one harness."
+        ? intl.formatMessage(commonText.problemHarness)
         : !draft.harnesses.includes(draft.defaultHarness)
-          ? "Choose a default harness the community allows."
+          ? intl.formatMessage(commonText.problemDefaultHarness)
           : !connection
-            ? "Choose a model connection."
+            ? intl.formatMessage(commonText.problemConnection)
             : draft.models.length === 0
-              ? "Allow at least one model."
+              ? intl.formatMessage(commonText.problemModels)
               : !draft.models.includes(draft.defaultModel) || !draft.effort
-                ? "Choose a default model and reasoning effort."
+                ? intl.formatMessage(commonText.problemDefaultModel)
                 : quota === "invalid"
-                  ? "Enter limits as whole numbers, or leave them blank."
+                  ? intl.formatMessage(commonText.problemLimits)
                   : undefined;
 
   const toggleHarness = (id: string, on: boolean) => {
@@ -315,12 +360,18 @@ export function WorkspaceForm({
       onOpenChange={(open) => !open && !pending && onClose()}
       size="wide"
       preventClose={pending}
-      title={editing ? `Edit ${workspace.name}` : "New community"}
-      description="A community is where agents run, with its own members, harnesses and model access."
+      title={
+        editing
+          ? intl.formatMessage(workspaceFormText.editTitle, {
+              name: workspace.name,
+            })
+          : intl.formatMessage(workspaceFormText.newTitle)
+      }
+      description={intl.formatMessage(workspaceFormText.description)}
       actions={
         <>
           <Button disabled={pending} onClick={onClose}>
-            Cancel
+            {intl.formatMessage(commonText.cancel)}
           </Button>
           <Button
             type="submit"
@@ -329,7 +380,9 @@ export function WorkspaceForm({
             loading={pending}
             disabled={!!problem || pending}
           >
-            {editing ? "Save changes" : "Create community"}
+            {editing
+              ? intl.formatMessage(commonText.saveChanges)
+              : intl.formatMessage(workspaceFormText.create)}
           </Button>
         </>
       }
@@ -347,7 +400,7 @@ export function WorkspaceForm({
             {notice}
           </p>
         )}
-        <Field label="Name">
+        <Field label={intl.formatMessage(commonText.name)}>
           <Input
             autoComplete="off"
             value={draft.name}
@@ -356,7 +409,9 @@ export function WorkspaceForm({
           />
         </Field>
         <fieldset className="m-0 grid gap-2 border-0 p-0">
-          <legend className="text-label-sm">Harnesses agents may use</legend>
+          <legend className="text-label-sm">
+            {intl.formatMessage(commonText.allowedHarnesses)}
+          </legend>
           {harnessIds.map((id) => (
             <Checkbox
               key={id}
@@ -368,7 +423,7 @@ export function WorkspaceForm({
         </fieldset>
         <Select
           variant="field"
-          label="Default harness"
+          label={intl.formatMessage(commonText.harness)}
           value={draft.defaultHarness}
           onValueChange={(value) => patch({ defaultHarness: value })}
           groups={[
@@ -383,7 +438,7 @@ export function WorkspaceForm({
         />
         <Select
           variant="field"
-          label="Model connection"
+          label={intl.formatMessage(commonText.modelConnection)}
           value={draft.connectionId}
           onValueChange={chooseConnection}
           groups={[
@@ -397,7 +452,9 @@ export function WorkspaceForm({
           ]}
         />
         <fieldset className="m-0 grid gap-2 border-0 p-0">
-          <legend className="text-label-sm">Models agents may use</legend>
+          <legend className="text-label-sm">
+            {intl.formatMessage(commonText.allowedModels)}
+          </legend>
           {modelRows.map(({ id, label }) => (
             <Checkbox
               key={id}
@@ -410,7 +467,7 @@ export function WorkspaceForm({
         <div className="grid gap-4 sm:grid-cols-2">
           <Select
             variant="field"
-            label="Default model"
+            label={intl.formatMessage(commonText.defaultModel)}
             value={draft.defaultModel}
             onValueChange={(value) =>
               patch({
@@ -429,7 +486,7 @@ export function WorkspaceForm({
           />
           <Select
             variant="field"
-            label="Reasoning effort"
+            label={intl.formatMessage(commonText.reasoningEffort)}
             value={draft.effort}
             onValueChange={(value) => patch({ effort: value })}
             groups={[
@@ -446,15 +503,17 @@ export function WorkspaceForm({
           />
         </div>
         <fieldset className="m-0 grid gap-3 border-0 p-0">
-          <legend className="text-label-sm">Limits</legend>
+          <legend className="text-label-sm">
+            {intl.formatMessage(commonText.limits)}
+          </legend>
           <p className="m-0 text-caption text-subtle">
             {editing
-              ? "Leave a limit as it is to keep it. A limit can’t be higher than the organization’s."
-              : "Leave a limit blank to use the default. A limit can’t be higher than the organization’s."}
+              ? intl.formatMessage(workspaceFormText.limitsEditing)
+              : intl.formatMessage(workspaceFormText.limitsCreating)}
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             {QUOTA_FIELDS.map(({ key, label }) => (
-              <Field key={key} label={label}>
+              <Field key={key} label={intl.formatMessage(label)}>
                 <Input
                   inputMode="decimal"
                   autoComplete="off"
@@ -473,7 +532,7 @@ export function WorkspaceForm({
             {conflict && (
               <div>
                 <Button loading={reloading} onClick={() => void loadLatest()}>
-                  Load the latest changes
+                  {intl.formatMessage(commonText.loadLatest)}
                 </Button>
               </div>
             )}

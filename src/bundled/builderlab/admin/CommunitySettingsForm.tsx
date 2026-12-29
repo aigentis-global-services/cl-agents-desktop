@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { defineMessages, type MessageDescriptor } from "react-intl";
 import { activeIntl } from "../../../i18n/intl";
 import { Button } from "../../../shared/design-system/ui/Button";
 import { Checkbox } from "../../../shared/design-system/ui/Checkbox";
@@ -11,6 +12,7 @@ import {
   type AdminClient,
   type CommunitySettingsUpdate,
 } from "./client";
+import { commonText } from "./common-text";
 import { effortLabel, harnessLabel } from "./format";
 import { ErrorLine } from "./parts";
 import {
@@ -24,15 +26,86 @@ import {
 import { knowledgeText } from "./knowledge-text";
 import { useSubmit } from "./use-submit";
 
+import { plain } from "../../../i18n/descriptors";
+
+const settingsText = plain(
+  defineMessages({
+    title: {
+      id: "admin.communitySettings.title",
+      defaultMessage: "Settings of {name}",
+    },
+    description: {
+      id: "admin.communitySettings.description",
+      defaultMessage:
+        "What the agents of this community may use: harnesses, models, limits and the budget for agents on people’s computers.",
+    },
+    problemBudget: {
+      id: "admin.communitySettings.problemBudget",
+      defaultMessage:
+        "Enter the local agent budget as a number, or leave it blank.",
+    },
+    deleting: {
+      id: "admin.communitySettings.deleting",
+      defaultMessage:
+        "This community is being deleted, so its settings can’t be changed.",
+    },
+    archived: {
+      id: "admin.communitySettings.archived",
+      defaultMessage:
+        "This community is archived, so its settings can’t be changed.",
+    },
+    noneChosen: {
+      id: "admin.communitySettings.noneChosen",
+      defaultMessage: "None chosen",
+    },
+    adminChoosesConnection: {
+      id: "admin.communitySettings.adminChoosesConnection",
+      defaultMessage:
+        "An organization administrator chooses the model connection.",
+    },
+    integrationsLegend: {
+      id: "admin.communitySettings.integrationsLegend",
+      defaultMessage: "Integration accounts agents may use",
+    },
+    adminChoosesThese: {
+      id: "admin.communitySettings.adminChoosesThese",
+      defaultMessage: "An organization administrator chooses these.",
+    },
+    budgetLabel: {
+      id: "admin.communitySettings.budgetLabel",
+      defaultMessage: "Local agent budget (USD per person per month)",
+    },
+    budgetRestricted: {
+      id: "admin.communitySettings.budgetRestricted",
+      defaultMessage:
+        "What each person’s agents on their own computer may spend through the Colmenis gateway in this community. An organization administrator sets it.",
+    },
+    budgetHint: {
+      id: "admin.communitySettings.budgetHint",
+      defaultMessage:
+        "What each person’s agents on their own computer may spend through the Colmenis gateway in this community. Leave blank to keep the current budget.",
+    },
+    limitsRestricted: {
+      id: "admin.communitySettings.limitsRestricted",
+      defaultMessage: "An organization administrator sets the limits.",
+    },
+    limitsHint: {
+      id: "admin.communitySettings.limitsHint",
+      defaultMessage:
+        "Leave a limit as it is to keep it. A limit can’t be higher than the organization’s.",
+    },
+  }),
+);
+
 const QUOTA_FIELDS = [
-  { key: "maxAgents", label: "Agents", whole: true },
-  { key: "volumeGib", label: "Storage (GiB)", whole: true },
-  { key: "monthlyBudgetUsd", label: "Monthly budget (USD)", whole: false },
-  { key: "rpm", label: "Requests per minute", whole: true },
-  { key: "tpm", label: "Tokens per minute", whole: true },
+  { key: "maxAgents", label: commonText.agents, whole: true },
+  { key: "volumeGib", label: commonText.quotaStorage, whole: true },
+  { key: "monthlyBudgetUsd", label: commonText.quotaBudget, whole: false },
+  { key: "rpm", label: commonText.quotaRpm, whole: true },
+  { key: "tpm", label: commonText.quotaTpm, whole: true },
 ] as const satisfies readonly {
   key: keyof QuotaInput;
-  label: string;
+  label: MessageDescriptor;
   whole: boolean;
 }[];
 type QuotaKey = (typeof QUOTA_FIELDS)[number]["key"];
@@ -156,11 +229,11 @@ export function CommunitySettingsForm({
   /** Loads the latest version into the form, discarding this draft. */
   onLatest(settings: CommunitySettings): void;
 }) {
+  const intl = activeIntl();
   const [draft, setDraft] = useState(() => initialDraft(settings));
   const { pending, error, run } = useSubmit();
   const [reloading, setReloading] = useState(false);
   const workspaceId = settings.workspaceId;
-  const intl = activeIntl();
   const owned = knowledge.filter(
     (base) => base.communityId === settings.communityId,
   );
@@ -184,7 +257,9 @@ export function CommunitySettingsForm({
       .map((id) => ({
         id,
         // Without the connection's models, none is known to be gone.
-        label: restricted ? id : `${id} (no longer offered)`,
+        label: restricted
+          ? id
+          : intl.formatMessage(commonText.noLongerOffered, { id }),
       })),
   ];
   // Without the connection's models, the efforts a model supports are unknown.
@@ -203,19 +278,19 @@ export function CommunitySettingsForm({
   const budget = restricted ? undefined : readBudget(draft);
   const problem =
     draft.harnesses.length === 0
-      ? "Allow at least one harness."
+      ? intl.formatMessage(commonText.problemHarness)
       : !draft.harnesses.includes(draft.defaultHarness)
-        ? "Choose a default harness the community allows."
+        ? intl.formatMessage(commonText.problemDefaultHarness)
         : !connection && !restricted
-          ? "Choose a model connection."
+          ? intl.formatMessage(commonText.problemConnection)
           : draft.models.length === 0
-            ? "Allow at least one model."
+            ? intl.formatMessage(commonText.problemModels)
             : !draft.models.includes(draft.defaultModel) || !draft.effort
-              ? "Choose a default model and reasoning effort."
+              ? intl.formatMessage(commonText.problemDefaultModel)
               : quota === "invalid"
-                ? "Enter limits as whole numbers, or leave them blank."
+                ? intl.formatMessage(commonText.problemLimits)
                 : budget === "invalid"
-                  ? "Enter the local agent budget as a number, or leave it blank."
+                  ? intl.formatMessage(settingsText.problemBudget)
                   : undefined;
 
   const toggleHarness = (id: string, on: boolean) => {
@@ -347,12 +422,12 @@ export function CommunitySettingsForm({
       onOpenChange={(open) => !open && !pending && onClose()}
       size="wide"
       preventClose={pending}
-      title={`Settings of ${name}`}
-      description="What the agents of this community may use: harnesses, models, limits and the budget for agents on people’s computers."
+      title={intl.formatMessage(settingsText.title, { name })}
+      description={intl.formatMessage(settingsText.description)}
       actions={
         <>
           <Button disabled={pending} onClick={onClose}>
-            Cancel
+            {intl.formatMessage(commonText.cancel)}
           </Button>
           <Button
             type="submit"
@@ -361,7 +436,7 @@ export function CommunitySettingsForm({
             loading={pending}
             disabled={!!problem || pending || archived}
           >
-            Save changes
+            {intl.formatMessage(commonText.saveChanges)}
           </Button>
         </>
       }
@@ -382,12 +457,14 @@ export function CommunitySettingsForm({
         {archived && (
           <p role="status" className="m-0 text-body-sm">
             {settings.status === "deleting"
-              ? "This community is being deleted, so its settings can’t be changed."
-              : "This community is archived, so its settings can’t be changed."}
+              ? intl.formatMessage(settingsText.deleting)
+              : intl.formatMessage(settingsText.archived)}
           </p>
         )}
         <fieldset className="m-0 grid gap-2 border-0 p-0">
-          <legend className="text-label-sm">Harnesses agents may use</legend>
+          <legend className="text-label-sm">
+            {intl.formatMessage(commonText.allowedHarnesses)}
+          </legend>
           {harnessIds.map((id) => (
             <Checkbox
               key={id}
@@ -399,7 +476,7 @@ export function CommunitySettingsForm({
         </fieldset>
         <Select
           variant="field"
-          label="Default harness"
+          label={intl.formatMessage(commonText.harness)}
           value={draft.defaultHarness}
           onValueChange={(value) => patch({ defaultHarness: value })}
           groups={[
@@ -414,18 +491,21 @@ export function CommunitySettingsForm({
         />
         {restricted ? (
           <div className="grid gap-1">
-            <p className="m-0 text-label-sm">Model connection</p>
+            <p className="m-0 text-label-sm">
+              {intl.formatMessage(commonText.modelConnection)}
+            </p>
             <p className="m-0 break-words text-body-sm">
-              {settings.connectionIds[0] ?? "None chosen"}
+              {settings.connectionIds[0] ??
+                intl.formatMessage(settingsText.noneChosen)}
             </p>
             <p className="m-0 text-caption text-subtle">
-              An organization administrator chooses the model connection.
+              {intl.formatMessage(settingsText.adminChoosesConnection)}
             </p>
           </div>
         ) : (
           <Select
             variant="field"
-            label="Model connection"
+            label={intl.formatMessage(commonText.modelConnection)}
             value={draft.connectionId}
             onValueChange={chooseConnection}
             groups={[
@@ -440,7 +520,9 @@ export function CommunitySettingsForm({
           />
         )}
         <fieldset className="m-0 grid gap-2 border-0 p-0">
-          <legend className="text-label-sm">Models agents may use</legend>
+          <legend className="text-label-sm">
+            {intl.formatMessage(commonText.allowedModels)}
+          </legend>
           {modelRows.map(({ id, label }) => (
             <Checkbox
               key={id}
@@ -474,11 +556,11 @@ export function CommunitySettingsForm({
         {workspaceId && integrations.length > 0 && (
           <fieldset className="m-0 grid gap-2 border-0 p-0">
             <legend className="text-label-sm">
-              Integration accounts agents may use
+              {intl.formatMessage(settingsText.integrationsLegend)}
             </legend>
             {restricted && (
               <p className="m-0 text-caption text-subtle">
-                An organization administrator chooses these.
+                {intl.formatMessage(settingsText.adminChoosesThese)}
               </p>
             )}
             {integrations.map((account) => (
@@ -499,7 +581,7 @@ export function CommunitySettingsForm({
         <div className="grid gap-4 sm:grid-cols-2">
           <Select
             variant="field"
-            label="Default model"
+            label={intl.formatMessage(commonText.defaultModel)}
             value={draft.defaultModel}
             onValueChange={(value) =>
               patch({
@@ -518,7 +600,7 @@ export function CommunitySettingsForm({
           />
           <Select
             variant="field"
-            label="Reasoning effort"
+            label={intl.formatMessage(commonText.reasoningEffort)}
             value={draft.effort}
             onValueChange={(value) => patch({ effort: value })}
             groups={[
@@ -533,11 +615,11 @@ export function CommunitySettingsForm({
           />
         </div>
         <Field
-          label="Local agent budget (USD per person per month)"
+          label={intl.formatMessage(settingsText.budgetLabel)}
           description={
             restricted
-              ? "What each person’s agents on their own computer may spend through the Colmenis gateway in this community. An organization administrator sets it."
-              : "What each person’s agents on their own computer may spend through the Colmenis gateway in this community. Leave blank to keep the current budget."
+              ? intl.formatMessage(settingsText.budgetRestricted)
+              : intl.formatMessage(settingsText.budgetHint)
           }
         >
           <Input
@@ -549,15 +631,17 @@ export function CommunitySettingsForm({
           />
         </Field>
         <fieldset className="m-0 grid gap-3 border-0 p-0">
-          <legend className="text-label-sm">Limits</legend>
+          <legend className="text-label-sm">
+            {intl.formatMessage(commonText.limits)}
+          </legend>
           <p className="m-0 text-caption text-subtle">
             {restricted
-              ? "An organization administrator sets the limits."
-              : "Leave a limit as it is to keep it. A limit can’t be higher than the organization’s."}
+              ? intl.formatMessage(settingsText.limitsRestricted)
+              : intl.formatMessage(settingsText.limitsHint)}
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             {QUOTA_FIELDS.map(({ key, label }) => (
-              <Field key={key} label={label}>
+              <Field key={key} label={intl.formatMessage(label)}>
                 <Input
                   inputMode="decimal"
                   autoComplete="off"
@@ -577,7 +661,7 @@ export function CommunitySettingsForm({
             {conflict && (
               <div>
                 <Button loading={reloading} onClick={() => void loadLatest()}>
-                  Load the latest changes
+                  {intl.formatMessage(commonText.loadLatest)}
                 </Button>
               </div>
             )}

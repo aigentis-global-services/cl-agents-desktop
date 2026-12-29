@@ -6,6 +6,9 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
 import { AgentInstructions } from "../../../features/agents/AgentInstructions";
 import { ModelFamilyMenu } from "../../../features/agents/ModelFamilyMenu";
 import type { AgentCreateProps } from "../../../features/agents/service";
@@ -25,6 +28,60 @@ import { oauthTarget } from "../oauth/browser";
 import { sessionSite, type BuilderlabSession } from "../session";
 import { SignInAction } from "./SignInAction";
 import { effortLabel, modelChoice } from "./models";
+
+const messages = plain(
+  defineMessages({
+    invalidChoice: {
+      id: "builderlabAgents.create.invalidChoice",
+      defaultMessage:
+        "Choose a model and thinking level and check the instructions.",
+    },
+    loadFailed: {
+      id: "builderlabAgents.create.loadFailed",
+      defaultMessage: "Could not load models.",
+    },
+    model: { id: "builderlabAgents.create.model", defaultMessage: "Model" },
+    chooseModel: {
+      id: "builderlabAgents.create.chooseModel",
+      defaultMessage: "Choose a model",
+    },
+    thinking: {
+      id: "builderlabAgents.create.thinking",
+      defaultMessage: "Thinking",
+    },
+    chooseThinking: {
+      id: "builderlabAgents.create.chooseThinking",
+      defaultMessage: "Choose thinking",
+    },
+    account: {
+      id: "builderlabAgents.create.account",
+      defaultMessage:
+        "Runs on your Builderlab account. Usage and billing are at <link>{address}</link>.",
+    },
+    wrongAccount: {
+      id: "builderlabAgents.create.wrongAccount",
+      defaultMessage:
+        "These choices belong to another Builderlab account. Choose a model and thinking level again.",
+    },
+    noModels: {
+      id: "builderlabAgents.create.noModels",
+      defaultMessage:
+        "No models are available. Retry when the catalog is available.",
+    },
+    loadingModels: {
+      id: "builderlabAgents.create.loadingModels",
+      defaultMessage: "Loading models…",
+    },
+    retryModels: {
+      id: "builderlabAgents.create.retryModels",
+      defaultMessage: "Retry models",
+    },
+    limit: {
+      id: "builderlabAgents.create.limit",
+      defaultMessage: "Up to {max} characters.",
+    },
+  }),
+);
 
 export type CreationConfig = {
   instructions: string;
@@ -49,9 +106,7 @@ export function creationConfig(value: unknown): CreationConfig {
     !config.reasoningEffort.trim() ||
     typeof config.subject !== "string"
   )
-    throw new Error(
-      "Choose a model and thinking level and check the instructions.",
-    );
+    throw new Error(activeIntl().formatMessage(messages.invalidChoice));
   return config as CreationConfig;
 }
 
@@ -75,6 +130,7 @@ export function createCreationFields(
     harnessControl: ReactNode;
     onReadyChange?: (ready: boolean) => void;
   }) {
+    const intl = activeIntl();
     const draft = config as CreationConfig;
     const login = useSyncExternalStore(session.subscribe, session.snapshot);
     const [catalog, setCatalog] = useState<
@@ -104,7 +160,7 @@ export function createCreationFields(
             setError(
               reason instanceof Error
                 ? reason.message
-                : "Could not load models.",
+                : intl.formatMessage(messages.loadFailed),
             );
         },
       );
@@ -174,10 +230,12 @@ export function createCreationFields(
         <SettingsGroup>
           {harnessControl}
           <ModelFamilyMenu
-            label="Model"
+            label={intl.formatMessage(messages.model)}
             align="end"
             selected={
-              model ? modelChoice(model) : { id: "", label: "Choose a model" }
+              model
+                ? modelChoice(model)
+                : { id: "", label: intl.formatMessage(messages.chooseModel) }
             }
             models={(models ?? []).map(modelChoice)}
             disabled={choicesDisabled}
@@ -192,13 +250,13 @@ export function createCreationFields(
             }}
           />
           <Select
-            label="Thinking"
+            label={intl.formatMessage(messages.thinking)}
             variant="preference"
             align="end"
             name="builderlab-effort"
             required
             value={supported ? draft.reasoningEffort : ""}
-            placeholder="Choose thinking"
+            placeholder={intl.formatMessage(messages.chooseThinking)}
             disabled={choicesDisabled || !model || !!wrongAccount}
             groups={[
               {
@@ -215,21 +273,24 @@ export function createCreationFields(
           />
         </SettingsGroup>
         <p className="m-0 text-body-sm text-secondary">
-          Runs on your Builderlab account. Usage and billing are at{" "}
-          <a
-            className={inlineStyles.link}
-            href={portal.href}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {`${portal.host}${portal.pathname.replace(/\/$/, "")}`}
-          </a>
-          .
+          {intl.formatMessage(messages.account, {
+            address: `${portal.host}${portal.pathname.replace(/\/$/, "")}`,
+            link: (address) => (
+              <a
+                key="portal"
+                className={inlineStyles.link}
+                href={portal.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {address}
+              </a>
+            ),
+          })}
         </p>
         {signedIn && wrongAccount && (
           <p role="status" className="m-0 text-body-sm text-secondary">
-            These choices belong to another Builderlab account. Choose a model
-            and thinking level again.
+            {intl.formatMessage(messages.wrongAccount)}
           </p>
         )}
         {signedIn && !models?.length && (
@@ -238,8 +299,8 @@ export function createCreationFields(
             className={`m-0 text-body-sm ${error ? "text-danger" : "text-secondary"}`}
           >
             {models
-              ? "No models are available. Retry when the catalog is available."
-              : error || "Loading models…"}
+              ? intl.formatMessage(messages.noModels)
+              : error || intl.formatMessage(messages.loadingModels)}
           </p>
         )}
         {login.status === "signed-in" && (error || models?.length === 0) && (
@@ -248,7 +309,7 @@ export function createCreationFields(
               disabled={disabled}
               onClick={() => setRevision((value) => value + 1)}
             >
-              Retry models
+              {intl.formatMessage(messages.retryModels)}
             </Button>
           </div>
         )}
@@ -257,11 +318,14 @@ export function createCreationFields(
   }
 
   function Create({ config, onChange, disabled }: AgentCreateProps) {
+    const intl = activeIntl();
     const draft = config as CreationConfig;
     return (
       <AgentInstructions
         creation
-        description={`Up to ${formatNumber(MAX_INSTRUCTIONS_LENGTH)} characters.`}
+        description={intl.formatMessage(messages.limit, {
+          max: formatNumber(MAX_INSTRUCTIONS_LENGTH),
+        })}
         value={draft.instructions}
         disabled={disabled}
         onChange={(instructions) => onChange({ ...draft, instructions })}

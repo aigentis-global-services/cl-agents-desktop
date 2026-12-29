@@ -24,6 +24,7 @@ import {
   PUBKEY_LOCAL,
   PUBKEY_LOCAL_2,
   LOCAL_AGENT_PUBKEY,
+  ORG_ID,
   SUBJECT_ANA,
   SUBJECT_BEN,
   WS_OPS,
@@ -1836,4 +1837,87 @@ it("rejects an agent request and says why an answer failed", async () => {
   await waitFor(() => expect(calls(h, "agent-drafts/reject")).toHaveLength(1));
   expect(await screen.findByText("No requests waiting")).toBeVisible();
   expect(await tab("Agent requests")).toBeVisible();
+});
+
+const languageControl = () =>
+  screen.findByRole("combobox", { name: "Default language" });
+
+it("lets an owner choose the organization's default language", async () => {
+  const h = mount({ organizationLanguage: { role: "owner", locale: "es" } });
+  const control = await languageControl();
+  expect(control).toHaveTextContent("Español");
+  expect(
+    screen.getByText(
+      /language of invitations, budget alerts and the texts agents post in channels/i,
+    ),
+  ).toBeVisible();
+  await choose(h.user, "Default language", "English");
+  await waitFor(() =>
+    expect(h.fake.state.languageCalls).toContainEqual({
+      route: "update",
+      body: { org_id: ORG_ID, default_locale: "en" },
+    }),
+  );
+  expect(await languageControl()).toHaveTextContent("English");
+});
+
+it("shows both languages by their own names", async () => {
+  const h = mount({ organizationLanguage: { role: "owner", locale: "en" } });
+  await h.user.click(await languageControl());
+  expect(await screen.findByRole("option", { name: "Español" })).toBeVisible();
+  expect(screen.getByRole("option", { name: "English" })).toBeVisible();
+});
+
+it("keeps the language and says why when the change is refused", async () => {
+  const h = mount({ organizationLanguage: { role: "owner", locale: "es" } });
+  await languageControl();
+  h.fake.state.languageFailure = apiError(503, "temporarily_unavailable");
+  await choose(h.user, "Default language", "English");
+  expect(await screen.findByText(/temporarily unavailable/i)).toBeVisible();
+  expect(await languageControl()).toHaveTextContent("Español");
+});
+
+it("hides the language control from an organization administrator who is not an owner", async () => {
+  const h = mount({ organizationLanguage: { role: "admin", locale: "es" } });
+  expect(
+    await screen.findByRole("region", { name: "Limits and usage" }),
+  ).toBeVisible();
+  await waitFor(() =>
+    expect(h.fake.state.languageCalls.map((call) => call.route)).toContain(
+      "get",
+    ),
+  );
+  expect(
+    screen.queryByRole("combobox", { name: "Default language" }),
+  ).not.toBeInTheDocument();
+});
+
+it("hides the language control while the server omits the default language", async () => {
+  const h = mount({ organizationLanguage: { role: "owner" } });
+  expect(
+    await screen.findByRole("region", { name: "Limits and usage" }),
+  ).toBeVisible();
+  await waitFor(() =>
+    expect(h.fake.state.languageCalls.map((call) => call.route)).toContain(
+      "get",
+    ),
+  );
+  expect(
+    screen.queryByRole("combobox", { name: "Default language" }),
+  ).not.toBeInTheDocument();
+});
+
+it("hides the language control when the organization sync is off", async () => {
+  const h = mount();
+  expect(
+    await screen.findByRole("region", { name: "Limits and usage" }),
+  ).toBeVisible();
+  await waitFor(() =>
+    expect(h.fake.state.languageCalls.map((call) => call.route)).toContain(
+      "get",
+    ),
+  );
+  expect(
+    screen.queryByRole("combobox", { name: "Default language" }),
+  ).not.toBeInTheDocument();
 });

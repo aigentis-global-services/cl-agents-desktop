@@ -9,6 +9,7 @@ import type { AdminClient } from "./client";
 import type { AdminCommunity } from "./communities";
 import { count, date, dateTime, spendMoney } from "./format";
 import { LocalAgents } from "./LocalAgents";
+import { commonText } from "./common-text";
 import { LoadFailure, Meter } from "./parts";
 import type {
   AgentSpend,
@@ -20,12 +21,120 @@ import type {
 import { useLoad } from "./use-load";
 import { useOwnerNames } from "./use-owners";
 
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+
+const usageText = plain(
+  defineMessages({
+    title: { id: "admin.usage.title", defaultMessage: "Usage" },
+    subtitleRestricted: {
+      id: "admin.usage.subtitleRestricted",
+      defaultMessage:
+        "What the agents of the communities you administer spent on models this month.",
+    },
+    subtitle: {
+      id: "admin.usage.subtitle",
+      defaultMessage:
+        "What your organization’s agents spent on models this month.",
+    },
+    loading: { id: "admin.usage.loading", defaultMessage: "Loading usage" },
+    loadWhat: { id: "admin.usage.loadWhat", defaultMessage: "usage" },
+    unknownCommunity: {
+      id: "admin.usage.unknownCommunity",
+      defaultMessage: "Unknown community",
+    },
+    thisMonth: { id: "admin.usage.thisMonth", defaultMessage: "This month" },
+    yourCommunities: {
+      id: "admin.usage.yourCommunities",
+      defaultMessage: "Your communities in total",
+    },
+    orgTotal: {
+      id: "admin.usage.orgTotal",
+      defaultMessage: "Organization total",
+    },
+    ofBudget: {
+      id: "admin.usage.ofBudget",
+      defaultMessage: "of {budget} budget",
+    },
+    spendAgainstBudget: {
+      id: "admin.usage.spendAgainstBudget",
+      defaultMessage: "Spend against the budget",
+    },
+    tokensLine: {
+      id: "admin.usage.tokensLine",
+      defaultMessage: "Tokens: {tokens}",
+    },
+    sinceNote: {
+      id: "admin.usage.sinceNote",
+      defaultMessage:
+        "Since {since}, as of {asOf}. Usage is refreshed about once a minute. The totals include calls that name no agent, so they can be higher than the communities or agents below add up to.",
+    },
+    communityThisMonth: {
+      id: "admin.usage.communityThisMonth",
+      defaultMessage: "{name} this month",
+    },
+    communitySpendAgainstBudget: {
+      id: "admin.usage.communitySpendAgainstBudget",
+      defaultMessage: "{name} spend against its budget",
+    },
+    emptyTitle: {
+      id: "admin.usage.emptyTitle",
+      defaultMessage: "No usage yet this month",
+    },
+    emptyDescription: {
+      id: "admin.usage.emptyDescription",
+      defaultMessage: "No agent has used a model this month.",
+    },
+    byCommunity: {
+      id: "admin.usage.byCommunity",
+      defaultMessage: "By community",
+    },
+    spendByCommunity: {
+      id: "admin.usage.spendByCommunity",
+      defaultMessage: "Spend by community",
+    },
+    ofSpend: { id: "admin.usage.ofSpend", defaultMessage: "of {budget}" },
+    byAgent: { id: "admin.usage.byAgent", defaultMessage: "By agent" },
+    noAgentUsed: {
+      id: "admin.usage.noAgentUsed",
+      defaultMessage: "No agent has used a model this month.",
+    },
+    spendByAgent: {
+      id: "admin.usage.spendByAgent",
+      defaultMessage: "Spend by agent",
+    },
+    truncated: {
+      id: "admin.usage.truncated",
+      defaultMessage:
+        "Only the highest-spending agents are listed. The community totals above include the others.",
+    },
+    notAttributed: {
+      id: "admin.usage.notAttributed",
+      defaultMessage:
+        "Not attributed to an agent: {amount}. This is spend on your models that names no agent, such as checks of a model connection.",
+    },
+    gatewayNote: {
+      id: "admin.usage.gatewayNote",
+      defaultMessage:
+        "Only calls through the Colmenis model gateway are counted. Agents on someone’s own computer count when they use that person’s gateway key; one run with a personal provider account isn’t included, so this isn’t a bill.",
+    },
+    deleted: { id: "admin.usage.deleted", defaultMessage: "Deleted" },
+    agentShare: {
+      id: "admin.usage.agentShare",
+      defaultMessage: "{name} share of this month’s spend",
+    },
+  }),
+);
+
 const byDescendingSpend = <T extends { spendUsd: number }>(
   items: readonly T[],
 ) => [...items].sort((a, b) => b.spendUsd - a.spendUsd);
 
 const tokensText = (tokens: Tokens) =>
-  `${count(tokens.input)} in · ${count(tokens.output)} out`;
+  activeIntl().formatMessage(commonText.tokensInOut, {
+    input: count(tokens.input),
+    output: count(tokens.output),
+  });
 
 const HEAD = "px-2 py-1.5 text-left text-caption font-normal text-subtle";
 const CELL = "px-2 py-2 align-top text-body-sm";
@@ -49,6 +158,7 @@ export function UsageView({
    * communities' spend and no organization figures. */
   restricted?: boolean;
 }) {
+  const intl = activeIntl();
   const { state, reload } = useLoad(
     (signal) => client.spendSummary(orgId, signal),
     orgId,
@@ -56,19 +166,23 @@ export function UsageView({
   return (
     <div className="grid gap-4">
       <InlineHeader
-        title="Usage"
+        title={intl.formatMessage(usageText.title)}
         subtitle={
           restricted
-            ? "What the agents of the communities you administer spent on models this month."
-            : "What your organization’s agents spent on models this month."
+            ? intl.formatMessage(usageText.subtitleRestricted)
+            : intl.formatMessage(usageText.subtitle)
         }
       />
       {state.kind === "loading" ? (
-        <LoadingRegion pending label="Loading usage">
+        <LoadingRegion pending label={intl.formatMessage(usageText.loading)}>
           <div className="min-h-24" />
         </LoadingRegion>
       ) : state.kind === "failed" ? (
-        <LoadFailure error={state.error} onRetry={reload} what="usage" />
+        <LoadFailure
+          error={state.error}
+          onRetry={reload}
+          what={intl.formatMessage(usageText.loadWhat)}
+        />
       ) : (
         <Summary
           client={client}
@@ -98,6 +212,7 @@ function Summary({
   restricted: boolean;
   onChanged(): void;
 }) {
+  const intl = activeIntl();
   const everyGroup = byDescendingSpend(summary.workspaces);
   // A runtime that does not name the community of a group yet names the group
   // after it.
@@ -118,7 +233,9 @@ function Summary({
   );
   const workspaceName = (id: string) => {
     const group = everyGroup.find((w) => w.workspaceId === id);
-    return group ? groupName(group) : "Unknown community";
+    return group
+      ? groupName(group)
+      : intl.formatMessage(usageText.unknownCommunity);
   };
   const own = workspaces.reduce(
     (total, group) => ({
@@ -149,10 +266,15 @@ function Summary({
     (summary.people?.length ?? 0) === 0;
   return (
     <div className="grid gap-6">
-      <section aria-label="This month" className="grid gap-2">
+      <section
+        aria-label={intl.formatMessage(usageText.thisMonth)}
+        className="grid gap-2"
+      >
         {community && (
           <p className="m-0 text-caption text-subtle">
-            {restricted ? "Your communities in total" : "Organization total"}
+            {restricted
+              ? intl.formatMessage(usageText.yourCommunities)
+              : intl.formatMessage(usageText.orgTotal)}
           </p>
         )}
         <p className="m-0 text-label">
@@ -160,31 +282,36 @@ function Summary({
           {summary.budgetUsd !== null && (
             <span className="text-body text-subtle">
               {" "}
-              of {spendMoney(summary.budgetUsd)} budget
+              {intl.formatMessage(usageText.ofBudget, {
+                budget: spendMoney(summary.budgetUsd),
+              })}
             </span>
           )}
         </p>
         {summary.budgetUsd !== null && (
           <Meter
-            label="Spend against the budget"
+            label={intl.formatMessage(usageText.spendAgainstBudget)}
             value={summary.totalUsd}
             max={summary.budgetUsd}
           />
         )}
         <p className="m-0 text-body-sm">
-          Tokens: {count(summary.totalTokens.input)} in ·{" "}
-          {count(summary.totalTokens.output)} out
+          {intl.formatMessage(usageText.tokensLine, {
+            tokens: tokensText(summary.totalTokens),
+          })}
         </p>
         <p className="m-0 text-caption text-subtle">
-          Since {date(summary.periodStart)}, as of {dateTime(summary.asOf)}.
-          Usage is refreshed about once a minute. The totals include calls that
-          name no agent, so they can be higher than the communities or agents
-          below add up to.
+          {intl.formatMessage(usageText.sinceNote, {
+            since: date(summary.periodStart),
+            asOf: dateTime(summary.asOf),
+          })}
         </p>
       </section>
       {community && (
         <section
-          aria-label={`${community.name} this month`}
+          aria-label={intl.formatMessage(usageText.communityThisMonth, {
+            name: community.name,
+          })}
           className="grid gap-2"
         >
           <InlineHeader title={community.name} level={3} />
@@ -193,45 +320,59 @@ function Summary({
             {own.budget !== null && (
               <span className="text-body text-subtle">
                 {" "}
-                of {spendMoney(own.budget)} budget
+                {intl.formatMessage(usageText.ofBudget, {
+                  budget: spendMoney(own.budget),
+                })}
               </span>
             )}
           </p>
           {own.budget !== null && (
             <Meter
-              label={`${community.name} spend against its budget`}
+              label={intl.formatMessage(usageText.communitySpendAgainstBudget, {
+                name: community.name,
+              })}
               value={own.usd}
               max={own.budget}
             />
           )}
           <p className="m-0 text-body-sm">
-            Tokens: {count(own.input)} in · {count(own.output)} out
+            {intl.formatMessage(usageText.tokensLine, {
+              tokens: tokensText({ input: own.input, output: own.output }),
+            })}
           </p>
         </section>
       )}
       {empty ? (
         <EmptyState
           icon={<ChartBarIcon size={24} aria-hidden="true" />}
-          title="No usage yet this month"
-          description="No agent has used a model this month."
+          title={intl.formatMessage(usageText.emptyTitle)}
+          description={intl.formatMessage(usageText.emptyDescription)}
         />
       ) : (
         <>
-          <section aria-label="By community" className="grid gap-2">
-            <InlineHeader title="By community" level={3} />
+          <section
+            aria-label={intl.formatMessage(usageText.byCommunity)}
+            className="grid gap-2"
+          >
+            <InlineHeader
+              title={intl.formatMessage(usageText.byCommunity)}
+              level={3}
+            />
             <div className="overflow-x-auto">
               <table className="w-full border-collapse">
-                <caption className="sr-only">Spend by community</caption>
+                <caption className="sr-only">
+                  {intl.formatMessage(usageText.spendByCommunity)}
+                </caption>
                 <thead>
                   <tr>
                     <th scope="col" className={HEAD}>
-                      Community
+                      {intl.formatMessage(commonText.community)}
                     </th>
                     <th scope="col" className={HEAD}>
-                      Spend
+                      {intl.formatMessage(commonText.spend)}
                     </th>
                     <th scope="col" className={HEAD}>
-                      Tokens
+                      {intl.formatMessage(commonText.tokens)}
                     </th>
                   </tr>
                 </thead>
@@ -254,13 +395,18 @@ function Summary({
                             {workspace.budgetUsd !== null && (
                               <span className="text-subtle">
                                 {" "}
-                                of {spendMoney(workspace.budgetUsd)}
+                                {intl.formatMessage(usageText.ofSpend, {
+                                  budget: spendMoney(workspace.budgetUsd),
+                                })}
                               </span>
                             )}
                           </span>
                           {workspace.budgetUsd !== null && (
                             <Meter
-                              label={`${groupName(workspace)} spend against its budget`}
+                              label={intl.formatMessage(
+                                usageText.communitySpendAgainstBudget,
+                                { name: groupName(workspace) },
+                              )}
                               value={workspace.spendUsd}
                               max={workspace.budgetUsd}
                             />
@@ -276,26 +422,34 @@ function Summary({
               </table>
             </div>
           </section>
-          <section aria-label="By agent" className="grid gap-2">
-            <InlineHeader title="By agent" level={3} />
+          <section
+            aria-label={intl.formatMessage(usageText.byAgent)}
+            className="grid gap-2"
+          >
+            <InlineHeader
+              title={intl.formatMessage(usageText.byAgent)}
+              level={3}
+            />
             {agents.length === 0 ? (
               <p className="m-0 text-body-sm text-subtle">
-                No agent has used a model this month.
+                {intl.formatMessage(usageText.noAgentUsed)}
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse">
-                  <caption className="sr-only">Spend by agent</caption>
+                  <caption className="sr-only">
+                    {intl.formatMessage(usageText.spendByAgent)}
+                  </caption>
                   <thead>
                     <tr>
                       <th scope="col" className={HEAD}>
-                        Agent
+                        {intl.formatMessage(commonText.agent)}
                       </th>
                       <th scope="col" className={HEAD}>
-                        Spend
+                        {intl.formatMessage(commonText.spend)}
                       </th>
                       <th scope="col" className={HEAD}>
-                        Tokens
+                        {intl.formatMessage(commonText.tokens)}
                       </th>
                     </tr>
                   </thead>
@@ -315,8 +469,7 @@ function Summary({
             )}
             {summary.agentsTruncated && (
               <p className="m-0 text-caption text-subtle">
-                Only the highest-spending agents are listed. The community
-                totals above include the others.
+                {intl.formatMessage(usageText.truncated)}
               </p>
             )}
           </section>
@@ -344,16 +497,13 @@ function Summary({
       <div className="grid gap-1">
         {summary.unattributedUsd !== null && (
           <p className="m-0 text-body-sm">
-            Not attributed to an agent: {spendMoney(summary.unattributedUsd)}.
-            This is spend on your models that names no agent, such as checks of
-            a model connection.
+            {intl.formatMessage(usageText.notAttributed, {
+              amount: spendMoney(summary.unattributedUsd),
+            })}
           </p>
         )}
         <p className="m-0 text-caption text-subtle">
-          Only calls through the Colmenis model gateway are counted. Agents on
-          someone’s own computer count when they use that person’s gateway key;
-          one run with a personal provider account isn’t included, so this isn’t
-          a bill.
+          {intl.formatMessage(usageText.gatewayNote)}
         </p>
       </div>
     </div>
@@ -371,6 +521,7 @@ function AgentSpendRow({
   workspace: string;
   total: number;
 }) {
+  const intl = activeIntl();
   return (
     <tr className="border-t border-default">
       <th scope="row" className={`${CELL} text-left font-normal`}>
@@ -378,7 +529,7 @@ function AgentSpendRow({
         {agent.deleted && (
           <>
             {" "}
-            <Badge>Deleted</Badge>
+            <Badge>{intl.formatMessage(usageText.deleted)}</Badge>
           </>
         )}
         <span className="block break-words text-caption text-subtle">
@@ -393,7 +544,9 @@ function AgentSpendRow({
           <span>{spendMoney(agent.spendUsd)}</span>
           {total > 0 && (
             <Meter
-              label={`${agent.name} share of this month’s spend`}
+              label={intl.formatMessage(usageText.agentShare, {
+                name: agent.name,
+              })}
               value={agent.spendUsd}
               max={total}
             />
@@ -435,10 +588,10 @@ function KnowledgeSpendSection({
                 {intl.formatMessage(ownKnowledgeText.spendColBase)}
               </th>
               <th scope="col" className={HEAD}>
-                Spend
+                {intl.formatMessage(commonText.spend)}
               </th>
               <th scope="col" className={HEAD}>
-                Tokens
+                {intl.formatMessage(commonText.tokens)}
               </th>
             </tr>
           </thead>

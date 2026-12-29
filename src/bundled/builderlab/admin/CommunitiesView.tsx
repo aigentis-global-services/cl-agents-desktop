@@ -8,9 +8,50 @@ import type { AdminClient } from "./client";
 import { AgentCreationForm } from "./AgentCreationForm";
 import type { AdminCommunity, AgentCreationPort } from "./communities";
 import { CommunitySettingsForm } from "./CommunitySettingsForm";
+import { commonText } from "./common-text";
 import { LoadFailure } from "./parts";
 import type { CommunitySettings, Connection } from "./schema";
 import { useLoad } from "./use-load";
+
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const communitiesText = plain(
+  defineMessages({
+    subtitle: {
+      id: "admin.communities.subtitle",
+      defaultMessage:
+        "What the agents of each community may use: harnesses, models, limits and budgets.",
+    },
+    loadWhat: {
+      id: "admin.communities.loadWhat",
+      defaultMessage: "the community’s settings",
+    },
+    connectionsFailed: {
+      id: "admin.communities.connectionsFailed",
+      defaultMessage:
+        "Model connections couldn’t be loaded, so settings can’t be edited right now.",
+    },
+    loadingConnections: {
+      id: "admin.communities.loadingConnections",
+      defaultMessage: "Loading model connections",
+    },
+    agentCreationAria: {
+      id: "admin.communities.agentCreationAria",
+      defaultMessage: "Agent creation in {name}",
+    },
+    agentCreation: {
+      id: "admin.communities.agentCreation",
+      defaultMessage: "Agent creation",
+    },
+    settingsAria: {
+      id: "admin.communities.settingsAria",
+      defaultMessage: "Settings of {name}",
+    },
+    settings: { id: "admin.communities.settings", defaultMessage: "Settings" },
+  }),
+);
 
 type Dialog = {
   community: AdminCommunity;
@@ -37,6 +78,7 @@ export function CommunitiesView({
    * organization administrator's, so they are not read. */
   restricted?: boolean;
 }) {
+  const intl = activeIntl();
   // The form offers these connections, so it waits for them.
   const connections = useLoad<Connection[]>(async (signal) => {
     const all: Connection[] = [];
@@ -116,24 +158,26 @@ export function CommunitiesView({
   return (
     <div className="grid gap-4">
       <InlineHeader
-        title="Communities"
-        subtitle="What the agents of each community may use: harnesses, models, limits and budgets."
+        title={intl.formatMessage(commonText.communities)}
+        subtitle={intl.formatMessage(communitiesText.subtitle)}
       />
       {failure !== undefined && (
         <LoadFailure
           error={failure}
           onRetry={() => setFailure(undefined)}
-          what="the community’s settings"
+          what={intl.formatMessage(communitiesText.loadWhat)}
         />
       )}
       {connections.state.kind === "failed" && (
         <p className="m-0 text-body-sm text-subtle">
-          Model connections couldn’t be loaded, so settings can’t be edited
-          right now.
+          {intl.formatMessage(communitiesText.connectionsFailed)}
         </p>
       )}
       {connections.state.kind === "loading" && (
-        <LoadingRegion pending label="Loading model connections">
+        <LoadingRegion
+          pending
+          label={intl.formatMessage(communitiesText.loadingConnections)}
+        >
           <div className="min-h-8" />
         </LoadingRegion>
       )}
@@ -149,15 +193,23 @@ export function CommunitiesView({
                   {agentCreation && (
                     <Button
                       size="sm"
-                      aria-label={`Agent creation in ${community.name}`}
+                      aria-label={intl.formatMessage(
+                        communitiesText.agentCreationAria,
+                        { name: community.name },
+                      )}
                       onClick={() => setCreating(community)}
                     >
-                      Agent creation
+                      {intl.formatMessage(communitiesText.agentCreation)}
                     </Button>
                   )}
                   <Button
                     size="sm"
-                    aria-label={`Settings of ${community.name}`}
+                    aria-label={intl.formatMessage(
+                      communitiesText.settingsAria,
+                      {
+                        name: community.name,
+                      },
+                    )}
                     loading={opening === community.id}
                     disabled={
                       connections.state.kind !== "ready" ||
@@ -165,7 +217,7 @@ export function CommunitiesView({
                     }
                     onClick={() => void open(community)}
                   >
-                    Settings
+                    {intl.formatMessage(communitiesText.settings)}
                   </Button>
                 </>
               }
@@ -208,8 +260,7 @@ export function CommunitiesView({
               setDialog({
                 community: dialog.community,
                 settings: latest,
-                notice:
-                  "This is the latest version. Your earlier changes weren’t saved; make them again if you still want them.",
+                notice: intl.formatMessage(commonText.latestNotice),
               })
             }
           />

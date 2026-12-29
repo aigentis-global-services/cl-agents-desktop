@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { formatDate } from "../../../i18n/format";
 import { AlertDialog } from "../../../shared/design-system/ui/AlertDialog";
 import { Badge } from "../../../shared/design-system/ui/Badge";
 import { Button } from "../../../shared/design-system/ui/Button";
@@ -13,22 +14,154 @@ import {
   localAccessLabel,
   messageCount,
 } from "./format";
+import { commonText } from "./common-text";
 import { ErrorLine, Facts, LoadFailure } from "./parts";
 import type { LocalAgent, LocalChannel } from "./schema";
 import { usePagedList } from "./use-load";
 import { useAllWorkspaces, useOwnerNames, useUserNames } from "./use-owners";
 import { useSubmit } from "./use-submit";
 
-const UNAVAILABLE = "Activity unavailable";
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const localViewText = plain(
+  defineMessages({
+    unavailable: {
+      id: "admin.localAgentsView.unavailable",
+      defaultMessage: "Activity unavailable",
+    },
+    unknown: { id: "admin.localAgentsView.unknown", defaultMessage: "Unknown" },
+    refusalRelayRevoke: {
+      id: "admin.localAgentsView.refusalRelayRevoke",
+      defaultMessage:
+        "Access is already revoked: this agent can’t get new access. Colmenis couldn’t reach the relay to remove it from its channels. Try again to finish removing it.",
+    },
+    refusalRelayRemove: {
+      id: "admin.localAgentsView.refusalRelayRemove",
+      defaultMessage:
+        "Colmenis couldn’t reach the relay, so the agent is still in this channel. Try again in a moment.",
+    },
+    refusalOwnsChannel: {
+      id: "admin.localAgentsView.refusalOwnsChannel",
+      defaultMessage:
+        "This agent owns this channel, so it can’t leave until the channel has another owner.",
+    },
+    intro: {
+      id: "admin.localAgentsView.intro",
+      defaultMessage:
+        "These agents run on people’s computers with their own account. You can remove one from a channel or revoke its access.",
+    },
+    loading: {
+      id: "admin.localAgentsView.loading",
+      defaultMessage: "Loading agents on computers",
+    },
+    loadWhat: {
+      id: "admin.localAgentsView.loadWhat",
+      defaultMessage: "agents on computers",
+    },
+    emptyTitle: {
+      id: "admin.localAgentsView.emptyTitle",
+      defaultMessage: "No agents on computers",
+    },
+    emptyDescription: {
+      id: "admin.localAgentsView.emptyDescription",
+      defaultMessage:
+        "Agents appear here once people in your organization run them on their own computers.",
+    },
+    toggleAria: {
+      id: "admin.localAgentsView.toggleAria",
+      defaultMessage:
+        "{open, select, true {Hide} other {Show}} channels of {name}",
+    },
+    hideChannels: {
+      id: "admin.localAgentsView.hideChannels",
+      defaultMessage: "Hide channels",
+    },
+    channels: {
+      id: "admin.localAgentsView.channels",
+      defaultMessage: "Channels",
+    },
+    restoreAria: {
+      id: "admin.localAgentsView.restoreAria",
+      defaultMessage: "Restore access of {name}",
+    },
+    revokeAria: {
+      id: "admin.localAgentsView.revokeAria",
+      defaultMessage: "Revoke access of {name}",
+    },
+    owner: { id: "admin.localAgentsView.owner", defaultMessage: "Owner" },
+    lastActivity: {
+      id: "admin.localAgentsView.lastActivity",
+      defaultMessage: "Last activity",
+    },
+    messages: {
+      id: "admin.localAgentsView.messages",
+      defaultMessage: "Messages",
+    },
+    notInAny: {
+      id: "admin.localAgentsView.notInAny",
+      defaultMessage: "Not in any channel.",
+    },
+    lastMessage: {
+      id: "admin.localAgentsView.lastMessage",
+      defaultMessage: "Last message",
+    },
+    removeAria: {
+      id: "admin.localAgentsView.removeAria",
+      defaultMessage: "Remove {name} from {channel}",
+    },
+    removeFromChannel: {
+      id: "admin.localAgentsView.removeFromChannel",
+      defaultMessage: "Remove from channel",
+    },
+    showing50: {
+      id: "admin.localAgentsView.showing50",
+      defaultMessage: "Showing the 50 channels with the latest messages.",
+    },
+    revokeTitle: {
+      id: "admin.localAgentsView.revokeTitle",
+      defaultMessage: "Revoke access of {name}?",
+    },
+    removeTitle: {
+      id: "admin.localAgentsView.removeTitle",
+      defaultMessage: "Remove {name} from {channel}?",
+    },
+    revokeDescription: {
+      id: "admin.localAgentsView.revokeDescription",
+      defaultMessage:
+        "The agent can’t get new access, its current access ends, and it is removed from every channel. Connections that are already open end within the relay’s connection lifetime. You can restore access later, but its channels are not restored: its owner adds it again.",
+    },
+    removeDescription: {
+      id: "admin.localAgentsView.removeDescription",
+      defaultMessage:
+        "The agent leaves {channel} on {host}. Its messages stay. It keeps its access and its other channels.",
+    },
+  }),
+);
+
+const unavailable = () => activeIntl().formatMessage(localViewText.unavailable);
 
 const agentLabel = (agent: LocalAgent) =>
   agent.agentName ?? `${agent.agentPubkey.slice(0, 8)}…`;
 
 function When({ value }: { value: string }) {
   const time = Date.parse(value);
-  if (Number.isNaN(time)) return <>Unknown</>;
+  const intl = activeIntl();
+  if (Number.isNaN(time))
+    return <>{intl.formatMessage(localViewText.unknown)}</>;
   return (
-    <time dateTime={value} title={new Date(time).toLocaleString()}>
+    <time
+      dateTime={value}
+      title={formatDate(time, {
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        second: "2-digit",
+      })}
+    >
       {relativeTimestamp(time / 1000)}
     </time>
   );
@@ -41,12 +174,13 @@ type Dialogs =
 /** What a refusal means for the action that was attempted, in plain words. */
 function refusal(dialog: Dialogs, error: unknown): string | undefined {
   if (!(error instanceof AdminApiError)) return undefined;
+  const intl = activeIntl();
   if (error.code === "relay_unavailable")
     return dialog.action === "revoke"
-      ? "Access is already revoked: this agent can’t get new access. Colmenis couldn’t reach the relay to remove it from its channels. Try again to finish removing it."
-      : "Colmenis couldn’t reach the relay, so the agent is still in this channel. Try again in a moment.";
+      ? intl.formatMessage(localViewText.refusalRelayRevoke)
+      : intl.formatMessage(localViewText.refusalRelayRemove);
   if (error.code === "invalid_state" && dialog.action === "remove")
-    return "This agent owns this channel, so it can’t leave until the channel has another owner.";
+    return intl.formatMessage(localViewText.refusalOwnsChannel);
   return undefined;
 }
 
@@ -60,6 +194,7 @@ export function LocalAgentsView({
   client: AdminClient;
   orgId: string;
 }) {
+  const intl = activeIntl();
   const list = usePagedList(
     (cursor, signal) => client.listLocalAgents(orgId, { cursor }, signal),
     orgId,
@@ -88,24 +223,26 @@ export function LocalAgentsView({
   return (
     <div className="grid gap-4">
       <p className="m-0 text-body-sm text-subtle">
-        These agents run on people’s computers with their own account. You can
-        remove one from a channel or revoke its access.
+        {intl.formatMessage(localViewText.intro)}
       </p>
       {list.state.kind === "loading" ? (
-        <LoadingRegion pending label="Loading agents on computers">
+        <LoadingRegion
+          pending
+          label={intl.formatMessage(localViewText.loading)}
+        >
           <div className="min-h-24" />
         </LoadingRegion>
       ) : list.state.kind === "failed" ? (
         <LoadFailure
           error={list.state.error}
           onRetry={list.reload}
-          what="agents on computers"
+          what={intl.formatMessage(localViewText.loadWhat)}
         />
       ) : list.items.length === 0 ? (
         <EmptyState
           icon={<MonitorIcon size={24} aria-hidden="true" />}
-          title="No agents on computers"
-          description="Agents appear here once people in your organization run them on their own computers."
+          title={intl.formatMessage(localViewText.emptyTitle)}
+          description={intl.formatMessage(localViewText.emptyDescription)}
         />
       ) : (
         <ul className="m-0 grid list-none gap-2 p-0">
@@ -134,7 +271,7 @@ export function LocalAgentsView({
             loading={list.loadingMore}
             onClick={() => void list.loadMore()}
           >
-            Show more
+            {intl.formatMessage(commonText.showMore)}
           </Button>
         </div>
       )}
@@ -176,6 +313,7 @@ function LocalRow({
   onRevoke(): void;
   onRemove(channel: LocalChannel): void;
 }) {
+  const intl = activeIntl();
   const [open, setOpen] = useState(false);
   const restore = useSubmit();
   const name = agentLabel(agent);
@@ -196,17 +334,24 @@ function LocalRow({
           {channels && (
             <Button
               size="sm"
-              aria-label={`${open ? "Hide" : "Show"} channels of ${name}`}
+              aria-label={intl.formatMessage(localViewText.toggleAria, {
+                open: String(open),
+                name,
+              })}
               aria-expanded={open}
               onClick={() => setOpen(!open)}
             >
-              {open ? "Hide channels" : "Channels"}
+              {open
+                ? intl.formatMessage(localViewText.hideChannels)
+                : intl.formatMessage(localViewText.channels)}
             </Button>
           )}
           {revoked ? (
             <Button
               size="sm"
-              aria-label={`Restore access of ${name}`}
+              aria-label={intl.formatMessage(localViewText.restoreAria, {
+                name,
+              })}
               loading={restore.pending}
               onClick={() =>
                 void restore.run(async (signal) =>
@@ -220,36 +365,38 @@ function LocalRow({
                 )
               }
             >
-              Restore access
+              {intl.formatMessage(commonText.restoreAccess)}
             </Button>
           ) : (
             <Button
               size="sm"
               variant="destructive"
-              aria-label={`Revoke access of ${name}`}
+              aria-label={intl.formatMessage(localViewText.revokeAria, {
+                name,
+              })}
               onClick={onRevoke}
             >
-              Revoke access
+              {intl.formatMessage(commonText.revokeAccess)}
             </Button>
           )}
         </div>
       </div>
       <Facts
         items={[
-          { label: "Owner", value: owner },
+          { label: intl.formatMessage(localViewText.owner), value: owner },
           {
-            label: "Last activity",
+            label: intl.formatMessage(localViewText.lastActivity),
             value: <When value={agent.lastActivityAt ?? agent.lastSeenAt} />,
           },
           {
-            label: "Channels",
-            value: channels ? channelCount(channels.length) : UNAVAILABLE,
+            label: intl.formatMessage(localViewText.channels),
+            value: channels ? channelCount(channels.length) : unavailable(),
           },
           {
-            label: "Messages",
+            label: intl.formatMessage(localViewText.messages),
             value:
               agent.messages === null
-                ? UNAVAILABLE
+                ? unavailable()
                 : messageCount(agent.messages),
           },
         ]}
@@ -278,8 +425,13 @@ function ChannelList({
   truncated: boolean;
   onRemove(channel: LocalChannel): void;
 }) {
+  const intl = activeIntl();
   if (channels.length === 0)
-    return <p className="m-0 text-body-sm text-subtle">Not in any channel.</p>;
+    return (
+      <p className="m-0 text-body-sm text-subtle">
+        {intl.formatMessage(localViewText.notInAny)}
+      </p>
+    );
   return (
     <div className="grid gap-2">
       <ul className="m-0 grid list-none gap-2 p-0">
@@ -300,24 +452,28 @@ function ChannelList({
                 <span>{messageCount(channel.messages)}</span>
                 {channel.lastMessageAt && (
                   <span>
-                    Last message <When value={channel.lastMessageAt} />
+                    {intl.formatMessage(localViewText.lastMessage)}{" "}
+                    <When value={channel.lastMessageAt} />
                   </span>
                 )}
               </p>
             </div>
             <Button
               size="sm"
-              aria-label={`Remove ${name} from ${channel.channelName}`}
+              aria-label={intl.formatMessage(localViewText.removeAria, {
+                name,
+                channel: channel.channelName,
+              })}
               onClick={() => onRemove(channel)}
             >
-              Remove from channel
+              {intl.formatMessage(localViewText.removeFromChannel)}
             </Button>
           </li>
         ))}
       </ul>
       {truncated && (
         <p className="m-0 text-caption text-subtle">
-          Showing the 50 channels with the latest messages.
+          {intl.formatMessage(localViewText.showing50)}
         </p>
       )}
     </div>
@@ -337,6 +493,7 @@ function ConfirmLocalAction({
   onClose(refused: boolean): void;
   onDone(agent: LocalAgent): void;
 }) {
+  const intl = activeIntl();
   const { pending, error, run } = useSubmit();
   const close = () => onClose(error !== undefined);
   const name = agentLabel(dialog.agent);
@@ -345,20 +502,26 @@ function ConfirmLocalAction({
     <AlertDialog
       title={
         revoke
-          ? `Revoke access of ${name}?`
-          : `Remove ${name} from ${dialog.channel.channelName}?`
+          ? intl.formatMessage(localViewText.revokeTitle, { name })
+          : intl.formatMessage(localViewText.removeTitle, {
+              name,
+              channel: dialog.channel.channelName,
+            })
       }
       description={
         revoke
-          ? "The agent can’t get new access, its current access ends, and it is removed from every channel. Connections that are already open end within the relay’s connection lifetime. You can restore access later, but its channels are not restored: its owner adds it again."
-          : `The agent leaves ${dialog.channel.channelName} on ${dialog.channel.communityHost}. Its messages stay. It keeps its access and its other channels.`
+          ? intl.formatMessage(localViewText.revokeDescription)
+          : intl.formatMessage(localViewText.removeDescription, {
+              channel: dialog.channel.channelName,
+              host: dialog.channel.communityHost,
+            })
       }
       pending={pending}
       onClose={close}
       actions={
         <>
           <Button disabled={pending} onClick={close}>
-            Cancel
+            {intl.formatMessage(commonText.cancel)}
           </Button>
           <Button
             variant={revoke ? "destructive" : "prominent"}
@@ -385,7 +548,9 @@ function ConfirmLocalAction({
               )
             }
           >
-            {revoke ? "Revoke access" : "Remove from channel"}
+            {revoke
+              ? intl.formatMessage(commonText.revokeAccess)
+              : intl.formatMessage(localViewText.removeFromChannel)}
           </Button>
         </>
       }

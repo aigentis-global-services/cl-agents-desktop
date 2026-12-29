@@ -202,6 +202,28 @@ export type Organization = Readonly<{
   revision: number;
 }>;
 
+/** What Builderlab says of an organization's language and the caller's role
+ * (`organizations/get`). `defaultLocale` is absent while the organization sync
+ * is off. */
+export type OrganizationLanguage = Readonly<{
+  role: string;
+  defaultLocale: "es" | "en" | undefined;
+}>;
+export const LANGUAGES = ["es", "en"] as const;
+
+export function parseOrganizationLanguage(
+  value: unknown,
+): OrganizationLanguage {
+  const raw = record(value, "organization");
+  return {
+    role: text(raw, "role"),
+    defaultLocale:
+      raw.default_locale === "es" || raw.default_locale === "en"
+        ? raw.default_locale
+        : undefined,
+  };
+}
+
 export function parseOrganizationSummary(value: unknown): OrganizationSummary {
   const raw = record(value, "organization");
   return {

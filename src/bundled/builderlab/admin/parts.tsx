@@ -10,6 +10,29 @@ import {
 } from "../../../shared/design-system/icons";
 import styles from "./Meter.module.css";
 import { AdminApiError, adminErrorMessage, isUnavailable } from "./client";
+import { commonText } from "./common-text";
+
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const partsText = plain(
+  defineMessages({
+    reference: {
+      id: "admin.parts.reference",
+      defaultMessage: "Reference {id}",
+    },
+    notAvailable: {
+      id: "admin.parts.notAvailable",
+      defaultMessage: "Not available yet",
+    },
+    couldntLoad: {
+      id: "admin.parts.couldntLoad",
+      defaultMessage: "Couldn’t load {what}",
+    },
+    copyLabel: { id: "admin.parts.copyLabel", defaultMessage: "Copy {label}" },
+  }),
+);
 
 /** A failure the person can act on, with the request's id for support. */
 export function ErrorLine({
@@ -20,6 +43,7 @@ export function ErrorLine({
   /** Words for this failure where the general ones don't fit the action. */
   message?: string | undefined;
 }) {
+  const intl = activeIntl();
   const reference =
     error instanceof AdminApiError ? error.correlationId : undefined;
   return (
@@ -33,7 +57,7 @@ export function ErrorLine({
         {message ?? adminErrorMessage(error)}
         {reference && (
           <span className="block text-caption text-subtle">
-            Reference {reference}
+            {intl.formatMessage(partsText.reference, { id: reference })}
           </span>
         )}
       </span>
@@ -49,9 +73,10 @@ export function LoadFailure({
 }: {
   error: unknown;
   onRetry(): void;
-  /** What could not be loaded, for the title: "workspaces". */
+  /** What could not be loaded, for the title, already in words: "communities". */
   what: string;
 }) {
+  const intl = activeIntl();
   if (isUnavailable(error))
     return (
       <EmptyState
@@ -59,18 +84,24 @@ export function LoadFailure({
         title={
           error instanceof AdminApiError &&
           ["api_unavailable", "integrations_unavailable"].includes(error.code)
-            ? "Not available yet"
-            : `Couldn’t load ${what}`
+            ? intl.formatMessage(partsText.notAvailable)
+            : intl.formatMessage(partsText.couldntLoad, { what })
         }
         description={adminErrorMessage(error)}
-        action={<Button onClick={onRetry}>Try again</Button>}
+        action={
+          <Button onClick={onRetry}>
+            {intl.formatMessage(commonText.tryAgain)}
+          </Button>
+        }
       />
     );
   return (
     <div className="grid gap-3">
       <ErrorLine error={error} />
       <div>
-        <Button onClick={onRetry}>Try again</Button>
+        <Button onClick={onRetry}>
+          {intl.formatMessage(commonText.tryAgain)}
+        </Button>
       </div>
     </div>
   );
@@ -86,6 +117,7 @@ export function CopyValue({
   value: string;
   multiline?: boolean;
 }) {
+  const intl = activeIntl();
   const { copied, failed, copy, status } = useCopyFeedback({
     reportsRefusal: true,
   });
@@ -104,13 +136,13 @@ export function CopyValue({
         )}
         <Button
           size="sm"
-          aria-label={`Copy ${label}`}
+          aria-label={intl.formatMessage(partsText.copyLabel, { label })}
           focusableWhenDisabled
           disabled={copied}
           onClick={() => void copy(() => writeClipboardText(value))}
         >
           <CopyLabel
-            label="Copy"
+            label={intl.formatMessage(commonText.copy)}
             icon={<CopyIcon size={16} aria-hidden="true" />}
             copied={copied}
             failed={failed}

@@ -2,6 +2,9 @@
 // route. It uses the plugin's shared Builderlab sign-in; native code owns host HTTP
 // and the kind 24243 binding signature.
 import { invoke } from "@tauri-apps/api/core";
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
 import type { HostResponse } from "../../../features/host/service";
 import { oauthTarget } from "../oauth/browser";
 import {
@@ -16,6 +19,23 @@ import {
   type Account,
   type Backend,
 } from "./api";
+
+const messages = plain(
+  defineMessages({
+    tooLarge: {
+      id: "communities.error.tooLarge",
+      defaultMessage: "Builderlab response was too large",
+    },
+    invalidResponse: {
+      id: "communities.error.invalidResponse",
+      defaultMessage: "Builderlab returned an invalid response",
+    },
+    requestFailed: {
+      id: "communities.error.requestFailedHttp",
+      defaultMessage: "Builderlab request failed (HTTP {status}).",
+    },
+  }),
+);
 
 const MAX_RESPONSE_BYTES = 64 * 1024;
 
@@ -81,11 +101,11 @@ export function createNativeBackend(
     });
   const parse = (body: string) => {
     if (new TextEncoder().encode(body).byteLength > MAX_RESPONSE_BYTES)
-      throw new Error("Builderlab response was too large");
+      throw new Error(activeIntl().formatMessage(messages.tooLarge));
     try {
       return JSON.parse(body) as unknown;
     } catch {
-      throw new Error("Builderlab returned an invalid response");
+      throw new Error(activeIntl().formatMessage(messages.invalidResponse));
     }
   };
   // Results from an earlier sign-in never describe or act for the current one.
@@ -122,7 +142,11 @@ export function createNativeBackend(
       (ok || (value as { error?: unknown }).error)
     )
       return { status: response.status, value };
-    throw new Error(`Builderlab request failed (HTTP ${response.status}).`);
+    throw new Error(
+      activeIntl().formatMessage(messages.requestFailed, {
+        status: response.status,
+      }),
+    );
   };
   const auth = async (): Promise<Account | null> => {
     if (session.snapshot().status !== "signed-in") return null;
@@ -148,7 +172,7 @@ export function createNativeBackend(
       organizations?: unknown;
     };
     if (typeof expires_at !== "string")
-      throw new Error("Builderlab returned an invalid response");
+      throw new Error(activeIntl().formatMessage(messages.invalidResponse));
     const parsed = accountOrganizations(organizations);
     return {
       ...(typeof email === "string" ? { email } : {}),

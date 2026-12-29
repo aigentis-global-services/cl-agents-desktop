@@ -20,6 +20,22 @@ import type { Knowledge } from "./schema";
 import type { ObjectUploader } from "./upload";
 import { useLoad } from "./use-load";
 
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+
+const detailText = plain(
+  defineMessages({
+    detailLoading: {
+      id: "admin.knowledge.detailLoading",
+      defaultMessage: "Loading knowledge base",
+    },
+    detailLoadWhat: {
+      id: "admin.knowledge.detailLoadWhat",
+      defaultMessage: "the knowledge base",
+    },
+  }),
+);
+
 /** One own base: its status, what it holds, its vector store state, this
  * month's spend, its files and its Git and web sources. */
 export function OwnKnowledgeDetail({
@@ -118,14 +134,17 @@ export function OwnKnowledgeDetail({
           .join(" · ")}
       </p>
       {status.state.kind === "loading" ? (
-        <LoadingRegion pending label="Loading knowledge base">
+        <LoadingRegion
+          pending
+          label={intl.formatMessage(detailText.detailLoading)}
+        >
           <div className="min-h-24" />
         </LoadingRegion>
       ) : status.state.kind === "failed" ? (
         <LoadFailure
           error={status.state.error}
           onRetry={status.reload}
-          what="the knowledge base"
+          what={intl.formatMessage(detailText.detailLoadWhat)}
         />
       ) : (
         <>

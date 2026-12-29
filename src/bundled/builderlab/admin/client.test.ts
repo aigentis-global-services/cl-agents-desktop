@@ -1295,3 +1295,59 @@ it("asks the server for one community's agents", async () => {
     community_id: "community-a",
   });
 });
+
+const builderlabRoute = (path: string) =>
+  `https://builderlab.example/api/goose/v1/colmenis/organizations/${path}`;
+
+it("reads the organization's default language and the caller's role from Builderlab", async () => {
+  const h = await fixture(
+    reply({
+      organization: { id: ORG_ID, role: "owner", default_locale: "es" },
+      correlation_id: "corr-1",
+    }),
+  );
+  expect(await h.client.organizationLanguage(ORG_ID, h.signal)).toEqual({
+    role: "owner",
+    defaultLocale: "es",
+  });
+  expect(sent(h)).toEqual({
+    url: builderlabRoute("get"),
+    method: "POST",
+    body: { org_id: ORG_ID },
+  });
+});
+
+it("reads no default language when the server omits it", async () => {
+  const h = await fixture(
+    reply({ organization: { id: ORG_ID, role: "owner" } }),
+  );
+  expect(await h.client.organizationLanguage(ORG_ID, h.signal)).toEqual({
+    role: "owner",
+    defaultLocale: undefined,
+  });
+});
+
+it("changes the organization's default language with the owner's update", async () => {
+  const h = await fixture(
+    reply({
+      organization: { id: ORG_ID, role: "owner", default_locale: "en" },
+    }),
+  );
+  expect(
+    await h.client.setOrganizationLanguage(ORG_ID, "en", h.signal),
+  ).toEqual({ role: "owner", defaultLocale: "en" });
+  expect(sent(h)).toEqual({
+    url: builderlabRoute("update"),
+    method: "POST",
+    body: { org_id: ORG_ID, default_locale: "en" },
+  });
+});
+
+it("refuses a default language update with the server's code", async () => {
+  const h = await fixture(failure(403, "authorization_denied"));
+  const error = await h.client
+    .setOrganizationLanguage(ORG_ID, "en", h.signal)
+    .catch((e) => e);
+  expect(error).toBeInstanceOf(AdminApiError);
+  expect(error.code).toBe("authorization_denied");
+});

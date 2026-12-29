@@ -1,4 +1,5 @@
 import { defineMessages, useIntl } from "react-intl";
+import type { FederatedIdentity } from "../features/federated-identity/service";
 import { PreferenceRow } from "../shared/design-system/ui/PreferenceRow";
 import { Select } from "../shared/design-system/ui/Select";
 import {
@@ -6,6 +7,7 @@ import {
   setLocalePreference,
   useLocalePreference,
 } from "./locale";
+import { withAcceptLanguage } from "./request";
 
 const messages = defineMessages({
   title: { id: "settings.language.title", defaultMessage: "Language" },
@@ -23,12 +25,36 @@ const messages = defineMessages({
   },
 });
 
+/** The BuilderLab sign-in, when the build has one: a person's explicit
+ * language is also saved to their account (`POST v1/auth/locale`). */
+export type AccountLocale = Pick<FederatedIdentity, "snapshot" | "request">;
+
+/** Saves `locale` to the account while signed in to BuilderLab. A failure is
+ * silent: the device setting still wins. */
+async function saveToAccount(account: AccountLocale, locale: "es" | "en") {
+  try {
+    const session = account.snapshot();
+    if (session.status !== "signed-in" || !session.authority) return;
+    await account.request({
+      path: `${session.authority.apiBasePath}v1/auth/locale`,
+      method: "POST",
+      headers: withAcceptLanguage({
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      }),
+      body: JSON.stringify({ locale }),
+    });
+  } catch {
+    // The device setting still applies.
+  }
+}
+
 const choices: readonly LocalePreference[] = ["system", "es", "en", "pseudo"];
 
 /** The language choice in Settings: System, Español or English. Offered only
  * by builds with `COLMENIS_LOCALIZATION` on; the pseudo-locale only in
  * development builds. */
-export function LanguageSetting() {
+export function LanguageSetting({ account }: { account?: AccountLocale }) {
   const intl = useIntl();
   const preference = useLocalePreference();
   const title = intl.formatMessage(messages.title);
@@ -55,7 +81,10 @@ export function LanguageSetting() {
           ]}
           onValueChange={(value) => {
             const choice = choices.find((item) => item === value);
-            if (choice) setLocalePreference(choice);
+            if (!choice) return;
+            setLocalePreference(choice);
+            if (account && (choice === "es" || choice === "en"))
+              void saveToAccount(account, choice);
           }}
         />
       }

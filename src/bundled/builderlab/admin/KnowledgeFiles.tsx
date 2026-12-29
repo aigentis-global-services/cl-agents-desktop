@@ -19,6 +19,22 @@ import { type ObjectUploader, sha256Hex } from "./upload";
 import { useLoad } from "./use-load";
 import { useSubmit } from "./use-submit";
 
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+
+const filesText = plain(
+  defineMessages({
+    filesLoading: {
+      id: "admin.knowledge.filesLoading",
+      defaultMessage: "Loading files",
+    },
+    filesLoadWhat: {
+      id: "admin.knowledge.filesLoadWhat",
+      defaultMessage: "files",
+    },
+  }),
+);
+
 /** The size the service accepts for one file. */
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const MIME_BY_EXTENSION: Record<string, string> = {
@@ -216,14 +232,17 @@ export function KnowledgeFiles({
         </ul>
       )}
       {files.state.kind === "loading" ? (
-        <LoadingRegion pending label="Loading files">
+        <LoadingRegion
+          pending
+          label={intl.formatMessage(filesText.filesLoading)}
+        >
           <div className="min-h-16" />
         </LoadingRegion>
       ) : files.state.kind === "failed" ? (
         <LoadFailure
           error={files.state.error}
           onRetry={files.reload}
-          what="files"
+          what={intl.formatMessage(filesText.filesLoadWhat)}
         />
       ) : files.state.value.length === 0 ? (
         <EmptyState
