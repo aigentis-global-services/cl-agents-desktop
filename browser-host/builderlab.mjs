@@ -649,8 +649,7 @@ export function createBuilderlab({
             ].includes(path)
           : apps
             ? /^\/v1\/agent\//.test(path)
-            : /^\/v3\/beekeeper\//.test(path) ||
-              REQUEST_ROUTES.has(path))
+            : /^\/v3\/beekeeper\//.test(path) || REQUEST_ROUTES.has(path))
       )
         throw new Error("Unsupported Builderlab request");
       const method = input.method ?? "GET";

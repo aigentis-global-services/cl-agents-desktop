@@ -1286,9 +1286,7 @@ it("forwards every v1/colmenis route of the plugin-manager allow-list, and nothi
     new URL("../crates/plugin-manager/src/lib.rs", import.meta.url),
     "utf8",
   );
-  const list = source
-    .split("const BUILDERLAB_FI_ROUTES")[1]
-    .split("];")[0];
+  const list = source.split("const BUILDERLAB_FI_ROUTES")[1].split("];")[0];
   const desktop = [...list.matchAll(/"(v1\/colmenis\/[^"]+)"/g)].map(
     (match) => `/${match[1]}`,
   );
