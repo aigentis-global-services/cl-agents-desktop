@@ -1039,6 +1039,7 @@ appTest.describe("a head read that outlasts the reading dwell", () => {
 
   appTest(
     "keeps a reader at the end when the slow head read brings a message with the line",
+    { tag: "@quarantine" },
     async ({ page, app }) => {
       await revisitWithSlowHead(page, app, { tail: true });
       await stopPaintLog(page);

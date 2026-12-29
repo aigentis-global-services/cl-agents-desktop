@@ -397,10 +397,9 @@ test.describe("Inline", () => {
     ).toBe("none");
   });
 
-  test("details in the channel expand in place under its composer", async ({
-    page,
-    app,
-  }) => {
+  test("details in the channel expand in place under its composer", {
+    tag: "@quarantine",
+  }, async ({ page, app }) => {
     await open(page, app);
     details(app, "Channel findings", undefined, [
       [

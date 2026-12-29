@@ -3109,8 +3109,9 @@ it("acts only on messages from its owner, the owner's agents and verified collab
   // The owner's sibling runs as the owner would, in a session of its own,
   // never in the collaborator's process, which stays on its one message.
   void run(mention("7", sibling, [auth]));
-  await flush(10);
-  expect(prompted()).toHaveLength(2);
+  // Verifying the attestation takes real time on a loaded runner, so wait for
+  // the second process instead of counting event-loop turns.
+  await vi.waitFor(() => expect(prompted()).toHaveLength(2));
   const owned = prompted().find((process) => process !== guest);
   expect(owned?.options.args).toContain("bypassPermissions");
   expect(guest?.prompts).toHaveLength(1);

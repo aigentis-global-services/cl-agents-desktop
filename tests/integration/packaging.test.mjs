@@ -162,20 +162,13 @@ test("all-platform releases preserve candidate isolation and read-only installer
     );
   }
 
-  // Candidates: every platform from a labelled pull request or a dispatch,
-  // without the updater, never published.
+  // Candidates: every platform from a dispatch only, without the updater,
+  // never published.
   const caller = parse(read(".github/workflows/desktop-candidates.yml"));
-  assert.deepEqual(caller.on, {
-    pull_request: { types: ["labeled", "synchronize"] },
-    workflow_dispatch: null,
-  });
+  assert.deepEqual(caller.on, { workflow_dispatch: null });
   assert.equal(caller.permissions.contents, "read");
   const { source, desktop } = caller.jobs;
   assert.match(source.if, new RegExp(`github\\.repository == '${colmenis}'`));
-  assert.match(
-    source.if,
-    /github\.event_name == 'workflow_dispatch' \|\| contains\(github\.event\.pull_request\.labels\.\*\.name, 'desktop-candidates'\)/,
-  );
   assert.equal(desktop.uses, "./.github/workflows/desktop-build.yml");
   assert.equal(desktop.with.candidates, true);
   assert.equal(desktop.with.release_version, undefined);
