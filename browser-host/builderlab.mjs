@@ -97,6 +97,93 @@ const ROUTES = {
   ],
 };
 
+/**
+ * Routes the page may reach through the generic `request` proxy, as exact
+ * paths. `browser-host/builderlab.test.mjs` checks this table, `ROUTES` and the
+ * binding paths against `BUILDERLAB_FI_ROUTES` in
+ * `crates/plugin-manager/src/lib.rs`, so the two allow-lists cannot diverge.
+ */
+export const REQUEST_ROUTES = new Set([
+  "/v1/colmenis/admin/agents/delete",
+  "/v1/colmenis/admin/agents/duplicate",
+  "/v1/colmenis/admin/agents/get",
+  "/v1/colmenis/admin/agents/list",
+  "/v1/colmenis/admin/agents/local-access",
+  "/v1/colmenis/admin/agents/resume",
+  "/v1/colmenis/admin/agents/suspend",
+  "/v1/colmenis/admin/agents/update",
+  "/v1/colmenis/admin/communities/settings/get",
+  "/v1/colmenis/admin/communities/settings/update",
+  "/v1/colmenis/admin/connections/create",
+  "/v1/colmenis/admin/connections/delete",
+  "/v1/colmenis/admin/connections/get",
+  "/v1/colmenis/admin/connections/list",
+  "/v1/colmenis/admin/connections/update",
+  "/v1/colmenis/admin/connections/verify",
+  "/v1/colmenis/admin/directory/search",
+  "/v1/colmenis/admin/integrations/create",
+  "/v1/colmenis/admin/integrations/delete",
+  "/v1/colmenis/admin/integrations/list",
+  "/v1/colmenis/admin/integrations/update",
+  "/v1/colmenis/admin/integrations/verify",
+  "/v1/colmenis/admin/knowledge/create",
+  "/v1/colmenis/admin/knowledge/delete",
+  "/v1/colmenis/admin/knowledge/files/commit",
+  "/v1/colmenis/admin/knowledge/files/delete",
+  "/v1/colmenis/admin/knowledge/files/list",
+  "/v1/colmenis/admin/knowledge/files/upload-url",
+  "/v1/colmenis/admin/knowledge/list",
+  "/v1/colmenis/admin/knowledge/sources/add",
+  "/v1/colmenis/admin/knowledge/sources/list",
+  "/v1/colmenis/admin/knowledge/sources/remove",
+  "/v1/colmenis/admin/knowledge/sources/sync",
+  "/v1/colmenis/admin/knowledge/status",
+  "/v1/colmenis/admin/knowledge/update",
+  "/v1/colmenis/admin/members/add",
+  "/v1/colmenis/admin/members/list",
+  "/v1/colmenis/admin/members/remove",
+  "/v1/colmenis/admin/members/set-default",
+  "/v1/colmenis/admin/members/update",
+  "/v1/colmenis/admin/orgs/get",
+  "/v1/colmenis/admin/orgs/list",
+  "/v1/colmenis/admin/orgs/update",
+  "/v1/colmenis/admin/quotas/get",
+  "/v1/colmenis/admin/spend/summary",
+  "/v1/colmenis/admin/users/gateway-access",
+  "/v1/colmenis/admin/users/list",
+  "/v1/colmenis/admin/workspaces/create",
+  "/v1/colmenis/admin/workspaces/delete",
+  "/v1/colmenis/admin/workspaces/get",
+  "/v1/colmenis/admin/workspaces/list",
+  "/v1/colmenis/admin/workspaces/restore",
+  "/v1/colmenis/admin/workspaces/update",
+  "/v1/colmenis/communities/agent-creation/get",
+  "/v1/colmenis/communities/agent-creation/update",
+  "/v1/colmenis/communities/joined",
+  "/v1/colmenis/communities/members/list",
+  "/v1/colmenis/known-communities/add",
+  "/v1/colmenis/known-communities/list",
+  "/v1/colmenis/known-communities/remove",
+  "/v1/colmenis/nsec-backups/status",
+  "/v1/colmenis/organizations/create",
+  "/v1/colmenis/organizations/list",
+  "/v1/colmenis/organizations/slug-suggestion",
+]);
+
+/** Paths the broker calls itself while binding the device key. */
+export const BINDING_ROUTES = [
+  "/v1/colmenis/nostr-identities/challenge",
+  "/v1/colmenis/nostr-identities/verify",
+];
+
+/** Every `/v1/colmenis/*` path the broker can forward, by any entry point. */
+export const forwardedColmenisRoutes = () =>
+  new Set([
+    ...Object.values(ROUTES).map(([path]) => path),
+    ...BINDING_ROUTES,
+    ...REQUEST_ROUTES,
+  ]);
+
 /** Upstream status is metadata, not part of the public JSON body. */
 export const builderlabResponseStatus = (value) =>
   value?.[RESPONSE_STATUS] ?? 200;
@@ -562,9 +649,7 @@ export function createBuilderlab({
             ].includes(path)
           : apps
             ? /^\/v1\/agent\//.test(path)
-            : /^\/(?:v3\/beekeeper\/|v1\/colmenis\/known-communities\/(?:list|add|remove)$|v1\/colmenis\/communities\/(?:agent-creation\/(?:get|update)|members\/list)$|v1\/colmenis\/admin\/[a-z]+\/[a-z-]+$)/.test(
-                path,
-              ))
+            : /^\/v3\/beekeeper\//.test(path) || REQUEST_ROUTES.has(path))
       )
         throw new Error("Unsupported Builderlab request");
       const method = input.method ?? "GET";
