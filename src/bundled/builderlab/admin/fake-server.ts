@@ -700,7 +700,6 @@ export function createFakeAdmin(
     /^directory\//,
     /^agents\/local-access$/,
     /^integrations\/(create|update|delete|verify)$/,
-    /^knowledge\/update$/,
   ];
   /** What the runtime refuses an account that administers only some communities. */
   function communityAdminRefusal(
@@ -720,6 +719,19 @@ export function createFakeAdmin(
       return refusal();
     if (route === "knowledge/create" && !scope.has(body.community_id))
       return refusal();
+    // A community administrator edits the name and description of an own base
+    // of their community (runtime #68); anything else is an organization
+    // administrator's, and a base of another community is not theirs to see.
+    if (route === "knowledge/update") {
+      const base = state.knowledge.find(
+        (item) => item.knowledge_id === body.knowledge_id,
+      );
+      if (base && !scope.has(base.community_id))
+        return apiError(404, "not_found");
+      if (base && base.provider !== "colmenis") return refusal();
+      if (body.community_id !== undefined)
+        return apiError(403, "authorization_denied", {}, "forbidden_field");
+    }
     if (
       route === "knowledge/delete" ||
       route === "knowledge/status" ||

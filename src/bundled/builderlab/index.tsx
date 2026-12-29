@@ -22,6 +22,7 @@ import { createAgentClient } from "./agents/client";
 import { createAdminClient } from "./admin/client";
 import { communitiesSource } from "./admin/communities";
 import { AdminPanel } from "./admin/AdminPanel";
+import { hostUploader } from "./admin/upload";
 import { useAdministersCommunity } from "./admin/use-administers";
 import { startTurnStatusRecovery } from "./agents/turn-status";
 import { RemoteAgents } from "./agents/RemoteAgents";
@@ -485,6 +486,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
                   communities={adminCommunities}
                   preferredOrgId={activeOrganization}
                   navigation={back}
+                  uploader={hostUploader()}
                 />
               )
             : undefined
