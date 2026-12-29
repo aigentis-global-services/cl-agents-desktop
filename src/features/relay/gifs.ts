@@ -217,6 +217,7 @@ export async function fetchKlipyGifs(
           route,
           {
             customer_id: customerId(),
+            // A search parameter for the GIF service, not display text.
             locale: navigator.language || "en-US",
             query: query.trim(),
           },

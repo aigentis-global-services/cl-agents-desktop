@@ -7,6 +7,36 @@ import type { PersonalProfile } from "./service";
 import type { VerifiedProfile } from "../relay/verified-profile";
 import { PROFILE_ABOUT_MAX_LENGTH } from "./service";
 import { Textarea } from "../../shared/design-system/ui/Textarea";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    displayName: {
+      id: "onboarding.profileFields.displayName",
+      defaultMessage: "Display name",
+    },
+    verified: {
+      id: "onboarding.profileFields.verified",
+      defaultMessage:
+        "{checked, select, true {Name verified by {issuer}} other {Cached verification from {issuer}}}{hasUser, select, true { · @{username}} other {}}",
+    },
+    about: {
+      id: "onboarding.profileFields.about",
+      defaultMessage: "Profile description (optional)",
+    },
+    count: {
+      id: "onboarding.profileFields.count",
+      defaultMessage: "{count} of {max} characters",
+    },
+    tooLong: {
+      id: "onboarding.profileFields.tooLong",
+      defaultMessage:
+        "Shorten the description to {max} characters before saving.",
+    },
+  }),
+);
 
 export function profilesEqual(left: PersonalProfile, right: PersonalProfile) {
   return (
@@ -58,6 +88,7 @@ export function ProfileFields({
       }
     | undefined;
 }) {
+  const intl = activeIntl();
   // A simplified form must still let people repair an invalid saved description.
   const [repairAbout] = useState(
     () => (profile.about?.length ?? 0) > PROFILE_ABOUT_MAX_LENGTH,
@@ -77,19 +108,18 @@ export function ProfileFields({
         />
       )}
       <Field
-        label="Display name"
+        label={intl.formatMessage(messages.displayName)}
         description={
           verifiedName
-            ? `${
-                verifiedName.status === "checked"
-                  ? `Name verified by ${verifiedName.issuerLabel}`
-                  : `Cached verification from ${verifiedName.issuerLabel}`
-              }${
-                verifiedName.username &&
-                verifiedName.username !== verifiedName.name
-                  ? ` · @${verifiedName.username}`
-                  : ""
-              }`
+            ? intl.formatMessage(messages.verified, {
+                checked: String(verifiedName.status === "checked"),
+                issuer: verifiedName.issuerLabel,
+                hasUser: String(
+                  !!verifiedName.username &&
+                    verifiedName.username !== verifiedName.name,
+                ),
+                username: verifiedName.username ?? "",
+              })
             : undefined
         }
       >
@@ -110,11 +140,16 @@ export function ProfileFields({
       </Field>
       {(showAbout || repairAbout) && (
         <Field
-          label="Profile description (optional)"
-          description={`${profile.about?.length ?? 0} of ${PROFILE_ABOUT_MAX_LENGTH} characters`}
+          label={intl.formatMessage(messages.about)}
+          description={intl.formatMessage(messages.count, {
+            count: String(profile.about?.length ?? 0),
+            max: String(PROFILE_ABOUT_MAX_LENGTH),
+          })}
           error={
             (profile.about?.length ?? 0) > PROFILE_ABOUT_MAX_LENGTH
-              ? `Shorten the description to ${PROFILE_ABOUT_MAX_LENGTH} characters before saving.`
+              ? intl.formatMessage(messages.tooLong, {
+                  max: String(PROFILE_ABOUT_MAX_LENGTH),
+                })
               : undefined
           }
         >

@@ -14,6 +14,7 @@ import {
 } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { Button } from "../shared/design-system/ui/Button";
+import { useActiveLocale } from "../i18n/locale";
 import {
   sameBinding,
   type KeyBinding,
@@ -39,6 +40,165 @@ import {
 import type { PluginManager } from "../plugins/manager";
 import { ownerName } from "../plugins/owner";
 import { editKeyPreference } from "../features/messages/edit-key-preference";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    settingsShortcutsEditorLink: {
+      id: "settings.shortcuts.editorLink",
+      defaultMessage: "Add or edit link",
+    },
+    settingsShortcutsEditorUndo: {
+      id: "settings.shortcuts.editorUndo",
+      defaultMessage: "Undo",
+    },
+    settingsShortcutsEditorRedo: {
+      id: "settings.shortcuts.editorRedo",
+      defaultMessage: "Redo",
+    },
+    settingsShortcutsEditorSend: {
+      id: "settings.shortcuts.editorSend",
+      defaultMessage: "Send message",
+    },
+    settingsShortcutsEditorNewLine: {
+      id: "settings.shortcuts.editorNewLine",
+      defaultMessage: "New line",
+    },
+    settingsShortcutsEditorOwner: {
+      id: "settings.shortcuts.editorOwner",
+      defaultMessage: "Message formatting",
+    },
+    settingsShortcutsEditorDescription: {
+      id: "settings.shortcuts.editorDescription",
+      defaultMessage:
+        "Built into the message editor. These work while you type and can't be changed.",
+    },
+    settingsShortcutsOr: { id: "settings.shortcuts.or", defaultMessage: "or" },
+    settingsShortcutsRefuseDead: {
+      id: "settings.shortcuts.refuseDead",
+      defaultMessage: "That key can’t be used for a shortcut. Try another.",
+    },
+    settingsShortcutsRefusePrimary: {
+      id: "settings.shortcuts.refusePrimary",
+      defaultMessage:
+        "The Windows/Command key isn’t used for shortcuts on this device. Try Control or Alt.",
+    },
+    settingsShortcutsRefuseModifier: {
+      id: "settings.shortcuts.refuseModifier",
+      defaultMessage:
+        "Include {keys, select, appleLocal {Command, Control or Option} apple {Command or Option} other {Control or Alt}} so ordinary typing keeps working.",
+    },
+    settingsShortcutsRefuseDigits: {
+      id: "settings.shortcuts.refuseDigits",
+      defaultMessage: "{chord} to 9 open search results. Try another.",
+    },
+    settingsShortcutsRefuseClipboard: {
+      id: "settings.shortcuts.refuseClipboard",
+      defaultMessage:
+        "{chord} is reserved for copy, cut, paste and select all. Try another.",
+    },
+    settingsShortcutsRefuseReserved: {
+      id: "settings.shortcuts.refuseReserved",
+      defaultMessage: "{chord} is reserved by Colmenis. Try another.",
+    },
+    settingsShortcutsRefuseConflict: {
+      id: "settings.shortcuts.refuseConflict",
+      defaultMessage: "{chord} is already used by {title} ({owner}).",
+    },
+    settingsShortcutsSavedEditorWins: {
+      id: "settings.shortcuts.savedEditorWins",
+      defaultMessage:
+        "Saved. The message editor handles {chord} itself while you are typing, so it wins there.",
+    },
+    settingsShortcutsTitle: {
+      id: "settings.shortcuts.title",
+      defaultMessage: "Shortcuts",
+    },
+    settingsShortcutsSendingTitle: {
+      id: "settings.shortcuts.sendingTitle",
+      defaultMessage: "Sending messages",
+    },
+    settingsShortcutsSendWith: {
+      id: "settings.shortcuts.sendWith",
+      defaultMessage: "Send with {chord}",
+    },
+    settingsShortcutsSendDescription: {
+      id: "settings.shortcuts.sendDescription",
+      defaultMessage: "Enter adds a new line. {chord} sends your message.",
+    },
+    settingsShortcutsEditingTitle: {
+      id: "settings.shortcuts.editingTitle",
+      defaultMessage: "Editing messages",
+    },
+    settingsShortcutsEditLast: {
+      id: "settings.shortcuts.editLast",
+      defaultMessage: "Edit last message with Up Arrow",
+    },
+    settingsShortcutsEditLastDescription: {
+      id: "settings.shortcuts.editLastDescription",
+      defaultMessage:
+        "When the composer is empty, Up Arrow edits your most recent editable message instead of selecting messages.",
+    },
+    settingsShortcutsNone: {
+      id: "settings.shortcuts.none",
+      defaultMessage: "No shortcuts are available yet.",
+    },
+    settingsShortcutsResetAll: {
+      id: "settings.shortcuts.resetAll",
+      defaultMessage: "Reset all shortcuts",
+    },
+    settingsShortcutsRetryShortcuts: {
+      id: "settings.shortcuts.retryShortcuts",
+      defaultMessage: "Retry saving shortcuts",
+    },
+    settingsShortcutsRetry: {
+      id: "settings.shortcuts.retry",
+      defaultMessage: "Retry saving",
+    },
+    settingsShortcutsReservedBy: {
+      id: "settings.shortcuts.reservedBy",
+      defaultMessage: "Reserved by Colmenis",
+    },
+    settingsShortcutsModified: {
+      id: "settings.shortcuts.modified",
+      defaultMessage: "Modified",
+    },
+    settingsShortcutsAlsoUsedBy: {
+      id: "settings.shortcuts.alsoUsedBy",
+      defaultMessage: "Also used by {others}",
+    },
+    settingsShortcutsNewFor: {
+      id: "settings.shortcuts.newFor",
+      defaultMessage: "New shortcut for {title}",
+    },
+    settingsShortcutsCancel: {
+      id: "settings.shortcuts.cancel",
+      defaultMessage: "Cancel",
+    },
+    settingsShortcutsChange: {
+      id: "settings.shortcuts.change",
+      defaultMessage: "Change shortcut",
+    },
+    settingsShortcutsCancelChanging: {
+      id: "settings.shortcuts.cancelChanging",
+      defaultMessage: "Cancel changing {title}",
+    },
+    settingsShortcutsChangeFor: {
+      id: "settings.shortcuts.changeFor",
+      defaultMessage: "Change shortcut for {title}",
+    },
+    settingsShortcutsResetFor: {
+      id: "settings.shortcuts.resetFor",
+      defaultMessage: "Reset shortcut for {title}",
+    },
+    settingsShortcutsReset: {
+      id: "settings.shortcuts.reset",
+      defaultMessage: "Reset",
+    },
+  }),
+);
 
 type Row = Readonly<{
   key: string;
@@ -70,37 +230,50 @@ type Notice = Readonly<{
 }>;
 
 /** The message editor's own keys, shown read-only: it handles them before any shortcut. */
-const editorRows = (sendWithModEnter: boolean): readonly Row[] =>
-  [
+const editorRows = (sendWithModEnter: boolean): readonly Row[] => {
+  const intl = activeIntl();
+  return [
     ...composerFormats.map((format) => ({
+      id: format.label,
       title: format.label,
       bindings: formatBindings(format),
     })),
-    { title: "Add or edit link", bindings: linkBindings },
-    { title: "Undo", bindings: [{ key: "z", mod: true }] },
     {
-      title: "Redo",
+      id: "Add or edit link",
+      title: intl.formatMessage(messages.settingsShortcutsEditorLink),
+      bindings: linkBindings,
+    },
+    {
+      id: "Undo",
+      title: intl.formatMessage(messages.settingsShortcutsEditorUndo),
+      bindings: [{ key: "z", mod: true }],
+    },
+    {
+      id: "Redo",
+      title: intl.formatMessage(messages.settingsShortcutsEditorRedo),
       bindings: [
         { key: "z", mod: true, shift: true },
         { key: "y", mod: true },
       ],
     },
     {
-      title: "Send message",
+      id: "Send message",
+      title: intl.formatMessage(messages.settingsShortcutsEditorSend),
       bindings: [
         sendWithModEnter ? { key: "Enter", mod: true } : { key: "Enter" },
       ],
     },
     {
-      title: "New line",
+      id: "New line",
+      title: intl.formatMessage(messages.settingsShortcutsEditorNewLine),
       bindings: sendWithModEnter
         ? [{ key: "Enter" }, { key: "Enter", shift: true }]
         : [{ key: "Enter", shift: true }],
     },
-  ].map(({ title, bindings }, order) => ({
-    key: `editor:${title}`,
+  ].map(({ id, title, bindings }, order) => ({
+    key: `editor:${id}`,
     title,
-    owner: "Message formatting",
+    owner: intl.formatMessage(messages.settingsShortcutsEditorOwner),
     order,
     readOnly: true,
     local: false,
@@ -108,6 +281,7 @@ const editorRows = (sendWithModEnter: boolean): readonly Row[] =>
     override: undefined,
     effective: bindings,
   }));
+};
 const EDITOR_FORMAT_CHORDS = editorRows(false).flatMap((row) => row.effective);
 
 /** Chords the message editor handles locally before the window dispatcher: undo/redo and line/document jumps. */
@@ -196,6 +370,7 @@ function useShortcutGroups({
   desktop?: boolean;
   apple?: boolean;
 }) {
+  const intl = activeIntl();
   const host = useSyncExternalStore(
     shortcuts.hostSubscribe,
     shortcuts.hostSnapshot,
@@ -286,10 +461,11 @@ function useShortcutGroups({
     ...groups,
     {
       id: "editor",
-      label: "Message formatting",
+      label: intl.formatMessage(messages.settingsShortcutsEditorOwner),
       sortKey: "editor",
-      description:
-        "Built into the message editor. These work while you type and can't be changed.",
+      description: intl.formatMessage(
+        messages.settingsShortcutsEditorDescription,
+      ),
       rows: editorRows(sendWithModEnter),
     },
   ];
@@ -304,11 +480,14 @@ function ShortcutChords({
   chords: readonly KeyBinding[];
   apple: boolean;
 }) {
+  const intl = activeIntl();
   return (
     <span className="inline-flex flex-wrap items-center gap-1 text-body-sm text-subtle">
       {shownChords(chords).map((binding, index) => (
         <Fragment key={formatBinding(binding, apple).text}>
-          {index > 0 && <span>or</span>}
+          {index > 0 && (
+            <span>{intl.formatMessage(messages.settingsShortcutsOr)}</span>
+          )}
           <KeyCombo binding={binding} apple={apple} />
         </Fragment>
       ))}
@@ -336,6 +515,8 @@ export function ShortcutSettings({
   /** Packaged desktop build, where close/quit chords belong to the shell. */
   desktop?: boolean;
 }) {
+  useActiveLocale();
+  const intl = activeIntl();
   const { overrides, error, rows, shownGroups } = useShortcutGroups({
     shortcuts,
     bindings,
@@ -383,15 +564,17 @@ export function ShortcutSettings({
     const refuse = (message: string) =>
       setNotice({ key: target.key, tone: "error", message });
     if (binding.key === "Dead" || binding.key === "Unidentified")
-      return refuse("That key can’t be used for a shortcut. Try another.");
+      return refuse(intl.formatMessage(messages.settingsShortcutsRefuseDead));
     if (otherPrimary)
       return refuse(
-        "The Windows/Command key isn’t used for shortcuts on this device. Try Control or Alt.",
+        intl.formatMessage(messages.settingsShortcutsRefusePrimary),
       );
     // Control alone stays text editing on Apple outside field-local rows.
     if (!binding.mod && !(binding.ctrl && target.local) && !binding.alt)
       return refuse(
-        `Include ${apple ? (target.local ? "Command, Control or Option" : "Command or Option") : "Control or Alt"} so ordinary typing keeps working.`,
+        intl.formatMessage(messages.settingsShortcutsRefuseModifier, {
+          keys: apple ? (target.local ? "appleLocal" : "apple") : "other",
+        }),
       );
     // The search field opens its first nine results with these, by physical digit.
     if (
@@ -403,7 +586,10 @@ export function ShortcutSettings({
       !binding.ctrl
     )
       return refuse(
-        `${formatBinding({ key: "1", mod: true, shift: true }, apple).text} to 9 open search results. Try another.`,
+        intl.formatMessage(messages.settingsShortcutsRefuseDigits, {
+          chord: formatBinding({ key: "1", mod: true, shift: true }, apple)
+            .text,
+        }),
       );
     // Apple's ⌥⇧⌘V browser paste types a layout-specific key, so match the physical V.
     const applePlainPaste =
@@ -415,13 +601,17 @@ export function ShortcutSettings({
       !binding.ctrl;
     if (includes(CLIPBOARD_CHORDS, binding) || applePlainPaste)
       return refuse(
-        `${chord} is reserved for copy, cut, paste and select all. Try another.`,
+        intl.formatMessage(messages.settingsShortcutsRefuseClipboard, {
+          chord,
+        }),
       );
     if (
       desktop &&
       includes(apple ? MAC_DESKTOP_CHORDS : DESKTOP_CHORDS, binding)
     )
-      return refuse(`${chord} is reserved by Colmenis. Try another.`);
+      return refuse(
+        intl.formatMessage(messages.settingsShortcutsRefuseReserved, { chord }),
+      );
     const conflict = rows.find(
       (row) =>
         competes(target, row) &&
@@ -429,7 +619,11 @@ export function ShortcutSettings({
     );
     if (conflict)
       return refuse(
-        `${chord} is already used by ${conflict.title} (${conflict.owner}).`,
+        intl.formatMessage(messages.settingsShortcutsRefuseConflict, {
+          chord,
+          title: conflict.title,
+          owner: conflict.owner,
+        }),
       );
     const isDefault =
       target.defaults.length === 1 &&
@@ -445,7 +639,10 @@ export function ShortcutSettings({
         ? {
             key: target.key,
             tone: "warning",
-            message: `Saved. The message editor handles ${chord} itself while you are typing, so it wins there.`,
+            message: intl.formatMessage(
+              messages.settingsShortcutsSavedEditorWins,
+              { chord },
+            ),
           }
         : null,
     );
@@ -453,18 +650,28 @@ export function ShortcutSettings({
 
   return (
     <section aria-labelledby="shortcut-settings-title">
-      <Header id="shortcut-settings-title" title="Shortcuts" />
+      <Header
+        id="shortcut-settings-title"
+        title={intl.formatMessage(messages.settingsShortcutsTitle)}
+      />
       <div className="grid gap-5">
         <MessageKeyPreference
-          title="Sending messages"
-          label={`Send with ${sendChord}`}
-          description={`Enter adds a new line. ${sendChord} sends your message.`}
+          title={intl.formatMessage(messages.settingsShortcutsSendingTitle)}
+          label={intl.formatMessage(messages.settingsShortcutsSendWith, {
+            chord: sendChord,
+          })}
+          description={intl.formatMessage(
+            messages.settingsShortcutsSendDescription,
+            { chord: sendChord },
+          )}
           preference={sendKeyPreference}
         />
         <MessageKeyPreference
-          title="Editing messages"
-          label="Edit last message with Up Arrow"
-          description="When the composer is empty, Up Arrow edits your most recent editable message instead of selecting messages."
+          title={intl.formatMessage(messages.settingsShortcutsEditingTitle)}
+          label={intl.formatMessage(messages.settingsShortcutsEditLast)}
+          description={intl.formatMessage(
+            messages.settingsShortcutsEditLastDescription,
+          )}
           preference={editKeyPreference}
         />
         {rows.length ? (
@@ -501,7 +708,7 @@ export function ShortcutSettings({
           </div>
         ) : (
           <p className="m-0 px-control-inset text-body-sm text-subtle">
-            No shortcuts are available yet.
+            {intl.formatMessage(messages.settingsShortcutsNone)}
           </p>
         )}
         <div className="flex flex-wrap items-center gap-3">
@@ -514,7 +721,7 @@ export function ShortcutSettings({
               bindings.reset();
             }}
           >
-            Reset all shortcuts
+            {intl.formatMessage(messages.settingsShortcutsResetAll)}
           </Button>
         </div>
         {error && (
@@ -522,7 +729,7 @@ export function ShortcutSettings({
             <p className="m-0">{error}</p>
             <div>
               <Button type="button" onClick={bindings.retry}>
-                Retry saving shortcuts
+                {intl.formatMessage(messages.settingsShortcutsRetryShortcuts)}
               </Button>
             </div>
           </div>
@@ -543,6 +750,7 @@ function MessageKeyPreference({
   description: string;
   preference: typeof sendKeyPreference;
 }) {
+  const intl = activeIntl();
   const checked = preference.usePreference();
   const [error, setError] = useState<string | null>(null);
   const change = (enabled: boolean) => setError(preference.set(enabled));
@@ -562,7 +770,7 @@ function MessageKeyPreference({
           <p className="m-0">{error}</p>
           <div>
             <Button type="button" onClick={() => change(checked)}>
-              Retry saving
+              {intl.formatMessage(messages.settingsShortcutsRetry)}
             </Button>
           </div>
         </div>
@@ -596,6 +804,7 @@ function ShortcutRow({
   onCapture: (chord: CapturedChord) => void;
   onReset: () => void;
 }) {
+  const intl = activeIntl();
   const titleId = useId();
   const noticeId = useId();
   const change = useRef<HTMLButtonElement>(null);
@@ -627,15 +836,22 @@ function ShortcutRow({
             sharedWith.length > 0 ? (
             <>
               {row.readOnly && (
-                <span className="block">Reserved by Colmenis</span>
+                <span className="block">
+                  {intl.formatMessage(messages.settingsShortcutsReservedBy)}
+                </span>
               )}
-              {row.override && <span className="block">Modified</span>}
+              {row.override && (
+                <span className="block">
+                  {intl.formatMessage(messages.settingsShortcutsModified)}
+                </span>
+              )}
               {sharedWith.length > 0 && (
                 <span className="block text-subtle">
-                  Also used by{" "}
-                  {sharedWith
-                    .map((other) => `${other.title} (${other.owner})`)
-                    .join(", ")}
+                  {intl.formatMessage(messages.settingsShortcutsAlsoUsedBy, {
+                    others: sharedWith
+                      .map((other) => `${other.title} (${other.owner})`)
+                      .join(", "),
+                  })}
                 </span>
               )}
             </>
@@ -646,7 +862,9 @@ function ShortcutRow({
             {listening ? (
               <KeyCaptureControl
                 apple={apple}
-                label={`New shortcut for ${row.title}`}
+                label={intl.formatMessage(messages.settingsShortcutsNewFor, {
+                  title: row.title,
+                })}
                 describedBy={notice ? noticeId : undefined}
                 onCapture={onCapture}
                 onCancel={onCancel}
@@ -664,14 +882,23 @@ function ShortcutRow({
                     <PencilSimpleIcon size={16} aria-hidden="true" />
                   )
                 }
-                title={listening ? "Cancel" : "Change shortcut"}
+                title={
+                  listening
+                    ? intl.formatMessage(messages.settingsShortcutsCancel)
+                    : intl.formatMessage(messages.settingsShortcutsChange)
+                }
                 ref={change}
                 type="button"
                 size="sm"
                 aria-label={
                   listening
-                    ? `Cancel changing ${row.title}`
-                    : `Change shortcut for ${row.title}`
+                    ? intl.formatMessage(
+                        messages.settingsShortcutsCancelChanging,
+                        { title: row.title },
+                      )
+                    : intl.formatMessage(messages.settingsShortcutsChangeFor, {
+                        title: row.title,
+                      })
                 }
                 // Keep focus on the listening control so a click here cancels once.
                 onMouseDown={(event) => event.preventDefault()}
@@ -682,13 +909,16 @@ function ShortcutRow({
               <Button
                 type="button"
                 size="sm"
-                aria-label={`Reset shortcut for ${row.title}`}
+                aria-label={intl.formatMessage(
+                  messages.settingsShortcutsResetFor,
+                  { title: row.title },
+                )}
                 onClick={() => {
                   resetting.current = true;
                   onReset();
                 }}
               >
-                Reset
+                {intl.formatMessage(messages.settingsShortcutsReset)}
               </Button>
             )}
           </>

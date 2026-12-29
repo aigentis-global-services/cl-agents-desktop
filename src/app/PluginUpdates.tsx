@@ -1,3 +1,4 @@
+import { useActiveLocale } from "../i18n/locale";
 import {
   createContext,
   useCallback,
@@ -40,6 +41,131 @@ import { RecommendationCount } from "./RecommendationCount";
 import { PluginImport } from "./PluginImport";
 import { pluginAccessIncreases } from "./PluginAccessReview";
 import { PluginMenu } from "./PluginMenu";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    pluginsUpdatesChecking: {
+      id: "plugins.updates.checking",
+      defaultMessage:
+        "Checking for updates. Try again when the check finishes.",
+    },
+    pluginsUpdatesCandidateChanged: {
+      id: "plugins.updates.candidateChanged",
+      defaultMessage:
+        "The update candidate changed after it was checked. Check for updates again before reviewing it.",
+    },
+    pluginsUpdatesAnotherReview: {
+      id: "plugins.updates.anotherReview",
+      defaultMessage:
+        "Another plugin review opened. Close it before confirming this update.",
+    },
+    pluginsUpdatesInstalledChanged: {
+      id: "plugins.updates.installedChanged",
+      defaultMessage:
+        "The installed plugin changed after this update was checked.",
+    },
+    pluginsUpdatesInstalledOn: {
+      id: "plugins.updates.installedOn",
+      defaultMessage:
+        "It’s on now. You can turn it off or remove it in Manage plugins.",
+    },
+    pluginsUpdatesNowRuns: {
+      id: "plugins.updates.nowRuns",
+      defaultMessage: "It now runs the version {source} recommends.",
+    },
+    pluginsUpdatesDismissAutomatic: {
+      id: "plugins.updates.dismissAutomatic",
+      defaultMessage: "Dismiss automatic plugin changes",
+    },
+    pluginsUpdatesManage: {
+      id: "plugins.updates.manage",
+      defaultMessage: "Manage plugins",
+    },
+    pluginsUpdatesManageChecks: {
+      id: "plugins.updates.manageChecks",
+      defaultMessage: "Manage {name} update checks",
+    },
+    pluginsUpdatesUpdateTitle: {
+      id: "plugins.updates.updateTitle",
+      defaultMessage: "Update {name}",
+    },
+    pluginsUpdatesUpdateNotice: {
+      id: "plugins.updates.updateNotice",
+      defaultMessage:
+        "Save unfinished forms and stop active plugin workers first. Updating an enabled plugin reloads it immediately.",
+    },
+    pluginsUpdatesDismissNotice: {
+      id: "plugins.updates.dismissNotice",
+      defaultMessage: "Dismiss plugin update notice",
+    },
+    pluginsUpdatesPreparing: {
+      id: "plugins.updates.preparing",
+      defaultMessage: "Preparing update…",
+    },
+    pluginsUpdatesReviewPermissions: {
+      id: "plugins.updates.reviewPermissions",
+      defaultMessage: "Review permissions",
+    },
+    pluginsUpdatesUpdateReload: {
+      id: "plugins.updates.updateReload",
+      defaultMessage: "Update and reload",
+    },
+    pluginsUpdatesLater: {
+      id: "plugins.updates.later",
+      defaultMessage: "Later",
+    },
+    pluginsUpdatesCannotStart: {
+      id: "plugins.updates.cannotStart",
+      defaultMessage: "{name} cannot start",
+    },
+    pluginsUpdatesRetryActivation: {
+      id: "plugins.updates.retryActivation",
+      defaultMessage: "Retry activation",
+    },
+    pluginsUpdatesRecoveryActions: {
+      id: "plugins.updates.recoveryActions",
+      defaultMessage: "Plugin recovery actions",
+    },
+    pluginsUpdatesAutoSingle: {
+      id: "plugins.updates.autoSingle",
+      defaultMessage:
+        "{source} {action, select, installed {installed} updated {updated} other {{action}}} {name}",
+    },
+    pluginsUpdatesAutoMany: {
+      id: "plugins.updates.autoMany",
+      defaultMessage:
+        "{source} {verb, select, both {installed or updated} installed {installed} updated {updated} other {{verb}}} {count} plugins",
+    },
+    pluginsUpdatesMenuPlugins: {
+      id: "plugins.updates.menuPlugins",
+      defaultMessage: "Plugins",
+    },
+    pluginsUpdatesMenuUpdate: {
+      id: "plugins.updates.menuUpdate",
+      defaultMessage: "Update {name}",
+    },
+    pluginsUpdatesCheckingLabel: {
+      id: "plugins.updates.checkingLabel",
+      defaultMessage: "Checking for updates…",
+    },
+    pluginsUpdatesCheckFailed: {
+      id: "plugins.updates.checkFailed",
+      defaultMessage:
+        "Couldn’t check for updates.{cause, select, none {} other { {cause}}}",
+    },
+    pluginsUpdatesCheckAgain: {
+      id: "plugins.updates.checkAgain",
+      defaultMessage: "Check again",
+    },
+    pluginsUpdatesDetails: {
+      id: "plugins.updates.details",
+      defaultMessage: "Details",
+    },
+  }),
+);
 
 const Context = createContext<{
   updates: readonly PluginUpdate[];
@@ -74,6 +200,8 @@ export function PluginUpdates({
   navigation: Pick<AppServices["navigation"], "open">;
   children: ReactNode;
 }) {
+  useActiveLocale();
+  const intl = activeIntl();
   const [store, setStore] = useState<Updates>();
   const [action, setAction] = useState<PluginUpdate>();
   const [actionQueueId, setActionQueueId] = useState<string>();
@@ -349,14 +477,15 @@ export function PluginUpdates({
             reviewLeaseRevision.current === installRequests.reviewRevision()
               ? store?.capability.getSnapshot().status === "checking"
                 ? {
-                    message:
-                      "Checking for updates. Try again when the check finishes.",
+                    message: intl.formatMessage(
+                      messages.pluginsUpdatesChecking,
+                    ),
                     transient: true as const,
                   }
                 : store?.isCurrentToken(reviewToken)
                   ? undefined
-                  : "The update candidate changed after it was checked. Check for updates again before reviewing it."
-              : "Another plugin review opened. Close it before confirming this update.",
+                  : intl.formatMessage(messages.pluginsUpdatesCandidateChanged)
+              : intl.formatMessage(messages.pluginsUpdatesAnotherReview),
           confirmed: () => store?.beginOperation(review.queueId, reviewToken),
           settled: (
             outcome: "installed" | "updated" | "cancelled" | "unavailable",
@@ -375,8 +504,10 @@ export function PluginUpdates({
         endReview(
           review,
           reviewLeaseRevision.current === installRequests.reviewRevision()
-            ? "The installed plugin changed after this update was checked."
-            : "Another plugin review opened. Close it before confirming this update.",
+            ? activeIntl().formatMessage(
+                messages.pluginsUpdatesInstalledChanged,
+              )
+            : activeIntl().formatMessage(messages.pluginsUpdatesAnotherReview),
         );
       setAction(undefined);
       setActionQueueId(undefined);
@@ -464,8 +595,10 @@ export function PluginUpdates({
             automatic.length > 1
               ? automatic.map((change) => change.name).join(", ")
               : automatic[0]?.action === "installed"
-                ? "It’s on now. You can turn it off or remove it in Manage plugins."
-                : `It now runs the version ${managed.source} recommends.`
+                ? intl.formatMessage(messages.pluginsUpdatesInstalledOn)
+                : intl.formatMessage(messages.pluginsUpdatesNowRuns, {
+                    source: managed.source,
+                  })
           }
           tone="info"
           timeout={8000}
@@ -474,9 +607,11 @@ export function PluginUpdates({
               (seen) => new Set([...seen, ...automatic.map(automaticKey)]),
             )
           }
-          closeLabel="Dismiss automatic plugin changes"
+          closeLabel={intl.formatMessage(
+            messages.pluginsUpdatesDismissAutomatic,
+          )}
           navigation={{
-            label: "Manage plugins",
+            label: intl.formatMessage(messages.pluginsUpdatesManage),
             open: () =>
               void navigation.open({
                 version: 1,
@@ -492,18 +627,26 @@ export function PluginUpdates({
         );
         const name = plugin?.manifest.name ?? update.id;
         const manage = {
-          label: `Manage ${name} update checks`,
+          label: intl.formatMessage(messages.pluginsUpdatesManageChecks, {
+            name,
+          }),
           open: () => openPluginSettings(update.id),
         };
         const review = needsReview(update);
         return (
           <ToastNotice
             key={update.id}
-            title={`Update ${name}`}
-            description="Save unfinished forms and stop active plugin workers first. Updating an enabled plugin reloads it immediately."
+            title={intl.formatMessage(messages.pluginsUpdatesUpdateTitle, {
+              name,
+            })}
+            description={intl.formatMessage(
+              messages.pluginsUpdatesUpdateNotice,
+            )}
             tone="info"
             onDismiss={() => dismiss(update)}
-            closeLabel="Dismiss plugin update notice"
+            closeLabel={intl.formatMessage(
+              messages.pluginsUpdatesDismissNotice,
+            )}
             navigation={manage}
           >
             <Button
@@ -513,13 +656,13 @@ export function PluginUpdates({
               onClick={() => open(update)}
             >
               {pendingUpdate?.id === update.id
-                ? "Preparing update…"
+                ? intl.formatMessage(messages.pluginsUpdatesPreparing)
                 : review
-                  ? "Review permissions"
-                  : "Update and reload"}
+                  ? intl.formatMessage(messages.pluginsUpdatesReviewPermissions)
+                  : intl.formatMessage(messages.pluginsUpdatesUpdateReload)}
             </Button>
             <Button size="sm" onClick={() => dismiss(update)}>
-              Later
+              {intl.formatMessage(messages.pluginsUpdatesLater)}
             </Button>
           </ToastNotice>
         );
@@ -562,7 +705,9 @@ export function PluginUpdates({
           return activation?.status === "failed" ? (
             <ToastNotice
               key={recovery.manifest.id}
-              title={`${recovery.manifest.name} cannot start`}
+              title={intl.formatMessage(messages.pluginsUpdatesCannotStart, {
+                name: recovery.manifest.name,
+              })}
               description={`${activation.error}${recovery.rollbackBlockedReason ? ` ${recovery.rollbackBlockedReason}` : ""}`}
               tone="error"
             >
@@ -579,13 +724,15 @@ export function PluginUpdates({
                 }
                 onClick={() => plugins.retryPlugin(recovery.manifest.id)}
               >
-                Retry activation
+                {intl.formatMessage(messages.pluginsUpdatesRetryActivation)}
               </Button>
               <PluginMenu
                 plugin={recovery}
                 plugins={plugins}
                 busy={state.busy}
-                label="Plugin recovery actions"
+                label={intl.formatMessage(
+                  messages.pluginsUpdatesRecoveryActions,
+                )}
               />
             </ToastNotice>
           ) : null;
@@ -598,12 +745,21 @@ const automaticKey = (change: ManagedChange) =>
   `${change.id}:${change.revision}`;
 
 function automaticTitle(source: string, changes: readonly ManagedChange[]) {
+  const intl = activeIntl();
   const [change] = changes;
   if (changes.length === 1 && change)
-    return `${source} ${change.action} ${change.name}`;
+    return intl.formatMessage(messages.pluginsUpdatesAutoSingle, {
+      source,
+      action: change.action,
+      name: change.name,
+    });
   const actions = new Set(changes.map((item) => item.action));
-  const verb = actions.size > 1 ? "installed or updated" : change?.action;
-  return `${source} ${verb} ${changes.length} plugins`;
+  const verb = actions.size > 1 ? "both" : (change?.action ?? "");
+  return intl.formatMessage(messages.pluginsUpdatesAutoMany, {
+    source,
+    verb,
+    count: changes.length,
+  });
 }
 
 export function PluginUpdatesMenu({
@@ -615,6 +771,7 @@ export function PluginUpdatesMenu({
   recommendations: number;
   returnFocus?: () => HTMLElement | null;
 }) {
+  const intl = activeIntl();
   const context = useContext(Context);
   // A failed check is reported on its plugin's row in Manage plugins.
   const updates = (context?.updates ?? empty).filter(
@@ -629,7 +786,7 @@ export function PluginUpdatesMenu({
       <MenuIcon>
         <SquaresFourIcon aria-hidden="true" size={16} />
       </MenuIcon>
-      Plugins
+      {intl.formatMessage(messages.pluginsUpdatesMenuPlugins)}
       {count > 0 && (
         <MenuTrailing>
           <RecommendationCount count={count} />
@@ -648,11 +805,15 @@ export function PluginUpdatesMenu({
             disabled={context?.busy}
             onClick={() => context?.open(update, returnFocus)}
           >
-            Update {update.candidate?.manifest.name ?? update.id}
+            {intl.formatMessage(messages.pluginsUpdatesMenuUpdate, {
+              name: update.candidate?.manifest.name ?? update.id,
+            })}
           </MenuItem>
         ))}
         <MenuSeparator />
-        <MenuItem onClick={onManage}>Manage plugins</MenuItem>
+        <MenuItem onClick={onManage}>
+          {intl.formatMessage(messages.pluginsUpdatesManage)}
+        </MenuItem>
       </MenuSubmenuPopup>
     </MenuSubmenu>
   );
@@ -671,6 +832,7 @@ export function PluginUpdateFailure({
   /** Where focus goes when Check again clears the status. */
   returnFocus?: () => HTMLElement | null | undefined;
 }) {
+  const intl = activeIntl();
   const context = useContext(Context);
   // Nothing else reports a failed Check again, so its failure is announced.
   // Once the row clears, a later background failure returns unannounced.
@@ -684,7 +846,7 @@ export function PluginUpdateFailure({
     return (
       <LoadingRegion
         pending
-        label="Checking for updates…"
+        label={intl.formatMessage(messages.pluginsUpdatesCheckingLabel)}
         statusVisibility="screen-reader"
       >
         {null}
@@ -699,7 +861,9 @@ export function PluginUpdateFailure({
           className="m-0 text-body-sm error"
           role={asked ? "alert" : undefined}
         >
-          Couldn’t check for updates.{cause ? ` ${cause}` : ""}
+          {intl.formatMessage(messages.pluginsUpdatesCheckFailed, {
+            cause: cause || "none",
+          })}
         </p>
         <Button
           size="sm"
@@ -710,12 +874,14 @@ export function PluginUpdateFailure({
             void context.checkAgain(pluginId);
           }}
         >
-          Check again
+          {intl.formatMessage(messages.pluginsUpdatesCheckAgain)}
         </Button>
       </div>
       {update.error !== cause && (
         <details>
-          <summary className="text-body-sm">Details</summary>
+          <summary className="text-body-sm">
+            {intl.formatMessage(messages.pluginsUpdatesDetails)}
+          </summary>
           <p className="m-0 text-body-sm text-subtle">{update.error}</p>
         </details>
       )}

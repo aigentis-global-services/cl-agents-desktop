@@ -3,6 +3,64 @@ import { Button } from "../../shared/design-system/ui/Button";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { CaretRightIcon } from "../../shared/design-system/icons";
 import { abbreviatedPublicKey } from "../../shared/identity/public-key";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    savedKey: {
+      id: "onboarding.welcomeBack.savedKey",
+      defaultMessage: "Saved key",
+    },
+    welcomeBack: {
+      id: "onboarding.welcomeBack.title",
+      defaultMessage: "Welcome back",
+    },
+    continueKey: {
+      id: "onboarding.welcomeBack.continueKey",
+      defaultMessage: "Continue with this key",
+    },
+    profile: {
+      id: "onboarding.welcomeBack.profile",
+      defaultMessage: "Continue with your Colmenis profile.",
+    },
+    found: {
+      id: "onboarding.welcomeBack.found",
+      defaultMessage: "We found the key to your account.",
+    },
+    restoreHint: {
+      id: "onboarding.welcomeBack.restoreHint",
+      defaultMessage:
+        "Your account’s key isn’t on this device. Try restoring it from a backup, or enter its private key.",
+    },
+    importHint: {
+      id: "onboarding.welcomeBack.importHint",
+      defaultMessage:
+        "Your account’s key isn’t on this device. Enter its private key to continue.",
+    },
+    signedIn: {
+      id: "onboarding.welcomeBack.signedIn",
+      defaultMessage: "Signed in as {email}",
+    },
+    continueWith: {
+      id: "onboarding.welcomeBack.continueWith",
+      defaultMessage: "Continue with {name}, {label}",
+    },
+    keyLabel: {
+      id: "onboarding.welcomeBack.keyLabel",
+      defaultMessage: "{title}, {label}",
+    },
+    enter: {
+      id: "onboarding.welcomeBack.enter",
+      defaultMessage: "Enter your private key",
+    },
+    switch: {
+      id: "onboarding.welcomeBack.switch",
+      defaultMessage: "Use a different account",
+    },
+  }),
+);
 
 /** Select the linked identity before entering its existing recovery flow. */
 export function WelcomeBack({
@@ -23,8 +81,9 @@ export function WelcomeBack({
   onImport: () => void;
   onSwitchAccount: () => void;
 }) {
+  const intl = activeIntl();
   const name = profile?.name.trim();
-  const title = name || "Saved key";
+  const title = name || intl.formatMessage(messages.savedKey);
   const decoded = decode(npub);
   const label =
     decoded.type === "npub" ? abbreviatedPublicKey(decoded.data) : npub;
@@ -36,20 +95,22 @@ export function WelcomeBack({
           tabIndex={-1}
           className="text-heading text-standard"
         >
-          {name ? "Welcome back" : "Continue with this key"}
+          {intl.formatMessage(
+            name ? messages.welcomeBack : messages.continueKey,
+          )}
         </h1>
         <p className="mt-2 text-body text-subtle">
           {onDevice
             ? name
-              ? "Continue with your Colmenis profile."
-              : "We found the key to your account."
+              ? intl.formatMessage(messages.profile)
+              : intl.formatMessage(messages.found)
             : onRestore
-              ? "Your account’s key isn’t on this device. Try restoring it from a backup, or enter its private key."
-              : "Your account’s key isn’t on this device. Enter its private key to continue."}
+              ? intl.formatMessage(messages.restoreHint)
+              : intl.formatMessage(messages.importHint)}
         </p>
         {email && (
           <p className="mt-2 break-words text-body-sm text-subtle">
-            Signed in as {email}
+            {intl.formatMessage(messages.signedIn, { email })}
           </p>
         )}
       </div>
@@ -57,7 +118,11 @@ export function WelcomeBack({
         <Button
           shape="control"
           size="row"
-          aria-label={`${name ? `Continue with ${name}` : title}, ${label}`}
+          aria-label={
+            name
+              ? intl.formatMessage(messages.continueWith, { name, label })
+              : intl.formatMessage(messages.keyLabel, { title, label })
+          }
           data-return-focus={onRestore ? "restore" : "import"}
           onClick={onRestore ?? onImport}
         >
@@ -93,7 +158,7 @@ export function WelcomeBack({
           >
             <span className="flex w-full items-center gap-3 text-left">
               <span className="min-w-0 flex-1 text-label">
-                Enter your private key
+                {intl.formatMessage(messages.enter)}
               </span>
               <CaretRightIcon size={20} aria-hidden="true" />
             </span>
@@ -102,7 +167,7 @@ export function WelcomeBack({
         <Button shape="control" size="row" onClick={onSwitchAccount}>
           <span className="flex w-full items-center gap-3 text-left">
             <span className="min-w-0 flex-1 text-label">
-              Use a different account
+              {intl.formatMessage(messages.switch)}
             </span>
             <CaretRightIcon size={20} aria-hidden="true" />
           </span>

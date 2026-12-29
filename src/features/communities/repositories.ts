@@ -1,5 +1,31 @@
 import { communityDestination } from "./destination";
 import { splitPartition } from "../relay/partition";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    saveFailed: {
+      id: "onboarding.repositories.saveFailed",
+      defaultMessage:
+        "Couldn’t save the repositories folder on this device. Try again.",
+    },
+    absolute: {
+      id: "onboarding.repositories.absolute",
+      defaultMessage: "Choose an absolute folder path or a path under ~/.",
+    },
+    connect: {
+      id: "onboarding.repositories.connect",
+      defaultMessage:
+        "Choose a connected community and account before listing folders.",
+    },
+    changed: {
+      id: "onboarding.repositories.changed",
+      defaultMessage: "The repositories folder changed. Try again.",
+    },
+  }),
+);
 
 export const DEFAULT_REPOSITORIES_FOLDER = "~/.colmenis/REPOS";
 export function repositoriesKey(community: string, viewer: string) {
@@ -17,7 +43,7 @@ export function repositoriesPath(value: string) {
     ) ||
     (path && !/^(?:~$|\/|~\/|[a-z]:[\\/]|\\\\)/i.test(path))
   )
-    throw new Error("Choose an absolute folder path or a path under ~/.");
+    throw new Error(activeIntl().formatMessage(messages.absolute));
   return path;
 }
 
@@ -40,9 +66,7 @@ export function saveRepositoriesFolder(
     if (localStorage.getItem(key) !== (path || null))
       throw new Error("Not retained");
   } catch {
-    throw new Error(
-      "Couldn’t save the repositories folder on this device. Try again.",
-    );
+    throw new Error(activeIntl().formatMessage(messages.saveFailed));
   }
   return path;
 }
@@ -56,10 +80,7 @@ export type RepositoryFolder = Readonly<{
 /** The folder `repositoryFolders` lists for `partition` now. */
 export function repositoriesFolder(partition: string) {
   const scope = splitPartition(partition);
-  if (!scope)
-    throw new Error(
-      "Choose a connected community and account before listing folders.",
-    );
+  if (!scope) throw new Error(activeIntl().formatMessage(messages.connect));
   return (
     readRepositoriesFolder(scope.communityOrigin, scope.viewer) ||
     DEFAULT_REPOSITORIES_FOLDER
@@ -91,7 +112,7 @@ export async function repositoryFolders(
   }
   signal.throwIfAborted();
   if (repositoriesFolder(partition) !== path)
-    throw new Error("The repositories folder changed. Try again.");
+    throw new Error(activeIntl().formatMessage(messages.changed));
   return rows;
 }
 

@@ -18,6 +18,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { isApplePlatform } from "../features/shortcuts/format";
 import { PreferenceRow } from "../shared/design-system/ui/PreferenceRow";
 import { Select } from "../shared/design-system/ui/Select";
+import { useActiveLocale } from "../i18n/locale";
 import {
   keepAwakeDelays,
   retryKeepAwake,
@@ -26,16 +27,96 @@ import {
   useKeepAwakePreference,
   type KeepAwake,
 } from "../features/agents/keep-awake";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
 
-const keepAwakeModes = [
-  { value: "off", label: "Off" },
-  { value: "auto", label: "While agents work" },
-  { value: "on", label: "Always" },
-] as const;
+const messages = plain(
+  defineMessages({
+    settingsAgentsOff: { id: "settings.agents.off", defaultMessage: "Off" },
+    settingsAgentsAuto: {
+      id: "settings.agents.auto",
+      defaultMessage: "While agents work",
+    },
+    settingsAgentsOn: { id: "settings.agents.on", defaultMessage: "Always" },
+    settingsAgentsMinutes: {
+      id: "settings.agents.minutes",
+      defaultMessage: "{minutes, plural, one {# minute} other {# minutes}}",
+    },
+    settingsAgentsHours: {
+      id: "settings.agents.hours",
+      defaultMessage: "{hours, plural, one {# hour} other {# hours}}",
+    },
+    settingsAgentsTitle: {
+      id: "settings.agents.title",
+      defaultMessage: "Agent setup",
+    },
+    settingsAgentsBehavior: {
+      id: "settings.agents.behavior",
+      defaultMessage: "Agent behavior",
+    },
+    settingsAgentsRemember: {
+      id: "settings.agents.remember",
+      defaultMessage: "Remember mentioned agents",
+    },
+    settingsAgentsRememberDescription: {
+      id: "settings.agents.rememberDescription",
+      defaultMessage:
+        "Keep the same agents selected for your next message in this channel or thread.",
+    },
+    settingsAgentsAwake: {
+      id: "settings.agents.awake",
+      defaultMessage: "Keep this Mac awake",
+    },
+    settingsAgentsAwakeDescription: {
+      id: "settings.agents.awakeDescription",
+      defaultMessage:
+        "So agents can keep answering. Closing the lid still puts it to sleep.",
+    },
+    settingsAgentsStayAwake: {
+      id: "settings.agents.stayAwake",
+      defaultMessage: "Stay awake after agents finish",
+    },
+    settingsAgentsPreferenceUnsaved: {
+      id: "settings.agents.preferenceUnsaved",
+      defaultMessage: "Agent preference wasn’t saved",
+    },
+    settingsAgentsRetryRemember: {
+      id: "settings.agents.retryRemember",
+      defaultMessage: "Retry saving mentioned agents",
+    },
+    settingsAgentsTryAgain: {
+      id: "settings.agents.tryAgain",
+      defaultMessage: "Try again",
+    },
+    settingsAgentsAwakeUnsaved: {
+      id: "settings.agents.awakeUnsaved",
+      defaultMessage: "Keep-awake setting wasn’t saved",
+    },
+  }),
+);
+
+const keepAwakeModes = () =>
+  [
+    {
+      value: "off",
+      label: activeIntl().formatMessage(messages.settingsAgentsOff),
+    },
+    {
+      value: "auto",
+      label: activeIntl().formatMessage(messages.settingsAgentsAuto),
+    },
+    {
+      value: "on",
+      label: activeIntl().formatMessage(messages.settingsAgentsOn),
+    },
+  ] as const;
 const delayLabel = (minutes: number) =>
   minutes < 60
-    ? `${minutes} minutes`
-    : `${minutes / 60} hour${minutes === 60 ? "" : "s"}`;
+    ? activeIntl().formatMessage(messages.settingsAgentsMinutes, { minutes })
+    : activeIntl().formatMessage(messages.settingsAgentsHours, {
+        hours: minutes / 60,
+      });
 const noSubscribe = () => () => {};
 
 export function AgentSettings({
@@ -55,6 +136,8 @@ export function AgentSettings({
   /** Only the macOS app can keep the computer awake. */
   keepAwakeAvailable?: boolean;
 }) {
+  useActiveLocale();
+  const intl = activeIntl();
   const activeAgents = active ? agents : undefined;
   const mayRestart = useSyncExternalStore(
     activeAgents?.subscribe ?? noSubscribe,
@@ -81,7 +164,10 @@ export function AgentSettings({
     setKeepAwakeError(setKeepAwakePreference({ ...keepAwake, ...change }));
   return (
     <section aria-labelledby="agent-settings-title">
-      <Header id="agent-settings-title" title="Agent setup" />
+      <Header
+        id="agent-settings-title"
+        title={intl.formatMessage(messages.settingsAgentsTitle)}
+      />
       {agents && active && (
         <AgentDefaults
           agents={agents}
@@ -93,24 +179,30 @@ export function AgentSettings({
           leaving it keeps its error and value. */}
       {agents && <AgentEnvironment />}
       <div className="mt-section-gap">
-        <InlineHeader title="Agent behavior" />
+        <InlineHeader
+          title={intl.formatMessage(messages.settingsAgentsBehavior)}
+        />
         <SettingsGroup>
           <SwitchPreferenceRow
-            label="Remember mentioned agents"
-            description="Keep the same agents selected for your next message in this channel or thread."
+            label={intl.formatMessage(messages.settingsAgentsRemember)}
+            description={intl.formatMessage(
+              messages.settingsAgentsRememberDescription,
+            )}
             checked={rememberAgents}
             onCheckedChange={changeRememberAgents}
           />
           {keepAwakeAvailable && (
             <PreferenceRow
-              title="Keep this Mac awake"
-              subtitle="So agents can keep answering. Closing the lid still puts it to sleep."
+              title={intl.formatMessage(messages.settingsAgentsAwake)}
+              subtitle={intl.formatMessage(
+                messages.settingsAgentsAwakeDescription,
+              )}
               trailing={
                 <Select
-                  label="Keep this Mac awake"
+                  label={intl.formatMessage(messages.settingsAgentsAwake)}
                   variant="compact"
                   value={keepAwake.mode}
-                  groups={[{ label: "", options: keepAwakeModes }]}
+                  groups={[{ label: "", options: keepAwakeModes() }]}
                   onValueChange={(mode) =>
                     changeKeepAwake({ mode: mode as KeepAwake["mode"] })
                   }
@@ -120,10 +212,10 @@ export function AgentSettings({
           )}
           {keepAwakeAvailable && keepAwake.mode === "auto" && (
             <PreferenceRow
-              title="Stay awake after agents finish"
+              title={intl.formatMessage(messages.settingsAgentsStayAwake)}
               trailing={
                 <Select
-                  label="Stay awake after agents finish"
+                  label={intl.formatMessage(messages.settingsAgentsStayAwake)}
                   variant="compact"
                   value={String(keepAwake.after)}
                   groups={[
@@ -153,7 +245,7 @@ export function AgentSettings({
       )}
       {active && mentionError && (
         <ToastNotice
-          title="Agent preference wasn’t saved"
+          title={intl.formatMessage(messages.settingsAgentsPreferenceUnsaved)}
           description={mentionError}
         >
           <Button
@@ -161,7 +253,7 @@ export function AgentSettings({
             size="sm"
             onClick={() => changeRememberAgents(rememberAgents)}
           >
-            Retry saving mentioned agents
+            {intl.formatMessage(messages.settingsAgentsRetryRemember)}
           </Button>
         </ToastNotice>
       )}
@@ -171,13 +263,13 @@ export function AgentSettings({
         (keepAwakeAvailable && keepAwakeApplyError ? (
           <ToastNotice title={keepAwakeApplyError}>
             <Button type="button" size="sm" onClick={retryKeepAwake}>
-              Try again
+              {intl.formatMessage(messages.settingsAgentsTryAgain)}
             </Button>
           </ToastNotice>
         ) : (
           keepAwakeError && (
             <ToastNotice
-              title="Keep-awake setting wasn’t saved"
+              title={intl.formatMessage(messages.settingsAgentsAwakeUnsaved)}
               description={keepAwakeError}
             >
               <Button
@@ -185,7 +277,7 @@ export function AgentSettings({
                 size="sm"
                 onClick={() => changeKeepAwake(keepAwake)}
               >
-                Try again
+                {intl.formatMessage(messages.settingsAgentsTryAgain)}
               </Button>
             </ToastNotice>
           )

@@ -6,6 +6,91 @@ import { Button } from "../../shared/design-system/ui/Button";
 import { Field } from "../../shared/design-system/ui/Field";
 import { Radio, RadioGroup } from "../../shared/design-system/ui/RadioGroup";
 import { type Identity, type RecoveryState, recoveryOff } from "./service";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    section: {
+      id: "onboarding.restore.section",
+      defaultMessage: "Restore from backup",
+    },
+    waiting: {
+      id: "onboarding.restore.waiting",
+      defaultMessage: "Sign in in your browser to find your backups…",
+    },
+    saving: {
+      id: "onboarding.restore.saving",
+      defaultMessage: "Saving your identity securely…",
+    },
+    canceling: {
+      id: "onboarding.restore.canceling",
+      defaultMessage: "Canceling recovery…",
+    },
+    someFailedNoMatch: {
+      id: "onboarding.restore.someFailedNoMatch",
+      defaultMessage:
+        "Some of your backups couldn’t be recovered, and the ones that were don’t hold the key linked to this account.",
+    },
+    noMatch: {
+      id: "onboarding.restore.noMatch",
+      defaultMessage:
+        "None of your backups holds the key linked to this account, so nothing was restored.",
+    },
+    allFailed: {
+      id: "onboarding.restore.allFailed",
+      defaultMessage: "Your backups couldn’t be recovered. Try again.",
+    },
+    none: {
+      id: "onboarding.restore.none",
+      defaultMessage: "No backups were found for this account.",
+    },
+    choose: {
+      id: "onboarding.restore.choose",
+      defaultMessage: "Choose the Colmenis identity to restore on this device.",
+    },
+    notInBackups: {
+      id: "onboarding.restore.notInBackups",
+      defaultMessage:
+        "Your current identity isn’t in these backups. You can choose a previous identity.",
+    },
+    unchanged: {
+      id: "onboarding.restore.unchanged",
+      defaultMessage: "This won’t change the identity linked to your account.",
+    },
+    someFailed: {
+      id: "onboarding.restore.someFailed",
+      defaultMessage: "Some backups couldn’t be recovered.",
+    },
+    identity: {
+      id: "onboarding.restore.identity",
+      defaultMessage: "Identity to restore",
+    },
+    current: {
+      id: "onboarding.restore.current",
+      defaultMessage: "Current identity",
+    },
+    previous: {
+      id: "onboarding.restore.previous",
+      defaultMessage: "Previous identity",
+    },
+    cancel: { id: "onboarding.restore.cancel", defaultMessage: "Cancel" },
+    back: { id: "onboarding.restore.back", defaultMessage: "Back" },
+    restore: {
+      id: "onboarding.restore.restore",
+      defaultMessage: "Restore this identity",
+    },
+    enter: {
+      id: "onboarding.restore.enter",
+      defaultMessage: "Enter your private key",
+    },
+    retry: {
+      id: "onboarding.restore.retry",
+      defaultMessage: "Try recovery again",
+    },
+  }),
+);
 
 /**
  * Recovered backups to restore one from. With `expectedPubkey`, only that key
@@ -30,6 +115,7 @@ export function RestoreIdentity({
   /** No backup holds `expectedPubkey`: leave recovery for the import page. */
   onImport?: (() => void) | undefined;
 }) {
+  const intl = activeIntl();
   const [selected, setSelected] = useState<{
     recovery: RecoveryState;
     handle: string;
@@ -56,44 +142,47 @@ export function RestoreIdentity({
   return (
     <section
       className="flex flex-1 flex-col gap-4"
-      aria-label="Restore from backup"
+      aria-label={intl.formatMessage(messages.section)}
     >
       {recovery.status === "waiting" ? (
-        <p role="status">Sign in in your browser to find your backups…</p>
+        <p role="status">{intl.formatMessage(messages.waiting)}</p>
       ) : recovery.status === "saving" ? (
-        <p role="status">Saving your identity securely…</p>
+        <p role="status">{intl.formatMessage(messages.saving)}</p>
       ) : recovery.status === "canceling" ? (
-        <p role="status">Canceling recovery…</p>
+        <p role="status">{intl.formatMessage(messages.canceling)}</p>
       ) : recovery.status === "error" ? (
         <p role="alert">{recovery.error}</p>
       ) : mismatched ? (
         <p role="alert">
           {failed
-            ? "Some of your backups couldn’t be recovered, and the ones that were don’t hold the key linked to this account."
-            : "None of your backups holds the key linked to this account, so nothing was restored."}
+            ? intl.formatMessage(messages.someFailedNoMatch)
+            : intl.formatMessage(messages.noMatch)}
         </p>
       ) : candidates.length === 0 ? (
         <p role={recovery.failedCount ? "alert" : "status"}>
           {recovery.failedCount
-            ? "Your backups couldn’t be recovered. Try again."
-            : "No backups were found for this account."}
+            ? intl.formatMessage(messages.allFailed)
+            : intl.formatMessage(messages.none)}
         </p>
       ) : (
         <>
           <p>
             {current
-              ? "Choose the Colmenis identity to restore on this device."
+              ? intl.formatMessage(messages.choose)
               : recovery.currentPubkey
-                ? "Your current identity isn’t in these backups. You can choose a previous identity."
-                : "Choose the Colmenis identity to restore on this device."}
+                ? intl.formatMessage(messages.notInBackups)
+                : intl.formatMessage(messages.choose)}
           </p>
-          <p>This won’t change the identity linked to your account.</p>
+          <p>{intl.formatMessage(messages.unchanged)}</p>
           {recovery.failedCount > 0 && (
-            <p role="status">Some backups couldn’t be recovered.</p>
+            <p role="status">{intl.formatMessage(messages.someFailed)}</p>
           )}
-          <Field label="Identity to restore" nativeLabel={false}>
+          <Field
+            label={intl.formatMessage(messages.identity)}
+            nativeLabel={false}
+          >
             <RadioGroup
-              aria-label="Identity to restore"
+              aria-label={intl.formatMessage(messages.identity)}
               value={handle ?? null}
               onValueChange={(value) =>
                 value && setSelected({ recovery, handle: value })
@@ -107,8 +196,8 @@ export function RestoreIdentity({
                   description={
                     <>
                       {candidate.pubkey === current?.pubkey
-                        ? "Current identity"
-                        : "Previous identity"}
+                        ? intl.formatMessage(messages.current)
+                        : intl.formatMessage(messages.previous)}
                       <code className="block break-all text-mono">
                         {npubEncode(candidate.pubkey)}
                       </code>
@@ -122,7 +211,9 @@ export function RestoreIdentity({
       )}
       <div data-onboarding-actions="">
         <OnboardingBack
-          aria-label={recovery.status === "waiting" ? "Cancel" : "Back"}
+          aria-label={intl.formatMessage(
+            recovery.status === "waiting" ? messages.cancel : messages.back,
+          )}
           disabled={
             recovery.status === "saving" || recovery.status === "canceling"
           }
@@ -135,7 +226,7 @@ export function RestoreIdentity({
             disabled={!handle}
             onClick={() => handle && void identity.installRecovery(handle)}
           >
-            Restore this identity
+            {intl.formatMessage(messages.restore)}
           </Button>
         ) : mismatched && onImport ? (
           <>
@@ -144,7 +235,7 @@ export function RestoreIdentity({
               variant={failed ? "subtle" : "prominent"}
               onClick={onImport}
             >
-              Enter your private key
+              {intl.formatMessage(messages.enter)}
             </Button>
             {failed && (
               <Button
@@ -152,7 +243,7 @@ export function RestoreIdentity({
                 variant="prominent"
                 onClick={() => void identity.beginRecovery()}
               >
-                Try recovery again
+                {intl.formatMessage(messages.retry)}
               </Button>
             )}
           </>
@@ -163,7 +254,7 @@ export function RestoreIdentity({
             variant="primary"
             onClick={() => void identity.beginRecovery()}
           >
-            Try recovery again
+            {intl.formatMessage(messages.retry)}
           </Button>
         ) : null}
       </div>

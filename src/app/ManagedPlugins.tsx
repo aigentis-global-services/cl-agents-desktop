@@ -1,3 +1,5 @@
+import { richMessage } from "../features/settings/rich-text";
+import { useActiveLocale } from "../i18n/locale";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Button } from "../shared/design-system/ui/Button";
 import { Dialog } from "../shared/design-system/ui/Dialog";
@@ -21,6 +23,264 @@ import type { UrlPluginSource } from "../features/navigation/targets";
 import { importLocation, importRollbackWarning } from "./PluginImport";
 import importStyles from "./PluginImport.module.css";
 import styles from "./Settings.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    pluginsManagedAlreadyInstalledReason: {
+      id: "plugins.managed.alreadyInstalledReason",
+      defaultMessage:
+        "This plugin is already installed. Use its own update controls.",
+    },
+    pluginsManagedListUnavailable: {
+      id: "plugins.managed.listUnavailable",
+      defaultMessage:
+        "The plugin list is unavailable. Try again once it has loaded.",
+    },
+    pluginsManagedRecommended: {
+      id: "plugins.managed.recommended",
+      defaultMessage: "Recommended plugins",
+    },
+    pluginsManagedLoading: {
+      id: "plugins.managed.loading",
+      defaultMessage: "Loading the recommended plugin list…",
+    },
+    pluginsManagedUnavailableTitle: {
+      id: "plugins.managed.unavailableTitle",
+      defaultMessage: "Recommended plugins unavailable",
+    },
+    pluginsManagedRetry: {
+      id: "plugins.managed.retry",
+      defaultMessage: "Retry",
+    },
+    pluginsManagedLoadFailed: {
+      id: "plugins.managed.loadFailed",
+      defaultMessage:
+        "Colmenis couldn’t load the recommended plugin list from {url}. {reason}",
+    },
+    pluginsManagedInvalidFile: {
+      id: "plugins.managed.invalidFile",
+      defaultMessage:
+        "Colmenis couldn’t use the managed plugin file {path}. {reason}",
+    },
+    pluginsManagedRecommendedBy: {
+      id: "plugins.managed.recommendedBy",
+      defaultMessage: "Recommended by {source}",
+    },
+    pluginsManagedOtherSource: {
+      id: "plugins.managed.otherSource",
+      defaultMessage:
+        "Installed from a different source. Remove it to review the recommended version. {location}",
+    },
+    pluginsManagedUpdateRecommended: {
+      id: "plugins.managed.updateRecommended",
+      defaultMessage: "Update recommended. {location}",
+    },
+    pluginsManagedLocationOnly: {
+      id: "plugins.managed.locationOnly",
+      defaultMessage: "{location}",
+    },
+    pluginsManagedReviewInstallNamed: {
+      id: "plugins.managed.reviewInstallNamed",
+      defaultMessage: "Review and install {id}",
+    },
+    pluginsManagedReviewUpdateNamed: {
+      id: "plugins.managed.reviewUpdateNamed",
+      defaultMessage: "Review update {id}",
+    },
+    pluginsManagedReviewInstall: {
+      id: "plugins.managed.reviewInstall",
+      defaultMessage: "Review and install",
+    },
+    pluginsManagedReviewUpdate: {
+      id: "plugins.managed.reviewUpdate",
+      defaultMessage: "Review update",
+    },
+    pluginsManagedIgnored: {
+      id: "plugins.managed.ignored",
+      defaultMessage: "Some entries in the managed plugin file were ignored:",
+    },
+    pluginsManagedManagedUpdates: {
+      id: "plugins.managed.managedUpdates",
+      defaultMessage: "Managed updates",
+    },
+    pluginsManagedDifferentVersion: {
+      id: "plugins.managed.differentVersion",
+      defaultMessage: "{source} recommends a different version of this plugin.",
+    },
+    pluginsManagedFollowRecommendation: {
+      id: "plugins.managed.followRecommendation",
+      defaultMessage: "Updates follow the recommendation from {source}.",
+    },
+    pluginsManagedNoPluginAtUrl: {
+      id: "plugins.managed.noPluginAtUrl",
+      defaultMessage: "No plugin found at this URL.",
+    },
+    pluginsManagedUrlWrongId: {
+      id: "plugins.managed.urlWrongId",
+      defaultMessage: "The plugin at this URL is {found}, not {wanted}.",
+    },
+    pluginsManagedNoSource: {
+      id: "plugins.managed.noSource",
+      defaultMessage: "No plugin source found.",
+    },
+    pluginsManagedCommitMismatch: {
+      id: "plugins.managed.commitMismatch",
+      defaultMessage:
+        "The repository returned commit {commit}, not the recommended commit {wanted}.",
+    },
+    pluginsManagedUnknown: {
+      id: "plugins.managed.unknown",
+      defaultMessage: "unknown",
+    },
+    pluginsManagedPathWrongId: {
+      id: "plugins.managed.pathWrongId",
+      defaultMessage: "The plugin at {path} is {found}, not {wanted}.",
+    },
+    pluginsManagedFolderNoPlugin: {
+      id: "plugins.managed.folderNoPlugin",
+      defaultMessage: "This folder has no plugin at {path}.",
+    },
+    pluginsManagedCommitNoPlugin: {
+      id: "plugins.managed.commitNoPlugin",
+      defaultMessage: "This commit has no plugin at {path}.",
+    },
+    pluginsManagedNotConfirmed: {
+      id: "plugins.managed.notConfirmed",
+      defaultMessage:
+        "Plugin installation wasn’t confirmed. Check the preview and try again.",
+    },
+    pluginsManagedPluginWord: {
+      id: "plugins.managed.pluginWord",
+      defaultMessage: "plugin",
+    },
+    pluginsManagedAlreadyInstalled: {
+      id: "plugins.managed.alreadyInstalled",
+      defaultMessage: "Already installed",
+    },
+    pluginsManagedClose: {
+      id: "plugins.managed.close",
+      defaultMessage: "Close",
+    },
+    pluginsManagedOpen: {
+      id: "plugins.managed.open",
+      defaultMessage: "Open plugin",
+    },
+    pluginsManagedUpdateTitle: {
+      id: "plugins.managed.updateTitle",
+      defaultMessage: "Update {name}",
+    },
+    pluginsManagedReviewAccess: {
+      id: "plugins.managed.reviewAccess",
+      defaultMessage: "Review <b>{name} Plugin</b> access",
+    },
+    pluginsManagedReviewNamed: {
+      id: "plugins.managed.reviewNamed",
+      defaultMessage: "Review {name}",
+    },
+    pluginsManagedTrustNote: {
+      id: "plugins.managed.trustNote",
+      defaultMessage:
+        "{requested, select, yes {Requested by {name}} other {Recommended by {source}}}. Only install code you trust.",
+    },
+    pluginsManagedEnablePlugin: {
+      id: "plugins.managed.enablePlugin",
+      defaultMessage: "Enable plugin",
+    },
+    pluginsManagedStaysDisabled: {
+      id: "plugins.managed.staysDisabled",
+      defaultMessage: "This plugin will stay disabled.",
+    },
+    pluginsManagedTryAgain: {
+      id: "plugins.managed.tryAgain",
+      defaultMessage: "Try again",
+    },
+    pluginsManagedCancel: {
+      id: "plugins.managed.cancel",
+      defaultMessage: "Cancel",
+    },
+    pluginsManagedUpdate: {
+      id: "plugins.managed.update",
+      defaultMessage: "Update",
+    },
+    pluginsManagedInstall: {
+      id: "plugins.managed.install",
+      defaultMessage: "Install plugin",
+    },
+    pluginsManagedDownloading: {
+      id: "plugins.managed.downloading",
+      defaultMessage: "Downloading the plugin…",
+    },
+    pluginsManagedReadingFolder: {
+      id: "plugins.managed.readingFolder",
+      defaultMessage: "Reading the plugin folder…",
+    },
+    pluginsManagedReadingGit: {
+      id: "plugins.managed.readingGit",
+      defaultMessage:
+        "Reading the plugin at the pinned commit… Git imports may take up to a minute.",
+    },
+    pluginsManagedSourceLabel: {
+      id: "plugins.managed.sourceLabel",
+      defaultMessage: "Managed plugin source",
+    },
+    pluginsManagedRequesterReason: {
+      id: "plugins.managed.requesterReason",
+      defaultMessage: "{name}: {reason}",
+    },
+    pluginsManagedSwitchSource: {
+      id: "plugins.managed.switchSource",
+      defaultMessage:
+        "This update switches this plugin from Git to a packaged download. The URL below replaces its saved Git source.",
+    },
+    pluginsManagedSha: {
+      id: "plugins.managed.sha",
+      defaultMessage: "SHA-256: {hash}",
+    },
+    pluginsManagedFolderLive: {
+      id: "plugins.managed.folderLive",
+      defaultMessage: "Edits to the plugin in this folder update live.",
+    },
+    pluginsManagedCommit: {
+      id: "plugins.managed.commit",
+      defaultMessage: "Commit: {commit}",
+    },
+    pluginsManagedBundled: {
+      id: "plugins.managed.bundled",
+      defaultMessage:
+        "This plugin is included with Colmenis. Update Colmenis to get its latest version.",
+    },
+    pluginsManagedSameRevision: {
+      id: "plugins.managed.sameRevision",
+      defaultMessage:
+        "This plugin’s code already matches this revision. Updating records {source}’s recommended source and keeps the plugin as it is.",
+    },
+    pluginsManagedConflict: {
+      id: "plugins.managed.conflict",
+      defaultMessage:
+        "{name} is already installed from {known, select, yes {{root}} other {an unknown source}}; remove it first to install it from {url}.",
+    },
+    pluginsManagedRequestedConflict: {
+      id: "plugins.managed.requestedConflict",
+      defaultMessage: "Requested by {requester}. {conflict}",
+    },
+    pluginsManagedPluginUpdates: {
+      id: "plugins.managed.pluginUpdates",
+      defaultMessage: "Plugin updates",
+    },
+    pluginsManagedSourceUrl: {
+      id: "plugins.managed.sourceUrl",
+      defaultMessage: "Source URL",
+    },
+    pluginsManagedPinned: {
+      id: "plugins.managed.pinned",
+      defaultMessage:
+        "This plugin was installed from a single pinned file. To update it, install the newer version from the plugin marketplace or a new install link.",
+    },
+  }),
+);
 
 type Authorize = (
   repository: string,
@@ -61,6 +321,8 @@ export function ManagedPlugins({
   authorizeGit?: Authorize | undefined;
   holdReview?: (() => () => void) | undefined;
 }) {
+  useActiveLocale();
+  const intl = activeIntl();
   const [reviewingId, setReviewingId] = useState<string>();
   const trigger = useRef<HTMLElement | null>(null);
   // Opening Settings after a failed first fetch retries once, so restored
@@ -82,7 +344,7 @@ export function ManagedPlugins({
     reviewingEntry && installOnly(source, reviewingEntry);
   const installedReason = (current: Catalog) =>
     current.plugins.some((plugin) => plugin.manifest.id === reviewingId)
-      ? "This plugin is already installed. Use its own update controls."
+      ? intl.formatMessage(messages.pluginsManagedAlreadyInstalledReason)
       : undefined;
   // Rendered outside the group: installing the last pending row empties the group.
   const review = reviewingId ? (
@@ -99,7 +361,7 @@ export function ManagedPlugins({
               const { configuration } = plugins.snapshot();
               return configuration.status === "ready"
                 ? installedReason(configuration.catalog)
-                : "The plugin list is unavailable. Try again once it has loaded.";
+                : intl.formatMessage(messages.pluginsManagedListUnavailable);
             }
           : undefined
       }
@@ -119,9 +381,12 @@ export function ManagedPlugins({
         aria-labelledby="managed-plugins-title"
         className={styles.pluginCoreSection}
       >
-        <InlineHeader id="managed-plugins-title" title="Recommended plugins" />
+        <InlineHeader
+          id="managed-plugins-title"
+          title={intl.formatMessage(messages.pluginsManagedRecommended)}
+        />
         <p role="status" className="m-0 text-body-sm text-muted break-words">
-          Loading the recommended plugin list…
+          {intl.formatMessage(messages.pluginsManagedLoading)}
         </p>
       </section>
     ) : managed.status === "unavailable" ? (
@@ -131,7 +396,7 @@ export function ManagedPlugins({
       >
         <InlineHeader
           id="managed-plugins-title"
-          title="Recommended plugins unavailable"
+          title={intl.formatMessage(messages.pluginsManagedUnavailableTitle)}
           actions={
             <Button
               size="sm"
@@ -139,13 +404,15 @@ export function ManagedPlugins({
               disabled={busy}
               onClick={() => void plugins.refreshManaged()}
             >
-              Retry
+              {intl.formatMessage(messages.pluginsManagedRetry)}
             </Button>
           }
         />
         <p role="status" className="m-0 text-body-sm text-muted break-words">
-          Colmenis couldn’t load the recommended plugin list from {managed.url}.{" "}
-          {managed.reason}
+          {intl.formatMessage(messages.pluginsManagedLoadFailed, {
+            url: managed.url,
+            reason: managed.reason,
+          })}
         </p>
       </section>
     ) : managed.status === "invalid" ? (
@@ -155,11 +422,13 @@ export function ManagedPlugins({
       >
         <InlineHeader
           id="managed-plugins-title"
-          title="Recommended plugins unavailable"
+          title={intl.formatMessage(messages.pluginsManagedUnavailableTitle)}
         />
         <p role="status" className="m-0 text-body-sm text-muted break-words">
-          Colmenis couldn’t use the managed plugin file {managed.path}.{" "}
-          {managed.reason}
+          {intl.formatMessage(messages.pluginsManagedInvalidFile, {
+            path: managed.path,
+            reason: managed.reason,
+          })}
         </p>
       </section>
     ) : rows.length || managed.problems.length ? (
@@ -171,8 +440,10 @@ export function ManagedPlugins({
           id="managed-plugins-title"
           title={
             rows.length
-              ? `Recommended by ${managed.source}`
-              : "Recommended plugins"
+              ? intl.formatMessage(messages.pluginsManagedRecommendedBy, {
+                  source: managed.source,
+                })
+              : intl.formatMessage(messages.pluginsManagedRecommended)
           }
         />
         {rows.length > 0 && (
@@ -183,8 +454,15 @@ export function ManagedPlugins({
                 title={entry.id}
                 subtitle={
                   entry.state === "other"
-                    ? `Installed from a different source. Remove it to review the recommended version. ${location(entry)}`
-                    : `${entry.state === "outdated" ? "Update recommended. " : ""}${location(entry)}`
+                    ? intl.formatMessage(messages.pluginsManagedOtherSource, {
+                        location: location(entry),
+                      })
+                    : entry.state === "outdated"
+                      ? intl.formatMessage(
+                          messages.pluginsManagedUpdateRecommended,
+                          { location: location(entry) },
+                        )
+                      : location(entry)
                 }
                 trailing={
                   entry.state === "other" ? undefined : (
@@ -194,15 +472,29 @@ export function ManagedPlugins({
                         entry.state === "missing" ? "prominent" : "subtle"
                       }
                       disabled={busy}
-                      aria-label={`${entry.state === "missing" ? "Review and install" : "Review update"} ${entry.id}`}
+                      aria-label={
+                        entry.state === "missing"
+                          ? intl.formatMessage(
+                              messages.pluginsManagedReviewInstallNamed,
+                              { id: entry.id },
+                            )
+                          : intl.formatMessage(
+                              messages.pluginsManagedReviewUpdateNamed,
+                              { id: entry.id },
+                            )
+                      }
                       onClick={(event) => {
                         trigger.current = event.currentTarget;
                         setReviewingId(entry.id);
                       }}
                     >
                       {entry.state === "missing"
-                        ? "Review and install"
-                        : "Review update"}
+                        ? intl.formatMessage(
+                            messages.pluginsManagedReviewInstall,
+                          )
+                        : intl.formatMessage(
+                            messages.pluginsManagedReviewUpdate,
+                          )}
                     </Button>
                   )
                 }
@@ -213,7 +505,7 @@ export function ManagedPlugins({
         {managed.problems.length > 0 && (
           <div role="status" className="mt-3 text-body-sm text-muted">
             <p className="m-0">
-              Some entries in the managed plugin file were ignored:
+              {intl.formatMessage(messages.pluginsManagedIgnored)}
             </p>
             <ul className="mb-0 mt-1 list-disc space-y-1 break-words pl-4">
               {managed.problems.map((problem) => (
@@ -253,14 +545,22 @@ export function ManagedPluginUpdate({
   holdReview?: (() => () => void) | undefined;
   returnFocus?: () => HTMLElement | null;
 }) {
+  const intl = activeIntl();
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   return (
-    <section aria-label="Managed updates" className="flex flex-col gap-2">
+    <section
+      aria-label={intl.formatMessage(messages.pluginsManagedManagedUpdates)}
+      className="flex flex-col gap-2"
+    >
       <p className="m-0 text-body-sm text-muted">
         {entry.state === "outdated"
-          ? `${source} recommends a different version of this plugin.`
-          : `Updates follow the recommendation from ${source}.`}
+          ? intl.formatMessage(messages.pluginsManagedDifferentVersion, {
+              source,
+            })
+          : intl.formatMessage(messages.pluginsManagedFollowRecommendation, {
+              source,
+            })}
       </p>
       {entry.state === "outdated" && (
         <div>
@@ -271,7 +571,7 @@ export function ManagedPluginUpdate({
             disabled={busy}
             onClick={() => setOpen(true)}
           >
-            Review update
+            {intl.formatMessage(messages.pluginsManagedReviewUpdate)}
           </Button>
         </div>
       )}
@@ -345,6 +645,8 @@ export function ManagedPluginReview({
   onOpen?: (() => void) | undefined;
   onClose: () => void;
 }) {
+  useActiveLocale();
+  const intl = activeIntl();
   const cancel = useRef<HTMLButtonElement>(null);
   const imports = plugins.imports;
   const key = entry && entryKey(entry);
@@ -374,7 +676,10 @@ export function ManagedPluginReview({
       try {
         if ("url" in wanted) {
           const preview = await imports.url(wanted.url, wanted.sha256);
-          if (!preview) throw new Error("No plugin found at this URL.");
+          if (!preview)
+            throw new Error(
+              intl.formatMessage(messages.pluginsManagedNoPluginAtUrl),
+            );
           if (!current.active) {
             discard(preview.token);
             return;
@@ -393,8 +698,12 @@ export function ManagedPluginReview({
           discard(preview.token);
           throw new Error(
             found
-              ? `The plugin at this URL is ${found.manifest.id}, not ${wanted.id}.`
-              : (preview.warnings[0] ?? "No plugin found at this URL."),
+              ? intl.formatMessage(messages.pluginsManagedUrlWrongId, {
+                  found: found.manifest.id,
+                  wanted: wanted.id,
+                })
+              : (preview.warnings[0] ??
+                  intl.formatMessage(messages.pluginsManagedNoPluginAtUrl)),
           );
         }
         const folder = "folder" in wanted;
@@ -410,7 +719,8 @@ export function ManagedPluginReview({
           : wanted.state === "missing"
             ? await imports.folder(wanted.folder)
             : await imports.previewFolder(wanted.id);
-        if (!preview) throw new Error("No plugin source found.");
+        if (!preview)
+          throw new Error(intl.formatMessage(messages.pluginsManagedNoSource));
         if (!current.active) {
           discard(preview.token);
           return;
@@ -418,7 +728,12 @@ export function ManagedPluginReview({
         if (!folder && preview.commit?.toLowerCase() !== wanted.commit) {
           discard(preview.token);
           throw new Error(
-            `The repository returned commit ${preview.commit ?? "unknown"}, not the recommended commit ${wanted.commit}.`,
+            intl.formatMessage(messages.pluginsManagedCommitMismatch, {
+              commit:
+                preview.commit ??
+                intl.formatMessage(messages.pluginsManagedUnknown),
+              wanted: wanted.commit,
+            }),
           );
         }
         const candidate = preview.candidates.find(
@@ -439,11 +754,19 @@ export function ManagedPluginReview({
           wanted.path === "." ? "Selected folder:" : `${wanted.path}:`;
         throw new Error(
           candidate
-            ? `The plugin at ${wanted.path} is ${candidate.manifest.id}, not ${wanted.id}.`
+            ? intl.formatMessage(messages.pluginsManagedPathWrongId, {
+                path: wanted.path,
+                found: candidate.manifest.id,
+                wanted: wanted.id,
+              })
             : (preview.warnings.find((warning) => warning.startsWith(prefix)) ??
                 (folder
-                  ? `This folder has no plugin at ${wanted.path}.`
-                  : `This commit has no plugin at ${wanted.path}.`)),
+                  ? intl.formatMessage(messages.pluginsManagedFolderNoPlugin, {
+                      path: wanted.path,
+                    })
+                  : intl.formatMessage(messages.pluginsManagedCommitNoPlugin, {
+                      path: wanted.path,
+                    }))),
         );
       } catch (reason) {
         if (current.active)
@@ -523,7 +846,7 @@ export function ManagedPluginReview({
           status: "error",
           reason:
             plugins.snapshot().error ??
-            "Plugin installation wasn’t confirmed. Check the preview and try again.",
+            intl.formatMessage(messages.pluginsManagedNotConfirmed),
         });
         return;
       }
@@ -541,7 +864,10 @@ export function ManagedPluginReview({
   }
 
   const busy = installing || managing || !ready;
-  const name = candidate?.manifest.name ?? entry?.id ?? "plugin";
+  const name =
+    candidate?.manifest.name ??
+    entry?.id ??
+    intl.formatMessage(messages.pluginsManagedPluginWord);
   if ((refusal || opened) && !installing)
     return (
       <Dialog
@@ -553,7 +879,7 @@ export function ManagedPluginReview({
           if (!open && opened) onClose();
         }}
         initialFocus={cancel}
-        title="Already installed"
+        title={intl.formatMessage(messages.pluginsManagedAlreadyInstalled)}
         description={refusal}
         size="compact"
         dismissOnOutsideClick
@@ -561,7 +887,7 @@ export function ManagedPluginReview({
         actions={
           <>
             <Button ref={cancel} onClick={onClose}>
-              Close
+              {intl.formatMessage(messages.pluginsManagedClose)}
             </Button>
             {onOpen && (
               <Button
@@ -571,7 +897,7 @@ export function ManagedPluginReview({
                   onOpen();
                 }}
               >
-                Open plugin
+                {intl.formatMessage(messages.pluginsManagedOpen)}
               </Button>
             )}
           </>
@@ -586,21 +912,26 @@ export function ManagedPluginReview({
       }}
       initialFocus={cancel}
       title={
-        ready ? (
-          updating ? (
-            `Update ${name}`
-          ) : (
-            <>
-              Review <strong>{name} Plugin</strong> access
-            </>
-          )
-        ) : (
-          `Review ${entry?.id ?? "plugin"}`
-        )
+        ready
+          ? updating
+            ? intl.formatMessage(messages.pluginsManagedUpdateTitle, { name })
+            : richMessage(messages.pluginsManagedReviewAccess, {
+                name,
+                b: (chunks) => <strong>{chunks}</strong>,
+              })
+          : intl.formatMessage(messages.pluginsManagedReviewNamed, {
+              name:
+                entry?.id ??
+                intl.formatMessage(messages.pluginsManagedPluginWord),
+            })
       }
       description={
         ready && !updating
-          ? `${requestedBy ? `Requested by ${requestedBy.name}` : `Recommended by ${source}`}. Only install code you trust.`
+          ? intl.formatMessage(messages.pluginsManagedTrustNote, {
+              requested: requestedBy ? "yes" : "no",
+              name: requestedBy?.name ?? "",
+              source,
+            })
           : undefined
       }
       size={ready && updating ? "compact" : "wide"}
@@ -610,14 +941,14 @@ export function ManagedPluginReview({
       leadingActions={
         ready && !updating ? (
           <Switch
-            label="Enable plugin"
+            label={intl.formatMessage(messages.pluginsManagedEnablePlugin)}
             checked={enable}
             disabled={busy}
             onCheckedChange={setEnable}
           />
         ) : ready && existing?.enabled === false ? (
           <p className="m-0 text-body-sm text-muted">
-            This plugin will stay disabled.
+            {intl.formatMessage(messages.pluginsManagedStaysDisabled)}
           </p>
         ) : undefined
       }
@@ -625,11 +956,13 @@ export function ManagedPluginReview({
         <>
           {review.status === "error" && (
             <Button onClick={() => setAttempt((count) => count + 1)}>
-              Try again
+              {intl.formatMessage(messages.pluginsManagedTryAgain)}
             </Button>
           )}
           <Button ref={cancel} disabled={installing} onClick={onClose}>
-            {ready ? "Cancel" : "Close"}
+            {ready
+              ? intl.formatMessage(messages.pluginsManagedCancel)
+              : intl.formatMessage(messages.pluginsManagedClose)}
           </Button>
           {ready && (
             <Button
@@ -638,7 +971,9 @@ export function ManagedPluginReview({
               loading={installing}
               onClick={() => void install()}
             >
-              {updating ? "Update" : "Install plugin"}
+              {updating
+                ? intl.formatMessage(messages.pluginsManagedUpdate)
+                : intl.formatMessage(messages.pluginsManagedInstall)}
             </Button>
           )}
         </>
@@ -647,10 +982,10 @@ export function ManagedPluginReview({
       {!ready && review.status !== "error" && (
         <p role="status">
           {entry && "url" in entry
-            ? "Downloading the plugin…"
+            ? intl.formatMessage(messages.pluginsManagedDownloading)
             : entry && "folder" in entry
-              ? "Reading the plugin folder…"
-              : "Reading the plugin at the pinned commit… Git imports may take up to a minute."}
+              ? intl.formatMessage(messages.pluginsManagedReadingFolder)
+              : intl.formatMessage(messages.pluginsManagedReadingGit)}
         </p>
       )}
       {review.status === "error" && (
@@ -659,11 +994,18 @@ export function ManagedPluginReview({
         </p>
       )}
       {ready && candidate && entry && (
-        <section aria-label="Managed plugin source" className="text-body-sm">
+        <section
+          aria-label={intl.formatMessage(messages.pluginsManagedSourceLabel)}
+          className="text-body-sm"
+        >
           {requestedBy?.reason && (
             <p className="mb-4 mt-0 break-words">
-              {updating && `${requestedBy.name}: `}
-              {requestedBy.reason}
+              {updating
+                ? intl.formatMessage(messages.pluginsManagedRequesterReason, {
+                    name: requestedBy.name,
+                    reason: requestedBy.reason,
+                  })
+                : requestedBy.reason}
             </p>
           )}
           {"url" in entry &&
@@ -671,8 +1013,7 @@ export function ManagedPluginReview({
             existing.updateSource &&
             "repository" in existing.updateSource && (
               <p className="mb-4 mt-0 break-words">
-                This update switches this plugin from Git to a packaged
-                download. The URL below replaces its saved Git source.
+                {intl.formatMessage(messages.pluginsManagedSwitchSource)}
               </p>
             )}
           <code className={`${importStyles.sourcePath} break-all`}>
@@ -686,23 +1027,26 @@ export function ManagedPluginReview({
             className={`mb-4 mt-1 ${"folder" in entry ? "break-words" : "break-all"} text-caption text-muted`}
           >
             {"url" in entry
-              ? `SHA-256: ${entry.sha256}`
+              ? intl.formatMessage(messages.pluginsManagedSha, {
+                  hash: entry.sha256,
+                })
               : "folder" in entry
-                ? "Edits to the plugin in this folder update live."
-                : `Commit: ${review.preview.commit}`}
+                ? intl.formatMessage(messages.pluginsManagedFolderLive)
+                : intl.formatMessage(messages.pluginsManagedCommit, {
+                    commit: review.preview.commit ?? "",
+                  })}
           </p>
           {existing?.source === "bundled" ? (
             <p className="m-0">
-              This plugin is included with Colmenis. Update Colmenis to get its
-              latest version.
+              {intl.formatMessage(messages.pluginsManagedBundled)}
             </p>
           ) : (
             <>
               {sameRevision && (
                 <p className="mb-4 mt-0">
-                  This plugin’s code already matches this revision. Updating
-                  records {source}’s recommended source and keeps the plugin as
-                  it is.
+                  {intl.formatMessage(messages.pluginsManagedSameRevision, {
+                    source,
+                  })}
                 </p>
               )}
               <PluginAccessReview
@@ -757,6 +1101,7 @@ export function UrlPluginInstallReview({
   onOpenInstalled?: ((id: string) => void) | undefined;
   onClose?: (() => void) | undefined;
 }) {
+  const intl = activeIntl();
   const [claimed, setClaimed] = useState(!request);
   const [closed, setClosed] = useState(false);
   const mounted = useRef(false);
@@ -783,9 +1128,12 @@ export function UrlPluginInstallReview({
     current?.source !== "external" ||
     (saved && ("url" in saved || "repository" in saved))
       ? undefined
-      : `${current.manifest.name} is already installed from ${
-          saved ? saved.root : "an unknown source"
-        }; remove it first to install it from ${source.url}.`;
+      : intl.formatMessage(messages.pluginsManagedConflict, {
+          name: current.manifest.name,
+          known: saved ? "yes" : "no",
+          root: saved ? saved.root : "",
+          url: source.url,
+        });
   const close = () => {
     setClosed(true);
     if (request) request.end(request.id);
@@ -803,7 +1151,10 @@ export function UrlPluginInstallReview({
       // A link's refusal stands alone; a plugin's request says who asked.
       refusal={
         conflict && request
-          ? `Requested by ${requester}. ${conflict}`
+          ? intl.formatMessage(messages.pluginsManagedRequestedConflict, {
+              requester,
+              conflict,
+            })
           : conflict
       }
       confirm={request && (() => request.confirm(request.id))}
@@ -821,21 +1172,25 @@ export function UrlPluginDetails({
 }: {
   source: Readonly<{ url: string; sha256: string }>;
 }) {
+  const intl = activeIntl();
   return (
-    <section aria-label="Plugin updates" className="text-body-sm">
+    <section
+      aria-label={intl.formatMessage(messages.pluginsManagedPluginUpdates)}
+      className="text-body-sm"
+    >
       <h3 className={`${importStyles.sourceHeading} text-caption`}>
-        Source URL
+        {intl.formatMessage(messages.pluginsManagedSourceUrl)}
       </h3>
       <code className={`${importStyles.sourcePath} break-all`}>
         {source.url}
       </code>
       <p className="mb-2 mt-1 break-all text-caption text-muted">
-        SHA-256: {source.sha256}
+        {intl.formatMessage(messages.pluginsManagedSha, {
+          hash: source.sha256,
+        })}
       </p>
       <p className="m-0 text-muted">
-        This plugin was installed from a single pinned file. To update it,
-        install the newer version from the plugin marketplace or a new install
-        link.
+        {intl.formatMessage(messages.pluginsManagedPinned)}
       </p>
     </section>
   );

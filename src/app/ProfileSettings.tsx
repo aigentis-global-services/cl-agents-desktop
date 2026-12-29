@@ -43,6 +43,84 @@ import {
   deviceTimeZone,
   withDeviceTimeZone,
 } from "../features/profiles/share-time-zone";
+import { useActiveLocale } from "../i18n/locale";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    settingsProfileTitle: {
+      id: "settings.profile.title",
+      defaultMessage: "Profile",
+    },
+    settingsProfileSubtitleCommunity: {
+      id: "settings.profile.subtitleCommunity",
+      defaultMessage:
+        "Update this community’s profile. Other community profiles stay unchanged.",
+    },
+    settingsProfileSubtitlePersonal: {
+      id: "settings.profile.subtitlePersonal",
+      defaultMessage:
+        "Used for new communities. Existing community profiles stay unchanged.",
+    },
+    settingsProfileIdentityUnavailable: {
+      id: "settings.profile.identityUnavailable",
+      defaultMessage:
+        "Your local identity is unavailable. Connect your identity to edit your profile.",
+    },
+    settingsProfileCommunityUnavailable: {
+      id: "settings.profile.communityUnavailable",
+      defaultMessage: "Community profiles are not available in this build yet.",
+    },
+    settingsProfileOpening: {
+      id: "settings.profile.opening",
+      defaultMessage: "Opening your local identity…",
+    },
+    settingsProfileLoading: {
+      id: "settings.profile.loading",
+      defaultMessage: "Loading your profile in {community}…",
+    },
+    settingsProfileThisCommunity: {
+      id: "settings.profile.thisCommunity",
+      defaultMessage: "this community",
+    },
+    settingsProfileLoadFailed: {
+      id: "settings.profile.loadFailed",
+      defaultMessage:
+        "Your profile in {community} couldn’t be loaded. {reason}",
+    },
+    settingsProfileRetryLoad: {
+      id: "settings.profile.retryLoad",
+      defaultMessage: "Retry loading profile",
+    },
+    settingsProfilePreview: {
+      id: "settings.profile.preview",
+      defaultMessage: "Profile preview",
+    },
+    settingsProfileYourProfile: {
+      id: "settings.profile.yourProfile",
+      defaultMessage: "Your profile",
+    },
+    settingsProfileNotCurrent: {
+      id: "settings.profile.notCurrent",
+      defaultMessage:
+        "Your profile change is not current. Your edits are retained; save again to retry.",
+    },
+    settingsProfileCancel: {
+      id: "settings.profile.cancel",
+      defaultMessage: "Cancel",
+    },
+    settingsProfileSave: {
+      id: "settings.profile.save",
+      defaultMessage: "Save",
+    },
+    settingsProfileUpdated: {
+      id: "settings.profile.updated",
+      defaultMessage: "Profile updated",
+    },
+  }),
+);
 
 type LoadedProfile = Awaited<ReturnType<typeof communityApi.inspectProfile>>;
 
@@ -103,6 +181,8 @@ export function ProfileSettings({
   community?: Membership | undefined;
   onUnsavedChange?: ((unsaved: boolean) => void) | undefined;
 }) {
+  useActiveLocale();
+  const intl = activeIntl();
   const client = useSyncExternalStore(
     communities.subscribe,
     communities.snapshot,
@@ -284,43 +364,50 @@ export function ProfileSettings({
     <section aria-labelledby="profile-settings-title">
       <Header
         id="profile-settings-title"
-        title="Profile"
+        title={intl.formatMessage(messages.settingsProfileTitle)}
         subtitle={
           community
-            ? "Update this community’s profile. Other community profiles stay unchanged."
-            : "Used for new communities. Existing community profiles stay unchanged."
+            ? intl.formatMessage(messages.settingsProfileSubtitleCommunity)
+            : intl.formatMessage(messages.settingsProfileSubtitlePersonal)
         }
       />
       <div>
         {client.status === "unavailable" ? (
           <p role="status">
-            Your local identity is unavailable. Connect your identity to edit
-            your profile.
+            {intl.formatMessage(messages.settingsProfileIdentityUnavailable)}
           </p>
         ) : community && !client.relayAvailable ? (
           <p role="status">
-            Community profiles are not available in this build yet.
+            {intl.formatMessage(messages.settingsProfileCommunityUnavailable)}
           </p>
         ) : (
           <LoadingRegion
             pending={profilePending}
             label={
               client.status === "loading"
-                ? "Opening your local identity…"
-                : `Loading your profile in ${community ? communityName(community) : "this community"}…`
+                ? intl.formatMessage(messages.settingsProfileOpening)
+                : intl.formatMessage(messages.settingsProfileLoading, {
+                    community: community
+                      ? communityName(community)
+                      : intl.formatMessage(
+                          messages.settingsProfileThisCommunity,
+                        ),
+                  })
             }
             feedback={
               loadStatus === "error" && community ? (
                 <div>
                   <p role="alert" className="error">
-                    Your profile in {communityName(community)} couldn’t be
-                    loaded. {loadError}
+                    {intl.formatMessage(messages.settingsProfileLoadFailed, {
+                      community: communityName(community),
+                      reason: loadError,
+                    })}
                   </p>
                   <Button
                     type="button"
                     onClick={() => setLoadAttempt((value) => value + 1)}
                   >
-                    Retry loading profile
+                    {intl.formatMessage(messages.settingsProfileRetryLoad)}
                   </Button>
                 </div>
               ) : undefined
@@ -332,7 +419,10 @@ export function ProfileSettings({
               inert={!previewReady}
               aria-hidden={!previewReady || undefined}
             >
-              <section aria-label="Profile preview" className={hero.hero}>
+              <section
+                aria-label={intl.formatMessage(messages.settingsProfilePreview)}
+                className={hero.hero}
+              >
                 <ProfileBackdrop src={backdrop} />
                 <div>
                   <AvatarEditor
@@ -358,7 +448,10 @@ export function ProfileSettings({
                 <div className={styles.previewCopy}>
                   <h3 className="text-body-lg">
                     {verifiedName?.name ??
-                      (profile.name.trim() || "Your profile")}
+                      (profile.name.trim() ||
+                        intl.formatMessage(
+                          messages.settingsProfileYourProfile,
+                        ))}
                   </h3>
                   {profile.about?.trim() ? (
                     <p className={`${styles.about} text-body-sm text-muted`}>
@@ -441,7 +534,9 @@ export function ProfileSettings({
                               profileTimeZone(confirmed.existing.tz) !== tz)
                           )
                             throw new Error(
-                              "Your profile change is not current. Your edits are retained; save again to retry.",
+                              intl.formatMessage(
+                                messages.settingsProfileNotCurrent,
+                              ),
                             );
                           setLoaded(confirmed);
                         }
@@ -517,7 +612,7 @@ export function ProfileSettings({
                           setError("");
                         }}
                       >
-                        Cancel
+                        {intl.formatMessage(messages.settingsProfileCancel)}
                       </Button>
                       <Button
                         type="submit"
@@ -529,13 +624,15 @@ export function ProfileSettings({
                         }
                         variant="primary"
                       >
-                        Save
+                        {intl.formatMessage(messages.settingsProfileSave)}
                       </Button>
                     </div>
                   )}
                   {saved && (
                     <ToastNotice
-                      title="Profile updated"
+                      title={intl.formatMessage(
+                        messages.settingsProfileUpdated,
+                      )}
                       tone="success"
                       timeout={5000}
                       onDismiss={() => setSaved(false)}

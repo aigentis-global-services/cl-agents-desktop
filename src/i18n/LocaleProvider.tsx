@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect } from "react";
 import { IntlProvider } from "react-intl";
 import { formatLocale, messagesFor, onIntlError } from "./intl";
+import { syncNativeLanguage } from "./native";
 import { localizationEnabled, useActiveLocale } from "./locale";
 
 /** Gives components the catalog of the UI language, and follows a change of
@@ -11,6 +12,11 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (localizationEnabled())
       document.documentElement.lang = locale === "es" ? "es" : "en";
+  }, [locale]);
+  // Menus and dialogs of the desktop shell follow the UI language.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a language change is the trigger.
+  useEffect(() => {
+    void syncNativeLanguage();
   }, [locale]);
   return (
     <IntlProvider

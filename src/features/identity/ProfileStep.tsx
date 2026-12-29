@@ -6,6 +6,34 @@ import type { PersonalProfile } from "../communities/service";
 import { readErrorKind } from "../relay/errors";
 import { Button } from "../../shared/design-system/ui/Button";
 import { WireframePanel } from "./Wireframe";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    title: {
+      id: "onboarding.profile.title",
+      defaultMessage: "Set up your profile",
+    },
+    intro: {
+      id: "onboarding.profile.intro",
+      defaultMessage:
+        "Enter a name for your community profile. You can change it later.",
+    },
+    continue: { id: "onboarding.profile.continue", defaultMessage: "Continue" },
+    denied: {
+      id: "onboarding.profile.denied",
+      defaultMessage:
+        "{host} no longer admits this key. Ask a community administrator to restore your access.",
+    },
+    unreachable: {
+      id: "onboarding.profile.unreachable",
+      defaultMessage:
+        "Could not reach the relay. Check your connection and try again.",
+    },
+  }),
+);
 
 /**
  * First-run profile, shown once the relay has admitted the key and before the
@@ -28,6 +56,7 @@ export function ProfileStep({
   /** Publishes the trimmed draft and finishes the join; a rejection keeps the step. */
   onContinue: (profile: PersonalProfile) => Promise<void>;
 }) {
+  const intl = activeIntl();
   const [draft, setDraft] = useState<PersonalProfile>(() =>
     read.exists ? read.profile : { name: defaultName, picture: "", about: "" },
   );
@@ -66,11 +95,11 @@ export function ProfileStep({
           tabIndex={-1}
           className="text-heading text-standard"
         >
-          Set up your profile
+          {intl.formatMessage(messages.title)}
         </h1>
         <p className="mt-2 break-all text-body text-subtle">{found.url}</p>
         <p className="mt-2 text-body text-subtle">
-          Enter a name for your community profile. You can change it later.
+          {intl.formatMessage(messages.intro)}
         </p>
       </div>
       <WireframePanel>
@@ -98,7 +127,7 @@ export function ProfileStep({
           loading={busy}
           disabled={!canContinue}
         >
-          Continue
+          {intl.formatMessage(messages.continue)}
         </Button>
       </div>
     </form>
@@ -111,8 +140,8 @@ export function ProfileStep({
  * shown as is. */
 function publishFailure(host: string, error: unknown) {
   if (readErrorKind(error) === "denied")
-    return `${host} no longer admits this key. Ask a community administrator to restore your access.`;
+    return activeIntl().formatMessage(messages.denied, { host });
   return error instanceof Error
     ? error.message
-    : "Could not reach the relay. Check your connection and try again.";
+    : activeIntl().formatMessage(messages.unreachable);
 }

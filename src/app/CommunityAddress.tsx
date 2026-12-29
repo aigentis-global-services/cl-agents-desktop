@@ -11,6 +11,28 @@ import { NavigationItem } from "../shared/design-system/ui/NavigationItem";
 import { Tooltip } from "../shared/design-system/ui/Tooltip";
 import { useToastNotification } from "../shared/design-system/ui/Toast";
 import { writeClipboardText } from "../shared/clipboard";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    copied: {
+      id: "onboarding.pickerItem.urlCopied",
+      defaultMessage: "Community URL copied.",
+    },
+    copyFailed: {
+      id: "onboarding.pickerItem.urlCopyFailed",
+      defaultMessage: "Couldn’t copy the community URL.",
+    },
+    copiedHint: { id: "app.address.copiedHint", defaultMessage: "Copied" },
+    copy: { id: "app.address.copy", defaultMessage: "Copy" },
+    copyUrl: {
+      id: "app.address.copyUrl",
+      defaultMessage: "Copy community URL, {host}",
+    },
+  }),
+);
 
 /** A community reference is a copy action, not a Settings destination. */
 export function CommunityAddress({
@@ -59,6 +81,7 @@ function CopyAddress({
   const visit = useRef(0);
   const pointerType = useRef("");
   const attempt = useRef(0);
+  const intl = activeIntl();
   const notify = useToastNotification();
   useEffect(
     () => () => {
@@ -81,12 +104,12 @@ function CopyAddress({
         setCopied(true);
         if (!visible.current || pointerType.current === "touch") {
           toasted.current = copiedDuring === visit.current;
-          notify("Community URL copied.", "success");
+          notify(intl.formatMessage(messages.copied), "success");
         }
       }
     } catch {
       if (current === attempt.current)
-        notify("Couldn’t copy the community URL.", "error");
+        notify(intl.formatMessage(messages.copyFailed), "error");
     }
   };
   return (
@@ -95,10 +118,11 @@ function CopyAddress({
         content={
           copied ? (
             <>
-              <CheckIcon size={12} aria-hidden="true" /> Copied
+              <CheckIcon size={12} aria-hidden="true" />{" "}
+              {intl.formatMessage(messages.copiedHint)}
             </>
           ) : (
-            "Copy"
+            intl.formatMessage(messages.copy)
           )
         }
         follow="pointer"
@@ -113,7 +137,7 @@ function CopyAddress({
         disableHoverablePopup
       >
         <NavigationItem
-          aria-label={`Copy community URL, ${host}`}
+          aria-label={intl.formatMessage(messages.copyUrl, { host })}
           label={host}
           icon={
             <Avatar

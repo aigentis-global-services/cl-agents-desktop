@@ -24,6 +24,91 @@ import {
   retryDelayMs,
   slugProblem,
 } from "./model";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../../i18n/intl";
+import { plain } from "../../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    typeAddress: {
+      id: "onboarding.org.typeAddress",
+      defaultMessage: "Type an address for your organization.",
+    },
+    chooseAnother: {
+      id: "onboarding.org.chooseAnother",
+      defaultMessage: "Choose another.",
+    },
+    ready: { id: "onboarding.org.ready", defaultMessage: "{name} is ready" },
+    readyAt: {
+      id: "onboarding.org.readyAt",
+      defaultMessage: "Its first community, General, is at {host}.",
+    },
+    readySet: {
+      id: "onboarding.org.readySet",
+      defaultMessage: "Its first community, General, is set up.",
+    },
+    openGeneral: {
+      id: "onboarding.org.openGeneral",
+      defaultMessage: "Open General",
+    },
+    notIn: {
+      id: "onboarding.org.notIn",
+      defaultMessage: "You’re not in an organization yet",
+    },
+    notInHint: {
+      id: "onboarding.org.notInHint",
+      defaultMessage:
+        "Ask an administrator of your organization to invite you. Once you accept, it appears here.",
+    },
+    settingUp: {
+      id: "onboarding.org.settingUp",
+      defaultMessage: "Setting up your organization. This takes a moment.",
+    },
+    slow: {
+      id: "onboarding.org.slow",
+      defaultMessage:
+        "This is taking longer than expected. Try again; your details are kept.",
+    },
+    createTitle: {
+      id: "onboarding.org.createTitle",
+      defaultMessage: "Create your organization",
+    },
+    createHint: {
+      id: "onboarding.org.createHint",
+      defaultMessage:
+        "Your account isn’t part of an organization yet. Create one to start a community for your team and agents.",
+    },
+    nameLabel: {
+      id: "onboarding.org.nameLabel",
+      defaultMessage: "Organization name",
+    },
+    addressLabel: {
+      id: "onboarding.org.addressLabel",
+      defaultMessage: "Address",
+    },
+    addressHint: {
+      id: "onboarding.org.addressHint",
+      defaultMessage:
+        "Fixed once created: 3 to 30 lowercase letters and digits.",
+    },
+    checking: {
+      id: "onboarding.org.checking",
+      defaultMessage: "Checking the address…",
+    },
+    available: {
+      id: "onboarding.org.available",
+      defaultMessage: "This address is available.",
+    },
+    firstCommunity: {
+      id: "onboarding.org.firstCommunity",
+      defaultMessage: "Your first community will be at {preview}",
+    },
+    submit: {
+      id: "onboarding.org.submit",
+      defaultMessage: "Create organization",
+    },
+  }),
+);
 
 /** Waits `ms`, or rejects when `signal` aborts first. */
 export function wait(ms: number, signal: AbortSignal): Promise<void> {
@@ -73,6 +158,7 @@ export function OrganizationOnboarding({
   /** Waits between repeats; replaced in tests. */
   pause?: (ms: number, signal: AbortSignal) => Promise<void>;
 }) {
+  const intl = activeIntl();
   const nameId = useId();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -115,7 +201,7 @@ export function OrganizationOnboarding({
                   kind: "unavailable",
                   text:
                     reasonText(suggestion.slug ? suggestion.reason : null) ??
-                    "Type an address for your organization.",
+                    activeIntl().formatMessage(messages.typeAddress),
                 },
           );
         },
@@ -161,7 +247,9 @@ export function OrganizationOnboarding({
               ? { kind: "free" }
               : {
                   kind: "unavailable",
-                  text: reasonText(suggestion.reason) ?? "Choose another.",
+                  text:
+                    reasonText(suggestion.reason) ??
+                    activeIntl().formatMessage(messages.chooseAnother),
                 },
           );
         },
@@ -192,11 +280,15 @@ export function OrganizationOnboarding({
     return (
       <EmptyState
         icon={<BuildingIcon size={24} aria-hidden="true" />}
-        title={`${created.organization.name} is ready`}
+        title={intl.formatMessage(messages.ready, {
+          name: created.organization.name,
+        })}
         description={
           created.communityHost
-            ? `Its first community, General, is at ${created.communityHost}.`
-            : "Its first community, General, is set up."
+            ? intl.formatMessage(messages.readyAt, {
+                host: created.communityHost,
+              })
+            : intl.formatMessage(messages.readySet)
         }
         action={
           created.communityHost && onOpenCommunity ? (
@@ -204,7 +296,7 @@ export function OrganizationOnboarding({
               variant="prominent"
               onClick={() => onOpenCommunity(created.communityHost ?? "")}
             >
-              Open General
+              {intl.formatMessage(messages.openGeneral)}
             </Button>
           ) : undefined
         }
@@ -215,8 +307,8 @@ export function OrganizationOnboarding({
     return (
       <EmptyState
         icon={<BuildingIcon size={24} aria-hidden="true" />}
-        title="You’re not in an organization yet"
-        description="Ask an administrator of your organization to invite you. Once you accept, it appears here."
+        title={intl.formatMessage(messages.notIn)}
+        description={intl.formatMessage(messages.notInHint)}
       />
     );
 
@@ -247,7 +339,7 @@ export function OrganizationOnboarding({
           onCreated?.(result);
           return;
         }
-        setNotice("Setting up your organization. This takes a moment.");
+        setNotice(intl.formatMessage(messages.settingUp));
         delay = retryDelayMs(result.retryAfterSeconds, attempt++);
       } catch (failure) {
         if (signal.aborted) return;
@@ -276,9 +368,7 @@ export function OrganizationOnboarding({
       }
       if (Date.now() - started > PROVISIONING_GIVE_UP_MS) {
         setNotice(undefined);
-        setError(
-          "This is taking longer than expected. Try again; your details are kept.",
-        );
+        setError(intl.formatMessage(messages.slow));
         setWorking(false);
         return;
       }
@@ -293,7 +383,7 @@ export function OrganizationOnboarding({
   return (
     <form
       className="grid gap-4"
-      aria-label="Create your organization"
+      aria-label={intl.formatMessage(messages.createTitle)}
       onSubmit={(event) => {
         event.preventDefault();
         void submit();
@@ -301,10 +391,10 @@ export function OrganizationOnboarding({
     >
       <InlineHeader
         level={3}
-        title="Create your organization"
-        subtitle="Your account isn’t part of an organization yet. Create one to start a community for your team and agents."
+        title={intl.formatMessage(messages.createTitle)}
+        subtitle={intl.formatMessage(messages.createHint)}
       />
-      <Field label="Organization name" controlId={nameId}>
+      <Field label={intl.formatMessage(messages.nameLabel)} controlId={nameId}>
         <Input
           id={nameId}
           autoComplete="off"
@@ -315,8 +405,8 @@ export function OrganizationOnboarding({
         />
       </Field>
       <Field
-        label="Address"
-        description="Fixed once created: 3 to 30 lowercase letters and digits."
+        label={intl.formatMessage(messages.addressLabel)}
+        description={intl.formatMessage(messages.addressHint)}
         error={availability.kind === "unavailable" && availability.text}
       >
         <Input
@@ -334,13 +424,13 @@ export function OrganizationOnboarding({
       </Field>
       <p role="status" className="m-0 text-caption text-subtle">
         {availability.kind === "checking"
-          ? "Checking the address…"
+          ? intl.formatMessage(messages.checking)
           : availability.kind === "free"
-            ? "This address is available."
+            ? intl.formatMessage(messages.available)
             : ""}
         {preview && (
           <span className="block">
-            Your first community will be at {preview}
+            {intl.formatMessage(messages.firstCommunity, { preview })}
           </span>
         )}
       </p>
@@ -366,7 +456,7 @@ export function OrganizationOnboarding({
           loading={working}
           disabled={!!problem || working || availability.kind === "unavailable"}
         >
-          Create organization
+          {intl.formatMessage(messages.submit)}
         </Button>
       </div>
     </form>

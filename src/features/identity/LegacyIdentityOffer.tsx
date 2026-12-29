@@ -2,6 +2,31 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
 import { Button } from "../../shared/design-system/ui/Button";
 import type { Identity } from "./service";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    title: {
+      id: "onboarding.legacyIdentity.title",
+      defaultMessage: "Continue with your Colmenis identity?",
+    },
+    description: {
+      id: "onboarding.legacyIdentity.description",
+      defaultMessage:
+        "Old Colmenis was used on this device. Continue with the identity it saved instead of setting up a new one. Your computer may ask you to allow access.",
+    },
+    notNow: {
+      id: "onboarding.legacyIdentity.notNow",
+      defaultMessage: "Not now",
+    },
+    continue: {
+      id: "onboarding.legacyIdentity.continue",
+      defaultMessage: "Continue",
+    },
+  }),
+);
 
 /**
  * The offer to continue with installed the classic app's identity, a dialog over
@@ -13,6 +38,7 @@ import type { Identity } from "./service";
  * OS prompt follows it. A successful import lifts the gate with no setup.
  */
 export function useLegacyIdentityOffer(identity: Identity, open: boolean) {
+  const intl = activeIntl();
   const state = useSyncExternalStore(identity.subscribe, identity.snapshot);
   const missing = state.status === "missing";
   // The classic app's data folder is here, and the offer has not been dismissed.
@@ -35,8 +61,8 @@ export function useLegacyIdentityOffer(identity: Identity, open: boolean) {
   const dismiss = () => setOffered(false);
   return (
     <AlertDialog
-      title="Continue with your Colmenis identity?"
-      description="Old Colmenis was used on this device. Continue with the identity it saved instead of setting up a new one. Your computer may ask you to allow access."
+      title={intl.formatMessage(messages.title)}
+      description={intl.formatMessage(messages.description)}
       onClose={dismiss}
       pending={state.busy}
       initialFocus={proceed}
@@ -45,7 +71,7 @@ export function useLegacyIdentityOffer(identity: Identity, open: boolean) {
       actions={
         <>
           <Button type="button" disabled={state.busy} onClick={dismiss}>
-            Not now
+            {intl.formatMessage(messages.notNow)}
           </Button>
           <Button
             ref={proceed}
@@ -57,7 +83,7 @@ export function useLegacyIdentityOffer(identity: Identity, open: boolean) {
               void identity.importLegacy();
             }}
           >
-            Continue
+            {intl.formatMessage(messages.continue)}
           </Button>
         </>
       }

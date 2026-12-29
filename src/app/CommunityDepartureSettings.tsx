@@ -1,3 +1,4 @@
+import { useActiveLocale } from "../i18n/locale";
 import { useEffect, useRef, useState } from "react";
 import {
   communityActionLabel,
@@ -21,6 +22,67 @@ import { Header } from "../shared/design-system/ui/Header";
 import { PreferenceRow } from "../shared/design-system/ui/PreferenceRow";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
 import { useToastNotification } from "../shared/design-system/ui/Toast";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    settingsDepartureTitle: {
+      id: "settings.departure.title",
+      defaultMessage: "Leave or remove",
+    },
+    settingsDepartureSubtitle: {
+      id: "settings.departure.subtitle",
+      defaultMessage:
+        "Remove community from Colmenis on this device or leave community completely.",
+    },
+    settingsDepartureRemove: {
+      id: "settings.departure.remove",
+      defaultMessage: "Remove from this device",
+    },
+    settingsDepartureRemoveDescription: {
+      id: "settings.departure.removeDescription",
+      defaultMessage:
+        "Removes community connection and data from Colmenis on this device only. Your membership won't change.",
+    },
+    settingsDepartureLeave: {
+      id: "settings.departure.leave",
+      defaultMessage: "Leave community",
+    },
+    settingsDepartureLeaveDescription: {
+      id: "settings.departure.leaveDescription",
+      defaultMessage:
+        "Ends your membership and removes community from this device. Rejoining may require a new invite.",
+    },
+    settingsDepartureLeaveTitle: {
+      id: "settings.departure.leaveTitle",
+      defaultMessage: "Leave {name}?",
+    },
+    settingsDepartureRemoveTitle: {
+      id: "settings.departure.removeTitle",
+      defaultMessage: "Remove {name} from this device?",
+    },
+    settingsDepartureLeaveConfirm: {
+      id: "settings.departure.leaveConfirm",
+      defaultMessage:
+        "This will send a leave request to the community’s relay and remove it from this device. You may need a new invite to rejoin.",
+    },
+    settingsDepartureRemoveConfirm: {
+      id: "settings.departure.removeConfirm",
+      defaultMessage:
+        "The community connection and any saved drafts or data will be removed from Colmenis on this device.",
+    },
+    settingsDepartureCancel: {
+      id: "settings.departure.cancel",
+      defaultMessage: "Cancel",
+    },
+    settingsDepartureShownAs: {
+      id: "settings.departure.shownAs",
+      defaultMessage: "Shown as {name} on this device",
+    },
+  }),
+);
 
 type Intent = "remove" | "leave";
 
@@ -35,6 +97,8 @@ export function CommunityDepartureSettings({
   onRemoved(): void;
   onPending?: (pending: boolean) => void;
 }) {
+  useActiveLocale();
+  const intl = activeIntl();
   const notify = useToastNotification();
   const [intent, setIntent] = useState<Intent | null>(null);
   const [pending, setPending] = useState(false);
@@ -120,13 +184,15 @@ export function CommunityDepartureSettings({
     <section aria-labelledby="leave-community-title">
       <Header
         id="leave-community-title"
-        title="Leave or remove"
-        subtitle="Remove community from Colmenis on this device or leave community completely."
+        title={intl.formatMessage(messages.settingsDepartureTitle)}
+        subtitle={intl.formatMessage(messages.settingsDepartureSubtitle)}
       />
       <SettingsGroup>
         <PreferenceRow
-          title="Remove from this device"
-          subtitle="Removes community connection and data from Colmenis on this device only. Your membership won't change."
+          title={intl.formatMessage(messages.settingsDepartureRemove)}
+          subtitle={intl.formatMessage(
+            messages.settingsDepartureRemoveDescription,
+          )}
           trailing={
             <Button
               ref={removeButton}
@@ -134,13 +200,15 @@ export function CommunityDepartureSettings({
               disabled={pending}
               onClick={() => setIntent("remove")}
             >
-              Remove from this device
+              {intl.formatMessage(messages.settingsDepartureRemove)}
             </Button>
           }
         />
         <PreferenceRow
-          title="Leave community"
-          subtitle="Ends your membership and removes community from this device. Rejoining may require a new invite."
+          title={intl.formatMessage(messages.settingsDepartureLeave)}
+          subtitle={intl.formatMessage(
+            messages.settingsDepartureLeaveDescription,
+          )}
           trailing={
             <Button
               ref={leaveButton}
@@ -149,7 +217,7 @@ export function CommunityDepartureSettings({
               disabled={pending}
               onClick={() => setIntent("leave")}
             >
-              Leave community
+              {intl.formatMessage(messages.settingsDepartureLeave)}
             </Button>
           }
         />
@@ -158,13 +226,17 @@ export function CommunityDepartureSettings({
         <AlertDialog
           title={
             intent === "leave"
-              ? `Leave ${communityDefaultName(community)}?`
-              : `Remove ${communityDefaultName(community)} from this device?`
+              ? intl.formatMessage(messages.settingsDepartureLeaveTitle, {
+                  name: communityDefaultName(community),
+                })
+              : intl.formatMessage(messages.settingsDepartureRemoveTitle, {
+                  name: communityDefaultName(community),
+                })
           }
           description={
             intent === "leave"
-              ? "This will send a leave request to the community’s relay and remove it from this device. You may need a new invite to rejoin."
-              : "The community connection and any saved drafts or data will be removed from Colmenis on this device."
+              ? intl.formatMessage(messages.settingsDepartureLeaveConfirm)
+              : intl.formatMessage(messages.settingsDepartureRemoveConfirm)
           }
           pending={pending}
           finalFocus={() =>
@@ -178,7 +250,7 @@ export function CommunityDepartureSettings({
           actions={
             <>
               <Button disabled={pending} onClick={() => setIntent(null)}>
-                Cancel
+                {intl.formatMessage(messages.settingsDepartureCancel)}
               </Button>
               <Button
                 variant={intent === "leave" ? "destructive" : "prominent"}
@@ -186,8 +258,8 @@ export function CommunityDepartureSettings({
                 onClick={() => void run()}
               >
                 {intent === "leave"
-                  ? "Leave community"
-                  : "Remove from this device"}
+                  ? intl.formatMessage(messages.settingsDepartureLeave)
+                  : intl.formatMessage(messages.settingsDepartureRemove)}
               </Button>
             </>
           }
@@ -196,7 +268,9 @@ export function CommunityDepartureSettings({
             {community.localName &&
               community.localName !== communityDefaultName(community) && (
                 <p className="text-muted">
-                  Shown as {community.localName} on this device
+                  {intl.formatMessage(messages.settingsDepartureShownAs, {
+                    name: community.localName,
+                  })}
                 </p>
               )}
             <p className="break-all">

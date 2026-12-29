@@ -1,4 +1,27 @@
 import type { LocalAgentSource } from "../agents/local-activity";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    saveFailed: {
+      id: "onboarding.communities.saveFailed",
+      defaultMessage:
+        "Could not save this community on this device. Try again.",
+    },
+    changed: {
+      id: "onboarding.communities.changed",
+      defaultMessage:
+        "This account or community changed. Open Local settings again.",
+    },
+    joinFirst: {
+      id: "onboarding.communities.joinFirst",
+      defaultMessage: "Join this community first",
+    },
+  }),
+);
+
 // FOUNDATION: Client identity and membership selection outlive community query sessions.
 import type { LocalAgents } from "../agents/local";
 import type { IdentityNames } from "../identity-names/service";
@@ -182,10 +205,9 @@ export function createCommunities(
       // The storage error rides along as the cause so a caller can name it: a
       // store that never saves should not read as the same retry every time.
       if (required)
-        throw new Error(
-          "Could not save this community on this device. Try again.",
-          { cause: error },
-        );
+        throw new Error(activeIntl().formatMessage(messages.saveFailed), {
+          cause: error,
+        });
       // Preferences are best effort; storage failure must not strand a remote join.
     }
     unresolvedSelection = selection;
@@ -534,9 +556,7 @@ export function createCommunities(
         state.viewer !== viewer ||
         !membership
       )
-        throw new Error(
-          "This account or community changed. Open Local settings again.",
-        );
+        throw new Error(activeIntl().formatMessage(messages.changed));
       const localName = saveLocalCommunityName(id, viewer, value);
       const next = { ...membership, localName };
       update(
@@ -551,7 +571,7 @@ export function createCommunities(
     select(id: string | null) {
       if (id) id = communityDestination(id).id;
       if (id && !state.memberships.some((m) => m.id === id))
-        throw new Error("Join this community first");
+        throw new Error(activeIntl().formatMessage(messages.joinFirst));
       if (id) acquire(id);
       update({ selected: id });
     },

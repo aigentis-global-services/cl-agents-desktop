@@ -48,6 +48,46 @@ import { createOnboardingClient } from "./onboarding/client";
 import { communityHostSuffix } from "./onboarding/model";
 import { OrganizationOnboarding } from "./onboarding/OrganizationOnboarding";
 import { useAccountStatus } from "./onboarding/use-account-status";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    setUpTitle: {
+      id: "auth.builderlab.setUpTitle",
+      defaultMessage: "Set up your organization",
+    },
+    setUpHint: {
+      id: "auth.builderlab.setUpHint",
+      defaultMessage:
+        "Your account isn’t part of an organization yet. Create one to start a community for your team and agents.",
+    },
+    setUp: { id: "auth.builderlab.setUp", defaultMessage: "Set up" },
+    later: { id: "auth.builderlab.later", defaultMessage: "Later" },
+    logIn: {
+      id: "auth.builderlab.logIn",
+      defaultMessage: "Log in to Builderlab",
+    },
+    unavailableAccount: {
+      id: "auth.builderlab.unavailableAccount",
+      defaultMessage: "Unavailable for this account",
+    },
+    connection: {
+      id: "auth.builderlab.connection",
+      defaultMessage: "Connection",
+    },
+    remoteUnavailable: {
+      id: "auth.builderlab.remoteUnavailable",
+      defaultMessage:
+        "Builderlab remote agents are unavailable for this account.",
+    },
+    communities: {
+      id: "auth.builderlab.communities",
+      defaultMessage: "Communities",
+    },
+  }),
+);
 
 const CREATE_DISMISSED = "builderlab:create-dismissed";
 const noSubscription = () => () => {};
@@ -172,12 +212,18 @@ export const apply: PluginModule["apply"] = (ctx) => {
             if (!status.needsOrganization) return;
             const picked = await notices.show(
               {
-                title: "Set up your organization",
-                description:
-                  "Your account isn’t part of an organization yet. Create one to start a community for your team and agents.",
+                title: activeIntl().formatMessage(messages.setUpTitle),
+                description: activeIntl().formatMessage(messages.setUpHint),
                 actions: [
-                  { id: "set-up", label: "Set up", prominent: true },
-                  { id: "later", label: "Later" },
+                  {
+                    id: "set-up",
+                    label: activeIntl().formatMessage(messages.setUp),
+                    prominent: true,
+                  },
+                  {
+                    id: "later",
+                    label: activeIntl().formatMessage(messages.later),
+                  },
                 ],
               },
               { signal: controller.signal },
@@ -212,7 +258,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   if (!unavailable) {
     let providerState: AgentProviderSnapshot = {
       readiness: "attention",
-      attentionLabel: "Log in to Builderlab",
+      attentionLabel: activeIntl().formatMessage(messages.logIn),
     };
     const providerListeners = new Set<() => void>();
     const updateProvider = () => {
@@ -224,13 +270,15 @@ export const apply: PluginModule["apply"] = (ctx) => {
             : {
                 readiness: "attention",
                 attentionLabel: null,
-                attentionDescription: "Unavailable for this account",
+                attentionDescription: activeIntl().formatMessage(
+                  messages.unavailableAccount,
+                ),
               }
           : state.status === "pending"
             ? { readiness: "checking", blocking: true }
             : {
                 readiness: "attention",
-                attentionLabel: "Log in to Builderlab",
+                attentionLabel: activeIntl().formatMessage(messages.logIn),
               },
       );
       for (const listener of providerListeners) listener();
@@ -243,7 +291,10 @@ export const apply: PluginModule["apply"] = (ctx) => {
       );
       return (
         <div className="grid gap-3">
-          <InlineHeader level={3} title="Connection" />
+          <InlineHeader
+            level={3}
+            title={activeIntl().formatMessage(messages.connection)}
+          />
           <Login
             session={agentSession}
             available={loginAvailable}
@@ -254,7 +305,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
           {state.status === "signed-in" &&
             !state.account?.canUseRemoteAgents && (
               <p role="status" className="text-body-sm text-secondary">
-                Builderlab remote agents are unavailable for this account.
+                {activeIntl().formatMessage(messages.remoteUnavailable)}
               </p>
             )}
         </div>
@@ -347,7 +398,10 @@ export const apply: PluginModule["apply"] = (ctx) => {
         onOverview({ kind: "empty" });
     }, [active, onOverview, state.status]);
     const heading = (
-      <ManagementHeader navigation={navigation} title="Communities" />
+      <ManagementHeader
+        navigation={navigation}
+        title={activeIntl().formatMessage(messages.communities)}
+      />
     );
     if (!communities) return heading;
     if (communities === brokerApi)

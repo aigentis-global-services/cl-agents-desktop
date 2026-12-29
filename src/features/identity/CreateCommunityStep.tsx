@@ -7,6 +7,26 @@ import { Button } from "../../shared/design-system/ui/Button";
 import type { FirstRunAccount } from "./builderlab-account";
 import { OnboardingBack } from "./OnboardingBack";
 import { WireframePanel } from "./Wireframe";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    title: {
+      id: "onboarding.createCommunity.title",
+      defaultMessage: "Create a community",
+    },
+    intro: {
+      id: "onboarding.createCommunity.intro",
+      defaultMessage: "Choose the address your team will use to connect.",
+    },
+    submit: {
+      id: "onboarding.createCommunity.submit",
+      defaultMessage: "Create community",
+    },
+  }),
+);
 
 /**
  * First run's Create a community, offered from Join a community: the address
@@ -25,6 +45,7 @@ export function CreateCommunityStep({
   onCreated: (origin: string) => void;
   onBack: () => void;
 }) {
+  const intl = activeIntl();
   const address = useCommunityAddress(account.communityAvailable, true);
   const [busy, setBusy] = useState(false);
   // A refusal belongs to the name it refused, so editing the name clears it;
@@ -55,10 +76,10 @@ export function CreateCommunityStep({
           tabIndex={-1}
           className="text-heading text-standard"
         >
-          Create a community
+          {intl.formatMessage(messages.title)}
         </h1>
         <p className="mt-2 text-body text-subtle">
-          Choose the address your team will use to connect.
+          {intl.formatMessage(messages.intro)}
         </p>
       </div>
       <WireframePanel>
@@ -78,7 +99,7 @@ export function CreateCommunityStep({
           loading={busy}
           disabled={!address.ready || Boolean(refusal)}
         >
-          Create community
+          {intl.formatMessage(messages.submit)}
         </Button>
       </div>
     </form>

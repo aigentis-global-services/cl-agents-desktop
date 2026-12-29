@@ -8,6 +8,7 @@
 //! native key handler both work while a raw guest webview owns keyboard focus.
 use std::{cell::RefCell, ptr::NonNull};
 
+use crate::i18n::{t, Message};
 use block2::RcBlock;
 use objc2::{rc::Retained, runtime::AnyObject, sel, MainThreadMarker};
 use objc2_app_kit::{NSApplication, NSEvent, NSEventMask, NSEventModifierFlags};
@@ -31,11 +32,11 @@ const SWITCH: &str = include_str!("switch-tab-request.js");
 
 pub(crate) fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let menu = Menu::default(app)?;
-    let close = MenuItem::with_id(app, CLOSE, "Close", true, Some("CmdOrCtrl+W"))?;
+    let close = MenuItem::with_id(app, CLOSE, t(Message::MenuClose), true, Some("CmdOrCtrl+W"))?;
     let close_all = MenuItem::with_id(
         app,
         CLOSE_ALL,
-        "Close All Tabs",
+        t(Message::MenuCloseAllTabs),
         true,
         Some("CmdOrCtrl+Shift+W"),
     )?;
@@ -52,7 +53,7 @@ pub(crate) fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let paste_plain = MenuItem::with_id(
         app,
         PASTE_PLAIN,
-        "Paste and Match Style",
+        t(Message::MenuPasteAndMatchStyle),
         true,
         Some("CmdOrCtrl+Shift+V"),
     )?;
@@ -82,12 +83,24 @@ pub(crate) fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     // Check for Updates… follows About and Settings follows the separator.
     if let Some(app_menu) = menu.items()?.first().and_then(|item| item.as_submenu()) {
         app_menu.insert(
-            &MenuItem::with_id(app, CHECK_UPDATES, "Check for Updates…", true, None::<&str>)?,
+            &MenuItem::with_id(
+                app,
+                CHECK_UPDATES,
+                t(Message::MenuCheckForUpdates),
+                true,
+                None::<&str>,
+            )?,
             1,
         )?;
         app_menu.insert_items(
             &[
-                &MenuItem::with_id(app, SETTINGS, "Settings…", true, Some("CmdOrCtrl+,"))?,
+                &MenuItem::with_id(
+                    app,
+                    SETTINGS,
+                    t(Message::MenuSettings),
+                    true,
+                    Some("CmdOrCtrl+,"),
+                )?,
                 &PredefinedMenuItem::separator(app)?,
             ],
             3,
@@ -97,11 +110,17 @@ pub(crate) fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         if let Some(window) = window.as_submenu() {
             window.append_items(&[
                 &PredefinedMenuItem::separator(app)?,
-                &MenuItem::with_id(app, NEXT, "Show Next Tab", true, Some("Ctrl+Tab"))?,
+                &MenuItem::with_id(
+                    app,
+                    NEXT,
+                    t(Message::MenuShowNextTab),
+                    true,
+                    Some("Ctrl+Tab"),
+                )?,
                 &MenuItem::with_id(
                     app,
                     PREVIOUS,
-                    "Show Previous Tab",
+                    t(Message::MenuShowPreviousTab),
                     true,
                     Some("Ctrl+Shift+Tab"),
                 )?,

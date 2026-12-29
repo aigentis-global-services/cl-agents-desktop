@@ -1,3 +1,4 @@
+import { formatDate } from "../../i18n/format";
 import {
   useCallback,
   useEffect,
@@ -20,6 +21,104 @@ import { OnboardingScreen } from "../identity/OnboardingScreen";
 import styles from "../identity/IdentitySetup.module.css";
 import { recoveryMessage } from "./CommunitySignIn";
 import type { FederatedIdentity, SessionSnapshot } from "./service";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    endsTitle: {
+      id: "auth.launch.endsTitle",
+      defaultMessage: "Your {name} sign-in ends {ends}",
+    },
+    orgFallback: {
+      id: "auth.launch.orgFallback",
+      defaultMessage: "organization",
+    },
+    finishBrowser: {
+      id: "auth.launch.finishBrowser",
+      defaultMessage: "Finish signing in in your browser.",
+    },
+    signInAgainKeep: {
+      id: "auth.launch.signInAgainKeep",
+      defaultMessage: "Sign in again to keep Colmenis open.",
+    },
+    cancel: { id: "auth.launch.cancel", defaultMessage: "Cancel" },
+    signInAgain: {
+      id: "auth.launch.signInAgain",
+      defaultMessage: "Sign in again",
+    },
+    yourOrg: { id: "auth.launch.yourOrg", defaultMessage: "your organization" },
+    communitiesOf: {
+      id: "auth.launch.communitiesOf",
+      defaultMessage:
+        "{hasOrg, select, true {{organization}’s communities} other {your organization’s communities}}",
+    },
+    titleSigningIn: {
+      id: "auth.launch.titleSigningIn",
+      defaultMessage: "Signing you in to {name}",
+    },
+    titleStored: {
+      id: "auth.launch.titleStored",
+      defaultMessage: "Couldn’t open your saved sign-in",
+    },
+    titleUnreachable: {
+      id: "auth.launch.titleUnreachable",
+      defaultMessage: "Couldn’t reach {name} sign-in",
+    },
+    titleEnded: {
+      id: "auth.launch.titleEnded",
+      defaultMessage: "Sign in to {name} again",
+    },
+    title: { id: "auth.launch.title", defaultMessage: "Sign in to {name}" },
+    descChecking: {
+      id: "auth.launch.descChecking",
+      defaultMessage: "Checking your sign-in…",
+    },
+    descSigningIn: {
+      id: "auth.launch.descSigningIn",
+      defaultMessage:
+        "Finish signing in in your browser. Colmenis opens as soon as you’re done.",
+    },
+    descUnreachable: {
+      id: "auth.launch.descUnreachable",
+      defaultMessage: "Check your connection, then try again.",
+    },
+    descEnded: {
+      id: "auth.launch.descEnded",
+      defaultMessage:
+        "Your sign-in has ended. Sign in again to keep using {communities}.",
+    },
+    descDefault: {
+      id: "auth.launch.descDefault",
+      defaultMessage:
+        "Colmenis uses your {hasOrg, select, true {{organization} } other {}}account to open {communities}.",
+    },
+    linkCopied: {
+      id: "auth.launch.linkCopied",
+      defaultMessage: "Sign-in link copied. Paste it into your browser.",
+    },
+    waiting: {
+      id: "auth.launch.waiting",
+      defaultMessage: "Waiting for you to finish signing in.",
+    },
+    openAgain: {
+      id: "auth.launch.openAgain",
+      defaultMessage: "Open the sign-in page again",
+    },
+    copyLink: {
+      id: "auth.launch.copyLink",
+      defaultMessage: "Copy sign-in link",
+    },
+    retry: { id: "auth.launch.retry", defaultMessage: "Try again" },
+    signInWith: {
+      id: "auth.launch.signInWith",
+      defaultMessage: "Sign in with {organization}",
+    },
+    signIn: { id: "auth.launch.signIn", defaultMessage: "Sign in" },
+    notNow: { id: "auth.launch.notNow", defaultMessage: "Not now" },
+  }),
+);
 
 /** Failures that mean this desktop has no native session owner at all. */
 const NO_HOST = new Set(["desktop-required", "native-unavailable"]);
@@ -173,6 +272,7 @@ export function SignInEnding({ identity }: { identity: FederatedIdentity }) {
     identity.snapshot,
     identity.snapshot,
   );
+  const intl = activeIntl();
   const [renewing, setRenewing] = useState(false);
   // Only this notice's own attempt, for the session it was made in; the
   // snapshot's failure can come from a community refusing access.
@@ -186,8 +286,9 @@ export function SignInEnding({ identity }: { identity: FederatedIdentity }) {
     !state.expiresAt
   )
     return null;
-  const name = state.authority.organization ?? "organization";
-  const ends = new Date(state.expiresAt).toLocaleString(undefined, {
+  const name =
+    state.authority.organization ?? intl.formatMessage(messages.orgFallback);
+  const ends = formatDate(new Date(state.expiresAt), {
     weekday: "short",
     hour: "numeric",
     minute: "2-digit",
@@ -195,18 +296,18 @@ export function SignInEnding({ identity }: { identity: FederatedIdentity }) {
   return (
     <ToastNotice
       tone="warning"
-      title={`Your ${name} sign-in ends ${ends}`}
+      title={intl.formatMessage(messages.endsTitle, { name, ends })}
       description={
         renewing
-          ? "Finish signing in in your browser."
+          ? intl.formatMessage(messages.finishBrowser)
           : failure
             ? recoveryMessage(failure)
-            : "Sign in again to keep Colmenis open."
+            : intl.formatMessage(messages.signInAgainKeep)
       }
     >
       {renewing ? (
         <Button size="sm" onClick={() => void identity.cancelSignIn()}>
-          Cancel
+          {intl.formatMessage(messages.cancel)}
         </Button>
       ) : (
         <Button
@@ -227,7 +328,7 @@ export function SignInEnding({ identity }: { identity: FederatedIdentity }) {
               .finally(() => setRenewing(false));
           }}
         >
-          Sign in again
+          {intl.formatMessage(messages.signInAgain)}
         </Button>
       )}
     </ToastNotice>
@@ -279,6 +380,7 @@ function SignInScreen({
   starting: boolean;
   dismiss(): void;
 }) {
+  const intl = activeIntl();
   const [failure, setFailure] = useState("");
   const [copied, setCopied] = useState(false);
   // At launch the window is inert under the launch mark, where autofocus
@@ -286,10 +388,11 @@ function SignInScreen({
   const primary = useRef<HTMLButtonElement>(null);
   useEffect(() => subscribeLaunch(() => primary.current?.focus()), []);
   const organization = state.authority?.organization ?? null;
-  const name = organization ?? "your organization";
-  const communities = organization
-    ? `${organization}’s communities`
-    : "your organization’s communities";
+  const name = organization ?? intl.formatMessage(messages.yourOrg);
+  const communities = intl.formatMessage(messages.communitiesOf, {
+    hasOrg: String(!!organization),
+    organization: organization ?? "",
+  });
   const signingIn = starting || state.status === "signing-in";
   const checking = !signingIn && state.status === "restoring";
   const unreachable = state.status === "unavailable";
@@ -313,25 +416,29 @@ function SignInScreen({
   }
   const title =
     signingIn || checking
-      ? `Signing you in to ${name}`
+      ? intl.formatMessage(messages.titleSigningIn, { name })
       : stored
-        ? "Couldn’t open your saved sign-in"
+        ? intl.formatMessage(messages.titleStored)
         : unreachable
-          ? `Couldn’t reach ${name} sign-in`
+          ? intl.formatMessage(messages.titleUnreachable, { name })
           : ended
-            ? `Sign in to ${name} again`
-            : `Sign in to ${name}`;
+            ? intl.formatMessage(messages.titleEnded, { name })
+            : intl.formatMessage(messages.title, { name });
   const description = checking
-    ? "Checking your sign-in…"
+    ? intl.formatMessage(messages.descChecking)
     : signingIn
-      ? "Finish signing in in your browser. Colmenis opens as soon as you’re done."
+      ? intl.formatMessage(messages.descSigningIn)
       : stored
         ? recoveryMessage(state.failure ?? "")
         : unreachable
-          ? "Check your connection, then try again."
+          ? intl.formatMessage(messages.descUnreachable)
           : ended
-            ? `Your sign-in has ended. Sign in again to keep using ${communities}.`
-            : `Colmenis uses your ${organization ? `${organization} ` : ""}account to open ${communities}.`;
+            ? intl.formatMessage(messages.descEnded, { communities })
+            : intl.formatMessage(messages.descDefault, {
+                hasOrg: String(!!organization),
+                organization: organization ?? "",
+                communities,
+              });
   return (
     <OnboardingScreen
       labelledBy="launch-sign-in-title"
@@ -351,13 +458,13 @@ function SignInScreen({
       )}
       {copied && signingIn && (
         <p role="status" className="text-body-sm">
-          Sign-in link copied. Paste it into your browser.
+          {intl.formatMessage(messages.linkCopied)}
         </p>
       )}
       {signingIn ? (
         <>
           <p role="status" className="sr-only">
-            Waiting for you to finish signing in.
+            {intl.formatMessage(messages.waiting)}
           </p>
           <Button
             ref={primary}
@@ -372,7 +479,7 @@ function SignInScreen({
               })
             }
           >
-            Open the sign-in page again
+            {intl.formatMessage(messages.openAgain)}
           </Button>
           <Button
             size="lg"
@@ -390,14 +497,14 @@ function SignInScreen({
               })
             }
           >
-            Copy sign-in link
+            {intl.formatMessage(messages.copyLink)}
           </Button>
           <Button
             size="lg"
             variant="ghost"
             onClick={() => run(() => identity.cancelSignIn())}
           >
-            Cancel
+            {intl.formatMessage(messages.cancel)}
           </Button>
         </>
       ) : (
@@ -413,14 +520,14 @@ function SignInScreen({
             onClick={() => run(() => identity.signIn())}
           >
             {unreachable || checking
-              ? "Try again"
+              ? intl.formatMessage(messages.retry)
               : organization
-                ? `Sign in with ${organization}`
-                : "Sign in"}
+                ? intl.formatMessage(messages.signInWith, { organization })
+                : intl.formatMessage(messages.signIn)}
           </Button>
           {!checking && (
             <Button size="lg" variant="ghost" onClick={dismiss}>
-              Not now
+              {intl.formatMessage(messages.notNow)}
             </Button>
           )}
         </>

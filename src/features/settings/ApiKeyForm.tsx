@@ -3,6 +3,15 @@ import { Button } from "../../shared/design-system/ui/Button";
 import { Field } from "../../shared/design-system/ui/Field";
 import { Input } from "../../shared/design-system/ui/Input";
 import { InputGroup } from "../../shared/design-system/ui/InputGroup";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    settingsApiKeySave: { id: "settings.apiKey.save", defaultMessage: "Save" },
+  }),
+);
 
 /** Shared entry controls; each credential owner keeps its draft and save lifecycle. */
 export function ApiKeyForm({
@@ -28,6 +37,7 @@ export function ApiKeyForm({
   variant?: "prominent" | "subtle";
   feedback?: ReactNode;
 }) {
+  const intl = activeIntl();
   return (
     // Not a form: agent creation and Settings can supply their own.
     <div className="grid gap-2" aria-busy={saving ? true : undefined}>
@@ -43,7 +53,7 @@ export function ApiKeyForm({
               loading={saving}
               onClick={onSave}
             >
-              Save
+              {intl.formatMessage(messages.settingsApiKeySave)}
             </Button>
           }
         >

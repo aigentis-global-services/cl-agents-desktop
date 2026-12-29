@@ -1,3 +1,4 @@
+import { useActiveLocale } from "../../i18n/locale";
 import { isTauri } from "@tauri-apps/api/core";
 import {
   useEffect,
@@ -29,6 +30,167 @@ import {
 } from "../../features/pairing/client";
 import { writeClipboardText } from "../../shared/clipboard";
 import { QrCode } from "../../shared/QrCode";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    pairingMismatch: {
+      id: "pairing.mismatch",
+      defaultMessage:
+        "Your saved Colmenis account doesn’t match this account. Open the matching account before pairing.",
+    },
+    pairingBadAddress: {
+      id: "pairing.badAddress",
+      defaultMessage: "Enter your community’s https:// or wss:// address.",
+    },
+    pairingVerificationInstructions: {
+      id: "pairing.verificationInstructions",
+      defaultMessage:
+        "If your phone asks for a code, enter these digits and finish confirming on your phone. If it shows a code, check that the digits match. Then choose Codes match here to send your Colmenis identity.",
+    },
+    pairingStepScan: { id: "pairing.stepScan", defaultMessage: "Scan QR code" },
+    pairingStepScanDetail: {
+      id: "pairing.stepScanDetail",
+      defaultMessage:
+        "Open Colmenis on your phone and choose Add community to scan the code shown here.",
+    },
+    pairingStepVerify: {
+      id: "pairing.stepVerify",
+      defaultMessage: "Verify the code on your phone",
+    },
+    pairingPaired: { id: "pairing.paired", defaultMessage: "Paired" },
+    pairingPairYourApp: {
+      id: "pairing.pairYourApp",
+      defaultMessage: "Pair your mobile app",
+    },
+    pairingSentDetail: {
+      id: "pairing.sentDetail",
+      defaultMessage:
+        "Your account was sent. Check that it’s signed in on your phone.",
+    },
+    pairingConnectDetail: {
+      id: "pairing.connectDetail",
+      defaultMessage: "Your mobile app will connect after you verify the code.",
+    },
+    pairingTitle: { id: "pairing.title", defaultMessage: "Pair mobile" },
+    pairingIntro: {
+      id: "pairing.intro",
+      defaultMessage:
+        "Connect the Colmenis mobile app to this community. Pairing is secured with end-to-end encryption and a verification code.",
+    },
+    pairingCopyFailed: {
+      id: "pairing.copyFailed",
+      defaultMessage: "Couldn’t copy the pairing code.",
+    },
+    pairingCopiedCode: {
+      id: "pairing.copiedCode",
+      defaultMessage: "Pairing code copied.",
+    },
+    pairingVerificationAnnounce: {
+      id: "pairing.verificationAnnounce",
+      defaultMessage: "Verification code {digits}. {instructions}",
+    },
+    pairingPhonePaired: {
+      id: "pairing.phonePaired",
+      defaultMessage: "Your phone is paired.",
+    },
+    pairingDevBroker: {
+      id: "pairing.devBroker",
+      defaultMessage:
+        "Pairing uses this app’s native identity and is unavailable with the development broker. Restart with COLMENIS_DEV_VIEWER empty to use native sign-in.",
+    },
+    pairingOpenDesktop: {
+      id: "pairing.openDesktop",
+      defaultMessage: "Open the Colmenis desktop app to pair your phone.",
+    },
+    pairingOpening: {
+      id: "pairing.opening",
+      defaultMessage: "Opening your account…",
+    },
+    pairingUseExisting: {
+      id: "pairing.useExisting",
+      defaultMessage: "Use existing Colmenis account",
+    },
+    pairingCommunityAddress: {
+      id: "pairing.communityAddress",
+      defaultMessage: "Community address",
+    },
+    pairingTryAgain: { id: "pairing.tryAgain", defaultMessage: "Try again" },
+    pairingCreating: {
+      id: "pairing.creating",
+      defaultMessage: "Creating pairing code…",
+    },
+    pairingQrAlt: {
+      id: "pairing.qrAlt",
+      defaultMessage: "Scan this QR code with Colmenis on your phone",
+    },
+    pairingVerifyHeading: {
+      id: "pairing.verifyHeading",
+      defaultMessage: "Verify the code on your phone",
+    },
+    pairingPairingCode: {
+      id: "pairing.pairingCode",
+      defaultMessage: "Pairing code",
+    },
+    pairingCodesMatch: {
+      id: "pairing.codesMatch",
+      defaultMessage: "Codes match",
+    },
+    pairingCancel: { id: "pairing.cancel", defaultMessage: "Cancel" },
+    pairingCancelling: {
+      id: "pairing.cancelling",
+      defaultMessage: "Cancelling pairing…",
+    },
+    pairingCancelled: {
+      id: "pairing.cancelled",
+      defaultMessage: "Pairing was canceled.",
+    },
+    pairingFinishing: {
+      id: "pairing.finishing",
+      defaultMessage: "Finishing pairing on your phone…",
+    },
+    pairingCheckPhone: {
+      id: "pairing.checkPhone",
+      defaultMessage: "Check your phone",
+    },
+    pairingUncertain: {
+      id: "pairing.uncertain",
+      defaultMessage:
+        "The account was sent, but your phone hasn’t confirmed. It may already be paired.",
+    },
+    pairingStartNew: {
+      id: "pairing.startNew",
+      defaultMessage: "Start a new pairing",
+    },
+    pairingPhonePairedTitle: {
+      id: "pairing.phonePairedTitle",
+      defaultMessage: "Phone paired",
+    },
+    pairingPairAnother: {
+      id: "pairing.pairAnother",
+      defaultMessage: "Pair another phone",
+    },
+    pairingCopyCode: {
+      id: "pairing.copyCode",
+      defaultMessage: "Copy pairing code",
+    },
+    pairingCopyRetry: {
+      id: "pairing.copyRetry",
+      defaultMessage: "Couldn’t copy. Try again",
+    },
+    pairingCopied: { id: "pairing.copied", defaultMessage: "Copied" },
+    pairingStepsLabel: {
+      id: "pairing.stepsLabel",
+      defaultMessage: "Pairing steps",
+    },
+    pairingStepComplete: {
+      id: "pairing.stepComplete",
+      defaultMessage: ", complete",
+    },
+  }),
+);
 
 export function PairingSettings({
   communities,
@@ -36,6 +198,8 @@ export function PairingSettings({
   native = nativePairing,
   available = pairingAvailable(),
 }: PairingSettingsProps & { native?: PairingNative; available?: boolean }) {
+  useActiveLocale();
+  const intl = activeIntl();
   const client = useSyncExternalStore(
     communities.subscribe,
     communities.snapshot,
@@ -84,9 +248,7 @@ export function PairingSettings({
       const viewer = await native.account();
       if (attempt !== lifetime.current) return;
       if (client.viewer && viewer !== client.viewer)
-        throw new Error(
-          "Your saved Colmenis account doesn’t match this account. Open the matching account before pairing.",
-        );
+        throw new Error(intl.formatMessage(messages.pairingMismatch));
       setAccount(viewer);
     } catch (error) {
       if (attempt === lifetime.current) setError(String(error));
@@ -110,7 +272,7 @@ export function PairingSettings({
       if (!client.selected) setManualOrigin(origin);
       void pairing.start(account, origin);
     } catch {
-      setError("Enter your community’s https:// or wss:// address.");
+      setError(intl.formatMessage(messages.pairingBadAddress));
     }
   }
   useEffect(() => {
@@ -143,50 +305,54 @@ export function PairingSettings({
   );
   const confirmed = ["transferring", "complete"].includes(state.phase);
   const done = state.phase === "complete";
-  const verificationInstructions =
-    "If your phone asks for a code, enter these digits and finish confirming on your phone. If it shows a code, check that the digits match. Then choose Codes match here to send your Colmenis identity.";
+  const verificationInstructions = intl.formatMessage(
+    messages.pairingVerificationInstructions,
+  );
   const steps = [
     {
       id: "scan",
-      title: "Scan QR code",
-      detail:
-        "Open Colmenis on your phone and choose Add community to scan the code shown here.",
+      title: intl.formatMessage(messages.pairingStepScan),
+      detail: intl.formatMessage(messages.pairingStepScanDetail),
       complete: scanned,
     },
     {
       id: "verify",
-      title: "Verify the code on your phone",
+      title: intl.formatMessage(messages.pairingStepVerify),
       detail: verificationInstructions,
       complete: confirmed,
     },
     {
       id: "finish",
-      title: done ? "Paired" : "Pair your mobile app",
+      title: done
+        ? intl.formatMessage(messages.pairingPaired)
+        : intl.formatMessage(messages.pairingPairYourApp),
       detail: done
-        ? "Your account was sent. Check that it’s signed in on your phone."
-        : "Your mobile app will connect after you verify the code.",
+        ? intl.formatMessage(messages.pairingSentDetail)
+        : intl.formatMessage(messages.pairingConnectDetail),
       complete: done,
     },
   ];
   return (
     <section aria-labelledby="pair-mobile-title" className="min-w-0">
       <h2 id="pair-mobile-title" className="mt-0 mb-2 text-label">
-        Pair mobile
+        {intl.formatMessage(messages.pairingTitle)}
       </h2>
       <p className="mt-0 mb-6 text-body-sm text-muted">
-        Connect the Colmenis mobile app to this community. Pairing is secured
-        with end-to-end encryption and a verification code.
+        {intl.formatMessage(messages.pairingIntro)}
       </p>
       <div className="w-full [container-type:inline-size]">
         <p aria-live="polite" className="sr-only">
           {state.phase === "qr" && copied?.uri === state.uri
             ? copied.failed
-              ? "Couldn’t copy the pairing code."
-              : "Pairing code copied."
+              ? intl.formatMessage(messages.pairingCopyFailed)
+              : intl.formatMessage(messages.pairingCopiedCode)
             : state.phase === "code"
-              ? `Verification code ${state.code.split("").join(" ")}. ${verificationInstructions}`
+              ? intl.formatMessage(messages.pairingVerificationAnnounce, {
+                  digits: state.code.split("").join(" "),
+                  instructions: verificationInstructions,
+                })
               : done
-                ? "Your phone is paired."
+                ? intl.formatMessage(messages.pairingPhonePaired)
                 : ""}
         </p>
         <div className="flex flex-col items-stretch gap-6 p-6 [@container(min-width:46rem)]:flex-row [@container(min-width:46rem)]:gap-6 [@container(min-width:46rem)]:p-12">
@@ -195,8 +361,8 @@ export function PairingSettings({
               {!available ? (
                 <p role="status" className="text-body-sm text-muted">
                   {isTauri()
-                    ? "Pairing uses this app’s native identity and is unavailable with the development broker. Restart with COLMENIS_DEV_VIEWER empty to use native sign-in."
-                    : "Open the Colmenis desktop app to pair your phone."}
+                    ? intl.formatMessage(messages.pairingDevBroker)
+                    : intl.formatMessage(messages.pairingOpenDesktop)}
                 </p>
               ) : (
                 <>
@@ -206,8 +372,8 @@ export function PairingSettings({
                     (!account ? (
                       <Button disabled={reading} onClick={() => void prepare()}>
                         {reading
-                          ? "Opening your account…"
-                          : "Use existing Colmenis account"}
+                          ? intl.formatMessage(messages.pairingOpening)
+                          : intl.formatMessage(messages.pairingUseExisting)}
                       </Button>
                     ) : (
                       <>
@@ -217,7 +383,9 @@ export function PairingSettings({
                               htmlFor="pair-community"
                               className="text-label-sm"
                             >
-                              Community address
+                              {intl.formatMessage(
+                                messages.pairingCommunityAddress,
+                              )}
                             </label>
                             <Input
                               id="pair-community"
@@ -237,7 +405,7 @@ export function PairingSettings({
                         )}
                         {["error", "cancelled"].includes(state.phase) && (
                           <Button variant="prominent" onClick={start}>
-                            Try again
+                            {intl.formatMessage(messages.pairingTryAgain)}
                           </Button>
                         )}
                       </>
@@ -252,22 +420,24 @@ export function PairingSettings({
                         size={24}
                         className="motion-safe:animate-spin"
                       />
-                      Creating pairing code…
+                      {intl.formatMessage(messages.pairingCreating)}
                     </div>
                   )}
                   {state.phase === "qr" && (
                     <QrCode
                       svg={state.svg}
-                      alt="Scan this QR code with Colmenis on your phone"
+                      alt={intl.formatMessage(messages.pairingQrAlt)}
                     />
                   )}
                   {state.phase === "code" && (
                     <div className="flex min-h-64 w-full flex-col justify-between gap-6">
                       <h3 className="m-0 text-label">
-                        Verify the code on your phone
+                        {intl.formatMessage(messages.pairingVerifyHeading)}
                       </h3>
                       <fieldset className="m-0 w-full whitespace-nowrap rounded-xl border border-shell-edge bg-surface px-4 py-4">
-                        <legend className="sr-only">Pairing code</legend>
+                        <legend className="sr-only">
+                          {intl.formatMessage(messages.pairingPairingCode)}
+                        </legend>
                         <span className="sr-only">
                           {state.code.split("").join(" ")}
                         </span>
@@ -283,22 +453,22 @@ export function PairingSettings({
                           variant="prominent"
                           onClick={() => void pairing.confirm()}
                         >
-                          Codes match
+                          {intl.formatMessage(messages.pairingCodesMatch)}
                         </Button>
                         <Button onClick={() => void pairing.deny()}>
-                          Cancel
+                          {intl.formatMessage(messages.pairingCancel)}
                         </Button>
                       </div>
                     </div>
                   )}
                   {state.phase === "cancelling" && (
                     <p role="status" className="text-body-sm text-muted">
-                      Cancelling pairing…
+                      {intl.formatMessage(messages.pairingCancelling)}
                     </p>
                   )}
                   {state.phase === "cancelled" && (
                     <p role="status" className="text-body-sm text-muted">
-                      Pairing was canceled.
+                      {intl.formatMessage(messages.pairingCancelled)}
                     </p>
                   )}
                   {state.phase === "transferring" && (
@@ -311,7 +481,7 @@ export function PairingSettings({
                         size={24}
                         className="motion-safe:animate-spin"
                       />
-                      Finishing pairing on your phone…
+                      {intl.formatMessage(messages.pairingFinishing)}
                     </div>
                   )}
                   {state.phase === "uncertain" && (
@@ -319,12 +489,15 @@ export function PairingSettings({
                       role="status"
                       className="flex flex-col items-center gap-3"
                     >
-                      <h3 className="m-0 text-label">Check your phone</h3>
+                      <h3 className="m-0 text-label">
+                        {intl.formatMessage(messages.pairingCheckPhone)}
+                      </h3>
                       <p className="m-0 text-body-sm text-muted">
-                        The account was sent, but your phone hasn’t confirmed.
-                        It may already be paired.
+                        {intl.formatMessage(messages.pairingUncertain)}
                       </p>
-                      <Button onClick={start}>Start a new pairing</Button>
+                      <Button onClick={start}>
+                        {intl.formatMessage(messages.pairingStartNew)}
+                      </Button>
                     </div>
                   )}
                   {done && (
@@ -337,8 +510,12 @@ export function PairingSettings({
                         size={40}
                         className="text-success"
                       />
-                      <h3 className="m-0 text-label">Phone paired</h3>
-                      <Button onClick={start}>Pair another phone</Button>
+                      <h3 className="m-0 text-label">
+                        {intl.formatMessage(messages.pairingPhonePairedTitle)}
+                      </h3>
+                      <Button onClick={start}>
+                        {intl.formatMessage(messages.pairingPairAnother)}
+                      </Button>
                     </div>
                   )}
                   {(error || state.phase === "error") && (
@@ -358,17 +535,17 @@ export function PairingSettings({
                 {state.phase === "qr" && (
                   <Button onClick={() => void copy(state.uri)}>
                     {copied?.uri !== state.uri
-                      ? "Copy pairing code"
+                      ? intl.formatMessage(messages.pairingCopyCode)
                       : copied.failed
-                        ? "Couldn’t copy. Try again"
-                        : "Copied"}
+                        ? intl.formatMessage(messages.pairingCopyRetry)
+                        : intl.formatMessage(messages.pairingCopied)}
                   </Button>
                 )}
               </div>
             )}
           </div>
           <ol
-            aria-label="Pairing steps"
+            aria-label={intl.formatMessage(messages.pairingStepsLabel)}
             className="m-0 grid w-full min-w-0 flex-1 auto-rows-fr list-none self-center gap-3 p-0"
           >
             {steps.map((step, index) => (
@@ -386,7 +563,9 @@ export function PairingSettings({
                   <p className="m-0 text-label">
                     {step.title}
                     <span className="sr-only">
-                      {step.complete ? ", complete" : ""}
+                      {step.complete
+                        ? intl.formatMessage(messages.pairingStepComplete)
+                        : ""}
                     </span>
                   </p>
                   <p className="mt-1 mb-0 text-body-sm text-muted">

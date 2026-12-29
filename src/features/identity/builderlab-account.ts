@@ -21,6 +21,99 @@ import {
   RECOVERY_UNAVAILABLE,
   type RecoveryState,
 } from "./service";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    signedOut: {
+      id: "identity.account.signedOut",
+      defaultMessage: "Your Builderlab sign-in is no longer valid.",
+    },
+    otherKey: {
+      id: "identity.account.otherKey",
+      defaultMessage:
+        "Your Builderlab account is linked to a different key, so your new key can’t be linked.",
+    },
+    keyChanged: {
+      id: "identity.account.keyChanged",
+      defaultMessage:
+        "The key on this device changed before it could be linked, so your Builderlab account wasn’t changed.",
+    },
+    invalidOrigin: {
+      id: "identity.account.invalidOrigin",
+      defaultMessage: "Builderlab didn’t accept this request from Colmenis.",
+    },
+    invalidChallenge: {
+      id: "identity.account.invalidChallenge",
+      defaultMessage:
+        "Builderlab couldn’t verify your key’s signature, so the key wasn’t linked.",
+    },
+    challengeNotFound: {
+      id: "identity.account.challengeNotFound",
+      defaultMessage:
+        "Builderlab couldn’t find the request to link your key, so the key wasn’t linked.",
+    },
+    challengeExpired: {
+      id: "identity.account.challengeExpired",
+      defaultMessage:
+        "The request to link your key expired before Builderlab confirmed it.",
+    },
+    challengeConsumed: {
+      id: "identity.account.challengeConsumed",
+      defaultMessage: "The request to link your key was already used.",
+    },
+    tooManyAttempts: {
+      id: "identity.account.tooManyAttempts",
+      defaultMessage:
+        "Builderlab has had too many attempts to link a key. Wait a few minutes, then try again.",
+    },
+    checkFailed: {
+      id: "identity.account.checkFailed",
+      defaultMessage: "Could not check this Builderlab account.",
+    },
+    linkFailed: {
+      id: "identity.account.linkFailed",
+      defaultMessage: "Could not link your key to this Builderlab account.",
+    },
+    unlinkFailed: {
+      id: "identity.account.unlinkFailed",
+      defaultMessage:
+        "Could not unlink your old key from this Builderlab account.",
+    },
+    notUnlinked: {
+      id: "identity.account.notUnlinked",
+      defaultMessage:
+        "Builderlab didn’t unlink your old key, so your new key can’t be linked. Your Builderlab sign-in may have ended.",
+    },
+    listFailed: {
+      id: "identity.account.listFailed",
+      defaultMessage: "Could not load the communities this account owns.",
+    },
+    availabilityFailed: {
+      id: "identity.account.availabilityFailed",
+      defaultMessage: "Could not check that address.",
+    },
+    createFailed: {
+      id: "identity.account.createFailed",
+      defaultMessage: "Could not create the community.",
+    },
+    knownFailed: {
+      id: "identity.account.knownFailed",
+      defaultMessage: "Could not load the communities saved to this account.",
+    },
+    saveFailed: {
+      id: "identity.account.saveFailed",
+      defaultMessage:
+        "Could not save this community to your Builderlab account.",
+    },
+    restoreFailed: {
+      id: "identity.account.restoreFailed",
+      defaultMessage: "Couldn’t restore your identity. Try again.",
+    },
+  }),
+);
 
 /** A community the signed-in account owns: its hostname and the canonical origin a join uses. */
 export type OwnedCommunity = Readonly<{ host: string; url: string }>;
@@ -178,13 +271,11 @@ const failure = (
  * kgoose answers a lapsed session credential on every `@Authenticated` route
  * with misk's plain-text 401. Try again would send the same credential.
  */
-const SIGNED_OUT = "Your Builderlab sign-in is no longer valid.";
+const signedOut = () => activeIntl().formatMessage(messages.signedOut);
 
-const OTHER_KEY =
-  "Your Builderlab account is linked to a different key, so your new key can’t be linked.";
+const otherKey = () => activeIntl().formatMessage(messages.otherKey);
 
-const KEY_CHANGED =
-  "The key on this device changed before it could be linked, so your Builderlab account wasn’t changed.";
+const keyChanged = () => activeIntl().formatMessage(messages.keyChanged);
 /** Native could not read the classic app's key: there is none, access was denied, or it is malformed. */
 class LegacyUnusable extends Error {}
 
@@ -218,35 +309,34 @@ const transient = (error: unknown, status?: number) =>
  * `invalid_challenge` is not: kgoose sends it for a bad signature or a
  * `created_at` outside its skew window, and a fresh challenge fixes neither.
  */
-const ACCOUNT_ERRORS: Readonly<
+const accountErrors = (): Readonly<
   Record<string, Readonly<{ message?: string; retryable?: true }>>
-> = {
-  invalid_origin: {
-    message: "Builderlab didn’t accept this request from Colmenis.",
-  },
-  invalid_challenge: {
-    message:
-      "Builderlab couldn’t verify your key’s signature, so the key wasn’t linked.",
-  },
-  challenge_not_found: {
-    message:
-      "Builderlab couldn’t find the request to link your key, so the key wasn’t linked.",
-    retryable: true,
-  },
-  challenge_expired: {
-    message:
-      "The request to link your key expired before Builderlab confirmed it.",
-    retryable: true,
-  },
-  challenge_consumed: {
-    message: "The request to link your key was already used.",
-    retryable: true,
-  },
-  too_many_attempts: {
-    message:
-      "Builderlab has had too many attempts to link a key. Wait a few minutes, then try again.",
-  },
-  unknown: {},
+> => {
+  const intl = activeIntl();
+  return {
+    invalid_origin: {
+      message: intl.formatMessage(messages.invalidOrigin),
+    },
+    invalid_challenge: {
+      message: intl.formatMessage(messages.invalidChallenge),
+    },
+    challenge_not_found: {
+      message: intl.formatMessage(messages.challengeNotFound),
+      retryable: true,
+    },
+    challenge_expired: {
+      message: intl.formatMessage(messages.challengeExpired),
+      retryable: true,
+    },
+    challenge_consumed: {
+      message: intl.formatMessage(messages.challengeConsumed),
+      retryable: true,
+    },
+    too_many_attempts: {
+      message: intl.formatMessage(messages.tooManyAttempts),
+    },
+    unknown: {},
+  };
 };
 
 /**
@@ -258,9 +348,8 @@ const ACCOUNT_ERRORS: Readonly<
 function checked(reply: Reply, fallback: string, quotaLimit?: number) {
   if (!reply.error) return reply;
   const code = reply.error.code ?? "";
-  const own = Object.hasOwn(ACCOUNT_ERRORS, code)
-    ? ACCOUNT_ERRORS[code]
-    : undefined;
+  const errors = accountErrors();
+  const own = Object.hasOwn(errors, code) ? errors[code] : undefined;
   // Throws the card's copy: the reply has an error.
   if (!own) return check({ error: { code } }, fallback, quotaLimit);
   throw Object.assign(
@@ -379,7 +468,7 @@ export function federatedBuilderlabAccount(
         session.revision !== credential.revision ||
         !session.authority
       )
-        return Promise.reject(new Error(SIGNED_OUT));
+        return Promise.reject(new Error(signedOut()));
       return federated.request({
         path: `${session.authority.apiBasePath}${path.slice(1)}`,
         method: "POST",
@@ -509,7 +598,7 @@ function kgooseAccount(
     });
     let reply: Reply | undefined;
     try {
-      if (response.status === 401) throw new Error(SIGNED_OUT);
+      if (response.status === 401) throw new Error(signedOut());
       reply = parse(step, response, limit);
       return read(
         notLinked(reply) ? null : checked(reply, fallback, quotaLimit),
@@ -531,7 +620,7 @@ function kgooseAccount(
     call(
       "account check",
       "/v1/colmenis/nostr-identities/current",
-      "Could not check this Builderlab account.",
+      activeIntl().formatMessage(messages.checkFailed),
       (reply, response) => {
         // kgoose answers 200 with `identity` null or absent when no key is
         // bound; it never sends MISSING_MAPPING here. A linked account must
@@ -555,7 +644,7 @@ function kgooseAccount(
     const held = await linkedKey();
     if (pubkey && held === pubkey) return pubkey;
     const step = "account link";
-    const fallback = "Could not link your key to this Builderlab account.";
+    const fallback = activeIntl().formatMessage(messages.linkFailed);
     // The challenge refuses only with 403 `unauthorized` or `invalid_origin`,
     // or 429 `too_many_attempts`.
     const challenge = await call(
@@ -589,7 +678,7 @@ function kgooseAccount(
     if (event === null && !pubkey) throw new LegacyUnusable();
     const signer = event?.pubkey;
     if (typeof signer !== "string" || (pubkey && signer !== pubkey))
-      throw new Error(KEY_CHANGED);
+      throw new Error(keyChanged());
     if (held === signer) return signer;
     // An account bound to another key is refused here, with 409
     // `identity_already_bound`.
@@ -633,11 +722,11 @@ function kgooseAccount(
       // under kgoose's user-row lock.
       const before = await linkedKey();
       if (before === null || before === replacement) return;
-      if (before !== old) throw new Error(OTHER_KEY);
+      if (before !== old) throw new Error(otherKey());
       const removed = await call(
         "account unlink",
         "/v1/colmenis/nostr-identities/delete",
-        "Could not unlink your old key from this Builderlab account.",
+        activeIntl().formatMessage(messages.unlinkFailed),
         (reply) => boundKey(reply?.identity),
       );
       if (removed === old) return;
@@ -647,15 +736,15 @@ function kgooseAccount(
       if (now === null || now === replacement) return;
       throw new Error(
         now === old
-          ? "Builderlab didn’t unlink your old key, so your new key can’t be linked. Your Builderlab sign-in may have ended."
-          : OTHER_KEY,
+          ? activeIntl().formatMessage(messages.notUnlinked)
+          : otherKey(),
       );
     },
     communityList: () =>
       call(
         "community list",
         "/v1/colmenis/communities/list",
-        "Could not load the communities this account owns.",
+        activeIntl().formatMessage(messages.listFailed),
         (reply) => {
           const readable = reply && quota(reply);
           return {
@@ -675,20 +764,25 @@ function kgooseAccount(
       call(
         "community availability",
         "/v1/colmenis/communities/availability",
-        "Could not check that address.",
+        activeIntl().formatMessage(messages.availabilityFailed),
         (reply) =>
-          Boolean(notBound(reply, "Could not check that address.").available),
+          Boolean(
+            notBound(
+              reply,
+              activeIntl().formatMessage(messages.availabilityFailed),
+            ).available,
+          ),
         { name },
       ),
     createCommunity: (name, quotaLimit) =>
       call(
         "community create",
         "/v1/colmenis/communities",
-        "Could not create the community.",
+        activeIntl().formatMessage(messages.createFailed),
         (reply, response) => {
           const { community } = notBound(
             reply,
-            "Could not create the community.",
+            activeIntl().formatMessage(messages.createFailed),
           );
           const relay = community && relayUrl(community);
           if (!relay)
@@ -704,7 +798,7 @@ function kgooseAccount(
       call(
         "known communities",
         "/v1/colmenis/known-communities/list",
-        "Could not load the communities saved to this account.",
+        activeIntl().formatMessage(messages.knownFailed),
         (reply, response) => {
           // Protobuf JSON can omit an empty repeated field.
           const rows: unknown = reply?.communities ?? [];
@@ -725,7 +819,7 @@ function kgooseAccount(
       await call(
         "community save",
         "/v1/colmenis/known-communities/add",
-        "Could not save this community to your Builderlab account.",
+        activeIntl().formatMessage(messages.saveFailed),
         () => undefined,
         { community_url: relayAddress(url) },
       );
@@ -812,7 +906,7 @@ function seededRecovery(
               status: "error",
               error:
                 (saved.status === "missing" && saved.error) ||
-                "Couldn’t restore your identity. Try again.",
+                activeIntl().formatMessage(messages.restoreFailed),
             },
       );
     },
@@ -856,7 +950,7 @@ export function seededAccount(
         ? Promise.reject(
             transient(
               seed.unlink === 401
-                ? new Error(SIGNED_OUT)
+                ? new Error(signedOut())
                 : failure("account unlink", { status: seed.unlink }),
               seed.unlink,
             ),

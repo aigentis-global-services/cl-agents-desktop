@@ -8,6 +8,8 @@ import { AlertDialog } from "../shared/design-system/ui/AlertDialog";
 import { Button } from "../shared/design-system/ui/Button";
 import { EmptyState } from "../shared/design-system/ui/EmptyState";
 import { LockIcon } from "../shared/design-system/icons";
+import { formatDate } from "../i18n/format";
+import { useActiveLocale } from "../i18n/locale";
 import { ExternalIdentityAuthorization } from "./ExternalIdentityAuthorization";
 import {
   listPairedTools,
@@ -15,9 +17,79 @@ import {
   revokePairedTool,
   type PairedTool,
 } from "../features/credential-pairing/service";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    settingsSecurityDiagnostics: {
+      id: "settings.security.diagnostics",
+      defaultMessage: "Diagnostics",
+    },
+    settingsSecurityInspector: {
+      id: "settings.security.inspector",
+      defaultMessage: "Allow Safari Web Inspector",
+    },
+    settingsSecurityInspectorDescription: {
+      id: "settings.security.inspectorDescription",
+      defaultMessage:
+        "Safari can inspect this Colmenis window, including its data. Turns off when you quit Colmenis.",
+    },
+    settingsSecurityInspectorError: {
+      id: "settings.security.inspectorError",
+      defaultMessage:
+        "Colmenis couldn’t change Web Inspector access. Try again.",
+    },
+    settingsSecurityTitle: {
+      id: "settings.security.title",
+      defaultMessage: "Security",
+    },
+    settingsSecuritySubtitle: {
+      id: "settings.security.subtitle",
+      defaultMessage:
+        "Tools paired on this device, and applications you authorize to act as you.",
+    },
+    settingsSecurityPairedTitle: {
+      id: "settings.security.pairedTitle",
+      defaultMessage: "Paired command-line tools",
+    },
+    settingsSecurityNoTools: {
+      id: "settings.security.noTools",
+      defaultMessage: "No paired tools",
+    },
+    settingsSecurityNoToolsDescription: {
+      id: "settings.security.noToolsDescription",
+      defaultMessage:
+        "Run colmenis auth desktop pair in a terminal to let a command-line tool use Colmenis as you.",
+    },
+    settingsSecurityToolDetails: {
+      id: "settings.security.toolDetails",
+      defaultMessage:
+        "{relay} · Paired {created} · Last used {lastUsed} · Expires {expires} unless used",
+    },
+    settingsSecurityRevoke: {
+      id: "settings.security.revoke",
+      defaultMessage: "Revoke",
+    },
+    settingsSecurityRevokeTitle: {
+      id: "settings.security.revokeTitle",
+      defaultMessage: "Revoke {client}?",
+    },
+    settingsSecurityRevokeDescription: {
+      id: "settings.security.revokeDescription",
+      defaultMessage:
+        "It stops working until you pair it again with colmenis auth desktop pair.",
+    },
+    settingsSecurityCancel: {
+      id: "settings.security.cancel",
+      defaultMessage: "Cancel",
+    },
+  }),
+);
 
 const date = (seconds: number) =>
-  new Date(seconds * 1000).toLocaleDateString(undefined, {
+  formatDate(seconds * 1000, {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -27,6 +99,7 @@ const date = (seconds: number) =>
 let pendingInspectorWrite: Promise<boolean> | undefined;
 
 function WebInspectorSettings() {
+  const intl = activeIntl();
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [changing, setChanging] = useState(false);
   const [error, setError] = useState(false);
@@ -68,11 +141,16 @@ function WebInspectorSettings() {
       className="mt-section-gap"
       aria-labelledby="security-diagnostics-title"
     >
-      <InlineHeader id="security-diagnostics-title" title="Diagnostics" />
+      <InlineHeader
+        id="security-diagnostics-title"
+        title={intl.formatMessage(messages.settingsSecurityDiagnostics)}
+      />
       <SettingsGroup>
         <SwitchPreferenceRow
-          label="Allow Safari Web Inspector"
-          description="Safari can inspect this Colmenis window, including its data. Turns off when you quit Colmenis."
+          label={intl.formatMessage(messages.settingsSecurityInspector)}
+          description={intl.formatMessage(
+            messages.settingsSecurityInspectorDescription,
+          )}
           checked={enabled}
           readOnly={changing}
           aria-busy={changing || undefined}
@@ -81,7 +159,7 @@ function WebInspectorSettings() {
       </SettingsGroup>
       {error && (
         <p role="alert" className="text-body-sm text-danger">
-          Colmenis couldn’t change Web Inspector access. Try again.
+          {intl.formatMessage(messages.settingsSecurityInspectorError)}
         </p>
       )}
     </section>
@@ -95,6 +173,8 @@ export function SecuritySettings({
   /** Available only when the host has a native identity. */
   viewer?: string | undefined;
 }) {
+  useActiveLocale();
+  const intl = activeIntl();
   const [tools, setTools] = useState<PairedTool[] | null>(null);
   const [error, setError] = useState("");
   const [confirming, setConfirming] = useState<PairedTool | null>(null);
@@ -167,21 +247,23 @@ export function SecuritySettings({
     <section aria-labelledby="security-settings-title">
       <Header
         id="security-settings-title"
-        title="Security"
-        subtitle="Tools paired on this device, and applications you authorize to act as you."
+        title={intl.formatMessage(messages.settingsSecurityTitle)}
+        subtitle={intl.formatMessage(messages.settingsSecuritySubtitle)}
       />
       <InlineHeader
         ref={heading}
         tabIndex={-1}
         id="paired-tools-title"
-        title="Paired command-line tools"
+        title={intl.formatMessage(messages.settingsSecurityPairedTitle)}
       />
       {alert(error)}
       {tools?.length === 0 ? (
         <EmptyState
           icon={<LockIcon />}
-          title="No paired tools"
-          description="Run colmenis auth desktop pair in a terminal to let a command-line tool use Colmenis as you."
+          title={intl.formatMessage(messages.settingsSecurityNoTools)}
+          description={intl.formatMessage(
+            messages.settingsSecurityNoToolsDescription,
+          )}
         />
       ) : (
         tools && (
@@ -190,7 +272,15 @@ export function SecuritySettings({
               <PreferenceRow
                 key={tool.id}
                 title={tool.client}
-                subtitle={`${tool.relay} · Paired ${date(tool.created)} · Last used ${date(tool.lastUsed)} · Expires ${date(tool.expires)} unless used`}
+                subtitle={intl.formatMessage(
+                  messages.settingsSecurityToolDetails,
+                  {
+                    relay: tool.relay,
+                    created: date(tool.created),
+                    lastUsed: date(tool.lastUsed),
+                    expires: date(tool.expires),
+                  },
+                )}
                 trailing={
                   <Button
                     ref={(button) => {
@@ -203,7 +293,7 @@ export function SecuritySettings({
                       setConfirming(tool);
                     }}
                   >
-                    Revoke
+                    {intl.formatMessage(messages.settingsSecurityRevoke)}
                   </Button>
                 }
               />
@@ -213,8 +303,12 @@ export function SecuritySettings({
       )}
       {confirming && (
         <AlertDialog
-          title={`Revoke ${confirming.client}?`}
-          description="It stops working until you pair it again with colmenis auth desktop pair."
+          title={intl.formatMessage(messages.settingsSecurityRevokeTitle, {
+            client: confirming.client,
+          })}
+          description={intl.formatMessage(
+            messages.settingsSecurityRevokeDescription,
+          )}
           pending={revoking}
           initialFocus={cancel}
           finalFocus={() =>
@@ -228,14 +322,14 @@ export function SecuritySettings({
           actions={
             <>
               <Button ref={cancel} disabled={revoking} onClick={dismiss}>
-                Cancel
+                {intl.formatMessage(messages.settingsSecurityCancel)}
               </Button>
               <Button
                 variant="destructive"
                 loading={revoking}
                 onClick={() => void revoke(confirming)}
               >
-                Revoke
+                {intl.formatMessage(messages.settingsSecurityRevoke)}
               </Button>
             </>
           }

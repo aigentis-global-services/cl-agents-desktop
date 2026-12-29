@@ -22,6 +22,82 @@ import {
 } from "../shared/design-system/icons/index";
 import type { SettingsCard } from "../features/settings/service";
 import type { Contribution } from "../plugins/contributions";
+import { defineMessages, type MessageDescriptor } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+
+const messages = defineMessages({
+  profile: { id: "settings.sections.profile", defaultMessage: "Profile" },
+  appearance: {
+    id: "settings.sections.appearance",
+    defaultMessage: "Appearance",
+  },
+  notifications: {
+    id: "settings.sections.notifications",
+    defaultMessage: "Notifications",
+  },
+  shortcuts: {
+    id: "settings.sections.shortcuts",
+    defaultMessage: "Shortcuts",
+  },
+  agents: { id: "settings.sections.agents", defaultMessage: "Agent setup" },
+  decisions: {
+    id: "settings.sections.decisions",
+    defaultMessage: "Decisions API",
+  },
+  speech: { id: "settings.sections.speech", defaultMessage: "Speech to text" },
+  updates: {
+    id: "settings.sections.updates",
+    defaultMessage: "Software updates",
+  },
+  plugins: {
+    id: "settings.sections.plugins",
+    defaultMessage: "Manage plugins",
+  },
+  developer: { id: "settings.sections.developer", defaultMessage: "Developer" },
+  departure: {
+    id: "settings.sections.departure",
+    defaultMessage: "Leave or remove",
+  },
+  identity: { id: "settings.sections.identity", defaultMessage: "Identity" },
+  security: { id: "settings.sections.security", defaultMessage: "Security" },
+  local: {
+    id: "settings.sections.local",
+    defaultMessage: "Local settings",
+  },
+  groupCommunity: {
+    id: "settings.sections.group.community",
+    defaultMessage: "Community",
+  },
+  groupPersonal: {
+    id: "settings.sections.group.personal",
+    defaultMessage: "Personal space",
+  },
+  groupAdministration: {
+    id: "settings.sections.group.administration",
+    defaultMessage: "Community admin",
+  },
+  groupApp: { id: "settings.sections.group.app", defaultMessage: "Colmenis" },
+  groupPlugins: {
+    id: "settings.sections.group.plugins",
+    defaultMessage: "Plugins",
+  },
+});
+
+// The label reads the active language each time it is used, so a language
+// change shows without rebuilding the section.
+const section = (
+  id: string,
+  message: MessageDescriptor,
+  icon: typeof UserIcon,
+): SettingsSection => ({
+  id,
+  get label() {
+    return activeIntl().formatMessage(message);
+  },
+  icon,
+});
+const text = (message: MessageDescriptor) =>
+  activeIntl().formatMessage(message);
 
 type Community = {
   name: string;
@@ -42,50 +118,22 @@ export type SettingsGroup = {
 
 export { developerMode };
 
-const profile: SettingsSection = {
-  id: "profile",
-  label: "Profile",
-  icon: UserIcon,
-};
+const profile = section("profile", messages.profile, UserIcon);
 const app: readonly SettingsSection[] = [
-  { id: "appearance", label: "Appearance", icon: PaletteIcon },
-  { id: "notifications", label: "Notifications", icon: BellIcon },
-  { id: "shortcuts", label: "Shortcuts", icon: KeyboardIcon },
-  { id: "agents", label: "Agent setup", icon: RobotIcon },
-  { id: "decisions", label: "Decisions API", icon: BrainIcon },
-  { id: "speech", label: "Speech to text", icon: MicrophoneIcon },
-  { id: "updates", label: "Software updates", icon: DownloadIcon },
+  section("appearance", messages.appearance, PaletteIcon),
+  section("notifications", messages.notifications, BellIcon),
+  section("shortcuts", messages.shortcuts, KeyboardIcon),
+  section("agents", messages.agents, RobotIcon),
+  section("decisions", messages.decisions, BrainIcon),
+  section("speech", messages.speech, MicrophoneIcon),
+  section("updates", messages.updates, DownloadIcon),
 ];
-const plugins: SettingsSection = {
-  id: "plugins",
-  label: "Manage plugins",
-  icon: SquaresFourIcon,
-};
-const developer: SettingsSection = {
-  id: "developer",
-  label: "Developer",
-  icon: WrenchIcon,
-};
-const departure: SettingsSection = {
-  id: "leave-community",
-  label: "Leave or remove",
-  icon: SignOutIcon,
-};
-const identity: SettingsSection = {
-  id: "identity",
-  label: "Identity",
-  icon: ShieldIcon,
-};
-const security: SettingsSection = {
-  id: "security",
-  label: "Security",
-  icon: LockIcon,
-};
-const local: SettingsSection = {
-  id: "local-settings",
-  label: "Local settings",
-  icon: GearIcon,
-};
+const plugins = section("plugins", messages.plugins, SquaresFourIcon);
+const developer = section("developer", messages.developer, WrenchIcon);
+const departure = section("leave-community", messages.departure, SignOutIcon);
+const identity = section("identity", messages.identity, ShieldIcon);
+const security = section("security", messages.security, LockIcon);
+const local = section("local-settings", messages.local, GearIcon);
 // Keep frequent destinations first, regardless of plugin activation order.
 // Other community contributions stay together before pairing.
 const communityOrder: Readonly<Record<string, number>> = {
@@ -112,7 +160,7 @@ export function settingsSections(
   cards: readonly Contribution<SettingsCard>[],
   community: Community | undefined,
 ) {
-  const section = (
+  const cardSection = (
     card: Contribution<SettingsCard>,
     icon?: typeof UserIcon,
   ): SettingsSection => {
@@ -126,21 +174,21 @@ export function settingsSections(
   const administration = community
     ? cards
         .filter((card) => card.section === "administration")
-        .map((card) => section(card, UsersIcon))
+        .map((card) => cardSection(card, UsersIcon))
     : [];
   const groups: SettingsGroup[] = [
     ...(community
       ? [
           {
             id: "community",
-            label: "Community",
+            label: text(messages.groupCommunity),
             sections: [
               profile,
               local,
               ...[
                 ...cards
                   .filter((card) => !card.group && !card.section)
-                  .map((card) => section(card, ChatCircleIcon)),
+                  .map((card) => cardSection(card, ChatCircleIcon)),
               ].sort(
                 (a, b) =>
                   (communityOrder[a.id] ?? 2) - (communityOrder[b.id] ?? 2),
@@ -154,12 +202,12 @@ export function settingsSections(
           // cards that supply their own address, such as Pair mobile.
           {
             id: "personal",
-            label: "Personal space",
+            label: text(messages.groupPersonal),
             sections: [
               profile,
               ...cards
                 .filter((card) => card.personal && !card.group && !card.section)
-                .map((card) => section(card, ChatCircleIcon)),
+                .map((card) => cardSection(card, ChatCircleIcon)),
             ],
           },
         ]),
@@ -167,14 +215,14 @@ export function settingsSections(
       ? [
           {
             id: "administration",
-            label: "Community admin",
+            label: text(messages.groupAdministration),
             sections: administration,
           },
         ]
       : []),
     {
       id: "app",
-      label: "Colmenis",
+      label: text(messages.groupApp),
       sections: [
         identity,
         // Paired command-line tools exist only in the desktop app.
@@ -182,19 +230,19 @@ export function settingsSections(
         ...app.filter((item) => item.id !== "updates"),
         ...cards
           .filter((card) => card.group === "App")
-          .map((card) => section(card)),
+          .map((card) => cardSection(card)),
         ...app.filter((item) => item.id === "updates"),
         ...(developerMode ? [developer] : []),
       ],
     },
     {
       id: "plugins",
-      label: "Plugins",
+      label: text(messages.groupPlugins),
       sections: [
         plugins,
         ...cards
           .filter((card) => card.group === "Plugins")
-          .map((card) => section(card))
+          .map((card) => cardSection(card))
           .sort((a, b) => a.label.localeCompare(b.label)),
       ],
     },
@@ -211,7 +259,7 @@ export function settingsSections(
       label,
       sections: cards
         .filter((card) => card.group === label)
-        .map((card) => section(card)),
+        .map((card) => cardSection(card)),
     })),
   ];
   return {

@@ -445,15 +445,20 @@ fn confirm_protection_storage(
 }
 
 fn protection_upgrade_dialog() -> bool {
+    use crate::i18n::{t, Message};
+    let confirm = t(Message::UpgradeAgentsConfirm);
     let result = rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Warning)
-        .set_title("Upgrade local agents for protection?")
-        .set_description("This is a one-way upgrade for ALL agents on this device. Older Colmenis builds will no longer be able to list, run or remove any of these agents, even after protection is turned off.\n\nDevelopment Colmenis shares these agents with the installed app. Close other Colmenis builds before continuing and keep a compatible build installed. Agent identities and keys will be preserved.\n\nCancel leaves the saved files unchanged.")
-        .set_buttons(rfd::MessageButtons::OkCancelCustom("Upgrade agents".into(), "Cancel".into()))
+        .set_title(t(Message::UpgradeAgentsTitle))
+        .set_description(t(Message::UpgradeAgentsBody))
+        .set_buttons(rfd::MessageButtons::OkCancelCustom(
+            confirm.into(),
+            t(Message::Cancel).into(),
+        ))
         .show();
     // Windows without common-controls-v6 falls back to the standard OK label.
     result == rfd::MessageDialogResult::Ok
-        || result == rfd::MessageDialogResult::Custom("Upgrade agents".into())
+        || result == rfd::MessageDialogResult::Custom(confirm.into())
 }
 
 /// Which running copy of the app runs each agent. Every copy on this machine

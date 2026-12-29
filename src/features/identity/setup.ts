@@ -7,6 +7,63 @@ import type {
 } from "./builderlab-account";
 import { type Restored, restoreKnown } from "./restore-communities";
 import type { Identity } from "./service";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    keyNotSaved: {
+      id: "identity.setup.keyNotSaved",
+      defaultMessage: "Your key could not be saved on this device.",
+    },
+    hasKey: {
+      id: "identity.setup.hasKey",
+      defaultMessage:
+        "This computer already has a different Colmenis key. Sign out of Colmenis on this computer first, or use a different account.",
+    },
+    preparing: {
+      id: "identity.setup.preparing",
+      defaultMessage: "Preparing your identity…",
+    },
+    creating: {
+      id: "identity.setup.creating",
+      defaultMessage: "Creating your key…",
+    },
+    checking: {
+      id: "identity.setup.checking",
+      defaultMessage: "Checking your account…",
+    },
+    linking: {
+      id: "identity.setup.linking",
+      defaultMessage: "Linking your key…",
+    },
+    unlinking: {
+      id: "identity.setup.unlinking",
+      defaultMessage: "Unlinking your old key…",
+    },
+    backingUp: {
+      id: "identity.setup.backingUp",
+      defaultMessage: "Backing up your key…",
+    },
+    finding: {
+      id: "identity.setup.finding",
+      defaultMessage: "Finding communities…",
+    },
+    restoring: {
+      id: "identity.setup.restoring",
+      defaultMessage: "Restoring your communities…",
+    },
+    checkingBackup: {
+      id: "identity.setup.checkingBackup",
+      defaultMessage: "Checking for a backed-up key…",
+    },
+    failed: {
+      id: "identity.setup.failed",
+      defaultMessage: "Setup failed. Try again.",
+    },
+  }),
+);
 
 /**
  * A step may pick where setup rests afterwards, overriding the caller's
@@ -77,7 +134,7 @@ export function boundElsewhere(error: unknown) {
 function viewer(identity: Identity) {
   const state = identity.snapshot();
   if (state.status !== "ready")
-    throw new Error("Your key could not be saved on this device.");
+    throw new Error(activeIntl().formatMessage(messages.keyNotSaved));
   return state.viewer;
 }
 
@@ -87,7 +144,7 @@ function saved(identity: Identity) {
   if (state.status === "ready") return;
   throw new Error(
     (state.status === "missing" && state.error) ||
-      "Your key could not be saved on this device.",
+      activeIntl().formatMessage(messages.keyNotSaved),
   );
 }
 
@@ -98,9 +155,7 @@ function saved(identity: Identity) {
  */
 function vacant(identity: Identity) {
   if (identity.snapshot().status === "ready")
-    throw new Error(
-      "This computer already has a different Colmenis key. Sign out of Colmenis on this computer first, or use a different account.",
-    );
+    throw new Error(activeIntl().formatMessage(messages.hasKey));
 }
 
 /**
@@ -140,7 +195,7 @@ export function keyForAccount(
   account: FirstRunAccount,
 ): SetupStep {
   return {
-    label: "Preparing your identity…",
+    label: activeIntl().formatMessage(messages.preparing),
     run: async () => {
       vacant(identity);
       if (await identity.legacyAvailable().catch(() => false)) {
@@ -154,7 +209,7 @@ export function keyForAccount(
           // A refused save reports its own reason, such as a denied read.
           saved(identity);
           if (viewer(identity) !== linked)
-            throw new Error("Your key could not be saved on this device.");
+            throw new Error(activeIntl().formatMessage(messages.keyNotSaved));
           noteLegacyLink(false);
           return;
         }
@@ -192,7 +247,7 @@ export async function adoptLinkedLegacy(
 /** Creates a key on this device, which the account steps then act on. */
 export function createKey(identity: Identity): SetupStep {
   return {
-    label: "Creating your key…",
+    label: activeIntl().formatMessage(messages.creating),
     run: async () => {
       vacant(identity);
       await identity.create();
@@ -227,7 +282,7 @@ export function checkAccount(
   onDevice?: string,
 ): SetupStep {
   return {
-    label: "Checking your account…",
+    label: activeIntl().formatMessage(messages.checking),
     run: async () => {
       const [pubkey, known] = await Promise.all([
         account.linkedKey(),
@@ -253,7 +308,7 @@ export function linkKey(
   account: FirstRunAccount,
 ): SetupStep {
   return {
-    label: "Linking your key…",
+    label: activeIntl().formatMessage(messages.linking),
     run: () => account.bind(viewer(identity)),
     links: true,
   };
@@ -273,7 +328,7 @@ export function unlinkKey(
   old: string,
 ): SetupStep {
   return {
-    label: "Unlinking your old key…",
+    label: activeIntl().formatMessage(messages.unlinking),
     run: () => account.unbind(old, viewer(identity)),
   };
 }
@@ -289,7 +344,7 @@ export function backUp(
   account: FirstRunAccount,
 ): SetupStep {
   return {
-    label: "Backing up your key…",
+    label: activeIntl().formatMessage(messages.backingUp),
     backup: true,
     run: () => account.backUp(viewer(identity)),
   };
@@ -304,7 +359,7 @@ export function backUp(
  */
 export function keepBackup(identity: Identity): SetupStep {
   return {
-    label: "Backing up your key…",
+    label: activeIntl().formatMessage(messages.backingUp),
     run: async () => {
       if ((await identity.backup.ready()).builderlab)
         await identity
@@ -331,7 +386,7 @@ export function findCommunities(
   onCreatable?: (list: CommunityList | undefined) => void,
 ): SetupStep {
   return {
-    label: "Finding communities…",
+    label: activeIntl().formatMessage(messages.finding),
     run: () =>
       account.communityList().then(
         (list) => {
@@ -360,7 +415,7 @@ export function checkCreation(
   onChecked: (list: CommunityList | undefined) => void,
 ): SetupStep {
   return {
-    label: "Finding communities…",
+    label: activeIntl().formatMessage(messages.finding),
     run: async () => {
       try {
         const [bound, list] = await Promise.all([
@@ -389,7 +444,7 @@ export function restoreCommunities(
   decide: (outcomes: readonly Restored[]) => Resting | undefined,
 ): SetupStep {
   return {
-    label: "Restoring your communities…",
+    label: activeIntl().formatMessage(messages.restoring),
     run: async () =>
       decide(
         await restoreKnown(known, communities, {
@@ -414,7 +469,7 @@ export function checkBackup(
   onListed: (pubkeys: readonly string[] | undefined, failed?: true) => void,
 ): SetupStep {
   return {
-    label: "Checking for a backed-up key…",
+    label: activeIntl().formatMessage(messages.checkingBackup),
     run: () =>
       account.backupStatus().then(
         (listed) => onListed(listed === "unavailable" ? undefined : listed),
@@ -460,7 +515,9 @@ export function createSetup() {
         publish({
           status: "failed",
           error:
-            error instanceof Error ? error.message : "Setup failed. Try again.",
+            error instanceof Error
+              ? error.message
+              : activeIntl().formatMessage(messages.failed),
           retryable: !(
             error instanceof Error &&
             "retryable" in error &&

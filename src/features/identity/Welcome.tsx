@@ -32,7 +32,7 @@ import {
 } from "../communities/join";
 import { createJoinJournal, JournalError } from "../communities/join-journal";
 import type { Communities, PersonalProfile } from "../communities/service";
-import { SIGN_IN_TIMED_OUT } from "../federated-identity/CommunitySignIn";
+import { isSignInTimedOut } from "../federated-identity/CommunitySignIn";
 import type { SignInOptions } from "../federated-identity/service";
 import { readErrorKind } from "../relay/errors";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
@@ -108,12 +108,203 @@ import {
 } from "./sign-in-requests";
 import { WelcomeBack } from "./WelcomeBack";
 import { WireframeScreen } from "./Wireframe";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    wrongAccount: {
+      id: "onboarding.welcome.wrongAccount",
+      defaultMessage:
+        "You signed in to a different Builderlab account than the one whose key Colmenis restarted to restore. Use a different account to sign in to that one.",
+    },
+    noSignIn: {
+      id: "onboarding.welcome.noSignIn",
+      defaultMessage: "This Colmenis build has no Builderlab sign-in.",
+    },
+    signingIn: {
+      id: "onboarding.welcome.signingIn",
+      defaultMessage: "Signing in…",
+    },
+    noRestart: {
+      id: "onboarding.welcome.noRestart",
+      defaultMessage:
+        "Colmenis didn’t restart. Quit and reopen Colmenis to finish.",
+    },
+    checkingAccount: {
+      id: "onboarding.welcome.checkingAccount",
+      defaultMessage: "Checking your account…",
+    },
+    preparing: {
+      id: "onboarding.welcome.preparing",
+      defaultMessage: "Preparing your identity…",
+    },
+    opening: {
+      id: "onboarding.welcome.opening",
+      defaultMessage: "Opening Colmenis…",
+    },
+    keyNotSaved: {
+      id: "onboarding.welcome.keyNotSaved",
+      defaultMessage: "Your key could not be saved on this device.",
+    },
+    signInAgain: {
+      id: "onboarding.welcome.signInAgain",
+      defaultMessage: "Sign in again to finish backing up your key.",
+    },
+    signInAs: {
+      id: "onboarding.welcome.signInAs",
+      defaultMessage: "Sign in as {email} to back up this key.",
+    },
+    joinFinishFailed: {
+      id: "onboarding.welcome.joinFinishFailed",
+      defaultMessage: "Couldn’t finish joining",
+    },
+    joinFailed: {
+      id: "onboarding.welcome.joinFailed",
+      defaultMessage: "Couldn’t join community",
+    },
+    unreachable: {
+      id: "onboarding.welcome.unreachable",
+      defaultMessage:
+        "Could not reach the relay. Check your connection and try again.",
+    },
+    notReady: {
+      id: "onboarding.welcome.notReady",
+      defaultMessage: "Your saved communities aren’t ready yet.",
+    },
+    needsInvite: {
+      id: "onboarding.welcome.needsInvite",
+      defaultMessage: "This community needs an invite",
+    },
+    inviteDetail: {
+      id: "onboarding.welcome.inviteDetail",
+      defaultMessage:
+        "{host} admits members by invite, and this key has none yet. Enter an invite code, or send your public key to a community administrator so they can add you, then try again.",
+    },
+    replaceTitle: {
+      id: "onboarding.welcome.replaceTitle",
+      defaultMessage: "A different account is saved on this computer",
+    },
+    replaceBackedUp: {
+      id: "onboarding.welcome.replaceBackedUp",
+      defaultMessage:
+        "Replacing it removes that account from this computer to continue with the one you just signed in to. {backedUp, select, true {Its key was backed up in Builderlab: sign in to that account again to restore it.} other {Its key may not be backed up: copy its private key first, or you could lose that account.}}",
+    },
+    cancel: { id: "onboarding.welcome.cancel", defaultMessage: "Cancel" },
+    replace: { id: "onboarding.welcome.replace", defaultMessage: "Replace" },
+    haveKey: {
+      id: "onboarding.welcome.haveKey",
+      defaultMessage: "I have my key",
+    },
+    switchFailed: {
+      id: "onboarding.welcome.switchFailed",
+      defaultMessage: "Couldn’t switch accounts. Try again.",
+    },
+    identityTitle: {
+      id: "onboarding.welcome.identityTitle",
+      defaultMessage: "Your Colmenis identity",
+    },
+    openingIdentity: {
+      id: "onboarding.welcome.openingIdentity",
+      defaultMessage: "Opening your saved identity…",
+    },
+    unreadable: {
+      id: "onboarding.welcome.unreadable",
+      defaultMessage:
+        "Colmenis can’t read the key saved on this computer, so it can’t open with it or copy it. Trying again won’t change that.",
+    },
+    removeFromDevice: {
+      id: "onboarding.welcome.removeFromDevice",
+      defaultMessage: "Remove from device",
+    },
+    removeTitle: {
+      id: "onboarding.welcome.removeTitle",
+      defaultMessage: "Remove the unreadable key?",
+    },
+    removeDescription: {
+      id: "onboarding.welcome.removeDescription",
+      defaultMessage:
+        "This deletes it from this computer’s secure storage, signs you out of your organizations and restarts Colmenis. Then sign in to restore your account’s key from its backup, or enter your private key. Without a backup or a copy, that identity can’t be recovered.",
+    },
+    retryStorage: {
+      id: "onboarding.welcome.retryStorage",
+      defaultMessage: "Retry secure storage access",
+    },
+    joinTitle: {
+      id: "onboarding.welcome.joinTitle",
+      defaultMessage: "Join a community",
+    },
+    joinIntro: {
+      id: "onboarding.welcome.joinIntro",
+      defaultMessage:
+        "Enter a community address or an invite link to continue.",
+    },
+    tagline: {
+      id: "onboarding.welcome.tagline",
+      defaultMessage: "Your people, your agents, one place.",
+    },
+    signIn: { id: "onboarding.welcome.signIn", defaultMessage: "Sign in" },
+    createAccount: {
+      id: "onboarding.welcome.createAccount",
+      defaultMessage: "Create account",
+    },
+    continueWithout: {
+      id: "onboarding.welcome.continueWithout",
+      defaultMessage: "Continue without signing in",
+    },
+    otherOptions: {
+      id: "onboarding.welcome.otherOptions",
+      defaultMessage: "Other options",
+    },
+    setupFailed: {
+      id: "onboarding.welcome.setupFailed",
+      defaultMessage: "Couldn’t finish setup",
+    },
+    keySaved: {
+      id: "onboarding.welcome.keySaved",
+      defaultMessage: "Your key is saved on this device.",
+    },
+    signOutFailed: {
+      id: "onboarding.welcome.signOutFailed",
+      defaultMessage: "Couldn’t sign out",
+    },
+    signInFailed: {
+      id: "onboarding.welcome.signInFailed",
+      defaultMessage: "Couldn’t sign in",
+    },
+    finishTitle: {
+      id: "onboarding.welcome.finishTitle",
+      defaultMessage: "Finish in your browser",
+    },
+    finishIntro: {
+      id: "onboarding.welcome.finishIntro",
+      defaultMessage:
+        "Finish signing in there, then come back and choose Continue.",
+    },
+    back: { id: "onboarding.welcome.back", defaultMessage: "Back" },
+    continue: { id: "onboarding.welcome.continue", defaultMessage: "Continue" },
+    unlinked: {
+      id: "onboarding.welcome.unlinked",
+      defaultMessage:
+        "Your key is saved on this device, but it isn’t linked to your account or backed up yet.",
+    },
+    switchAccount: {
+      id: "onboarding.welcome.switchAccount",
+      defaultMessage: "Use a different account",
+    },
+    continueNoBackup: {
+      id: "onboarding.welcome.continueNoBackup",
+      defaultMessage: "Continue without backup",
+    },
+    retry: { id: "onboarding.welcome.retry", defaultMessage: "Try again" },
+  }),
+);
 
 /** How long a replaced key's sign-out may take to restart Colmenis before setup says so. */
 const RESTART_WAIT_MS = 30_000;
 /** The sign-in after Replace's restart reached an account other than the one it replaced the key for. */
-const WRONG_ACCOUNT =
-  "You signed in to a different Builderlab account than the one whose key Colmenis restarted to restore. Use a different account to sign in to that one.";
+const wrongAccount = () => activeIntl().formatMessage(messages.wrongAccount);
 
 /**
  * The signed-in account: the development seed when a dev server set one
@@ -199,6 +390,7 @@ export function Welcome({
   // would finish them as the account just left: armed by Use a different
   // account, kept by every restart, cleared once one completes.
   const switching = useRef(false);
+  const intl = activeIntl();
   const [login] = useState(() =>
     createFirstRunLogin(
       (signal) => {
@@ -206,9 +398,7 @@ export function Welcome({
         signup.current = false;
         return connect
           ? connect(signal, { signup: create, forceLogin: switching.current })
-          : Promise.reject(
-              new Error("This Colmenis build has no Builderlab sign-in."),
-            );
+          : Promise.reject(new Error(intl.formatMessage(messages.noSignIn)));
       },
       federatedIdentity &&
         ((held) => releaseFirstRunSession(federatedIdentity, held.revision)),
@@ -372,7 +562,7 @@ export function Welcome({
         : progress.status === "idle"
           ? state.status === "ready" && !keyLanding
             ? undefined
-            : auth.error === SIGN_IN_TIMED_OUT
+            : isSignInTimedOut(auth.error)
               ? "auth-timeout"
               : auth.error
                 ? "auth-error"
@@ -442,7 +632,7 @@ export function Welcome({
    * progress page until the restart, or fails if none comes.
    */
   const replaceKey = (linked: string | undefined): SetupStep => ({
-    label: "Signing in…",
+    label: intl.formatMessage(messages.signingIn),
     run: async () => {
       const withdraw = requestSignInAfterRestart(linked);
       try {
@@ -452,9 +642,7 @@ export function Welcome({
         throw new Error(signOutFailure(reason));
       }
       await new Promise((settle) => setTimeout(settle, RESTART_WAIT_MS));
-      throw new Error(
-        "Colmenis didn’t restart. Quit and reopen Colmenis to finish.",
-      );
+      throw new Error(intl.formatMessage(messages.noRestart));
     },
   });
   if (inApp && viewer) {
@@ -525,9 +713,9 @@ export function Welcome({
       ...(expected
         ? [
             {
-              label: "Checking your account…",
+              label: intl.formatMessage(messages.checkingAccount),
               run: async () => {
-                if (checkedKey !== expected) throw new Error(WRONG_ACCOUNT);
+                if (checkedKey !== expected) throw new Error(wrongAccount());
               },
             },
           ]
@@ -538,7 +726,7 @@ export function Welcome({
         setBackupUnknown(!!failed);
       }),
       {
-        label: "Preparing your identity…",
+        label: intl.formatMessage(messages.preparing),
         run: async () => {
           // The account's key, with no backup and not on this device, may be
           // the classic app's: a first run linked it, then stopped before saving it.
@@ -557,7 +745,7 @@ export function Welcome({
             communities.snapshot().memberships.length > 0
               ? [
                   {
-                    label: "Opening Colmenis…",
+                    label: intl.formatMessage(messages.opening),
                     run: async () => {
                       enterApp();
                       return { status: "idle" };
@@ -587,9 +775,7 @@ export function Welcome({
                 // The key here now: Try again links what is on the device.
                 const here = identity.snapshot();
                 if (here.status !== "ready")
-                  throw new Error(
-                    "Your key could not be saved on this device.",
-                  );
+                  throw new Error(intl.formatMessage(messages.keyNotSaved));
                 try {
                   await current.bind(here.viewer);
                 } catch (error) {
@@ -622,7 +808,7 @@ export function Welcome({
   };
   /** Rests where setup ends, as when the account check found its key here. */
   const settled: SetupStep = {
-    label: "Preparing your identity…",
+    label: intl.formatMessage(messages.preparing),
     run: async () => ({ status: "done" }),
   };
   /**
@@ -748,12 +934,12 @@ export function Welcome({
         if (expired) {
           await login.signIn();
           if (login.snapshot().status !== "signed-in")
-            throw new Error("Sign in again to finish backing up your key.");
+            throw new Error(intl.formatMessage(messages.signInAgain));
           const credential = login.credential();
           if (credential.account.subject !== original.subject) {
             login.cancel();
             throw new Error(
-              `Sign in as ${original.email} to back up this key.`,
+              intl.formatMessage(messages.signInAs, { email: original.email }),
             );
           }
           currentAccount = account(credential, identity);
@@ -871,7 +1057,7 @@ export function Welcome({
       await finishJoin(step);
     } catch (error) {
       setJoinError({
-        title: "Couldn’t finish joining",
+        title: intl.formatMessage(messages.joinFinishFailed),
         error: error instanceof Error ? error.message : String(error),
         admitted: step,
       });
@@ -893,17 +1079,18 @@ export function Welcome({
     consent: JoinConsent,
     code: string,
   ) => {
-    const fail = (error: string, title = "Couldn’t join community") =>
-      setJoinError({ title, error });
-    const unreachable = () =>
-      fail("Could not reach the relay. Check your connection and try again.");
+    const fail = (
+      error: string,
+      title = intl.formatMessage(messages.joinFailed),
+    ) => setJoinError({ title, error });
+    const unreachable = () => fail(intl.formatMessage(messages.unreachable));
     const client = communities.snapshot();
     if (client.status !== "ready")
-      return fail(client.error ?? "Your saved communities aren’t ready yet.");
+      return fail(client.error ?? intl.formatMessage(messages.notReady));
     const needsInvite = (codeError?: string) =>
       setJoinError({
-        title: "This community needs an invite",
-        error: `${found.host} admits members by invite, and this key has none yet. Enter an invite code, or send your public key to a community administrator so they can add you, then try again.`,
+        title: intl.formatMessage(messages.needsInvite),
+        error: intl.formatMessage(messages.inviteDetail, { host: found.host }),
         denied: { found, consent },
         codeError,
       });
@@ -1032,18 +1219,18 @@ export function Welcome({
         // Cancel leaves this device as it was, signed out of the new account.
         return (
           <>
-            <SetupProgress label="Signing in…" />
+            <SetupProgress label={intl.formatMessage(messages.signingIn)} />
             <AlertDialog
-              title="A different account is saved on this computer"
-              description={
-                replacingBackedUp
-                  ? "Replacing it removes that account from this computer to continue with the one you just signed in to. Its key was backed up in Builderlab: sign in to that account again to restore it."
-                  : "Replacing it removes that account from this computer to continue with the one you just signed in to. Its key may not be backed up: copy its private key first, or you could lose that account."
-              }
+              title={intl.formatMessage(messages.replaceTitle)}
+              description={intl.formatMessage(messages.replaceBackedUp, {
+                backedUp: String(replacingBackedUp),
+              })}
               onClose={switchAccount}
               actions={
                 <>
-                  <Button onClick={switchAccount}>Cancel</Button>
+                  <Button onClick={switchAccount}>
+                    {intl.formatMessage(messages.cancel)}
+                  </Button>
                   <Button
                     variant="destructive"
                     disabled={
@@ -1052,7 +1239,7 @@ export function Welcome({
                     }
                     onClick={() => void setup.start([replaceKey(linked)])}
                   >
-                    Replace
+                    {intl.formatMessage(messages.replace)}
                   </Button>
                 </>
               }
@@ -1065,7 +1252,7 @@ export function Welcome({
                   />
                   <div className="mt-6">
                     <Checkbox
-                      label="I have my key"
+                      label={intl.formatMessage(messages.haveKey)}
                       checked={replacingHaveKey}
                       disabled={!replacingKeyKept}
                       onCheckedChange={setReplacingHaveKey}
@@ -1099,7 +1286,7 @@ export function Welcome({
                 void identity
                   .signOut({ wipe: false, removeAgents: false })
                   .catch(() =>
-                    setSwitchError("Couldn’t switch accounts. Try again."),
+                    setSwitchError(intl.formatMessage(messages.switchFailed)),
                   );
               }}
             />
@@ -1182,25 +1369,24 @@ export function Welcome({
               tabIndex={-1}
               className="text-heading text-standard"
             >
-              Your Colmenis identity
+              {intl.formatMessage(messages.identityTitle)}
             </h1>
             {state.status === "loading" ? (
-              <p role="status">Opening your saved identity…</p>
+              <p role="status">
+                {intl.formatMessage(messages.openingIdentity)}
+              </p>
             ) : state.error === MALFORMED_IDENTITY ? (
               // Reading it again gets the same bytes: only removing it, which
               // restarts into first run's restore or import, gets past it.
               <>
-                <p role="alert">
-                  Colmenis can’t read the key saved on this computer, so it
-                  can’t open with it or copy it. Trying again won’t change that.
-                </p>
+                <p role="alert">{intl.formatMessage(messages.unreadable)}</p>
                 <Button onClick={() => setRemovingKey({ pending: false })}>
-                  Remove from device
+                  {intl.formatMessage(messages.removeFromDevice)}
                 </Button>
                 {removingKey && (
                   <AlertDialog
-                    title="Remove the unreadable key?"
-                    description="This deletes it from this computer’s secure storage, signs you out of your organizations and restarts Colmenis. Then sign in to restore your account’s key from its backup, or enter your private key. Without a backup or a copy, that identity can’t be recovered."
+                    title={intl.formatMessage(messages.removeTitle)}
+                    description={intl.formatMessage(messages.removeDescription)}
                     pending={removingKey.pending}
                     onClose={() => setRemovingKey(undefined)}
                     actions={
@@ -1209,7 +1395,7 @@ export function Welcome({
                           disabled={removingKey.pending}
                           onClick={() => setRemovingKey(undefined)}
                         >
-                          Cancel
+                          {intl.formatMessage(messages.cancel)}
                         </Button>
                         <Button
                           variant="destructive"
@@ -1226,7 +1412,7 @@ export function Welcome({
                               );
                           }}
                         >
-                          Remove from device
+                          {intl.formatMessage(messages.removeFromDevice)}
                         </Button>
                       </>
                     }
@@ -1241,7 +1427,7 @@ export function Welcome({
               <>
                 <p role="alert">{state.error}</p>
                 <Button onClick={() => void identity.retry()}>
-                  Retry secure storage access
+                  {intl.formatMessage(messages.retryStorage)}
                 </Button>
               </>
             )}
@@ -1275,10 +1461,10 @@ export function Welcome({
               ref={focusCommunityHeading}
               className="text-heading text-standard"
             >
-              Join a community
+              {intl.formatMessage(messages.joinTitle)}
             </h1>
             <p className="text-body-sm text-subtle">
-              Enter a community address or an invite link to continue.
+              {intl.formatMessage(messages.joinIntro)}
             </p>
           </>
         }
@@ -1317,7 +1503,7 @@ export function Welcome({
               <OnboardingWordmark />
             </h1>
             <p className={styles.tagline}>
-              Your people, your agents, one place.
+              {intl.formatMessage(messages.tagline)}
             </p>
           </>
         }
@@ -1329,7 +1515,9 @@ export function Welcome({
             disabled={restoring}
             onClick={() => start(!returning)}
           >
-            {returning ? "Sign in" : "Create account"}
+            {intl.formatMessage(
+              returning ? messages.signIn : messages.createAccount,
+            )}
           </Button>
         )}
         {keyLanding ? (
@@ -1344,7 +1532,7 @@ export function Welcome({
               enterApp();
             }}
           >
-            Continue without signing in
+            {intl.formatMessage(messages.continueWithout)}
           </Button>
         ) : (
           <>
@@ -1355,7 +1543,9 @@ export function Welcome({
                 disabled={restoring}
                 onClick={() => start(returning)}
               >
-                {returning ? "Create account" : "Sign in"}
+                {intl.formatMessage(
+                  returning ? messages.createAccount : messages.signIn,
+                )}
               </Button>
             )}
             <Button
@@ -1376,7 +1566,7 @@ export function Welcome({
                 })
               }
             >
-              Other options
+              {intl.formatMessage(messages.otherOptions)}
             </Button>
           </>
         )}
@@ -1482,13 +1672,13 @@ export function Welcome({
         paused(progress.at)
       ) : progress.status === "failed" ? (
         <Failure
-          title="Couldn’t finish setup"
+          title={intl.formatMessage(messages.setupFailed)}
           error={progress.error}
           note={
             blocked
-              ? UNLINKED_NOTE
+              ? intl.formatMessage(messages.unlinked)
               : failedAfterKey
-                ? "Your key is saved on this device."
+                ? intl.formatMessage(messages.keySaved)
                 : undefined
           }
           // After a Builderlab sign-in the way out signs out of it, so the
@@ -1501,7 +1691,7 @@ export function Welcome({
             !progress.retryable ||
             progress.unsupportedBackup ||
             progress.bound ||
-            progress.error === WRONG_ACCOUNT
+            progress.error === wrongAccount()
               ? undefined
               : () => void setup.retry()
           }
@@ -1511,11 +1701,13 @@ export function Welcome({
               : undefined
           }
         />
-      ) : auth.error === SIGN_IN_TIMED_OUT ? (
+      ) : isSignInTimedOut(auth.error) ? (
         <FinishInBrowser onContinue={resumeSignIn} onBack={backToLanding} />
       ) : auth.error ? (
         <Failure
-          title={auth.retrySignOut ? "Couldn’t sign out" : "Couldn’t sign in"}
+          title={intl.formatMessage(
+            auth.retrySignOut ? messages.signOutFailed : messages.signInFailed,
+          )}
           error={auth.error}
           onBack={backToLanding}
           onRetry={
@@ -1556,6 +1748,7 @@ function FinishInBrowser({
   onContinue: () => void;
   onBack: () => void;
 }) {
+  const intl = activeIntl();
   return (
     <>
       <h1
@@ -1563,16 +1756,19 @@ function FinishInBrowser({
         tabIndex={-1}
         className="text-heading text-standard"
       >
-        Finish in your browser
+        {intl.formatMessage(messages.finishTitle)}
       </h1>
       <p className="text-body text-subtle">
-        Finish signing in there, then come back and choose Continue.
+        {intl.formatMessage(messages.finishIntro)}
       </p>
       {/* Footer order: secondary first, primary last. */}
       <div data-onboarding-actions="">
-        <OnboardingBack onClick={onBack} aria-label="Back" />
+        <OnboardingBack
+          onClick={onBack}
+          aria-label={intl.formatMessage(messages.back)}
+        />
         <Button variant="prominent" size="lg" onClick={onContinue}>
-          Continue
+          {intl.formatMessage(messages.continue)}
         </Button>
       </div>
     </>
@@ -1610,15 +1806,12 @@ function npubOf(state: ReturnType<Identity["snapshot"]>) {
  * which needs a linked key. The page has no way past it but Try again, where
  * another attempt can help, or leaving through Use a different account.
  */
-const UNLINKED_NOTE =
-  "Your key is saved on this device, but it isn’t linked to your account or backed up yet.";
-
 function Failure({
   title,
   error,
   note,
   onBack,
-  backLabel = "Back",
+  backLabel,
   publicKey,
   invite,
   onRetry,
@@ -1647,6 +1840,7 @@ function Failure({
   /** Which action is in flight: Try again's read, or the code's claim. */
   busy?: "read" | "code" | undefined;
 }) {
+  const intl = activeIntl();
   return (
     <>
       <h1
@@ -1675,7 +1869,7 @@ function Failure({
           <OnboardingBack
             onClick={onBack}
             disabled={!!busy}
-            aria-label={backLabel}
+            aria-label={backLabel ?? intl.formatMessage(messages.back)}
           />
         )}
         {onSwitchAccount && (
@@ -1686,12 +1880,12 @@ function Failure({
             onClick={onSwitchAccount}
             disabled={!!busy}
           >
-            Use a different account
+            {intl.formatMessage(messages.switchAccount)}
           </Button>
         )}
         {onContinue && (
           <Button variant="prominent" size="lg" onClick={onContinue}>
-            Continue without backup
+            {intl.formatMessage(messages.continueNoBackup)}
           </Button>
         )}
         {onRetry && (
@@ -1704,7 +1898,7 @@ function Failure({
             loading={busy === "read"}
             disabled={busy === "code"}
           >
-            Try again
+            {intl.formatMessage(messages.retry)}
           </Button>
         )}
       </div>

@@ -1,6 +1,63 @@
 import { requestLeave, type LeaveOutcome } from "./api";
 import type { PurgeFailure } from "./device-state";
 import type { Communities, Membership } from "./service";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    removed: {
+      id: "onboarding.departure.removed",
+      defaultMessage:
+        "{name} was removed from this device. Your membership wasn’t changed. You can add it again later.{residue, select, true { Some saved data couldn’t be cleared.} other {}}",
+    },
+    absent: {
+      id: "onboarding.departure.absent",
+      defaultMessage:
+        "You were no longer a member of {name}, so it was removed from this device.{residue, select, true { Some saved data couldn’t be cleared.} other {}}",
+    },
+    banned: {
+      id: "onboarding.departure.banned",
+      defaultMessage:
+        "You’re currently banned from {name}, so the leave was refused. It was removed from this device and can be added again by its URL if access is restored.{residue, select, true { Some saved data couldn’t be cleared.} other {}}",
+    },
+    left: {
+      id: "onboarding.departure.left",
+      defaultMessage:
+        "Left {name}.{residue, select, true { Some saved data couldn’t be cleared.} other {}}",
+    },
+    removeFailed: {
+      id: "onboarding.departure.removeFailed",
+      defaultMessage:
+        "Couldn’t remove {name} from this device{hasReason, select, true { ({reason})} other {}}. Try again.",
+    },
+    cleanupAbsent: {
+      id: "onboarding.departure.cleanupAbsent",
+      defaultMessage:
+        "The relay no longer had a membership for {name}, but this device couldn’t finish removing it{hasReason, select, true { ({reason})} other {}}. Try again.",
+    },
+    cleanupBanned: {
+      id: "onboarding.departure.cleanupBanned",
+      defaultMessage:
+        "The leave was refused because you’re currently banned from {name}, and this device couldn’t finish removing it{hasReason, select, true { ({reason})} other {}}. Try again.",
+    },
+    cleanupLeft: {
+      id: "onboarding.departure.cleanupLeft",
+      defaultMessage:
+        "Left {name}, but this device couldn’t finish cleaning up{hasReason, select, true { ({reason})} other {}}. Leave it again to finish.",
+    },
+    ownerLeave: {
+      id: "onboarding.departure.ownerLeave",
+      defaultMessage: "The relay owner can’t leave {name}.",
+    },
+    leaveFailed: {
+      id: "onboarding.departure.leaveFailed",
+      defaultMessage:
+        "Couldn’t leave {name}. Check your connection and try again.",
+    },
+  }),
+);
 
 export class CommunityDepartureError extends Error {
   constructor(
@@ -128,8 +185,10 @@ export function departureFailureText(
 }
 
 export function removedFromDeviceText(name: string, residue: boolean) {
-  const result = `${name} was removed from this device. Your membership wasn’t changed. You can add it again later.`;
-  return residue ? `${result} Some saved data couldn’t be cleared.` : result;
+  return activeIntl().formatMessage(messages.removed, {
+    name,
+    residue: String(residue),
+  });
 }
 
 /** What the relay settled, plus whether any saved data outlived the purge. */
@@ -138,19 +197,24 @@ export function leftCommunityText(
   outcome: LeaveOutcome,
   residue: boolean,
 ) {
-  const settled =
+  return activeIntl().formatMessage(
     outcome === "already-absent"
-      ? `You were no longer a member of ${name}, so it was removed from this device.`
+      ? messages.absent
       : outcome === "access-revoked"
-        ? `You’re currently banned from ${name}, so the leave was refused. It was removed from this device and can be added again by its URL if access is restored.`
-        : `Left ${name}.`;
-  return residue ? `${settled} Some saved data couldn’t be cleared.` : settled;
+        ? messages.banned
+        : messages.left,
+    { name, residue: String(residue) },
+  );
 }
 
 export function deviceRemovalFailureText(name: string, error: unknown) {
   const reason =
     wordsOf(error instanceof Error ? error.cause : undefined) || wordsOf(error);
-  return `Couldn’t remove ${name} from this device${reason ? ` (${reason.replace(/\.$/, "")})` : ""}. Try again.`;
+  return activeIntl().formatMessage(messages.removeFailed, {
+    name,
+    hasReason: String(!!reason),
+    reason: reason.replace(/\.$/, ""),
+  });
 }
 
 /** The relay has answered; only the device record failed before it changed. */
@@ -162,12 +226,14 @@ export function leaveCleanupFailureText(
   const reason = (
     wordsOf(error instanceof Error ? error.cause : undefined) || wordsOf(error)
   ).replace(/\.$/, "");
-  const details = reason ? ` (${reason})` : "";
-  if (outcome === "already-absent")
-    return `The relay no longer had a membership for ${name}, but this device couldn’t finish removing it${details}. Try again.`;
-  if (outcome === "access-revoked")
-    return `The leave was refused because you’re currently banned from ${name}, and this device couldn’t finish removing it${details}. Try again.`;
-  return `Left ${name}, but this device couldn’t finish cleaning up${details}. Leave it again to finish.`;
+  return activeIntl().formatMessage(
+    outcome === "already-absent"
+      ? messages.cleanupAbsent
+      : outcome === "access-revoked"
+        ? messages.cleanupBanned
+        : messages.cleanupLeft,
+    { name, hasReason: String(!!reason), reason },
+  );
 }
 
 const OWNER_REFUSAL = "invalid: relay owner cannot leave";
@@ -184,8 +250,10 @@ export function leaveUnsettled(error: unknown) {
 
 export function leaveCommunityFailureText(name: string, error: unknown) {
   const reason = error instanceof Error ? error.message : "";
-  if (reason === OWNER_REFUSAL) return `The relay owner can’t leave ${name}.`;
-  return `Couldn’t leave ${name}. Check your connection and try again.`;
+  const intl = activeIntl();
+  if (reason === OWNER_REFUSAL)
+    return intl.formatMessage(messages.ownerLeave, { name });
+  return intl.formatMessage(messages.leaveFailed, { name });
 }
 
 const wordsOf = (error: unknown) =>

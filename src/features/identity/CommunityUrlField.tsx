@@ -5,6 +5,30 @@ import { parsePastedInvite } from "../communities/invite-link";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Field } from "../../shared/design-system/ui/Field";
 import { Input } from "../../shared/design-system/ui/Input";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    label: {
+      id: "onboarding.communityUrl.label",
+      defaultMessage: "Community address or invite link",
+    },
+    invalid: {
+      id: "onboarding.communityUrl.invalid",
+      defaultMessage: "Enter a community address or invite link.",
+    },
+    placeholder: {
+      id: "onboarding.communityUrl.placeholder",
+      defaultMessage: "Paste a link or address",
+    },
+    continue: {
+      id: "onboarding.communityUrl.continue",
+      defaultMessage: "Continue",
+    },
+  }),
+);
 
 /**
  * A typed address (a bare host is a secure relay) with no code, else an invite
@@ -47,6 +71,7 @@ export function CommunityUrlField({
   /** Continue fills the width right under the field, for a card whose only step this is. */
   stacked?: boolean;
 }) {
+  const intl = activeIntl();
   const [invalid, setInvalid] = useState(false);
   const entered = enteredCommunity(url);
   const submit = () => {
@@ -58,17 +83,15 @@ export function CommunityUrlField({
       <div className="flex flex-col gap-12">
         <div className="min-w-0 w-full">
           <Field
-            label="Community address or invite link"
-            error={
-              invalid ? "Enter a community address or invite link." : undefined
-            }
+            label={intl.formatMessage(messages.label)}
+            error={invalid ? intl.formatMessage(messages.invalid) : undefined}
             disabled={disabled}
           >
             <Input
               inputMode="url"
               autoComplete="off"
               spellCheck={false}
-              placeholder="Paste a link or address"
+              placeholder={intl.formatMessage(messages.placeholder)}
               value={url}
               disabled={disabled}
               onChange={(event) => {
@@ -93,7 +116,7 @@ export function CommunityUrlField({
               disabled={disabled}
               onClick={submit}
             >
-              Continue
+              {intl.formatMessage(messages.continue)}
             </Button>
           </div>
         ) : (
@@ -105,7 +128,7 @@ export function CommunityUrlField({
               disabled={disabled}
               onClick={submit}
             >
-              Continue
+              {intl.formatMessage(messages.continue)}
             </Button>
           </div>
         )}

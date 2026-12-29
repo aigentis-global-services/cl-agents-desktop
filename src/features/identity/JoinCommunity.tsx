@@ -3,6 +3,40 @@ import { Button } from "../../shared/design-system/ui/Button";
 import type { OwnedCommunity } from "./builderlab-account";
 import { CommunityUrlField } from "./CommunityUrlField";
 import { OnboardingScreen } from "./OnboardingScreen";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    title: {
+      id: "onboarding.join.title",
+      defaultMessage: "Connect to a community",
+    },
+    intro: {
+      id: "onboarding.join.intro",
+      defaultMessage: "Communities are where you work with people and agents.",
+    },
+    introWithCreate: {
+      id: "onboarding.join.introWithCreate",
+      defaultMessage:
+        "Communities are where you work with people and agents. Join an existing one or create your own.",
+    },
+    owned: {
+      id: "onboarding.join.owned",
+      defaultMessage: "Communities you own",
+    },
+    connectTo: {
+      id: "onboarding.join.connectTo",
+      defaultMessage: "Connect to {host}",
+    },
+    connect: { id: "onboarding.join.connect", defaultMessage: "Connect" },
+    create: {
+      id: "onboarding.join.create",
+      defaultMessage: "Or create a community",
+    },
+  }),
+);
 
 /**
  * First-run landing after setup. The community URL is the live action; a
@@ -24,6 +58,7 @@ export function JoinCommunity({
   /** Offers Create a community, where the account may create one. */
   onCreate?: (() => void) | undefined;
 }) {
+  const intl = activeIntl();
   // The in-app Connect to a community landing's layout (CommunityLanding).
   return (
     <OnboardingScreen
@@ -35,21 +70,22 @@ export function JoinCommunity({
             tabIndex={-1}
             className="text-heading text-standard"
           >
-            Connect to a community
+            {intl.formatMessage(messages.title)}
           </h1>
           <p className="m-0 text-body text-subtle">
-            Communities are where you work with people and agents.
-            {onCreate ? " Join an existing one or create your own." : ""}
+            {intl.formatMessage(
+              onCreate ? messages.introWithCreate : messages.intro,
+            )}
           </p>
           <div className="mt-10 mb-6 grid w-full max-w-md gap-10 text-left">
             {owned.length > 0 && (
               // min-w-0 keeps a long hostname truncating rather than widening the grid.
               <div className="flex min-w-0 flex-col gap-2">
                 <h2 className="m-0 text-body text-subtle">
-                  Communities you own
+                  {intl.formatMessage(messages.owned)}
                 </h2>
                 <ul
-                  aria-label="Communities you own"
+                  aria-label={intl.formatMessage(messages.owned)}
                   className="m-0 flex list-none flex-col gap-3 p-0"
                 >
                   {owned.map(({ host, url: origin }) => (
@@ -59,10 +95,12 @@ export function JoinCommunity({
                         {host}
                       </p>
                       <Button
-                        aria-label={`Connect to ${host}`}
+                        aria-label={intl.formatMessage(messages.connectTo, {
+                          host,
+                        })}
                         onClick={() => onFind(origin)}
                       >
-                        Connect
+                        {intl.formatMessage(messages.connect)}
                       </Button>
                     </li>
                   ))}
@@ -83,7 +121,7 @@ export function JoinCommunity({
                   data-return-focus="create"
                   onClick={onCreate}
                 >
-                  Or create a community
+                  {intl.formatMessage(messages.create)}
                 </Button>
               )}
             </div>

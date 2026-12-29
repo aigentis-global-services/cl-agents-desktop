@@ -1,5 +1,32 @@
 import type { MessageDensity, MessageWidth } from "../shared/theme/service";
 import styles from "./AppearancePreview.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    settingsAppearancePreview: {
+      id: "settings.appearance.preview",
+      defaultMessage: "Appearance preview",
+    },
+    settingsAppearancePreviewCaption: {
+      id: "settings.appearance.previewCaption",
+      defaultMessage:
+        "Illustrated preview of your current mode, accent, contrast, and {layout}",
+    },
+    settingsAppearancePreviewCompact: {
+      id: "settings.appearance.previewCompact",
+      defaultMessage:
+        "Compact flat-list messages use the full conversation width.",
+    },
+    settingsAppearancePreviewDefault: {
+      id: "settings.appearance.previewDefault",
+      defaultMessage:
+        "Default bubble messages at {width, select, narrow {narrow} wide {wide} other {{width}}} width.",
+    },
+  }),
+);
 
 /** Decorative app sketch using the same semantic colors as the live interface. */
 export function AppearancePreview({
@@ -12,12 +39,13 @@ export function AppearancePreview({
   /** Join the preview to the related preference group. */
   embedded?: boolean;
 }) {
+  const intl = activeIntl();
   const effectiveWidth = density === "compact" ? "wide" : messageWidth;
   return (
     <figure
       className={styles.preview}
       data-embedded={embedded || undefined}
-      aria-label="Appearance preview"
+      aria-label={intl.formatMessage(messages.settingsAppearancePreview)}
     >
       <div className={styles.scene} inert aria-hidden="true">
         <div className={styles.sidebar}>
@@ -66,10 +94,14 @@ export function AppearancePreview({
         </div>
       </div>
       <figcaption className="sr-only">
-        Illustrated preview of your current mode, accent, contrast, and{" "}
-        {density === "compact"
-          ? "Compact flat-list messages use the full conversation width."
-          : `Default bubble messages at ${messageWidth} width.`}
+        {intl.formatMessage(messages.settingsAppearancePreviewCaption, {
+          layout:
+            density === "compact"
+              ? intl.formatMessage(messages.settingsAppearancePreviewCompact)
+              : intl.formatMessage(messages.settingsAppearancePreviewDefault, {
+                  width: messageWidth,
+                }),
+        })}
       </figcaption>
     </figure>
   );

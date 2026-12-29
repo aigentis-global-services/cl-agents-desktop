@@ -1,5 +1,23 @@
 import { communityDestination, isCommunityAlias } from "./destination";
 import type { PersonalProfile } from "./service";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    readFailed: {
+      id: "onboarding.journal.readFailed",
+      defaultMessage:
+        "Could not read unfinished community setup. Restore device storage and try again.",
+    },
+    saveFailed: {
+      id: "onboarding.journal.saveFailed",
+      defaultMessage:
+        "Could not save community setup on this device. Free storage and try again.",
+    },
+  }),
+);
 
 export type PendingJoin = {
   id: string;
@@ -39,18 +57,14 @@ export function createJoinJournal(viewer: string) {
       }
       return entries;
     } catch {
-      throw new JournalError(
-        "Could not read unfinished community setup. Restore device storage and try again.",
-      );
+      throw new JournalError(activeIntl().formatMessage(messages.readFailed));
     }
   }
   function save(entries: PendingJoin[]) {
     try {
       localStorage.setItem(key, JSON.stringify(entries));
     } catch {
-      throw new JournalError(
-        "Could not save community setup on this device. Free storage and try again.",
-      );
+      throw new JournalError(activeIntl().formatMessage(messages.saveFailed));
     }
   }
   return {

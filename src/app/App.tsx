@@ -1,5 +1,103 @@
 import { navigationOwner } from "./shell/presentation";
 import { resolveSidebarContext } from "../features/sidebar/contracts";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    opening: { id: "app.opening", defaultMessage: "Opening Colmenis" },
+    retry: { id: "app.retry", defaultMessage: "Try again" },
+    goMessages: { id: "app.goMessages", defaultMessage: "Go to Messages" },
+    goBack: { id: "app.goBack", defaultMessage: "Go back" },
+    deniedTitle: {
+      id: "app.denied.title",
+      defaultMessage: "You don’t have access to this",
+    },
+    deniedHint: {
+      id: "app.denied.hint",
+      defaultMessage:
+        "It belongs to another account or a community you haven’t joined.",
+    },
+    linkTitle: {
+      id: "app.link.title",
+      defaultMessage: "This link doesn’t work",
+    },
+    linkHint: {
+      id: "app.link.hint",
+      defaultMessage:
+        "It may be incomplete or out of date. Ask whoever shared it for a new link.",
+    },
+    offlineTitle: { id: "app.offline.title", defaultMessage: "Can’t connect" },
+    stillKeep: {
+      id: "app.offline.stillKeep",
+      defaultMessage: "Still can’t connect. We’ll keep trying.",
+    },
+    stillCheck: {
+      id: "app.offline.stillCheck",
+      defaultMessage:
+        "Still can’t connect. Check your connection, then try again.",
+    },
+    checkKeep: {
+      id: "app.offline.checkKeep",
+      defaultMessage: "Check your connection. We’ll keep trying.",
+    },
+    check: {
+      id: "app.offline.check",
+      defaultMessage: "Check your connection, then try again.",
+    },
+    turnedOff: {
+      id: "app.turnedOff.title",
+      defaultMessage: "{name} is turned off",
+    },
+    turnedOffHint: {
+      id: "app.turnedOff.hint",
+      defaultMessage:
+        "Turn it on in Manage plugins to open this {kind, select, section {section} other {page}}.",
+    },
+    managePlugins: {
+      id: "app.managePlugins",
+      defaultMessage: "Manage plugins",
+    },
+    unavailableTitle: {
+      id: "app.unavailable.title",
+      defaultMessage: "This page isn’t available",
+    },
+    removedHint: {
+      id: "app.unavailable.removedHint",
+      defaultMessage:
+        "It may have been removed, or you may need to update Colmenis.",
+    },
+    laterHint: {
+      id: "app.unavailable.laterHint",
+      defaultMessage: "It didn’t load this time. Try again in a moment.",
+    },
+    loading: { id: "app.loading", defaultMessage: "Loading…" },
+    settings: { id: "app.settings.title", defaultMessage: "Settings" },
+    closeSettings: {
+      id: "app.settings.close",
+      defaultMessage: "Close Settings",
+    },
+    sections: {
+      id: "app.settings.sections",
+      defaultMessage: "Settings sections",
+    },
+    discardTitle: {
+      id: "app.settings.discardTitle",
+      defaultMessage: "Discard changes?",
+    },
+    discardHint: {
+      id: "app.settings.discardHint",
+      defaultMessage: "Your profile has unsaved changes.",
+    },
+    keepEditing: {
+      id: "app.settings.keepEditing",
+      defaultMessage: "Keep editing",
+    },
+    discard: { id: "app.settings.discard", defaultMessage: "Discard changes" },
+  }),
+);
+
 // FOUNDATION: Startup, navigation, contributed pages, and built-in Settings.
 import { AgentAvatarArtworkProvider } from "../features/agents/AgentAvatarArtworkProvider";
 import { Welcome } from "../features/identity/Welcome";
@@ -88,6 +186,9 @@ import {
 } from "../features/federated-identity/LaunchSignIn";
 import { launchVisible, setLaunchReady, subscribeLaunch } from "./launch";
 import { AgentCompletionNotifications } from "../features/notifications/AgentCompletionNotifications";
+
+/** The product name; a brand, not translated. */
+const PRODUCT_NAME = "Colmenis";
 
 export function App({ services }: { services: AppServices }) {
   const identity = services.identity;
@@ -183,6 +284,7 @@ function Presented({
 }
 
 function ConnectedAppContent({ services }: { services: AppServices }) {
+  const intl = activeIntl();
   const { plugins } = services;
   const [workspaceElement, setWorkspaceElement] =
     useState<HTMLDivElement | null>(null);
@@ -629,7 +731,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
       <div
         className="colmenis-launch"
         role="status"
-        aria-label="Opening Colmenis"
+        aria-label={intl.formatMessage(messages.opening)}
       >
         <LoadingWindowHeader />
         <picture>
@@ -639,7 +741,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
           />
           <img
             src="/colmenis-loading-mark.svg"
-            alt="Colmenis"
+            alt={PRODUCT_NAME}
             width="72"
             height="72"
           />
@@ -737,7 +839,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
         retryFocus.current = focused && after !== before ? after : undefined;
       }}
     >
-      Try again
+      {intl.formatMessage(messages.retry)}
     </Button>
   );
   // The way out must lead elsewhere: Messages itself may be what failed. A
@@ -759,7 +861,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
         variant={variant}
         onClick={() => select("colmenis.channels/channels")}
       >
-        Go to Messages
+        {intl.formatMessage(messages.goMessages)}
       </Button>
     ) : null;
   // A link or access failure returns to where the person came from; opened
@@ -777,7 +879,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
             : services.navigation.back()
         }
       >
-        Go back
+        {intl.formatMessage(messages.goBack)}
       </Button>
     ) : (
       messagesButton("primary")
@@ -787,29 +889,29 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
       {failureKind === "denied" ? (
         <EmptyState
           icon={<LockIcon />}
-          title="You don’t have access to this"
-          description="It belongs to another account or a community you haven’t joined."
+          title={intl.formatMessage(messages.deniedTitle)}
+          description={intl.formatMessage(messages.deniedHint)}
           action={leaveFailure}
         />
       ) : failureKind === "link" ? (
         <EmptyState
           icon={<LinkBreakIcon />}
-          title="This link doesn’t work"
-          description="It may be incomplete or out of date. Ask whoever shared it for a new link."
+          title={intl.formatMessage(messages.linkTitle)}
+          description={intl.formatMessage(messages.linkHint)}
           action={leaveFailure}
         />
       ) : failureKind === "offline" ? (
         <EmptyState
           icon={<CloudOffIcon />}
-          title="Can’t connect"
+          title={intl.formatMessage(messages.offlineTitle)}
           description={
             retriedEntry === route.state.entry.id
               ? keepTrying
-                ? "Still can’t connect. We’ll keep trying."
-                : "Still can’t connect. Check your connection, then try again."
+                ? intl.formatMessage(messages.stillKeep)
+                : intl.formatMessage(messages.stillCheck)
               : keepTrying
-                ? "Check your connection. We’ll keep trying."
-                : "Check your connection, then try again."
+                ? intl.formatMessage(messages.checkKeep)
+                : intl.formatMessage(messages.check)
           }
           action={
             <>
@@ -822,8 +924,12 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
         // Its details' Enable owns every restriction and admin gate.
         <EmptyState
           icon={<WarningCircleIcon />}
-          title={`${route.turnedOff.name} is turned off`}
-          description={`Turn it on in Manage plugins to open this ${settings ? "section" : "page"}.`}
+          title={intl.formatMessage(messages.turnedOff, {
+            name: route.turnedOff.name,
+          })}
+          description={intl.formatMessage(messages.turnedOffHint, {
+            kind: settings ? "section" : "page",
+          })}
           action={
             <>
               <Button
@@ -833,7 +939,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
                   openSettingsSection("plugins", route.turnedOff?.id)
                 }
               >
-                Manage plugins
+                {intl.formatMessage(messages.managePlugins)}
               </Button>
               {messagesButton("quiet")}
             </>
@@ -842,8 +948,8 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
       ) : route.failure || failureReason === "not-found" ? (
         <EmptyState
           icon={<WarningCircleIcon />}
-          title="This page isn’t available"
-          description="It may have been removed, or you may need to update Colmenis."
+          title={intl.formatMessage(messages.unavailableTitle)}
+          description={intl.formatMessage(messages.removedHint)}
           action={
             <>
               {messagesButton("primary")}
@@ -854,8 +960,8 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
       ) : (
         <EmptyState
           icon={<WarningCircleIcon />}
-          title="This page isn’t available"
-          description="It didn’t load this time. Try again in a moment."
+          title={intl.formatMessage(messages.unavailableTitle)}
+          description={intl.formatMessage(messages.laterHint)}
           action={
             <>
               {retryButton("primary")}
@@ -873,7 +979,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
         label={
           <span className="page-status-label">
             <TypingDots />
-            Loading…
+            {intl.formatMessage(messages.loading)}
           </span>
         }
       >
@@ -1029,13 +1135,13 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
         <Dialog
           // The inert launch surface would swallow the modal's initial focus.
           open={settings && !launching}
-          title="Settings"
+          title={intl.formatMessage(messages.settings)}
           visit
-          closeLabel="Close Settings"
+          closeLabel={intl.formatMessage(messages.closeSettings)}
           size="expanded"
           container={workspaceElement}
           navigation={{
-            label: "Settings sections",
+            label: intl.formatMessage(messages.sections),
             content: (
               <SettingsSidebar
                 cards={services.settingsCards}
@@ -1150,12 +1256,14 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
           </div>
           {confirmSettingsDiscard && settings && settingsUnsaved && (
             <AlertDialog
-              title="Discard changes?"
-              description="Your profile has unsaved changes."
+              title={intl.formatMessage(messages.discardTitle)}
+              description={intl.formatMessage(messages.discardHint)}
               onClose={keepSettings}
               actions={
                 <>
-                  <Button onClick={keepSettings}>Keep editing</Button>
+                  <Button onClick={keepSettings}>
+                    {intl.formatMessage(messages.keepEditing)}
+                  </Button>
                   <Button
                     variant="destructive"
                     onClick={() => {
@@ -1169,7 +1277,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
                       }
                     }}
                   >
-                    Discard changes
+                    {intl.formatMessage(messages.discard)}
                   </Button>
                 </>
               }

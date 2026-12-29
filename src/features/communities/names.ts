@@ -1,6 +1,24 @@
 import { communityDestination } from "./destination";
 import type { Membership } from "./service";
 import { isDefaultRelayName } from "./relay-identity";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    tooLong: {
+      id: "onboarding.names.tooLong",
+      defaultMessage:
+        "Use a name of {max} characters or fewer, without line breaks.",
+    },
+    saveFailed: {
+      id: "onboarding.names.saveFailed",
+      defaultMessage:
+        "Couldn’t save the display name on this device. Try again.",
+    },
+  }),
+);
 
 export const COMMUNITY_NAME_MAX_LENGTH = 100;
 const prefix = "colmenis-community-name.v1:";
@@ -63,7 +81,9 @@ export function saveLocalCommunityName(
   const name = cleanName(value);
   if (name === undefined)
     throw new Error(
-      `Use a name of ${COMMUNITY_NAME_MAX_LENGTH} characters or fewer, without line breaks.`,
+      activeIntl().formatMessage(messages.tooLong, {
+        max: String(COMMUNITY_NAME_MAX_LENGTH),
+      }),
     );
   const key = localCommunityNameKey(id, viewer);
   try {
@@ -72,9 +92,7 @@ export function saveLocalCommunityName(
     if (localStorage.getItem(key) !== (name || null))
       throw new Error("Write was not retained");
   } catch {
-    throw new Error(
-      "Couldn’t save the display name on this device. Try again.",
-    );
+    throw new Error(activeIntl().formatMessage(messages.saveFailed));
   }
   return name || undefined;
 }

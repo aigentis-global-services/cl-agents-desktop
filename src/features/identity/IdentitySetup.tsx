@@ -20,6 +20,72 @@ import { RestoreIdentity } from "./RestoreIdentity";
 import styles from "./IdentitySetup.module.css";
 import { OnboardingWordmark } from "./OnboardingWordmark";
 import { OnboardingScreen } from "./OnboardingScreen";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    tagline: {
+      id: "onboarding.setup.tagline",
+      defaultMessage: "Your people, your agents, one place.",
+    },
+    legacy: {
+      id: "onboarding.setup.legacy",
+      defaultMessage: "Continue with your Colmenis identity",
+    },
+    create: {
+      id: "onboarding.setup.create",
+      defaultMessage: "Create a new identity",
+    },
+    existing: {
+      id: "onboarding.setup.existing",
+      defaultMessage: "Use an existing key",
+    },
+    restore: {
+      id: "onboarding.setup.restore",
+      defaultMessage: "Restore from backup",
+    },
+    saving: {
+      id: "onboarding.setup.saving",
+      defaultMessage: "Saving your identity securely…",
+    },
+    importTitle: {
+      id: "onboarding.setup.importTitle",
+      defaultMessage: "Use your existing identity",
+    },
+    title: {
+      id: "onboarding.setup.title",
+      defaultMessage: "Your Colmenis identity",
+    },
+    opening: {
+      id: "onboarding.setup.opening",
+      defaultMessage: "Opening your saved identity…",
+    },
+    retry: {
+      id: "onboarding.setup.retry",
+      defaultMessage: "Retry secure storage access",
+    },
+    stored: {
+      id: "onboarding.setup.stored",
+      defaultMessage:
+        "Your key is stored securely on this device. No community is joined automatically.",
+    },
+    label: {
+      id: "onboarding.setup.label",
+      defaultMessage: "Private key (nsec)",
+    },
+    labelHint: {
+      id: "onboarding.setup.labelHint",
+      defaultMessage:
+        "Copy this from Identity details in your old Colmenis app. Never share it with anyone.",
+    },
+    import: {
+      id: "onboarding.setup.import",
+      defaultMessage: "Import this identity",
+    },
+  }),
+);
 
 /** Key import/create gate; the app's first launch now uses Welcome instead. */
 export function IdentitySetup({
@@ -29,6 +95,7 @@ export function IdentitySetup({
   identity: Identity;
   children: ReactNode;
 }) {
+  const intl = activeIntl();
   const state = useSyncExternalStore(identity.subscribe, identity.snapshot);
   const [importing, setImporting] = useState(false);
   const [nsec, setNsec] = useState("");
@@ -73,7 +140,7 @@ export function IdentitySetup({
               <OnboardingWordmark />
             </h1>
             <p className={styles.tagline}>
-              Your people, your agents, one place.
+              {intl.formatMessage(messages.tagline)}
             </p>
           </>
         }
@@ -88,7 +155,7 @@ export function IdentitySetup({
                 disabled={state.busy}
                 onClick={() => void identity.importLegacy()}
               >
-                Continue with your Colmenis identity
+                {intl.formatMessage(messages.legacy)}
               </Button>
             )}
             <Button
@@ -97,7 +164,7 @@ export function IdentitySetup({
               disabled={state.busy}
               onClick={() => void identity.create()}
             >
-              Create a new identity
+              {intl.formatMessage(messages.create)}
             </Button>
             <Button
               ref={(button) => {
@@ -110,7 +177,7 @@ export function IdentitySetup({
               disabled={state.busy}
               onClick={() => setImporting(true)}
             >
-              Use an existing key
+              {intl.formatMessage(messages.existing)}
             </Button>
             {available.backup && (
               <Button
@@ -119,12 +186,14 @@ export function IdentitySetup({
                 disabled={state.busy}
                 onClick={() => void identity.beginRecovery()}
               >
-                Restore from backup
+                {intl.formatMessage(messages.restore)}
               </Button>
             )}
           </>
         )}
-        {state.busy && <p role="status">Saving your identity securely…</p>}
+        {state.busy && (
+          <p role="status">{intl.formatMessage(messages.saving)}</p>
+        )}
       </OnboardingScreen>
     );
   }
@@ -147,26 +216,21 @@ export function IdentitySetup({
         <div className={importing ? styles.importContent : styles.setupContent}>
           <h1 id="identity-setup-title" className="text-heading">
             {importing
-              ? "Use your existing identity"
-              : "Your Colmenis identity"}
+              ? intl.formatMessage(messages.importTitle)
+              : intl.formatMessage(messages.title)}
           </h1>
           {state.status === "loading" ? (
-            <p role="status">Opening your saved identity…</p>
+            <p role="status">{intl.formatMessage(messages.opening)}</p>
           ) : state.status === "error" ? (
             <>
               <p role="alert">{state.error}</p>
               <Button onClick={() => void identity.retry()}>
-                Retry secure storage access
+                {intl.formatMessage(messages.retry)}
               </Button>
             </>
           ) : (
             <>
-              {!importing && (
-                <p>
-                  Your key is stored securely on this device. No community is
-                  joined automatically.
-                </p>
-              )}
+              {!importing && <p>{intl.formatMessage(messages.stored)}</p>}
               {state.error && <p role="alert">{state.error}</p>}
               {state.recovery ? (
                 <RestoreIdentity
@@ -185,9 +249,9 @@ export function IdentitySetup({
                   }}
                 >
                   <Field
-                    label="Private key (nsec)"
+                    label={intl.formatMessage(messages.label)}
                     controlId="import-nsec"
-                    description="Copy this from Identity details in your old Colmenis app. Never share it with anyone."
+                    description={intl.formatMessage(messages.labelHint)}
                   >
                     <Input
                       autoFocus
@@ -203,7 +267,7 @@ export function IdentitySetup({
                 </form>
               ) : null}
               {state.busy && !state.recovery && (
-                <p role="status">Saving your identity securely…</p>
+                <p role="status">{intl.formatMessage(messages.saving)}</p>
               )}
             </>
           )}
@@ -217,7 +281,7 @@ export function IdentitySetup({
               variant="prominent"
               disabled={state.busy || !nsec.trim()}
             >
-              Import this identity
+              {intl.formatMessage(messages.import)}
             </Button>
             <OnboardingBack
               type="button"

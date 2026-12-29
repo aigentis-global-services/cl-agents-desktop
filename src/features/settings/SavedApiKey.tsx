@@ -19,6 +19,54 @@ import {
   MenuTrigger,
 } from "../../shared/design-system/ui/Menu";
 import { useToastNotification } from "../../shared/design-system/ui/Toast";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    settingsApiKeySavedDescription: {
+      id: "settings.apiKey.savedDescription",
+      defaultMessage: "Saved securely on this computer.",
+    },
+    settingsApiKeySavedToast: {
+      id: "settings.apiKey.savedToast",
+      defaultMessage: "Saved",
+    },
+    settingsApiKeyReplacementLabel: {
+      id: "settings.apiKey.replacementLabel",
+      defaultMessage: "Replacement API key",
+    },
+    settingsApiKeySavedLabel: {
+      id: "settings.apiKey.savedLabel",
+      defaultMessage: "Saved API key",
+    },
+    settingsApiKeyCancel: {
+      id: "settings.apiKey.cancel",
+      defaultMessage: "Cancel",
+    },
+    settingsApiKeySaveButton: {
+      id: "settings.apiKey.saveButton",
+      defaultMessage: "Save",
+    },
+    settingsApiKeyActions: {
+      id: "settings.apiKey.actions",
+      defaultMessage: "API key actions",
+    },
+    settingsApiKeyPaste: {
+      id: "settings.apiKey.paste",
+      defaultMessage: "Paste a replacement API key",
+    },
+    settingsApiKeyReplace: {
+      id: "settings.apiKey.replace",
+      defaultMessage: "Replace",
+    },
+    settingsApiKeyRemove: {
+      id: "settings.apiKey.remove",
+      defaultMessage: "Remove",
+    },
+  }),
+);
 
 /** Replaces a saved credential without reading its stored value into the UI. */
 export function SavedApiKey({
@@ -30,7 +78,9 @@ export function SavedApiKey({
   onSavingChange,
   trigger,
   onRemove,
-  description = "Saved securely on this computer.",
+  description = activeIntl().formatMessage(
+    messages.settingsApiKeySavedDescription,
+  ),
   label,
   labelVisibility = "hidden",
 }: {
@@ -49,6 +99,7 @@ export function SavedApiKey({
   label?: string;
   labelVisibility?: "visible" | "hidden";
 }) {
+  const intl = activeIntl();
   const [replacing, setReplacing] = useState(false);
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
@@ -115,7 +166,7 @@ export function SavedApiKey({
       if (!active() || request.current !== current) return;
       saved = true;
       reset();
-      notify("Saved", "success");
+      notify(intl.formatMessage(messages.settingsApiKeySavedToast), "success");
       // A runtime refresh cannot undo the completed credential save.
       await onSaved?.().catch(() => undefined);
     } catch (failure) {
@@ -136,7 +187,12 @@ export function SavedApiKey({
   return (
     <div aria-busy={saving}>
       <Field
-        label={label ?? (editing ? "Replacement API key" : "Saved API key")}
+        label={
+          label ??
+          (editing
+            ? intl.formatMessage(messages.settingsApiKeyReplacementLabel)
+            : intl.formatMessage(messages.settingsApiKeySavedLabel))
+        }
         labelVisibility={labelVisibility}
         description={description}
         error={error}
@@ -158,7 +214,7 @@ export function SavedApiKey({
                       input.current?.focus();
                     }}
                   >
-                    Cancel
+                    {intl.formatMessage(messages.settingsApiKeyCancel)}
                   </Button>
                   <Button
                     size="sm"
@@ -167,7 +223,7 @@ export function SavedApiKey({
                     loading={saving}
                     onClick={() => void save()}
                   >
-                    Save
+                    {intl.formatMessage(messages.settingsApiKeySaveButton)}
                   </Button>
                 </span>
               ) : (
@@ -175,8 +231,10 @@ export function SavedApiKey({
                   render={
                     <IconButton
                       ref={trigger}
-                      aria-label="API key actions"
-                      title="API key actions"
+                      aria-label={intl.formatMessage(
+                        messages.settingsApiKeyActions,
+                      )}
+                      title={intl.formatMessage(messages.settingsApiKeyActions)}
                       icon={<CaretDownIcon size={16} aria-hidden="true" />}
                       disabled={disabled || conceal || saving}
                     />
@@ -190,7 +248,11 @@ export function SavedApiKey({
               type="password"
               value={editing ? draft : "•".repeat(96)}
               readOnly={!editing || disabled || saving || conceal}
-              placeholder={editing ? "Paste a replacement API key" : undefined}
+              placeholder={
+                editing
+                  ? intl.formatMessage(messages.settingsApiKeyPaste)
+                  : undefined
+              }
               autoComplete="off"
               spellCheck={false}
               onFocus={(event) => {
@@ -227,14 +289,14 @@ export function SavedApiKey({
               disabled={disabled || conceal || saving || editing}
               onClick={replace}
             >
-              Replace
+              {intl.formatMessage(messages.settingsApiKeyReplace)}
             </MenuItem>
             <MenuItem
               tone="danger"
               disabled={disabled || conceal || saving || editing}
               onClick={onRemove}
             >
-              Remove
+              {intl.formatMessage(messages.settingsApiKeyRemove)}
             </MenuItem>
           </MenuPopup>
         </MenuRoot>

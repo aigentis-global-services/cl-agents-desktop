@@ -1,3 +1,4 @@
+import { useActiveLocale } from "../i18n/locale";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AlertDialog } from "../shared/design-system/ui/AlertDialog";
 import { Button } from "../shared/design-system/ui/Button";
@@ -11,16 +12,113 @@ import type { Catalog } from "../plugins/types";
 import { ManagedPluginReview } from "./ManagedPlugins";
 import { PluginAccessReview } from "./PluginAccessReview";
 import styles from "./Settings.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    pluginsRequestsVerbInstall: {
+      id: "plugins.requests.verbInstall",
+      defaultMessage: "Install",
+    },
+    pluginsRequestsVerbUpdate: {
+      id: "plugins.requests.verbUpdate",
+      defaultMessage: "Update",
+    },
+    pluginsRequestsVerbEnable: {
+      id: "plugins.requests.verbEnable",
+      defaultMessage: "Enable",
+    },
+    pluginsRequestsVerbRemove: {
+      id: "plugins.requests.verbRemove",
+      defaultMessage: "Delete",
+    },
+    pluginsRequestsTitleVerb: {
+      id: "plugins.requests.titleVerb",
+      defaultMessage: "{verb} {name}",
+    },
+    pluginsRequestsDetail: {
+      id: "plugins.requests.detail",
+      defaultMessage: "{requester}: {reason}",
+    },
+    pluginsRequestsSection: {
+      id: "plugins.requests.section",
+      defaultMessage: "Requested by agents",
+    },
+    pluginsRequestsDecline: {
+      id: "plugins.requests.decline",
+      defaultMessage: "Decline {name}",
+    },
+    pluginsRequestsReview: {
+      id: "plugins.requests.review",
+      defaultMessage: "Review {name}",
+    },
+    pluginsRequestsDeclineButton: {
+      id: "plugins.requests.declineButton",
+      defaultMessage: "Decline",
+    },
+    pluginsRequestsReviewButton: {
+      id: "plugins.requests.reviewButton",
+      defaultMessage: "Review",
+    },
+    pluginsRequestsChangeFailed: {
+      id: "plugins.requests.changeFailed",
+      defaultMessage: "The change wasn’t confirmed. Try again.",
+    },
+    pluginsRequestsNotInstalled: {
+      id: "plugins.requests.notInstalled",
+      defaultMessage: "This plugin is no longer installed.",
+    },
+    pluginsRequestsDeleteTitle: {
+      id: "plugins.requests.deleteTitle",
+      defaultMessage: "Delete {name}?",
+    },
+    pluginsRequestsDeleteDescription: {
+      id: "plugins.requests.deleteDescription",
+      defaultMessage:
+        "Requested by {requester}. Removes this plugin and its rollback history from Colmenis. You can install it again later.",
+    },
+    pluginsRequestsCancel: {
+      id: "plugins.requests.cancel",
+      defaultMessage: "Cancel",
+    },
+    pluginsRequestsDeletePlugin: {
+      id: "plugins.requests.deletePlugin",
+      defaultMessage: "Delete plugin",
+    },
+    pluginsRequestsEnableTitle: {
+      id: "plugins.requests.enableTitle",
+      defaultMessage: "Enable {name}?",
+    },
+    pluginsRequestsEnableDescription: {
+      id: "plugins.requests.enableDescription",
+      defaultMessage: "Requested by {requester}. Only enable code you trust.",
+    },
+    pluginsRequestsEnablePlugin: {
+      id: "plugins.requests.enablePlugin",
+      defaultMessage: "Enable plugin",
+    },
+  }),
+);
 
 type Authorize = NonNullable<
   Parameters<typeof ManagedPluginReview>[0]["authorizeGit"]
 >;
 
-export const REQUEST_VERB: Record<PluginRequest["action"], string> = {
-  install: "Install",
-  update: "Update",
-  enable: "Enable",
-  remove: "Delete",
+/** The action's verb in the active language. */
+export const requestVerb = (action: PluginRequest["action"]): string => {
+  const intl = activeIntl();
+  switch (action) {
+    case "install":
+      return intl.formatMessage(messages.pluginsRequestsVerbInstall);
+    case "update":
+      return intl.formatMessage(messages.pluginsRequestsVerbUpdate);
+    case "enable":
+      return intl.formatMessage(messages.pluginsRequestsVerbEnable);
+    case "remove":
+      return intl.formatMessage(messages.pluginsRequestsVerbRemove);
+  }
 };
 
 /** Plugin changes agents asked for. Each applies only through the same
@@ -42,6 +140,8 @@ export function AgentPluginRequests({
   /** Where focus goes once no request remains. */
   fallbackFocus?: (() => HTMLElement | null) | undefined;
 }) {
+  useActiveLocale();
+  const intl = activeIntl();
   const { requests } = plugins;
   const pending = useSyncExternalStore(requests.subscribe, requests.pending);
   // Held, not looked up, so settling the request never remounts the review.
@@ -84,38 +184,52 @@ export function AgentPluginRequests({
         >
           <InlineHeader
             id="agent-plugin-requests-title"
-            title="Requested by agents"
+            title={intl.formatMessage(messages.pluginsRequestsSection)}
           />
           <SettingsGroup>
             {pending.map((request) => (
               <PreferenceRow
                 key={request.id}
-                title={`${REQUEST_VERB[request.action]} ${request.pluginName}`}
-                subtitle={`${request.requester.name}: ${request.reason}`}
+                title={intl.formatMessage(messages.pluginsRequestsTitleVerb, {
+                  verb: requestVerb(request.action),
+                  name: request.pluginName,
+                })}
+                subtitle={intl.formatMessage(messages.pluginsRequestsDetail, {
+                  requester: request.requester.name,
+                  reason: request.reason,
+                })}
                 trailing={
                   <div className="flex gap-2">
                     <Button
                       size="sm"
                       variant="subtle"
-                      aria-label={`Decline ${request.pluginName}`}
+                      aria-label={intl.formatMessage(
+                        messages.pluginsRequestsDecline,
+                        { name: request.pluginName },
+                      )}
                       onClick={() => {
                         requests.settle(request.id, "declined");
                         survivor()?.focus();
                       }}
                     >
-                      Decline
+                      {intl.formatMessage(
+                        messages.pluginsRequestsDeclineButton,
+                      )}
                     </Button>
                     <Button
                       size="sm"
                       variant="prominent"
                       disabled={busy}
-                      aria-label={`Review ${request.pluginName}`}
+                      aria-label={intl.formatMessage(
+                        messages.pluginsRequestsReview,
+                        { name: request.pluginName },
+                      )}
                       onClick={(event) => {
                         trigger.current = event.currentTarget;
                         setReviewing(request);
                       }}
                     >
-                      Review
+                      {intl.formatMessage(messages.pluginsRequestsReviewButton)}
                     </Button>
                   </div>
                 }
@@ -203,6 +317,7 @@ function ChangeReview({
   returnFocus: () => HTMLElement | null;
   onClose: () => void;
 }) {
+  const intl = activeIntl();
   useEffect(() => holdReview?.(), [holdReview]);
   const [working, setWorking] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -222,7 +337,8 @@ function ChangeReview({
         onClose();
       } else
         setFailure(
-          plugins.snapshot().error ?? "The change wasn’t confirmed. Try again.",
+          plugins.snapshot().error ??
+            intl.formatMessage(messages.pluginsRequestsChangeFailed),
         );
     } finally {
       setWorking(false);
@@ -232,7 +348,9 @@ function ChangeReview({
     <>
       <p className="mb-4 mt-0 break-words text-body-sm">{request.reason}</p>
       {!plugin && (
-        <p className="m-0 text-body-sm">This plugin is no longer installed.</p>
+        <p className="m-0 text-body-sm">
+          {intl.formatMessage(messages.pluginsRequestsNotInstalled)}
+        </p>
       )}
       {failure && (
         <p role="alert" className="error text-body-sm">
@@ -244,8 +362,13 @@ function ChangeReview({
   if (action === "remove")
     return (
       <AlertDialog
-        title={`Delete ${name}?`}
-        description={`Requested by ${request.requester.name}. Removes this plugin and its rollback history from Colmenis. You can install it again later.`}
+        title={intl.formatMessage(messages.pluginsRequestsDeleteTitle, {
+          name,
+        })}
+        description={intl.formatMessage(
+          messages.pluginsRequestsDeleteDescription,
+          { requester: request.requester.name },
+        )}
         pending={working}
         initialFocus={cancel}
         finalFocus={returnFocus}
@@ -253,14 +376,14 @@ function ChangeReview({
         actions={
           <>
             <Button ref={cancel} disabled={working} onClick={onClose}>
-              Cancel
+              {intl.formatMessage(messages.pluginsRequestsCancel)}
             </Button>
             <Button
               variant="destructive"
               disabled={working || !plugin}
               onClick={() => void confirm()}
             >
-              Delete plugin
+              {intl.formatMessage(messages.pluginsRequestsDeletePlugin)}
             </Button>
           </>
         }
@@ -274,8 +397,11 @@ function ChangeReview({
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
-      title={`Enable ${name}?`}
-      description={`Requested by ${request.requester.name}. Only enable code you trust.`}
+      title={intl.formatMessage(messages.pluginsRequestsEnableTitle, { name })}
+      description={intl.formatMessage(
+        messages.pluginsRequestsEnableDescription,
+        { requester: request.requester.name },
+      )}
       preventClose={working}
       dismissOnOutsideClick
       initialFocus={cancel}
@@ -283,7 +409,7 @@ function ChangeReview({
       actions={
         <>
           <Button ref={cancel} disabled={working} onClick={onClose}>
-            Cancel
+            {intl.formatMessage(messages.pluginsRequestsCancel)}
           </Button>
           <Button
             variant="prominent"
@@ -291,7 +417,7 @@ function ChangeReview({
             loading={working}
             onClick={() => void confirm()}
           >
-            Enable plugin
+            {intl.formatMessage(messages.pluginsRequestsEnablePlugin)}
           </Button>
         </>
       }
