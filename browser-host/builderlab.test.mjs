@@ -651,6 +651,9 @@ it.each([
   "/v1/colmenis/admin/connections/verify",
   "/v1/colmenis/admin/knowledge/create",
   "/v1/colmenis/admin/integrations/create",
+  "/v1/colmenis/admin/knowledge/files/list",
+  "/v1/colmenis/admin/knowledge/sources/add",
+  "/v1/colmenis/admin/communities/settings/get",
 ])(
   "forwards the organization admin route %s with the session",
   async (path) => {
@@ -676,6 +679,9 @@ it.each([
   "/v1/colmenis/communities/agent-creation/get",
   "/v1/colmenis/communities/agent-creation/update",
   "/v1/colmenis/communities/members/list",
+  "/v1/colmenis/organizations/create",
+  "/v1/colmenis/organizations/slug-suggestion",
+  "/v1/colmenis/nsec-backups/status",
 ])("forwards the community route %s with the session", async (path) => {
   const h = account({ [path]: () => Response.json({}) });
   await signIn(h);
@@ -698,6 +704,10 @@ it.each([
   "/v1/colmenis/admin/",
   "/v1/colmenis/admin/orgs",
   "/v1/colmenis/admin/orgs/list/extra",
+  "/v1/colmenis/admin/knowledge/files/list/extra",
+  "/v1/colmenis/admin/communities/other/get",
+  "/v1/colmenis/organizations/other",
+  "/v1/colmenis/nsec-backups/restore",
   "/v1/colmenis/admin/../auth/me",
   "/v1/colmenis/admin/orgs/%2e%2e/list",
 ])(
