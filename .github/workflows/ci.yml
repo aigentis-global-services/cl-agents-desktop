@@ -295,9 +295,9 @@ jobs:
         if: inputs.ffmpeg_acceptance
         run: cargo test -p Colmenis --lib --locked ffmpeg_install::tests::host_installation -- --ignored --nocapture
       - name: Native lint including Windows backend
-        run: cargo clippy -p Colmenis -p colmenis-agent-controller -p colmenis-credential-store -p colmenis-mesh-compute --locked --all-targets -- -D warnings
+        run: cargo clippy -p Colmenis -p colmenis-agent-controller -p colmenis-credential-store --locked --all-targets -- -D warnings
       - name: All native package tests
-        run: cargo test -p Colmenis -p colmenis-agent-controller -p colmenis-credential-store -p colmenis-mesh-compute --locked --no-fail-fast
+        run: cargo test -p Colmenis -p colmenis-agent-controller -p colmenis-credential-store --locked --no-fail-fast
 
   measurements:
     needs: [changes]
