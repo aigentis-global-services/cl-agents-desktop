@@ -1,4 +1,4 @@
-import { LanguageSetting } from "../i18n/LanguageSetting";
+import { type AccountLocale, LanguageSetting } from "../i18n/LanguageSetting";
 import { localizationEnabled, useActiveLocale } from "../i18n/locale";
 import { Select } from "../shared/design-system/ui/Select";
 import { ACCENTS, accentButtonStyle } from "../shared/theme/accent";
@@ -553,12 +553,15 @@ export function AppearanceSettings({
   active = true,
   autocorrectAvailable = macWebKit(),
   communities,
+  builderlabIdentity,
 }: {
   appearance: Appearance;
   active?: boolean;
   /** Only Mac WebKit applies the composer's autocorrect attribute. */
   autocorrectAvailable?: boolean;
   communities?: Pick<Communities, "relay"> | undefined;
+  /** The BuilderLab sign-in: an explicit language is saved to the account. */
+  builderlabIdentity?: AccountLocale | undefined;
 }) {
   useActiveLocale();
   const intl = activeIntl();
@@ -614,7 +617,9 @@ export function AppearanceSettings({
           title={intl.formatMessage(messages.settingsAppearanceInterface)}
         />
         <SettingsGroup>
-          {localizationEnabled() && <LanguageSetting />}
+          {localizationEnabled() && (
+            <LanguageSetting account={builderlabIdentity} />
+          )}
           <PreferenceRow
             id="setting-mode"
             title={intl.formatMessage(messages.settingsAppearanceMode)}

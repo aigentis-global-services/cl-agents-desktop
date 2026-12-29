@@ -1799,6 +1799,7 @@ export function Settings({
             appearance={appearance}
             active={selected === "appearance"}
             communities={communities}
+            builderlabIdentity={builderlabIdentity}
           />
         </div>
         <div hidden={selected !== "shortcuts"}>
