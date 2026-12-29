@@ -273,9 +273,9 @@ export function createCreationFields(
           />
         </SettingsGroup>
         <p className="m-0 text-body-sm text-secondary">
-          {intl.formatMessage(messages.account, {
+          {intl.formatMessage<ReactNode>(messages.account, {
             address: `${portal.host}${portal.pathname.replace(/\/$/, "")}`,
-            link: (address) => (
+            link: (address: ReactNode[]) => (
               <a
                 key="portal"
                 className={inlineStyles.link}

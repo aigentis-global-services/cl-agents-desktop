@@ -92,7 +92,8 @@ it("does not save System or a signed-out choice, and ignores a failed save", asy
   const failing = setup(account("signed-in"));
   failing.request.mockRejectedValue(new Error("offline"));
   await choose("Español");
-  await screen.findByRole("combobox", { name: "Language" });
+  // The page is Spanish now, and the failed save changed nothing.
+  await screen.findByRole("combobox", { name: "Idioma" });
   expect(localStorage.getItem(LOCALE_KEY)).toBe("es");
   cleanup();
 

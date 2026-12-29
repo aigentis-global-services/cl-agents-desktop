@@ -133,7 +133,7 @@ const messages = plain(
   }),
 );
 
-const formatWhen = (date: Date) =>
+const formatWhen = (date: Date | number) =>
   formatDate(date, { dateStyle: "medium", timeStyle: "short" });
 const expires = (draft: AgentDraft) =>
   draft.expiresAt === undefined

@@ -223,8 +223,8 @@ function ActivityFeed({
   if (snapshot.status === "disabled")
     return (
       <Note>
-        {intl.formatMessage(messages.disabled, {
-          link: (label) => (
+        {intl.formatMessage<ReactNode>(messages.disabled, {
+          link: (label: ReactNode[]) => (
             <SettingsSectionLink
               key="plugins"
               section="plugins"

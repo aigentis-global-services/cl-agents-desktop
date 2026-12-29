@@ -422,7 +422,12 @@ export function check(reply: Reply, fallback: string, quotaLimit?: number) {
       ? quotaLimitMessage(quotaLimit)
       : (codeText(code) ??
           (hasErrorText(code)
-            ? errorMessage(activeIntl(), { code, message: reply.error.message })
+            ? errorMessage(activeIntl(), {
+                code,
+                ...(reply.error.message === undefined
+                  ? {}
+                  : { message: reply.error.message }),
+              })
             : (reply.error.message ?? fallback))),
     reply.correlation_id,
   );

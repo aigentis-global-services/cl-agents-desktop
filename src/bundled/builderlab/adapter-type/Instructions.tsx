@@ -149,8 +149,8 @@ export function createSettingsTab(
         {settingsSection !== "runtime" && signedIn && (
           <AgentExecutionNote
             runtime={agent.type}
-            description={intl.formatMessage(messages.runsOn, {
-              link: (label) => (
+            description={intl.formatMessage<ReactNode>(messages.runsOn, {
+              link: (label: ReactNode[]) => (
                 <a
                   key="usage"
                   className={inlineStyles.link}
@@ -179,8 +179,8 @@ export function createSettingsTab(
             <SettingsGroup>
               <PreferenceRow
                 title={intl.formatMessage(messages.runtime)}
-                subtitle={intl.formatMessage(messages.hosted, {
-                  link: (label) => (
+                subtitle={intl.formatMessage<ReactNode>(messages.hosted, {
+                  link: (label: ReactNode[]) => (
                     <a
                       key="builderlab"
                       className={inlineStyles.link}

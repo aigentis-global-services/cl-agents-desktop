@@ -49,7 +49,7 @@ const gone = (error: unknown) => {
   const code = (error as { code?: unknown } | null)?.code;
   return typeof code === "string" && DRAFT_GONE.has(code);
 };
-const formatWhen = (date: Date) =>
+const formatWhen = (date: Date | number) =>
   formatDate(date, { dateStyle: "medium", timeStyle: "short" });
 
 const messages = plain(

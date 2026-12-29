@@ -1154,7 +1154,8 @@ export function HostedCommunities({
                 setConfirm({
                   title: intl.formatMessage(messages.switchTitle),
                   // kgoose revokes an unlinked key: binding it again answers 409.
-                  // The client can't tell whether this device's key already was.                  description: intl.formatMessage(messages.switchBody),
+                  // The client can't tell whether this device's key already was.
+                  description: intl.formatMessage(messages.switchBody),
                   action: intl.formatMessage(messages.switchAction),
                   caution: "permanent",
                   run: async () => {
