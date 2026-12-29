@@ -2259,10 +2259,11 @@ mod tests {
     }
 
     #[test]
-    fn prebuilt_artifacts_cannot_claim_built_in_conversation_ids() {
+    fn prebuilt_artifacts_cannot_claim_host_reserved_ids() {
         for id in [
             "colmenis.emoji",
             "colmenis.mentions",
+            "colmenis.mesh-compute",
             "colmenis.plugin-requests",
         ] {
             let release = Release {
