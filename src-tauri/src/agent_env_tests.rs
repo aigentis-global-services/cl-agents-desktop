@@ -489,8 +489,6 @@ fn manager_with_claimant() -> (tempfile::TempDir, colmenisodz_plugins::Manager, 
         .unwrap()
         .revision;
     manager.change("enable", "test.claimant").unwrap();
-    // Off by default; on, so its refusal is the capability's.
-    manager.change("enable", "colmenis.mesh-compute").unwrap();
     (root, manager, revision)
 }
 
@@ -572,14 +570,6 @@ async fn a_plugin_that_is_not_bundled_gets_nothing_even_declaring_it() {
 async fn a_harness_helper_process_gets_nothing() {
     assert_eq!(
         launch_of("colmenis.goose", Some("bundled"), "read-protected").await,
-        None
-    );
-}
-
-#[tokio::test]
-async fn the_mesh_goose_launch_is_refused() {
-    assert_eq!(
-        launch_of("colmenis.mesh-compute", Some("bundled"), "goose").await,
         None
     );
 }

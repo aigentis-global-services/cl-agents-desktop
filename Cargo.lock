@@ -15,7 +15,6 @@ dependencies = [
  "colmenis-agent-controller",
  "colmenis-audio-client",
  "colmenis-credential-store",
- "colmenis-mesh-compute",
  "colmenis-nsec-backup",
  "colmenis-pairing",
  "colmenisodz-plugins",

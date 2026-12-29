@@ -1413,6 +1413,36 @@ fn channels_is_required_even_with_saved_disabled_settings() {
 }
 
 #[test]
+fn withdrawn_mesh_stays_unavailable_with_old_bundled_settings() {
+    const MESH: &str = "colmenis.mesh-compute";
+    for enabled in [None, Some(true), Some(false)] {
+        let (root, manager, source) = fixture();
+        manager.catalog().unwrap();
+        let path = root.path().join("profiles/test/registry.json");
+        let mut saved: serde_json::Value =
+            serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        if let Some(enabled) = enabled {
+            saved["bundledOverrides"][MESH] = serde_json::json!(enabled);
+        }
+        fs::write(&path, serde_json::to_vec(&saved).unwrap()).unwrap();
+        let reopened = Manager::open(Some(root.path().into()), "test", false).unwrap();
+        let catalog = reopened.catalog().unwrap();
+        assert!(!catalog.plugins.iter().any(|p| p.manifest.id == MESH));
+        assert!(reopened.change("enable", MESH).is_err());
+        // Another plugin cannot claim the id.
+        fs::write(
+            source.join("manifest.json"),
+            format!(r#"{{"id":"{MESH}","name":"Shared compute","apiVersion":1}}"#),
+        )
+        .unwrap();
+        assert_eq!(
+            sign_release(&source, TEST_KEY).unwrap_err(),
+            "Cannot replace a bundled plugin"
+        );
+    }
+}
+
+#[test]
 fn bundled_defaults_preserve_saved_choices_and_only_channels_is_required() {
     let (_root, manager, _source) = fixture();
     let catalog = manager.catalog().unwrap();
@@ -1429,7 +1459,6 @@ fn bundled_defaults_preserve_saved_choices_and_only_channels_is_required() {
                 | "colmenis.usage"
                 | "colmenis.reminders"
                 | "colmenis.workflows"
-                | "colmenis.mesh-compute"
                 | "colmenis.focus"
                 | "colmenis.finder"
                 | "colmenis.drafts-and-sent"

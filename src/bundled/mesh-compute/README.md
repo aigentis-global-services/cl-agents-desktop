@@ -1,5 +1,10 @@
 # Shared compute
 
+> **Not part of the Colmenis app.** The plugin is not bundled and the desktop
+> host does not link its runtime: prompts would reach other members' computers
+> in plain text, and connections would use relays aiGentis does not operate.
+> The source stays for reference; the steps below describe the withdrawn plugin.
+
 Share this computer's compute with your community and run Mesh helper agents.
 
 ## Getting started
