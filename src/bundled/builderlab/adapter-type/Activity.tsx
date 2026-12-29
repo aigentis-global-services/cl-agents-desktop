@@ -11,7 +11,7 @@ import {
 import { Button as BaseButton } from "@base-ui/react/button";
 import { defineMessages } from "react-intl";
 import { plain } from "../../../i18n/descriptors";
-import { activeIntl } from "../../../i18n/intl";
+import { activeIntl, activeRichIntl } from "../../../i18n/intl";
 import inlineStyles from "../../../shared/InlineReference.module.css";
 import { useRelayConnection } from "../../../features/relay/react";
 import type { RelayData } from "../../../features/relay/service";
@@ -223,7 +223,7 @@ function ActivityFeed({
   if (snapshot.status === "disabled")
     return (
       <Note>
-        {intl.formatMessage<ReactNode>(messages.disabled, {
+        {activeRichIntl().formatMessage(messages.disabled, {
           link: (label: ReactNode[]) => (
             <SettingsSectionLink
               key="plugins"

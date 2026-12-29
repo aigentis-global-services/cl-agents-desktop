@@ -8,7 +8,7 @@ import {
 } from "react";
 import { defineMessages } from "react-intl";
 import { plain } from "../../../i18n/descriptors";
-import { activeIntl } from "../../../i18n/intl";
+import { activeIntl, activeRichIntl } from "../../../i18n/intl";
 import { AgentInstructions } from "../../../features/agents/AgentInstructions";
 import { ModelFamilyMenu } from "../../../features/agents/ModelFamilyMenu";
 import type { AgentCreateProps } from "../../../features/agents/service";
@@ -273,7 +273,7 @@ export function createCreationFields(
           />
         </SettingsGroup>
         <p className="m-0 text-body-sm text-secondary">
-          {intl.formatMessage<ReactNode>(messages.account, {
+          {activeRichIntl().formatMessage(messages.account, {
             address: `${portal.host}${portal.pathname.replace(/\/$/, "")}`,
             link: (address: ReactNode[]) => (
               <a

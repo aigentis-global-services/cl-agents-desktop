@@ -6,7 +6,7 @@ import {
 } from "react";
 import { defineMessages } from "react-intl";
 import { plain } from "../../../i18n/descriptors";
-import { activeIntl } from "../../../i18n/intl";
+import { activeIntl, activeRichIntl } from "../../../i18n/intl";
 import type { AgentViewProps } from "../../../features/agents/service";
 import { AgentExecutionNote } from "../../../features/agents/AgentExecutionNote";
 import { executionCopy } from "../../../features/agents/execution-location";
@@ -149,7 +149,7 @@ export function createSettingsTab(
         {settingsSection !== "runtime" && signedIn && (
           <AgentExecutionNote
             runtime={agent.type}
-            description={intl.formatMessage<ReactNode>(messages.runsOn, {
+            description={activeRichIntl().formatMessage(messages.runsOn, {
               link: (label: ReactNode[]) => (
                 <a
                   key="usage"
@@ -179,7 +179,7 @@ export function createSettingsTab(
             <SettingsGroup>
               <PreferenceRow
                 title={intl.formatMessage(messages.runtime)}
-                subtitle={intl.formatMessage<ReactNode>(messages.hosted, {
+                subtitle={activeRichIntl().formatMessage(messages.hosted, {
                   link: (label: ReactNode[]) => (
                     <a
                       key="builderlab"
