@@ -16,26 +16,28 @@ const commands = new Set(
 const { permissions } = JSON.parse(read("src-tauri/capabilities/default.json"));
 
 // Commands deliberately granted only to a narrower window capability.
-const widget = JSON.parse(read("src-tauri/capabilities/compute-widget.json"));
 const huddle = JSON.parse(read("src-tauri/capabilities/huddle.json"));
 const windowScoped = new Map([
-  ["mesh_compute_widget_status", widget],
   ["huddle_window_watch", huddle],
   ["huddle_window_action", huddle],
 ]);
+
+// Withdrawn from the app: its source stays, but nothing bundles it.
+const withdrawn = join("src", "bundled", "mesh-compute");
 
 function* sources(directory) {
   for (const entry of readdirSync(new URL(directory, root), {
     withFileTypes: true,
   })) {
     const path = join(directory, entry.name);
+    if (path === withdrawn) continue;
     if (entry.isDirectory()) yield* sources(path);
     else if (/\.tsx?$/.test(path) && !/\.(test|spec)\./.test(path)) yield path;
   }
 }
 
-// Literal calls cover the Mesh plugin and native adapters. Dynamic wrappers
-// remain covered by their behavior tests; this is not a runtime ACL evaluator.
+// Literal calls cover the native adapters. Dynamic wrappers remain covered by
+// their behavior tests; this is not a runtime ACL evaluator.
 test("literal frontend IPC commands are declared and allowed by the main capability", () => {
   const found = new Set();
   for (const path of sources("src")) {
@@ -56,14 +58,13 @@ test("literal frontend IPC commands are declared and allowed by the main capabil
       );
     }
   }
-  // Prevent accidental loss of coverage if the scanner stops matching Mesh.
+  // Prevent accidental loss of coverage if the scanner stops matching.
   for (const command of [
-    "mesh_compute_catalog",
-    "mesh_compute_share",
-    "mesh_compute_select",
-    "mesh_compute_release",
-    "mesh_compute_disarm",
-    "mesh_compute_status",
+    "browser_detach",
+    "clipboard_write_text",
+    "identity_restore",
+    "relay_socket_close",
+    "workspace_pick_folder",
   ]) {
     assert.ok(found.has(command), `scanner must find ${command}`);
   }
@@ -91,21 +92,21 @@ test("every declared app command has a main-window permission, including host st
   }
 });
 
-// The prefix router owns every Mesh command. In particular, status/stop/widget
-// calls must not be swallowed by the general handler.
-test("Mesh prefix dispatch includes every declared Mesh command", () => {
-  const source = read("src-tauri/src/lib.rs");
-  const handler = read("src-tauri/src/mesh_compute.rs").match(
-    /fn commands\(\)[\s\S]*?tauri::generate_handler!\[([\s\S]*?)\]/,
-  )?.[1];
-  assert.ok(handler, "Mesh native handler must exist");
-  const registered = new Set(handler.match(/mesh_compute_[a-z_]+/g));
-  const declared = new Set(
+// Mesh would send prompts to other members' computers over relays aiGentis does
+// not operate, so the app neither links its runtime nor exposes its commands.
+test("the app links no Mesh runtime and grants no Mesh command", () => {
+  assert.doesNotMatch(
+    read("src-tauri/Cargo.toml"),
+    /^colmenis-mesh-compute\b/m,
+  );
+  assert.deepEqual(
     [...commands].filter((name) => name.startsWith("mesh_compute_")),
+    [],
   );
-  assert.deepEqual(registered, declared);
-  assert.match(
-    source,
-    /let mesh_commands = mesh_compute::commands\(\);[\s\S]*?if request\.message\.command\(\)\.starts_with\("mesh_compute_"\)/,
-  );
+  for (const file of readdirSync(new URL("src-tauri/capabilities", root)))
+    assert.doesNotMatch(
+      read(`src-tauri/capabilities/${file}`),
+      /mesh-compute/,
+      file,
+    );
 });

@@ -602,10 +602,6 @@ fn bundled_manifests_for(gateway: Option<&gateway::Native>) -> Vec<Manifest> {
         }
     });
     let mut manifests = vec![
-        serde_json::from_str(include_str!(
-            "../../../src/bundled/mesh-compute/manifest.json"
-        ))
-        .expect("mesh manifest"),
         serde_json::from_str(include_str!("../../../src/bundled/huddles/manifest.json"))
             .expect("huddles manifest"),
         builderlab,
@@ -748,6 +744,9 @@ const BUILT_IN: &[&str] = &[
     "colmenis.mentions",
     "colmenis.plugin-requests",
 ];
+/// Plugins this app no longer bundles. A profile may still hold them enabled,
+/// so no other plugin may take over their ids.
+const WITHDRAWN: &[&str] = &["colmenis.mesh-compute"];
 fn is_bundled(id: &str) -> bool {
     bundled_manifests().iter().any(|manifest| manifest.id == id)
 }
@@ -755,6 +754,7 @@ fn is_reserved(id: &str) -> bool {
     // TODO(rename-cleanup): a bundled plugin's id from before the rename stays
     // reserved, since saved data with it now names the bundled plugin.
     BUILT_IN.contains(&id)
+        || WITHDRAWN.contains(&id)
         || is_bundled(id)
         || matches!(
             legacy_ids::canonical_plugin_id(id),

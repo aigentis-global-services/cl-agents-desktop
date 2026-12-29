@@ -3,18 +3,6 @@ import vm from "node:vm";
 import { JSDOM } from "jsdom";
 import { expect, it } from "vitest";
 
-it("grants the widget read-only access to compute status", () => {
-  const capability = JSON.parse(
-    readFileSync(
-      new URL("../src-tauri/capabilities/compute-widget.json", import.meta.url),
-      "utf8",
-    ),
-  );
-  expect(capability.permissions).toContain("allow-mesh-compute-widget-status");
-  expect(capability.permissions).not.toContain("allow-mesh-compute-start");
-  expect(capability.permissions).not.toContain("allow-mesh-compute-stop");
-});
-
 it("keeps four designs tied to fresh native usage and resets totals on replacement", async () => {
   const html = readFileSync(
     new URL("../compute-widget.html", import.meta.url),

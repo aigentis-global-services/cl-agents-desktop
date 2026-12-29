@@ -163,6 +163,14 @@ history: names in earlier entries are the ones in use at the time.
   creation settings in the admin panel gain **How agents create channels**
   (`agent_channel_creation`: `draft`, the default, or `direct`, with a warning).
 
+- Shared compute (Mesh) withdrawn (data residency, 2026-12-29): the app no
+  longer bundles the plugin (`src/bundled/index.ts`, the native catalog) and
+  the desktop host no longer links `colmenis-mesh-compute`, declares its
+  commands or grants their permissions. Prompts would reach the sharing
+  member's computer in plain text, over relays aiGentis does not operate. Its
+  id stays reserved, so no other plugin can take it over. The source stays in
+  `src/bundled/mesh-compute`.
+
 - Agent cards without Block's CDN (data residency, 2026-12-26): a build reads
   published agent cards (`src/features/agents/agent-card.ts`) only when it is
   explicitly configured for one of Block's Builderlabs. Every other build,

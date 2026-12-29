@@ -50,8 +50,6 @@ mod host_forward;
 mod host_mcp;
 mod host_process;
 mod host_request;
-mod mesh_compute;
-use mesh_compute::MeshHost;
 mod identity;
 mod native_mcp;
 mod nsec_backup;
@@ -1155,7 +1153,6 @@ pub fn run() {
                 packaged_plugins::spawn(manager.clone());
             }
             deep_links::setup(app.handle());
-            mesh_compute::setup(app.handle());
             app.manage(relay::MediaCache::new(
                 app.path()
                     .app_cache_dir()
@@ -1325,8 +1322,6 @@ pub fn run() {
     builder
         .manage(clipboard::Clipboard::default())
         .manage(update_channels::compiled_config())
-        .manage(mesh_compute::identity(identity.clone()))
-        .manage(MeshHost::default())
         .manage(keep_awake::KeepAwake::default())
         .manage(identity)
         .manage(archive::ArchiveHost::default())
@@ -1367,12 +1362,8 @@ pub fn run() {
                 browser_action,
                 browser_status
             ];
-            let mesh_commands = mesh_compute::commands();
             // Browser embeds a real native view; existing commands also support MockRuntime.
             move |request: tauri::ipc::Invoke<tauri::Wry>| {
-                if request.message.command().starts_with("mesh_compute_") {
-                    return mesh_commands(request);
-                }
                 if request.message.command().starts_with("browser_") {
                     browser_commands(request)
                 } else {
@@ -1437,14 +1428,6 @@ pub fn run() {
                 shut_down(app);
                 #[cfg(target_os = "macos")]
                 relaunch::on_exit(app);
-                // AppKit exits through libc exit(), whose C++ static destructors can
-                // abort in the embedded ggml/Metal runtime (aigentis-global-services/cl-agents-core desktop
-                // `hard_exit_after_mesh_shutdown`). Only once Mesh has run.
-                #[cfg(target_os = "macos")]
-                if app.state::<MeshHost>().runtime_started() {
-                    // SAFETY: Colmenis and Mesh shutdown have run; skip only global destructors.
-                    unsafe { libc::_exit(0) }
-                }
             }
         });
 }
@@ -1470,7 +1453,6 @@ fn credential_notice<R: tauri::Runtime>(
 
 /// Best-effort native teardown when Colmenis exits, from Quit or a fenced sign-out.
 pub(crate) fn shut_down<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
-    app.state::<MeshHost>().shutdown();
     app.state::<NsecBackupHost>().close();
     if let Some(credentials) = app.try_state::<credential_service::CredentialService>() {
         credentials.stop();

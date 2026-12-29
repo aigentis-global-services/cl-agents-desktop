@@ -116,6 +116,13 @@ test("the app runtime exposes ready bundled pages and removes them on disable", 
     for (const name of ["notes_get", "notes_set", "notes_rm"])
       assert.ok(toolNames.includes(name), name);
     const categories = new Set(pluginCategoryDefinitions.map(({ id }) => id));
+    // Withdrawn: prompts would leave for computers and relays of others.
+    assert.equal(
+      bundledPlugins.some(({ manifest }) =>
+        manifest.id.endsWith(".mesh-compute"),
+      ),
+      false,
+    );
     for (const plugin of bundledPlugins) {
       assert.ok(
         plugin.manifest.description?.trim(),
@@ -138,7 +145,6 @@ test("the app runtime exposes ready bundled pages and removes them on disable", 
           "colmenis.usage",
           "colmenis.reminders",
           "colmenis.workflows",
-          "colmenis.mesh-compute",
           "colmenis.focus",
           "colmenis.finder",
           "colmenis.charts",

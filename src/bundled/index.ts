@@ -1,5 +1,3 @@
-import meshManifest from "./mesh-compute/manifest.json";
-import * as mesh from "./mesh-compute";
 import voiceNotesManifest from "./voice-notes/manifest.json";
 import * as voiceNotes from "./voice-notes";
 
@@ -92,12 +90,8 @@ const claudeHarness: BundledPlugin = {
 };
 
 export const bundledPlugins: readonly BundledPlugin[] = [
-  {
-    manifest: { ...meshManifest, apiVersion: 1 },
-    module: mesh,
-    // Opt-in: it reads community membership in the background once enabled.
-    enabledByDefault: false,
-  },
+  // Shared compute (./mesh-compute) is deliberately not bundled: it would send
+  // prompts to other members' computers over relays aiGentis does not operate.
   {
     manifest: { ...huddlesManifest, apiVersion: 1 },
     module: huddles,
