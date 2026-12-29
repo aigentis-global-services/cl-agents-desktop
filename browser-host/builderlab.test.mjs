@@ -1264,23 +1264,6 @@ it("rejects a stale page before joining a replacement account's capability read 
   }
 });
 
-// Routes the broker forwards on top of the plugin-manager list: the knowledge
-// file and source calls, which the desktop host reaches through its own
-// handlers (`knowledge_upload.rs`).
-const BROKER_ONLY = new Set(
-  [
-    "admin/knowledge/status",
-    "admin/knowledge/files/list",
-    "admin/knowledge/files/upload-url",
-    "admin/knowledge/files/commit",
-    "admin/knowledge/files/delete",
-    "admin/knowledge/sources/add",
-    "admin/knowledge/sources/list",
-    "admin/knowledge/sources/remove",
-    "admin/knowledge/sources/sync",
-  ].map((route) => `/v1/colmenis/${route}`),
-);
-
 it("forwards every v1/colmenis route of the plugin-manager allow-list, and nothing else", () => {
   const source = readFileSync(
     new URL("../crates/plugin-manager/src/lib.rs", import.meta.url),
@@ -1293,9 +1276,5 @@ it("forwards every v1/colmenis route of the plugin-manager allow-list, and nothi
   expect(desktop.length).toBeGreaterThan(40);
   const broker = forwardedColmenisRoutes();
   expect(desktop.filter((route) => !broker.has(route))).toEqual([]);
-  expect(
-    [...broker].filter(
-      (route) => !desktop.includes(route) && !BROKER_ONLY.has(route),
-    ),
-  ).toEqual([]);
+  expect([...broker].filter((route) => !desktop.includes(route))).toEqual([]);
 });
