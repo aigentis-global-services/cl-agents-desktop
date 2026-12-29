@@ -467,7 +467,7 @@ it("saves a community admin's settings without limits or budget, and shares noth
   expect(calls(h, "integrations/update")).toHaveLength(0);
 });
 
-it("gives a community admin read-only knowledge and integrations of their community", async () => {
+it("gives a community admin the Bedrock bases of their community to read, and own bases to create, and read-only integrations", async () => {
   const h = mount([design], {
     communityAdmin: [COMMUNITY_DESIGN],
     knowledge: [
@@ -478,7 +478,11 @@ it("gives a community admin read-only knowledge and integrations of their commun
   await h.user.click(await screen.findByRole("tab", { name: "Knowledge" }));
   expect(await screen.findByText("legal-library")).toBeVisible();
   expect(screen.queryByText("hr-policies")).toBeNull();
-  // A community administrator lists with their community and sees nothing to register.
+  // A community administrator lists with their community, sees nothing to
+  // register, and may create own bases of their community.
+  expect(
+    await screen.findByRole("button", { name: "Create a base" }),
+  ).toBeEnabled();
   expect(calls(h, "knowledge/list")[0]?.body).toMatchObject({
     community_id: COMMUNITY_DESIGN,
   });

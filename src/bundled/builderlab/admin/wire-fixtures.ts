@@ -223,6 +223,75 @@ export const wireKnowledge = (patch: Record<string, unknown> = {}) => ({
   ...patch,
 });
 
+/** An own (`colmenis`) base: no Bedrock id, `kb_<id>` as its vector store. */
+export const wireOwnKnowledge = (patch: Record<string, unknown> = {}) => {
+  const id =
+    (patch.knowledge_id as string | undefined) ??
+    "01930000-0000-7000-8000-0000000000b9";
+  return wireKnowledge({
+    knowledge_id: id,
+    provider: "colmenis",
+    name: "handbook",
+    description: "The employee handbook",
+    knowledge_base_id: null,
+    workspace_ids: [WS_RESEARCH],
+    vector_store: { id: `kb_${id}`, state: "registered" },
+    ...patch,
+  });
+};
+
+export const wireKnowledgeFile = (patch: Record<string, unknown> = {}) => ({
+  file_id: "01930000-0000-7000-8000-0000000000f1",
+  knowledge_id: "01930000-0000-7000-8000-0000000000b9",
+  source_id: "01930000-0000-7000-8000-0000000000a0",
+  path: "/policies/travel.pdf",
+  name: "travel.pdf",
+  mime: "application/pdf",
+  size: 2048,
+  sha256: "ab".repeat(32),
+  state: "indexed",
+  reason: null,
+  pages: 3,
+  created_at: at,
+  updated_at: at,
+  ...patch,
+});
+
+export const wireKnowledgeRun = (patch: Record<string, unknown> = {}) => ({
+  run_id: "01930000-0000-7000-8000-0000000000d1",
+  trigger: "schedule",
+  state: "succeeded",
+  reason: null,
+  pages_fetched: 12,
+  files_changed: 3,
+  files_removed: 0,
+  commit: null,
+  created_at: at,
+  started_at: at,
+  finished_at: at,
+  ...patch,
+});
+
+/** A web source by default; `kind: "git"` with its own `config` for Git. */
+export const wireKnowledgeSource = (patch: Record<string, unknown> = {}) => ({
+  source_id: "01930000-0000-7000-8000-0000000000a1",
+  knowledge_id: "01930000-0000-7000-8000-0000000000b9",
+  kind: "web",
+  schedule: "weekly",
+  config: {
+    seeds: ["https://docs.acme.example/"],
+    path_prefix: "/",
+    max_depth: 2,
+    max_pages: 200,
+  },
+  max_community_bytes: 2147483648,
+  next_sync_at: "2026-12-20T10:00:00Z",
+  last_sync_at: "2026-12-13T10:00:00Z",
+  last_run: wireKnowledgeRun(),
+  created_at: at,
+  ...patch,
+});
+
 export const wireAgent = (patch: Record<string, unknown> = {}) => ({
   agent_id: AGENT_OPS,
   agent_pubkey: "ab".repeat(32),

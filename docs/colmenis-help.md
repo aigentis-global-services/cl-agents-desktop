@@ -124,6 +124,14 @@ if that desktop app is up and running.
     **On computers**: agents members run locally, with their channels, and
     remove one from a channel or revoke or restore its access), **Usage** (this month's spend, by workspace and agent), and
     **Connections** (the models a workspace may use).
+    **Knowledge** holds the documents agents of one community can search. An
+    administrator of the organization or of that community can **Create a
+    base**, then **Manage** it: upload files (PDF, DOCX, XLSX, PPTX, Markdown,
+    text or CSV, up to 50 MiB each), and add a public website or Git
+    repository that Colmenis keeps up to date, with **Sync now** (once every
+    ten minutes per source). Each base shows its files, their indexing state
+    and this month's spend. Only an organization administrator registers an
+    Amazon Bedrock base that aiGentis granted.
 
 ## Getting started
 

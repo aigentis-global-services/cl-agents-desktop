@@ -24,6 +24,9 @@ import {
   wireIntegration,
   wireIntegrationCatalog,
   wireKnowledge,
+  wireKnowledgeFile,
+  wireKnowledgeRun,
+  wireKnowledgeSource,
   wireMember,
   wireOrganization,
   wireQuota,
@@ -47,11 +50,16 @@ export const apiError = (
   status: number,
   code: string,
   headers: Record<string, string> = {},
+  reason?: string,
 ): HostResponse => ({
   status,
   headers,
   body: JSON.stringify({
-    error: { code, message: "words for the log" },
+    error: {
+      code,
+      ...(reason ? { reason } : {}),
+      message: "words for the log",
+    },
     correlation_id: "corr-fixture",
   }),
 });
@@ -90,6 +98,10 @@ export function createFakeAdmin(
     available?: string[];
     /** Registered bases, as patches of the wire fixture. */
     knowledge?: Json[];
+    /** Files of own bases, as patches of the wire fixture; `knowledge_id` names the base. */
+    files?: Json[];
+    /** Sources of own bases, as patches of the wire fixture; `knowledge_id` names the base. */
+    sources?: Json[];
     orgs?: { org_id: string; alias: string; status?: string }[];
     /** Answers as the runtime does to an account that administers only these
      * communities (by community id): `orgs/list` says so, the community's own
@@ -223,6 +235,32 @@ export function createFakeAdmin(
         ...patch,
       }),
     ) as Json[],
+    files: (options.files ?? []).map((patch, index) =>
+      wireKnowledgeFile({
+        file_id: `01930000-0000-7000-8000-0000000000f${index + 1}`,
+        ...patch,
+      }),
+    ) as Json[],
+    sources: (options.sources ?? []).map((patch, index) =>
+      wireKnowledgeSource({
+        source_id: `01930000-0000-7000-8000-0000000000a${index + 1}`,
+        ...patch,
+      }),
+    ) as Json[],
+    /** Limits of own bases, raised by a test to see each refusal. */
+    ownLimits: { perCommunity: 5, files: 5000, sources: 10 },
+    /** Seconds a manual sync is refused for, once one has been queued. */
+    syncCooldown: 600,
+    /** Source ids with a manual run inside the cooldown. */
+    recentSyncs: new Set<string>(),
+    /** What each presigned URL received, by file id: the object store's side. */
+    puts: new Map<string, Uint8Array>(),
+    /** Every upload to a presigned URL, as sent. */
+    putLog: [] as {
+      url: string;
+      headers: Record<string, string>;
+      bytes: Uint8Array;
+    }[],
     members: {
       [WS_RESEARCH]: [
         wireMember(),
@@ -442,6 +480,9 @@ export function createFakeAdmin(
         budget_usd: null,
         unattributed_usd: null,
         people: [],
+        ...((spend as Json).knowledge && {
+          knowledge: (spend as Json).knowledge.filter(own),
+        }),
       });
     }
     if (route === "spend/summary") {
@@ -524,12 +565,48 @@ export function createFakeAdmin(
       state.integrations.push(created);
       return json({ integration: created }, 201);
     }
+    if (route === "knowledge/create" && body.provider === "colmenis") {
+      if (
+        !body.community_id ||
+        body.knowledge_base_id !== undefined ||
+        body.workspace_ids !== undefined ||
+        body.community_ids !== undefined
+      )
+        return apiError(400, "invalid_request");
+      if (!state.communities.has(body.community_id))
+        return apiError(404, "not_found");
+      if (takenKnowledge(body.community_id, body.name))
+        return apiError(409, "name_taken");
+      const live = state.knowledge.filter((base) => !base.deleted_at);
+      if (live.length >= 20)
+        return apiError(422, "quota_exceeded", {}, "bases_per_organization");
+      if (
+        live.filter(
+          (base) =>
+            base.provider === "colmenis" &&
+            base.community_id === body.community_id,
+        ).length >= state.ownLimits.perCommunity
+      )
+        return apiError(422, "quota_exceeded", {}, "bases_per_community");
+      const id = `01930000-0000-7000-8000-${String(state.nextId++).padStart(12, "0")}`;
+      const created = wireKnowledge({
+        knowledge_id: id,
+        community_id: body.community_id,
+        provider: "colmenis",
+        name: body.name,
+        description: body.description,
+        knowledge_base_id: null,
+        vector_store: { id: `kb_${id}`, state: "registered" },
+        revision: 1,
+      });
+      state.knowledge.push(created);
+      return json({ knowledge: created }, 201);
+    }
     if (route === "knowledge/create") {
       if (
         !body.community_id ||
         body.workspace_ids !== undefined ||
         body.community_ids !== undefined ||
-        // Own bases are not offered yet.
         (body.provider !== undefined && body.provider !== "bedrock")
       )
         return apiError(400, "invalid_request");
@@ -622,7 +699,8 @@ export function createFakeAdmin(
     /^(connections|workspaces|members|users)\//,
     /^directory\//,
     /^agents\/local-access$/,
-    /^(knowledge|integrations)\/(create|update|delete|verify)$/,
+    /^integrations\/(create|update|delete|verify)$/,
+    /^knowledge\/update$/,
   ];
   /** What the runtime refuses an account that administers only some communities. */
   function communityAdminRefusal(
@@ -636,6 +714,27 @@ export function createFakeAdmin(
       (route === "agents/list" && body.kind === "local")
     )
       return refusal();
+    // Own bases of their communities are theirs to create and fill; a Bedrock
+    // base is the organization administrator's.
+    if (route === "knowledge/create" && body.provider !== "colmenis")
+      return refusal();
+    if (route === "knowledge/create" && !scope.has(body.community_id))
+      return refusal();
+    if (
+      route === "knowledge/delete" ||
+      route === "knowledge/status" ||
+      /^knowledge\/(files|sources)\//.test(route)
+    ) {
+      const base = state.knowledge.find(
+        (item) => item.knowledge_id === body.knowledge_id,
+      );
+      if (base && !scope.has(base.community_id))
+        return route === "knowledge/delete"
+          ? refusal()
+          : apiError(404, "not_found");
+      if (base && route === "knowledge/delete" && base.provider !== "colmenis")
+        return refusal();
+    }
     if (route.startsWith("communities/settings/")) {
       if (!scope.has(body.community_id)) return refusal();
       if (body.quota !== undefined || body.local_gateway !== undefined)
@@ -1121,9 +1220,16 @@ export function createFakeAdmin(
     }
     const base = find(state.knowledge, "knowledge_id", body.knowledge_id);
     if (!base || base.deleted_at) return apiError(404, "not_found");
+    if (
+      route === "knowledge/status" ||
+      /^knowledge\/(files|sources)\//.test(route)
+    ) {
+      if (base.provider !== "colmenis") return apiError(400, "invalid_request");
+      return ownKnowledgeRoute(route, body, base);
+    }
     if (route === "knowledge/delete") {
       base.deleted_at = at();
-      state.available.push(base.knowledge_base_id);
+      if (base.knowledge_base_id) state.available.push(base.knowledge_base_id);
       return json({});
     }
     if (conflict(base, body)) return apiError(409, "revision_conflict");
@@ -1151,6 +1257,231 @@ export function createFakeAdmin(
     }
     bump(base);
     return json({ knowledge: base });
+  }
+
+  const UPLOAD_SOURCE = "01930000-0000-7000-8000-0000000000a0";
+  const INDEXABLE = /\.(pdf|docx|xlsx|pptx|md|txt|csv)$/i;
+  const uploadSource = () => ({
+    source_id: UPLOAD_SOURCE,
+    kind: "upload",
+    schedule: null,
+    config: {},
+    next_sync_at: null,
+    last_sync_at: null,
+    last_run: null,
+  });
+  const filesOf = (base: Json) =>
+    state.files.filter(
+      (file) =>
+        file.knowledge_id === base.knowledge_id && file.state !== "deleted",
+    );
+  const sourcesOf = (base: Json) => [
+    uploadSource(),
+    ...state.sources.filter(
+      (source) => source.knowledge_id === base.knowledge_id && !source.removed,
+    ),
+  ];
+  /** An address a customer's server could reach but the fetcher refuses. */
+  const NOT_PUBLIC =
+    /^(localhost|.*\.local|0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/;
+  const GIT_HOSTS = ["github.com", "gitlab.com", "dev.azure.com"];
+
+  function ownKnowledgeRoute(
+    route: string,
+    body: Json,
+    base: Json,
+  ): HostResponse {
+    if (route === "knowledge/status") {
+      const files = filesOf(base);
+      return json({
+        knowledge: base,
+        status: "active",
+        sources: sourcesOf(base),
+        stats: {
+          files: files.length,
+          bytes: files.reduce((sum, file) => sum + file.size, 0),
+          indexed_pages: files.reduce(
+            (sum, file) => sum + (file.pages ?? 0),
+            0,
+          ),
+          last_indexed_at: files.length ? at() : null,
+        },
+      });
+    }
+    if (route === "knowledge/files/list")
+      return json({
+        files: [...filesOf(base)].sort((a, b) => a.path.localeCompare(b.path)),
+      });
+    if (route === "knowledge/files/upload-url") {
+      if (
+        typeof body.path !== "string" ||
+        !body.path.startsWith("/") ||
+        body.path.length > 512 ||
+        !(body.size > 0) ||
+        !/^[0-9a-f]{64}$/.test(body.sha256 ?? "")
+      )
+        return apiError(400, "invalid_request");
+      if (body.size > 50 * 1024 * 1024)
+        return apiError(413, "too_large", {}, "file_size");
+      if (!INDEXABLE.test(body.path)) return apiError(422, "unsupported");
+      if (filesOf(base).length >= state.ownLimits.files)
+        return apiError(422, "quota_exceeded", {}, "files_per_base");
+      const fileId = `01930000-0000-7000-8000-${String(state.nextId++).padStart(12, "0")}`;
+      const file = wireKnowledgeFile({
+        file_id: fileId,
+        knowledge_id: base.knowledge_id,
+        source_id: UPLOAD_SOURCE,
+        path: body.path,
+        name: body.path.split("/").pop(),
+        mime: body.mime,
+        size: body.size,
+        sha256: body.sha256,
+        state: "uploading",
+        pages: null,
+      });
+      state.files.push(file);
+      return json(
+        {
+          file,
+          upload: {
+            method: "PUT",
+            url: `https://knowledge.example/${base.knowledge_id}/${fileId}`,
+            headers: {
+              "Content-Length": String(body.size),
+              "x-amz-checksum-sha256": "signed-checksum",
+            },
+            expires_at: "2026-12-29T10:15:00Z",
+          },
+        },
+        201,
+      );
+    }
+    if (route.startsWith("knowledge/files/")) {
+      const file = state.files.find(
+        (item) =>
+          item.file_id === body.file_id &&
+          item.knowledge_id === base.knowledge_id,
+      );
+      if (!file || file.state === "deleted") return apiError(404, "not_found");
+      if (route === "knowledge/files/delete") {
+        file.state = "deleted";
+        return json({ file });
+      }
+      if (route === "knowledge/files/commit") {
+        const stored = state.puts.get(file.file_id);
+        if (!stored) return apiError(409, "upload_missing");
+        if (stored.length !== file.size)
+          return apiError(409, "upload_mismatch");
+        file.state = "pending";
+        return json({ file });
+      }
+    }
+    if (route === "knowledge/sources/list")
+      return json({ sources: sourcesOf(base) });
+    if (route === "knowledge/sources/add") {
+      const web = body.kind === "web";
+      const git = body.kind === "git";
+      if (
+        (!web && !git) ||
+        (web && (body.repository !== undefined || body.branch !== undefined)) ||
+        (git && (body.seeds !== undefined || body.path_prefix !== undefined))
+      )
+        return apiError(400, "invalid_request");
+      if (web) {
+        const seeds: unknown = body.seeds;
+        if (!Array.isArray(seeds) || seeds.length < 1 || seeds.length > 5)
+          return apiError(400, "invalid_request");
+        for (const seed of seeds) {
+          let url: URL;
+          try {
+            url = new URL(String(seed));
+          } catch {
+            return apiError(400, "invalid_request");
+          }
+          if (url.protocol !== "https:" || url.port || url.username)
+            return apiError(400, "invalid_request");
+          if (NOT_PUBLIC.test(url.hostname))
+            return apiError(400, "invalid_request", {}, "address_not_public");
+        }
+      } else {
+        let url: URL;
+        try {
+          url = new URL(String(body.repository));
+        } catch {
+          return apiError(400, "invalid_request");
+        }
+        if (url.protocol !== "https:" || !GIT_HOSTS.includes(url.hostname))
+          return apiError(400, "invalid_request");
+      }
+      if (sourcesOf(base).length >= state.ownLimits.sources)
+        return apiError(422, "quota_exceeded", {}, "sources_per_base");
+      const schedule = body.schedule ?? (web ? "weekly" : "daily");
+      const source = wireKnowledgeSource({
+        source_id: `01930000-0000-7000-8000-${String(state.nextId++).padStart(12, "0")}`,
+        knowledge_id: base.knowledge_id,
+        kind: body.kind,
+        schedule,
+        config: web
+          ? {
+              seeds: body.seeds,
+              path_prefix: body.path_prefix ?? null,
+              max_depth: body.max_depth ?? 2,
+              max_pages: body.max_pages ?? 200,
+            }
+          : {
+              repository: body.repository,
+              branch: body.branch ?? null,
+              include: body.include ?? [],
+              exclude: body.exclude ?? [],
+            },
+        next_sync_at: null,
+        last_sync_at: null,
+        last_run: null,
+      });
+      state.sources.push(source);
+      return json({ source }, 201);
+    }
+    const source = state.sources.find(
+      (item) =>
+        item.source_id === body.source_id &&
+        item.knowledge_id === base.knowledge_id &&
+        !item.removed,
+    );
+    if (body.source_id === UPLOAD_SOURCE)
+      return apiError(400, "invalid_request");
+    if (!source) return apiError(404, "not_found");
+    if (route === "knowledge/sources/remove") {
+      source.removed = true;
+      const brought = state.files.filter(
+        (file) =>
+          file.source_id === source.source_id && file.state !== "deleted",
+      );
+      for (const file of brought) file.state = "deleted";
+      return json({
+        source_id: source.source_id,
+        status: "deleted",
+        files_removed: brought.length,
+      });
+    }
+    if (route === "knowledge/sources/sync") {
+      if (state.recentSyncs.has(source.source_id))
+        return apiError(429, "sync_too_soon", {
+          "Retry-After": String(state.syncCooldown),
+        });
+      state.recentSyncs.add(source.source_id);
+      const run = wireKnowledgeRun({
+        run_id: `01930000-0000-7000-8000-${String(state.nextId++).padStart(12, "0")}`,
+        trigger: "manual",
+        state: "queued",
+        pages_fetched: 0,
+        files_changed: 0,
+        started_at: null,
+        finished_at: null,
+      });
+      source.last_run = run;
+      return json({ source_id: source.source_id, queued: true, run }, 202);
+    }
+    return apiError(404, "not_found");
   }
 
   function connectionRoute(route: string, body: Json): HostResponse {
@@ -1257,6 +1588,16 @@ export function createFakeAdmin(
       const response = handle(route, body);
       if (state.lostReplies.delete(route)) throw new Error("connection lost");
       return response;
+    },
+    /** The object store behind a presigned URL: keeps what was sent. */
+    async put(
+      url: string,
+      headers: Readonly<Record<string, string>>,
+      bytes: ArrayBuffer,
+    ): Promise<void> {
+      const stored = new Uint8Array(bytes);
+      state.putLog.push({ url, headers: { ...headers }, bytes: stored });
+      state.puts.set(url.split("/").pop() ?? "", stored);
     },
     ids: { AGENT_OPS, WS_RESEARCH, WS_OPS, CONN_AIGENTIS, CONN_BEDROCK },
     bedrock: () => wireBedrockConnection(),
