@@ -1438,7 +1438,10 @@ fn withdrawn_mesh_stays_unavailable_with_old_bundled_settings() {
             format!(r#"{{"id":"{MESH}","name":"Shared compute","apiVersion":1}}"#),
         )
         .unwrap();
-        sign(&source);
+        assert_eq!(
+            sign_release(&source, TEST_KEY).unwrap_err(),
+            "Cannot replace a bundled plugin"
+        );
         assert!(reopened.install(&source).is_err());
         assert!(!listed());
     }
