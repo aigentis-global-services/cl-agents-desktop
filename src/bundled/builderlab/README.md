@@ -354,10 +354,16 @@ workspace) authorizes every call. Nothing is read until the section is opened.
   `expected_revision` and a "Load the latest changes" path on a conflict. Agents
   show a "Copy to…" action (`agents/duplicate`, one idempotency key per request)
   because an agent never changes community; `agents/move` answers 410.
-- `Knowledge` lists the bases of `knowledge/list`, registers one of the
-  `available` (granted by aiGentis, documents live in AWS) and edits or
-  removes it. A server without the routes (404) says the section is not
-  available yet; the other sections keep working.
+- `Knowledge` lists the bases of `knowledge/list` (with `community_id` when a
+  community is chosen), registers one of the `available` (granted by aiGentis,
+  documents live in AWS) in exactly one community, and edits or removes it. A
+  base belongs to one community and never moves or is shared; only a `paused`
+  base (several communities could search it before) offers "Pick a community",
+  which sends `community_id`. Each row shows the state of its search index
+  (`vector_store.state`). Community settings lists the community's bases
+  without changing them. Own bases (`provider: "colmenis"`) are not offered
+  yet. A server without the routes (404) says the section is not available
+  yet; the other sections keep working.
 - Organization switcher. The community switcher lists one organization's
   communities at a time. The plugin reads `organizations/list` and
   `communities/joined` at sign-in, every five minutes and when the window

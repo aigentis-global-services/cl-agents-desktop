@@ -16,6 +16,7 @@ import {
   type AdminCommunity,
   type AgentCreationPort,
 } from "./communities";
+import { apiError } from "./fake-server";
 import { adminFixture } from "./testing";
 import {
   AGENT_OPS,
@@ -241,8 +242,6 @@ it("offers no copy action without a second community", async () => {
   expect(screen.queryByRole("button", { name: /Copy Ops helper/ })).toBeNull();
 });
 
-const DESIGN_BASE = "01930000-0000-7000-8000-0000000000b2";
-
 it("shows only the chosen community in Community settings", async () => {
   const h = mount();
   await h.user.click(
@@ -360,16 +359,22 @@ it("shows the organization total and each community's usage, named by the runtim
 
 it("lists only the knowledge bases the chosen community owns", async () => {
   const h = mount([general, design], {
-    knowledge: [{ name: "hr-policies" }, { name: "legal-library" }],
+    knowledge: [
+      { name: "hr-policies" },
+      { name: "legal-library", community_id: COMMUNITY_DESIGN },
+    ],
   });
-  const settings = h.fake.state.communities.get(COMMUNITY_DESIGN);
-  if (!settings) throw new Error("fixture");
-  settings.knowledge_ids = [DESIGN_BASE];
   await h.user.click(await screen.findByRole("tab", { name: "Knowledge" }));
   expect(await screen.findByText("hr-policies")).toBeVisible();
+  expect(screen.getByText("legal-library")).toBeVisible();
   await pick(h.user, "Design");
-  expect(await screen.findByText("legal-library")).toBeVisible();
-  expect(screen.queryByText("hr-policies")).toBeNull();
+  await waitFor(() =>
+    expect(screen.queryByText("hr-policies")).not.toBeInTheDocument(),
+  );
+  expect(screen.getByText("legal-library")).toBeVisible();
+  expect(calls(h, "knowledge/list").at(-1)?.body).toMatchObject({
+    community_id: COMMUNITY_DESIGN,
+  });
 });
 
 it("says the organization's own sections apply to the whole organization", async () => {
@@ -425,11 +430,10 @@ it("says so when none of the communities of a community admin is known", async (
 it("saves a community admin's settings without limits or budget, and shares nothing", async () => {
   const h = mount([design], {
     communityAdmin: [COMMUNITY_DESIGN],
-    knowledge: [{ name: "hr-policies" }],
+    knowledge: [{ name: "hr-policies", community_id: COMMUNITY_DESIGN }],
   });
   const settings = h.fake.state.communities.get(COMMUNITY_DESIGN);
   if (!settings) throw new Error("fixture");
-  settings.knowledge_ids = [DESIGN_BASE];
   settings.workspace_id = WS_OPS;
   const button = await screen.findByRole("button", {
     name: "Settings of Design",
@@ -466,14 +470,18 @@ it("saves a community admin's settings without limits or budget, and shares noth
 it("gives a community admin read-only knowledge and integrations of their community", async () => {
   const h = mount([design], {
     communityAdmin: [COMMUNITY_DESIGN],
-    knowledge: [{ name: "hr-policies" }, { name: "legal-library" }],
+    knowledge: [
+      { name: "hr-policies" },
+      { name: "legal-library", community_id: COMMUNITY_DESIGN },
+    ],
   });
-  const settings = h.fake.state.communities.get(COMMUNITY_DESIGN);
-  if (!settings) throw new Error("fixture");
-  settings.knowledge_ids = [DESIGN_BASE];
   await h.user.click(await screen.findByRole("tab", { name: "Knowledge" }));
   expect(await screen.findByText("legal-library")).toBeVisible();
   expect(screen.queryByText("hr-policies")).toBeNull();
+  // A community administrator lists with their community and sees nothing to register.
+  expect(calls(h, "knowledge/list")[0]?.body).toMatchObject({
+    community_id: COMMUNITY_DESIGN,
+  });
   expect(
     screen.queryByRole("button", { name: /Register|Edit|Remove/ }),
   ).toBeNull();
@@ -546,9 +554,13 @@ it("shows a community admin only their communities' usage and no organization bu
   expect(screen.queryByText(/budget/)).toBeNull();
 });
 
-it("shares a knowledge base and an integration account with one community from its settings", async () => {
+it("shares an integration account from the community settings, and leaves knowledge bases where they are", async () => {
   const h = mount([general, design], {
-    knowledge: [{ name: "hr-policies", workspace_ids: [WS_RESEARCH] }],
+    knowledge: [
+      { name: "hr-policies", community_id: COMMUNITY_DESIGN },
+      { name: "legal-library", paused: true, community_id: COMMUNITY_DESIGN },
+      { name: "general-docs" },
+    ],
     integrations: [{ name: "Odoo main", workspace_ids: [] }],
   });
   const settings = h.fake.state.communities.get(COMMUNITY_DESIGN);
@@ -563,9 +575,13 @@ it("shares a knowledge base and an integration account with one community from i
   await waitFor(() => expect(button).toBeEnabled());
   await h.user.click(button);
   const form = await dialog("Settings of Design");
-  await h.user.click(
-    within(form).getByRole("checkbox", { name: "hr-policies" }),
-  );
+  // The community's own bases are listed, not offered as a choice.
+  expect(within(form).getByText("hr-policies")).toBeVisible();
+  expect(within(form).getByText("legal-library (paused)")).toBeVisible();
+  expect(within(form).queryByText("general-docs")).toBeNull();
+  expect(
+    within(form).queryByRole("checkbox", { name: "hr-policies" }),
+  ).toBeNull();
   await h.user.click(within(form).getByRole("checkbox", { name: "Odoo main" }));
   await h.user.click(
     within(form).getByRole("button", { name: "Save changes" }),
@@ -573,14 +589,218 @@ it("shares a knowledge base and an integration account with one community from i
   await waitFor(() =>
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
   );
-  // Each keeps the community it already had.
-  expect(calls(h, "knowledge/update")[0]?.body).toMatchObject({
-    workspace_ids: [WS_RESEARCH, WS_OPS],
-  });
+  expect(calls(h, "knowledge/update")).toHaveLength(0);
   expect(calls(h, "integrations/update")[0]?.body).toMatchObject({
     workspace_ids: [WS_OPS],
   });
   expect(calls(h, "communities/settings/update")).toHaveLength(0);
+});
+
+async function openKnowledge(h: ReturnType<typeof mount>) {
+  await h.user.click(await screen.findByRole("tab", { name: "Knowledge" }));
+}
+async function choose(
+  user: ReturnType<typeof userEvent.setup>,
+  within_: HTMLElement,
+  name: string,
+  option: string,
+) {
+  await user.click(within(within_).getByRole("combobox", { name }));
+  await user.click(await screen.findByRole("option", { name: option }));
+}
+
+it("registers a granted base in exactly one community, once even after a lost reply", async () => {
+  const h = mount([general, design], {
+    available: ["ABCDEFGHIJ", "KLMNOPQRST"],
+  });
+  await openKnowledge(h);
+  await h.user.click(
+    await screen.findByRole("button", { name: "Register a base" }),
+  );
+  const form = await dialog("Register a knowledge base");
+  await choose(h.user, form, "Base", "KLMNOPQRST");
+  await choose(h.user, form, "Community", "Design");
+  await h.user.type(
+    within(form).getByRole("textbox", { name: "Name" }),
+    "hr-policies",
+  );
+  await h.user.type(
+    within(form).getByRole("textbox", { name: "Description" }),
+    "Vacation and travel",
+  );
+  // One community, chosen from a list: there are no checkboxes to share it.
+  expect(within(form).queryByRole("checkbox")).toBeNull();
+  h.fake.state.lostReplies.add("knowledge/create");
+  await h.user.click(within(form).getByRole("button", { name: "Register" }));
+  await within(form).findByRole("alert");
+  await h.user.click(within(form).getByRole("button", { name: "Register" }));
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
+  const sent = calls(h, "knowledge/create");
+  expect(sent).toHaveLength(2);
+  expect(sent[0]?.body.idempotency_key).toBe(sent[1]?.body.idempotency_key);
+  expect(sent[1]?.body).toEqual({
+    org_id: expect.any(String),
+    idempotency_key: expect.any(String),
+    community_id: COMMUNITY_DESIGN,
+    name: "hr-policies",
+    description: "Vacation and travel",
+    knowledge_base_id: "KLMNOPQRST",
+  });
+  expect(h.fake.state.knowledge).toHaveLength(1);
+  expect(await screen.findByText(/Community: Design/)).toBeVisible();
+});
+
+it("offers the community chosen in the panel first, and explains a base that is not granted", async () => {
+  const h = mount([general, design], { available: ["ABCDEFGHIJ"] });
+  await openKnowledge(h);
+  await pick(h.user, "Design");
+  await h.user.click(
+    await screen.findByRole("button", { name: "Register a base" }),
+  );
+  const form = await dialog("Register a knowledge base");
+  expect(
+    within(form).getByRole("combobox", { name: "Community" }),
+  ).toHaveTextContent("Design");
+  await h.user.type(within(form).getByRole("textbox", { name: "Name" }), "hr");
+  await h.user.type(
+    within(form).getByRole("textbox", { name: "Description" }),
+    "HR",
+  );
+  h.fake.state.failures.set(
+    "knowledge/create",
+    apiError(422, "knowledge_base_not_granted"),
+  );
+  await h.user.click(within(form).getByRole("button", { name: "Register" }));
+  expect(await within(form).findByRole("alert")).toHaveTextContent(
+    /ask aiGentis/i,
+  );
+});
+
+it("edits a base's name and description without moving it, with the revision it read", async () => {
+  const h = mount([general, design], {
+    available: [],
+    knowledge: [{ name: "hr-policies", community_id: COMMUNITY_DESIGN }],
+  });
+  await openKnowledge(h);
+  await h.user.click(
+    await screen.findByRole("button", { name: "Edit hr-policies" }),
+  );
+  const form = await dialog("Edit hr-policies");
+  // The community is shown, never offered.
+  expect(within(form).getByText(/Community: Design/)).toBeVisible();
+  expect(within(form).queryByRole("combobox")).toBeNull();
+  const description = within(form).getByRole("textbox", {
+    name: "Description",
+  });
+  await h.user.clear(description);
+  await h.user.type(description, "Leave policy");
+  await h.user.click(
+    within(form).getByRole("button", { name: "Save changes" }),
+  );
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
+  expect(calls(h, "knowledge/update").at(-1)?.body).toEqual({
+    org_id: expect.any(String),
+    knowledge_id: expect.any(String),
+    expected_revision: 1,
+    description: "Leave policy",
+  });
+  expect(h.fake.state.knowledge[0]?.revision).toBe(2);
+});
+
+it("does not overwrite another admin's change to a knowledge base", async () => {
+  const h = mount([general, design], {
+    knowledge: [{ name: "hr-policies" }],
+  });
+  await openKnowledge(h);
+  await h.user.click(
+    await screen.findByRole("button", { name: "Edit hr-policies" }),
+  );
+  const form = await dialog("Edit hr-policies");
+  const stored = h.fake.state.knowledge[0];
+  if (!stored) throw new Error("fixture");
+  stored.description = "Changed elsewhere";
+  stored.revision = 2;
+  await h.user.type(within(form).getByRole("textbox", { name: "Name" }), "-2");
+  await h.user.click(
+    within(form).getByRole("button", { name: "Save changes" }),
+  );
+  expect(
+    await within(form).findByText(/someone else changed this/i),
+  ).toBeVisible();
+  await h.user.click(
+    within(form).getByRole("button", { name: "Load the latest changes" }),
+  );
+  const latest = await dialog("Edit hr-policies");
+  expect(
+    within(latest).getByRole("textbox", { name: "Description" }),
+  ).toHaveValue("Changed elsewhere");
+  expect(stored.name).toBe("hr-policies");
+});
+
+it("shows where a base lives and the state of its search index, and gives a paused base its community", async () => {
+  const h = mount([general, design], {
+    knowledge: [
+      { name: "hr-policies" },
+      {
+        name: "legal-library",
+        paused: true,
+        vector_store: { id: null, state: "pending" },
+      },
+      { name: "faq", vector_store: { id: null, state: "failed" } },
+    ],
+  });
+  await openKnowledge(h);
+  expect(await screen.findByText(/Search index ready/)).toBeVisible();
+  expect(screen.getByText(/Search index failed/)).toBeVisible();
+  expect(screen.getByText(/Paused: no agent can search it/)).toBeVisible();
+  expect(
+    screen.queryByRole("button", { name: "Pick a community for hr-policies" }),
+  ).toBeNull();
+  await h.user.click(
+    screen.getByRole("button", { name: "Pick a community for legal-library" }),
+  );
+  const form = await dialog("Edit legal-library");
+  expect(within(form).getByText(/No agent can search it until/)).toBeVisible();
+  await choose(h.user, form, "Community", "Design");
+  await h.user.click(
+    within(form).getByRole("button", { name: "Save changes" }),
+  );
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
+  expect(calls(h, "knowledge/update").at(-1)?.body).toMatchObject({
+    community_id: COMMUNITY_DESIGN,
+  });
+  const stored = h.fake.state.knowledge[1];
+  expect(stored?.paused).toBe(false);
+  expect(stored?.community_id).toBe(COMMUNITY_DESIGN);
+});
+
+it("removes a base after confirming, and says the base and its documents stay in AWS", async () => {
+  const h = mount([general, design], {
+    available: [],
+    knowledge: [{ name: "hr-policies" }],
+  });
+  await openKnowledge(h);
+  await h.user.click(
+    await screen.findByRole("button", { name: "Remove hr-policies" }),
+  );
+  const confirm = await screen.findByRole("alertdialog");
+  expect(confirm).toHaveTextContent(/not deleted/i);
+  expect(confirm).toHaveTextContent(/stay in AWS/i);
+  expect(calls(h, "knowledge/delete")).toHaveLength(0);
+  await h.user.click(
+    within(confirm).getByRole("button", { name: "Remove base" }),
+  );
+  await waitFor(() =>
+    expect(screen.queryByText("hr-policies")).not.toBeInTheDocument(),
+  );
+  expect(calls(h, "knowledge/delete")).toHaveLength(1);
+  expect(h.fake.state.available).toEqual(["BASE000000"]);
 });
 
 const LUIS = "5f0e0000-0000-4000-8000-000000000001";

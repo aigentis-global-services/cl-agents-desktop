@@ -101,24 +101,13 @@ test("an admin walks the organization, workspaces, members and connections", asy
 
   await page.getByRole("tab", { name: "Knowledge" }).click();
   await expect(page.getByText("No knowledge bases yet")).toBeVisible();
-  await page.getByRole("button", { name: "Register a base" }).click();
-  const base = page.getByRole("dialog", { name: "Register a knowledge base" });
-  await base.getByRole("textbox", { name: "Name" }).fill("hr-policies");
-  await base
-    .getByRole("textbox", { name: "Description" })
-    .fill("Vacation and travel");
-  await base.getByRole("checkbox", { name: "Research" }).click();
-  await expect(base.getByText(/interrupts what they are doing/)).toBeVisible();
-  await shot(page, "10-register-knowledge");
-  await base.getByRole("button", { name: "Register" }).click();
-  await expect(page.getByText("hr-policies")).toBeVisible();
-  await expect(page.getByText(/Communities: Research/)).toBeVisible();
-  await page.getByRole("button", { name: "Remove hr-policies" }).click();
-  const confirm = page.getByRole("alertdialog");
-  await expect(confirm.getByText(/stay in AWS/)).toBeVisible();
-  await shot(page, "11-remove-knowledge");
-  await confirm.getByRole("button", { name: "Remove base" }).click();
-  await expect(page.getByText("hr-policies")).toHaveCount(0);
+  // A base belongs to one community, and this journey has none named, so a
+  // base cannot be registered; the communities journey covers registering.
+  await expect(
+    page.getByRole("button", { name: "Register a base" }),
+  ).toBeDisabled();
+  await expect(page.getByText(/A base belongs to one community/)).toBeVisible();
+  await shot(page, "10-knowledge-needs-communities");
 
   await page.getByRole("tab", { name: "Integrations" }).click();
   await expect(page.getByText("No Odoo integrations yet")).toBeVisible();

@@ -525,15 +525,27 @@ export function createFakeAdmin(
       return json({ integration: created }, 201);
     }
     if (route === "knowledge/create") {
-      if (taken(state.knowledge, body.name)) return apiError(409, "name_taken");
+      if (
+        !body.community_id ||
+        body.workspace_ids !== undefined ||
+        body.community_ids !== undefined ||
+        // Own bases are not offered yet.
+        (body.provider !== undefined && body.provider !== "bedrock")
+      )
+        return apiError(400, "invalid_request");
+      if (!state.communities.has(body.community_id))
+        return apiError(404, "not_found");
+      if (takenKnowledge(body.community_id, body.name))
+        return apiError(409, "name_taken");
       if (!state.available.includes(body.knowledge_base_id))
         return apiError(422, "knowledge_base_not_granted");
       const created = wireKnowledge({
         knowledge_id: `01930000-0000-7000-8000-${String(state.nextId++).padStart(12, "0")}`,
+        community_id: body.community_id,
         name: body.name,
         description: body.description,
         knowledge_base_id: body.knowledge_base_id,
-        workspace_ids: body.workspace_ids ?? [],
+        vector_store: { id: body.knowledge_base_id, state: "registered" },
         revision: 1,
       });
       state.available = state.available.filter(
@@ -1081,26 +1093,62 @@ export function createFakeAdmin(
     return json({ integration });
   }
 
+  /** A live base of the community already has the name. */
+  const takenKnowledge = (communityId: string, name: string, except?: Json) =>
+    taken(
+      state.knowledge.filter(
+        (base) => base.community_id === communityId && !base.deleted_at,
+      ),
+      name,
+      except,
+    );
+
   function knowledgeRoute(route: string, body: Json): HostResponse {
-    if (route === "knowledge/list")
+    if (route === "knowledge/list") {
+      const scope = state.communityAdmin;
+      if (scope && !body.community_id) return apiError(400, "invalid_request");
+      if (scope && !scope.has(body.community_id)) return refusal();
       return json({
-        knowledge: state.knowledge.filter((base) =>
-          inScope("knowledge_ids", base.knowledge_id),
+        knowledge: state.knowledge.filter(
+          (base) =>
+            (!body.community_id || base.community_id === body.community_id) &&
+            (body.include_deleted || !base.deleted_at),
         ),
-        available: state.available.map((id) => ({ knowledge_base_id: id })),
+        available: scope
+          ? []
+          : state.available.map((id) => ({ knowledge_base_id: id })),
       });
+    }
     const base = find(state.knowledge, "knowledge_id", body.knowledge_id);
-    if (!base) return apiError(404, "not_found");
+    if (!base || base.deleted_at) return apiError(404, "not_found");
     if (route === "knowledge/delete") {
-      state.knowledge.splice(state.knowledge.indexOf(base), 1);
+      base.deleted_at = at();
       state.available.push(base.knowledge_base_id);
       return json({});
     }
     if (conflict(base, body)) return apiError(409, "revision_conflict");
-    if (body.name !== undefined && taken(state.knowledge, body.name, base))
+    if (
+      body.workspace_ids !== undefined ||
+      body.community_ids !== undefined ||
+      (body.community_id !== undefined &&
+        !base.paused &&
+        body.community_id !== base.community_id)
+    )
+      return apiError(400, "invalid_request");
+    const community = body.community_id ?? base.community_id;
+    if (body.community_id !== undefined && !state.communities.has(community))
+      return apiError(404, "not_found");
+    if (
+      (body.name !== undefined || body.community_id !== undefined) &&
+      takenKnowledge(community, body.name ?? base.name, base)
+    )
       return apiError(409, "name_taken");
-    for (const key of ["name", "description", "workspace_ids"])
+    for (const key of ["name", "description"])
       if (body[key] !== undefined) base[key] = body[key];
+    if (body.community_id !== undefined) {
+      base.community_id = body.community_id;
+      base.paused = false;
+    }
     bump(base);
     return json({ knowledge: base });
   }

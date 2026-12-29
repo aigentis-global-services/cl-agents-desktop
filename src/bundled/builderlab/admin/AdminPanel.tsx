@@ -404,6 +404,7 @@ function OrganizationTabs({
                 client={client}
                 orgId={orgId}
                 community={selected}
+                communities={byCommunity}
                 readOnly={restricted}
               />
             ) : (

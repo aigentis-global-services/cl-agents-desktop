@@ -5,6 +5,8 @@ import { AdminApiError, createAdminClient, isUnavailable } from "./client";
 import {
   AGENT_OPS,
   CHANNEL_DESIGN,
+  COMMUNITY_DESIGN,
+  COMMUNITY_GENERAL,
   CONN_BEDROCK,
   INTEGRATION_ODOO,
   PUBKEY_LOCAL,
@@ -529,11 +531,18 @@ it("reads knowledge bases and what is available, and sends the writes as the con
     if (path === "knowledge/delete") return reply({});
     return reply({ knowledge: wireKnowledge({ revision: 2 }) });
   });
-  const listed = await h.client.listKnowledge(ORG_ID, h.signal);
+  const listed = await h.client.listKnowledge(ORG_ID, h.signal, {
+    communityId: COMMUNITY_GENERAL,
+    includeDeleted: true,
+  });
   expect(listed.knowledge[0]).toMatchObject({
     name: "hr-policies",
+    communityId: COMMUNITY_GENERAL,
+    provider: "bedrock",
     knowledgeBaseId: "ABCDEFGHIJ",
-    workspaceIds: [WS_RESEARCH],
+    vectorStore: { id: "ABCDEFGHIJ", state: "registered" },
+    paused: false,
+    deletedAt: null,
     revision: 1,
   });
   expect(listed.available).toEqual(["KLMNOPQRST"]);
@@ -541,17 +550,17 @@ it("reads knowledge bases and what is available, and sends the writes as the con
     ORG_ID,
     "key-1",
     {
+      communityId: COMMUNITY_GENERAL,
       name: "hr-policies",
       description: "d",
       knowledgeBaseId: "ABCDEFGHIJ",
-      workspaceIds: [WS_RESEARCH],
     },
     h.signal,
   );
   await h.client.updateKnowledge(
     ORG_ID,
     "k1",
-    { description: "e" },
+    { description: "e", communityId: COMMUNITY_DESIGN },
     1,
     h.signal,
   );
@@ -564,20 +573,21 @@ it("reads knowledge bases and what is available, and sends the writes as the con
     .mocked(h.host.request)
     .mock.calls.map(([call]) => JSON.parse(call.body ?? "null"));
   expect(bodies).toEqual([
-    { org_id: ORG_ID },
+    { org_id: ORG_ID, community_id: COMMUNITY_GENERAL, include_deleted: true },
     {
       org_id: ORG_ID,
       idempotency_key: "key-1",
+      community_id: COMMUNITY_GENERAL,
       name: "hr-policies",
       description: "d",
       knowledge_base_id: "ABCDEFGHIJ",
-      workspace_ids: [WS_RESEARCH],
     },
     {
       org_id: ORG_ID,
       knowledge_id: "k1",
       expected_revision: 1,
       description: "e",
+      community_id: COMMUNITY_DESIGN,
     },
     { org_id: ORG_ID, knowledge_id: "k1" },
   ]);
