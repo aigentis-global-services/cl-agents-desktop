@@ -164,7 +164,10 @@ mod tests {
                     ("content-type", "application/pdf"),
                     ("content-length", "5"),
                     ("x-amz-checksum-sha256", "abc="),
-                    ("host", "dev-s3-colmenis-knowledge.s3.us-east-2.amazonaws.com"),
+                    (
+                        "host",
+                        "dev-s3-colmenis-knowledge.s3.us-east-2.amazonaws.com",
+                    ),
                 ],
             ),
             5,
@@ -178,9 +181,8 @@ mod tests {
     #[test]
     fn every_environment_bucket_is_allowed() {
         for env in ["dev", "qas", "sbx", "prd"] {
-            let url = format!(
-                "https://{env}-s3-colmenis-knowledge.s3.us-east-2.amazonaws.com/k?X=1"
-            );
+            let url =
+                format!("https://{env}-s3-colmenis-knowledge.s3.us-east-2.amazonaws.com/k?X=1");
             assert!(!refused(&url, "PUT", &[], 1), "{env}");
         }
     }

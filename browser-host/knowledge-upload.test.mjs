@@ -1,6 +1,5 @@
-import assert from "node:assert/strict";
 import { Readable } from "node:stream";
-import test from "node:test";
+import { expect, test } from "vitest";
 import {
   KNOWLEDGE_UPLOAD_MAX_BYTES,
   uploadKnowledgeObject,
@@ -16,7 +15,7 @@ const meta = (over = {}) => ({
   ...over,
 });
 const refused = (m, length = 5) =>
-  assert.throws(() => validateKnowledgeUpload(m, length));
+  expect(() => validateKnowledgeUpload(m, length)).toThrow();
 
 test("a presigned PUT to a knowledge bucket keeps its signed headers", () => {
   const sent = validateKnowledgeUpload(
@@ -30,8 +29,8 @@ test("a presigned PUT to a knowledge bucket keeps its signed headers", () => {
     }),
     5,
   );
-  assert.equal(sent.url, URL_OK);
-  assert.deepEqual(sent.headers, {
+  expect(sent.url).toBe(URL_OK);
+  expect(sent.headers).toEqual({
     "content-type": "application/pdf",
     "x-amz-checksum-sha256": "abc=",
   });
@@ -99,17 +98,17 @@ test("the broker sends the bytes without following redirects and returns status 
       return new Response(null, { status: 200, headers: { etag: '"e1"' } });
     },
   );
-  assert.deepEqual(result, { status: 200, etag: '"e1"' });
+  expect(result).toEqual({ status: 200, etag: '"e1"' });
   const [url, init] = seen[0];
-  assert.equal(url, URL_OK);
-  assert.equal(init.method, "PUT");
-  assert.equal(init.redirect, "manual");
-  assert.deepEqual(init.headers, { "content-type": "application/pdf" });
-  assert.equal(init.body.toString(), "hello");
+  expect(url).toBe(URL_OK);
+  expect(init.method).toBe("PUT");
+  expect(init.redirect).toBe("manual");
+  expect(init.headers).toEqual({ "content-type": "application/pdf" });
+  expect(init.body.toString()).toBe("hello");
 });
 
 test("a refused request never reaches the network", async () => {
-  await assert.rejects(
+  await expect(
     uploadKnowledgeObject(
       request(Buffer.from("hello"), {
         "x-colmenis-knowledge-upload": JSON.stringify(
@@ -117,8 +116,9 @@ test("a refused request never reaches the network", async () => {
         ),
       }),
       new AbortController().signal,
-      async () => assert.fail("sent"),
+      async () => {
+        throw new Error("sent");
+      },
     ),
-    { status: 400 },
-  );
+  ).rejects.toMatchObject({ status: 400 });
 });
