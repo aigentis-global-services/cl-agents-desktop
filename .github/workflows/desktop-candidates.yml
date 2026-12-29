@@ -2,35 +2,51 @@ name: Desktop candidates
 run-name: Desktop candidates for ${{ github.head_ref || github.ref_name }}
 
 # Builds unpublished macOS, Windows and Linux candidates without the updater,
-# for review and acceptance. Runs on a pull request labelled
-# desktop-candidates, or by dispatch. Never reads the updater key, never
-# requests an OIDC token and never publishes; artifacts stay on the run.
+# for review and acceptance. Runs nightly when main received a commit in the
+# last 26 hours, or by dispatch on any ref; never on a pull request. Never reads
+# the updater key, never requests an OIDC token and never publishes; artifacts
+# stay on the run.
 on:
-  pull_request:
-    types: [labeled, synchronize]
+  schedule:
+    - cron: "37 6 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: desktop-candidates-${{ github.head_ref || github.ref }}
+  group: desktop-candidates-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   source:
-    if: >-
-      github.repository == 'aigentis-global-services/cl-agents-desktop' &&
-      (github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'desktop-candidates'))
+    if: github.repository == 'aigentis-global-services/cl-agents-desktop'
     name: Derive candidate version
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       version: ${{ steps.version.outputs.version }}
+      build: ${{ steps.moved.outputs.build }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # The nightly run builds only when main received a commit in the last 26
+      # hours (the margin covers cron delay); a dispatch always builds.
+      - name: Check whether main moved
+        id: moved
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          build=true
+          if [ "$EVENT_NAME" = schedule ]; then
+            since=$(date -u -d '26 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+            count=$(gh api "repos/$GH_REPO/commits?sha=main&since=$since&per_page=1" --jq length)
+            [ "$count" -gt 0 ] || build=false
+          fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
       - name: Derive the candidate version
         id: version
         env:
@@ -42,6 +58,7 @@ jobs:
 
   desktop:
     needs: source
+    if: needs.source.outputs.build == 'true'
     uses: ./.github/workflows/desktop-build.yml
     # A caller must grant the most any called job declares, even skipped ones.
     # With candidates: true the publish and signing jobs never run, and the

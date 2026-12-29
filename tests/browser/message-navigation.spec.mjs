@@ -369,6 +369,7 @@ for (const nested of [false, true])
     for (const moveFocus of [false, true])
       traversalTest(
         `exact ${nested ? "nested" : "direct"} reply reveals before slow surrounding traversal and ${moveFocus ? "preserves moved focus" : "retains target focus"} afterwards`,
+        nested && moveFocus ? { tag: "@quarantine" } : {},
         async ({ page, app }) => {
           await open(page, app);
           let release;
@@ -1225,6 +1226,7 @@ liveTest(
 
 liveTest(
   "deleting the selected reply keeps valid thread context and exposes a local unavailable state",
+  { tag: "@quarantine" },
   async ({ page, app }) => {
     await open(page, app);
     expect(await openTarget(page, target(app))).toEqual({ status: "opened" });

@@ -64,10 +64,9 @@ test("a community that refuses this key says so once, with no raw status", async
 // A session that was working loses its sign-in: the next read's refusal
 // replaces the whole community with one notice. This browser host has no
 // sign-in of its own, so the notice says plainly that it can't help.
-test("a sign-in that ends mid-session is reported once", async ({
-  page,
-  app,
-}, testInfo) => {
+test("a sign-in that ends mid-session is reported once", {
+  tag: "@quarantine",
+}, async ({ page, app }, testInfo) => {
   expectRefusals(page, app);
   await page.goto(app.origin);
   await openPage(page, "Messages");

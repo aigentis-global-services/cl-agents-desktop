@@ -1,19 +1,26 @@
 # Modified by aiGentis - Gentis Global Services, 2026.
 name: Flake check
 
-# Advisory: repeats the tests a pull request changes to expose flakes. It costs
-# several times the pull request's own CI, so it runs only on a pull request
-# labelled flake-check (again on each push while the label stays) and never as
-# part of CI. Its statuses and step summaries carry the result.
+# Advisory: repeats the tests that changed on main to expose flakes, and runs
+# the quarantined journeys (tests/browser/QUARANTINE.md). It costs several times
+# a pull request's own CI, so it never runs on a pull request: nightly when main
+# received a commit in the last 26 hours, or by dispatch with an optional base
+# (default: the previous commit). Its step summaries carry the result.
 on:
-  pull_request:
-    types: [labeled, synchronize]
+  schedule:
+    - cron: "47 6 * * *"
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Git revision to diff against HEAD when picking tests to repeat
+        default: HEAD~1
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: flake-check-${{ github.event.pull_request.number }}
+  group: flake-check-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -21,9 +28,7 @@ env:
 
 jobs:
   flake_select:
-    if: >-
-      contains(github.event.pull_request.labels.*.name, 'flake-check') &&
-      (github.event.action != 'labeled' || github.event.label.name == 'flake-check')
+    if: github.repository == 'aigentis-global-services/cl-agents-desktop'
     name: Flake check selection
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -36,13 +41,33 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-          # The merge commit's first parent is the base branch tip, so this
-          # diff is exactly the pull request's change without a full clone.
-          fetch-depth: 2
+          # Enough history to reach the commit before the last 26 hours.
+          fetch-depth: 200
+      - name: Pick the base revision
+        id: base
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_BASE: ${{ inputs.base }}
+        run: |
+          if [ "$EVENT_NAME" = schedule ]; then
+            base=$(git rev-list -n1 --before='26 hours ago' HEAD || true)
+            if [ -z "$base" ] || [ "$base" = "$(git rev-parse HEAD)" ]; then
+              echo "main has no new commits; nothing to repeat"
+              echo "base=" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          else
+            base=$(git rev-parse "${INPUT_BASE:-HEAD~1}")
+          fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/setup
+        if: steps.base.outputs.base != ''
       - name: Map changed hunks to tests
         id: select
-        run: ./bin/node scripts/flake-check.mjs select HEAD^1 HEAD
+        if: steps.base.outputs.base != ''
+        env:
+          BASE: ${{ steps.base.outputs.base }}
+        run: ./bin/node scripts/flake-check.mjs select "$BASE" HEAD
 
   flake_vitest:
     name: Flake check (Vitest, ${{ matrix.batch }}/2)
@@ -135,6 +160,7 @@ jobs:
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/browser/ci-report.json
           SELECTED: ${{ needs.flake_select.outputs.browser }}
+          COLMENIS_RUN_QUARANTINED: "1"
         run: ./bin/node scripts/ci-test-report.mjs kind=playwright report=test-results/browser/ci-report.json evidence=test-results/browser/ci-timing.json title="Flake check (${{ matrix.engine }}, ${{ matrix.shard }}/${{ needs.flake_select.outputs.browser_shard_total }})" -- ./bin/pnpm test:browser:ci --project ${{ matrix.engine }} --no-deps --repeat-each=10 --shard=${{ matrix.shard }}/${{ needs.flake_select.outputs.browser_shard_total }} --reporter=list,json $SELECTED
       - name: Browser repetition evidence
         if: always()

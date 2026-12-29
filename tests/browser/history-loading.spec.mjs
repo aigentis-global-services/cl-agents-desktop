@@ -162,10 +162,9 @@ test.describe("past the history budget", () => {
   });
 });
 
-test("returning to the top continues history loading on wheel without a button", async ({
-  page,
-  app,
-}) => {
+test("returning to the top continues history loading on wheel without a button", {
+  tag: "@quarantine",
+}, async ({ page, app }) => {
   await open(page, app, { cold: true });
   await expect(
     page.getByRole("dialog", {
