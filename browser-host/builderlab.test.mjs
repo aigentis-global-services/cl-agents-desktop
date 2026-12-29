@@ -2,12 +2,14 @@ import { expect, it, vi } from "vitest";
 import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import { generateSecretKey, getPublicKey, verifyEvent } from "nostr-tools";
 import {
   BUILDERLAB_ORIGIN,
   bindingEvent,
   builderlabResponseStatus,
   createBuilderlab,
+  forwardedColmenisRoutes,
 } from "./builderlab.mjs";
 
 const challenge = {
@@ -1260,4 +1262,42 @@ it("rejects a stale page before joining a replacement account's capability read 
     h.builderlab.signOut();
     clock.mockRestore();
   }
+});
+
+// Routes the broker forwards on top of the plugin-manager list: the knowledge
+// file and source calls, which the desktop host reaches through its own
+// handlers (`knowledge_upload.rs`).
+const BROKER_ONLY = new Set(
+  [
+    "admin/knowledge/status",
+    "admin/knowledge/files/list",
+    "admin/knowledge/files/upload-url",
+    "admin/knowledge/files/commit",
+    "admin/knowledge/files/delete",
+    "admin/knowledge/sources/add",
+    "admin/knowledge/sources/list",
+    "admin/knowledge/sources/remove",
+    "admin/knowledge/sources/sync",
+  ].map((route) => `/v1/colmenis/${route}`),
+);
+
+it("forwards every v1/colmenis route of the plugin-manager allow-list, and nothing else", () => {
+  const source = readFileSync(
+    new URL("../crates/plugin-manager/src/lib.rs", import.meta.url),
+    "utf8",
+  );
+  const list = source
+    .split("const BUILDERLAB_FI_ROUTES")[1]
+    .split("];")[0];
+  const desktop = [...list.matchAll(/"(v1\/colmenis\/[^"]+)"/g)].map(
+    (match) => `/${match[1]}`,
+  );
+  expect(desktop.length).toBeGreaterThan(40);
+  const broker = forwardedColmenisRoutes();
+  expect(desktop.filter((route) => !broker.has(route))).toEqual([]);
+  expect(
+    [...broker].filter(
+      (route) => !desktop.includes(route) && !BROKER_ONLY.has(route),
+    ),
+  ).toEqual([]);
 });
