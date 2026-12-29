@@ -15,7 +15,12 @@ import {
   parseIntegration,
   parseIntegrationList,
   parseKnowledge,
+  parseKnowledgeFile,
   parseKnowledgeList,
+  parseKnowledgeSource,
+  parseKnowledgeStatus,
+  parseFileUpload,
+  parseSync,
   parseList,
   parseMember,
   parseOne,
@@ -94,6 +99,8 @@ const MESSAGES: Record<string, string> = {
   integrations_unavailable:
     "Integrations aren’t set up on this server yet. Try again later.",
   integration_verification_failed: "The key couldn’t be checked against Odoo.",
+  upload_failed:
+    "The file couldn’t be sent to storage. Check your connection and try again.",
   connection_exists:
     "This organization already has an aiGentis Bedrock connection.",
   temporarily_unavailable:
@@ -128,6 +135,9 @@ export class AdminApiError extends Error {
   /** For support: the request's id in the runtime's log. */
   readonly correlationId: string | undefined;
   readonly retryAfterSeconds: number | undefined;
+  /** The contract's `error.reason`: which limit a `quota_exceeded` hit, or
+   * `address_not_public` on a refused address. */
+  readonly errorReason: string | undefined;
   /** For `integration_verification_failed`: the check's code, such as
    * `administrator_user`. Never the server's own text. */
   readonly reason: string | undefined;
@@ -137,6 +147,7 @@ export class AdminApiError extends Error {
     details: {
       correlationId?: string | undefined;
       retryAfterSeconds?: number | undefined;
+      errorReason?: string | undefined;
       /** For `integration_verification_failed`: the system's own error code. */
       reason?: string | undefined;
     } = {},
@@ -159,6 +170,7 @@ export class AdminApiError extends Error {
     this.status = status;
     this.correlationId = details.correlationId;
     this.retryAfterSeconds = details.retryAfterSeconds;
+    this.errorReason = details.errorReason;
     this.reason =
       code === "integration_verification_failed" ? details.reason : undefined;
   }
@@ -181,6 +193,10 @@ export function isUnavailable(error: unknown): boolean {
   );
 }
 
+const errorReasonOf = (error: unknown) => {
+  const reason = (error as { reason?: unknown } | null | undefined)?.reason;
+  return typeof reason === "string" ? reason : undefined;
+};
 const header = (response: HostResponse, name: string) =>
   Object.entries(response.headers).find(
     ([key]) => key.toLowerCase() === name,
@@ -232,13 +248,60 @@ export type ConnectionCreate = Readonly<{
   secret?: string;
   models?: readonly ModelInput[];
 }>;
-export type KnowledgeCreate = Readonly<{
+type KnowledgeFields = Readonly<{
   /** The one community whose agents may search the base. */
   communityId: string;
   name: string;
   description: string;
-  knowledgeBaseId: string;
 }>;
+export type KnowledgeCreate =
+  | (KnowledgeFields & Readonly<{ knowledgeBaseId: string }>)
+  /** An own base, filled inside Colmenis: no Bedrock id. */
+  | (KnowledgeFields & Readonly<{ provider: "colmenis" }>);
+export type FileUploadRequest = Readonly<{
+  /** Starts with `/`; the file's place in the base's tree. */
+  path: string;
+  mime: string;
+  size: number;
+  /** 64 lowercase hex characters. */
+  sha256: string;
+}>;
+export type SourceSchedule = "manual" | "daily" | "weekly";
+export type SourceInput =
+  | Readonly<{
+      kind: "web";
+      seeds: readonly string[];
+      pathPrefix?: string;
+      maxDepth?: number;
+      maxPages?: number;
+      schedule?: SourceSchedule;
+    }>
+  | Readonly<{
+      kind: "git";
+      repository: string;
+      branch?: string;
+      include?: readonly string[];
+      exclude?: readonly string[];
+      schedule?: SourceSchedule;
+    }>;
+const wireSource = (input: SourceInput) =>
+  input.kind === "web"
+    ? drop({
+        kind: "web",
+        seeds: input.seeds,
+        path_prefix: input.pathPrefix,
+        max_depth: input.maxDepth,
+        max_pages: input.maxPages,
+        schedule: input.schedule,
+      })
+    : drop({
+        kind: "git",
+        repository: input.repository,
+        branch: input.branch,
+        include: input.include,
+        exclude: input.exclude,
+        schedule: input.schedule,
+      });
 export type IntegrationSettingsInput = Readonly<{
   url: string;
   database?: string;
@@ -438,6 +501,7 @@ export function createAdminClient(session: BuilderlabSession) {
           : undefined,
       retryAfterSeconds:
         Number.isFinite(retry) && retry > 0 ? retry : undefined,
+      errorReason: errorReasonOf(envelope?.error),
     };
     let code = named;
     if (response.status === 401) code ??= "unauthorized";
@@ -1070,7 +1134,9 @@ export function createAdminClient(session: BuilderlabSession) {
           community_id: input.communityId,
           name: input.name,
           description: input.description,
-          knowledge_base_id: input.knowledgeBaseId,
+          ...("provider" in input
+            ? { provider: input.provider }
+            : { knowledge_base_id: input.knowledgeBaseId }),
         },
         signal,
         oneKnowledge,
@@ -1129,7 +1195,107 @@ export function createAdminClient(session: BuilderlabSession) {
         signal,
         oneDraft,
       ),
-    /** Removes it from Colmenis; the base and its documents stay in AWS. */
+    /** An own base: its state, sources and what it holds. */
+    knowledgeStatus: (
+      orgId: string,
+      knowledgeId: string,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "knowledge/status",
+        knowledgeIn(orgId, knowledgeId),
+        signal,
+        parseKnowledgeStatus,
+      ),
+    listKnowledgeFiles: (
+      orgId: string,
+      knowledgeId: string,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "knowledge/files/list",
+        knowledgeIn(orgId, knowledgeId),
+        signal,
+        (value) => parseList(value, "files", parseKnowledgeFile),
+      ),
+    /** The file in state `uploading` and the presigned request that takes its bytes. */
+    requestKnowledgeUpload: (
+      orgId: string,
+      knowledgeId: string,
+      input: FileUploadRequest,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "knowledge/files/upload-url",
+        { ...knowledgeIn(orgId, knowledgeId), ...input },
+        signal,
+        (value) => ({
+          file: parseOne(value, "file", parseKnowledgeFile),
+          upload: parseFileUpload(value),
+        }),
+      ),
+    commitKnowledgeFile: (
+      orgId: string,
+      knowledgeId: string,
+      fileId: string,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "knowledge/files/commit",
+        { ...knowledgeIn(orgId, knowledgeId), file_id: fileId },
+        signal,
+        (value) => parseOne(value, "file", parseKnowledgeFile),
+      ),
+    deleteKnowledgeFile: (
+      orgId: string,
+      knowledgeId: string,
+      fileId: string,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "knowledge/files/delete",
+        { ...knowledgeIn(orgId, knowledgeId), file_id: fileId },
+        signal,
+        () => undefined,
+      ),
+    addKnowledgeSource: (
+      orgId: string,
+      knowledgeId: string,
+      input: SourceInput,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "knowledge/sources/add",
+        { ...knowledgeIn(orgId, knowledgeId), ...wireSource(input) },
+        signal,
+        (value) => parseOne(value, "source", parseKnowledgeSource),
+      ),
+    removeKnowledgeSource: (
+      orgId: string,
+      knowledgeId: string,
+      sourceId: string,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "knowledge/sources/remove",
+        { ...knowledgeIn(orgId, knowledgeId), source_id: sourceId },
+        signal,
+        () => undefined,
+      ),
+    /** Queues a manual run; refused with `sync_too_soon` and a wait inside 10 minutes of the last. */
+    syncKnowledgeSource: (
+      orgId: string,
+      knowledgeId: string,
+      sourceId: string,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "knowledge/sources/sync",
+        { ...knowledgeIn(orgId, knowledgeId), source_id: sourceId },
+        signal,
+        parseSync,
+      ),
+    /** Removes it from Colmenis; a Bedrock base and its documents stay in AWS. */
     deleteKnowledge: (
       orgId: string,
       knowledgeId: string,

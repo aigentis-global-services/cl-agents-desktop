@@ -235,3 +235,18 @@ export const channelRoleLabel = (role: ChannelRole) =>
 
 export const channelCount = (n: number) => plural(n, "channel", "channels");
 export const messageCount = (n: number) => plural(n, "message", "messages");
+
+/** A size in bytes, as the largest unit that keeps it above one. */
+export const fileSize = (bytes: number) => {
+  const units = ["B", "KiB", "MiB", "GiB"];
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  const shown = new Intl.NumberFormat(undefined, {
+    maximumFractionDigits: unit === 0 ? 0 : 1,
+  }).format(value);
+  return `${shown} ${units[unit]}`;
+};

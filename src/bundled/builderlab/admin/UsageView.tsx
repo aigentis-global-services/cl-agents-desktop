@@ -3,6 +3,8 @@ import { Badge } from "../../../shared/design-system/ui/Badge";
 import { InlineHeader } from "../../../shared/design-system/ui/Header";
 import { LoadingRegion } from "../../../shared/design-system/ui/LoadingRegion";
 import { ChartBarIcon } from "../../../shared/design-system/icons";
+import { activeIntl } from "../../../i18n/intl";
+import { ownKnowledgeText } from "./own-knowledge-text";
 import type { AdminClient } from "./client";
 import type { AdminCommunity } from "./communities";
 import { count, date, dateTime, spendMoney } from "./format";
@@ -10,6 +12,7 @@ import { LocalAgents } from "./LocalAgents";
 import { LoadFailure, Meter } from "./parts";
 import type {
   AgentSpend,
+  KnowledgeSpend,
   SpendSummary,
   Tokens,
   WorkspaceSpend,
@@ -319,6 +322,15 @@ function Summary({
           </section>
         </>
       )}
+      <KnowledgeSpendSection
+        rows={byDescendingSpend(summary.knowledge ?? []).filter(
+          (row) => !community || row.communityId === community.id,
+        )}
+        communityName={(id) => {
+          const group = everyGroup.find((w) => w.communityId === id);
+          return group ? groupName(group) : undefined;
+        }}
+      />
       {summary.people && !restricted && (
         <LocalAgents
           client={client}
@@ -390,5 +402,78 @@ function AgentSpendRow({
       </td>
       <td className={`${CELL} text-subtle`}>{tokensText(agent.tokens)}</td>
     </tr>
+  );
+}
+
+/** What each own knowledge base spent this month on embeddings (D122). */
+function KnowledgeSpendSection({
+  rows,
+  communityName,
+}: {
+  rows: readonly KnowledgeSpend[];
+  communityName(communityId: string): string | undefined;
+}) {
+  const intl = activeIntl();
+  if (rows.length === 0) return null;
+  return (
+    <section
+      aria-label={intl.formatMessage(ownKnowledgeText.spendTitle)}
+      className="grid gap-2"
+    >
+      <InlineHeader
+        title={intl.formatMessage(ownKnowledgeText.spendTitle)}
+        level={3}
+      />
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse">
+          <caption className="sr-only">
+            {intl.formatMessage(ownKnowledgeText.spendCaption)}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" className={HEAD}>
+                {intl.formatMessage(ownKnowledgeText.spendColBase)}
+              </th>
+              <th scope="col" className={HEAD}>
+                Spend
+              </th>
+              <th scope="col" className={HEAD}>
+                Tokens
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.knowledgeId} className="border-t border-default">
+                <th scope="row" className={`${CELL} text-left font-normal`}>
+                  <span className="break-words">{row.name}</span>
+                  {row.deleted && (
+                    <>
+                      {" "}
+                      <Badge>
+                        {intl.formatMessage(ownKnowledgeText.spendDeleted)}
+                      </Badge>
+                    </>
+                  )}
+                  <span className="block break-words text-caption text-subtle">
+                    {communityName(row.communityId) ?? ""}
+                  </span>
+                </th>
+                <td className={CELL}>{spendMoney(row.spendUsd)}</td>
+                <td className={`${CELL} text-subtle`}>
+                  {tokensText({
+                    input: row.inputTokens,
+                    output: row.outputTokens,
+                  })}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="m-0 text-caption text-subtle">
+        {intl.formatMessage(ownKnowledgeText.spendNote)}
+      </p>
+    </section>
   );
 }

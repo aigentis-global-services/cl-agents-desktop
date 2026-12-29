@@ -28,6 +28,7 @@ import { ConnectionsView } from "./ConnectionsView";
 import { OrganizationView } from "./OrganizationView";
 import { IntegrationsView } from "./IntegrationsView";
 import { KnowledgeView } from "./KnowledgeView";
+import type { ObjectUploader } from "./upload";
 import { LoadFailure } from "./parts";
 import { useLoad } from "./use-load";
 import { UsageView } from "./UsageView";
@@ -55,8 +56,12 @@ export function AdminPanel({
   communities,
   preferredOrgId,
   navigation,
+  uploader,
 }: {
   client: AdminClient;
+  /** Sends a knowledge file's bytes to its presigned URL; the page's own
+   * `fetch` when absent. */
+  uploader?: ObjectUploader | undefined;
   /** Where the organization's communities come from; without it the panel
    * manages workspaces. */
   communities?: CommunitiesSource | undefined;
@@ -164,6 +169,7 @@ export function AdminPanel({
         communities={communities}
         tab={tab}
         onTab={setTab}
+        uploader={uploader}
       />
     </div>
   );
@@ -200,12 +206,14 @@ function OrganizationTabs({
   communities,
   tab,
   onTab,
+  uploader,
 }: {
   client: AdminClient;
   org: OrganizationSummary;
   communities: CommunitiesSource | undefined;
   tab: Tab;
   onTab(tab: Tab): void;
+  uploader: ObjectUploader | undefined;
 }) {
   const { orgId } = org;
   const restricted = org.adminScope === "communities";
@@ -406,6 +414,7 @@ function OrganizationTabs({
                 community={selected}
                 communities={byCommunity}
                 readOnly={restricted}
+                {...(uploader ? { uploader } : {})}
               />
             ) : (
               <ConnectionsView key={orgId} client={client} orgId={orgId} />

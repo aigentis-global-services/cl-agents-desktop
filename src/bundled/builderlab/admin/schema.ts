@@ -648,6 +648,203 @@ export function parseKnowledgeList(value: unknown): KnowledgeList {
   };
 }
 
+// ---- Own knowledge bases: files and sources ---------------------------
+
+export const FILE_STATES = [
+  "uploading",
+  "pending",
+  "indexing",
+  "indexed",
+  "failed",
+  "too_large",
+  "unsupported",
+  "deleted",
+] as const;
+export const SOURCE_KINDS = ["upload", "web", "git"] as const;
+export const SYNC_SCHEDULES = ["manual", "daily", "weekly"] as const;
+export const RUN_STATES = [
+  "queued",
+  "running",
+  "succeeded",
+  "failed",
+  "quota_exceeded",
+  "too_large",
+  "cancelled",
+  "paused_budget",
+] as const;
+
+export type KnowledgeFile = Readonly<{
+  fileId: string;
+  sourceId: string | null;
+  path: string;
+  name: string;
+  mime: string;
+  size: number;
+  state: (typeof FILE_STATES)[number] | "unknown";
+  /** Why a file is `failed`, `too_large` or `unsupported`. */
+  reason: string | null;
+  pages: number | null;
+  /** The page URL or `repo@commit:path` a fetched file came from. */
+  source: string | null;
+  updatedAt: string;
+}>;
+export type FileUpload = Readonly<{
+  url: string;
+  headers: Readonly<Record<string, string>>;
+  expiresAt: string;
+}>;
+export type SourceRun = Readonly<{
+  runId: string;
+  trigger: "schedule" | "manual" | "unknown";
+  state: (typeof RUN_STATES)[number] | "unknown";
+  reason: string | null;
+  pagesFetched: number;
+  filesChanged: number;
+  filesRemoved: number;
+  commit: string | null;
+  finishedAt: string | null;
+}>;
+export type KnowledgeSource = Readonly<{
+  sourceId: string;
+  kind: (typeof SOURCE_KINDS)[number] | "unknown";
+  schedule: (typeof SYNC_SCHEDULES)[number] | "unknown" | null;
+  /** The seeds of a web source, or the repository of a Git one. */
+  target: string;
+  seeds: readonly string[];
+  pathPrefix: string | null;
+  maxDepth: number | null;
+  maxPages: number | null;
+  repository: string | null;
+  branch: string | null;
+  include: readonly string[];
+  exclude: readonly string[];
+  nextSyncAt: string | null;
+  lastSyncAt: string | null;
+  lastRun: SourceRun | null;
+}>;
+export type KnowledgeStats = Readonly<{
+  files: number;
+  bytes: number;
+  indexedPages: number;
+  lastIndexedAt: string | null;
+}>;
+export type KnowledgeStatus = Readonly<{
+  knowledge: Knowledge;
+  /** `archived`: the community is archived, nothing is searched or indexed. */
+  status: "active" | "archived" | "unknown";
+  sources: readonly KnowledgeSource[];
+  stats: KnowledgeStats;
+}>;
+
+export function parseKnowledgeFile(value: unknown): KnowledgeFile {
+  const raw = record(value, "file");
+  return {
+    fileId: text(raw, "file_id"),
+    sourceId: nullableText(raw, "source_id"),
+    path: text(raw, "path"),
+    name: optionalText(raw, "name") ?? text(raw, "path"),
+    mime: optionalText(raw, "mime") ?? "",
+    size: number(raw, "size"),
+    state: oneOf(FILE_STATES, raw.state),
+    reason: nullableText(raw, "reason"),
+    pages: nullableNumber(raw, "pages"),
+    source: nullableText(raw, "source"),
+    updatedAt: optionalText(raw, "updated_at") ?? "",
+  };
+}
+
+export function parseFileUpload(value: unknown): FileUpload {
+  const raw = record(record(value, "reply").upload, "upload");
+  const headers = record(raw.headers ?? {}, "headers");
+  return {
+    url: text(raw, "url"),
+    headers: Object.fromEntries(
+      Object.entries(headers).filter(
+        (entry): entry is [string, string] => typeof entry[1] === "string",
+      ),
+    ),
+    expiresAt: text(raw, "expires_at"),
+  };
+}
+
+function parseRun(value: unknown): SourceRun | null {
+  if (value === null || value === undefined) return null;
+  const raw = record(value, "run");
+  return {
+    runId: text(raw, "run_id"),
+    trigger:
+      raw.trigger === "schedule" || raw.trigger === "manual"
+        ? raw.trigger
+        : "unknown",
+    state: oneOf(RUN_STATES, raw.state),
+    reason: nullableText(raw, "reason"),
+    pagesFetched: nullableNumber(raw, "pages_fetched") ?? 0,
+    filesChanged: nullableNumber(raw, "files_changed") ?? 0,
+    filesRemoved: nullableNumber(raw, "files_removed") ?? 0,
+    commit: nullableText(raw, "commit"),
+    finishedAt: nullableText(raw, "finished_at"),
+  };
+}
+/** The answer to a manual sync: `queued` is false when the run already queued or running was returned. */
+export function parseSync(value: unknown): { queued: boolean; run: SourceRun } {
+  const raw = record(value, "reply");
+  const run = parseRun(raw.run);
+  if (!run) throw new InvalidReply("run is missing");
+  return { queued: raw.queued === true, run };
+}
+
+export function parseKnowledgeSource(value: unknown): KnowledgeSource {
+  const raw = record(value, "source");
+  const config = raw.config ? record(raw.config, "config") : {};
+  const words = (key: string) =>
+    Array.isArray(config[key])
+      ? (config[key] as unknown[]).filter(
+          (item): item is string => typeof item === "string",
+        )
+      : [];
+  const seeds = words("seeds");
+  const repository = nullableText(config, "repository");
+  return {
+    sourceId: text(raw, "source_id"),
+    kind: oneOf(SOURCE_KINDS, raw.kind),
+    schedule:
+      raw.schedule === null || raw.schedule === undefined
+        ? null
+        : oneOf(SYNC_SCHEDULES, raw.schedule),
+    target: repository ?? seeds.join(", "),
+    seeds,
+    pathPrefix: nullableText(config, "path_prefix"),
+    maxDepth: nullableNumber(config, "max_depth"),
+    maxPages: nullableNumber(config, "max_pages"),
+    repository,
+    branch: nullableText(config, "branch"),
+    include: words("include"),
+    exclude: words("exclude"),
+    nextSyncAt: nullableText(raw, "next_sync_at"),
+    lastSyncAt: nullableText(raw, "last_sync_at"),
+    lastRun: parseRun(raw.last_run),
+  };
+}
+
+export function parseKnowledgeStatus(value: unknown): KnowledgeStatus {
+  const raw = record(value, "reply");
+  const stats = record(raw.stats, "stats");
+  return {
+    knowledge: parseKnowledge(raw.knowledge),
+    status:
+      raw.status === "active" || raw.status === "archived"
+        ? raw.status
+        : "unknown",
+    sources: list(raw, "sources", parseKnowledgeSource),
+    stats: {
+      files: nullableNumber(stats, "files") ?? 0,
+      bytes: nullableNumber(stats, "bytes") ?? 0,
+      indexedPages: nullableNumber(stats, "indexed_pages") ?? 0,
+      lastIndexedAt: nullableText(stats, "last_indexed_at"),
+    },
+  };
+}
+
 // ---- Agents ------------------------------------------------------------
 
 const AGENT_STATUSES = ["unattested", "active", "suspended", "moving"] as const;
@@ -867,6 +1064,18 @@ export type SpendSummary = Readonly<{
   people?: readonly PersonSpend[];
   /** More people than the summary lists. */
   peopleTruncated?: boolean;
+  /** What each own knowledge base spent this month on embeddings. Absent on
+   * a runtime that does not report it. */
+  knowledge?: readonly KnowledgeSpend[];
+}>;
+export type KnowledgeSpend = Readonly<{
+  knowledgeId: string;
+  communityId: string;
+  name: string;
+  deleted: boolean;
+  spendUsd: number;
+  inputTokens: number;
+  outputTokens: number;
 }>;
 /** What a local agent, run on a person's computer, spent through their key. */
 export type LocalAgentSpend = Readonly<{
@@ -975,6 +1184,22 @@ export function parseSpendSummary(value: unknown): SpendSummary {
     }),
     agentsTruncated: raw.agents_truncated,
     unattributedUsd: nullableNumber(raw, "unattributed_usd"),
+    ...(Array.isArray(raw.knowledge)
+      ? {
+          knowledge: list(raw, "knowledge", (item) => {
+            const row = record(item, "knowledge spend");
+            return {
+              knowledgeId: text(row, "knowledge_id"),
+              communityId: text(row, "community_id"),
+              name: text(row, "name"),
+              deleted: row.deleted === true,
+              spendUsd: number(row, "spend_usd"),
+              inputTokens: nullableNumber(row, "input_tokens") ?? 0,
+              outputTokens: nullableNumber(row, "output_tokens") ?? 0,
+            };
+          }),
+        }
+      : {}),
     ...(Array.isArray(raw.people)
       ? {
           people: list(raw, "people", parsePersonSpend),

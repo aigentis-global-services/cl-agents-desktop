@@ -11,6 +11,10 @@ import type { AdminClient } from "./client";
 import type { AdminCommunity } from "./communities";
 import { KnowledgeForm } from "./KnowledgeForm";
 import { knowledgeText } from "./knowledge-text";
+import { OwnKnowledgeDetail } from "./OwnKnowledgeDetail";
+import { OwnKnowledgeForm } from "./OwnKnowledgeForm";
+import { ownKnowledgeText } from "./own-knowledge-text";
+import { putObject, type ObjectUploader } from "./upload";
 import { ErrorLine, LoadFailure } from "./parts";
 import type { Knowledge } from "./schema";
 import { useLoad } from "./use-load";
@@ -18,20 +22,23 @@ import { useSubmit } from "./use-submit";
 
 type Dialogs =
   | { kind: "register" }
+  | { kind: "create" }
   | { kind: "edit"; knowledge: Knowledge; notice?: string }
   | { kind: "remove"; knowledge: Knowledge };
 
 const GRANT_NOTE =
   "aiGentis grants a base to your organization before you can register it, and the documents are loaded in AWS, not here. To get a base, ask aiGentis to grant it.";
 
-/** Knowledge bases: register a granted base in one community, edit, remove,
- * and give a paused base its community. */
+/** Knowledge bases: create an own base (Colmenis) and fill it, register a
+ * granted Bedrock base in one community, edit, remove, and give a paused base
+ * its community. */
 export function KnowledgeView({
   client,
   orgId,
   community,
   communities,
   readOnly = false,
+  uploader = putObject,
 }: {
   client: AdminClient;
   orgId: string;
@@ -40,9 +47,12 @@ export function KnowledgeView({
   /** The communities a base may be put in; none where Builderlab does not
    * name them. */
   communities?: readonly AdminCommunity[] | undefined;
-  /** Registering, editing and removing bases is an organization
-   * administrator's: a community administrator only reads the list. */
+  /** Registering a Bedrock base, and editing or removing any base, is an
+   * organization administrator's: a community administrator reads the list
+   * and creates and fills own bases of their communities. */
   readOnly?: boolean;
+  /** Sends a file's bytes to the presigned URL; see `putObject`. */
+  uploader?: ObjectUploader;
 }) {
   const bases = useLoad(
     (signal) =>
@@ -51,6 +61,7 @@ export function KnowledgeView({
   );
   const intl = activeIntl();
   const [dialog, setDialog] = useState<Dialogs>();
+  const [openId, setOpenId] = useState<string>();
 
   if (bases.state.kind === "loading")
     return (
@@ -72,6 +83,22 @@ export function KnowledgeView({
   const canChange = !readOnly && known.length > 0;
   const nameOf = (id: string) =>
     known.find((c) => c.id === id)?.name ?? "A removed community";
+  const canCreate = known.length > 0;
+  const opened = knowledge.find((base) => base.knowledgeId === openId);
+  if (opened)
+    return (
+      <OwnKnowledgeDetail
+        client={client}
+        orgId={orgId}
+        knowledge={opened}
+        communityName={nameOf(opened.communityId)}
+        uploader={uploader}
+        onBack={() => {
+          setOpenId(undefined);
+          bases.reload();
+        }}
+      />
+    );
   const storeText = (base: Knowledge) =>
     base.vectorStore.state === "registered"
       ? intl.formatMessage(knowledgeText.storeRegistered)
@@ -93,20 +120,29 @@ export function KnowledgeView({
             : intl.formatMessage(knowledgeText.subtitleAll)
         }
         actions={
-          readOnly ? undefined : (
+          <>
+            {!readOnly && (
+              <Button
+                disabled={available.length === 0 || !canChange}
+                onClick={() => setDialog({ kind: "register" })}
+              >
+                <PlusIcon size={16} aria-hidden="true" /> Register a base
+              </Button>
+            )}
             <Button
               variant="prominent"
-              disabled={available.length === 0 || !canChange}
-              onClick={() => setDialog({ kind: "register" })}
+              disabled={!canCreate}
+              onClick={() => setDialog({ kind: "create" })}
             >
-              <PlusIcon size={16} aria-hidden="true" /> Register a base
+              <PlusIcon size={16} aria-hidden="true" />{" "}
+              {intl.formatMessage(ownKnowledgeText.createAction)}
             </Button>
-          )
+          </>
         }
       />
       {readOnly && (
         <p className="m-0 text-body-sm text-subtle">
-          An organization administrator registers and changes knowledge bases.
+          {intl.formatMessage(ownKnowledgeText.readOnlyNote)}
         </p>
       )}
       {!readOnly && !canChange && (
@@ -120,9 +156,13 @@ export function KnowledgeView({
           title="No knowledge bases yet"
           description={
             readOnly
-              ? "No knowledge base is shared with this community yet."
+              ? canCreate
+                ? intl.formatMessage(ownKnowledgeText.emptyCreateOnly)
+                : "No knowledge base is shared with this community yet."
               : available.length === 0
-                ? GRANT_NOTE
+                ? canCreate
+                  ? intl.formatMessage(ownKnowledgeText.emptyCreate)
+                  : GRANT_NOTE
                 : intl.formatMessage(knowledgeText.emptyRegister)
           }
         />
@@ -139,6 +179,11 @@ export function KnowledgeView({
                     intl.formatMessage(knowledgeText.rowCommunity, {
                       name: nameOf(base.communityId),
                     }),
+                    intl.formatMessage(
+                      base.provider === "colmenis"
+                        ? ownKnowledgeText.rowOwn
+                        : ownKnowledgeText.rowBedrock,
+                    ),
                     base.paused
                       ? intl.formatMessage(knowledgeText.rowPaused)
                       : storeText(base),
@@ -146,9 +191,22 @@ export function KnowledgeView({
                     .filter(Boolean)
                     .join(" · ")}
                   actions={
-                    readOnly ? undefined : (
+                    readOnly && base.provider !== "colmenis" ? undefined : (
                       <>
-                        {base.paused && (
+                        {base.provider === "colmenis" && (
+                          <Button
+                            size="sm"
+                            variant="prominent"
+                            aria-label={intl.formatMessage(
+                              ownKnowledgeText.openActionFor,
+                              { name: base.name },
+                            )}
+                            onClick={() => setOpenId(base.knowledgeId)}
+                          >
+                            {intl.formatMessage(ownKnowledgeText.openAction)}
+                          </Button>
+                        )}
+                        {!readOnly && base.paused && (
                           <Button
                             size="sm"
                             variant="prominent"
@@ -164,16 +222,18 @@ export function KnowledgeView({
                             {intl.formatMessage(knowledgeText.pickAction)}
                           </Button>
                         )}
-                        <Button
-                          size="sm"
-                          aria-label={`Edit ${base.name}`}
-                          disabled={!canChange}
-                          onClick={() =>
-                            setDialog({ kind: "edit", knowledge: base })
-                          }
-                        >
-                          Edit
-                        </Button>
+                        {!readOnly && (
+                          <Button
+                            size="sm"
+                            aria-label={`Edit ${base.name}`}
+                            disabled={!canChange}
+                            onClick={() =>
+                              setDialog({ kind: "edit", knowledge: base })
+                            }
+                          >
+                            Edit
+                          </Button>
+                        )}
                         <Button
                           size="sm"
                           variant="destructive"
@@ -230,6 +290,20 @@ export function KnowledgeView({
           }}
         />
       )}
+      {dialog?.kind === "create" && (
+        <OwnKnowledgeForm
+          client={client}
+          orgId={orgId}
+          communities={known}
+          defaultCommunityId={community?.id}
+          onClose={close}
+          onCreated={(created) => {
+            close();
+            bases.reload();
+            setOpenId(created.knowledgeId);
+          }}
+        />
+      )}
       {dialog?.kind === "remove" && (
         <RemoveKnowledge
           client={client}
@@ -263,7 +337,11 @@ function RemoveKnowledge({
   return (
     <AlertDialog
       title={`Remove ${knowledge.name}?`}
-      description={activeIntl().formatMessage(knowledgeText.removeDescription)}
+      description={activeIntl().formatMessage(
+        knowledge.provider === "colmenis"
+          ? ownKnowledgeText.removeOwnDescription
+          : knowledgeText.removeDescription,
+      )}
       pending={pending}
       onClose={onClose}
       actions={
