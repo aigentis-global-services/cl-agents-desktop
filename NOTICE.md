@@ -24,6 +24,16 @@ App, favicon, and touch icons in `public/` and `src-tauri/icons/` are copied fro
 Block Buzz's `desktop/src-tauri/icons` ([source repository](https://github.com/block/buzz)).
 The shell palette and proportions are adapted from the supplied Buzz screenshots.
 
+Modification: aiGentis replaced the copied app, favicon and touch icons with
+Colmenis artwork: `public/app-icon.png`, `public/apple-touch-icon.png`,
+`public/favicon.ico`, `public/favicon.png` and every file in `src-tauri/icons/`.
+
+The agent avatar pack artwork (the posters in
+`src/features/agents/avatar-packs/` and the animations listed in its
+`catalog.json`) comes from [block/berd](https://github.com/block/berd),
+Apache-2.0 © Block, Inc. The files are unmodified; aiGentis serves them from
+`assets.colmenis.ai`. The license is preserved in [LICENSE](LICENSE).
+
 `public/bestie.png` is the snake portrait supplied by the user for the shell.
 
 `public/shell-gradient.png` is the background image supplied by Wes for the bento

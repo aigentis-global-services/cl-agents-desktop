@@ -1,3 +1,14 @@
+/** Saved pictures keep the URL they were published with. Pack art moved from
+ * this host, with the same paths and bytes, so only the host changes. */
+const movedAssetPrefix = "https://dwwgwmfqqjotj.cloudfront.net/avatars/";
+
+/** Where a saved picture is served now. Apply on read only: never rewrite
+ * signed content or republish a profile because of it. */
+export const currentAssetUrl = (url: string) =>
+  url.startsWith(movedAssetPrefix)
+    ? `https://assets.colmenis.ai/avatars/${url.slice(movedAssetPrefix.length)}`
+    : url;
+
 /** Display-only avatars. No file URLs, arbitrary SVG, executable schemes or
  * credentials; the classic app's emoji SVG renders only as rebuilt from its parts. */
 export function avatarSource(value: unknown): string | undefined {
@@ -13,7 +24,7 @@ export function avatarSource(value: unknown): string | undefined {
   try {
     const url = new URL(source);
     if (url.protocol === "https:" && !url.username && !url.password)
-      return url.href;
+      return currentAssetUrl(url.href);
   } catch {
     /* Missing/invalid optional artwork falls back to initials. */
   }

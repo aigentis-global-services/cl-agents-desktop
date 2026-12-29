@@ -12,8 +12,8 @@ export const agentAvatars = catalog.assets.map((asset) => ({
   preview: posters[`./avatar-packs/${asset.id}.png`],
 }));
 
-/** The bundled copy of pack art, which can be read back from a canvas: the
- * CDN sends no CORS header. */
+/** The bundled copy of pack art: it reads back from a canvas without a
+ * cross-origin request, and works offline. */
 export const bundledPoster = (src: string) =>
   agentAvatars.find((avatar) => avatar.url === src.split("#", 1)[0])?.preview;
 

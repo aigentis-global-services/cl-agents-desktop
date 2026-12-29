@@ -229,7 +229,7 @@ import {
   prepareRemoteAgentAuthorization,
   type NipOaAuthorization,
 } from "../host/service";
-import { avatarSource } from "../../shared/avatar-source";
+import { avatarSource, currentAssetUrl } from "../../shared/avatar-source";
 import { publicKeyLabels } from "../../shared/identity/public-key";
 import {
   eventDto,
@@ -9809,7 +9809,15 @@ export class AgentsService extends Service implements Agents {
       // A newer list is on its way; this one may predate a change.
       if (turn !== this.listed) return;
       // One still joining, or a Join a crash cut short, is no membership.
-      const identities = this.withKeys(rows.filter((row) => !row.joining));
+      const identities = this.withKeys(
+        rows
+          .filter((row) => !row.joining)
+          .map((row) =>
+            row.picture
+              ? { ...row, picture: currentAssetUrl(row.picture) }
+              : row,
+          ),
+      );
       this.identities = identities;
       for (const identity of identities) {
         if (identity.deleted) continue;

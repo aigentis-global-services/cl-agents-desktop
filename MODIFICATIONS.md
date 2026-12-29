@@ -1,8 +1,9 @@
 # Modifications
 
 This repository is an enterprise fork of Block's `buzz-app`
-(Apache-2.0, "Copyright 2026 Block, Inc."). `LICENSE`, `NOTICE.md` and all
-upstream copyright headers are unchanged.
+(Apache-2.0, "Copyright 2026 Block, Inc."). `LICENSE` and all upstream
+copyright headers are unchanged; `NOTICE.md` keeps the upstream attributions and
+adds aiGentis modification notices.
 
 Derived from Block, Inc.'s Buzz (Apache-2.0); renamed and modified by aiGentis.
 
@@ -170,3 +171,8 @@ history: names in earlier entries are the ones in use at the time.
   fetches no card, instead of falling back to Block's CDN and
   `app.builderlab.xyz` share pages. `.env.example` and the Builderlab plugin
   README name the aiGentis hosts.
+
+- Agent avatar packs (data residency, 2026-12-27): the pack images and
+  animations load from `assets.colmenis.ai` instead of Block's CDN, with the
+  same paths and unmodified files. Pictures saved with the earlier address are
+  mapped to the new host when read; stored profiles are not rewritten.

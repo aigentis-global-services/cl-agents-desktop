@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { bundledPoster } from "../features/agents/avatar-packs";
 import { avatarMedia, avatarSource, legacyEmojiPicture } from "./avatar-source";
 
 // Exact output of Colmenis mobile's emojiAvatarDataUrl("🛹", 0xFFFFB84D).
@@ -38,3 +39,24 @@ it.each(["\ud83d", "\udef9", "🛹\ud83d"])(
     expect(avatarSource(picture)).toBeUndefined();
   },
 );
+
+const movedHost = "https://dwwgwmfqqjotj.cloudfront.net";
+const assetHost = "https://assets.colmenis.ai";
+const art = "/avatars/20260925T154625166Z/poster/fuzzies/fuzzies-1.png";
+
+it.each([
+  [`${movedHost}${art}`, `${assetHost}${art}`],
+  [`${assetHost}${art}`, `${assetHost}${art}`],
+  [`${movedHost}${art}?v=1#frame`, `${assetHost}${art}?v=1#frame`],
+  [`https://media.example${art}`, `https://media.example${art}`],
+  [`${movedHost}.example${art}`, `${movedHost}.example${art}`],
+  [`${movedHost}/other/avatars/a.png`, `${movedHost}/other/avatars/a.png`],
+])("serves a saved picture from its current host: %s", (saved, shown) => {
+  expect(avatarSource(saved)).toBe(shown);
+});
+
+it("finds the bundled poster of a pack picture saved on the old host", () => {
+  const picture = avatarSource(`${movedHost}${art}`) ?? "";
+  expect(bundledPoster(picture)).toBeDefined();
+  expect(avatarMedia(`${movedHost}${art}`, (url) => url)).toBe(picture);
+});
