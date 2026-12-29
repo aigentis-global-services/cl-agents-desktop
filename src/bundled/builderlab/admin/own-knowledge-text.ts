@@ -624,6 +624,63 @@ export const ownKnowledgeText = plain(
       defaultMessage:
         "That address isn’t public. Colmenis reads only sites on the public internet, never addresses inside a private network, localhost or cloud metadata addresses.",
     },
+    editAction: {
+      id: "admin.knowledge.editAction",
+      defaultMessage: "Edit details",
+    },
+    editTitle: {
+      id: "admin.knowledge.editTitle",
+      defaultMessage: "Edit {name}",
+    },
+    editDescription: {
+      id: "admin.knowledge.editDescription",
+      defaultMessage:
+        "Change the name or the description. Files, sources and the community stay as they are.",
+    },
+    editName: { id: "admin.knowledge.editName", defaultMessage: "Name" },
+    editNameHint: {
+      id: "admin.knowledge.editNameHint",
+      defaultMessage:
+        "Up to 40 characters: lowercase letters, digits and hyphens, starting with a letter or digit. Unique in the community.",
+    },
+    editDescriptionLabel: {
+      id: "admin.knowledge.editDescriptionLabel",
+      defaultMessage: "Description",
+    },
+    editSave: {
+      id: "admin.knowledge.editSave",
+      defaultMessage: "Save changes",
+    },
+    editCancel: { id: "admin.knowledge.editCancel", defaultMessage: "Cancel" },
+    editLoadLatest: {
+      id: "admin.knowledge.editLoadLatest",
+      defaultMessage: "Load the latest changes",
+    },
+    editNameInvalid: {
+      id: "admin.knowledge.editNameInvalid",
+      defaultMessage:
+        "Enter a name of up to 40 characters: lowercase letters, digits and hyphens, starting with a letter or digit. “channel” is reserved.",
+    },
+    editDescriptionInvalid: {
+      id: "admin.knowledge.editDescriptionInvalid",
+      defaultMessage:
+        "Describe what the base holds in 1 to 300 characters. Agents read this to decide when to search it.",
+    },
+    errorRevisionConflict: {
+      id: "admin.knowledge.errorRevisionConflict",
+      defaultMessage:
+        "Someone else changed this base while you were editing. Load their changes, then make yours again.",
+    },
+    errorNameTaken: {
+      id: "admin.knowledge.errorNameTaken",
+      defaultMessage:
+        "Another knowledge base in this community already uses that name. Choose another.",
+    },
+    errorForbiddenField: {
+      id: "admin.knowledge.errorForbiddenField",
+      defaultMessage:
+        "Your role can’t change that detail of the base. Ask an organization administrator.",
+    },
     errorUnavailable: {
       id: "admin.knowledge.errorUnavailable",
       defaultMessage:
@@ -652,6 +709,8 @@ const BY_CODE: Record<string, TextKey> = {
   upload_missing: "errorUploadMissing",
   upload_mismatch: "errorUploadMismatch",
   temporarily_unavailable: "errorUnavailable",
+  revision_conflict: "errorRevisionConflict",
+  name_taken: "errorNameTaken",
 };
 
 /** The words for a failure of an own base's routes: each limit says which it
@@ -665,7 +724,9 @@ export function knowledgeErrorMessage(error: unknown): string {
       ? QUOTA_REASONS[reason]
       : error.code === "invalid_request" && reason === "address_not_public"
         ? "errorAddressNotPublic"
-        : BY_CODE[error.code];
+        : error.code === "authorization_denied" && reason === "forbidden_field"
+          ? "errorForbiddenField"
+          : BY_CODE[error.code];
   if (key) return intl.formatMessage(ownKnowledgeText[key]);
   if (error.code === "sync_too_soon")
     return error.retryAfterSeconds

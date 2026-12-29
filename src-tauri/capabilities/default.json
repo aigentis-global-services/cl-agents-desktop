@@ -204,6 +204,7 @@
     "allow-app-agent-state-set",
     "allow-decide",
     "allow-speech-connect",
+    "allow-knowledge-upload",
 
     "allow-title-bar-double-click",
     "allow-notification-show",

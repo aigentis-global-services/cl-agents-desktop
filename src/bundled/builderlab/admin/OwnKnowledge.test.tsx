@@ -621,3 +621,105 @@ it("removes an own base and says its files go with it", async () => {
   );
   expect(h.fake.state.knowledge[0]?.deleted_at).toBeTruthy();
 });
+
+async function openEdit(h: H) {
+  await openBase(h);
+  await h.user.click(screen.getByRole("button", { name: "Edit details" }));
+  return screen.findByRole("dialog", { name: "Edit handbook" });
+}
+
+it("edits only what changed, with the listed revision and no community", async () => {
+  const h = mount({ knowledge: [OWN] });
+  const form = await openEdit(h);
+  const description = within(form).getByRole("textbox", {
+    name: "Description",
+  });
+  await h.user.clear(description);
+  await h.user.type(description, "  The updated handbook  ");
+  await h.user.click(
+    within(form).getByRole("button", { name: "Save changes" }),
+  );
+  expect(await screen.findByText("The updated handbook")).toBeVisible();
+  expect(calls(h, "knowledge/update")[0]?.body).toEqual({
+    org_id: expect.any(String),
+    knowledge_id: BASE,
+    expected_revision: 1,
+    description: "The updated handbook",
+  });
+});
+
+it("a community administrator edits a base of their community without naming a community", async () => {
+  const h = mount({ knowledge: [OWN], communityAdmin: [COMMUNITY_GENERAL] });
+  const form = await openEdit(h);
+  const name = within(form).getByRole("textbox", { name: "Name" });
+  await h.user.clear(name);
+  await h.user.type(name, "people-handbook");
+  await h.user.click(
+    within(form).getByRole("button", { name: "Save changes" }),
+  );
+  expect(
+    await screen.findByRole("heading", { name: "people-handbook" }),
+  ).toBeVisible();
+  const body = calls(h, "knowledge/update")[0]?.body ?? {};
+  expect(body.name).toBe("people-handbook");
+  expect(body).not.toHaveProperty("community_id");
+});
+
+it("refuses a name that is reserved or malformed before asking", async () => {
+  const h = mount({ knowledge: [OWN] });
+  const form = await openEdit(h);
+  const name = within(form).getByRole("textbox", { name: "Name" });
+  await h.user.clear(name);
+  await h.user.type(name, "channel");
+  expect(
+    within(form).getByRole("button", { name: "Save changes" }),
+  ).toBeDisabled();
+  await h.user.clear(name);
+  await h.user.type(name, "Not Valid");
+  expect(
+    within(form).getByRole("button", { name: "Save changes" }),
+  ).toBeDisabled();
+  expect(calls(h, "knowledge/update")).toHaveLength(0);
+});
+
+it("says what each refusal of an edit means, and reloads after a conflict", async () => {
+  const h = mount({ knowledge: [OWN] });
+  const form = await openEdit(h);
+  const name = within(form).getByRole("textbox", { name: "Name" });
+  await h.user.clear(name);
+  await h.user.type(name, "people-handbook");
+  const save = () =>
+    h.user.click(within(form).getByRole("button", { name: "Save changes" }));
+  h.fake.state.failures.set("knowledge/update", apiError(409, "name_taken"));
+  await save();
+  expect(await within(form).findByText(/already uses that name/)).toBeVisible();
+  h.fake.state.failures.set(
+    "knowledge/update",
+    apiError(403, "authorization_denied", {}, "forbidden_field"),
+  );
+  await save();
+  expect(
+    await within(form).findByText(/role can’t change that detail/),
+  ).toBeVisible();
+  h.fake.state.failures.set(
+    "knowledge/update",
+    apiError(409, "revision_conflict"),
+  );
+  await save();
+  expect(
+    await within(form).findByText(/Someone else changed this base/),
+  ).toBeVisible();
+  await h.user.click(
+    within(form).getByRole("button", { name: "Load the latest changes" }),
+  );
+  // The latest version replaces the one edited; saving again carries its revision.
+  await waitFor(() =>
+    expect(
+      within(form).queryByText(/Someone else changed this base/),
+    ).not.toBeInTheDocument(),
+  );
+  await save();
+  expect(
+    await screen.findByRole("heading", { name: "people-handbook" }),
+  ).toBeVisible();
+});

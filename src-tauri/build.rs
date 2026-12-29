@@ -288,6 +288,7 @@ fn main() {
             "app_agent_state_set",
             "decide",
             "speech_connect",
+            "knowledge_upload",
             "title_bar_double_click",
             "notification_show",
             "notification_permission_state",

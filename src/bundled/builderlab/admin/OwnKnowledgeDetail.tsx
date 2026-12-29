@@ -6,11 +6,13 @@ import { LoadingRegion } from "../../../shared/design-system/ui/LoadingRegion";
 import {
   ArrowLeftIcon,
   ArrowsClockwiseIcon,
+  PencilSimpleIcon,
 } from "../../../shared/design-system/icons";
 import type { AdminClient } from "./client";
 import { dateTime, fileSize, spendMoney } from "./format";
 import { KnowledgeFiles } from "./KnowledgeFiles";
 import { KnowledgeSources } from "./KnowledgeSources";
+import { OwnKnowledgeEditForm } from "./OwnKnowledgeEditForm";
 import { knowledgeText } from "./knowledge-text";
 import { ownKnowledgeText } from "./own-knowledge-text";
 import { LoadFailure } from "./parts";
@@ -23,7 +25,7 @@ import { useLoad } from "./use-load";
 export function OwnKnowledgeDetail({
   client,
   orgId,
-  knowledge,
+  knowledge: listed,
   communityName,
   uploader,
   onBack,
@@ -36,6 +38,9 @@ export function OwnKnowledgeDetail({
   onBack(): void;
 }) {
   const intl = activeIntl();
+  // The version being shown: an edit or a reload after a conflict replaces it.
+  const [knowledge, setKnowledge] = useState(listed);
+  const [editing, setEditing] = useState(false);
   const [round, setRound] = useState(0);
   const status = useLoad(
     (signal) => client.knowledgeStatus(orgId, knowledge.knowledgeId, signal),
@@ -63,6 +68,22 @@ export function OwnKnowledgeDetail({
 
   return (
     <div className="grid gap-5">
+      {editing && (
+        <OwnKnowledgeEditForm
+          client={client}
+          orgId={orgId}
+          knowledge={knowledge}
+          onClose={() => setEditing(false)}
+          onSaved={(saved) => {
+            setKnowledge(saved);
+            setEditing(false);
+          }}
+          onLatest={(latest) => {
+            if (!latest) return onBack();
+            setKnowledge(latest);
+          }}
+        />
+      )}
       <InlineHeader
         title={knowledge.name}
         subtitle={knowledge.description}
@@ -71,6 +92,10 @@ export function OwnKnowledgeDetail({
             <Button onClick={onBack}>
               <ArrowLeftIcon size={16} aria-hidden="true" />{" "}
               {intl.formatMessage(ownKnowledgeText.back)}
+            </Button>
+            <Button onClick={() => setEditing(true)}>
+              <PencilSimpleIcon size={16} aria-hidden="true" />{" "}
+              {intl.formatMessage(ownKnowledgeText.editAction)}
             </Button>
             <Button onClick={() => setRound((n) => n + 1)}>
               <ArrowsClockwiseIcon size={16} aria-hidden="true" />{" "}

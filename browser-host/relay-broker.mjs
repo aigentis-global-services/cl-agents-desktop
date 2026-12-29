@@ -46,6 +46,10 @@ import {
 } from "./channel-kit.mjs";
 import { uploadAttachment, UploadError } from "./attachment-upload.mjs";
 import {
+  KnowledgeUploadError,
+  uploadKnowledgeObject,
+} from "./knowledge-upload.mjs";
+import {
   channelFilesCall,
   channelFilesRequest,
   CHANNEL_FILES_BODY_BYTES,
@@ -1157,6 +1161,24 @@ export function relayBrokerPlugin({
                 return json(res, 200, { auth: await builderlab.auth() });
               if (req.method !== "POST")
                 return json(res, 404, { error: "Unknown Builderlab route" });
+              if (action === "knowledge-upload") {
+                // The bytes of an own-knowledge file, sent to the presigned
+                // request the runtime returned (`knowledge-upload.mjs`).
+                try {
+                  return json(
+                    res,
+                    200,
+                    await uploadKnowledgeObject(req, cancel.signal),
+                  );
+                } catch (error) {
+                  if (res.destroyed) return;
+                  return json(
+                    res,
+                    error instanceof KnowledgeUploadError ? error.status : 502,
+                    { error: "Knowledge upload refused" },
+                  );
+                }
+              }
               let raw = "";
               req.setEncoding("utf8");
               for await (const part of req) {

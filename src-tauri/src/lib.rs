@@ -102,6 +102,7 @@ use local_skills::local_skills_list;
 use os_idle::get_os_idle_seconds;
 use repositories_folder::{repositories_folder_list, repositories_folder_validate};
 mod ffmpeg_install;
+mod knowledge_upload;
 mod relaunch;
 mod relay;
 mod relay_admin;
@@ -962,6 +963,7 @@ fn commands<R: tauri::Runtime>() -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Sen
         agent_state::app_agent_state_set,
         decisions::decide,
         speech::speech_connect,
+        knowledge_upload::knowledge_upload,
         title_bar_double_click,
         notification_show,
         #[cfg(target_os = "macos")]
