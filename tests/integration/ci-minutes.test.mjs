@@ -53,11 +53,12 @@ test("the nightly schedule and the merge queue run the full suite", () => {
   assert.ok(Array.isArray(ci.on.schedule));
 });
 
-test("flake checks are not part of CI and need the flake-check label", () => {
+test("flake checks are not part of CI and never run on a pull request", () => {
   for (const name of Object.keys(ci.jobs)) assert.doesNotMatch(name, /^flake/);
   const flake = workflow("flake-check.yml");
-  assert.deepEqual(flake.on.pull_request.types, ["labeled", "synchronize"]);
-  assert.match(flake.jobs.flake_select.if, /flake-check/);
+  assert.equal(flake.on.pull_request, undefined);
+  assert.ok(Array.isArray(flake.on.schedule));
+  assert.notEqual(flake.on.workflow_dispatch, undefined);
   assert.equal(flake.concurrency["cancel-in-progress"], true);
 });
 

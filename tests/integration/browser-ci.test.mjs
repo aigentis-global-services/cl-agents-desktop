@@ -128,7 +128,7 @@ test("Linux shards and macOS recording discover every CI functional test/project
     "webkit",
     "--no-deps",
     "--grep-invert",
-    "@classic-scrollbars|@local-only",
+    "@classic-scrollbars|@local-only|@quarantine",
   ]);
   assert.ok(expected.length > 0);
   const actual = [];
