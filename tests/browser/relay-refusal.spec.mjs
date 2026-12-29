@@ -64,31 +64,37 @@ test("a community that refuses this key says so once, with no raw status", async
 // A session that was working loses its sign-in: the next read's refusal
 // replaces the whole community with one notice. This browser host has no
 // sign-in of its own, so the notice says plainly that it can't help.
-test("a sign-in that ends mid-session is reported once", {
-  tag: "@quarantine",
-}, async ({ page, app }, testInfo) => {
-  expectRefusals(page, app);
-  await page.goto(app.origin);
-  await openPage(page, "Messages");
-  await expect(
-    page.getByRole("textbox", { name: "Message #Alpha", exact: true }),
-  ).toBeVisible();
-  app.relay.refuseSigned(403, "evidence rejected\n");
-  await page.getByRole("button", { name: "Beta", exact: true }).click();
-  await expect(
-    page.getByRole("dialog", {
-      name: "This community needs a sign-in Colmenis doesn’t support yet",
-    }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("main").getByRole("heading", {
-      name: "Sign in to open this community",
-    }),
-  ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
-  await expect(page.getByText(/Relay request failed|\(403\)/)).toHaveCount(0);
-  await page.screenshot({ path: testInfo.outputPath("sign-in-ended.png") });
-});
+test(
+  "a sign-in that ends mid-session is reported once",
+  {
+    tag: "@quarantine",
+  },
+  async ({ page, app }, testInfo) => {
+    expectRefusals(page, app);
+    await page.goto(app.origin);
+    await openPage(page, "Messages");
+    await expect(
+      page.getByRole("textbox", { name: "Message #Alpha", exact: true }),
+    ).toBeVisible();
+    app.relay.refuseSigned(403, "evidence rejected\n");
+    await page.getByRole("button", { name: "Beta", exact: true }).click();
+    await expect(
+      page.getByRole("dialog", {
+        name: "This community needs a sign-in Colmenis doesn’t support yet",
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("main").getByRole("heading", {
+        name: "Sign in to open this community",
+      }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(
+      0,
+    );
+    await expect(page.getByText(/Relay request failed|\(403\)/)).toHaveCount(0);
+    await page.screenshot({ path: testInfo.outputPath("sign-in-ended.png") });
+  },
+);
 
 // Browser-only: the broker's upload route answers with its own error code, so
 // only its refusal mark carries the relay's reason to the connection.
