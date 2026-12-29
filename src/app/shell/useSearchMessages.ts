@@ -39,6 +39,33 @@ import {
   searchTextSyntax,
 } from "./parseSearchOperators";
 import { WORKFLOW_MENTION_TAG } from "../../shared/wire-format";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    agentMessage: {
+      id: "shell.search.agentMessage",
+      defaultMessage: "Agent message",
+    },
+    attachment: { id: "shell.search.attachment", defaultMessage: "Attachment" },
+    namesChanged: {
+      id: "shell.search.authorNamesChanged",
+      defaultMessage: "Author names changed.",
+    },
+    failed: {
+      id: "shell.search.messagesFailed",
+      defaultMessage:
+        "Message search couldn’t finish{hasReason, select, true {: {reason}} other {.}}{scoped, select, true { Try again.} other { Pages and conversations are still available.}}",
+    },
+    moreFailed: {
+      id: "shell.search.moreMessagesFailed",
+      defaultMessage:
+        "More messages couldn’t load{hasReason, select, true {: {reason}} other {.}}",
+    },
+  }),
+);
 
 const noAgentNames: ReadonlyMap<string, string> = new Map();
 export const PAGE_SIZE = 20;
@@ -72,7 +99,9 @@ export const SEARCH_KINDS = [9, 40002, 40008];
 export function eventText(event: { kind: number; content: string }) {
   if (event.kind !== 40002) return event.content;
   const body = objectBody(event.content);
-  return typeof body?.content === "string" ? body.content : "Agent message";
+  return typeof body?.content === "string"
+    ? body.content
+    : activeIntl().formatMessage(copy.agentMessage);
 }
 
 type IndexedEvent = {
@@ -175,7 +204,9 @@ export function searchMessageFromEvent(
       : {}),
     ...(event.kind === 40002 ? { agentEnvelope: true as const } : {}),
     createdAt: event.created_at,
-    preview: text.replace(/\s+/g, " ").trim().slice(0, 240) || "Attachment",
+    preview:
+      text.replace(/\s+/g, " ").trim().slice(0, 240) ||
+      activeIntl().formatMessage(copy.attachment),
     text,
     mentioned: eventMentions(event),
     ...(root ? { threadRootId: root } : {}),
@@ -453,7 +484,7 @@ export function useSearchMessages(
                 checked.authority !== authority ||
                 session.profiles.verifiedAuthority?.() !== authority
               )
-                throw new Error("Author names changed.");
+                throw new Error(activeIntl().formatMessage(copy.namesChanged));
               for (const [pubkey, profile] of checked.profiles)
                 checkedNames.set(pubkey, profile);
             }
@@ -536,7 +567,7 @@ export function useSearchMessages(
                   checked.authority !== authority ||
                   session.profiles.verifiedAuthority?.() !== authority)
               )
-                throw new Error("Author names changed.");
+                throw new Error(activeIntl().formatMessage(copy.namesChanged));
               remoteNames = checked?.profiles;
               const matches = [...profiles]
                 .filter(
@@ -620,7 +651,12 @@ export function useSearchMessages(
             replace({
               owner,
               messages: [],
-              error: `Message search couldn’t finish${error instanceof Error && error.message ? `: ${error.message.slice(0, 240)}` : "."}${scopedChannelId ? " Try again." : " Pages and conversations are still available."}`,
+              error: activeIntl().formatMessage(copy.failed, {
+                hasReason: String(error instanceof Error && !!error.message),
+                reason:
+                  error instanceof Error ? error.message.slice(0, 240) : "",
+                scoped: String(!!scopedChannelId),
+              }),
             });
         });
     });
@@ -669,7 +705,10 @@ export function useSearchMessages(
         const { loadingMore: _, ...rest } = previous;
         replace({
           ...rest,
-          moreError: `More messages couldn’t load${error instanceof Error && error.message ? `: ${error.message.slice(0, 240)}` : "."}`,
+          moreError: activeIntl().formatMessage(copy.moreFailed, {
+            hasReason: String(error instanceof Error && !!error.message),
+            reason: error instanceof Error ? error.message.slice(0, 240) : "",
+          }),
         });
       });
   }, [owner, replace, session, channelId, newestFirst]);

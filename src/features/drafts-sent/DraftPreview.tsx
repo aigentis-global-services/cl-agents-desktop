@@ -44,6 +44,86 @@ import {
 } from "../../shared/design-system/icons";
 import type { Entry } from "./model";
 import styles from "./DraftsSent.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    noText: {
+      id: "draftsSent.preview.noText",
+      defaultMessage: "This draft has no text to copy.",
+    },
+    copied: {
+      id: "draftsSent.preview.copied",
+      defaultMessage: "Draft text copied.",
+    },
+    copyFailed: {
+      id: "draftsSent.preview.copyFailed",
+      defaultMessage: "Could not copy the text. Try again.",
+    },
+    open: {
+      id: "draftsSent.preview.open",
+      defaultMessage: "Open conversation",
+    },
+    closeDraft: {
+      id: "draftsSent.preview.closeDraft",
+      defaultMessage: "Close draft preview",
+    },
+    closeSent: {
+      id: "draftsSent.preview.closeSent",
+      defaultMessage: "Close sent preview",
+    },
+    loading: {
+      id: "draftsSent.preview.loading",
+      defaultMessage: "Loading conversation…",
+    },
+    notAvailableReply: {
+      id: "draftsSent.preview.notAvailableReply",
+      defaultMessage:
+        "This conversation is not available for replying right now.",
+    },
+    cantPost: {
+      id: "draftsSent.preview.cantPost",
+      defaultMessage:
+        "You can’t post in {title} anymore. Your draft is still saved.",
+    },
+    notAvailable: {
+      id: "draftsSent.preview.notAvailable",
+      defaultMessage:
+        "This conversation isn’t available right now. Your draft is still saved.",
+    },
+    copyText: {
+      id: "draftsSent.preview.copyText",
+      defaultMessage: "Copy text",
+    },
+    notFound: {
+      id: "draftsSent.preview.notFound",
+      defaultMessage:
+        "The selected message could not be found in this conversation.",
+    },
+    loadFailed: {
+      id: "draftsSent.preview.loadFailed",
+      defaultMessage: "Could not load conversation.",
+    },
+    retry: {
+      id: "draftsSent.preview.retry",
+      defaultMessage: "Retry conversation",
+    },
+    noMessages: {
+      id: "draftsSent.preview.noMessages",
+      defaultMessage: "No messages yet",
+    },
+    startBelow: {
+      id: "draftsSent.preview.startBelow",
+      defaultMessage: "Start the conversation below.",
+    },
+    messageTo: {
+      id: "draftsSent.preview.messageTo",
+      defaultMessage: "Message {title}",
+    },
+  }),
+);
 
 export function DraftPreview({
   entry,
@@ -157,13 +237,13 @@ export function DraftPreview({
     try {
       const text = mentionDraft(readView(session.scope, entry.id, "")).text;
       if (!text) {
-        setCopyStatus("This draft has no text to copy.");
+        setCopyStatus(activeIntl().formatMessage(uiText.noText));
         return;
       }
       await writeClipboardText(text);
-      setCopyStatus("Draft text copied.");
+      setCopyStatus(activeIntl().formatMessage(uiText.copied));
     } catch {
-      setCopyStatus("Could not copy the text. Try again.");
+      setCopyStatus(activeIntl().formatMessage(uiText.copyFailed));
     }
   }
   return (
@@ -206,8 +286,8 @@ export function DraftPreview({
           <>
             <IconButton
               size="sm"
-              aria-label="Open conversation"
-              title="Open conversation"
+              aria-label={activeIntl().formatMessage(uiText.open)}
+              title={activeIntl().formatMessage(uiText.open)}
               icon={<ArrowSquareOutIcon size="1rem" />}
               onClick={onOpen}
               disabled={!channel || channel.cached || channel.pending}
@@ -218,8 +298,8 @@ export function DraftPreview({
                 size="sm"
                 aria-label={
                   mode === "draft"
-                    ? "Close draft preview"
-                    : "Close sent preview"
+                    ? activeIntl().formatMessage(uiText.closeDraft)
+                    : activeIntl().formatMessage(uiText.closeSent)
                 }
                 icon={<XIcon size="1rem" />}
                 onClick={onClose}
@@ -229,7 +309,10 @@ export function DraftPreview({
         }
       />
       {waiting ? (
-        <LoadingRegion pending label="Loading conversation…">
+        <LoadingRegion
+          pending
+          label={activeIntl().formatMessage(uiText.loading)}
+        >
           {null}
         </LoadingRegion>
       ) : channel && (writable || (mode === "sent" && readable)) ? (
@@ -277,14 +360,14 @@ export function DraftPreview({
         <div className={styles.draftUnavailable}>
           <p className="text-body-sm text-subtle">
             {mode === "sent"
-              ? "This conversation is not available for replying right now."
+              ? activeIntl().formatMessage(uiText.notAvailableReply)
               : channel
-                ? `You can’t post in ${title} anymore. Your draft is still saved.`
-                : "This conversation isn’t available right now. Your draft is still saved."}
+                ? activeIntl().formatMessage(uiText.cantPost, { title })
+                : activeIntl().formatMessage(uiText.notAvailable)}
           </p>
           {mode === "draft" && (
             <Button size="sm" onClick={() => void copy()}>
-              Copy text
+              {activeIntl().formatMessage(uiText.copyText)}
             </Button>
           )}
           <p role="status" className="text-body-sm text-subtle">
@@ -375,7 +458,7 @@ function DraftChannel({
         <div className={styles.draftHistory} data-reading-surface="">
           {seekError && (
             <p role="status" className={styles.sectionCopy}>
-              The selected message could not be found in this conversation.
+              {activeIntl().formatMessage(uiText.notFound)}
             </p>
           )}
           {!!channelWindow.rows.length && (
@@ -388,13 +471,14 @@ function DraftChannel({
           {channelWindow.status === "error" || channelWindow.error ? (
             <div className={styles.draftUnavailable}>
               <p role="alert" className="text-body-sm">
-                {channelWindow.error ?? "Could not load conversation."}
+                {channelWindow.error ??
+                  activeIntl().formatMessage(uiText.loadFailed)}
               </p>
               <Button
                 size="sm"
                 onClick={() => session.channels.refresh?.(channelId)}
               >
-                Retry conversation
+                {activeIntl().formatMessage(uiText.retry)}
               </Button>
             </div>
           ) : (
@@ -402,11 +486,14 @@ function DraftChannel({
             (channelWindow.status === "ready" ? (
               <EmptyState
                 icon={<ChatCircleIcon />}
-                title="No messages yet"
-                description="Start the conversation below."
+                title={activeIntl().formatMessage(uiText.noMessages)}
+                description={activeIntl().formatMessage(uiText.startBelow)}
               />
             ) : (
-              <LoadingRegion pending label="Loading conversation…">
+              <LoadingRegion
+                pending
+                label={activeIntl().formatMessage(uiText.loading)}
+              >
                 {null}
               </LoadingRegion>
             ))
@@ -441,7 +528,7 @@ function DraftChannel({
         )}
         {writable && (
           <ConversationComposer
-            label={`Message ${title}`}
+            label={activeIntl().formatMessage(uiText.messageTo, { title })}
             autoFocus={autoFocus}
             onDraftSaved={onSaved}
             onSend={(id) => {

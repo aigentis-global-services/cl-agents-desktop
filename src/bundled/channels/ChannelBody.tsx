@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { memo, type ReactNode, useEffect, useId, useLayoutEffect } from "react";
 import {
   ConversationTimeline,
@@ -114,7 +115,7 @@ export const ChannelBody = memo(function ChannelBody({
           type="button"
           onClick={() => queries.channels.ensure(channelId)}
         >
-          Retry messages
+          {t(m["body.retryMessages"])}
         </Button>
       </div>
     );

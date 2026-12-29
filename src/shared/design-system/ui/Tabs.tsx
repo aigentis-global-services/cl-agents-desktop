@@ -20,6 +20,26 @@ import {
   type ReactNode,
   type ReactElement,
 } from "react";
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    closeTab: { id: "common.tabs.close", defaultMessage: "Close {label} tab" },
+    actions: {
+      id: "common.tabs.actions",
+      defaultMessage: "Actions for {label} tab",
+    },
+    rename: { id: "common.tabs.rename", defaultMessage: "Rename tab" },
+    closeOthers: {
+      id: "common.tabs.closeOthers",
+      defaultMessage: "Close other tabs",
+    },
+    closeAll: { id: "common.tabs.closeAll", defaultMessage: "Close all tabs" },
+    tabName: { id: "common.tabs.name", defaultMessage: "Tab name" },
+  }),
+);
 
 /** A host action in a tab's menu. */
 export type TabAction = { label: string; run(): void };
@@ -276,7 +296,9 @@ export function Tabs<Value extends string>({
               {item.onClose && (
                 <IconButton
                   size="xs"
-                  aria-label={`Close ${item.label} tab`}
+                  aria-label={activeIntl().formatMessage(copy.closeTab, {
+                    label: item.label,
+                  })}
                   onClick={item.onClose}
                   icon={<XIcon size="1rem" aria-hidden="true" />}
                 />
@@ -442,7 +464,7 @@ export function TabMenu({
         {children}
       </ContextMenuTrigger>
       <MenuPopup
-        aria-label={`Actions for ${label} tab`}
+        aria-label={activeIntl().formatMessage(copy.actions, { label })}
         size="compact"
         anchor={anchor}
         finalFocus={() =>
@@ -463,9 +485,15 @@ export function TabMenu({
             {action.label}
           </MenuItem>
         ))}
-        {onRename && <MenuItem onClick={onRename}>Rename tab</MenuItem>}
+        {onRename && (
+          <MenuItem onClick={onRename}>
+            {activeIntl().formatMessage(copy.rename)}
+          </MenuItem>
+        )}
         {closeOthers && (
-          <MenuItem onClick={closeOthers}>Close other tabs</MenuItem>
+          <MenuItem onClick={closeOthers}>
+            {activeIntl().formatMessage(copy.closeOthers)}
+          </MenuItem>
         )}
         {closeAll && (
           <MenuItem
@@ -473,7 +501,7 @@ export function TabMenu({
               closingAll.current = closeAll();
             }}
           >
-            Close all tabs
+            {activeIntl().formatMessage(copy.closeAll)}
           </MenuItem>
         )}
       </MenuPopup>
@@ -505,7 +533,7 @@ function TabRename({
     <span className="colmenis-tabs-rename">
       <Input
         controlSize="sm"
-        aria-label="Tab name"
+        aria-label={activeIntl().formatMessage(copy.tabName)}
         defaultValue={label}
         autoFocus
         // The field keeps its own text menu and middle-click paste rather than

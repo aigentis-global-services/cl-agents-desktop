@@ -15,6 +15,32 @@ import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
 import { Button } from "../../shared/design-system/ui/Button";
 import { ScrollEdgeMaterial } from "../../shared/design-system/ui/ScrollEdgeMaterial";
 import styles from "./AgentSaveButton.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    discardTitle: {
+      id: "agents.saveButton.discardTitle",
+      defaultMessage: "Discard changes?",
+    },
+    keepEditing: {
+      id: "agents.saveButton.keepEditing",
+      defaultMessage: "Keep editing",
+    },
+    discard: {
+      id: "agents.saveButton.discard",
+      defaultMessage: "Discard changes",
+    },
+    saving: { id: "agents.saveButton.saving", defaultMessage: "Saving…" },
+    save: { id: "agents.saveButton.save", defaultMessage: "Save" },
+    clearOverrides: {
+      id: "agents.saveButton.clearOverrides",
+      defaultMessage: "Clear model and thinking overrides",
+    },
+  }),
+);
 
 /** Native textareas do not expose their caret's rectangle. Mirror only text layout. */
 function editingLineBottom(input: HTMLInputElement | HTMLTextAreaElement) {
@@ -142,14 +168,14 @@ export function DiscardChanges({
 }) {
   return (
     <AlertDialog
-      title="Discard changes?"
+      title={t(txt.discardTitle)}
       description={description}
       onClose={onKeep}
       actions={
         <>
-          <Button onClick={onKeep}>Keep editing</Button>
+          <Button onClick={onKeep}>{t(txt.keepEditing)}</Button>
           <Button variant="destructive" onClick={onDiscard}>
-            Discard changes
+            {t(txt.discard)}
           </Button>
         </>
       }
@@ -229,7 +255,7 @@ export function AgentSaveButton({
       focusableWhenDisabled
       style={footer?.target && !footer.dialog ? { width: "100%" } : undefined}
     >
-      {saving ? "Saving…" : "Save"}
+      {saving ? t(txt.saving) : t(txt.save)}
     </Button>
   );
   if (footer?.dialog)
@@ -296,7 +322,7 @@ export function ClearModelOverrides({
         disabled={disabled}
         onClick={onClick}
       >
-        Clear model and thinking overrides
+        {t(txt.clearOverrides)}
       </Button>
     </div>
   );

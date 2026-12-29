@@ -217,6 +217,336 @@ import { followUpQueue } from "./follow-up-queue";
 import { followUpMessage } from "./follow-up-message";
 import { heldBySendGate } from "./outgoing-message";
 import { QueuedFollowUps } from "./QueuedFollowUps";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    couldNotAttachFile: {
+      id: "messages.composer.couldNotAttachFile",
+      defaultMessage: "Could not attach file",
+    },
+    messageTo: {
+      id: "messages.composer.messageTo",
+      defaultMessage: "Message {hash}{name}",
+    },
+    editMessage: {
+      id: "messages.composer.editMessage",
+      defaultMessage: "Edit message",
+    },
+    replyThread: {
+      id: "messages.composer.replyThread",
+      defaultMessage: "Reply to thread",
+    },
+    textCopied: {
+      id: "messages.composer.textCopied",
+      defaultMessage: "Text copied",
+    },
+    textCopyFailed: {
+      id: "messages.composer.textCopyFailed",
+      defaultMessage: "Couldn’t copy text",
+    },
+    tryAgain: { id: "messages.composer.tryAgain", defaultMessage: "Try again" },
+    archived: {
+      id: "messages.composer.archived",
+      defaultMessage:
+        "{solo, select, yes {Chat} other {Channel}} archived: {name}",
+    },
+    copyText: { id: "messages.composer.copyText", defaultMessage: "Copy text" },
+    finishEditing: {
+      id: "messages.composer.finishEditing",
+      defaultMessage: "Finish editing before attaching new files.",
+    },
+    createFirst: {
+      id: "messages.composer.createFirst",
+      defaultMessage: "Create this conversation before attaching files.",
+    },
+    uploadsUnavailable: {
+      id: "messages.composer.uploadsUnavailable",
+      defaultMessage: "Uploads are unavailable on this connection.",
+    },
+    couldNotAttachSome: {
+      id: "messages.composer.couldNotAttachSome",
+      defaultMessage:
+        "{kind, select, file {Could not attach {refused} of {total} files} folder {Could not attach {refused} of {total} folders} other {Could not attach {refused} of {total} items}}",
+    },
+    couldNotAttachAll: {
+      id: "messages.composer.couldNotAttachAll",
+      defaultMessage:
+        "{kind, select, file {Could not attach {refused} files} folder {Could not attach {refused} folders} other {Could not attach {refused} items}}",
+    },
+    couldNotAttachKind: {
+      id: "messages.composer.couldNotAttachKind",
+      defaultMessage:
+        "{kind, select, file {Could not attach file} folder {Could not attach folder} other {Could not attach item}}",
+    },
+    couldNotAttachFiles: {
+      id: "messages.composer.couldNotAttachFiles",
+      defaultMessage: "Could not attach files.",
+    },
+    recipientGone: {
+      id: "messages.composer.recipientGone",
+      defaultMessage:
+        "This recipient is no longer available. Remove it or refresh choices.",
+    },
+    max32: {
+      id: "messages.composer.max32",
+      defaultMessage: "Choose at most 32 recipients",
+    },
+    tooLongInsert: {
+      id: "messages.composer.tooLongInsert",
+      defaultMessage: "Message is too long to insert text",
+    },
+    maxGifs: {
+      id: "messages.composer.maxGifs",
+      defaultMessage: "Attach at most {max} GIFs per message.",
+    },
+    tooLongGif: {
+      id: "messages.composer.tooLongGif",
+      defaultMessage: "Message is too long to attach this GIF",
+    },
+    teamExceeds: {
+      id: "messages.composer.teamExceeds",
+      defaultMessage:
+        "The team would exceed the message length or 32-recipient limit. Nothing was added.",
+    },
+    cannotEdit: {
+      id: "messages.composer.cannotEdit",
+      defaultMessage: "The message can't be edited right now",
+    },
+    noLongerEdit: {
+      id: "messages.composer.noLongerEdit",
+      defaultMessage: "This message is no longer available to edit.",
+    },
+    finishOrCancel: {
+      id: "messages.composer.finishOrCancel",
+      defaultMessage: "Finish or cancel your current edit first.",
+    },
+    chooseAgent: {
+      id: "messages.composer.chooseAgent",
+      defaultMessage: "Choose an agent to send",
+    },
+    tagAgent: {
+      id: "messages.composer.tagAgent",
+      defaultMessage: "Tag an agent to send",
+    },
+    tagPerson: {
+      id: "messages.composer.tagPerson",
+      defaultMessage: "Tag a person or agent to send",
+    },
+    tagAlready: {
+      id: "messages.composer.tagAlready",
+      defaultMessage:
+        "Tag a person already in this chat or one of your available agents.",
+    },
+    keepLinks: {
+      id: "messages.composer.keepLinks",
+      defaultMessage:
+        "Keep attachment links unchanged. To remove this message, use Delete message.",
+    },
+    sendAgain: {
+      id: "messages.composer.sendAgain",
+      defaultMessage:
+        "Send again to send {count, plural, one {it} other {them}} as text.",
+    },
+    stillSaving: {
+      id: "messages.composer.stillSaving",
+      defaultMessage:
+        "Model and effort choices are still saving. Try sending again shortly.",
+    },
+    stillLoading: {
+      id: "messages.composer.stillLoading",
+      defaultMessage:
+        "Saved model and effort choices are still loading. Try sending again shortly.",
+    },
+    archivedAgent: {
+      id: "messages.composer.archivedAgent",
+      defaultMessage:
+        "An agent you're sending to is archived or being deleted. Choose another agent to send.",
+    },
+    archivedRecipient: {
+      id: "messages.composer.archivedRecipient",
+      defaultMessage:
+        "A selected recipient is archived or being deleted. Remove it before sending.",
+    },
+    soloOnlyAvailable: {
+      id: "messages.composer.soloOnlyAvailable",
+      defaultMessage:
+        "Only your available agents can be mentioned in Solo chats. Remove the unavailable recipient and retry.",
+    },
+    cantLoadForward: {
+      id: "messages.composer.cantLoadForward",
+      defaultMessage:
+        "Couldn't load this message. Remove it or try pasting again.",
+    },
+    waitCompaction: {
+      id: "messages.composer.waitCompaction",
+      defaultMessage: "Wait for compaction to finish, or interrupt it.",
+    },
+    recipients: {
+      id: "messages.composer.recipients",
+      defaultMessage: "The recipients",
+    },
+    everyoneIn: {
+      id: "messages.composer.everyoneIn",
+      defaultMessage: "Everyone in #{name}",
+    },
+    chooseAttachments: {
+      id: "messages.composer.chooseAttachments",
+      defaultMessage: "Choose attachments",
+    },
+    attachFiles: {
+      id: "messages.composer.attachFiles",
+      defaultMessage: "Attach files",
+    },
+    readingOnly: {
+      id: "messages.composer.readingOnly",
+      defaultMessage: "This relay connection supports reading only.",
+    },
+    sendMessageTo: {
+      id: "messages.composer.sendMessageTo",
+      defaultMessage: "Send a message to {name}",
+    },
+    couldNotAttachN: {
+      id: "messages.composer.couldNotAttachN",
+      defaultMessage:
+        "{count, plural, one {Could not attach file} other {Could not attach # files}}",
+    },
+    editing: {
+      id: "messages.composer.editing",
+      defaultMessage: "Editing message",
+    },
+    closeEdit: {
+      id: "messages.composer.closeEdit",
+      defaultMessage: "Close edit",
+    },
+    cancelEdit: {
+      id: "messages.composer.cancelEdit",
+      defaultMessage: "Cancel edit",
+    },
+    finishEditPaste: {
+      id: "messages.composer.finishEditPaste",
+      defaultMessage: "Finish this edit before pasting a forwarded message.",
+    },
+    oneForward: {
+      id: "messages.composer.oneForward",
+      defaultMessage:
+        "Only one forwarded message can be attached. Remove it before pasting another.",
+    },
+    commentingAt: {
+      id: "messages.composer.commentingAt",
+      defaultMessage: "Commenting at {time}",
+    },
+    removeTime: {
+      id: "messages.composer.removeTime",
+      defaultMessage: "Remove video time",
+    },
+    saveChanges: {
+      id: "messages.composer.saveChanges",
+      defaultMessage: "Save changes",
+    },
+    sendMessage: {
+      id: "messages.composer.sendMessage",
+      defaultMessage: "Send message",
+    },
+    compacting: {
+      id: "messages.composer.compacting",
+      defaultMessage: "Compacting session…",
+    },
+    pasteTooLong: {
+      id: "messages.composer.pasteTooLong",
+      defaultMessage: "This paste would make your message too long.",
+    },
+    shortenOrAttach: {
+      id: "messages.composer.shortenOrAttach",
+      defaultMessage: "Shorten it or attach the text as a file.",
+    },
+    shortenRetry: {
+      id: "messages.composer.shortenRetry",
+      defaultMessage: "Shorten the text and try again.",
+    },
+    loadingSaved: {
+      id: "messages.composer.loadingSaved",
+      defaultMessage: "Loading saved model and effort…",
+    },
+    couldNotRead: {
+      id: "messages.composer.couldNotRead",
+      defaultMessage:
+        "Could not read saved model and effort for this chat on this device. Retry before sending.",
+    },
+    retrySaved: {
+      id: "messages.composer.retrySaved",
+      defaultMessage: "Retry saved choices",
+    },
+    couldNotSaveChoices: {
+      id: "messages.composer.couldNotSaveChoices",
+      defaultMessage:
+        "Could not save model and effort for this chat on this device. The current choices remain until this composer closes.",
+    },
+    accepted: {
+      id: "messages.composer.accepted",
+      defaultMessage:
+        "Message accepted. Could not update the saved draft. Retry cleanup before sending again.",
+    },
+    draftStorageFailed: {
+      id: "messages.composer.draftStorageFailed",
+      defaultMessage:
+        "Could not save this draft on this device. Your edits are kept here.",
+    },
+    draftConflict: {
+      id: "messages.composer.draftConflict",
+      defaultMessage:
+        "This draft changed elsewhere. Your edits are kept here; choose which draft to keep.",
+    },
+    retryCleanup: {
+      id: "messages.composer.retryCleanup",
+      defaultMessage: "Retry draft cleanup",
+    },
+    loadSaved: {
+      id: "messages.composer.loadSaved",
+      defaultMessage: "Load saved draft",
+    },
+    keepMine: {
+      id: "messages.composer.keepMine",
+      defaultMessage: "Keep my draft",
+    },
+    retryDraftSave: {
+      id: "messages.composer.retryDraftSave",
+      defaultMessage: "Retry draft save",
+    },
+    editOutbox: {
+      id: "messages.composer.editOutbox",
+      defaultMessage: "Your edit is still in the outbox.",
+    },
+    retryEdit: {
+      id: "messages.composer.retryEdit",
+      defaultMessage: "Retry edit",
+    },
+    retryPreparation: {
+      id: "messages.composer.retryPreparation",
+      defaultMessage: "Retry message preparation",
+    },
+    explicitMentions: {
+      id: "messages.composer.explicitMentions",
+      defaultMessage: "Explicit mentions",
+    },
+    sendingTo: {
+      id: "messages.composer.sendingTo",
+      defaultMessage: "Sending to",
+    },
+    removeTitle: {
+      id: "messages.composer.removeTitle",
+      defaultMessage:
+        "{mention, select, yes {Remove explicit mention of {name} ({key})} other {Remove {name} ({key})}}",
+    },
+    removeAria: {
+      id: "messages.composer.removeAria",
+      defaultMessage:
+        "Remove {mention, select, yes {mention} other {agent}} {name} {key}",
+    },
+  }),
+);
 
 const noChannels: ReturnType<ComposerSession["channels"]["list"]> = {
   status: "idle",
@@ -1448,7 +1778,10 @@ function Composer({
     useState<Readonly<{ title: string; description: string }>>();
   /** Nothing was attached, for this one reason. */
   const refuseAttachment = (description: string) =>
-    setAttachmentError({ title: "Could not attach file", description });
+    setAttachmentError({
+      title: activeIntl().formatMessage(uiText.couldNotAttachFile),
+      description,
+    });
   const focusRestoredDraft = useRef(false);
   const beforeEdit = useRef<
     { value: MentionDraft; restore(): void } | undefined
@@ -1708,10 +2041,13 @@ function Composer({
   const iconPlaceholder =
     channelLabel && placeholder === undefined && ChannelIcon !== ChatCircleIcon;
   const label = channelLabel
-    ? `Message ${ChannelIcon === LockIcon ? "" : "#"}${channelName}`
+    ? activeIntl().formatMessage(uiText.messageTo, {
+        hash: ChannelIcon === LockIcon ? "" : "#",
+        name: channelName,
+      })
     : editing.target
-      ? "Edit message"
-      : (customLabel ?? "Reply to thread");
+      ? activeIntl().formatMessage(uiText.editMessage)
+      : (customLabel ?? activeIntl().formatMessage(uiText.replyThread));
   const gifPreview = useGifDraftPreview(extensions?.tools);
   const attachments = useAttachmentDraft(
     session,
@@ -1770,20 +2106,27 @@ function Composer({
     const copy = async () => {
       try {
         await writeClipboardText(text);
-        notify("Text copied", "success");
+        notify(activeIntl().formatMessage(uiText.textCopied), "success");
       } catch {
-        notify("Couldn’t copy text", "error", {
-          label: "Try again",
+        notify(activeIntl().formatMessage(uiText.textCopyFailed), "error", {
+          label: activeIntl().formatMessage(uiText.tryAgain),
           onClick: () => void copy(),
           timeout: Infinity,
         });
       }
     };
-    notify(`${solo ? "Chat" : "Channel"} archived: ${channelName}`, "info", {
-      label: "Copy text",
-      onClick: () => void copy(),
-      timeout: Infinity,
-    });
+    notify(
+      activeIntl().formatMessage(uiText.archived, {
+        solo: solo ? "yes" : "no",
+        name: channelName,
+      }),
+      "info",
+      {
+        label: activeIntl().formatMessage(uiText.copyText),
+        onClick: () => void copy(),
+        timeout: Infinity,
+      },
+    );
   });
   useLayoutEffect(() => () => handOffFocus(), []);
   const canAttach = submission
@@ -1844,14 +2187,14 @@ function Composer({
     )
       return;
     if (editing.target) {
-      refuseAttachment("Finish editing before attaching new files.");
+      refuseAttachment(activeIntl().formatMessage(uiText.finishEditing));
       return;
     }
     if (!canAttach) {
       refuseAttachment(
         submission
-          ? "Create this conversation before attaching files."
-          : "Uploads are unavailable on this connection.",
+          ? activeIntl().formatMessage(uiText.createFirst)
+          : activeIntl().formatMessage(uiText.uploadsUnavailable),
       );
       return;
     }
@@ -1873,8 +2216,15 @@ function Composer({
         left.length
           ? {
               title: added.length
-                ? `Could not attach ${refused} of ${files.length} ${kind}s`
-                : `Could not attach ${refused} ${kind}s`,
+                ? activeIntl().formatMessage(uiText.couldNotAttachSome, {
+                    kind,
+                    refused,
+                    total: files.length,
+                  })
+                : activeIntl().formatMessage(uiText.couldNotAttachAll, {
+                    kind,
+                    refused,
+                  }),
               description: left.join(" "),
             }
           : undefined,
@@ -1882,9 +2232,11 @@ function Composer({
       return added;
     } catch (reason) {
       setAttachmentError({
-        title: `Could not attach ${kind}`,
+        title: activeIntl().formatMessage(uiText.couldNotAttachKind, { kind }),
         description:
-          reason instanceof Error ? reason.message : "Could not attach files.",
+          reason instanceof Error
+            ? reason.message
+            : activeIntl().formatMessage(uiText.couldNotAttachFiles),
       });
     }
   }
@@ -2163,11 +2515,11 @@ function Composer({
       return;
     const current = editableRows().find((item) => item.id === row.id);
     if (!current || !lastEditableMessage(session, [current])) {
-      setError("This message is no longer available to edit.");
+      setError(activeIntl().formatMessage(uiText.noLongerEdit));
       return;
     }
     if (editing.target) {
-      setError("Finish or cancel your current edit first.");
+      setError(activeIntl().formatMessage(uiText.finishOrCancel));
       input.current.focus();
       return;
     }
@@ -2197,7 +2549,7 @@ function Composer({
     )
       return;
     if (editing.target) {
-      setError("Finish or cancel your current edit first.");
+      setError(activeIntl().formatMessage(uiText.finishOrCancel));
       input.current.focus();
       return;
     }
@@ -2275,20 +2627,18 @@ function Composer({
       terminator = undefined;
     }
     if (recipient && !admits()(recipient.pubkey)) {
-      setError(
-        "This recipient is no longer available. Remove it or refresh choices.",
-      );
+      setError(activeIntl().formatMessage(uiText.recipientGone));
       return false;
     }
     if (recipient && valueRef.current.recipients.length >= 32) {
-      setError("Choose at most 32 recipients");
+      setError(activeIntl().formatMessage(uiText.max32));
       return false;
     }
     completion.invalidate();
     const selected = recipient && editorMention(recipient);
     const inserted = field.insertText(text, selected, range, terminator, focus);
     if (!inserted) {
-      setError("Message is too long to insert text");
+      setError(activeIntl().formatMessage(uiText.tooLongInsert));
       return false;
     }
     if (recipient) rememberMention(session, channelId, recipient.pubkey);
@@ -2350,12 +2700,14 @@ function Composer({
     const current = valueRef.current.gifs ?? [];
     if (!current.includes(text)) {
       if (current.length >= MAX_DRAFT_GIFS) {
-        setError(`Attach at most ${MAX_DRAFT_GIFS} GIFs per message.`);
+        setError(
+          activeIntl().formatMessage(uiText.maxGifs, { max: MAX_DRAFT_GIFS }),
+        );
         return false;
       }
       const next = { ...valueRef.current, gifs: [...current, text] };
       if (composerMarkdown(next).length > 16000) {
-        setError("Message is too long to attach this GIF");
+        setError(activeIntl().formatMessage(uiText.tooLongGif));
         return false;
       }
       saveDraft(next);
@@ -2615,7 +2967,7 @@ function Composer({
       ).values(),
     ];
     if (unique.length > 32) {
-      setError("Choose at most 32 recipients");
+      setError(activeIntl().formatMessage(uiText.max32));
       return false;
     }
     if (
@@ -2650,9 +3002,7 @@ function Composer({
           )
         : input.current.insertText(text, unique, range))
     ) {
-      setError(
-        "The team would exceed the message length or 32-recipient limit. Nothing was added.",
-      );
+      setError(activeIntl().formatMessage(uiText.teamExceeds));
       return false;
     }
     completion.invalidate();
@@ -2710,7 +3060,7 @@ function Composer({
       !outbox?.supports(9) ||
       !input.current?.isConnected
     )
-      return "The message can't be edited right now";
+      return activeIntl().formatMessage(uiText.cannotEdit);
     completion.invalidate();
     return input.current.insertResource(resource);
   }
@@ -3049,10 +3399,10 @@ function Composer({
   // Alone in a Solo chat, a send addresses agents; with people it is a conversation.
   const needsRecipient = (requireMention || solo) && !withPeople;
   const recipientHint = routing
-    ? "Choose an agent to send"
+    ? activeIntl().formatMessage(uiText.chooseAgent)
     : submission
-      ? "Tag an agent to send"
-      : "Tag a person or agent to send";
+      ? activeIntl().formatMessage(uiText.tagAgent)
+      : activeIntl().formatMessage(uiText.tagPerson);
   // A pending mention may yet become the recipient; sending waits for it.
   const untagged =
     needsRecipient &&
@@ -3128,9 +3478,7 @@ function Composer({
               .selectable.some((agent) => agent.pubkey === key),
         )
       )
-        throw new Error(
-          "Tag a person already in this chat or one of your available agents.",
-        );
+        throw new Error(activeIntl().formatMessage(uiText.tagAlready));
       await session.channelWrites.addAgents(
         channelId,
         missing,
@@ -3154,9 +3502,7 @@ function Composer({
         !valueRef.current.chatCards?.length
       ) {
         if (editing.target.attachments.length) {
-          setError(
-            "Keep attachment links unchanged. To remove this message, use Delete message.",
-          );
+          setError(activeIntl().formatMessage(uiText.keepLinks));
           return;
         }
         if (requestDeletion && session.outbox?.supports(5)) {
@@ -3247,7 +3593,9 @@ function Composer({
             ...why,
             needsRecipient && !sendRecipients().length
               ? `${recipientHint}.`
-              : `Send again to send ${prose.length > 1 ? "them" : "it"} as text.`,
+              : activeIntl().formatMessage(uiText.sendAgain, {
+                  count: prose.length,
+                }),
           ].join(" "),
         );
         return;
@@ -3264,7 +3612,7 @@ function Composer({
       routing &&
       recipientsNow.filter((person) => !referenced(person.pubkey)).length > 32
     ) {
-      setError("Choose at most 32 recipients");
+      setError(activeIntl().formatMessage(uiText.max32));
       return;
     }
     // Named conversations require text unless their owner explicitly permits files alone.
@@ -3298,9 +3646,7 @@ function Composer({
     const picksNow = choicesNow?.source ?? committedPicks.current;
     if (pickReadFailed) return;
     if (pendingPickSaves.current || awaitingPickCommit.current) {
-      setError(
-        "Model and effort choices are still saving. Try sending again shortly.",
-      );
+      setError(activeIntl().formatMessage(uiText.stillSaving));
       return;
     }
     // A failed save acknowledgement revokes Send before its error render commits.
@@ -3319,8 +3665,7 @@ function Composer({
         ))
     ) {
       setError(
-        choicesNow?.error ??
-          "Saved model and effort choices are still loading. Try sending again shortly.",
+        choicesNow?.error ?? activeIntl().formatMessage(uiText.stillLoading),
       );
       return;
     }
@@ -3407,8 +3752,8 @@ function Composer({
       )
         throw new Error(
           fromPill
-            ? "An agent you're sending to is archived or being deleted. Choose another agent to send."
-            : "A selected recipient is archived or being deleted. Remove it before sending.",
+            ? activeIntl().formatMessage(uiText.archivedAgent)
+            : activeIntl().formatMessage(uiText.archivedRecipient),
         );
       // Until agents are known, the new chat's start reads them and decides.
       if (
@@ -3423,9 +3768,7 @@ function Composer({
               .selectable.some((agent) => agent.pubkey === person.pubkey),
         )
       )
-        throw new Error(
-          "Only your available agents can be mentioned in Solo chats. Remove the unavailable recipient and retry.",
-        );
+        throw new Error(activeIntl().formatMessage(uiText.soloOnlyAvailable));
       if (submission) {
         // SoloDraft filters the captured choices against its final recipient set.
         submission.submit(
@@ -3658,9 +4001,7 @@ function Composer({
               sentPicks,
             );
           if (!main || !forwarded.row || forwarded.blocked)
-            throw new Error(
-              "Couldn't load this message. Remove it or try pasting again.",
-            );
+            throw new Error(activeIntl().formatMessage(uiText.cantLoadForward));
           return main.messages.forward(
             channelId,
             forwarded.row,
@@ -4122,7 +4463,7 @@ function Composer({
             type="file"
             multiple
             hidden
-            aria-label="Choose attachments"
+            aria-label={activeIntl().formatMessage(uiText.chooseAttachments)}
             onChange={(event) => {
               const ids = attachFiles(
                 Array.from(event.currentTarget.files ?? []),
@@ -4136,8 +4477,8 @@ function Composer({
             hint="familiar"
             size="sm"
             type="button"
-            aria-label="Attach files"
-            title="Attach files"
+            aria-label={activeIntl().formatMessage(uiText.attachFiles)}
+            title={activeIntl().formatMessage(uiText.attachFiles)}
             disabled={editingDisabled || !!editing.target}
             onClick={() => picker.current?.click()}
             icon={<PaperclipIcon size={16} />}
@@ -4152,8 +4493,10 @@ function Composer({
         audience={
           forwardAudience ??
           (channelType === "dm" || channelType === "solo" || solo
-            ? "The recipients"
-            : `Everyone in #${channelName}`)
+            ? activeIntl().formatMessage(uiText.recipients)
+            : activeIntl().formatMessage(uiText.everyoneIn, {
+                name: channelName,
+              }))
         }
       />
     ) : null;
@@ -4162,7 +4505,7 @@ function Composer({
       <>
         {context}
         <footer className={styles.composer} data-composer-surface="">
-          This relay connection supports reading only.
+          {activeIntl().formatMessage(uiText.readingOnly)}
         </footer>
       </>
     );
@@ -4234,10 +4577,12 @@ function Composer({
           }}
           aria-label={
             editing.target
-              ? "Edit message"
+              ? activeIntl().formatMessage(uiText.editMessage)
               : threadRootId
-                ? "Reply to thread"
-                : `Send a message to ${channelName}`
+                ? activeIntl().formatMessage(uiText.replyThread)
+                : activeIntl().formatMessage(uiText.sendMessageTo, {
+                    name: channelName,
+                  })
           }
           onSubmit={(event) => {
             event.preventDefault();
@@ -4319,8 +4664,10 @@ function Composer({
             <ToastNotice
               title={
                 unsupported.length === 1
-                  ? "Could not attach file"
-                  : `Could not attach ${unsupported.length} files`
+                  ? activeIntl().formatMessage(uiText.couldNotAttachFile)
+                  : activeIntl().formatMessage(uiText.couldNotAttachN, {
+                      count: unsupported.length,
+                    })
               }
               description={unsupportedTypes(
                 unsupported.map((item) => item.file.name),
@@ -4332,11 +4679,15 @@ function Composer({
             {editing.target ? (
               <div className={styles.replyContext}>
                 <PencilSimpleIcon size={18} aria-hidden="true" />
-                <div>Editing message</div>
+                <div>{activeIntl().formatMessage(uiText.editing)}</div>
                 <IconButton
                   type="button"
                   size="sm"
-                  aria-label={editing.locked ? "Close edit" : "Cancel edit"}
+                  aria-label={
+                    editing.locked
+                      ? activeIntl().formatMessage(uiText.closeEdit)
+                      : activeIntl().formatMessage(uiText.cancelEdit)
+                  }
                   disabled={editing.busy}
                   onClick={editing.close}
                   icon={<XIcon size={16} aria-hidden="true" />}
@@ -4419,14 +4770,12 @@ function Composer({
                   if (reference) {
                     if (editing.target || submission) {
                       setError(
-                        "Finish this edit before pasting a forwarded message.",
+                        activeIntl().formatMessage(uiText.finishEditPaste),
                       );
                       return true;
                     }
                     if (valueRef.current.forward) {
-                      setError(
-                        "Only one forwarded message can be attached. Remove it before pasting another.",
-                      );
+                      setError(activeIntl().formatMessage(uiText.oneForward));
                       return true;
                     }
                     const { note, ...source } = reference;
@@ -4619,12 +4968,16 @@ function Composer({
             mediaTimeSeconds !== undefined &&
             !hideMediaTimeIndicator && (
               <div className={styles.mediaComposerAnchor}>
-                <span>Commenting at {formatMediaTime(mediaTimeSeconds)}</span>
+                <span>
+                  {activeIntl().formatMessage(uiText.commentingAt, {
+                    time: formatMediaTime(mediaTimeSeconds),
+                  })}
+                </span>
                 <IconButton
                   size="compact"
                   type="button"
                   onClick={clearMediaTime}
-                  aria-label="Remove video time"
+                  aria-label={activeIntl().formatMessage(uiText.removeTime)}
                   icon={<XIcon size={13} />}
                 />
               </div>
@@ -4721,7 +5074,11 @@ function Composer({
                   void send(true);
                 }}
                 style={editing.target ? undefined : accentButtonStyle}
-                aria-label={editing.target ? "Save changes" : "Send message"}
+                aria-label={
+                  editing.target
+                    ? activeIntl().formatMessage(uiText.saveChanges)
+                    : activeIntl().formatMessage(uiText.sendMessage)
+                }
                 aria-describedby={
                   !editing.target && forwarded.disclosure
                     ? forwardDisclosureId
@@ -4729,12 +5086,12 @@ function Composer({
                 }
                 title={
                   editing.target
-                    ? "Save changes"
+                    ? activeIntl().formatMessage(uiText.saveChanges)
                     : compacting
-                      ? "Wait for compaction to finish, or interrupt it."
+                      ? activeIntl().formatMessage(uiText.waitCompaction)
                       : untagged
                         ? recipientHint
-                        : "Send message"
+                        : activeIntl().formatMessage(uiText.sendMessage)
                 }
                 focusableWhenDisabled={
                   untagged || (!editing.target && compacting) || undefined
@@ -4771,15 +5128,15 @@ function Composer({
           </div>
           {!editing.target && compacting && (
             <p className={styles.composerStatus} role="status">
-              Compacting session…
+              {activeIntl().formatMessage(uiText.compacting)}
             </p>
           )}
           {pasteTooLong && (
             <p id={`${inputId}-paste-error`} role="alert">
-              This paste would make your message too long.{" "}
+              {activeIntl().formatMessage(uiText.pasteTooLong)}{" "}
               {canAttach && !editing.target
-                ? "Shorten it or attach the text as a file."
-                : "Shorten the text and try again."}
+                ? activeIntl().formatMessage(uiText.shortenOrAttach)
+                : activeIntl().formatMessage(uiText.shortenRetry)}
             </p>
           )}
           {(error || editing.error) && (
@@ -4789,21 +5146,20 @@ function Composer({
             <div className={pickReadFailed ? undefined : "sr-only"}>
               <LoadingRegion
                 pending={pickReadPending}
-                label="Loading saved model and effort…"
+                label={activeIntl().formatMessage(uiText.loadingSaved)}
                 statusVisibility="screen-reader"
                 feedback={
                   pickReadFailed ? (
                     <div>
                       <p role="alert">
-                        Could not read saved model and effort for this chat on
-                        this device. Retry before sending.
+                        {activeIntl().formatMessage(uiText.couldNotRead)}
                       </p>
                       <Button
                         type="button"
                         disabled={pickReadPending}
                         onClick={() => void refreshPicks()}
                       >
-                        Retry saved choices
+                        {activeIntl().formatMessage(uiText.retrySaved)}
                       </Button>
                     </div>
                   ) : undefined
@@ -4815,8 +5171,7 @@ function Composer({
           )}
           {pickStorageFailed && (
             <p role="alert">
-              Could not save model and effort for this chat on this device. The
-              current choices remain until this composer closes.
+              {activeIntl().formatMessage(uiText.couldNotSaveChoices)}
             </p>
           )}
           {!editing.target &&
@@ -4825,22 +5180,22 @@ function Composer({
               <div>
                 <p role="alert">
                   {accepted
-                    ? "Message accepted. Could not update the saved draft. Retry cleanup before sending again."
+                    ? activeIntl().formatMessage(uiText.accepted)
                     : storageFailed
-                      ? "Could not save this draft on this device. Your edits are kept here."
-                      : "This draft changed elsewhere. Your edits are kept here; choose which draft to keep."}
+                      ? activeIntl().formatMessage(uiText.draftStorageFailed)
+                      : activeIntl().formatMessage(uiText.draftConflict)}
                 </p>
                 {accepted ? (
                   <Button type="button" onClick={() => finishDraft(accepted)}>
-                    Retry draft cleanup
+                    {activeIntl().formatMessage(uiText.retryCleanup)}
                   </Button>
                 ) : conflict ? (
                   <>
                     <Button type="button" onClick={() => resolveDraft(false)}>
-                      Load saved draft
+                      {activeIntl().formatMessage(uiText.loadSaved)}
                     </Button>
                     <Button type="button" onClick={() => resolveDraft(true)}>
-                      Keep my draft
+                      {activeIntl().formatMessage(uiText.keepMine)}
                     </Button>
                   </>
                 ) : (
@@ -4848,20 +5203,22 @@ function Composer({
                     type="button"
                     onClick={() => persist(valueRef.current)}
                   >
-                    Retry draft save
+                    {activeIntl().formatMessage(uiText.retryDraftSave)}
                   </Button>
                 )}
               </div>
             )}
           {editing.retryable && (
             <>
-              <p role="status">Your edit is still in the outbox.</p>
+              <p role="status">
+                {activeIntl().formatMessage(uiText.editOutbox)}
+              </p>
               <Button
                 type="button"
                 disabled={editDisabled}
                 onClick={editing.retry}
               >
-                Retry edit
+                {activeIntl().formatMessage(uiText.retryEdit)}
               </Button>
             </>
           )}
@@ -4881,7 +5238,7 @@ function Composer({
                 });
               }}
             >
-              Retry message preparation
+              {activeIntl().formatMessage(uiText.retryPreparation)}
             </Button>
           )}
         </form>
@@ -5007,8 +5364,8 @@ function RecipientAvatars({
       className={styles.mentionRecipients}
       aria-label={
         unique.every((item) => mentioned(item.pubkey))
-          ? "Explicit mentions"
-          : "Sending to"
+          ? activeIntl().formatMessage(uiText.explicitMentions)
+          : activeIntl().formatMessage(uiText.sendingTo)
       }
     >
       {unique.map((recipient) => {
@@ -5024,8 +5381,16 @@ function RecipientAvatars({
             data-avatar-shape={
               agentPubkeys.has(recipient.pubkey) ? "squircle" : "circle"
             }
-            title={`Remove ${mention ? "explicit mention of " : ""}${recipient.name} (${recipient.pubkey.slice(0, 8)})`}
-            aria-label={`Remove ${mention ? "mention" : "agent"} ${recipient.name} ${recipient.pubkey}`}
+            title={activeIntl().formatMessage(uiText.removeTitle, {
+              mention: mention ? "yes" : "no",
+              name: recipient.name,
+              key: recipient.pubkey.slice(0, 8),
+            })}
+            aria-label={activeIntl().formatMessage(uiText.removeAria, {
+              mention: mention ? "yes" : "no",
+              name: recipient.name,
+              key: recipient.pubkey,
+            })}
             disabled={disabled}
             onClick={() => remove(recipient.pubkey)}
             icon={

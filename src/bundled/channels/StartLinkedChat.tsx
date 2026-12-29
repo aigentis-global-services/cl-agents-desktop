@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { ChatCircleIcon } from "../../shared/design-system/icons";
 import { useState } from "react";
 import type { ChannelMessage } from "../../features/relay/contracts";
@@ -58,7 +59,7 @@ export function StartLinkedChat({
         ? messageCopyLink(message, session.scope)
         : `colmenis://channel/${encodeURIComponent(channelId)}`;
       if (!link || (message && message.channelId !== channelId))
-        throw new Error("This source is unavailable. Reopen it and try again.");
+        throw new Error(t(m["linkedChat.unavailable"]));
       const source: LinkedChat = { channelId, link };
       const id = await linkedDraftId(source);
       if (!current()) {
@@ -66,16 +67,14 @@ export function StartLinkedChat({
         return;
       }
       if (!writeView(session.scope, linkedDraftKey(id), source))
-        throw new Error(
-          "Your new chat draft couldn’t be saved. Nothing was created.",
-        );
+        throw new Error(t(m["linkedChat.draftFailed"]));
       const opening = navigation.open(
         soloDraftTarget(session.scope, { linked: id }),
       );
       owned = navigation.snapshot().attempt.id;
       const result = await opening;
       if (result.status === "failed")
-        throw new Error("The Solo chat couldn’t open. Try again.");
+        throw new Error(t(m["linkedChat.openFailed"]));
     } catch (error) {
       if (current())
         notify(error instanceof Error ? error.message : String(error), "error");
@@ -90,7 +89,7 @@ export function StartLinkedChat({
       <MenuIcon>
         <ChatCircleIcon size={16} aria-hidden="true" />
       </MenuIcon>
-      Start Solo chat
+      {t(m["index.startSolo"])}
     </MenuItem>
   );
 }

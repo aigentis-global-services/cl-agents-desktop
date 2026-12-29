@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import {
   type RefObject,
   useLayoutEffect,
@@ -220,7 +221,7 @@ export function useChannelPanels(
       // Its own landing, like PanelCard's, for focus handed to a floating dock.
       <Panel
         tabIndex={-1}
-        aria-label={`${selected.panel.title} panel`}
+        aria-label={t(m["panels.panel"], { title: selected.panel.title })}
         onKeyDown={(event) => {
           // Shift+Escape is Mark all as read, not a dismissal.
           if (event.key === "Escape" && !event.shiftKey) {
@@ -247,7 +248,9 @@ export function useChannelPanels(
         className={styles.channelDrawer}
       >
         {selected && selected.panel.channelPlacement !== "side" && (
-          <section aria-label={`${selected.panel.title} drawer`}>
+          <section
+            aria-label={t(m["panels.drawer"], { title: selected.panel.title })}
+          >
             <PanelView
               panel={selected.panel}
               target={selected.target}

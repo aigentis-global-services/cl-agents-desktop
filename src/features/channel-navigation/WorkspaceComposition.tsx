@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { createContext, useContext, type ReactNode } from "react";
 import {
   NavigationCard,
@@ -61,7 +62,7 @@ export function RegionWorkspace(props: SoloWorkspaceProps) {
     (item) => item.id === (props.id ?? ""),
   );
   if (!workspace || !props.id) return null;
-  const title = props.id ? workspace.name : "Unfiled";
+  const title = props.id ? workspace.name : t(m["workspace.unfiled"]);
   const leading = props.headerLeading;
   const accessory =
     props.headerAccessory != null && typeof props.headerAccessory !== "boolean"
@@ -70,7 +71,10 @@ export function RegionWorkspace(props: SoloWorkspaceProps) {
   const disclosure = (
     <SoloDisclosure
       leading={leading}
-      label={`${workspace.open ? "Hide" : "Show"} tasks and chats in ${title}`}
+      label={t(m["workspace.toggle"], {
+        open: workspace.open ? "yes" : "no",
+        title,
+      })}
       summary={props.id ? "" : title}
       expanded={workspace.open}
       controls={`workspace-${workspace.id || "unfiled"}`}
@@ -105,8 +109,8 @@ export function RegionWorkspace(props: SoloWorkspaceProps) {
             <IconButton
               size="compact"
               data-solo-workspace-new-task=""
-              aria-label={`New task in ${title}`}
-              title="New task"
+              aria-label={t(m["workspace.newTaskIn"], { name: title })}
+              title={t(m["common.newTask"])}
               icon={<PlusIcon size={15} strokeWidth={2.5} />}
               onClick={props.onNewTask}
             />
@@ -116,7 +120,9 @@ export function RegionWorkspace(props: SoloWorkspaceProps) {
               <MenuItem onClick={leading.onActivate}>{leading.label}</MenuItem>
             )}
             {props.onNewTask && (
-              <MenuItem onClick={props.onNewTask}>New task</MenuItem>
+              <MenuItem onClick={props.onNewTask}>
+                {t(m["common.newTask"])}
+              </MenuItem>
             )}
             {props.headerMenuActions?.map((action) => (
               <MenuItem

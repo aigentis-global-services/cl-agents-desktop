@@ -14,6 +14,28 @@ import {
   type EmojiMatch,
 } from "./emoji-search";
 import { emojiUsage, recordEmojiUsage } from "./emoji-usage";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    community: {
+      id: "emoji.communityEmoji",
+      defaultMessage: "Community emoji",
+    },
+    unicode: { id: "emoji.unicodeEmoji", defaultMessage: "Unicode emoji" },
+    searching: { id: "emoji.searching", defaultMessage: "Searching emoji…" },
+    communityUnavailable: {
+      id: "emoji.communityUnavailable",
+      defaultMessage: "Community emoji unavailable; Unicode results shown.",
+    },
+    unicodeUnavailable: {
+      id: "emoji.unicodeUnavailable",
+      defaultMessage: "Unicode emoji unavailable. Custom matches shown.",
+    },
+  }),
+);
 
 const OPTICAL_SAMPLE_SIZE = 64;
 const OPTICAL_CANVAS_SIZE = 128;
@@ -133,7 +155,11 @@ export function EmojiCompletion({
         id: item.id,
         label: `:${item.shortcode}:`,
         ...((counts.get(item.shortcode) ?? 0) > 1
-          ? { detail: item.url ? "Community emoji" : "Unicode emoji" }
+          ? {
+              detail: item.url
+                ? activeIntl().formatMessage(messages.community)
+                : activeIntl().formatMessage(messages.unicode),
+            }
           : {}),
         preview: item.url ? (
           <CustomEmoji
@@ -154,7 +180,7 @@ export function EmojiCompletion({
     };
     withdraw = publish({
       items: items(searchCustomEmoji(query.query, custom, uses)),
-      status: "Searching emoji…",
+      status: activeIntl().formatMessage(messages.searching),
     });
     void searchEmoji(query.query, custom, uses)
       .then((matches) => {
@@ -167,7 +193,9 @@ export function EmojiCompletion({
             : {}),
           ...(catalog.status === "error"
             ? {
-                status: "Community emoji unavailable; Unicode results shown.",
+                status: activeIntl().formatMessage(
+                  messages.communityUnavailable,
+                ),
                 retry: retrySearch,
               }
             : {}),
@@ -178,7 +206,7 @@ export function EmojiCompletion({
         if (withdraw) withdraw();
         withdraw = publish({
           items: items(searchCustomEmoji(query.query, custom, uses)),
-          status: "Unicode emoji unavailable. Custom matches shown.",
+          status: activeIntl().formatMessage(messages.unicodeUnavailable),
           retry: retrySearch,
         });
       });

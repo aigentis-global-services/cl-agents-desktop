@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { useIdentityNames } from "../../features/identity-names/react";
 import type { IdentityNameView } from "../../features/identity-names/service";
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
@@ -93,7 +94,7 @@ export function useChannelLabels(
                 ),
               ),
             ).join(", ")
-          : "Notes to self";
+          : t(m["labels.notes"]);
         const result =
           previous?.name === name ? previous.channel : { ...channel, name };
         labelled.current.set(channel, {

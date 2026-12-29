@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { UnreadCapability } from "../../features/relay/unread";
 import {
@@ -40,7 +41,7 @@ export function ChannelReadMenuItem({
     <MenuItem
       closeOnClick={closeOnClick}
       disabled={pending}
-      title={hasUnread ? undefined : "Mark as unread"}
+      title={hasUnread ? undefined : t(m["unread.markAsUnread"])}
       onClick={() =>
         void run(() =>
           hasUnread
@@ -56,7 +57,7 @@ export function ChannelReadMenuItem({
           <EnvelopeIcon size={14} />
         )}
       </MenuIcon>
-      {hasUnread ? "Mark as read" : "Mark as unread"}
+      {hasUnread ? t(m["readMenu.markRead"]) : t(m["unread.markAsUnread"])}
     </MenuItem>
   );
 }

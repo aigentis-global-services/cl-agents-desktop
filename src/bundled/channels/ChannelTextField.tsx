@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { useId, type ReactNode, type Ref } from "react";
 import { Field } from "../../shared/design-system/ui/Field";
 import { Input } from "../../shared/design-system/ui/Input";
@@ -48,14 +49,16 @@ export function ChannelTextField(props: Props) {
       autoComplete={props.creation ? "off" : undefined}
       autoCapitalize="none"
       spellCheck={false}
-      placeholder="release-notes"
+      placeholder={t(m["textField.namePlaceholder"])}
     />
   );
   return (
     <Field
       label={
         <span className={styles.label}>
-          <span>{isName ? "Name" : "Description"}</span>
+          <span>
+            {isName ? t(m["textField.name"]) : t(m["textField.description"])}
+          </span>
           {showCount && (
             <span
               aria-hidden="true"
@@ -79,12 +82,12 @@ export function ChannelTextField(props: Props) {
           {...control}
           ref={props.inputRef}
           rows={3}
-          placeholder="What this channel is for"
+          placeholder={t(m["textField.descriptionPlaceholder"])}
         />
       )}
       {showCount && (
         <span id={countId} className="sr-only">
-          {countLabel} of {limitLabel} characters
+          {t(m["textField.count"], { count: countLabel, limit: limitLabel })}
         </span>
       )}
     </Field>

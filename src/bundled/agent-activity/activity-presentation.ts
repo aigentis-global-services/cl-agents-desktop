@@ -1,4 +1,40 @@
 import type { ToolItem } from "../../features/agents/activity-transcript";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "../../features/agents/text";
+
+const txt = plain(
+  defineMessages({
+    runCommand: {
+      id: "agentActivity.presentation.runCommand",
+      defaultMessage: "Run command",
+    },
+    readFile: {
+      id: "agentActivity.presentation.readFile",
+      defaultMessage: "Read file",
+    },
+    editFile: {
+      id: "agentActivity.presentation.editFile",
+      defaultMessage: "Edit file",
+    },
+    viewImage: {
+      id: "agentActivity.presentation.viewImage",
+      defaultMessage: "View image",
+    },
+    exitCode: {
+      id: "agentActivity.presentation.exitCode",
+      defaultMessage: "Exit code {code}",
+    },
+    timedOut: {
+      id: "agentActivity.presentation.timedOut",
+      defaultMessage: "Command timed out",
+    },
+    truncated: {
+      id: "agentActivity.presentation.truncated",
+      defaultMessage: "Output was truncated by the tool",
+    },
+  }),
+);
 const object = (value: unknown): Record<string, unknown> | undefined =>
   value !== null && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -29,7 +65,7 @@ export function activityPresentation(entry: ToolItem) {
   let title = entry.title,
     target: string | undefined;
   if (name === "buzz-dev-mcp__shell") {
-    title = "Run command";
+    title = t(txt.runCommand);
     const line =
       typeof input?.command === "string"
         ? input.command
@@ -49,10 +85,10 @@ export function activityPresentation(entry: ToolItem) {
     target = basename(input?.path);
     title = target
       ? name.endsWith("read_file")
-        ? "Read file"
+        ? t(txt.readFile)
         : name.endsWith("str_replace")
-          ? "Edit file"
-          : "View image"
+          ? t(txt.editFile)
+          : t(txt.viewImage)
       : entry.title;
   }
   // Only unwrap the observed shell wrapper. Missing/malformed fields retain the
@@ -72,10 +108,12 @@ export function activityPresentation(entry: ToolItem) {
           stderr: result.stderr,
           failed: result.exit_code !== 0 || result.timed_out,
           note: [
-            result.exit_code !== 0 ? `Exit code ${result.exit_code}` : "",
-            result.timed_out ? "Command timed out" : "",
+            result.exit_code !== 0
+              ? t(txt.exitCode, { code: result.exit_code })
+              : "",
+            result.timed_out ? t(txt.timedOut) : "",
             result.stdout_truncated || result.stderr_truncated
-              ? "Output was truncated by the tool"
+              ? t(txt.truncated)
               : "",
           ]
             .filter(Boolean)

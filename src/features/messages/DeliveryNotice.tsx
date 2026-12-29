@@ -4,6 +4,15 @@ import { useEffect, useState } from "react";
 import type { ChannelMessage } from "../relay/contracts";
 import { DELIVERY_GRACE_MS, deliveryFeedback } from "./delivery";
 import styles from "./Messages.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    retry: { id: "messages.deliveryNotice.retry", defaultMessage: "Retry" },
+  }),
+);
 
 export function DeliveryNotice({
   row,
@@ -56,7 +65,8 @@ export function DeliveryNotice({
             }
           }}
         >
-          <ArrowsClockwiseIcon size={12} aria-hidden="true" /> Retry
+          <ArrowsClockwiseIcon size={12} aria-hidden="true" />{" "}
+          {activeIntl().formatMessage(uiText.retry)}
         </Button>
       )}
     </div>

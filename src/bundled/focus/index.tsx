@@ -5,6 +5,16 @@ import { FocusSettings } from "./FocusSettings";
 import { createPreferences } from "./preferences";
 import { createFocus } from "./state";
 import { bindFocusStatus, soloConversation } from "./status";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    toggle: { id: "focus.toggle", defaultMessage: "Start or end Focus" },
+    title: { id: "focus.title", defaultMessage: "Focus" },
+  }),
+);
 
 export const inject = [
   "accountActions",
@@ -71,7 +81,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.shortcuts.register({
     id: "toggle",
-    title: "Start or end Focus",
+    title: activeIntl().formatMessage(messages.toggle),
     // Option types "ƒ" on a US Mac layout, so the key is listed both ways.
     binding: [
       { key: "f", alt: true },
@@ -85,7 +95,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.accountActions.register({
     id: "focus",
-    title: "Focus",
+    title: activeIntl().formatMessage(messages.title),
     icon: <TelescopeIcon size={17} />,
     component: (props) => (
       <FocusDialog {...props} focus={focus} preferences={preferences} />
@@ -93,7 +103,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.settingsCards.register({
     id: "focus",
-    title: "Focus",
+    title: activeIntl().formatMessage(messages.title),
     group: "Plugins",
     icon: TelescopeIcon,
     component: ({ active }) => (

@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { SidebarList } from "../../features/channel-navigation/SidebarList";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -12,7 +13,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { CONVERSATION_LIST_LABEL, UNREAD_MARKERS } from "./conversation-rows";
+import { conversationListLabel, UNREAD_MARKERS } from "./conversation-rows";
 import { sidebarScrollAnchor } from "./sidebar-scroll-anchor";
 import styles from "./Channels.module.css";
 
@@ -348,7 +349,7 @@ export function SidebarUnread({
       >
         <Button
           variant={attention ? "prominent" : "subtle"}
-          aria-label={`${count} unread ${count === 1 ? "conversation" : "conversations"} ${edge}`}
+          aria-label={t(m["unreadEdge.label"], { count, edge })}
           data-edge={edge}
           data-attention={attention}
           size="xs"
@@ -382,7 +383,9 @@ export function SidebarUnread({
           )}
           <span className={styles.unreadEdgeLabel}>
             {count}
-            <span className={styles.unreadEdgeSuffix}> unread</span>
+            <span className={styles.unreadEdgeSuffix}>
+              {t(m["unreadEdge.suffix"])}
+            </span>
           </span>
         </Button>
       </div>
@@ -390,7 +393,7 @@ export function SidebarUnread({
   });
   return (
     <SidebarList
-      navigation={{ label: CONVERSATION_LIST_LABEL, ref: list }}
+      navigation={{ label: conversationListLabel(), ref: list }}
       contentRef={content}
       overlay={edgeCues}
     >

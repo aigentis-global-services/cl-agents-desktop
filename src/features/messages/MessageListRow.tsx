@@ -1,6 +1,15 @@
 import type { ComponentProps, ReactNode } from "react";
 import { NavigationItem } from "../../shared/design-system/ui/NavigationItem";
 import styles from "./MessageListRow.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    unread: { id: "messages.listRow.unread", defaultMessage: "Unread" },
+  }),
+);
 
 /** Activity's message-row composition, also used for your drafts and sent messages.
  * Reading, draft continuation and delivery evidence stay with each caller. */
@@ -75,7 +84,7 @@ export function MessageListRow({
           <span
             className={styles.unreadSlot}
             role="img"
-            aria-label="Unread"
+            aria-label={activeIntl().formatMessage(uiText.unread)}
             data-inbox-unread=""
           >
             <span className={styles.unreadDot} />

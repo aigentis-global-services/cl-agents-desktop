@@ -7,6 +7,27 @@ import {
 } from "react";
 import { type AvatarCrop, avatarCropBox } from "./avatar-upload";
 import styles from "./AvatarCrop.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    preview: {
+      id: "profiles.avatar.preview",
+      defaultMessage: "Avatar preview",
+    },
+    position: {
+      id: "profiles.avatar.imagePosition",
+      defaultMessage: "Image position",
+    },
+    drag: {
+      id: "profiles.avatar.imageDrag",
+      defaultMessage: "Drag or use the arrow keys to move the image",
+    },
+    zoom: { id: "profiles.avatar.zoom", defaultMessage: "Zoom" },
+  }),
+);
 
 const arrows: Record<string, [number, number]> = {
   ArrowLeft: [-0.02, 0],
@@ -98,7 +119,7 @@ export function AvatarCropFrame({
       <img
         ref={imageRef}
         src={src}
-        alt="Avatar preview"
+        alt={activeIntl().formatMessage(copy.preview)}
         draggable={false}
         onError={onError}
         onLoad={(event) => {
@@ -124,8 +145,8 @@ export function AvatarCropFrame({
       // A 2D pan has no widget role; the description gives its keys.
       role="application"
       tabIndex={disabled ? -1 : 0}
-      aria-label="Image position"
-      aria-description="Drag or use the arrow keys to move the image"
+      aria-label={activeIntl().formatMessage(copy.position)}
+      aria-description={activeIntl().formatMessage(copy.drag)}
       aria-disabled={disabled || undefined}
       className={styles.frame}
       {...pan.handlers}
@@ -148,7 +169,7 @@ export function AvatarZoom({
 }) {
   return (
     <label className={`${styles.zoom} ${className ?? ""}`}>
-      <span className="sr-only">Zoom</span>
+      <span className="sr-only">{activeIntl().formatMessage(copy.zoom)}</span>
       <input
         type="range"
         min={1}

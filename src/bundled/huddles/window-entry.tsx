@@ -11,6 +11,23 @@ import { HuddleWindowView } from "./HuddleWindowView";
 import { useKeyboardFocusVisibility } from "../../shared/design-system/useKeyboardFocusVisibility";
 import { clearReactDevMeasures } from "../../features/developer/react-dev-timing";
 import { savedDownloadsFromChannel } from "../../features/messages/native-download";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    unavailable: {
+      id: "huddles.windowUnavailable",
+      defaultMessage:
+        "This Huddle window is unavailable. Reopen it from Colmenis.",
+    },
+    updateFailed: {
+      id: "huddles.callUpdateFailed",
+      defaultMessage: "Couldn’t update the call. Try again from Colmenis.",
+    },
+  }),
+);
 
 // React dev builds otherwise fill the User Timing buffer without limit.
 if (import.meta.env.DEV) clearReactDevMeasures();
@@ -41,8 +58,7 @@ function Companion() {
       }));
     };
     void invoke("huddle_window_watch", { updates }).catch(() => {
-      if (mounted)
-        setError("This Huddle window is unavailable. Reopen it from Colmenis.");
+      if (mounted) setError(activeIntl().formatMessage(messages.unavailable));
     });
     return () => {
       mounted = false;
@@ -52,7 +68,7 @@ function Companion() {
     if (!view) return;
     setError(undefined);
     void invoke("huddle_window_action", { id: view.id, action, text }).catch(
-      () => setError("Couldn’t update the call. Try again from Colmenis."),
+      () => setError(activeIntl().formatMessage(messages.updateFailed)),
     );
   };
   return view ? (

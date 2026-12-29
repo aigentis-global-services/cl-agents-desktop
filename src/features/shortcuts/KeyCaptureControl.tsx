@@ -3,6 +3,23 @@ import { Input } from "../../shared/design-system/ui/Input";
 import { keyboardKey } from "../../shared/keyboard-key";
 import type { KeyBinding } from "./bindings";
 import styles from "./KeyCaptureControl.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    capture: {
+      id: "shortcuts.capture.instructions",
+      defaultMessage:
+        "Press Escape to cancel, or Tab to leave shortcut capture.",
+    },
+    press: {
+      id: "shortcuts.capture.prompt",
+      defaultMessage: "Press a shortcut…",
+    },
+  }),
+);
 
 export type CapturedChord = Readonly<{
   binding: KeyBinding;
@@ -57,14 +74,14 @@ export function KeyCaptureControl({
   return (
     <div className={styles.listening}>
       <span id={instructionId} className="sr-only">
-        Press Escape to cancel, or Tab to leave shortcut capture.
+        {activeIntl().formatMessage(copy.capture)}
       </span>
       <Input
         controlSize="sm"
         ref={input}
         type="text"
         readOnly
-        value="Press a shortcut…"
+        value={activeIntl().formatMessage(copy.press)}
         aria-label={label}
         aria-describedby={[instructionId, describedBy]
           .filter(Boolean)

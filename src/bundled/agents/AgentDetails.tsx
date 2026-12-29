@@ -78,6 +78,104 @@ import type { HistoryPresentation } from "../../features/agents/history-presenta
 import { AgentConfigHistoryRow } from "../../features/agents/AgentConfigHistoryRow";
 import { useAgentSettingsHost } from "./AgentSettingsHost";
 import { AgentEnvironment } from "./AgentEnvironment";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t, rich } from "../../features/agents/text";
+
+const txt = plain(
+  defineMessages({
+    addName: {
+      id: "agents.details.addName",
+      defaultMessage: "Add a name to save your agent",
+    },
+    identity: {
+      id: "agents.details.identity",
+      defaultMessage: "{name} identity",
+    },
+    nameLabel: { id: "agents.details.nameLabel", defaultMessage: "Agent name" },
+    namePlaceholder: {
+      id: "agents.details.namePlaceholder",
+      defaultMessage: "Name your agent",
+    },
+    cancel: { id: "agents.details.cancel", defaultMessage: "Cancel" },
+    save: { id: "agents.details.save", defaultMessage: "Save" },
+    profileActions: {
+      id: "agents.details.profileActions",
+      defaultMessage: "Agent profile actions",
+    },
+    changeAvatar: {
+      id: "agents.details.changeAvatar",
+      defaultMessage: "Change avatar",
+    },
+    changeName: {
+      id: "agents.details.changeName",
+      defaultMessage: "Change name",
+    },
+    settings: {
+      id: "agents.details.settings",
+      defaultMessage: "{name} settings",
+    },
+    enablePlugin: {
+      id: "agents.details.enablePlugin",
+      defaultMessage:
+        "Enable the plugin that provides this agent's type in <link>Manage plugins</link> to change its settings.",
+    },
+    detailsTitle: {
+      id: "agents.details.detailsTitle",
+      defaultMessage: "Agent details",
+    },
+    publicKey: { id: "agents.details.publicKey", defaultMessage: "Public key" },
+    copyKey: {
+      id: "agents.details.copyKey",
+      defaultMessage: "Copy public key",
+    },
+    copyFailed: {
+      id: "agents.details.copyFailed",
+      defaultMessage: "Could not copy the public key. Try again.",
+    },
+    removeHere: {
+      id: "agents.details.removeHere",
+      defaultMessage: "Remove from this community",
+    },
+    removeUnfinished: {
+      id: "agents.details.removeUnfinished",
+      defaultMessage:
+        "Its Remove didn't finish, so it stays stopped here. Remove it again to finish.",
+    },
+    alsoIn: {
+      id: "agents.details.alsoIn",
+      defaultMessage: "Also in {places}, where it stays.",
+    },
+    remove: { id: "agents.details.remove", defaultMessage: "Remove" },
+    deleteAgent: {
+      id: "agents.details.deleteAgent",
+      defaultMessage: "Delete agent",
+    },
+    deleteUnfinished: {
+      id: "agents.details.deleteUnfinished",
+      defaultMessage:
+        "Its Delete didn't finish, so it stays stopped. Delete it again to finish.",
+    },
+    delete: { id: "agents.details.delete", defaultMessage: "Delete" },
+    sharedAcross: {
+      id: "agents.details.sharedAcross",
+      defaultMessage: "Shared across",
+    },
+    sharedSettings: {
+      id: "agents.details.sharedSettings",
+      defaultMessage: "{name}’s shared settings",
+    },
+    sharedBody: {
+      id: "agents.details.sharedBody",
+      defaultMessage:
+        "{name}’s name, instructions, and settings are shared across these communities:",
+    },
+    communities: {
+      id: "agents.details.communities",
+      defaultMessage: "Communities",
+    },
+  }),
+);
 
 /** The bundled harnesses that start an agent with its own variables. */
 const OWN_ENV_TYPES = new Set([
@@ -247,8 +345,7 @@ export function AgentDetails({
   const nameEditor = useRef<HTMLDivElement>(null);
   const namePrompt = useNamePrompt(nameInput);
   useShake(nameEditor, namePrompt.attempts);
-  const nameMessage =
-    nameError || (namePrompt.attempts ? "Add a name to save your agent" : "");
+  const nameMessage = nameError || (namePrompt.attempts ? t(txt.addName) : "");
   const nameMessageId = useId();
   useEffect(() => {
     if (!editingName) return;
@@ -313,7 +410,7 @@ export function AgentDetails({
         <div ref={content} className={styles.detailsScroll}>
           <motion.aside
             className={`${hero.hero} ${hero.panelHero} ${styles.identityCard}`}
-            aria-label={`${agent.name} identity`}
+            aria-label={t(txt.identity, { name: agent.name })}
             initial={false}
             animate={{
               "--agent-artwork-grayscale": signInVisible ? 1 : 0,
@@ -374,8 +471,8 @@ export function AgentDetails({
                   <Input
                     appearance="heading"
                     ref={nameInput}
-                    aria-label="Agent name"
-                    placeholder="Name your agent"
+                    aria-label={t(txt.nameLabel)}
+                    placeholder={t(txt.namePlaceholder)}
                     aria-invalid={namePrompt.attempts > 0 || undefined}
                     aria-describedby={nameMessage ? nameMessageId : undefined}
                     value={name}
@@ -428,7 +525,7 @@ export function AgentDetails({
                       disabled={namePending}
                       onClick={finishName}
                     >
-                      Cancel
+                      {t(txt.cancel)}
                     </Button>
                     <Button
                       size="sm"
@@ -437,7 +534,7 @@ export function AgentDetails({
                       loading={namePending}
                       onClick={() => void saveName()}
                     >
-                      Save
+                      {t(txt.save)}
                     </Button>
                   </motion.div>
                 ) : (
@@ -446,7 +543,7 @@ export function AgentDetails({
                       render={
                         <IconButton
                           ref={identityMenu}
-                          aria-label="Agent profile actions"
+                          aria-label={t(txt.profileActions)}
                           variant={backdrop ? "glass" : "subtle"}
                           size="sm"
                           icon={<DotsThreeIcon aria-hidden="true" />}
@@ -460,10 +557,10 @@ export function AgentDetails({
                       }
                     >
                       <MenuItem onClick={() => openIdentity("avatar")}>
-                        Change avatar
+                        {t(txt.changeAvatar)}
                       </MenuItem>
                       <MenuItem onClick={() => openIdentity("name")}>
-                        Change name
+                        {t(txt.changeName)}
                       </MenuItem>
                     </MenuPopup>
                   </MenuRoot>
@@ -491,15 +588,17 @@ export function AgentDetails({
           </motion.aside>
           <section
             className={styles.work}
-            aria-label={`${agent.name} settings`}
+            aria-label={t(txt.settings, { name: agent.name })}
           >
             {!type && (
               <p className="m-0 mb-4 text-body-sm text-secondary">
-                Enable the plugin that provides this agent's type in{" "}
-                <SettingsSectionLink section="plugins" open={openSettings}>
-                  Manage plugins
-                </SettingsSectionLink>{" "}
-                to change its settings.
+                {rich(txt.enablePlugin, {
+                  link: (chunks) => (
+                    <SettingsSectionLink section="plugins" open={openSettings}>
+                      {chunks}
+                    </SettingsSectionLink>
+                  ),
+                })}
               </p>
             )}
             <AgentTabs
@@ -522,10 +621,10 @@ export function AgentDetails({
               communities={communities}
               settingsContent={
                 <div>
-                  <InlineHeader title="Agent details" level={4} />
+                  <InlineHeader title={t(txt.detailsTitle)} level={4} />
                   <SettingsGroup>
                     <PreferenceRow
-                      title="Public key"
+                      title={t(txt.publicKey)}
                       subtitle={
                         <code title={npub}>
                           {formatPublicKey(agent.pubkey, 8)}
@@ -534,7 +633,7 @@ export function AgentDetails({
                       trailing={
                         <>
                           <IconButton
-                            aria-label="Copy public key"
+                            aria-label={t(txt.copyKey)}
                             size="sm"
                             icon={
                               copied ? (
@@ -550,9 +649,7 @@ export function AgentDetails({
                               void copy(() => writeClipboardText(npub)).then(
                                 (result) => {
                                   if (result === "failed")
-                                    setCopyError(
-                                      "Could not copy the public key. Try again.",
-                                    );
+                                    setCopyError(t(txt.copyFailed));
                                 },
                               );
                             }}
@@ -574,21 +671,23 @@ export function AgentDetails({
                     <AgentArchiveRetry agents={agents} agent={agent} />
                     {inSeveral(agents, agent) && (
                       <PreferenceRow
-                        title="Remove from this community"
+                        title={t(txt.removeHere)}
                         subtitle={
                           agent.deleting
-                            ? "Its Remove didn't finish, so it stays stopped here. Remove it again to finish."
-                            : `Also in ${agents
-                                .memberships(agent.pubkey)
-                                .filter(
-                                  (membership) =>
-                                    membership.key !== agent.key &&
-                                    !membership.deleting,
-                                )
-                                .map(({ origin }) =>
-                                  origin.replace(/^https:\/\//, ""),
-                                )
-                                .join(", ")}, where it stays.`
+                            ? t(txt.removeUnfinished)
+                            : t(txt.alsoIn, {
+                                places: agents
+                                  .memberships(agent.pubkey)
+                                  .filter(
+                                    (membership) =>
+                                      membership.key !== agent.key &&
+                                      !membership.deleting,
+                                  )
+                                  .map(({ origin }) =>
+                                    origin.replace(/^https:\/\//, ""),
+                                  )
+                                  .join(", "),
+                              })
                         }
                         trailing={
                           <AgentRemoveHere
@@ -599,10 +698,10 @@ export function AgentDetails({
                               <Button
                                 size="compact"
                                 variant="outline"
-                                aria-label="Remove from this community"
+                                aria-label={t(txt.removeHere)}
                                 onClick={open}
                               >
-                                Remove
+                                {t(txt.remove)}
                               </Button>
                             )}
                           />
@@ -610,11 +709,11 @@ export function AgentDetails({
                       />
                     )}
                     <PreferenceRow
-                      title="Delete agent"
+                      title={t(txt.deleteAgent)}
                       subtitle={
                         agent.deleting &&
                         !inSeveral(agents, agent) &&
-                        "Its Delete didn't finish, so it stays stopped. Delete it again to finish."
+                        t(txt.deleteUnfinished)
                       }
                       trailing={
                         <AgentDelete
@@ -625,10 +724,10 @@ export function AgentDetails({
                             <Button
                               size="compact"
                               variant="destructive"
-                              aria-label="Delete agent"
+                              aria-label={t(txt.deleteAgent)}
                               onClick={open}
                             >
-                              Delete
+                              {t(txt.delete)}
                             </Button>
                           )}
                         />
@@ -701,7 +800,7 @@ function SharedSettingsNotice({
           render={
             <Button variant="plain" size="inline" style={{ maxWidth: "100%" }}>
               <span className="flex min-w-0 flex-wrap items-center justify-center gap-1 whitespace-normal text-subtle">
-                Shared across
+                {t(txt.sharedAcross)}
                 <AvatarStack items={items} size="mini" />
                 <span className="sr-only">{names}</span>
               </span>
@@ -711,14 +810,13 @@ function SharedSettingsNotice({
         <PopoverPopup
           side="top"
           align="center"
-          aria-label={`${agent.name}’s shared settings`}
+          aria-label={t(txt.sharedSettings, { name: agent.name })}
         >
           <p className="m-0 text-body-sm text-subtle">
-            {agent.name}’s name, instructions, and settings are shared across
-            these communities:
+            {t(txt.sharedBody, { name: agent.name })}
           </p>
           <ul
-            aria-label="Communities"
+            aria-label={t(txt.communities)}
             className="m-0 mt-2 grid list-none gap-2 p-0"
           >
             {items.map((item) => (

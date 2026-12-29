@@ -5,6 +5,26 @@ import { Field } from "../../shared/design-system/ui/Field";
 import { Input } from "../../shared/design-system/ui/Input";
 import { Textarea } from "../../shared/design-system/ui/Textarea";
 import type { Agents, TeamUpdateRequest } from "../../features/agents/service";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "../../features/agents/text";
+
+const txt = plain(
+  defineMessages({
+    edit: { id: "agents.teamUpdateReview.edit", defaultMessage: "Edit {name}" },
+    proposed: {
+      id: "agents.teamUpdateReview.proposed",
+      defaultMessage:
+        "{requester} proposed these changes. Nothing changes until you save.",
+    },
+    save: { id: "agents.teamUpdateReview.save", defaultMessage: "Save" },
+    name: { id: "agents.teamUpdateReview.name", defaultMessage: "Name" },
+    instructions: {
+      id: "agents.teamUpdateReview.instructions",
+      defaultMessage: "Instructions",
+    },
+  }),
+);
 
 /** The owner reviews an agent's proposed team name and instructions, one
  * request at a time, and saves only what they reviewed. */
@@ -50,8 +70,8 @@ function TeamUpdateDialog({
       onOpenChange={(open) => {
         if (!open && !pending) agents.dismissTeamUpdate(request.id);
       }}
-      title={`Edit ${request.base.name}`}
-      description={`${request.requesterName} proposed these changes. Nothing changes until you save.`}
+      title={t(txt.edit, { name: request.base.name })}
+      description={t(txt.proposed, { requester: request.requesterName })}
       height="content"
       chromeSpacing="padded"
       actions={
@@ -61,19 +81,19 @@ function TeamUpdateDialog({
           disabled={!name.trim()}
           onClick={() => void save()}
         >
-          Save
+          {t(txt.save)}
         </Button>
       }
     >
       <div className="grid gap-4">
-        <Field label="Name">
+        <Field label={t(txt.name)}>
           <Input
             value={name}
             disabled={pending}
             onChange={(event) => setName(event.target.value)}
           />
         </Field>
-        <Field label="Instructions">
+        <Field label={t(txt.instructions)}>
           <Textarea
             rows={8}
             value={instructions}

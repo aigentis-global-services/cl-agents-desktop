@@ -9,6 +9,35 @@ import { PreviewCard } from "../design-system/ui/PreviewCard";
 import { formatPublicKey } from "./public-key";
 import { writeClipboardText } from "../clipboard";
 import { useCopyFeedback } from "../CopyFeedback";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const labels = plain(
+  defineMessages({
+    hint: {
+      id: "common.identity.hint",
+      defaultMessage:
+        "Identity preview opens on focus. When open, press Tab to reach Copy npub, or Escape to dismiss the preview.",
+    },
+    identity: {
+      id: "common.identity.named",
+      defaultMessage: "{name} identity",
+    },
+    preview: {
+      id: "common.identity.preview",
+      defaultMessage: "Preview {name} identity",
+    },
+    agent: { id: "common.identity.agent", defaultMessage: "Agent" },
+    agentDot: { id: "common.identity.agentDot", defaultMessage: "Agent · " },
+    person: { id: "common.identity.person", defaultMessage: "Person" },
+    copy: { id: "common.identity.copy", defaultMessage: "Copy npub" },
+    copyFailed: {
+      id: "common.identity.copyFailed",
+      defaultMessage: "Couldn’t copy npub. Select the text to copy it.",
+    },
+  }),
+);
 
 /** Shared identity presentation. The caller retains selection and action behavior. */
 export function IdentityRow({
@@ -49,7 +78,7 @@ export function IdentityRow({
         label={<span className="block truncate text-body-sm">{name}</span>}
         description={
           <span className="block truncate text-caption">
-            {isAgent ? "Agent · " : ""}
+            {isAgent ? activeIntl().formatMessage(labels.agentDot) : ""}
             {keyLabel}
             {detail ? ` · ${detail}` : ""}
           </span>
@@ -60,8 +89,7 @@ export function IdentityRow({
   return (
     <>
       <span id={descriptionId} className="sr-only">
-        Identity preview opens on focus. When open, press Tab to reach Copy
-        npub, or Escape to dismiss the preview.
+        {activeIntl().formatMessage(labels.hint)}
       </span>
       <PreviewCard
         id={previewId}
@@ -70,12 +98,12 @@ export function IdentityRow({
         side="top"
         anchor={anchor}
         actionRef={copyButton}
-        aria-label={`${name} identity`}
+        aria-label={activeIntl().formatMessage(labels.identity, { name })}
         trigger={
           <button
             type="button"
             className="flex min-w-0 flex-1 text-left"
-            aria-label={`Preview ${name} identity`}
+            aria-label={activeIntl().formatMessage(labels.preview, { name })}
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-controls={open ? previewId : undefined}
@@ -98,7 +126,9 @@ export function IdentityRow({
           <div className="min-w-0">
             <div className="text-label wrap-anywhere">{name}</div>
             <div className="text-body-sm text-subtle">
-              {isAgent ? "Agent" : "Person"}
+              {isAgent
+                ? activeIntl().formatMessage(labels.agent)
+                : activeIntl().formatMessage(labels.person)}
               {detail ? ` · ${detail}` : ""}
             </div>
           </div>
@@ -111,7 +141,7 @@ export function IdentityRow({
             ref={copyButton}
             size="xs"
             variant="ghost"
-            aria-label="Copy npub"
+            aria-label={activeIntl().formatMessage(labels.copy)}
             icon={
               copied ? (
                 <CheckIcon size={16} aria-hidden="true" />
@@ -123,7 +153,7 @@ export function IdentityRow({
               void copy(() => writeClipboardText(npub)).then((result) => {
                 if (result === "failed")
                   notify(
-                    "Couldn’t copy npub. Select the text to copy it.",
+                    activeIntl().formatMessage(labels.copyFailed),
                     "error",
                   );
               });

@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import {
   ChannelLifecycleDialog,
   lifecycleNoun,
@@ -410,8 +411,11 @@ export function ChannelNavigationProvider({
         .map((intent) => (
           <ToastNotice
             key={intent.channelId}
-            title={`Couldn’t ${intent.muted ? "mute" : "unmute"} ${intent.name}`}
-            description={intent.error ?? "Please try again."}
+            title={t(m["mute.failedTitle"], {
+              muted: intent.muted ? "yes" : "no",
+              name: intent.name,
+            })}
+            description={intent.error ?? t(m["mute.tryAgain"])}
             tone="warning"
           >
             <Button
@@ -423,7 +427,7 @@ export function ChannelNavigationProvider({
                 muteRecovery.current?.focus(intent.channelId);
               }}
             >
-              Retry
+              {t(m["common.retry"])}
             </Button>
             <Button
               type="button"
@@ -433,7 +437,7 @@ export function ChannelNavigationProvider({
                 muteRecovery.current?.focus(intent.channelId);
               }}
             >
-              Dismiss
+              {t(m["common.dismiss"])}
             </Button>
           </ToastNotice>
         ))}

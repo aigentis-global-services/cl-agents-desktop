@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import {
   useCallback,
   useEffectEvent,
@@ -453,8 +454,8 @@ export function PageTabs({
       ref={ref}
       data-tab-pane-toggle=""
       size="toolbar"
-      aria-label="Toggle tab pane"
-      title={showingPanel ? "Close tab pane" : "Open tab pane"}
+      aria-label={t(m["common.toggleTabPane"])}
+      title={showingPanel ? t(m["tabs.closePane"]) : t(m["tabs.openPane"])}
       aria-expanded={showingPanel}
       onClick={onClick}
       icon={<SidebarRightIcon size="1rem" aria-hidden="true" />}
@@ -494,7 +495,7 @@ export function PageTabs({
               main
               tabMenu={tabMenu}
               drag={secondary.drag.main}
-              label={`${label} tabs`}
+              label={t(m["tabs.label"], { label })}
               focusOnMount={false}
               adoptSelection={closes}
               value={secondary.selectedMain}
@@ -528,8 +529,8 @@ export function PageTabs({
                               <IconButton
                                 hint="familiar"
                                 size="sm"
-                                aria-label="Conversation actions"
-                                title="Conversation actions"
+                                aria-label={t(m["tabs.conversationActions"])}
+                                title={t(m["tabs.conversationActions"])}
                                 icon={
                                   <DotsThreeIcon
                                     size="1rem"
@@ -602,7 +603,7 @@ export function PageTabs({
                         />
                       ) : (
                         <p role="status" className={styles.empty}>
-                          This conversation is no longer available.
+                          {t(m["tabs.conversationGone"])}
                         </p>
                       )}
                     </WorkspaceRow>

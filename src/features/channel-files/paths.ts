@@ -1,4 +1,46 @@
 import type { FileEntry } from "./types";
+import { formatNumber } from "../../i18n/format";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    enterName: {
+      id: "channelFiles.paths.enterName",
+      defaultMessage: "Enter a name.",
+    },
+    slashes: {
+      id: "channelFiles.paths.slashes",
+      defaultMessage: "A name cannot contain slashes.",
+    },
+    notAllowed: {
+      id: "channelFiles.paths.notAllowed",
+      defaultMessage: "That name is not allowed.",
+    },
+    control: {
+      id: "channelFiles.paths.control",
+      defaultMessage: "A name cannot contain control characters.",
+    },
+    nameLong: {
+      id: "channelFiles.paths.nameLong",
+      defaultMessage: "That name is too long.",
+    },
+    startSlash: {
+      id: "channelFiles.paths.startSlash",
+      defaultMessage: "Enter a path that starts with a slash.",
+    },
+    pathNotAllowed: {
+      id: "channelFiles.paths.pathNotAllowed",
+      defaultMessage: "That path is not allowed.",
+    },
+    pathLong: {
+      id: "channelFiles.paths.pathLong",
+      defaultMessage: "That path is too long.",
+    },
+    files: { id: "channelFiles.paths.files", defaultMessage: "Files" },
+  }),
+);
 
 const encoder = new TextEncoder();
 const bytes = (value: string) => encoder.encode(value).length;
@@ -12,12 +54,13 @@ export const ROOT = "/";
 
 /** Why `name` cannot be one path segment, or undefined when it can. */
 export function nameProblem(name: string): string | undefined {
-  if (!name.trim()) return "Enter a name.";
+  if (!name.trim()) return activeIntl().formatMessage(uiText.enterName);
   if (name.includes("/") || name.includes("\\"))
-    return "A name cannot contain slashes.";
-  if (name === "." || name === "..") return "That name is not allowed.";
-  if (hasControl(name)) return "A name cannot contain control characters.";
-  if (bytes(name) > 255) return "That name is too long.";
+    return activeIntl().formatMessage(uiText.slashes);
+  if (name === "." || name === "..")
+    return activeIntl().formatMessage(uiText.notAllowed);
+  if (hasControl(name)) return activeIntl().formatMessage(uiText.control);
+  if (bytes(name) > 255) return activeIntl().formatMessage(uiText.nameLong);
   return undefined;
 }
 
@@ -38,9 +81,10 @@ export const within = (folder: string, path: string) =>
 /** Why a whole absolute path is refused, or undefined when it is valid. */
 export function pathProblem(path: string): string | undefined {
   if (!path.startsWith("/") || path === ROOT)
-    return "Enter a path that starts with a slash.";
-  if (path !== path.normalize("NFC")) return "That path is not allowed.";
-  if (bytes(path) > 512) return "That path is too long.";
+    return activeIntl().formatMessage(uiText.startSlash);
+  if (path !== path.normalize("NFC"))
+    return activeIntl().formatMessage(uiText.pathNotAllowed);
+  if (bytes(path) > 512) return activeIntl().formatMessage(uiText.pathLong);
   for (const segment of path.slice(1).split("/")) {
     const problem = nameProblem(segment);
     if (problem) return problem;
@@ -50,7 +94,9 @@ export function pathProblem(path: string): string | undefined {
 
 /** `/a/b` as breadcrumb steps: `[{name: "Files", path: "/"}, {a}, {b}]`. */
 export function breadcrumbs(directory: string) {
-  const steps = [{ name: "Files", path: ROOT }];
+  const steps = [
+    { name: activeIntl().formatMessage(uiText.files), path: ROOT },
+  ];
   let path = "";
   for (const segment of directory.split("/").filter(Boolean)) {
     path += `/${segment}`;
@@ -91,7 +137,7 @@ export function listDirectory(
 }
 
 export function formatSize(size: number) {
-  if (size < 1024) return `${size} B`;
+  if (size < 1024) return `${formatNumber(size, { useGrouping: false })} B`;
   const units = ["KiB", "MiB", "GiB"];
   let value = size / 1024;
   let unit = 0;
@@ -99,5 +145,10 @@ export function formatSize(size: number) {
     value /= 1024;
     unit++;
   }
-  return `${value >= 10 ? Math.round(value) : value.toFixed(1)} ${units[unit]}`;
+  const digits = value >= 10 ? 0 : 1;
+  return `${formatNumber(value, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+    useGrouping: false,
+  })} ${units[unit]}`;
 }

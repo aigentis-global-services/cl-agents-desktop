@@ -19,6 +19,18 @@ import {
 } from "./use-review-entrance";
 import { seekVideoBy } from "./use-video-gestures";
 import styles from "./Messages.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    close: {
+      id: "messages.mediaFrame.close",
+      defaultMessage: "Close fullscreen viewer",
+    },
+  }),
+);
 
 /** Shared fullscreen surface for sent media and local composer previews.
  * Media is a viewer: opening and closing it never adds a step to history. */
@@ -93,7 +105,7 @@ export function MediaReviewFrame({
                 <IconButton
                   size="compact"
                   type="button"
-                  aria-label="Close fullscreen viewer"
+                  aria-label={activeIntl().formatMessage(uiText.close)}
                   data-review-dismiss=""
                   onClick={(event) => dismiss(event.detail > 0)}
                   icon={<XIcon size={20} aria-hidden="true" />}

@@ -2,6 +2,43 @@ import * as React from "react";
 
 import { summarizeWaveform, VOICE_NOTE_WAVEFORM_INTERVAL_MS } from "./audio";
 import { encodeVoiceNoteWav } from "./voiceNoteWav";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    unavailable: {
+      id: "voiceNotes.recordingUnavailable",
+      defaultMessage: "Voice recording is not available in this environment.",
+    },
+    limit: {
+      id: "voiceNotes.limit",
+      defaultMessage: "Voice note exceeded the recording limit.",
+    },
+    interruptedRetry: {
+      id: "voiceNotes.interruptedRetry",
+      defaultMessage: "The voice recording was interrupted. Record it again.",
+    },
+    prepareFailed: {
+      id: "voiceNotes.prepareFailed",
+      defaultMessage: "Colmenis could not prepare this voice note for upload.",
+    },
+    interrupted: {
+      id: "voiceNotes.interrupted",
+      defaultMessage: "The voice recording was interrupted.",
+    },
+    allow: {
+      id: "voiceNotes.allowMic",
+      defaultMessage:
+        "Allow Colmenis to access your microphone to record a voice note.",
+    },
+    startFailed: {
+      id: "voiceNotes.startFailed",
+      defaultMessage: "Colmenis could not start the voice recorder.",
+    },
+  }),
+);
 
 const MIME_CANDIDATES = [
   "audio/webm;codecs=opus",
@@ -71,7 +108,7 @@ export function useVoiceNoteRecorder() {
     if (sessionRef.current) return;
     setError(null);
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-      setError("Voice recording is not available in this environment.");
+      setError(activeIntl().formatMessage(messages.unavailable));
       return;
     }
 
@@ -128,7 +165,7 @@ export function useVoiceNoteRecorder() {
           session.chunks.reduce((sum, chunk) => sum + chunk.size, 0) >
           32 * 1024 * 1024
         ) {
-          setError("Voice note exceeded the recording limit.");
+          setError(activeIntl().formatMessage(messages.limit));
           cancel();
         }
       });
@@ -139,7 +176,7 @@ export function useVoiceNoteRecorder() {
           mountedRef.current &&
           sessionRef.current === session
         ) {
-          setError("The voice recording was interrupted. Record it again.");
+          setError(activeIntl().formatMessage(messages.interruptedRetry));
         }
         void (async () => {
           const actualMime = recorder.mimeType || mimeType || "audio/webm";
@@ -182,9 +219,7 @@ export function useVoiceNoteRecorder() {
                 mountedRef.current &&
                 sessionRef.current === session
               ) {
-                setError(
-                  "Colmenis could not prepare this voice note for upload.",
-                );
+                setError(activeIntl().formatMessage(messages.prepareFailed));
               }
             }
           }
@@ -202,7 +237,7 @@ export function useVoiceNoteRecorder() {
       });
       recorder.addEventListener("error", () => {
         if (mountedRef.current && sessionRef.current === session) {
-          setError("The voice recording was interrupted.");
+          setError(activeIntl().formatMessage(messages.interrupted));
           cancel();
         }
       });
@@ -247,8 +282,8 @@ export function useVoiceNoteRecorder() {
         (cause.name === "NotAllowedError" || cause.name === "SecurityError");
       setError(
         denied
-          ? "Allow Colmenis to access your microphone to record a voice note."
-          : "Colmenis could not start the voice recorder.",
+          ? activeIntl().formatMessage(messages.allow)
+          : activeIntl().formatMessage(messages.startFailed),
       );
     }
   }, [cancel]);

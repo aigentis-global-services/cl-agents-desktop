@@ -5,6 +5,51 @@ import {
   UnattestedProfile,
 } from "../relay/identity-archives";
 import type { RelaySession } from "../relay/session";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    archiveUnavailable: {
+      id: "agents.relayRemoval.archiveUnavailable",
+      defaultMessage: "Archive is unavailable on this connection",
+    },
+    archiveUnknown: {
+      id: "agents.relayRemoval.archiveUnknown",
+      defaultMessage: "Archive state is unknown",
+    },
+    cannotList: {
+      id: "agents.relayRemoval.cannotList",
+      defaultMessage: "This community cannot list agents.",
+    },
+    listNotUpdated: {
+      id: "agents.relayRemoval.listNotUpdated",
+      defaultMessage: "The agent list was not updated. Retry.",
+    },
+    cannotDelete: {
+      id: "agents.relayRemoval.cannotDelete",
+      defaultMessage: "This community cannot delete agent records.",
+    },
+    deletionUnconfirmed: {
+      id: "agents.relayRemoval.deletionUnconfirmed",
+      defaultMessage: "Record deletion is not confirmed. Retry.",
+    },
+    cannotRemove: {
+      id: "agents.relayRemoval.cannotRemove",
+      defaultMessage: "This community cannot remove agents from channels.",
+    },
+    channelUnconfirmed: {
+      id: "agents.relayRemoval.channelUnconfirmed",
+      defaultMessage: "Channel removal is not confirmed. Retry.",
+    },
+    relayUnconfirmed: {
+      id: "agents.relayRemoval.relayUnconfirmed",
+      defaultMessage:
+        "The relay did not confirm removal from {count, plural, one {# channel} other {# channels}}. Retry.",
+    },
+  }),
+);
 
 type RemovalSession = Pick<
   RelaySession,
@@ -37,15 +82,14 @@ export async function archiveAgent(
 ): Promise<"archived" | "skipped" | "unprofiled"> {
   const { archives } = session;
   if (!archives.supported) return "skipped";
-  if (!archives.writable)
-    throw new Error("Archive is unavailable on this connection");
+  if (!archives.writable) throw new Error(t(txt.archiveUnavailable));
   // The archive cache is not live; this needs a read started now.
   await archives.ensure();
   await archives.refresh();
   signal.throwIfAborted();
   const state = archives.state(pubkey);
   // An unfinished read says nothing, least of all "not archived".
-  if (state === "unknown") throw new Error("Archive state is unknown");
+  if (state === "unknown") throw new Error(t(txt.archiveUnknown));
   if (state === "not-archived")
     try {
       await archives.request(
@@ -132,8 +176,7 @@ export async function publishAgentRecord(
   signal: AbortSignal,
 ): Promise<AgentRecordBody> {
   const outbox = session.outbox;
-  if (!outbox?.supports(30177))
-    throw new Error("This community cannot list agents.");
+  if (!outbox?.supports(30177)) throw new Error(t(txt.cannotList));
   await outbox.ready();
   signal.throwIfAborted();
   const kept = Object.entries(prior?.content ?? {}).filter(
@@ -158,7 +201,7 @@ export async function publishAgentRecord(
     undefined,
     () => !signal.aborted,
   );
-  await delivered(outbox, id, signal, "The agent list was not updated. Retry.");
+  await delivered(outbox, id, signal, t(txt.listNotUpdated));
   await outbox.dismiss(id);
   return { content, tags };
 }
@@ -172,8 +215,7 @@ export async function deleteAgentRecord(
   fence?: AbortSignal,
 ) {
   const outbox = session.outbox;
-  if (!outbox?.supports(5))
-    throw new Error("This community cannot delete agent records.");
+  if (!outbox?.supports(5)) throw new Error(t(txt.cannotDelete));
   const waits = fenced(signal, fence);
   await outbox.ready();
   waits.throwIfAborted();
@@ -193,12 +235,7 @@ export async function deleteAgentRecord(
       undefined,
       active,
     );
-  await delivered(
-    outbox,
-    id,
-    signal,
-    "Record deletion is not confirmed. Retry.",
-  );
+  await delivered(outbox, id, signal, t(txt.deletionUnconfirmed));
   await outbox.dismiss(id);
 }
 
@@ -221,8 +258,7 @@ export async function removeAgentFromChannels(
   );
   if (!pending.length) return;
   const outbox = session.outbox;
-  if (!outbox?.supports(9001))
-    throw new Error("This community cannot remove agents from channels.");
+  if (!outbox?.supports(9001)) throw new Error(t(txt.cannotRemove));
   await outbox.ready();
   signal.throwIfAborted();
   // Nothing new is signed or published for a cancelled Delete.
@@ -267,7 +303,7 @@ export async function removeAgentFromChannels(
   // removal is still sending when the caller cleans up or its view goes away.
   const outcomes = await Promise.allSettled(
     operations.map((id) =>
-      delivered(outbox, id, signal, "Channel removal is not confirmed. Retry."),
+      delivered(outbox, id, signal, t(txt.channelUnconfirmed)),
     ),
   );
   if (enqueueFailure !== undefined) throw enqueueFailure;
@@ -280,9 +316,7 @@ export async function removeAgentFromChannels(
   );
   const remaining = listed.filter(Boolean);
   if (remaining.length)
-    throw new Error(
-      `The relay did not confirm removal from ${remaining.length} channel${remaining.length === 1 ? "" : "s"}. Retry.`,
-    );
+    throw new Error(t(txt.relayUnconfirmed, { count: remaining.length }));
   // The rosters confirm the outcome; nothing is left for the outbox to retry.
   await Promise.all(operations.map((id) => outbox.dismiss(id)));
 }

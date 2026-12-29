@@ -10,21 +10,54 @@ import {
   MenuRadioItem,
 } from "../../shared/design-system/ui/Menu";
 import styles from "./Status.module.css";
+import { formatDate } from "../../i18n/format";
+import { activeLanguage } from "../../i18n/locale";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
 
-const times = Array.from({ length: 48 }, (_, index) => {
-  const hour = Math.floor(index / 2);
-  const minute = index % 2 ? "30" : "00";
-  return {
-    value: `${hour.toString().padStart(2, "0")}:${minute}`,
-    label: `${hour % 12 || 12}:${minute} ${hour < 12 ? "AM" : "PM"}`,
-  };
-});
+const copy = plain(
+  defineMessages({
+    label: {
+      id: "status.expiration.label",
+      defaultMessage: "Status expiration",
+    },
+    until: { id: "status.expiration.until", defaultMessage: "Until" },
+    dateLabel: { id: "status.expiration.date", defaultMessage: "{label} date" },
+    timeLabel: { id: "status.expiration.time", defaultMessage: "{label} time" },
+    chooseDate: {
+      id: "status.expiration.chooseDate",
+      defaultMessage: "Choose expiration date",
+    },
+    expirationTime: {
+      id: "status.expiration.expirationTime",
+      defaultMessage: "Expiration time",
+    },
+  }),
+);
+
+/** Half-hour choices. English keeps its 12-hour "9:30 AM"; Spanish follows its locale. */
+const timeOptions = () =>
+  Array.from({ length: 48 }, (_, index) => {
+    const hour = Math.floor(index / 2);
+    const minute = index % 2 ? "30" : "00";
+    return {
+      value: `${hour.toString().padStart(2, "0")}:${minute}`,
+      label:
+        activeLanguage() === "es"
+          ? formatDate(new Date(2000, 0, 1, hour, Number(minute)), {
+              hour: "numeric",
+              minute: "2-digit",
+            })
+          : `${hour % 12 || 12}:${minute} ${hour < 12 ? "AM" : "PM"}`,
+    };
+  });
 
 export function StatusExpiration({
   value,
   onChange,
   disabled,
-  label = "Status expiration",
+  label = activeIntl().formatMessage(copy.label),
 }: {
   value: Date;
   onChange(value: Date): void;
@@ -38,14 +71,22 @@ export function StatusExpiration({
   const time = `${value.getHours().toString().padStart(2, "0")}:${value.getMinutes().toString().padStart(2, "0")}`;
   return (
     <div className={styles.expiration}>
-      <span className="text-label-sm text-subtle">Until</span>
+      <span className="text-label-sm text-subtle">
+        {activeIntl().formatMessage(copy.until)}
+      </span>
       <div className={styles.expirationFields}>
         <Popover.Root open={calendarOpen} onOpenChange={setCalendarOpen}>
           <Popover.Trigger
             disabled={disabled}
-            render={<FieldButton aria-label={`${label} date`} />}
+            render={
+              <FieldButton
+                aria-label={activeIntl().formatMessage(copy.dateLabel, {
+                  label,
+                })}
+              />
+            }
           >
-            {value.toLocaleDateString([], {
+            {formatDate(value, {
               month: "short",
               day: "numeric",
               year: "numeric",
@@ -60,7 +101,7 @@ export function StatusExpiration({
             >
               <Popover.Popup
                 className={styles.calendarPopup}
-                aria-label="Choose expiration date"
+                aria-label={activeIntl().formatMessage(copy.chooseDate)}
               >
                 <Calendar
                   mode="single"
@@ -88,10 +129,16 @@ export function StatusExpiration({
         <MenuRoot>
           <MenuTrigger
             disabled={disabled}
-            render={<FieldButton aria-label={`${label} time`} />}
+            render={
+              <FieldButton
+                aria-label={activeIntl().formatMessage(copy.timeLabel, {
+                  label,
+                })}
+              />
+            }
           >
-            {times.find((option) => option.value === time)?.label ??
-              value.toLocaleTimeString([], {
+            {timeOptions().find((option) => option.value === time)?.label ??
+              formatDate(value, {
                 hour: "numeric",
                 minute: "2-digit",
               })}
@@ -100,7 +147,7 @@ export function StatusExpiration({
             <div className={styles.timeOptions}>
               <MenuRadioGroup
                 value={time}
-                aria-label="Expiration time"
+                aria-label={activeIntl().formatMessage(copy.expirationTime)}
                 onValueChange={(timeValue) => {
                   const hour = Number(timeValue.slice(0, 2));
                   const minute = Number(timeValue.slice(3));
@@ -109,7 +156,7 @@ export function StatusExpiration({
                   onChange(next);
                 }}
               >
-                {times.map((option) => (
+                {timeOptions().map((option) => (
                   <MenuRadioItem
                     key={option.value}
                     value={option.value}

@@ -61,16 +61,106 @@ import {
   deviceTimeZone,
   shareDeviceTimeZone,
 } from "../../features/profiles/share-time-zone";
+import { defineMessages, type MessageDescriptor } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    editProfile: {
+      id: "shell.profile.editProfile",
+      defaultMessage: "{name}, edit profile",
+    },
+    light: { id: "shell.profile.mode.light", defaultMessage: "Light" },
+    dark: { id: "shell.profile.mode.dark", defaultMessage: "Dark" },
+    system: { id: "shell.profile.mode.system", defaultMessage: "System" },
+    online: {
+      id: "shell.profile.availability.online",
+      defaultMessage: "Online",
+    },
+    away: { id: "shell.profile.availability.away", defaultMessage: "Away" },
+    offline: {
+      id: "shell.profile.availability.offline",
+      defaultMessage: "Offline",
+    },
+    unknown: {
+      id: "shell.profile.availability.unknown",
+      defaultMessage: "Availability unknown",
+    },
+    targetOnline: {
+      id: "shell.profile.target.online",
+      defaultMessage: "online",
+    },
+    targetAway: { id: "shell.profile.target.away", defaultMessage: "away" },
+    targetOffline: {
+      id: "shell.profile.target.offline",
+      defaultMessage: "offline",
+    },
+    availabilityNamed: {
+      id: "shell.profile.availability.named",
+      defaultMessage: "Availability: {label}",
+    },
+    updatingAria: {
+      id: "shell.profile.availability.updatingAria",
+      defaultMessage: "{name}, updating to {target}",
+    },
+    updating: {
+      id: "shell.profile.availability.updating",
+      defaultMessage: "Updating to {target}…",
+    },
+    yourProfile: {
+      id: "shell.profile.yourProfile",
+      defaultMessage: "Your profile",
+    },
+    availabilityUnknownAria: {
+      id: "shell.profile.avatar.unknown",
+      defaultMessage: "Your availability is unknown",
+    },
+    yourStatus: {
+      id: "shell.profile.avatar.status",
+      defaultMessage: "Your status: {label}",
+    },
+    yourAvatar: {
+      id: "shell.profile.avatar.label",
+      defaultMessage: "Your avatar",
+    },
+    availability: {
+      id: "shell.profile.availability.group",
+      defaultMessage: "Availability",
+    },
+    confirmFailed: {
+      id: "shell.profile.availability.failed",
+      defaultMessage: "Could not confirm your availability. Try again.",
+    },
+    setStatusWith: {
+      id: "shell.profile.status.setWith",
+      defaultMessage: "Set a status: {status}",
+    },
+    setStatus: {
+      id: "shell.profile.status.set",
+      defaultMessage: "Set a status",
+    },
+    statusUnavailable: {
+      id: "shell.profile.status.unavailable",
+      defaultMessage: "Status updates are unavailable in this community.",
+    },
+    appearance: {
+      id: "shell.profile.appearance",
+      defaultMessage: "Appearance",
+    },
+    settings: { id: "shell.profile.settings", defaultMessage: "Settings" },
+  }),
+);
 
 const noSubscription = () => () => {};
 // The parent row retains the icon for the saved appearance preference.
 const colorModes = {
-  light: { label: "Light", Icon: SunIcon },
-  dark: { label: "Dark", Icon: MoonIcon },
-  system: { label: "System", Icon: MonitorIcon },
+  light: { label: copy.light, Icon: SunIcon },
+  dark: { label: copy.dark, Icon: MoonIcon },
+  system: { label: copy.system, Icon: MonitorIcon },
 } as const satisfies Record<
   ColorModePreference,
-  { label: string; Icon: typeof SunIcon }
+  { label: MessageDescriptor; Icon: typeof SunIcon }
 >;
 
 export function ProfileButton({
@@ -111,14 +201,21 @@ export function ProfileButton({
     viewer ?? undefined,
   );
   const label = {
-    online: "Online",
-    away: "Away",
-    offline: "Offline",
-    unknown: "Availability unknown",
+    online: activeIntl().formatMessage(copy.online),
+    away: activeIntl().formatMessage(copy.away),
+    offline: activeIntl().formatMessage(copy.offline),
+    unknown: activeIntl().formatMessage(copy.unknown),
   }[observed];
+  const targetName = {
+    online: activeIntl().formatMessage(copy.targetOnline),
+    away: activeIntl().formatMessage(copy.targetAway),
+    offline: activeIntl().formatMessage(copy.targetOffline),
+  };
   // The unknown label already names the control.
   const availabilityName =
-    observed === "unknown" ? label : `Availability: ${label}`;
+    observed === "unknown"
+      ? label
+      : activeIntl().formatMessage(copy.availabilityNamed, { label });
   const [statusChange, setStatusChange] = useState<{
     target: "online" | "away" | "offline";
     session: typeof session;
@@ -223,7 +320,7 @@ export function ProfileButton({
   const name =
     displayName ||
     (viewer ? formatPublicKey(viewer) : undefined) ||
-    "Your profile";
+    activeIntl().formatMessage(copy.yourProfile);
   const source = avatarSource(profile?.picture);
   const picture = selected ? avatarMedia(source, session?.media) : source;
   const status = useUserStatus(session?.statuses, viewer ?? "");
@@ -306,7 +403,7 @@ export function ProfileButton({
           render={
             <IconButton
               type="button"
-              aria-label="Your profile"
+              aria-label={activeIntl().formatMessage(copy.yourProfile)}
               ref={profileTrigger}
               title={name}
               variant="avatar"
@@ -318,9 +415,11 @@ export function ProfileButton({
                   aria-label={
                     viewer
                       ? observed === "unknown"
-                        ? "Your availability is unknown"
-                        : `Your status: ${label}`
-                      : "Your avatar"
+                        ? activeIntl().formatMessage(
+                            copy.availabilityUnknownAria,
+                          )
+                        : activeIntl().formatMessage(copy.yourStatus, { label })
+                      : activeIntl().formatMessage(copy.yourAvatar)
                   }
                 >
                   {avatar}
@@ -352,7 +451,9 @@ export function ProfileButton({
                 render={
                   <IconButton
                     type="button"
-                    aria-label={`${name}, edit profile`}
+                    aria-label={activeIntl().formatMessage(copy.editProfile, {
+                      name,
+                    })}
                     variant="avatar"
                     shape="round"
                     icon={avatar}
@@ -366,7 +467,14 @@ export function ProfileButton({
                 <MenuRoot modal={false}>
                   <span className={styles.availability} data-status={observed}>
                     <MenuTrigger
-                      aria-label={`${availabilityName}${pending ? `, updating to ${currentChange.target}` : ""}`}
+                      aria-label={
+                        pending
+                          ? activeIntl().formatMessage(copy.updatingAria, {
+                              name: availabilityName,
+                              target: targetName[currentChange.target],
+                            })
+                          : availabilityName
+                      }
                       render={
                         <Button variant="subtle" size="xs">
                           {pending && (
@@ -379,7 +487,11 @@ export function ProfileButton({
                           {label}
                           {pending && (
                             <span role="status" className="sr-only">
-                              Updating to {currentChange?.target}…
+                              {currentChange
+                                ? activeIntl().formatMessage(copy.updating, {
+                                    target: targetName[currentChange.target],
+                                  })
+                                : null}
                             </span>
                           )}
                         </Button>
@@ -404,13 +516,13 @@ export function ProfileButton({
                         });
                         communities.presence.setPreference(value);
                       }}
-                      aria-label="Availability"
+                      aria-label={activeIntl().formatMessage(copy.availability)}
                     >
                       {(
                         [
-                          ["online", "Online"],
-                          ["away", "Away"],
-                          ["offline", "Offline"],
+                          ["online", activeIntl().formatMessage(copy.online)],
+                          ["away", activeIntl().formatMessage(copy.away)],
+                          ["offline", activeIntl().formatMessage(copy.offline)],
                         ] as const
                       ).map(([value, name]) => (
                         <MenuRadioItem
@@ -432,7 +544,7 @@ export function ProfileButton({
               role="alert"
               className="mx-3 my-2 max-w-56 text-body-sm text-danger"
             >
-              Could not confirm your availability. Try again.
+              {activeIntl().formatMessage(copy.confirmFailed)}
             </p>
           )}
           {presence.error && (
@@ -448,8 +560,12 @@ export function ProfileButton({
               <MenuItem
                 aria-label={
                   status
-                    ? `Set a status: ${[status.emoji, status.text].filter(Boolean).join(" ")}`
-                    : "Set a status"
+                    ? activeIntl().formatMessage(copy.setStatusWith, {
+                        status: [status.emoji, status.text]
+                          .filter(Boolean)
+                          .join(" "),
+                      })
+                    : activeIntl().formatMessage(copy.setStatus)
                 }
                 aria-describedby={
                   !session.statuses.writable ? statusUnavailable : undefined
@@ -480,7 +596,7 @@ export function ProfileButton({
                     <MenuIcon>
                       <SmileyIcon size={16} aria-hidden="true" />
                     </MenuIcon>
-                    Set a status
+                    {activeIntl().formatMessage(copy.setStatus)}
                   </>
                 )}
               </MenuItem>
@@ -491,7 +607,7 @@ export function ProfileButton({
               id={statusUnavailable}
               className="mx-3 my-2 max-w-56 text-body-sm text-muted"
             >
-              Status updates are unavailable in this community.
+              {activeIntl().formatMessage(copy.statusUnavailable)}
             </p>
           )}
           <MenuSeparator />
@@ -500,10 +616,10 @@ export function ProfileButton({
               <MenuIcon>
                 <ColorModeIcon size={16} aria-hidden="true" />
               </MenuIcon>
-              Appearance
+              {activeIntl().formatMessage(copy.appearance)}
             </MenuSubmenuTrigger>
             <MenuSubmenuPopup
-              aria-label="Appearance"
+              aria-label={activeIntl().formatMessage(copy.appearance)}
               finalFocus={appearanceTrigger}
             >
               <MenuRadioGroup
@@ -528,7 +644,7 @@ export function ProfileButton({
                       <MenuIcon>
                         <Icon size={16} aria-hidden="true" />
                       </MenuIcon>
-                      {label}
+                      {activeIntl().formatMessage(label)}
                     </MenuRadioItem>
                   );
                 })}
@@ -559,7 +675,7 @@ export function ProfileButton({
             <MenuIcon>
               <GearIcon aria-hidden="true" size={16} />
             </MenuIcon>
-            Settings
+            {activeIntl().formatMessage(copy.settings)}
             {settingsSelected && (
               <MenuTrailing>
                 <CheckIcon aria-hidden="true" size={14} />

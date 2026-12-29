@@ -68,22 +68,211 @@ import styles from "./CommunityAdmin.module.css";
 import { DIRECT_MEMBER_ADD_ENABLED } from "./features";
 import { canShareInvite, shareInvite } from "./shareInvite";
 import { InviteLinks } from "./InviteLinks";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    day1: {
+      id: "moderation.expiryDays",
+      defaultMessage: "{count, plural, one {# day} other {# days}}",
+    },
+    noLimit: { id: "moderation.noLimit", defaultMessage: "No limit" },
+    uses: {
+      id: "moderation.maxUses",
+      defaultMessage: "{count, plural, one {# use} other {# uses}}",
+    },
+    stale: {
+      id: "moderation.stale",
+      defaultMessage:
+        "The member list is out of date. Retry before making changes.",
+    },
+    membership: { id: "moderation.membership", defaultMessage: "Membership" },
+    manageNamed: {
+      id: "moderation.manageNamed",
+      defaultMessage: "Manage members and access to {name}.",
+    },
+    manage: {
+      id: "moderation.manage",
+      defaultMessage: "Manage members and community access.",
+    },
+    chooseCommunity: {
+      id: "moderation.chooseCommunity",
+      defaultMessage: "Choose a connected community to manage members.",
+    },
+    accepted: {
+      id: "moderation.changeAccepted",
+      defaultMessage: "Change accepted by the relay.",
+    },
+    retry: { id: "moderation.retry", defaultMessage: "Retry" },
+    outOfDate: {
+      id: "moderation.listMayBeOutOfDate",
+      defaultMessage: "The list below may be out of date.",
+    },
+    loading: {
+      id: "moderation.loadingMembers",
+      defaultMessage: "Loading members…",
+    },
+    noList: {
+      id: "moderation.noMemberList",
+      defaultMessage:
+        "This community does not publish a member list, so it has no member administration.",
+    },
+    onlyAdmins: {
+      id: "moderation.onlyAdmins",
+      defaultMessage:
+        "Only community owners and admins can invite people or manage members.",
+    },
+    promote: { id: "moderation.makeAdmin", defaultMessage: "Make admin" },
+    demote: { id: "moderation.makeMember", defaultMessage: "Make member" },
+    remove: { id: "moderation.remove", defaultMessage: "Remove" },
+    confirmPromote: {
+      id: "moderation.makeAdminTitle",
+      defaultMessage: "Make admin: {name}?",
+    },
+    confirmDemote: {
+      id: "moderation.makeMemberTitle",
+      defaultMessage: "Make member: {name}?",
+    },
+    confirmRemove: {
+      id: "moderation.removeTitle",
+      defaultMessage: "Remove: {name}?",
+    },
+    searchMembers: {
+      id: "moderation.searchMembers",
+      defaultMessage: "Search members",
+    },
+    membersCount: {
+      id: "moderation.membersCount",
+      defaultMessage: "Members · {count}",
+    },
+    members: { id: "moderation.members", defaultMessage: "Members" },
+    actionsFor: {
+      id: "moderation.actionsFor",
+      defaultMessage: "Actions for {name}",
+    },
+    roleOwner: { id: "moderation.roleOwner", defaultMessage: "Owner" },
+    roleAdmin: { id: "moderation.roleAdmin", defaultMessage: "Admin" },
+    roleMember: { id: "moderation.roleMember", defaultMessage: "Member" },
+    roleLine: {
+      id: "moderation.roleLine",
+      defaultMessage: "{role}{self, select, yes { · You} other {}}",
+    },
+    noMatch: {
+      id: "moderation.noMembersMatch",
+      defaultMessage: "No members match.",
+    },
+    loseAccess: {
+      id: "moderation.removeBody",
+      defaultMessage:
+        "They lose access to this community until they are invited again.",
+    },
+    adminsCan: {
+      id: "moderation.promoteBody",
+      defaultMessage: "Admins can invite people and remove members.",
+    },
+    noLonger: {
+      id: "moderation.demoteBody",
+      defaultMessage:
+        "They will no longer be able to invite people or manage members.",
+    },
+    cancel: { id: "moderation.cancel", defaultMessage: "Cancel" },
+    enterKey: {
+      id: "moderation.enterKey",
+      defaultMessage: "Enter an npub or 64-character hex public key.",
+    },
+    alreadyMember: {
+      id: "moderation.alreadyMember",
+      defaultMessage: "This person is already a community member.",
+    },
+    addedDirect: {
+      id: "moderation.memberAdded",
+      defaultMessage: "Member added directly.",
+    },
+    sections: {
+      id: "moderation.sections",
+      defaultMessage: "Membership sections",
+    },
+    tabInvite: { id: "moderation.tabInvite", defaultMessage: "Invite" },
+    tabLinks: { id: "moderation.tabLinks", defaultMessage: "Links" },
+    tabDirect: { id: "moderation.tabDirect", defaultMessage: "Add directly" },
+    qrAlt: {
+      id: "moderation.qrAlt",
+      defaultMessage: "Scan this QR code to open the invite link",
+    },
+    shareFailed: {
+      id: "moderation.shareFailed",
+      defaultMessage: "Could not open sharing. Try again or copy the link.",
+    },
+    share: { id: "moderation.share", defaultMessage: "Share" },
+    copyFailed: {
+      id: "moderation.copyInviteFailed",
+      defaultMessage: "Could not copy the invite link.",
+    },
+    copied: { id: "moderation.copied", defaultMessage: "Copied" },
+    copyLink: { id: "moderation.copyLink", defaultMessage: "Copy link" },
+    linkAria: {
+      id: "moderation.inviteLinkAria",
+      defaultMessage: "Community invite link",
+    },
+    createFailed: {
+      id: "moderation.createFailed",
+      defaultMessage: "Couldn’t create invite link",
+    },
+    creating: {
+      id: "moderation.creating",
+      defaultMessage: "Creating invite link…",
+    },
+    expiresAfter: {
+      id: "moderation.expiresAfter",
+      defaultMessage: "Expires after",
+    },
+    chooseExpiry: {
+      id: "moderation.chooseExpiry",
+      defaultMessage: "Choose invite expiry",
+    },
+    maxUsesLabel: { id: "moderation.maxUsesLabel", defaultMessage: "Max uses" },
+    chooseUses: {
+      id: "moderation.chooseUses",
+      defaultMessage: "Choose maximum invite uses",
+    },
+    pasteKey: {
+      id: "moderation.pasteKey",
+      defaultMessage: "Paste the person’s npub or 64-character public key.",
+    },
+    identity: {
+      id: "moderation.publicIdentity",
+      defaultMessage: "Public identity",
+    },
+    identityPlaceholder: {
+      id: "moderation.identityPlaceholder",
+      defaultMessage: "npub1… or public key",
+    },
+    chooseRole: {
+      id: "moderation.chooseRole",
+      defaultMessage: "Choose member role",
+    },
+    addMember: { id: "moderation.addMember", defaultMessage: "Add member" },
+  }),
+);
 
 const DAY = 24 * 60 * 60;
-const EXPIRY = [1, 3, 7, 30].map((days) => ({
-  value: String(days * DAY),
-  label: days === 1 ? "1 day" : `${days} days`,
-}));
-const USES = [
-  { value: "", label: "No limit" },
+const expiryOptions = () =>
+  [1, 3, 7, 30].map((days) => ({
+    value: String(days * DAY),
+    label: activeIntl().formatMessage(messages.day1, { count: days }),
+  }));
+const usesOptions = () => [
+  { value: "", label: activeIntl().formatMessage(messages.noLimit) },
   ...[1, 5, 10, 25].map((uses) => ({
     value: String(uses),
-    label: uses === 1 ? "1 use" : `${uses} uses`,
+    label: activeIntl().formatMessage(messages.uses, { count: uses }),
   })),
 ];
 const message = (reason: unknown) =>
   reason instanceof Error ? reason.message : String(reason);
-const STALE = "The member list is out of date. Retry before making changes.";
+const staleMessage = () => activeIntl().formatMessage(messages.stale);
 
 export type MembershipMethod = "members" | "invite" | "links" | "direct";
 type MembershipSelection = {
@@ -119,12 +308,14 @@ export function CommunityAdmin({
   return (
     <section aria-labelledby="community-admin-title">
       <h2 id="community-admin-title" className="mt-0 mb-2 text-label">
-        Membership
+        {activeIntl().formatMessage(messages.membership)}
       </h2>
       <p className="mt-0 mb-6 text-body-sm text-muted">
         {communityName
-          ? `Manage members and access to ${communityName}.`
-          : "Manage members and community access."}
+          ? activeIntl().formatMessage(messages.manageNamed, {
+              name: communityName,
+            })
+          : activeIntl().formatMessage(messages.manage)}
       </p>
       {community && connection.viewer ? (
         <Members
@@ -138,7 +329,9 @@ export function CommunityAdmin({
           onMethodChange={onMethodChange}
         />
       ) : (
-        <p role="status">Choose a connected community to manage members.</p>
+        <p role="status">
+          {activeIntl().formatMessage(messages.chooseCommunity)}
+        </p>
       )}
     </section>
   );
@@ -210,8 +403,8 @@ function Members({
   async function apply(change: MemberChange) {
     if (!active()) return;
     if (locked) {
-      setError(STALE);
-      throw new Error(STALE);
+      setError(staleMessage());
+      throw new Error(staleMessage());
     }
     setBusy(true);
     setError("");
@@ -223,7 +416,7 @@ function Members({
         setError(message(reason));
         throw reason;
       }
-      setNotice("Change accepted by the relay.");
+      setNotice(activeIntl().formatMessage(messages.accepted));
       // Stay busy until the shared roster reflects the write, so no stale row acts.
       await refresh();
     } finally {
@@ -236,7 +429,7 @@ function Members({
       disabled={refreshing || busy}
       onClick={() => void refresh()}
     >
-      Retry
+      {activeIntl().formatMessage(messages.retry)}
     </Button>
   ) : null;
   const status = (
@@ -249,13 +442,13 @@ function Members({
       {readError && (
         <p role="alert" className="m-0 text-body-sm">
           {readError}
-          {members ? " The list below may be out of date." : ""}
+          {members ? ` ${activeIntl().formatMessage(messages.outOfDate)}` : ""}
         </p>
       )}
     </>
   );
   if (membershipState.status === "idle" || membershipState.status === "loading")
-    return <p role="status">Loading members…</p>;
+    return <p role="status">{activeIntl().formatMessage(messages.loading)}</p>;
   if (members === null || (role !== "owner" && role !== "admin"))
     return (
       <div className="mt-4 flex flex-col items-start gap-3">
@@ -263,8 +456,8 @@ function Members({
         {!readError && (
           <p role="status" className="m-0">
             {members === null
-              ? "This community does not publish a member list, so it has no member administration."
-              : "Only community owners and admins can invite people or manage members."}
+              ? activeIntl().formatMessage(messages.noList)
+              : activeIntl().formatMessage(messages.onlyAdmins)}
           </p>
         )}
         {refreshButton}
@@ -296,9 +489,9 @@ function Members({
       pending.action,
     );
   const verb = {
-    promote: "Make admin",
-    demote: "Make member",
-    remove: "Remove",
+    promote: activeIntl().formatMessage(messages.promote),
+    demote: activeIntl().formatMessage(messages.demote),
+    remove: activeIntl().formatMessage(messages.remove),
   } as const;
   return (
     <MembershipContent
@@ -325,8 +518,8 @@ function Members({
         <div className={styles.searchControls}>
           <div className="min-w-0 flex-1">
             <SearchField
-              label="Search members"
-              placeholder="Search members"
+              label={activeIntl().formatMessage(messages.searchMembers)}
+              placeholder={activeIntl().formatMessage(messages.searchMembers)}
               value={query}
               onValueChange={setQuery}
             />
@@ -335,9 +528,14 @@ function Members({
         </div>
         <div>
           <h3 className="m-0 pb-2 text-caption text-subtle">
-            Members · {members.length}
+            {activeIntl().formatMessage(messages.membersCount, {
+              count: members.length,
+            })}
           </h3>
-          <ul className={styles.members} aria-label="Members">
+          <ul
+            className={styles.members}
+            aria-label={activeIntl().formatMessage(messages.members)}
+          >
             {shown.map((member) => {
               // A stale list must not offer another destructive command.
               const actions = stale
@@ -369,7 +567,10 @@ function Members({
                         <MenuTrigger
                           render={
                             <IconButton
-                              aria-label={`Actions for ${label}`}
+                              aria-label={activeIntl().formatMessage(
+                                messages.actionsFor,
+                                { name: label },
+                              )}
                               icon={<DotsThreeIcon />}
                               disabled={busy || refreshing}
                             />
@@ -398,8 +599,16 @@ function Members({
                     </div>
                   )}
                   <span className="shrink-0 text-caption text-subtle">
-                    {member.role[0]?.toUpperCase() + member.role.slice(1)}
-                    {member.pubkey === viewer ? " · You" : ""}
+                    {activeIntl().formatMessage(messages.roleLine, {
+                      role: activeIntl().formatMessage(
+                        {
+                          owner: messages.roleOwner,
+                          admin: messages.roleAdmin,
+                          member: messages.roleMember,
+                        }[member.role],
+                      ),
+                      self: member.pubkey === viewer ? "yes" : "no",
+                    })}
                   </span>
                 </li>
               );
@@ -407,22 +616,29 @@ function Members({
           </ul>
           {!shown.length && (
             <p role="status" className="text-body-sm text-muted">
-              No members match.
+              {activeIntl().formatMessage(messages.noMatch)}
             </p>
           )}
         </div>
       </div>
       {pending && (
         <AlertDialog
-          title={`${verb[pending.action]}: ${name(pending.member.pubkey)}?`}
+          title={activeIntl().formatMessage(
+            {
+              promote: messages.confirmPromote,
+              demote: messages.confirmDemote,
+              remove: messages.confirmRemove,
+            }[pending.action],
+            { name: name(pending.member.pubkey) },
+          )}
           description={
             stale
-              ? STALE
+              ? staleMessage()
               : pending.action === "remove"
-                ? "They lose access to this community until they are invited again."
+                ? activeIntl().formatMessage(messages.loseAccess)
                 : pending.action === "promote"
-                  ? "Admins can invite people and remove members."
-                  : "They will no longer be able to invite people or manage members."
+                  ? activeIntl().formatMessage(messages.adminsCan)
+                  : activeIntl().formatMessage(messages.noLonger)
           }
           pending={busy}
           initialFocus={pending.action === "remove" ? undefined : proceed}
@@ -430,7 +646,7 @@ function Members({
           actions={
             <>
               <Button disabled={busy} onClick={() => setPending(null)}>
-                Cancel
+                {activeIntl().formatMessage(messages.cancel)}
               </Button>
               <Button
                 ref={proceed}
@@ -467,7 +683,7 @@ function Members({
 function publicKey(input: string) {
   const key = typedPublicKey(input);
   if (key) return key;
-  throw new Error("Enter an npub or 64-character hex public key.");
+  throw new Error(activeIntl().formatMessage(messages.enterKey));
 }
 
 /** Label-left, value-right choice row control, as in the Colmenis desktop dialog. */
@@ -516,8 +732,8 @@ function Choice({
 }
 
 const ROLES_OFFERED = [
-  { value: "member", label: "Member" },
-  { value: "admin", label: "Admin" },
+  { value: "member", label: activeIntl().formatMessage(messages.roleMember) },
+  { value: "admin", label: activeIntl().formatMessage(messages.roleAdmin) },
 ];
 
 function MembershipContent({
@@ -649,7 +865,7 @@ function MembershipContent({
     try {
       directKey = publicKey(identity);
       if (members.some((member) => member.pubkey === directKey))
-        identityError = "This person is already a community member.";
+        identityError = activeIntl().formatMessage(messages.alreadyMember);
     } catch (reason) {
       identityError = message(reason);
     }
@@ -663,7 +879,7 @@ function MembershipContent({
       await add(directKey, owner ? role : "member");
       setIdentity("");
       setRole("member");
-      setNotice("Member added directly.");
+      setNotice(activeIntl().formatMessage(messages.addedDirect));
     } catch (reason) {
       setError(message(reason));
     } finally {
@@ -676,24 +892,24 @@ function MembershipContent({
         <Tabs
           value={method}
           onValueChange={onMethodChange ?? setMethod}
-          label="Membership sections"
+          label={activeIntl().formatMessage(messages.sections)}
           variant="panel"
           items={[
             {
               value: "members",
-              label: "Members",
+              label: activeIntl().formatMessage(messages.members),
               panelId: "invite-members-panel",
               disabled: adding || busy,
             },
             {
               value: "invite",
-              label: "Invite",
+              label: activeIntl().formatMessage(messages.tabInvite),
               panelId: "invite-share-panel",
               disabled: adding || busy,
             },
             {
               value: "links",
-              label: "Links",
+              label: activeIntl().formatMessage(messages.tabLinks),
               panelId: "invite-links-panel",
               disabled: adding || busy,
             },
@@ -701,7 +917,7 @@ function MembershipContent({
               ? [
                   {
                     value: "direct" as const,
-                    label: "Add directly",
+                    label: activeIntl().formatMessage(messages.tabDirect),
                     panelId: "invite-direct-panel",
                     disabled: adding || busy,
                   },
@@ -732,7 +948,7 @@ function MembershipContent({
                 {drawn?.svg ? (
                   <QrCode
                     svg={drawn.svg}
-                    alt="Scan this QR code to open the invite link"
+                    alt={activeIntl().formatMessage(messages.qrAlt)}
                   />
                 ) : (
                   // Holds the code's place while the link or its code is made.
@@ -759,14 +975,14 @@ function MembershipContent({
                       await shareInvite(url, anchor);
                     } catch {
                       setError(
-                        "Could not open sharing. Try again or copy the link.",
+                        activeIntl().formatMessage(messages.shareFailed),
                       );
                     } finally {
                       setSharing(false);
                     }
                   }}
                 >
-                  Share
+                  {activeIntl().formatMessage(messages.share)}
                 </Button>
               </div>
             )}
@@ -793,31 +1009,41 @@ function MembershipContent({
                       .then(() => {
                         setCopied(true);
                       })
-                      .catch(() => setError("Could not copy the invite link."));
+                      .catch(() =>
+                        setError(
+                          activeIntl().formatMessage(messages.copyFailed),
+                        ),
+                      );
                   }}
                 >
-                  {current?.failed ? "Retry" : copied ? "Copied" : "Copy link"}
+                  {current?.failed
+                    ? activeIntl().formatMessage(messages.retry)
+                    : copied
+                      ? activeIntl().formatMessage(messages.copied)
+                      : activeIntl().formatMessage(messages.copyLink)}
                 </Button>
               }
             >
               <Input
-                aria-label="Community invite link"
+                aria-label={activeIntl().formatMessage(messages.linkAria)}
                 readOnly
                 value={url ?? ""}
                 placeholder={
                   current?.failed
-                    ? "Couldn’t create invite link"
-                    : "Creating invite link…"
+                    ? activeIntl().formatMessage(messages.createFailed)
+                    : activeIntl().formatMessage(messages.creating)
                 }
               />
             </InputGroup>
             <SettingsGroup>
               <div className="flex items-center justify-between gap-4 py-3">
-                <span className="text-body-sm">Expires after</span>
+                <span className="text-body-sm">
+                  {activeIntl().formatMessage(messages.expiresAfter)}
+                </span>
                 <Choice
-                  label="Choose invite expiry"
+                  label={activeIntl().formatMessage(messages.chooseExpiry)}
                   value={ttl}
-                  options={EXPIRY}
+                  options={expiryOptions()}
                   onChange={setTtl}
                   // Stays usable while a link is made, so the closing menu can
                   // return focus to it; the newest choice's link wins.
@@ -825,11 +1051,13 @@ function MembershipContent({
                 />
               </div>
               <div className="flex items-center justify-between gap-4 py-3">
-                <span className="text-body-sm">Max uses</span>
+                <span className="text-body-sm">
+                  {activeIntl().formatMessage(messages.maxUsesLabel)}
+                </span>
                 <Choice
-                  label="Choose maximum invite uses"
+                  label={activeIntl().formatMessage(messages.chooseUses)}
                   value={uses}
-                  options={USES}
+                  options={usesOptions()}
                   onChange={setUses}
                   disabled={locked}
                 />
@@ -862,7 +1090,7 @@ function MembershipContent({
           aria-labelledby="invite-direct-panel-tab"
         >
           <p className="mt-1 mb-3 text-body-sm text-muted">
-            Paste the person’s npub or 64-character public key.
+            {activeIntl().formatMessage(messages.pasteKey)}
           </p>
           <form
             className="flex gap-2"
@@ -874,8 +1102,10 @@ function MembershipContent({
             <div className="min-w-0 flex-1">
               <InputGroup>
                 <Input
-                  aria-label="Public identity"
-                  placeholder="npub1… or public key"
+                  aria-label={activeIntl().formatMessage(messages.identity)}
+                  placeholder={activeIntl().formatMessage(
+                    messages.identityPlaceholder,
+                  )}
                   value={identity}
                   onChange={(event) => setIdentity(event.currentTarget.value)}
                   autoComplete="off"
@@ -884,7 +1114,7 @@ function MembershipContent({
                 />
                 {owner && (
                   <Choice
-                    label="Choose member role"
+                    label={activeIntl().formatMessage(messages.chooseRole)}
                     value={role}
                     options={ROLES_OFFERED}
                     onChange={(value) => setRole(value as "admin" | "member")}
@@ -904,7 +1134,7 @@ function MembershipContent({
               loading={adding}
               disabled={adding || locked || !directKey || !!identityError}
             >
-              Add member
+              {activeIntl().formatMessage(messages.addMember)}
             </Button>
           </form>
         </section>
@@ -918,7 +1148,7 @@ function MembershipContent({
         {method !== "members" && stale && !adding && (
           <div className="flex items-center justify-between gap-3">
             <p role="alert" className="m-0 text-body-sm">
-              {STALE}
+              {staleMessage()}
             </p>
             <Button
               size="sm"
@@ -926,7 +1156,7 @@ function MembershipContent({
               disabled={refreshing}
               onClick={retry}
             >
-              Retry
+              {activeIntl().formatMessage(messages.retry)}
             </Button>
           </div>
         )}

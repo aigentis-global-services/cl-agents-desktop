@@ -10,10 +10,28 @@ import {
   MenuGroupLabel,
   MenuSeparator,
 } from "../../shared/design-system/ui/Menu";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    attention: { id: "watching.attention", defaultMessage: "Attention" },
+    active: { id: "watching.active", defaultMessage: "Active" },
+    paused: { id: "watching.paused", defaultMessage: "Paused" },
+    pause: { id: "watching.pause", defaultMessage: "Pause" },
+    resume: { id: "watching.resume", defaultMessage: "Resume" },
+    delete: { id: "watching.delete", defaultMessage: "Delete" },
+    statusFor: {
+      id: "watching.attentionStatusFor",
+      defaultMessage: "Attention status for {name}",
+    },
+  }),
+);
 
 export function AttentionStatus({
   name,
-  heading = "Attention",
+  heading = activeIntl().formatMessage(messages.attention),
   active,
   pending,
   onChange,
@@ -22,7 +40,7 @@ export function AttentionStatus({
   returnFocus,
   popupRef,
   deleteConfirms = false,
-  label = `Attention status for ${name}`,
+  label = activeIntl().formatMessage(messages.statusFor, { name }),
 }: {
   name: string;
   heading?: string;
@@ -59,7 +77,9 @@ export function AttentionStatus({
                   : "var(--text-subtle)",
               }}
             />
-            {active ? "Active" : "Paused"}
+            {active
+              ? activeIntl().formatMessage(messages.active)
+              : activeIntl().formatMessage(messages.paused)}
           </Button>
         }
       />
@@ -81,7 +101,9 @@ export function AttentionStatus({
             closeOnClick={false}
             onClick={() => onChange(!active)}
           >
-            {active ? "Pause" : "Resume"}
+            {active
+              ? activeIntl().formatMessage(messages.pause)
+              : activeIntl().formatMessage(messages.resume)}
           </MenuItem>
           {onDelete && <MenuSeparator />}
           {onDelete && (
@@ -91,7 +113,7 @@ export function AttentionStatus({
               closeOnClick={deleteConfirms}
               onClick={onDelete}
             >
-              Delete
+              {activeIntl().formatMessage(messages.delete)}
             </MenuItem>
           )}
         </MenuGroup>

@@ -43,6 +43,20 @@
 //   saved from before it switched, is ignored (runner.ts), so it runs on the
 //   recommendation. Pi is never a candidate.
 
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    note: {
+      id: "agents.recommended.note",
+      defaultMessage:
+        "{skipped} isn’t set up on this computer, so this uses {used}.",
+    },
+  }),
+);
+
 export type RecommendedCandidate = Readonly<{
   /** The agent type's id: `codex`, `goose` or `claude-code`. */
   harness: string;
@@ -417,7 +431,7 @@ type RegisteredType = import("./service").RegisteredAgentType;
 export const recommendedNote = (pick: RecommendedPick<RecommendedHarness>) => {
   const [first] = pick.skipped;
   return first
-    ? `${first.title} isn’t set up on this computer, so this uses ${pick.type.title}.`
+    ? t(txt.note, { skipped: first.title, used: pick.type.title })
     : undefined;
 };
 

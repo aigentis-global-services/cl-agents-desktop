@@ -1,5 +1,17 @@
 import { Component, type ReactNode } from "react";
 import type { PanelProps, RegisteredPanel } from "./service";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    title: {
+      id: "navigation.panel.failed",
+      defaultMessage: "This panel couldn’t open",
+    },
+  }),
+);
 
 // Pages own placement and closing; this boundary contains a plugin's render errors.
 export function PanelView({
@@ -32,7 +44,7 @@ class PanelBoundary extends Component<
   render() {
     return this.state.error ? (
       <div role="alert" className="notice">
-        <h3>This panel couldn’t open</h3>
+        <h3>{activeIntl().formatMessage(copy.title)}</h3>
         <p>{this.state.error}</p>
       </div>
     ) : (

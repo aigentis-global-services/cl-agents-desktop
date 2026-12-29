@@ -8,6 +8,23 @@ import {
 } from "../relay/channel-details-protocol";
 import { DEFAULT_TEMPORARY_CHANNEL_TTL_SECONDS } from "../relay/channel-writes";
 import { soloLabels } from "./labels";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    nameTooLong: {
+      id: "solo.lifetime.nameTooLong",
+      defaultMessage: "Use a chat name of at most 120 characters.",
+    },
+    noLongerEditable: {
+      id: "solo.lifetime.noLongerEditable",
+      defaultMessage:
+        "This conversation is no longer an editable Solo chat. Reload its details before changing its name or lifetime.",
+    },
+  }),
+);
 
 /** Presentation only: the details owner rechecks fresh signed edit authority. */
 export function canEditLifetime(
@@ -59,7 +76,7 @@ export function useLifetime({
   const nameError =
     base && normalized
       ? detailsDraftErrors({ ...base, name: normalized }).name
-        ? "Use a chat name of at most 120 characters."
+        ? activeIntl().formatMessage(copy.nameTooLong)
         : undefined
       : undefined;
   const invalid =
@@ -157,7 +174,7 @@ export function useLifetime({
             active.throwIfAborted();
             if (!current.canEdit || !soloLabels(current.labels))
               throw new Error(
-                "This conversation is no longer an editable Solo chat. Reload its details before changing its name or lifetime.",
+                activeIntl().formatMessage(copy.noLongerEditable),
               );
             await details.save(
               current,

@@ -7,6 +7,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { activeIntl } from "../../i18n/intl";
 import { OwnedContribution } from "../../plugins/OwnedContribution";
 import { contributionKey } from "../../features/conversation/ContributionBoundary";
 import { resolveSidebarContext } from "../../features/sidebar/contracts";
@@ -26,6 +27,22 @@ import type {
 } from "../../features/channel-navigation/sidebar-section-components";
 import type { PagesReader, RegisteredPage } from "../../features/pages/service";
 import type { OpenTarget } from "../../features/navigation/targets";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+
+const copy = plain(
+  defineMessages({
+    sidebarOf: { id: "shell.sidebar.of", defaultMessage: "{title} sidebar" },
+    unavailable: {
+      id: "shell.sidebar.unavailable",
+      defaultMessage: "This page’s sidebar is unavailable.",
+    },
+    nav: {
+      id: "shell.sidebar.pageNavigation",
+      defaultMessage: "Page navigation",
+    },
+  }),
+);
 
 const emptyContexts: readonly RegisteredSidebarContext[] = [];
 const emptySources: readonly RegisteredSidebarSectionSource[] = [];
@@ -55,9 +72,15 @@ const pageSource: SidebarSectionSource["component"] = ({ target, render }) => {
           resetIdentity={state.resetIdentity}
           fallback={
             <div className="shell-sidebar-default">
-              <SidebarFrame label={`${state.page.title} sidebar`}>
+              <SidebarFrame
+                label={activeIntl().formatMessage(copy.sidebarOf, {
+                  title: state.page.title,
+                })}
+              >
                 <SidebarList>
-                  <p role="alert">This page’s sidebar is unavailable.</p>
+                  <p role="alert">
+                    {activeIntl().formatMessage(copy.unavailable)}
+                  </p>
                   {state.children}
                 </SidebarList>
               </SidebarFrame>
@@ -135,7 +158,7 @@ export function PrimarySidebar({
     };
   }, [registry, context, adapted]);
   const fallback = (
-    <SidebarContextFrame label="Page navigation">
+    <SidebarContextFrame label={activeIntl().formatMessage(copy.nav)}>
       <SidebarList>{children}</SidebarList>
     </SidebarContextFrame>
   );

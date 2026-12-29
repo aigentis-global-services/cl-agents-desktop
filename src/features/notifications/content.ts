@@ -7,6 +7,33 @@ import { prepareMarkdown } from "../messages/markdown-preparation";
 import { remarkSpoilers } from "../messages/remark-spoilers";
 import { messageLinkParts } from "../messages/message-link-parts";
 import { placeholderCharacters } from "../messages/placeholder-characters";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    mentioned: {
+      id: "notifications.content.mentioned",
+      defaultMessage:
+        "{sender} mentioned you in {isDm, select, true {a direct message} other {#{channel}}}",
+    },
+    dm: {
+      id: "notifications.content.dm",
+      defaultMessage: "{sender} sent you a direct message",
+    },
+    replied: {
+      id: "notifications.content.replied",
+      defaultMessage:
+        "{sender} replied in {isDm, select, true {a direct message} other {#{channel}}}",
+    },
+    newMessage: {
+      id: "notifications.content.newMessage",
+      defaultMessage: "New message",
+    },
+    newLabel: { id: "notifications.newLabel", defaultMessage: "New {label}" },
+  }),
+);
 
 export type NotificationText = Readonly<{ title: string; body: string }>;
 
@@ -156,7 +183,9 @@ export function messagePreview(
   content: string,
   options: PreviewOptions = {},
 ): string {
-  return plainText(content, options) || "New message";
+  return (
+    plainText(content, options) || activeIntl().formatMessage(copy.newMessage)
+  );
 }
 
 /** Plugin text gets the same flattening and bounds; missing text keeps the category fallback. */
@@ -166,7 +195,9 @@ export function pluginNotificationText(
 ): NotificationText {
   return Object.freeze({
     title: shortText(input.title ?? "", 128) || "Colmenis",
-    body: plainText(input.body ?? "") || `New ${label.toLowerCase()}`,
+    body:
+      plainText(input.body ?? "") ||
+      activeIntl().formatMessage(copy.newLabel, { label: label.toLowerCase() }),
   });
 }
 
@@ -182,15 +213,16 @@ export function messageNotificationText(
     shortText(resolvedName ?? profile?.name ?? "", 64) ||
     (message.workflowOwnerId ?? message.authorId).slice(0, 10);
   const sender = message.workflowOwnerId ? workflowLabel(name) : name;
-  const destination =
-    channel?.channelType === "dm"
-      ? "a direct message"
-      : `#${shortText(channel?.name ?? "", 64) || message.channelId.slice(0, 8)}`;
+  const where = {
+    isDm: String(channel?.channelType === "dm"),
+    channel:
+      shortText(channel?.name ?? "", 64) || message.channelId.slice(0, 8),
+  };
   const title =
     category === "mention"
-      ? `${sender} mentioned you in ${destination}`
+      ? activeIntl().formatMessage(copy.mentioned, { sender, ...where })
       : category === "direct"
-        ? `${sender} sent you a direct message`
-        : `${sender} replied in ${destination}`;
+        ? activeIntl().formatMessage(copy.dm, { sender })
+        : activeIntl().formatMessage(copy.replied, { sender, ...where });
   return Object.freeze({ title, body: messagePreview(message.previewContent) });
 }

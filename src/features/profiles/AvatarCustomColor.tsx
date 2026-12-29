@@ -1,6 +1,25 @@
 import { useRef, useState, type PointerEvent } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import styles from "./AvatarCustomColor.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    spectrum: {
+      id: "profiles.avatar.colorSpectrum",
+      defaultMessage: "Color spectrum",
+    },
+    valueText: {
+      id: "profiles.avatar.colorValue",
+      defaultMessage:
+        "{saturation}% saturation, {brightness}% brightness. Use left and right for saturation, up and down for brightness.",
+    },
+    hue: { id: "profiles.avatar.colorHue", defaultMessage: "Color hue" },
+    use: { id: "profiles.avatar.useColor", defaultMessage: "Use color" },
+  }),
+);
 
 const clamp = (value: number) => Math.max(0, Math.min(100, value));
 
@@ -75,11 +94,14 @@ export function AvatarCustomColor({
         className={styles.spectrum}
         role="slider"
         tabIndex={0}
-        aria-label="Color spectrum"
+        aria-label={activeIntl().formatMessage(copy.spectrum)}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(hsv.saturation)}
-        aria-valuetext={`${Math.round(hsv.saturation)}% saturation, ${Math.round(hsv.value)}% brightness. Use left and right for saturation, up and down for brightness.`}
+        aria-valuetext={activeIntl().formatMessage(copy.valueText, {
+          saturation: Math.round(hsv.saturation),
+          brightness: Math.round(hsv.value),
+        })}
         style={{ backgroundColor: `hsl(${hsv.hue}, 100%, 50%)` }}
         onPointerDown={(event) => {
           if (event.button !== 0) return;
@@ -138,11 +160,11 @@ export function AvatarCustomColor({
         max={360}
         step={1}
         value={hsv.hue}
-        aria-label="Color hue"
+        aria-label={activeIntl().formatMessage(copy.hue)}
         onChange={(event) => update({ hue: Number(event.target.value) })}
       />
       <Button variant="subtle" onClick={onClose}>
-        Use color
+        {activeIntl().formatMessage(copy.use)}
       </Button>
     </div>
   );

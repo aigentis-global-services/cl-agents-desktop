@@ -1,5 +1,21 @@
 import { Component, createRef } from "react";
 import { Button } from "../shared/design-system/ui/Button";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    notLoaded: {
+      id: "changesets.transcriptNotLoaded",
+      defaultMessage: "Earlier activity is not loaded.",
+    },
+    loadEarlier: {
+      id: "changesets.transcriptLoadEarlier",
+      defaultMessage: "Load earlier activity",
+    },
+  }),
+);
 
 type FocusTarget = { refresh: HTMLButtonElement; focusVisible: boolean };
 
@@ -50,7 +66,7 @@ export class TranscriptPreviewNotice extends Component<{
     if (!this.props.partial) return null;
     return (
       <div className="text-body-sm text-subtle">
-        Earlier activity is not loaded.{" "}
+        {activeIntl().formatMessage(messages.notLoaded)}{" "}
         <Button
           ref={this.load}
           variant="plain"
@@ -58,7 +74,7 @@ export class TranscriptPreviewNotice extends Component<{
           loading={this.props.loading ?? false}
           onClick={this.props.onLoad}
         >
-          Load earlier activity
+          {activeIntl().formatMessage(messages.loadEarlier)}
         </Button>
       </div>
     );

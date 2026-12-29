@@ -31,6 +31,69 @@ import {
 } from "./workspace";
 import { WorkspaceFields } from "./WorkspaceFields";
 import styles from "./WorkspaceSettings.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    unavailable: {
+      id: "solo.newWorkspace.unavailable",
+      defaultMessage: "Workspace defaults are unavailable.",
+    },
+    defaultsChanged: {
+      id: "solo.newWorkspace.defaultsChanged",
+      defaultMessage:
+        "Workspace defaults changed. Close this dialog and review Workspace settings.",
+    },
+    createFailed: {
+      id: "solo.newWorkspace.createFailed",
+      defaultMessage: "Workspace could not be created. Try again.",
+    },
+    moveTitle: {
+      id: "solo.newWorkspace.moveTitle",
+      defaultMessage: "Move to new workspace",
+    },
+    title: { id: "solo.newWorkspace.title", defaultMessage: "New workspace" },
+    description: {
+      id: "solo.newWorkspace.description",
+      defaultMessage: "Set defaults for new conversations.",
+    },
+    close: { id: "solo.newWorkspace.close", defaultMessage: "Close" },
+    cancel: { id: "solo.newWorkspace.cancel", defaultMessage: "Cancel" },
+    retry: { id: "solo.newWorkspace.retry", defaultMessage: "Retry" },
+    createMove: {
+      id: "solo.newWorkspace.createMove",
+      defaultMessage: "Create and move",
+    },
+    create: { id: "solo.newWorkspace.create", defaultMessage: "Create" },
+    name: { id: "solo.newWorkspace.name", defaultMessage: "Name" },
+    template: {
+      id: "solo.newWorkspace.template",
+      defaultMessage: "Start from a template",
+    },
+    custom: {
+      id: "solo.newWorkspace.custom",
+      defaultMessage: "Custom settings",
+    },
+    kept: {
+      id: "solo.newWorkspace.kept",
+      defaultMessage: "Name, folders and instructions are kept for the retry.",
+    },
+    prefsUnavailable: {
+      id: "solo.newWorkspace.prefsUnavailable",
+      defaultMessage: "Saved workspace preferences are unavailable.",
+    },
+    retryPrefs: {
+      id: "solo.newWorkspace.retryPrefs",
+      defaultMessage: "Retry preferences",
+    },
+    unsaved: {
+      id: "solo.newWorkspace.unsaved",
+      defaultMessage: "Your new workspace has unsaved changes.",
+    },
+  }),
+);
 
 const noSubscription = () => () => {};
 
@@ -142,7 +205,9 @@ export function NewWorkspace({
         await session.channelKit.refresh();
         const state = session.channelKit.snapshot();
         if (state.status !== "ready")
-          throw new Error(state.error ?? "Workspace defaults are unavailable.");
+          throw new Error(
+            state.error ?? activeIntl().formatMessage(copy.unavailable),
+          );
         const existing = state.entries.find(
           (entry) =>
             entry.record.value.type === "template" &&
@@ -154,9 +219,7 @@ export function NewWorkspace({
             JSON.stringify(existing.record.value) !== JSON.stringify(template))
         ) {
           setConflict(true);
-          throw new Error(
-            "Workspace defaults changed. Close this dialog and review Workspace settings.",
-          );
+          throw new Error(activeIntl().formatMessage(copy.defaultsChanged));
         }
         if (!existing)
           await session.channelKit.save(
@@ -175,7 +238,7 @@ export function NewWorkspace({
       setError(
         reason instanceof Error
           ? reason.message
-          : "Workspace could not be created. Try again.",
+          : activeIntl().formatMessage(copy.createFailed),
       );
     } finally {
       pending.current = false;
@@ -207,15 +270,21 @@ export function NewWorkspace({
       preventClose={busy}
       // A partly created workspace keeps its retry state; never drop it on a stray click.
       dismissOnOutsideClick={false}
-      title={moveConversation ? "Move to new workspace" : "New workspace"}
-      description="Set defaults for new conversations."
+      title={
+        moveConversation
+          ? activeIntl().formatMessage(copy.moveTitle)
+          : activeIntl().formatMessage(copy.title)
+      }
+      description={activeIntl().formatMessage(copy.description)}
       height="stable-tall"
       initialFocus={input}
       finalFocus={finalFocus}
       actions={
         <>
           <Button disabled={busy} onClick={() => setOpen(false)}>
-            {submitted ? "Close" : "Cancel"}
+            {submitted
+              ? activeIntl().formatMessage(copy.close)
+              : activeIntl().formatMessage(copy.cancel)}
           </Button>
           {!conflict && (
             <Button
@@ -230,10 +299,10 @@ export function NewWorkspace({
               }
             >
               {submitted
-                ? "Retry"
+                ? activeIntl().formatMessage(copy.retry)
                 : moveConversation
-                  ? "Create and move"
-                  : "Create"}
+                  ? activeIntl().formatMessage(copy.createMove)
+                  : activeIntl().formatMessage(copy.create)}
             </Button>
           )}
         </>
@@ -248,7 +317,7 @@ export function NewWorkspace({
           void submit();
         }}
       >
-        <Field label="Name">
+        <Field label={activeIntl().formatMessage(copy.name)}>
           <SidebarSectionEmojiInput
             session={session}
             scope={session.scope}
@@ -270,7 +339,7 @@ export function NewWorkspace({
         {templates.length > 0 && (
           <>
             <Select
-              label="Start from a template"
+              label={activeIntl().formatMessage(copy.template)}
               variant="field"
               value={selectedTemplate}
               disabled={busy || submitted}
@@ -278,7 +347,10 @@ export function NewWorkspace({
                 {
                   label: "",
                   options: [
-                    { value: "", label: "Custom settings" },
+                    {
+                      value: "",
+                      label: activeIntl().formatMessage(copy.custom),
+                    },
                     ...templates.map((template) => ({
                       value: template.id,
                       label: template.name,
@@ -313,23 +385,23 @@ export function NewWorkspace({
           instructionScope="workspace"
         />
         {submitted && !busy && !conflict && (
-          <p role="status">
-            Name, folders and instructions are kept for the retry.
-          </p>
+          <p role="status">{activeIntl().formatMessage(copy.kept)}</p>
         )}
         {error && <p role="alert">{error}</p>}
         {!writable && !busy && (
           <>
-            <p role="status">Saved workspace preferences are unavailable.</p>
+            <p role="status">
+              {activeIntl().formatMessage(copy.prefsUnavailable)}
+            </p>
             <Button onClick={() => void preferences.refresh()}>
-              Retry preferences
+              {activeIntl().formatMessage(copy.retryPrefs)}
             </Button>
           </>
         )}
       </form>
       {confirmDiscard && (
         <DiscardChanges
-          description="Your new workspace has unsaved changes."
+          description={activeIntl().formatMessage(copy.unsaved)}
           onKeep={() => setConfirmDiscard(false)}
           onDiscard={() => setOpen(false)}
         />

@@ -7,6 +7,67 @@ import { sameAgent } from "../agents/AgentManage";
 import { splitPartition } from "../relay/partition";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
 import { Button } from "../../shared/design-system/ui/Button";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    thisCommunity: {
+      id: "messages.bringAgents.thisCommunity",
+      defaultMessage: "this community",
+    },
+    otherCommunity: {
+      id: "messages.bringAgents.otherCommunity",
+      defaultMessage: "its other community",
+    },
+    inReviewed: {
+      id: "messages.bringAgents.inReviewed",
+      defaultMessage:
+        "{count, plural, one {{names} is} other {{names} are}} in {here}",
+    },
+    bringTitle: {
+      id: "messages.bringAgents.bringTitle",
+      defaultMessage: "Bring {names} into {here}?",
+    },
+    dontSend: {
+      id: "messages.bringAgents.dontSend",
+      defaultMessage: "Don't send",
+    },
+    dontBring: {
+      id: "messages.bringAgents.dontBring",
+      defaultMessage: "Don't bring",
+    },
+    send: { id: "messages.bringAgents.send", defaultMessage: "Send" },
+    bringThem: {
+      id: "messages.bringAgents.bringThem",
+      defaultMessage: "Bring them here",
+    },
+    bringIt: {
+      id: "messages.bringAgents.bringIt",
+      defaultMessage: "Bring it here",
+    },
+    errorKept: {
+      id: "messages.bringAgents.errorKept",
+      defaultMessage: "{error} Your draft is kept.",
+    },
+    errorKeptBrought: {
+      id: "messages.bringAgents.errorKeptBrought",
+      defaultMessage:
+        "{error} Your draft is kept. {count, plural, one {{names} is} other {{names} are}} now in {here}.",
+    },
+    describeReviewed: {
+      id: "messages.bringAgents.describeReviewed",
+      defaultMessage:
+        "{count, plural, one {It is} other {They are}} now in this community. Send your message, or keep your draft.",
+    },
+    describe: {
+      id: "messages.bringAgents.describe",
+      defaultMessage:
+        "{count, plural, one {{name} is in {other}. Bringing it here adds the same agent.} other {They are in {other}. Bringing them here adds the same agents.}} {same}{canAdd, select, yes {} other { You cannot add people to this channel, so {count, plural, one {it} other {they}} will not be added to it.}}",
+    },
+  }),
+);
 
 const sentence = (text: string) => text.replace(/\.?$/, ".");
 const named = (agents: readonly Agent[]) =>
@@ -47,7 +108,7 @@ export function useBringAgents(
   const here =
     (pending &&
       communityHost(splitPartition(session.scope)?.communityOrigin ?? "")) ??
-    "this community";
+    activeIntl().formatMessage(uiText.thisCommunity);
   async function bring() {
     if (!pending || !agents || working.current) return;
     working.current = true;
@@ -140,8 +201,15 @@ export function useBringAgents(
         title={
           pending &&
           (pending.reviewed
-            ? `${named(pending.agents)} ${many ? "are" : "is"} in ${here}`
-            : `Bring ${named(pending.agents)} into ${here}?`)
+            ? activeIntl().formatMessage(uiText.inReviewed, {
+                names: named(pending.agents),
+                count: pending.agents.length,
+                here,
+              })
+            : activeIntl().formatMessage(uiText.bringTitle, {
+                names: named(pending.agents),
+                here,
+              }))
         }
         description={
           pending && describe(pending.agents, canAdd, !!pending.reviewed)
@@ -162,7 +230,9 @@ export function useBringAgents(
               disabled={pending?.busy}
               onClick={() => pending?.finish(null)}
             >
-              {pending?.reviewed ? "Don't send" : "Don't bring"}
+              {pending?.reviewed
+                ? activeIntl().formatMessage(uiText.dontSend)
+                : activeIntl().formatMessage(uiText.dontBring)}
             </Button>
             <Button
               type="button"
@@ -176,10 +246,10 @@ export function useBringAgents(
               }
             >
               {pending?.reviewed
-                ? "Send"
+                ? activeIntl().formatMessage(uiText.send)
                 : many
-                  ? "Bring them here"
-                  : "Bring it here"}
+                  ? activeIntl().formatMessage(uiText.bringThem)
+                  : activeIntl().formatMessage(uiText.bringIt)}
             </Button>
           </>
         }
@@ -189,10 +259,16 @@ export function useBringAgents(
         ) : null}
         {pending?.error ? (
           <p role="alert">
-            {pending.error} Your draft is kept.
             {brought.length
-              ? ` ${named(brought)} ${brought.length > 1 ? "are" : "is"} now in ${here}.`
-              : ""}
+              ? activeIntl().formatMessage(uiText.errorKeptBrought, {
+                  error: pending.error,
+                  names: named(brought),
+                  count: brought.length,
+                  here,
+                })
+              : activeIntl().formatMessage(uiText.errorKept, {
+                  error: pending.error,
+                })}
           </p>
         ) : null}
       </Dialog>
@@ -207,21 +283,23 @@ function describe(
 ) {
   const many = agents.length > 1;
   if (reviewed)
-    return `${many ? "They are" : "It is"} now in this community. Send your message, or keep your draft.`;
+    return activeIntl().formatMessage(uiText.describeReviewed, {
+      count: agents.length,
+    });
   const other = [
     ...new Set(
       agents.map(
-        (agent) => communityHost(agent.relay) ?? "its other community",
+        (agent) =>
+          communityHost(agent.relay) ??
+          activeIntl().formatMessage(uiText.otherCommunity),
       ),
     ),
   ].join(", ");
-  return `${
-    many
-      ? `They are in ${other}. Bringing them here adds the same agents. ${sameAgent(true)}`
-      : `${agents[0]?.name} is in ${other}. Bringing it here adds the same agent. ${sameAgent()}`
-  }${
-    canAdd
-      ? ""
-      : ` You cannot add people to this channel, so ${many ? "they" : "it"} will not be added to it.`
-  }`;
+  return activeIntl().formatMessage(uiText.describe, {
+    count: agents.length,
+    name: agents[0]?.name ?? "",
+    other,
+    same: many ? sameAgent(true) : sameAgent(),
+    canAdd: canAdd ? "yes" : "no",
+  });
 }

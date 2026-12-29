@@ -4,6 +4,24 @@ import {
   type CategorySounds,
   type SoundName,
 } from "./sound";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    restore: {
+      id: "notifications.preferences.restoreFailed",
+      defaultMessage:
+        "Notification preferences could not be restored. Alerts are paused; retry loading your settings.",
+    },
+    save: {
+      id: "notifications.preferences.saveFailed",
+      defaultMessage:
+        "These notification choices are active, but could not be saved on this device. Retry saving.",
+    },
+  }),
+);
 
 /** Desired account-local policy is separate from system permission. */
 export const NOTIFICATION_CATEGORIES = [
@@ -110,8 +128,7 @@ export function createNotificationPreferences(
       // Never turn alerts on because stored off intent could not be read.
       state = {
         preferences: { ...DEFAULT_NOTIFICATION_PREFERENCES, enabled: false },
-        error:
-          "Notification preferences could not be restored. Alerts are paused; retry loading your settings.",
+        error: activeIntl().formatMessage(copy.restore),
       };
     }
     notify();
@@ -150,8 +167,7 @@ export function createNotificationPreferences(
         if (!host) throw new Error("No browser storage");
         host.localStorage.setItem(key(), JSON.stringify(preferences));
       } catch {
-        error =
-          "These notification choices are active, but could not be saved on this device. Retry saving.";
+        error = activeIntl().formatMessage(copy.save);
       }
       // An off action takes effect even if persistence fails. Permission completion never changes it.
       state = { preferences, error };

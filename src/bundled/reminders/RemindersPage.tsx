@@ -66,6 +66,8 @@ import {
   TIME_PRESETS,
   dueDateLabel,
   dueLabel,
+  dueShortLabel,
+  groupTitle,
   endOfToday,
   groupReminders,
   isDisplayable,
@@ -76,6 +78,99 @@ import { scopeOf, useReminders } from "./react";
 import styles from "./Reminders.module.css";
 import { avatarMedia } from "../../shared/avatar-source";
 import { channelText } from "../../features/channels/channel-icon";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    updateFailed: {
+      id: "reminders.updateFailed",
+      defaultMessage: "The reminder could not be updated. Try again.",
+    },
+    convFailed: {
+      id: "reminders.conversationOpenFailed",
+      defaultMessage: "This conversation could not be opened.",
+    },
+    msgFailed: {
+      id: "reminders.messageOpenFailed",
+      defaultMessage: "This message could not be opened.",
+    },
+    connectFailed: {
+      id: "reminders.couldNotConnect",
+      defaultMessage: "Could not connect.",
+    },
+    connect: {
+      id: "reminders.connectToSee",
+      defaultMessage: "Connect to a community to see your reminders.",
+    },
+    loading: { id: "reminders.loading", defaultMessage: "Loading reminders…" },
+    title: { id: "reminders.title", defaultMessage: "Reminders" },
+    someFailed: {
+      id: "reminders.someNotLoaded",
+      defaultMessage: "Some reminders could not be loaded.",
+    },
+    retry: { id: "reminders.retry", defaultMessage: "Retry reminders" },
+    unknownSender: {
+      id: "reminders.unknownSender",
+      defaultMessage: "Unknown sender",
+    },
+    reminder: { id: "reminders.reminder", defaultMessage: "Reminder" },
+    dm: { id: "reminders.directMessage", defaultMessage: "Direct message" },
+    caughtUp: {
+      id: "reminders.caughtUp",
+      defaultMessage: "You're all caught up",
+    },
+    none: { id: "reminders.none", defaultMessage: "No reminders yet" },
+    hint: {
+      id: "reminders.emptyHint",
+      defaultMessage:
+        "Choose Remind me from any message's menu to bring it back here when it matters.",
+    },
+    done: { id: "reminders.done", defaultMessage: "Done" },
+    doneAgo: { id: "reminders.doneAgo", defaultMessage: "Done {time}" },
+    markDone: {
+      id: "reminders.markDone",
+      defaultMessage: "Mark done: {sender}",
+    },
+    completed: { id: "reminders.completed", defaultMessage: "Completed" },
+    openFrom: {
+      id: "reminders.openMessageFrom",
+      defaultMessage: "Open message from {sender}",
+    },
+    snooze: { id: "reminders.snooze", defaultMessage: "Snooze" },
+    again: { id: "reminders.remindAgain", defaultMessage: "Remind me again" },
+    snoozeFor: {
+      id: "reminders.snoozeFor",
+      defaultMessage: "{action}: {sender}",
+    },
+    openConv: {
+      id: "reminders.openConversationLabel",
+      defaultMessage: "Open conversation: {name}",
+    },
+    openConvTitle: {
+      id: "reminders.openConversation",
+      defaultMessage: "Open conversation",
+    },
+    openConvIn: {
+      id: "reminders.openConversationIn",
+      defaultMessage: "Open conversation · {context}",
+    },
+    moreFor: {
+      id: "reminders.moreActionsFor",
+      defaultMessage: "More actions: {sender}",
+    },
+    more: { id: "reminders.moreActions", defaultMessage: "More actions" },
+    openMessage: {
+      id: "reminders.openMessage",
+      defaultMessage: "Open message",
+    },
+    cancelReminder: {
+      id: "reminders.cancelReminder",
+      defaultMessage: "Cancel reminder",
+    },
+  }),
+);
 
 type Clock = { subscribe(listener: () => void): () => void; read(): number };
 
@@ -109,7 +204,7 @@ export function RemindersPage({
   const run = (action: Promise<unknown>) => {
     setError(undefined);
     action.catch(() =>
-      setError("The reminder could not be updated. Try again."),
+      setError(activeIntl().formatMessage(messages.updateFailed)),
     );
   };
   const open = (reminder: Reminder, conversation = false) => {
@@ -128,17 +223,17 @@ export function RemindersPage({
         if (result.status === "failed")
           setError(
             conversation
-              ? "This conversation could not be opened."
-              : "This message could not be opened.",
+              ? activeIntl().formatMessage(messages.convFailed)
+              : activeIntl().formatMessage(messages.msgFailed),
           );
       });
   };
   const status = !reminders
     ? connection.status === "error"
-      ? (connection.error ?? "Could not connect.")
-      : "Connect to a community to see your reminders."
+      ? (connection.error ?? activeIntl().formatMessage(messages.connectFailed))
+      : activeIntl().formatMessage(messages.connect)
     : state.status === "loading" && !state.hydrated
-      ? "Loading reminders…"
+      ? activeIntl().formatMessage(messages.loading)
       : undefined;
   // Any failed read, first or later, keeps Retry up beside whatever list we
   // have until a read succeeds; live arrivals never clear it.
@@ -165,7 +260,7 @@ export function RemindersPage({
   }, [showRetry]);
   return (
     <div className="h-full min-h-0">
-      <FullPageSurface aria-label="Reminders">
+      <FullPageSurface aria-label={activeIntl().formatMessage(messages.title)}>
         <div
           ref={page}
           tabIndex={-1}
@@ -175,7 +270,7 @@ export function RemindersPage({
           <PanelHeader
             title={
               <PanelHeaderLabel
-                title="Reminders"
+                title={activeIntl().formatMessage(messages.title)}
                 icon={<AlarmIcon size="1rem" />}
               />
             }
@@ -187,13 +282,13 @@ export function RemindersPage({
           )}
           {reminders && showRetry && (
             <div role="alert" className={styles.notice}>
-              <p>Some reminders could not be loaded.</p>
+              <p>{activeIntl().formatMessage(messages.someFailed)}</p>
               <Button
                 ref={retryButton}
                 loading={busy}
                 onClick={() => retry(reminders)}
               >
-                Retry reminders
+                {activeIntl().formatMessage(messages.retry)}
               </Button>
             </div>
           )}
@@ -264,7 +359,7 @@ function ReminderSections({
       (
         next ??
         sections.current?.querySelector<HTMLElement>(
-          '[aria-label="Done"] button',
+          `[aria-label="${activeIntl().formatMessage(messages.done)}"] button`,
         )
       )?.focus();
     }
@@ -308,13 +403,15 @@ function ReminderSections({
     const sender = author
       ? name(
           author,
-          profile?.name ?? formatPublicKey(author) ?? "Unknown sender",
+          profile?.name ??
+            formatPublicKey(author) ??
+            activeIntl().formatMessage(messages.unknownSender),
           channel?.members,
         )
-      : "Reminder";
+      : activeIntl().formatMessage(messages.reminder);
     const context =
       channel?.channelType === "dm"
-        ? "Direct message"
+        ? activeIntl().formatMessage(messages.dm)
         : channel?.name
           ? channelText(channel)
           : undefined;
@@ -339,7 +436,7 @@ function ReminderSections({
             <Avatar
               size="small"
               alt=""
-              fallback="Reminder"
+              fallback={activeIntl().formatMessage(messages.reminder)}
               fallbackContent={<AlarmIcon size={18} />}
               shape="squircle"
             />
@@ -388,13 +485,13 @@ function ReminderSections({
                   initial={false}
                   exit={{ opacity: 0 }}
                   key={group.label}
-                  aria-label={group.label}
+                  aria-label={groupTitle(group.label)}
                   className={styles.group}
                 >
                   <InlineHeader
                     title={
                       <span className={styles.groupHeading}>
-                        {group.label}
+                        {groupTitle(group.label)}
                         <span className="text-caption text-subtle">
                           {group.reminders.length}
                         </span>
@@ -412,8 +509,12 @@ function ReminderSections({
               <motion.div key="empty" layout="position" initial={false}>
                 <EmptyState
                   icon={<AlarmIcon size={24} />}
-                  title={done ? "You're all caught up" : "No reminders yet"}
-                  description="Choose Remind me from any message's menu to bring it back here when it matters."
+                  title={
+                    done
+                      ? activeIntl().formatMessage(messages.caughtUp)
+                      : activeIntl().formatMessage(messages.none)
+                  }
+                  description={activeIntl().formatMessage(messages.hint)}
                 />
               </motion.div>
             )}
@@ -422,7 +523,7 @@ function ReminderSections({
                 key="done"
                 layout="position"
                 initial={false}
-                aria-label="Done"
+                aria-label={activeIntl().formatMessage(messages.done)}
                 className={styles.group}
               >
                 <Accordion
@@ -432,7 +533,7 @@ function ReminderSections({
                       value: "done",
                       title: (
                         <span className={styles.groupHeading}>
-                          Done{" "}
+                          {activeIntl().formatMessage(messages.done)}{" "}
                           <span className="text-caption text-subtle">
                             {done.length}
                           </span>
@@ -526,7 +627,9 @@ function ReminderRow({
     isDisplayable(reminder.notBefore)
       ? dueLabel(reminder.notBefore, now)
       : reminder.status === "done"
-        ? `Done ${relativeTimestamp(reminder.createdAt, now)}`
+        ? activeIntl().formatMessage(messages.doneAgo, {
+            time: relativeTimestamp(reminder.createdAt, now),
+          })
         : undefined;
   const due =
     pending &&
@@ -537,13 +640,12 @@ function ReminderRow({
         data-overdue={overdue || undefined}
         dateTime={new Date(reminder.notBefore * 1000).toISOString()}
       >
-        {`Due ${dueDateLabel(reminder.notBefore, now)
-          .replace(/^Today /, "")
-          .replace(/^Tomorrow/, "tomorrow")
-          .replace(/^Yesterday/, "yesterday")}`}
+        {dueShortLabel(reminder.notBefore, now)}
       </time>
     ) : reminder.status === "done" ? (
-      <span className="text-caption text-subtle">Done</span>
+      <span className="text-caption text-subtle">
+        {activeIntl().formatMessage(messages.done)}
+      </span>
     ) : null;
   const snoozeItems = TIME_PRESETS.map((preset) => (
     <MenuItem
@@ -551,7 +653,7 @@ function ReminderRow({
       disabled={busy}
       onClick={() => update(() => reminders.snooze(reminder.id, preset.at()))}
     >
-      {preset.label}
+      {activeIntl().formatMessage(preset.message)}
       <MenuTrailing>{presetHint(preset.at(), now)}</MenuTrailing>
     </MenuItem>
   ));
@@ -595,7 +697,11 @@ function ReminderRow({
         <span className={styles.completion}>
           {pending ? (
             <Checkbox
-              label={<span className="sr-only">Mark done: {sender}</span>}
+              label={
+                <span className="sr-only">
+                  {activeIntl().formatMessage(messages.markDone, { sender })}
+                </span>
+              }
               checked={completing}
               disabled={busy}
               onCheckedChange={() => {
@@ -606,14 +712,16 @@ function ReminderRow({
           ) : (
             <CheckIcon
               size={20}
-              aria-label="Completed"
+              aria-label={activeIntl().formatMessage(messages.completed)}
               className="text-subtle"
             />
           )}
         </span>
         {open ? (
           <NavigationItem
-            aria-label={`Open message from ${sender}`}
+            aria-label={activeIntl().formatMessage(messages.openFrom, {
+              sender,
+            })}
             aria-describedby={[
               preview && `${id}-preview`,
               note && `${id}-note`,
@@ -635,8 +743,15 @@ function ReminderRow({
                   size="sm"
                   variant={overdue ? "attention" : "ghost"}
                   disabled={busy}
-                  aria-label={`${pending ? "Snooze" : "Remind me again"}: ${sender}`}
-                  title={pending ? "Snooze" : "Remind me again"}
+                  aria-label={activeIntl().formatMessage(messages.snoozeFor, {
+                    action: activeIntl().formatMessage(
+                      pending ? messages.snooze : messages.again,
+                    ),
+                    sender,
+                  })}
+                  title={activeIntl().formatMessage(
+                    pending ? messages.snooze : messages.again,
+                  )}
                 >
                   {due ?? <AlarmIcon size={16} aria-hidden="true" />}
                 </Button>
@@ -654,8 +769,14 @@ function ReminderRow({
           {openConversation ? (
             <IconButton
               variant="avatar"
-              aria-label={`Open conversation: ${context ?? sender}`}
-              title={`Open conversation${context ? ` · ${context}` : ""}`}
+              aria-label={activeIntl().formatMessage(messages.openConv, {
+                name: context ?? sender,
+              })}
+              title={
+                context
+                  ? activeIntl().formatMessage(messages.openConvIn, { context })
+                  : activeIntl().formatMessage(messages.openConvTitle)
+              }
               icon={avatar}
               onClick={openConversation}
             />
@@ -673,8 +794,10 @@ function ReminderRow({
                   <IconButton
                     hint="familiar"
                     disabled={busy}
-                    aria-label={`More actions: ${sender}`}
-                    title="More actions"
+                    aria-label={activeIntl().formatMessage(messages.moreFor, {
+                      sender,
+                    })}
+                    title={activeIntl().formatMessage(messages.more)}
                     icon={<DotsThreeIcon size={16} />}
                   />
                 }
@@ -688,7 +811,7 @@ function ReminderRow({
                     <MenuIcon>
                       <ArrowSquareOutIcon size={16} />
                     </MenuIcon>
-                    Open message
+                    {activeIntl().formatMessage(messages.openMessage)}
                   </MenuItem>
                 )}
                 {open && pending && <MenuSeparator />}
@@ -701,7 +824,7 @@ function ReminderRow({
                     <MenuIcon>
                       <XIcon size={16} />
                     </MenuIcon>
-                    Cancel reminder
+                    {activeIntl().formatMessage(messages.cancelReminder)}
                   </MenuItem>
                 )}
               </MenuPopup>

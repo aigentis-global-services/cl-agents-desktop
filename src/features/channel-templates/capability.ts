@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import type { RelayReader } from "../relay/reader";
 import { isTransientFailure } from "../relay/errors";
 import type { RelayEvent, ReadFilter } from "../relay/events";
@@ -93,7 +94,7 @@ export function createChannelKit({
   async function readLegacyGroups(
     active: AbortSignal,
   ): Promise<Groups | undefined> {
-    if (!host) throw new Error("Saved chat workspaces are unavailable");
+    if (!host) throw new Error(t(m["capability.workspacesUnavailable"]));
     const d = legacyWorkspaceRecipeCoordinate(community);
     const event = selectedHead(
       await fresh(
@@ -114,10 +115,10 @@ export function createChannelKit({
     const decoded = await host.decode([event], active);
     active.throwIfAborted();
     if (decoded.length !== 1 || decoded[0]?.eventId !== event.id)
-      throw new Error("Saved chat workspaces could not be verified");
+      throw new Error(t(m["capability.workspacesUnverified"]));
     const record = parseKitRecord(decoded[0].record, community);
     if (record.value.type !== "groups" || coordinate(record) !== d)
-      throw new Error("Saved chat workspaces could not be verified");
+      throw new Error(t(m["capability.workspacesUnverified"]));
     if (!record.deleted) return record.value;
   }
   /** `after: true` never joins a read that began before this call, so the
@@ -146,9 +147,7 @@ export function createChannelKit({
           },
         ]);
         if (events.length >= 500)
-          throw new Error(
-            "Recipe catalog reached its read limit; no partial catalog will be used",
-          );
+          throw new Error(t(m["capability.catalogLimit"]));
         const heads = new Map<string, RelayEvent>();
         for (const event of events) {
           const d = event.tags.find((t) => t[0] === "d")?.[1];
@@ -228,17 +227,11 @@ export function createChannelKit({
     try {
       if (await landed(id)) return;
       const saved = queued(id);
-      if (!replayable(saved))
-        throw new Error(
-          "This operation could not be confirmed and is too old to replay. Keep your draft and inspect the current result before making a new save.",
-        );
+      if (!replayable(saved)) throw new Error(t(m["capability.tooOld"]));
       // A proven Canvas CAS refusal cannot become valid by replaying these bytes.
       if (isDefinitiveCanvasConflict(saved)) throw new Error(saved.error);
       await delivered(id);
-      if (!(await landed(id)))
-        throw new Error(
-          "Save is awaiting exact relay confirmation; your draft is kept",
-        );
+      if (!(await landed(id))) throw new Error(t(m["capability.awaiting"]));
     } catch (error) {
       const failed = queued(id);
       if (outbox && isDefinitiveCanvasConflict(failed)) {
@@ -256,15 +249,12 @@ export function createChannelKit({
     target: string,
     run: () => Promise<T>,
   ) {
-    if (!navigator.locks) throw new Error("Window ownership is unavailable.");
+    if (!navigator.locks) throw new Error(t(m["capability.windowOwnership"]));
     return navigator.locks.request(
       `colmenis-save:${community}:${viewer}:${kind}:${target}`,
       { ifAvailable: true },
       (lock) => {
-        if (!lock)
-          throw new Error(
-            "An earlier save is still sending. Try again in a moment.",
-          );
+        if (!lock) throw new Error(t(m["capability.earlierSending"]));
         return run();
       },
     );
@@ -273,7 +263,7 @@ export function createChannelKit({
    * itself, so once the caller's fresh head check passes, this save replaces
    * it in the same journal write. Only a save that is still sending blocks. */
   async function send(input: Parameters<Outbox["send"]>[0]) {
-    if (!outbox) throw new Error("Saving is unavailable");
+    if (!outbox) throw new Error(t(m["capability.savingUnavailable"]));
     const tagValue = (tags: string[][], name: string) =>
       tags.find(([key]) => key === name)?.[1];
     const earlier = (local?.snapshot() ?? []).filter(
@@ -285,12 +275,9 @@ export function createChannelKit({
         delivery !== "seen",
     );
     if (earlier.some((e) => e.delivery === "sending"))
-      throw new Error(
-        "An earlier save is still sending. Try again in a moment.",
-      );
+      throw new Error(t(m["capability.earlierSending"]));
     if (!earlier.length) return outbox.send(input);
-    if (!outbox.replace)
-      throw new Error("This connection cannot replace a failed save.");
+    if (!outbox.replace) throw new Error(t(m["capability.cannotReplace"]));
     return outbox.replace(
       input,
       earlier.map((e) => e.event.id),
@@ -314,7 +301,7 @@ export function createChannelKit({
       : signal;
     preparing.throwIfAborted();
     if (!host || !outbox || saving.has(d))
-      throw new Error("Recipe saving is unavailable or already in progress");
+      throw new Error(t(m["capability.recipeBusy"]));
     saving.add(d);
     try {
       await ready;
@@ -349,14 +336,10 @@ export function createChannelKit({
           const current = await head(preparing);
           preparing.throwIfAborted();
           if (current?.id !== expected)
-            throw new Error(
-              "This saved recipe changed. Refresh the catalog and review your draft before replacing it.",
-            );
+            throw new Error(t(m["capability.recipeChanged"]));
           // Replaceable records use seconds. Do not create an ambiguous equal-time replacement.
           if (current && current.created_at >= Math.floor(Date.now() / 1000))
-            throw new Error(
-              "Please wait a second before saving this recipe again",
-            );
+            throw new Error(t(m["capability.waitRecipe"]));
           const content = await host.prepare(record, preparing);
           preparing.throwIfAborted();
           id = await send({
@@ -371,9 +354,7 @@ export function createChannelKit({
         }
         await confirm(id);
         if ((await head())?.id !== id)
-          throw new Error(
-            "Another recipe save is selected. Your draft is kept; refresh and review before saving again.",
-          );
+          throw new Error(t(m["capability.anotherSelected"]));
         return id;
       });
     } finally {
@@ -428,7 +409,7 @@ export function createChannelKit({
     async read(channel: string, { strong = true }: { strong?: boolean } = {}) {
       signal.throwIfAborted();
       if (!canRead(channel))
-        throw new Error("Canvas is unavailable after channel access changed");
+        throw new Error(t(m["capability.canvasAccessChanged"]));
       return selectedHead(
         (
           await fresh([
@@ -448,7 +429,7 @@ export function createChannelKit({
     ): Promise<CanvasHistoryPage> {
       signal.throwIfAborted();
       if (!canRead(channel))
-        throw new Error("Canvas is unavailable after channel access changed");
+        throw new Error(t(m["capability.canvasAccessChanged"]));
       const rows = await fresh([
         {
           kinds: [40100],
@@ -459,7 +440,7 @@ export function createChannelKit({
       ]);
       signal.throwIfAborted();
       if (!canRead(channel))
-        throw new Error("Canvas is unavailable after channel access changed");
+        throw new Error(t(m["capability.canvasAccessChanged"]));
       if (
         rows.some(
           (event) =>
@@ -494,9 +475,11 @@ export function createChannelKit({
     ) {
       signal.throwIfAborted();
       if (!outbox?.supports(40100) || !canWrite(channel))
-        throw new Error("Canvas writing is unavailable in this channel");
+        throw new Error(t(m["capability.canvasWriteUnavailable"]));
       if (new TextEncoder().encode(content).length > LIVE_CANVAS_BYTES)
-        throw new Error(`Keep Canvas below ${LIVE_CANVAS_LIMIT}`);
+        throw new Error(
+          t(m["capability.keepBelow"], { limit: LIVE_CANVAS_LIMIT }),
+        );
       await ready;
       signal.throwIfAborted();
       return claimed(40100, channel, async () => {
@@ -507,8 +490,9 @@ export function createChannelKit({
           (!head || !(await approvedCanvas(head, viewer)));
         signal.throwIfAborted();
         if (head && head.created_at >= Math.floor(Date.now() / 1000))
-          throw new Error("Please wait a second before saving Canvas again");
-        if (!canWrite(channel)) throw new Error("Channel access changed");
+          throw new Error(t(m["capability.waitCanvas"]));
+        if (!canWrite(channel))
+          throw new Error(t(m["capability.accessChanged"]));
         const id = await send({
           kind: 40100,
           content,
@@ -521,9 +505,7 @@ export function createChannelKit({
         await confirm(id);
         const selected = await canvas.read(channel);
         if (selected?.id !== id)
-          throw new Error(
-            "Your save was received, but a different Canvas is selected. Your draft is kept; load the current document.",
-          );
+          throw new Error(t(m["capability.differentCanvas"]));
         return selected;
       });
     },

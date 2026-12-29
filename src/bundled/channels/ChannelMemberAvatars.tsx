@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { useProfileGeneration } from "../../features/relay/react";
 import {
   useCallback,
@@ -101,7 +102,7 @@ export function ChannelMemberAvatars({
         size="small"
         shape="circle"
         alt=""
-        fallback={solo ? "Agents" : "Members"}
+        fallback={solo ? t(m["avatars.agents"]) : t(m["avatars.members"])}
         fallbackContent={<Icon size="1rem" aria-hidden="true" />}
       />
     );
@@ -120,7 +121,7 @@ export function ChannelMemberAvatars({
                 profiles.get(id)?.name ??
                   agents.get(id)?.name ??
                   formatPublicKey(id) ??
-                  "Member",
+                  t(m["avatars.member"]),
               ),
               src: avatarMedia(picture(id), session.media),
               shape: solo ? "squircle" : "circle",

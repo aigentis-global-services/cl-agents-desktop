@@ -27,6 +27,19 @@ import {
 import styles from "./ComposerSheet.module.css";
 import { type SheetReveal, SheetRevealContext } from "./sheet-reveal";
 import messageStyles from "./Messages.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    move: {
+      id: "messages.composerSheet.move",
+      defaultMessage: "Move to side panel",
+    },
+    close: { id: "messages.composerSheet.close", defaultMessage: "Close" },
+  }),
+);
 
 /** Where the sheet's top may reach, measured where container units can't
  * say: the dock's bottom, and the top edge of the view it reads over, in the
@@ -485,9 +498,13 @@ function SheetHeader({
             anchorRef={onSpotlightAnchor}
           >
             <IconButton
-              aria-label="Move to side panel"
+              aria-label={activeIntl().formatMessage(uiText.move)}
               // An intro step names it while it points here.
-              title={spotlight === undefined ? "Move to side panel" : undefined}
+              title={
+                spotlight === undefined
+                  ? activeIntl().formatMessage(uiText.move)
+                  : undefined
+              }
               variant="glass"
               shape="round"
               size="compact"
@@ -643,7 +660,7 @@ export function ComposerSheet({
   title,
   description,
   leading,
-  closeLabel = "Close",
+  closeLabel = activeIntl().formatMessage(uiText.close),
   finalFocus,
   children,
   containsComposer = false,

@@ -14,15 +14,44 @@ import { StatusExpiration } from "../../features/user-status/StatusExpiration";
 import { statusDeadline } from "../../features/user-status/status-duration";
 import {
   type FocusLength,
-  focusLengths,
+  focusLengthOptions,
   type Preferences,
 } from "./preferences";
 import type { Focus } from "./state";
 import styles from "./Focus.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+import { formatDate } from "../../i18n/format";
 
-const focusDurations: readonly (readonly [Duration, string])[] = [
-  ...focusLengths,
-  ["custom", "Custom"],
+const messages = plain(
+  defineMessages({
+    custom: { id: "focus.durationCustom", defaultMessage: "Custom" },
+    until: {
+      id: "focus.focusingUntil",
+      defaultMessage: "Focusing until {time}",
+    },
+    end: { id: "focus.end", defaultMessage: "End" },
+    title: { id: "focus.title", defaultMessage: "Focus" },
+    close: { id: "focus.close", defaultMessage: "Close Focus" },
+    soloOnly: {
+      id: "focus.soloOnly",
+      defaultMessage: "Only Solo chats show and alert you until Focus ends.",
+    },
+    endFocus: { id: "focus.endFocus", defaultMessage: "End focus" },
+    startFocus: { id: "focus.startFocus", defaultMessage: "Start focus" },
+    duration: { id: "focus.duration", defaultMessage: "Duration" },
+    durationNamed: {
+      id: "focus.durationNamed",
+      defaultMessage: "Duration: {label}",
+    },
+    focusEnd: { id: "focus.focusEnd", defaultMessage: "Focus end" },
+  }),
+);
+
+const focusDurations = (): readonly (readonly [Duration, string])[] => [
+  ...focusLengthOptions(),
+  ["custom", activeIntl().formatMessage(messages.custom)],
 ];
 type Duration = FocusLength | "custom";
 /** Start Focus for a preset; the shortcut and the dialog share it. */
@@ -37,13 +66,10 @@ export function useFocus(focus: Focus) {
 /** "3:30 PM" today, otherwise "Tue 3:30 PM". */
 export function focusUntilLabel(until: number, now = new Date()) {
   const date = new Date(until * 1000);
-  const time = date.toLocaleTimeString([], {
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  const time = formatDate(date, { hour: "numeric", minute: "2-digit" });
   return date.toDateString() === now.toDateString()
     ? time
-    : `${date.toLocaleDateString([], { weekday: "short" })} ${time}`;
+    : `${formatDate(date, { weekday: "short" })} ${time}`;
 }
 
 /** Sidebar banner while Focus is on: until when, and End. */
@@ -54,10 +80,12 @@ export function FocusBanner({ focus }: { focus: Focus }) {
     <div className={styles.banner}>
       <span className={`${styles.label} text-label-sm`}>
         <TelescopeIcon size={16} aria-hidden="true" />
-        Focusing until {focusUntilLabel(until)}
+        {activeIntl().formatMessage(messages.until, {
+          time: focusUntilLabel(until),
+        })}
       </span>
       <Button size="sm" variant="ghost" onClick={focus.end}>
-        End
+        {activeIntl().formatMessage(messages.end)}
       </Button>
     </div>
   );
@@ -99,18 +127,20 @@ export function FocusDialog({
     }
   };
   const durationLabel =
-    focusDurations.find(([value]) => value === duration)?.[1] ?? "";
+    focusDurations().find(([value]) => value === duration)?.[1] ?? "";
   return (
     <Dialog
       size="compact"
       open={open}
       onOpenChange={onOpenChange}
-      title="Focus"
-      closeLabel="Close Focus"
+      title={activeIntl().formatMessage(messages.title)}
+      closeLabel={activeIntl().formatMessage(messages.close)}
       description={
         on
-          ? `Focusing until ${focusUntilLabel(state.until as number)}`
-          : "Only Solo chats show and alert you until Focus ends."
+          ? activeIntl().formatMessage(messages.until, {
+              time: focusUntilLabel(state.until as number),
+            })
+          : activeIntl().formatMessage(messages.soloOnly)
       }
       actions={
         on ? (
@@ -121,11 +151,11 @@ export function FocusDialog({
               close();
             }}
           >
-            End focus
+            {activeIntl().formatMessage(messages.endFocus)}
           </Button>
         ) : (
           <Button variant="prominent" onClick={start}>
-            Start focus
+            {activeIntl().formatMessage(messages.startFocus)}
           </Button>
         )
       }
@@ -133,10 +163,14 @@ export function FocusDialog({
       {!on && (
         <div className={styles.fields}>
           <div className={styles.section}>
-            <span className="text-label-sm text-subtle">Duration</span>
+            <span className="text-label-sm text-subtle">
+              {activeIntl().formatMessage(messages.duration)}
+            </span>
             <MenuRoot>
               <MenuTrigger
-                aria-label={`Duration: ${durationLabel}`}
+                aria-label={activeIntl().formatMessage(messages.durationNamed, {
+                  label: durationLabel,
+                })}
                 render={<FieldButton />}
               >
                 {durationLabel}
@@ -148,9 +182,9 @@ export function FocusDialog({
                     setDuration(value as Duration);
                     setError("");
                   }}
-                  aria-label="Duration"
+                  aria-label={activeIntl().formatMessage(messages.duration)}
                 >
-                  {focusDurations.map(([value, label]) => (
+                  {focusDurations().map(([value, label]) => (
                     <MenuRadioItem key={value} value={value} closeOnClick>
                       {label}
                     </MenuRadioItem>
@@ -161,7 +195,7 @@ export function FocusDialog({
           </div>
           {duration === "custom" && (
             <StatusExpiration
-              label="Focus end"
+              label={activeIntl().formatMessage(messages.focusEnd)}
               value={custom}
               disabled={false}
               onChange={(next) => {

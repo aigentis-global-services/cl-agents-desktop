@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { ChannelLifecycleAction } from "../../features/relay/channel-lifecycle-protocol";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -29,7 +30,7 @@ export function ChannelUnarchiveButton({
         variant="prominent"
         onClick={(event) => unarchive(event.currentTarget)}
       >
-        Unarchive
+        {t(m["common.unarchive"])}
       </Button>
     )
   );
@@ -49,13 +50,13 @@ export function ChannelLifecycleActions({
 }) {
   const permissions = useLifecycleOffer(session, channel);
   if (!session.channelLifecycle.available)
-    return <p>Channel actions unavailable on this connection</p>;
+    return <p>{t(m["lifecycle.unavailable"])}</p>;
   return (
     <>
       {permissions?.canLeave && (
         <Button onClick={(event) => choose("leave", event.currentTarget)}>
           <SignOutIcon size={16} aria-hidden="true" />
-          Leave {noun}
+          {t(m["lifecycle.title.leave"], { noun })}
         </Button>
       )}
       {(permissions?.canArchive || permissions?.canUnarchive) && (
@@ -68,7 +69,12 @@ export function ChannelLifecycleActions({
           }
         >
           <ArchiveIcon size={16} aria-hidden="true" />
-          {permissions.canUnarchive ? "Unarchive" : "Archive"} {noun}
+          {t(
+            permissions.canUnarchive
+              ? m["lifecycle.title.unarchive"]
+              : m["lifecycle.title.archive"],
+            { noun },
+          )}
         </Button>
       )}
       {permissions?.canDelete && (
@@ -77,7 +83,7 @@ export function ChannelLifecycleActions({
           onClick={(event) => choose("delete", event.currentTarget)}
         >
           <TrashIcon size={16} aria-hidden="true" />
-          Delete {noun}
+          {t(m["lifecycle.title.delete"], { noun })}
         </Button>
       )}
     </>

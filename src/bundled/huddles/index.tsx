@@ -19,6 +19,16 @@ import { HuddleCapsule } from "./HuddleCapsule";
 import { HuddleLauncher, SoloHuddleMenu } from "./HuddleLauncher";
 import { HuddleCard, huddleTarget, parseHuddleTarget } from "./HuddleCard";
 import { HuddlePanel } from "./HuddlePanel";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    huddle: { id: "huddles.title", defaultMessage: "Huddle" },
+    huddles: { id: "huddles.panelTitle", defaultMessage: "Huddles" },
+  }),
+);
 
 export const inject = [
   "panels",
@@ -71,7 +81,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   );
   ctx.conversation.registerMessage({
     id: "huddle",
-    title: "Huddle",
+    title: activeIntl().formatMessage(messages.huddle),
     matches: (message) => !!message.huddle,
     component: (props) => (
       <HuddleCard
@@ -107,7 +117,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   ));
   ctx.panels.register({
     id: "huddles",
-    title: "Huddles",
+    title: activeIntl().formatMessage(messages.huddles),
     // A live call: it stays a tab until it survives a dialog closing.
     inline: false,
     matches: (target) => !!parseHuddleTarget(target),

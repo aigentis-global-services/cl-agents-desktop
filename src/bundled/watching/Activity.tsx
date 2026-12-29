@@ -32,6 +32,52 @@ import {
   channelIcon,
   type Channel,
 } from "./presentation";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    runsIn: { id: "watching.runsIn", defaultMessage: "Runs in" },
+    thread: { id: "watching.threadName", defaultMessage: "{name} thread" },
+    deliversTo: {
+      id: "watching.deliversTo",
+      defaultMessage: "Delivers to {name}",
+    },
+    openReference: {
+      id: "watching.openReference",
+      defaultMessage: "Open reference {name}",
+    },
+    openDestination: {
+      id: "watching.openDestination",
+      defaultMessage: "Open destination {name}",
+    },
+    recorded: {
+      id: "watching.recordedEvent",
+      defaultMessage: "Recorded event",
+    },
+    openActivity: {
+      id: "watching.openActivity",
+      defaultMessage: "Open activity: {summary}",
+    },
+    showActivity: {
+      id: "watching.showActivityFor",
+      defaultMessage: "Show activity for {label}",
+    },
+    activity: { id: "watching.activity", defaultMessage: "Activity" },
+    events: {
+      id: "watching.eventCount",
+      defaultMessage: "{count, plural, one {# event} other {# events}}",
+    },
+    oneEvent: { id: "watching.oneEvent", defaultMessage: "1 event" },
+    none: { id: "watching.noActivity", defaultMessage: "No activity yet" },
+    activityFor: {
+      id: "watching.activityFor",
+      defaultMessage: "Activity for {label}",
+    },
+  }),
+);
+
 const noProfiles: ProfileQueries = {
   snapshot: () => new Map(),
   subscribe: () => () => {},
@@ -46,7 +92,7 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
     name,
     scope,
     summary,
-    prefix = "Runs in",
+    prefix = activeIntl().formatMessage(messages.runsIn),
     compact = false,
   }: {
     channel: string;
@@ -62,7 +108,9 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
       <span className="attention-destination-label">
         {prefix}
         {h(channelIcon(summary), { size: 16, "aria-hidden": true })}
-        <span className="attention-channel-name">{`${name}${root ? " thread" : ""}`}</span>
+        <span className="attention-channel-name">
+          {root ? activeIntl().formatMessage(messages.thread, { name }) : name}
+        </span>
       </span>
     );
     const at = scope?.lastIndexOf(":") ?? -1;
@@ -70,7 +118,7 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
       return (
         <span
           className="text-caption text-subtle"
-          title={`Delivers to ${name}`}
+          title={activeIntl().formatMessage(messages.deliversTo, { name })}
         >
           {text}
         </span>
@@ -80,9 +128,11 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
         variant={compact ? "outline" : "link"}
         size={compact ? "xs" : "inline"}
         type="button"
-        title={`Delivers to ${name}`}
+        title={activeIntl().formatMessage(messages.deliversTo, { name })}
         aria-label={
-          compact ? `Open reference ${name}` : `Open destination ${name}`
+          compact
+            ? activeIntl().formatMessage(messages.openReference, { name })
+            : activeIntl().formatMessage(messages.openDestination, { name })
         }
         onClick={() =>
           openFromPanel(
@@ -254,14 +304,17 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
     const summary =
       (command
         ? heading(entry.text.trim().split("\n")[0] ?? "").text
-        : plainText(entry.text)) || "Recorded event";
+        : plainText(entry.text)) ||
+      activeIntl().formatMessage(messages.recorded);
     return (
       <li className="attention-timeline-event">
         <details open={open}>
           {/* biome-ignore lint/a11y/noStaticElementInteractions: Native summary handles keyboard activation; the click controls lazy mounting. */}
           <summary
             className="attention-activity-row"
-            aria-label={`Open activity: ${summary}`}
+            aria-label={activeIntl().formatMessage(messages.openActivity, {
+              summary,
+            })}
             onClick={(event: React.MouseEvent) => {
               event.preventDefault();
               setOpen(!open);
@@ -321,22 +374,31 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
       <details className="attention-watch-activity">
         <summary
           className="attention-disclosure text-body-sm text-subtle"
-          aria-label={`Show activity for ${label}`}
+          aria-label={activeIntl().formatMessage(messages.showActivity, {
+            label,
+          })}
         >
           <span className="attention-disclosure-icon">
             <ClockIcon size={16} aria-hidden={true} />
           </span>
-          {"Activity"}
+          {activeIntl().formatMessage(messages.activity)}
           <span className="attention-detail-preview">
             {history?.events?.length
-              ? `${history.events.length} event${history.events.length === 1 ? "" : "s"}`
+              ? activeIntl().formatMessage(messages.events, {
+                  count: history.events.length,
+                })
               : history?.output
-                ? "1 event"
-                : "No activity yet"}
+                ? activeIntl().formatMessage(messages.oneEvent)
+                : activeIntl().formatMessage(messages.none)}
           </span>
           <CaretRightIcon size={16} aria-hidden={true} />
         </summary>
-        <ol className="attention-timeline" aria-label={`Activity for ${label}`}>
+        <ol
+          className="attention-timeline"
+          aria-label={activeIntl().formatMessage(messages.activityFor, {
+            label,
+          })}
+        >
           {(history?.events?.length
             ? [...history.events].reverse()
             : history?.output
@@ -367,7 +429,9 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
           ))}
           {!history?.events?.length && !history?.output && (
             <li>
-              <p className="text-body-sm text-subtle">{"No activity yet"}</p>
+              <p className="text-body-sm text-subtle">
+                {activeIntl().formatMessage(messages.none)}
+              </p>
             </li>
           )}
         </ol>

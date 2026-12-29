@@ -11,6 +11,27 @@ import {
 import type { HuddleView } from "../../features/huddle/window";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import styles from "./Huddles.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    participants: {
+      id: "huddles.participants",
+      defaultMessage: "Huddle participants",
+    },
+    ready: {
+      id: "huddles.gettingReady",
+      defaultMessage: "Getting your huddle ready",
+    },
+    person: {
+      id: "huddles.personLabel",
+      defaultMessage:
+        "{name}{own, select, muted { (you, muted)} you { (you)} other {}}{speaking, select, yes {, speaking} other {}}{thinking, select, yes {, thinking} other {}}{listening, select, yes {, listening to you} other {}}",
+    },
+  }),
+);
 
 // Original mobile cloud. Hover reserves room only around the active name.
 const slots = [
@@ -296,7 +317,7 @@ export function HuddleAvatarCloud({
     <section
       ref={stage}
       className={styles.avatarStage}
-      aria-label="Huddle participants"
+      aria-label={activeIntl().formatMessage(messages.participants)}
       data-has-peers={hasPeers}
       data-duet={peers.length === 1 || undefined}
       data-centered={centered || undefined}
@@ -352,7 +373,9 @@ export function HuddleAvatarCloud({
         </div>
       )}
       {!participants.length && (
-        <p className="text-body text-secondary">Getting your huddle ready</p>
+        <p className="text-body text-secondary">
+          {activeIntl().formatMessage(messages.ready)}
+        </p>
       )}
     </section>
   );
@@ -373,7 +396,13 @@ function Bubble({
   // The ready seat is not active listening: shrink only while its owner talks.
   const quiet = level === 0 && (listening || !!person.thinking);
   const thinking = level === 0 && !!person.thinking;
-  const label = `${person.name}${person.own ? (muted ? " (you, muted)" : " (you)") : ""}${level > 0 ? ", speaking" : ""}${thinking ? ", thinking" : ""}${listening && level === 0 && !thinking ? ", listening to you" : ""}`;
+  const label = activeIntl().formatMessage(messages.person, {
+    name: person.name,
+    own: person.own ? (muted ? "muted" : "you") : "no",
+    speaking: level > 0 ? "yes" : "no",
+    thinking: thinking ? "yes" : "no",
+    listening: listening && level === 0 && !thinking ? "yes" : "no",
+  });
   return (
     <HuddleAvatarToss stage={stage}>
       <span

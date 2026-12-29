@@ -9,6 +9,27 @@ import {
   VOICE_NOTE_WAVEFORM_INTERVAL_MS,
 } from "./audio";
 import styles from "./VoiceNotes.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    waiting: {
+      id: "voiceNotes.waitingMic",
+      defaultMessage: "Waiting for microphone…",
+    },
+    preparing: {
+      id: "voiceNotes.preparing",
+      defaultMessage: "Preparing voice note…",
+    },
+    recording: {
+      id: "voiceNotes.recording",
+      defaultMessage: "Recording voice note",
+    },
+    discard: { id: "voiceNotes.discard", defaultMessage: "Discard voice note" },
+  }),
+);
 
 /** Recording strip from the original Colmenis composer, using the host palette. */
 export function VoiceNoteRecorder({
@@ -60,21 +81,23 @@ export function VoiceNoteRecorder({
   }, [count, levels.length, reducedMotion]);
   const label =
     status === "requesting"
-      ? "Waiting for microphone…"
+      ? activeIntl().formatMessage(messages.waiting)
       : status === "processing"
-        ? "Preparing voice note…"
+        ? activeIntl().formatMessage(messages.preparing)
         : undefined;
   return (
     <fieldset className={styles.recorder}>
-      <legend className="sr-only">{label ?? "Recording voice note"}</legend>
+      <legend className="sr-only">
+        {label ?? activeIntl().formatMessage(messages.recording)}
+      </legend>
       <IconButton
         hint="familiar"
         ref={discard}
         type="button"
         variant="subtle"
         size="sm"
-        aria-label="Discard voice note"
-        title="Discard voice note"
+        aria-label={activeIntl().formatMessage(messages.discard)}
+        title={activeIntl().formatMessage(messages.discard)}
         onClick={onCancel}
         icon={<X size={16} aria-hidden="true" />}
       />

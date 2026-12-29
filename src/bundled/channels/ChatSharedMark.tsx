@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { useSyncExternalStore } from "react";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { RelaySession } from "../../features/relay/session";
@@ -68,7 +69,7 @@ export function useSoloOwner(
 }
 
 export const soloOwnerLabel = (owner: { name: string }) =>
-  `${owner.name}’s chat`;
+  t(m["shared.ownerChat"], { name: owner.name });
 
 export function SoloOwnerAvatar({
   owner,
@@ -103,14 +104,14 @@ export function ChatSharedMark({
         data-solo-shared=""
         variant="bare"
         size="compact"
-        aria-label="Shared"
-        title="Shared"
+        aria-label={t(m["common.shared"])}
+        title={t(m["common.shared"])}
         aria-haspopup="dialog"
         onClick={(event) => onOpen(event.currentTarget)}
         icon={<UsersIcon size={16} aria-hidden="true" />}
       />
       <span id={soloSharedMarkId(channel.id)} hidden>
-        Shared
+        {t(m["common.shared"])}
       </span>
     </>
   );

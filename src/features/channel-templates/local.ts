@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 // The owner's channel templates on this device: a name, the agents and Agents
 // teams a new channel starts with, and its starting Canvas. Creating a channel
 // from one sends ordinary channel setup, so the session owns applying it.
@@ -84,14 +85,14 @@ export const channelTemplates = {
     agents,
     canvas,
   }: ChannelTemplateChange): ChannelTemplate {
-    if (!name.trim()) throw new Error("Name the template");
+    if (!name.trim()) throw new Error(t(m["template.name"]));
     if (new TextEncoder().encode(canvas).length > TEMPLATE_CANVAS_BYTES)
       throw new Error(
-        `Canvas is too large (${TEMPLATE_CANVAS_BYTES / 1024} KiB maximum)`,
+        t(m["template.canvasTooLarge"], { size: TEMPLATE_CANVAS_BYTES / 1024 }),
       );
     const saved = channelTemplates.snapshot();
     if (id && !saved.some((item) => item.id === id))
-      throw new Error("No such template");
+      throw new Error(t(m["template.none"]));
     const template: ChannelTemplate = Object.freeze({
       id: id ?? crypto.randomUUID(),
       name: name.trim(),

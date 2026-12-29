@@ -11,11 +11,37 @@ import { relayPartition } from "../relay/partition";
 import type { RelaySession } from "../relay/session";
 import type { NotificationsService } from "./service";
 import { messageNotificationText } from "./content";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    mentions: {
+      id: "notifications.category.mentions",
+      defaultMessage: "Mentions",
+    },
+    direct: {
+      id: "notifications.category.direct",
+      defaultMessage: "Direct messages",
+    },
+    thread: {
+      id: "notifications.category.thread",
+      defaultMessage: "Thread replies",
+    },
+  }),
+);
 
 const labels = {
-  mention: "Mentions",
-  direct: "Direct messages",
-  thread: "Thread replies",
+  get mention() {
+    return activeIntl().formatMessage(copy.mentions);
+  },
+  get direct() {
+    return activeIntl().formatMessage(copy.direct);
+  },
+  get thread() {
+    return activeIntl().formatMessage(copy.thread);
+  },
 };
 /** A local Solo run owns its completion feedback; its reply is not a mention alert. */
 export function localSoloAgentReply(

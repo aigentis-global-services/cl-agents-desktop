@@ -35,9 +35,85 @@ import {
 } from "./composer-dom";
 import type { ComposerMarkdownMode } from "./composer-markdown";
 import styles from "./ComposerFormattingTools.module.css";
+import { defineMessages, type MessageDescriptor } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    toggle: {
+      id: "messages.composerFormatting.toggle",
+      defaultMessage: "Toggle formatting",
+    },
+    formatting: {
+      id: "messages.composerFormatting.formatting",
+      defaultMessage: "Formatting",
+    },
+    close: {
+      id: "messages.composerFormatting.close",
+      defaultMessage: "Close formatting",
+    },
+    options: {
+      id: "messages.composerFormatting.options",
+      defaultMessage: "Formatting options",
+    },
+    bold: { id: "messages.composerFormatting.bold", defaultMessage: "Bold" },
+    italic: {
+      id: "messages.composerFormatting.italic",
+      defaultMessage: "Italic",
+    },
+    strikethrough: {
+      id: "messages.composerFormatting.strikethrough",
+      defaultMessage: "Strikethrough",
+    },
+    code: { id: "messages.composerFormatting.code", defaultMessage: "Code" },
+    codeBlock: {
+      id: "messages.composerFormatting.codeBlock",
+      defaultMessage: "Code block",
+    },
+    link: { id: "messages.composerFormatting.link", defaultMessage: "Link" },
+    bulletList: {
+      id: "messages.composerFormatting.bulletList",
+      defaultMessage: "Bullet list",
+    },
+    orderedList: {
+      id: "messages.composerFormatting.orderedList",
+      defaultMessage: "Ordered list",
+    },
+    quote: { id: "messages.composerFormatting.quote", defaultMessage: "Quote" },
+    spoiler: {
+      id: "messages.composerFormatting.spoiler",
+      defaultMessage: "Spoiler",
+    },
+    withShortcut: {
+      id: "messages.composerFormatting.withShortcut",
+      defaultMessage: "{label} ({shortcut})",
+    },
+    previewOnly: {
+      id: "messages.composerFormatting.previewOnly",
+      defaultMessage: "{label} (preview only)",
+    },
+  }),
+);
 
 // A short ease-out gives immediate feedback without an entrance delay.
 const reveal = { duration: 0.14, ease: [0.23, 1, 0.32, 1] } as const;
+const formatLabels: Record<string, MessageDescriptor> = {
+  Bold: uiText.bold,
+  Italic: uiText.italic,
+  Strikethrough: uiText.strikethrough,
+  Code: uiText.code,
+  "Code block": uiText.codeBlock,
+  Link: uiText.link,
+  "Bullet list": uiText.bulletList,
+  "Ordered list": uiText.orderedList,
+  Quote: uiText.quote,
+  Spoiler: uiText.spoiler,
+};
+/** The label stays the English key that finds the format; this is its text. */
+const formatLabel = (label: string) =>
+  formatLabels[label] ? activeIntl().formatMessage(formatLabels[label]) : label;
+
 const options = [
   ["Bold", TextBIcon],
   ["Italic", TextItalicIcon],
@@ -124,9 +200,9 @@ export function ComposerFormattingTools({
       ref={closedToggle}
       size="sm"
       variant="ghost"
-      aria-label="Toggle formatting"
+      aria-label={activeIntl().formatMessage(uiText.toggle)}
       aria-pressed={open}
-      title="Formatting"
+      title={activeIntl().formatMessage(uiText.formatting)}
       disabled={disabled}
       onMouseDown={(event) => event.preventDefault()}
       onClick={(event) => change(!open, event.detail === 0)}
@@ -162,8 +238,8 @@ export function ComposerFormattingTools({
                   ref={openToggle}
                   size="sm"
                   variant="subtle"
-                  aria-label="Close formatting"
-                  title="Close formatting"
+                  aria-label={activeIntl().formatMessage(uiText.close)}
+                  title={activeIntl().formatMessage(uiText.close)}
                   disabled={disabled}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={(event) => change(false, event.detail === 0)}
@@ -181,7 +257,7 @@ export function ComposerFormattingTools({
             >
               <fieldset
                 className={styles.options}
-                aria-label="Formatting options"
+                aria-label={activeIntl().formatMessage(uiText.options)}
               >
                 {supportedOptions.map(([label, Icon]) => {
                   const format = composerFormats.find(
@@ -197,11 +273,16 @@ export function ComposerFormattingTools({
                       hint={binding ? "familiar" : "helpful"}
                       key={label}
                       size="sm"
-                      aria-label={label}
+                      aria-label={formatLabel(label)}
                       title={
                         binding
-                          ? `${label} (${formatBinding(binding, apple).text})`
-                          : `${label} (preview only)`
+                          ? activeIntl().formatMessage(uiText.withShortcut, {
+                              label: formatLabel(label),
+                              shortcut: formatBinding(binding, apple).text,
+                            })
+                          : activeIntl().formatMessage(uiText.previewOnly, {
+                              label: formatLabel(label),
+                            })
                       }
                       aria-disabled={binding ? undefined : true}
                       aria-pressed={active}

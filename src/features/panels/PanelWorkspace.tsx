@@ -22,6 +22,15 @@ import {
 import { PanelHeader } from "../../shared/design-system/ui/PanelHeader";
 import styles from "./Panels.module.css";
 import type { TabDragHost } from "./useTabDrag";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    tabs: { id: "navigation.panel.tabs", defaultMessage: "Panel tabs" },
+  }),
+);
 
 /** One retained tab, with content and lifecycle owned by the hosting page. */
 export type PanelWorkspaceItem = {
@@ -151,7 +160,7 @@ export function PanelWorkspace({
   actions,
   identity,
   main = false,
-  label = "Panel tabs",
+  label = activeIntl().formatMessage(copy.tabs),
   focusOnMount = true,
   adoptSelection,
   tabMenu,

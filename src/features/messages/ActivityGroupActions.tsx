@@ -25,6 +25,39 @@ import {
   useActivityHistorySnapshot,
   type ActivityPresentation,
 } from "./activity-presentation";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    transcriptOf: {
+      id: "messages.activityActions.transcriptOf",
+      defaultMessage: "{name} transcript",
+    },
+    viewTranscript: {
+      id: "messages.activityActions.viewTranscript",
+      defaultMessage: "View transcript",
+    },
+    retryAgent: {
+      id: "messages.activityActions.retryAgent",
+      defaultMessage: "Retry {name}",
+    },
+    retryFailed: {
+      id: "messages.activityActions.retryFailed",
+      defaultMessage: "Couldn’t retry {name}. {reason}",
+    },
+    retry: { id: "messages.activityActions.retry", defaultMessage: "Retry" },
+    dismissError: {
+      id: "messages.activityActions.dismissError",
+      defaultMessage: "Dismiss error from {name}",
+    },
+    stop: {
+      id: "messages.activityActions.stop",
+      defaultMessage: "Stop {name}",
+    },
+  }),
+);
 
 const noSubscribe = () => () => {};
 
@@ -124,10 +157,14 @@ export function ActivityGroupActions({
             size="sm"
             variant="subtle"
             aria-label={
-              participants.length > 1 ? `${name} transcript` : "View transcript"
+              participants.length > 1
+                ? activeIntl().formatMessage(uiText.transcriptOf, { name })
+                : activeIntl().formatMessage(uiText.viewTranscript)
             }
             title={
-              participants.length > 1 ? `${name} transcript` : "View transcript"
+              participants.length > 1
+                ? activeIntl().formatMessage(uiText.transcriptOf, { name })
+                : activeIntl().formatMessage(uiText.viewTranscript)
             }
             icon={<InfoIcon aria-hidden="true" />}
             onClick={() =>
@@ -157,7 +194,9 @@ export function ActivityGroupActions({
               <Button
                 size="sm"
                 variant="subtle"
-                aria-label={`Retry ${named(entry.agent)}`}
+                aria-label={activeIntl().formatMessage(uiText.retryAgent, {
+                  name: named(entry.agent),
+                })}
                 onClick={() => {
                   if (!requestId) return;
                   try {
@@ -169,19 +208,27 @@ export function ActivityGroupActions({
                     returnFocus.current?.focus({ preventScroll: true });
                   } catch (error) {
                     notify(
-                      `Couldn’t retry ${named(entry.agent)}. ${error instanceof Error ? error.message : String(error)}`,
+                      activeIntl().formatMessage(uiText.retryFailed, {
+                        name: named(entry.agent),
+                        reason:
+                          error instanceof Error
+                            ? error.message
+                            : String(error),
+                      }),
                       "error",
                     );
                   }
                 }}
               >
-                Retry
+                {activeIntl().formatMessage(uiText.retry)}
               </Button>
             )}
             <IconButton
               size="sm"
               variant="ghost"
-              aria-label={`Dismiss error from ${named(entry.agent)}`}
+              aria-label={activeIntl().formatMessage(uiText.dismissError, {
+                name: named(entry.agent),
+              })}
               icon={<XIcon aria-hidden="true" />}
               onClick={() => {
                 if (requestId)
@@ -203,8 +250,8 @@ export function ActivityGroupActions({
             ref={stopRef}
             size="sm"
             variant="subtle"
-            aria-label={`Stop ${name}`}
-            title={`Stop ${name}`}
+            aria-label={activeIntl().formatMessage(uiText.stop, { name })}
+            title={activeIntl().formatMessage(uiText.stop, { name })}
             icon={<StopIcon aria-hidden="true" />}
             loading={pending.has(control.key)}
             onClick={() => void stop(control, name)}

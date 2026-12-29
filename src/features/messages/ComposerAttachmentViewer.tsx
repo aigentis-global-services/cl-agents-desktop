@@ -31,6 +31,34 @@ import {
   CaretRightIcon,
 } from "../../shared/design-system/icons";
 import styles from "./Messages.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    preview: {
+      id: "messages.attachmentViewer.preview",
+      defaultMessage: "Attachment preview",
+    },
+    previous: {
+      id: "messages.attachmentViewer.previous",
+      defaultMessage: "Previous attachment",
+    },
+    next: {
+      id: "messages.attachmentViewer.next",
+      defaultMessage: "Next attachment",
+    },
+    noPreview: {
+      id: "messages.attachmentViewer.noPreview",
+      defaultMessage: "No preview available for this file type.",
+    },
+    unavailable: {
+      id: "messages.attachmentViewer.unavailable",
+      defaultMessage: "Preview unavailable",
+    },
+  }),
+);
 
 export function ComposerAttachmentViewer({
   items,
@@ -103,7 +131,7 @@ export function ComposerAttachmentViewer({
   return (
     <MediaReviewFrame
       title={item.file.name}
-      label="Attachment preview"
+      label={activeIntl().formatMessage(uiText.preview)}
       isVideo={isVideo}
       video={video}
       frame={frame}
@@ -117,7 +145,7 @@ export function ComposerAttachmentViewer({
           <>
             <IconButton
               size="compact"
-              aria-label="Previous attachment"
+              aria-label={activeIntl().formatMessage(uiText.previous)}
               disabled={index === 0}
               onClick={() => navigate(-1)}
               icon={<CaretLeftIcon size={20} />}
@@ -127,7 +155,7 @@ export function ComposerAttachmentViewer({
             </span>
             <IconButton
               size="compact"
-              aria-label="Next attachment"
+              aria-label={activeIntl().formatMessage(uiText.next)}
               disabled={index === items.length - 1}
               onClick={() => navigate(1)}
               icon={<CaretRightIcon size={20} />}
@@ -265,13 +293,13 @@ function DraftMedia({
       <p className={styles.mediaReviewUnavailable}>
         {item.file.name}
         <br />
-        No preview available for this file type.
+        {activeIntl().formatMessage(uiText.noPreview)}
       </p>
     );
   if (!source || sourceUnavailable || failed === source)
     return (
       <p className={styles.mediaReviewUnavailable} role="status">
-        Preview unavailable
+        {activeIntl().formatMessage(uiText.unavailable)}
       </p>
     );
   if (image)
@@ -312,7 +340,7 @@ function DraftMedia({
       <p className={styles.mediaReviewUnavailable}>
         {item.file.name}
         <br />
-        No preview available for this file type.
+        {activeIntl().formatMessage(uiText.noPreview)}
       </p>
     );
   return renderers ? (

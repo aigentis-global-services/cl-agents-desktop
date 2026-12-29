@@ -13,6 +13,18 @@ import { PanelHeader } from "../../shared/design-system/ui/PanelHeader";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import { ArrowLeftIcon, XIcon } from "../../shared/design-system/icons";
 import styles from "./Panels.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    close: {
+      id: "navigation.panel.close",
+      defaultMessage: "Close {title} panel",
+    },
+  }),
+);
 
 const Host = createContext<{
   element: HTMLDivElement | null;
@@ -129,7 +141,9 @@ function InlinePanelSubview({
           host && (
             <IconButton
               size="toolbar"
-              aria-label={`Close ${title.toLowerCase()} panel`}
+              aria-label={activeIntl().formatMessage(copy.close, {
+                title: title.toLowerCase(),
+              })}
               onClick={host.close}
               icon={<XIcon size={18} aria-hidden="true" />}
             />

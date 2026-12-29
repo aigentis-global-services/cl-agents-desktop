@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { useSoloRowActivation } from "./useSoloRowActivation";
 import { useSpringLoaded } from "../messages/spring-loaded-drag";
 import { SoloChatTitle } from "../solo/SoloChatTitle";
@@ -183,10 +184,10 @@ export function RegionConversation(props: SoloConversationProps) {
                     if (!active()) return;
                     try {
                       void Promise.resolve(action.onSelect()).catch(() => {
-                        if (active()) setError("The action could not run.");
+                        if (active()) setError(t(m["common.actionFailed"]));
                       });
                     } catch {
-                      setError("The action could not run.");
+                      setError(t(m["common.actionFailed"]));
                     }
                   };
                 }}
@@ -369,7 +370,7 @@ function ConversationMenu({ children }: { children: ReactNode }) {
         {children}
       </ContextMenuTrigger>
       <MenuPopup
-        aria-label={`Actions for ${state.channel.name}`}
+        aria-label={t(m["common.actionsFor"], { name: state.channel.name })}
         anchor={anchor}
         ref={(element) => {
           if (element) popup.current = element;
@@ -402,13 +403,13 @@ function ConversationActions() {
             data-solo-row-action=""
             variant="bare"
             size="compact"
-            aria-label={`Actions for ${state.channel.name}`}
+            aria-label={t(m["common.actionsFor"], { name: state.channel.name })}
             icon={<DotsThreeIcon size={15} strokeWidth={2.5} />}
           />
         )}
       />
       <MenuPopup
-        aria-label={`Actions for ${state.channel.name}`}
+        aria-label={t(m["common.actionsFor"], { name: state.channel.name })}
         align="end"
         ref={(element) => {
           if (element) popup.current = element;

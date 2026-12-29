@@ -32,6 +32,67 @@ import {
 } from "./platform";
 import type { BrowserSessions } from "./sessions";
 import styles from "./BrowserHostView.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    browser: { id: "navigation.browser.label", defaultMessage: "Browser" },
+    controls: {
+      id: "navigation.browser.controls",
+      defaultMessage: "Browser controls",
+    },
+    back: { id: "navigation.browser.back", defaultMessage: "Back" },
+    forward: { id: "navigation.browser.forward", defaultMessage: "Forward" },
+    reload: { id: "navigation.browser.reload", defaultMessage: "Reload" },
+    address: { id: "navigation.browser.address", defaultMessage: "Address" },
+    openInBrowser: {
+      id: "navigation.browser.openExternal",
+      defaultMessage: "Open in browser",
+    },
+    deniedTitle: {
+      id: "navigation.browser.denied.title",
+      defaultMessage: "You can’t open this app",
+    },
+    deniedDescription: {
+      id: "navigation.browser.denied.description",
+      defaultMessage:
+        "The link may be wrong, or the app may have been removed. Ask whoever shared it.",
+    },
+    tryAgain: {
+      id: "navigation.browser.tryAgain",
+      defaultMessage: "Try again",
+    },
+    unavailableTitle: {
+      id: "navigation.browser.unavailable.title",
+      defaultMessage: "Colmenis couldn’t load this app",
+    },
+    openFailed: {
+      id: "navigation.browser.unavailable.openFailed",
+      defaultMessage:
+        "Couldn’t open it in your browser. Try again in a moment.",
+    },
+    unavailableDescription: {
+      id: "navigation.browser.unavailable.description",
+      defaultMessage:
+        "Something went wrong reaching Builderlab. Try again, or open the app in your browser.",
+    },
+    signInTitle: {
+      id: "navigation.browser.signIn.title",
+      defaultMessage: "Sign in again to open this app",
+    },
+    signInDescription: {
+      id: "navigation.browser.signIn.description",
+      defaultMessage:
+        "Builderlab didn’t accept your sign-in. Try again. If that doesn’t work, sign out and back in, then try again.",
+    },
+    openSettings: {
+      id: "navigation.browser.openSettings",
+      defaultMessage: "Open settings",
+    },
+  }),
+);
 
 const EMPTY_STATUS: BrowserStatus = {
   url: "",
@@ -450,30 +511,33 @@ export function BrowserHostView({
     errorBar.current?.focus();
   }, [error, page]);
   return (
-    <section className={styles.browser} aria-label="Browser">
+    <section
+      className={styles.browser}
+      aria-label={activeIntl().formatMessage(copy.browser)}
+    >
       <div
         className={styles.toolbar}
         role="toolbar"
-        aria-label="Browser controls"
+        aria-label={activeIntl().formatMessage(copy.controls)}
       >
         <IconButton
           size="toolbar"
           variant="quiet"
-          aria-label="Back"
+          aria-label={activeIntl().formatMessage(copy.back)}
           onClick={() => action("back")}
           icon={<CaretLeftIcon size={16} />}
         />
         <IconButton
           size="toolbar"
           variant="quiet"
-          aria-label="Forward"
+          aria-label={activeIntl().formatMessage(copy.forward)}
           onClick={() => action("forward")}
           icon={<CaretRightIcon size={16} />}
         />
         <IconButton
           size="toolbar"
           variant="quiet"
-          aria-label="Reload"
+          aria-label={activeIntl().formatMessage(copy.reload)}
           onClick={() => action("reload")}
           icon={
             status.loading ? (
@@ -485,7 +549,7 @@ export function BrowserHostView({
         />
         <form onSubmit={navigate}>
           <Input
-            aria-label="Address"
+            aria-label={activeIntl().formatMessage(copy.address)}
             value={draft}
             onFocus={() => {
               editing.current = true;
@@ -512,7 +576,7 @@ export function BrowserHostView({
           {status.notice}
           {status.held ? (
             <Button type="button" size="sm" onClick={() => action("open")}>
-              Open in browser
+              {activeIntl().formatMessage(copy.openInBrowser)}
             </Button>
           ) : null}
         </div>
@@ -524,8 +588,8 @@ export function BrowserHostView({
           <div role="alert" className="page-status">
             <EmptyState
               icon={<LockIcon />}
-              title="You can’t open this app"
-              description="The link may be wrong, or the app may have been removed. Ask whoever shared it."
+              title={activeIntl().formatMessage(copy.deniedTitle)}
+              description={activeIntl().formatMessage(copy.deniedDescription)}
               action={
                 <Button
                   key="retry"
@@ -534,7 +598,7 @@ export function BrowserHostView({
                   loading={retrying}
                   onClick={() => retryAttach.current?.()}
                 >
-                  Try again
+                  {activeIntl().formatMessage(copy.tryAgain)}
                 </Button>
               }
             />
@@ -543,11 +607,11 @@ export function BrowserHostView({
           <div role="alert" className="page-status">
             <EmptyState
               icon={<CloudOffIcon />}
-              title="Colmenis couldn’t load this app"
+              title={activeIntl().formatMessage(copy.unavailableTitle)}
               description={
                 openFailed
-                  ? "Couldn’t open it in your browser. Try again in a moment."
-                  : "Something went wrong reaching Builderlab. Try again, or open the app in your browser."
+                  ? activeIntl().formatMessage(copy.openFailed)
+                  : activeIntl().formatMessage(copy.unavailableDescription)
               }
               action={
                 <>
@@ -558,7 +622,7 @@ export function BrowserHostView({
                     loading={retrying}
                     onClick={() => retryAttach.current?.()}
                   >
-                    Try again
+                    {activeIntl().formatMessage(copy.tryAgain)}
                   </Button>
                   <Button
                     key="open"
@@ -570,7 +634,7 @@ export function BrowserHostView({
                         .catch(() => setOpenFailed(true));
                     }}
                   >
-                    Open in browser
+                    {activeIntl().formatMessage(copy.openInBrowser)}
                   </Button>
                 </>
               }
@@ -580,8 +644,8 @@ export function BrowserHostView({
           <div role="alert" className="page-status">
             <EmptyState
               icon={<UserIcon />}
-              title="Sign in again to open this app"
-              description="Builderlab didn’t accept your sign-in. Try again. If that doesn’t work, sign out and back in, then try again."
+              title={activeIntl().formatMessage(copy.signInTitle)}
+              description={activeIntl().formatMessage(copy.signInDescription)}
               action={
                 <>
                   {openSignIn && (
@@ -590,7 +654,7 @@ export function BrowserHostView({
                       type="button"
                       onClick={() => openSignIn()}
                     >
-                      Open settings
+                      {activeIntl().formatMessage(copy.openSettings)}
                     </Button>
                   )}
                   <Button
@@ -600,7 +664,7 @@ export function BrowserHostView({
                     loading={retrying}
                     onClick={() => retryAttach.current?.()}
                   >
-                    Try again
+                    {activeIntl().formatMessage(copy.tryAgain)}
                   </Button>
                 </>
               }

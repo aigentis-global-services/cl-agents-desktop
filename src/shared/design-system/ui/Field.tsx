@@ -1,5 +1,14 @@
 import { Field as BaseField } from "@base-ui/react/field";
 import type { ComponentProps, ReactNode } from "react";
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    optional: { id: "common.field.optional", defaultMessage: "Optional" },
+  }),
+);
 
 export type FieldProps = Omit<
   ComponentProps<typeof BaseField.Root>,
@@ -48,7 +57,9 @@ export function Field({
         {optional && (
           <>
             {" "}
-            <span className="colmenis-field-optional">Optional</span>
+            <span className="colmenis-field-optional">
+              {activeIntl().formatMessage(copy.optional)}
+            </span>
           </>
         )}
       </BaseField.Label>

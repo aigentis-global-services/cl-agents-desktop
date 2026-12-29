@@ -9,6 +9,70 @@ import type { ChannelLifecycleCapability } from "../relay/channel-lifecycle";
 import { ChannelLifecycleUnconfirmed } from "../relay/channel-lifecycle";
 import { Button } from "../../shared/design-system/ui/Button";
 import styles from "./Messages.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    unconfirmed: {
+      id: "messages.joinNotice.unconfirmed",
+      defaultMessage:
+        "Join may have taken effect, but it is not confirmed yet. Try again to check.",
+    },
+    couldntJoin: {
+      id: "messages.joinNotice.couldntJoin",
+      defaultMessage:
+        "Couldn’t join this {place, select, chat {chat} other {channel}}.",
+    },
+    archivedLabel: {
+      id: "messages.joinNotice.archivedLabel",
+      defaultMessage: "Archived {place, select, chat {chat} other {channel}}",
+    },
+    readOnlyLabel: {
+      id: "messages.joinNotice.readOnlyLabel",
+      defaultMessage: "Read-only {place, select, chat {chat} other {channel}}",
+    },
+    chatPreview: {
+      id: "messages.joinNotice.chatPreview",
+      defaultMessage: "Chat preview",
+    },
+    channelPreview: {
+      id: "messages.joinNotice.channelPreview",
+      defaultMessage: "Channel preview",
+    },
+    archived: {
+      id: "messages.joinNotice.archived",
+      defaultMessage:
+        "This {place, select, chat {chat} other {channel}} is archived",
+    },
+    readOnlyJoin: {
+      id: "messages.joinNotice.readOnlyJoin",
+      defaultMessage:
+        "This {place, select, chat {chat} other {channel}} is read-only. Join to keep it in your sidebar and appear as a viewer.",
+    },
+    readOnly: {
+      id: "messages.joinNotice.readOnly",
+      defaultMessage:
+        "This {place, select, chat {chat} other {channel}} is read-only",
+    },
+    readOnlyAccess: {
+      id: "messages.joinNotice.readOnlyAccess",
+      defaultMessage: "Read-only access",
+    },
+    joinToSend: {
+      id: "messages.joinNotice.joinToSend",
+      defaultMessage:
+        "Join {place, select, chat {chat} other {channel}} to send messages",
+    },
+    previewing: {
+      id: "messages.joinNotice.previewing",
+      defaultMessage:
+        "You’re previewing this {place, select, chat {chat} other {channel}}",
+    },
+    join: { id: "messages.joinNotice.join", defaultMessage: "Join" },
+  }),
+);
 
 /** Archived and read-only channels share the public preview's lower notice.
  * Public previews offer Join; the admission role determines whether joining enables composition.
@@ -85,10 +149,10 @@ export function ChannelJoinNotice({
           channelId,
           error:
             reason instanceof ChannelLifecycleUnconfirmed
-              ? "Join may have taken effect, but it is not confirmed yet. Try again to check."
+              ? activeIntl().formatMessage(uiText.unconfirmed)
               : reason instanceof Error
                 ? reason.message
-                : `Couldn’t join this ${place}.`,
+                : activeIntl().formatMessage(uiText.couldntJoin, { place }),
         });
       },
     );
@@ -100,12 +164,12 @@ export function ChannelJoinNotice({
       ref={notice}
       aria-label={
         archived
-          ? `Archived ${place}`
+          ? activeIntl().formatMessage(uiText.archivedLabel, { place })
           : readOnly
-            ? `Read-only ${place}`
+            ? activeIntl().formatMessage(uiText.readOnlyLabel, { place })
             : place === "chat"
-              ? "Chat preview"
-              : "Channel preview"
+              ? activeIntl().formatMessage(uiText.chatPreview)
+              : activeIntl().formatMessage(uiText.channelPreview)
       }
       aria-hidden={!visible}
       inert={!visible}
@@ -120,14 +184,17 @@ export function ChannelJoinNotice({
           className={`max-w-md px-2 text-center text-body-sm text-subtle${archived && archivedMessage ? " my-2" : ""}`}
         >
           {archived
-            ? (archivedMessage ?? `This ${place} is archived`)
+            ? (archivedMessage ??
+              activeIntl().formatMessage(uiText.archived, { place }))
             : readOnly
               ? joinRole === "guest"
-                ? `This ${place} is read-only${canJoin ? ". Join to keep it in your sidebar and appear as a viewer." : ""}`
-                : "Read-only access"
+                ? canJoin
+                  ? activeIntl().formatMessage(uiText.readOnlyJoin, { place })
+                  : activeIntl().formatMessage(uiText.readOnly, { place })
+                : activeIntl().formatMessage(uiText.readOnlyAccess)
               : canJoin
-                ? `Join ${place} to send messages`
-                : `You’re previewing this ${place}`}
+                ? activeIntl().formatMessage(uiText.joinToSend, { place })
+                : activeIntl().formatMessage(uiText.previewing, { place })}
         </p>
         {canJoin && (
           <Button
@@ -136,7 +203,7 @@ export function ChannelJoinNotice({
             loading={pending}
             onClick={join}
           >
-            Join
+            {activeIntl().formatMessage(uiText.join)}
           </Button>
         )}
         {archived && children}

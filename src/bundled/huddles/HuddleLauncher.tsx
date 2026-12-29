@@ -30,6 +30,66 @@ import {
 import { ChannelMembersDialog } from "../channels/ChannelMembersDialog";
 import styles from "./Huddles.module.css";
 import { writeClipboardText } from "../../shared/clipboard";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    cancelConn: {
+      id: "huddles.cancelConnection",
+      defaultMessage: "Cancel Huddle connection",
+    },
+    showActive: {
+      id: "huddles.showActive",
+      defaultMessage: "Show active Huddle",
+    },
+    joinHuddle: { id: "huddles.joinHuddle", defaultMessage: "Join huddle" },
+    joinActive: {
+      id: "huddles.joinActive",
+      defaultMessage:
+        "Join active huddle ({count, plural, one {# participant} other {# participants}})",
+    },
+    talkWith: { id: "huddles.talkWith", defaultMessage: "Talk with {name}" },
+    start: { id: "huddles.startLabel", defaultMessage: "Start a huddle" },
+    startOrJoin: {
+      id: "huddles.startOrJoin",
+      defaultMessage: "Start or join a huddle",
+    },
+    startQ: { id: "huddles.startQuestion", defaultMessage: "Start a huddle?" },
+    micAgent: {
+      id: "huddles.micAgent",
+      defaultMessage:
+        "Your microphone will turn on and {name} will join automatically.",
+    },
+    mic: {
+      id: "huddles.micOthers",
+      defaultMessage:
+        "Your microphone will turn on, and others in this conversation can join.",
+    },
+    cancel: { id: "huddles.cancel", defaultMessage: "Cancel" },
+    startButton: { id: "huddles.startButton", defaultMessage: "Start huddle" },
+    activeHere: {
+      id: "huddles.activeInChat",
+      defaultMessage: "Active Huddle in this chat",
+    },
+    leave: { id: "huddles.leave", defaultMessage: "Leave huddle" },
+    options: { id: "huddles.options", defaultMessage: "Huddle options" },
+    addSomeone: { id: "huddles.addSomeone", defaultMessage: "Add someone" },
+    copied: { id: "huddles.linkCopied", defaultMessage: "Link copied" },
+    copy: { id: "huddles.copyLink", defaultMessage: "Copy link" },
+    copyFailed: {
+      id: "huddles.copyFailed",
+      defaultMessage: "Couldn’t copy. You can copy this link manually: {link}",
+    },
+    members: { id: "huddles.members", defaultMessage: "Huddle members" },
+    membersBody: {
+      id: "huddles.membersBody",
+      defaultMessage:
+        "People added here can join this Huddle and its thread. The original chat stays private.",
+    },
+  }),
+);
 
 type Props = Pick<
   ChannelLauncherProps,
@@ -130,18 +190,22 @@ export function HuddleLauncher(props: Props) {
     !active && incoming && huddles.canJoin(context.scope, incoming.id);
   const label =
     call.phase === "connecting"
-      ? "Cancel Huddle connection"
+      ? activeIntl().formatMessage(messages.cancelConn)
       : active
-        ? "Show active Huddle"
+        ? activeIntl().formatMessage(messages.showActive)
         : joinable
           ? parent?.channelType === "solo"
-            ? "Join huddle"
-            : `Join active huddle (${incoming.participants} ${incoming.participants === 1 ? "participant" : "participants"})`
+            ? activeIntl().formatMessage(messages.joinHuddle)
+            : activeIntl().formatMessage(messages.joinActive, {
+                count: incoming.participants,
+              })
           : voiceAgent
-            ? `Talk with ${voiceAgent.name}`
+            ? activeIntl().formatMessage(messages.talkWith, {
+                name: voiceAgent.name,
+              })
             : parent?.channelType === "solo"
-              ? "Start a huddle"
-              : "Start or join a huddle";
+              ? activeIntl().formatMessage(messages.start)
+              : activeIntl().formatMessage(messages.startOrJoin);
   const activate = () => {
     if (!available()) return;
     if (call.phase === "connecting") void huddles.leave();
@@ -177,17 +241,21 @@ export function HuddleLauncher(props: Props) {
       />
       {confirming === target && (
         <AlertDialog
-          title="Start a huddle?"
+          title={activeIntl().formatMessage(messages.startQ)}
           description={
             voiceAgent
-              ? `Your microphone will turn on and ${voiceAgent.name} will join automatically.`
-              : "Your microphone will turn on, and others in this conversation can join."
+              ? activeIntl().formatMessage(messages.micAgent, {
+                  name: voiceAgent.name,
+                })
+              : activeIntl().formatMessage(messages.mic)
           }
           initialFocus={proceed}
           onClose={close}
           actions={
             <>
-              <Button onClick={close}>Cancel</Button>
+              <Button onClick={close}>
+                {activeIntl().formatMessage(messages.cancel)}
+              </Button>
               <Button
                 ref={proceed}
                 variant="primary"
@@ -196,7 +264,7 @@ export function HuddleLauncher(props: Props) {
                   activate();
                 }}
               >
-                Start huddle
+                {activeIntl().formatMessage(messages.startButton)}
               </Button>
             </>
           }
@@ -246,15 +314,15 @@ function ActiveHuddle({
     <>
       <fieldset
         className={styles.activeLauncher}
-        aria-label="Active Huddle in this chat"
+        aria-label={activeIntl().formatMessage(messages.activeHere)}
       >
         <IconButton
           size="toolbar"
           variant="ghost"
           style={{ color: "var(--status-online)" }}
           data-huddle-leave=""
-          aria-label="Leave huddle"
-          title="Leave huddle"
+          aria-label={activeIntl().formatMessage(messages.leave)}
+          title={activeIntl().formatMessage(messages.leave)}
           icon={
             <span className={styles.leaveGlyph} aria-hidden="true">
               <HeadphonesIcon size={16} className={styles.headphonesGlyph} />
@@ -284,7 +352,7 @@ function ActiveHuddle({
                 variant="ghost"
                 style={{ color: "var(--status-online)" }}
                 ref={trigger}
-                aria-label="Huddle options"
+                aria-label={activeIntl().formatMessage(messages.options)}
                 icon={<CaretDownIcon size={16} aria-hidden="true" />}
               />
             }
@@ -299,7 +367,7 @@ function ActiveHuddle({
               <MenuIcon>
                 <UsersIcon size={16} />
               </MenuIcon>
-              Add someone
+              {activeIntl().formatMessage(messages.addSomeone)}
             </MenuItem>
             <MenuItem
               closeOnClick={false}
@@ -317,11 +385,13 @@ function ActiveHuddle({
               <MenuIcon>
                 <LinkIcon size={16} />
               </MenuIcon>
-              {copied ? "Link copied" : "Copy link"}
+              {copied
+                ? activeIntl().formatMessage(messages.copied)
+                : activeIntl().formatMessage(messages.copy)}
             </MenuItem>
             {error && (
               <MenuNote role="alert">
-                Couldn’t copy. You can copy this link manually: {link}
+                {activeIntl().formatMessage(messages.copyFailed, { link })}
               </MenuNote>
             )}
           </MenuPopup>
@@ -331,8 +401,8 @@ function ActiveHuddle({
         <ChannelMembersDialog
           session={connection.session}
           channelId={call.room}
-          title="Huddle members"
-          description="People added here can join this Huddle and its thread. The original chat stays private."
+          title={activeIntl().formatMessage(messages.members)}
+          description={activeIntl().formatMessage(messages.membersBody)}
           close={() => setMembersOpen(false)}
           trigger={trigger}
         />

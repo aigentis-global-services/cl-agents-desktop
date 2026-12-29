@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import {
   useCallback,
   useEffect,
@@ -43,8 +44,8 @@ export function SidebarSectionEmojiInput({
   }, [disabled, close]);
   const selection = CUSTOM_REACTION.exec(icon)?.[1] ?? icon;
   const label = icon
-    ? `Change section emoji, currently ${selection}`
-    : "Choose section emoji";
+    ? t(m["emoji.change"], { emoji: selection })
+    : t(m["emoji.choose"]);
   return (
     <>
       <InputGroup

@@ -13,6 +13,18 @@ import {
 } from "../../shared/view-state";
 import { ResizeHandle } from "./ResizeHandle";
 import styles from "./Panels.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    resize: {
+      id: "navigation.panel.resize",
+      defaultMessage: "Resize main and secondary panels",
+    },
+  }),
+);
 
 const DEFAULT_ROOT_FONT_SIZE = 16;
 type PrimarySizing = { defaultWidth: number; maxRatio: number };
@@ -179,7 +191,7 @@ function PanelSplitHandle({
   }, [ref, available, width, automatic]);
   return (
     <ResizeHandle
-      label="Resize main and secondary panels"
+      label={activeIntl().formatMessage(copy.resize)}
       direction={-1}
       target={ref}
       property="--secondary-panel-width"

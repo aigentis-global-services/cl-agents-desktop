@@ -1,3 +1,6 @@
+import { formatList } from "../../i18n/format";
+import type { MessageDescriptor } from "react-intl";
+import { m, t } from "./messages";
 import { ChannelHeaderIdentity, memberAccess } from "./ChannelHeaderIdentity";
 import { useHeaderChannel } from "../../features/relay/listed-channel";
 import {
@@ -127,9 +130,32 @@ import { messagePersonLink } from "../../features/direct-messages/message-person
 
 const INVITATION_GROUP_SIZE = 4;
 const MEMBER_PAGE_SIZE = 50;
-const accessFilterNames = (["owner", "admin", "member", "guest"] as const).map(
-  memberAccessLabel,
-);
+const GROUP_TEXT: Record<string, MessageDescriptor> = {
+  All: m["members.group.all"],
+  People: m["members.group.people"],
+  Agents: m["members.group.agents"],
+  Archived: m["members.group.archived"],
+  "Your agents": m["members.group.yourAgents"],
+  "Other agents": m["members.group.otherAgents"],
+  "Your other agents": m["members.group.yourOtherAgents"],
+};
+/** The group names are the ids the filters compare; this is what people read. */
+const groupLabel = (name: string) => {
+  const descriptor = GROUP_TEXT[name];
+  return descriptor ? t(descriptor) : name;
+};
+const ROLE_TEXT: Record<string, MessageDescriptor> = {
+  owner: m["members.role.owner"],
+  admin: m["members.role.admin"],
+  member: m["members.role.member"],
+  guest: m["members.role.guest"],
+};
+const roleText = (role: string) => {
+  const descriptor = ROLE_TEXT[role];
+  return descriptor ? t(descriptor) : role;
+};
+const accessFilterNames = () =>
+  (["owner", "admin", "member", "guest"] as const).map(memberAccessLabel);
 const accessFilterLabel = (role: MemberRole | undefined) =>
   role === undefined || role === "unknown"
     ? undefined
@@ -138,21 +164,21 @@ const accessFilterLabel = (role: MemberRole | undefined) =>
 const additionRoles = [
   {
     role: "member",
-    label: "Participate",
-    action: "Add to participate",
-    description: "Send messages, reply, and react.",
+    label: m["members.participate"],
+    action: m["members.participate.action"],
+    description: m["members.participate.description"],
   },
   {
     role: "guest",
-    label: "View only",
-    action: "Add with view-only access",
-    description: "Read messages and threads.",
+    label: m["members.viewOnly"],
+    action: m["members.viewOnly.action"],
+    description: m["members.viewOnly.description"],
   },
   {
     role: "admin",
-    label: "Admin",
-    action: "Add as admin",
-    description: "Manage this channel and its members.",
+    label: m["members.admin"],
+    action: m["members.admin.action"],
+    description: m["members.admin.description"],
   },
 ] as const;
 
@@ -184,7 +210,7 @@ function MemberAvatar({
         statusBadge={presence === "unknown" ? undefined : presence}
       />
       <span className="sr-only" id={descriptionId}>
-        {presence === "unknown" ? "" : `Presence: ${presence}`}
+        {presence === "unknown" ? "" : t(m["members.presence"], { presence })}
       </span>
     </>
   );
@@ -271,7 +297,7 @@ const MemberIdentityRow = memo(function MemberIdentityRow({
   const addButtonProps = {
     variant: "prominent",
     size: "xs",
-    "aria-label": `Add ${name} (${keyLabel})`,
+    "aria-label": t(m["members.addNameKey"], { name, key: keyLabel }),
     "aria-disabled": busy || undefined,
     disabled: addDisabled,
     onBlur: (event) => {
@@ -289,7 +315,7 @@ const MemberIdentityRow = memo(function MemberIdentityRow({
         focusedAdd.current = { key: pubkey, button: event.currentTarget };
       void add(pubkey, name);
     },
-    children: busy ? "Adding…" : "Add",
+    children: busy ? t(m["members.adding"]) : t(m["members.add"]),
   } satisfies ButtonProps;
   const avatar = (
     <MemberAvatar
@@ -309,7 +335,15 @@ const MemberIdentityRow = memo(function MemberIdentityRow({
           <NavigationItem
             label=""
             icon={avatar}
-            aria-label={`Open profile for ${name} (${keyLabel})${isAgent ? ", agent" : ""}${adding ? `, not in this ${place}` : roleLabel ? `, ${roleLabel}` : ""}${!adding && archived ? ", archived" : ""}`}
+            aria-label={t(m["members.openProfile"], {
+              name,
+              key: keyLabel,
+              agent: isAgent ? "yes" : "no",
+              state: adding ? "notIn" : roleLabel ? "role" : "none",
+              role: roleLabel ? roleText(roleLabel) : "",
+              archived: !adding && archived ? "yes" : "no",
+              place,
+            })}
             aria-describedby={descriptionId}
             onClick={viewProfile}
           />
@@ -324,7 +358,7 @@ const MemberIdentityRow = memo(function MemberIdentityRow({
           <span className="flex min-w-0 items-center gap-2">
             <span className={`${styles.name} min-w-0 text-body-sm`}>
               {name}
-              {pubkey === session.viewer ? " (you)" : ""}
+              {pubkey === session.viewer ? t(m["members.you"]) : ""}
             </span>
             {otherName && (
               <span className="min-w-0 truncate text-caption text-subtle">
@@ -338,17 +372,19 @@ const MemberIdentityRow = memo(function MemberIdentityRow({
             )}
             {!adding && archived && (
               <span className="shrink-0 text-caption text-subtle">
-                Archived
+                {t(m["members.archived"])}
               </span>
             )}
           </span>
           {ownerName && (
             <span className={styles.manager}>
-              {"Managed by "}
+              {t(m["members.managedBy"])}
               {ownerClickable ? (
                 <BaseButton
                   className={referenceStyles.link}
-                  aria-label={`Open owner profile: ${ownerName}`}
+                  aria-label={t(m["members.openOwnerProfile"], {
+                    name: ownerName,
+                  })}
                   onClick={() => openProfile(ownerTarget)}
                 >
                   {ownerName}
@@ -400,11 +436,14 @@ const MemberIdentityRow = memo(function MemberIdentityRow({
             {canAddWithRole ? (
               <SplitButton
                 {...addButtonProps}
-                menuLabel={`Add ${name} (${keyLabel}) as`}
+                menuLabel={t(m["members.addNameKeyAs"], {
+                  name,
+                  key: keyLabel,
+                })}
                 menuDisabled={busy}
                 menu={
                   <MenuGroup>
-                    <MenuGroupLabel>Add as</MenuGroupLabel>
+                    <MenuGroupLabel>{t(m["members.addAs"])}</MenuGroupLabel>
                     {additionRoles.map((option) => (
                       <MenuItem
                         key={option.role}
@@ -417,8 +456,8 @@ const MemberIdentityRow = memo(function MemberIdentityRow({
                         }
                       >
                         <ChoiceRow
-                          label={option.label}
-                          description={option.description}
+                          label={t(option.label)}
+                          description={t(option.description)}
                         />
                       </MenuItem>
                     ))}
@@ -459,7 +498,7 @@ export function ChannelMembersButton({
   navigator,
   signal,
   owner,
-  label = "Access",
+  label = t(m["common.access"]),
   conversationName,
 }: {
   session: RelaySession;
@@ -568,14 +607,14 @@ function TeamRow({
         <Button
           variant="prominent"
           size="xs"
-          aria-label={`Add team ${team.name}`}
+          aria-label={t(m["members.addTeam"], { name: team.name })}
           aria-disabled={busy || undefined}
           disabled={disabled}
           onClick={() => {
             if (!busy) onAdd();
           }}
         >
-          {busy ? "Adding…" : "Add team"}
+          {busy ? t(m["members.adding"]) : t(m["members.addTeamButton"])}
         </Button>
       </span>
     </li>
@@ -842,7 +881,7 @@ export function ChannelMembersDialog({
   }
   const [notice, setNotice] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
-  const copyFailure = copyStatus && copyStatus !== "Link copied";
+  const copyFailure = copyStatus && copyStatus !== t(m["members.linkCopied"]);
   const [rosterReadError, setRosterReadError] = useState("");
   const [nameError, setNameError] = useState("");
   const [rosterReading, setRosterReading] = useState(true);
@@ -901,7 +940,9 @@ export function ChannelMembersDialog({
     !!channel?.members?.includes(session.relayAuthor);
   const nonMemberHeading =
     nonMemberLabel?.trim() ||
-    (memberActions ? "Not yet added" : `Not in this ${place}`);
+    (memberActions
+      ? t(m["members.notYetAdded"])
+      : t(m["members.notIn"], { place }));
   const readOnlyAccess =
     channel?.viewerRole === "guest" ||
     (channel?.readOnly && channel.joinRole === "guest");
@@ -1018,13 +1059,11 @@ export function ChannelMembersDialog({
                 ),
             )
           )
-            setRosterReadError(
-              "The member list could not be confirmed. Try again.",
-            );
+            setRosterReadError(t(m["members.listUnconfirmed"]));
         },
         (error) => {
           if (!current) return;
-          setRosterReadError("The member list could not load. Try again.");
+          setRosterReadError(t(m["members.listFailed"]));
           failed(error);
         },
       )
@@ -1143,7 +1182,7 @@ export function ChannelMembersDialog({
         fallback ??
         known.get(key)?.name ??
         formatPublicKey(key) ??
-        "Unknown member",
+        t(m["members.unknown"]),
     );
   // A whole key or npub, with or without `nostr:`, finds its owner.
   const typedKey = typedPublicKey(text);
@@ -1237,7 +1276,7 @@ export function ChannelMembersDialog({
       const name = accessFilterLabel(roles[key]);
       if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
     }
-    return accessFilterNames
+    return accessFilterNames()
       .map((name) => ({ name, count: counts.get(name) ?? 0 }))
       .filter((group) => group.count > 0);
   }, [currentMembers, roles]);
@@ -1388,7 +1427,8 @@ export function ChannelMembersDialog({
   const filterSummary =
     [identityFilter, accessFilter]
       .filter((name) => name !== "All")
-      .join(", ") || "All";
+      .map(groupLabel)
+      .join(", ") || groupLabel("All");
   const filteredGroups = useMemo(
     () =>
       groups.filter(
@@ -1470,10 +1510,7 @@ export function ChannelMembersDialog({
         largeRoster ? "background" : "foreground",
       )
       .catch(() => {
-        if (current)
-          setNameError(
-            "Some names could not load. Public keys still identify members. Try again.",
-          );
+        if (current) setNameError(t(m["members.namesFailed"]));
       })
       .finally(() => {
         if (current) setNamesSettledFor({ session, memberKey });
@@ -1748,8 +1785,8 @@ export function ChannelMembersDialog({
       .sort((a, b) => a.localeCompare(b));
     const shown = names.slice(0, 3);
     const rest = names.length - shown.length;
-    return new Intl.ListFormat(undefined, { type: "conjunction" }).format(
-      rest > 0 ? [...shown, `${rest} more`] : shown,
+    return formatList(
+      rest > 0 ? [...shown, t(m["members.more"], { count: rest })] : shown,
     );
   };
   // Suffix search scans the whole roster; redo it only when the keys change.
@@ -1830,7 +1867,7 @@ export function ChannelMembersDialog({
           if (change.expectedRole === "absent") {
             const state = session.memberAdministration.snapshot(channelId);
             if (state.status !== "ready")
-              throw new Error("Refresh members and roles before trying again.");
+              throw new Error(t(m["members.refreshRoles"]));
             authorizeMemberChange(
               state.authority,
               session.viewer ?? "",
@@ -1877,7 +1914,7 @@ export function ChannelMembersDialog({
           setQuery("");
           setSelectedIdentity("All");
           setSelectedAccess("All");
-          setNotice(`${name} added.`);
+          setNotice(t(m["members.added"], { name }));
         }
         return;
       }
@@ -1944,7 +1981,16 @@ export function ChannelMembersDialog({
             openingDestination.current = false;
           }
           setNotice(
-            `${name}${destination !== channelId ? " is in another DM." : direct ? " added." : ` is in the ${place}.`}`,
+            t(m["members.outcome"], {
+              name,
+              outcome:
+                destination !== channelId
+                  ? "otherDm"
+                  : direct
+                    ? "added"
+                    : "here",
+              place,
+            }),
           );
         }
       } catch (error: unknown) {
@@ -1964,8 +2010,8 @@ export function ChannelMembersDialog({
                 error instanceof Error
                   ? error.message
                   : dm
-                    ? "Could not add them. Try again."
-                    : "Could not add this agent. Try again.",
+                    ? t(m["members.addThemFailed"])
+                    : t(m["members.addAgentFailed"]),
             },
           }));
         // Ordinary additions retain session-owned recovery.
@@ -2031,9 +2077,9 @@ export function ChannelMembersDialog({
     if (!copyLink) return;
     try {
       await writeClipboardText(copyLink);
-      setCopyStatus("Link copied");
+      setCopyStatus(t(m["members.linkCopied"]));
     } catch {
-      setCopyStatus("Couldn’t copy the link.");
+      setCopyStatus(t(m["members.copyFailed"]));
     }
   };
 
@@ -2070,9 +2116,7 @@ export function ChannelMembersDialog({
         if (onOpenMessage(destination)) close();
         else {
           openingDestination.current = false;
-          setMessageError(
-            "Could not open the conversation. Try Send message again.",
-          );
+          setMessageError(t(m["members.openFailed"]));
         }
       } catch (reason) {
         openingDestination.current = false;
@@ -2080,7 +2124,7 @@ export function ChannelMembersDialog({
           setMessageError(
             reason instanceof Error
               ? reason.message
-              : "Could not open the conversation. Try Send message again.",
+              : t(m["members.openFailed"]),
           );
       } finally {
         if (!signal.aborted) {
@@ -2143,18 +2187,19 @@ export function ChannelMembersDialog({
         archived={isArchived(key)}
         roleLabel={
           isAgent && role === "bot"
-            ? "member"
-            : (role ??
-              (administration.status === "idle" ||
-              administration.status === "loading"
+            ? roleText("member")
+            : role
+              ? roleText(role)
+              : administration.status === "idle" ||
+                  administration.status === "loading"
                 ? undefined
-                : "Role unverified"))
+                : t(m["members.role.unverified"])
         }
         verifiedOwner={owner}
         onChange={chooseChange}
         ownerName={
           owner
-            ? `${label(owner)}${owner === session.viewer ? " (you)" : ""}`
+            ? `${label(owner)}${owner === session.viewer ? t(m["members.you"]) : ""}`
             : ""
         }
         target={target}
@@ -2219,7 +2264,7 @@ export function ChannelMembersDialog({
     <>
       {search.loading && (
         <p role="status" className="px-control-inset text-body-sm text-subtle">
-          Searching…
+          {t(m["search.searching"])}
         </p>
       )}
       {search.error && (
@@ -2241,7 +2286,7 @@ export function ChannelMembersDialog({
             }}
             disabled={search.loading}
           >
-            Find more matches
+            {t(m["search.findMore"])}
           </Button>
         </div>
       )}
@@ -2250,13 +2295,12 @@ export function ChannelMembersDialog({
   const shareAction = useRef<HTMLButtonElement>(null);
   const cancelShare = useRef<HTMLButtonElement>(null);
   const copyAction = copyLink ? (
-    <Tooltip
-      content="Copying a link does not grant access."
-      disableHoverablePopup
-    >
+    <Tooltip content={t(m["members.copyNoAccess"])} disableHoverablePopup>
       <Button onClick={() => void copy()}>
         <span aria-live="polite">
-          {copyStatus === "Link copied" ? "Link copied" : "Copy link"}
+          {copyStatus === t(m["members.linkCopied"])
+            ? t(m["members.linkCopied"])
+            : t(m["members.copyLink"])}
         </span>
       </Button>
     </Tooltip>
@@ -2268,20 +2312,20 @@ export function ChannelMembersDialog({
         label={
           solo
             ? canAddSoloAgents
-              ? "Search people, agents and channels"
-              : "Search people and channels"
-            : "Search people and agents"
+              ? t(m["members.searchAll"])
+              : t(m["members.searchPeopleChannels"])
+            : t(m["members.searchPeopleAgents"])
         }
         placeholder={
           !canAdd
-            ? "Search members"
+            ? t(m["members.searchMembers"])
             : !solo
-              ? "Add people and agents"
+              ? t(m["members.addPeopleAgents"])
               : !canAddSoloAgents
-                ? "Add people or share to a channel"
+                ? t(m["members.addPeopleOrShare"])
                 : canAddPeople
-                  ? "Add people, agents or a channel"
-                  : "Add agents"
+                  ? t(m["members.addPeopleAgentsChannel"])
+                  : t(m["members.addAgents"])
         }
         value={query}
         // A saved share retry hides channel choices, so search stays open.
@@ -2304,9 +2348,17 @@ export function ChannelMembersDialog({
               <MenuTrigger
                 render={
                   <IconButton
-                    aria-label={`Filter members: ${filterSummary}`}
-                    title={`Filter members: ${filterSummary}`}
-                    variant={filterSummary === "All" ? "ghost" : "prominent"}
+                    aria-label={t(m["members.filterSummary"], {
+                      summary: filterSummary,
+                    })}
+                    title={t(m["members.filterSummary"], {
+                      summary: filterSummary,
+                    })}
+                    variant={
+                      filterSummary === groupLabel("All")
+                        ? "ghost"
+                        : "prominent"
+                    }
                     icon={<Filter2Icon size={16} aria-hidden="true" />}
                   />
                 }
@@ -2314,7 +2366,9 @@ export function ChannelMembersDialog({
               <MenuPopup align="end">
                 {identityChoices && (
                   <MenuGroup>
-                    <MenuGroupLabel>People and agents</MenuGroupLabel>
+                    <MenuGroupLabel>
+                      {t(m["members.peopleAndAgents"])}
+                    </MenuGroupLabel>
                     <MenuRadioGroup
                       value={identityFilter}
                       onValueChange={(value) => {
@@ -2332,7 +2386,10 @@ export function ChannelMembersDialog({
                           value={group.name}
                           closeOnClick
                         >
-                          {`${group.name} · ${group.count}`}
+                          {t(m["members.groupCount"], {
+                            name: groupLabel(group.name),
+                            count: group.count,
+                          })}
                         </MenuRadioItem>
                       ))}
                     </MenuRadioGroup>
@@ -2341,7 +2398,7 @@ export function ChannelMembersDialog({
                 {identityChoices && accessChoices && <MenuSeparator />}
                 {accessChoices && (
                   <MenuGroup>
-                    <MenuGroupLabel>Access</MenuGroupLabel>
+                    <MenuGroupLabel>{t(m["common.access"])}</MenuGroupLabel>
                     <MenuRadioGroup
                       value={accessFilter}
                       onValueChange={(value) => {
@@ -2360,8 +2417,11 @@ export function ChannelMembersDialog({
                           closeOnClick
                         >
                           {group.name === "All"
-                            ? `Any access · ${group.count}`
-                            : `${group.name} · ${group.count}`}
+                            ? t(m["members.anyAccess"], { count: group.count })
+                            : t(m["members.groupCount"], {
+                                name: groupLabel(group.name),
+                                count: group.count,
+                              })}
                         </MenuRadioItem>
                       ))}
                     </MenuRadioGroup>
@@ -2375,7 +2435,9 @@ export function ChannelMembersDialog({
       />
       <span className="sr-only" role="status">
         {highlightedPerson
-          ? `${label(highlightedPerson.pubkey, highlightedPerson.name)}. Press Enter to add.`
+          ? t(m["members.pressEnter"], {
+              name: label(highlightedPerson.pubkey, highlightedPerson.name),
+            })
           : ""}
       </span>
     </div>
@@ -2417,12 +2479,14 @@ export function ChannelMembersDialog({
       title={
         selection
           ? selection.role === "remove"
-            ? `Remove ${removalTarget} from ${place}`
+            ? t(m["members.removeTitle"], { target: removalTarget, place })
             : selection.role === "owner"
-              ? `Transfer ownership to ${selectedName}?`
+              ? t(m["members.transferTitle"], { name: selectedName ?? "" })
               : selection.expectedRole === "absent"
-                ? "Add member?"
-                : `Change access to ${memberAccessLabel(selection.role)}?`
+                ? t(m["members.addMember"])
+                : t(m["members.changeAccessTitle"], {
+                    access: memberAccessLabel(selection.role),
+                  })
           : (title ?? memberAccess(channel).title)
       }
       height={selection ? "content" : accessControl ? "stable-tall" : "stable"}
@@ -2446,7 +2510,9 @@ export function ChannelMembersDialog({
           description
         )
       }
-      closeLabel={selection ? "Back to members" : "Close"}
+      closeLabel={
+        selection ? t(m["members.backToMembers"]) : t(m["common.close"])
+      }
       leadingActions={!selection && copyAction}
       actions={
         selection ? (
@@ -2456,7 +2522,7 @@ export function ChannelMembersDialog({
               ref={cancel}
               onClick={() => setIntent(undefined)}
             >
-              Cancel
+              {t(m["common.cancel"])}
             </Button>
             <Button
               ref={apply}
@@ -2476,14 +2542,18 @@ export function ChannelMembersDialog({
               }}
             >
               {selection.role === "remove"
-                ? `Remove ${removalTarget}`
+                ? t(m["members.removeTarget"], { target: removalTarget })
                 : selection.role === "owner"
-                  ? "Transfer ownership"
+                  ? t(m["members.transferOwnership"])
                   : selectedAddition
-                    ? selectedAddition.action
+                    ? t(selectedAddition.action)
                     : selection.role === "admin"
-                      ? "Set as admin"
-                      : `Set to ${memberAccessLabel(selection.role).toLowerCase()}`}
+                      ? t(m["members.setAsAdmin"])
+                      : t(m["members.setTo"], {
+                          access: memberAccessLabel(
+                            selection.role,
+                          ).toLowerCase(),
+                        })}
             </Button>
           </>
         ) : (
@@ -2492,7 +2562,7 @@ export function ChannelMembersDialog({
             disabled={share.busy || memberPending}
             onClick={close}
           >
-            Done
+            {t(m["common.done"])}
           </Button>
         )
       }
@@ -2503,9 +2573,19 @@ export function ChannelMembersDialog({
         selection.role !== "remove" && (
           <p className="text-body-sm">
             {selection.role === "owner"
-              ? `${selectedName} becomes the owner of this ${place} and you'll become an admin. They can change your role, remove you or delete the ${place}. Only an owner can make you an owner again.`
-              : (selectedAddition?.description ??
-                `Change access from ${memberAccessLabel(selection.expectedRole)} to ${memberAccessLabel(selection.role)}. ${selection.role === "admin" ? `Admins can manage this ${place} and its members.` : `This changes what they can do in this ${place}.`}`)}
+              ? t(m["members.transferBody"], {
+                  name: selectedName ?? "",
+                  place,
+                })
+              : ((selectedAddition
+                  ? t(selectedAddition.description)
+                  : undefined) ??
+                t(m["members.changeAccessBody"], {
+                  from: memberAccessLabel(selection.expectedRole),
+                  to: memberAccessLabel(selection.role),
+                  admin: selection.role === "admin" ? "yes" : "no",
+                  place,
+                }))}
           </p>
         )
       ) : (
@@ -2522,7 +2602,7 @@ export function ChannelMembersDialog({
               <Button
                 variant="subtle"
                 size="sm"
-                aria-label="Retry member data"
+                aria-label={t(m["members.retryData"])}
                 aria-busy={refreshing}
                 disabled={refreshing || mutationPending}
                 onClick={() => {
@@ -2530,7 +2610,7 @@ export function ChannelMembersDialog({
                   input.current?.focus();
                 }}
               >
-                Retry
+                {t(m["common.retry"])}
               </Button>
             </div>
           )}
@@ -2555,7 +2635,7 @@ export function ChannelMembersDialog({
                     {names}: {error}{" "}
                     <Button
                       variant="outline"
-                      aria-label={`Retry adding ${names}`}
+                      aria-label={t(m["members.retryAdding"], { names })}
                       disabled={!canAdd || memberPending}
                       onClick={() => {
                         // Land where Add does, so the next step is the search.
@@ -2563,17 +2643,20 @@ export function ChannelMembersDialog({
                         const [only] = keys;
                         void (only && keys.length === 1
                           ? add(only, label(only))
-                          : addAll(keys, `${names} are in the ${place}.`));
+                          : addAll(
+                              keys,
+                              t(m["members.areIn"], { names, place }),
+                            ));
                       }}
                     >
-                      Retry
+                      {t(m["common.retry"])}
                     </Button>
                   </p>
                 );
               })}
               {openingMessage && (
                 <p role="status" className="text-body-sm text-subtle">
-                  Opening conversation…
+                  {t(m["members.opening"])}
                 </p>
               )}
               {messageError && (
@@ -2591,7 +2674,7 @@ export function ChannelMembersDialog({
           <MemberMenus
             scrollport={scrollport}
             className={`${styles.memberList} colmenis-thin-scrollbar`}
-            aria-label="Member list"
+            aria-label={t(m["members.listLabel"])}
             data-refreshing={refreshing}
           >
             {accessControl}
@@ -2601,16 +2684,16 @@ export function ChannelMembersDialog({
               !(solo && rosterBusy) && (
                 <p className="px-control-inset text-body-sm text-subtle">
                   {moderationDm
-                    ? "People can’t be added to this DM."
+                    ? t(m["members.noAddDm"])
                     : dm && !channel?.archived
-                      ? "Adding people to this DM is unavailable in this connection."
+                      ? t(m["members.noAddDmConnection"])
                       : channel?.archived
-                        ? `Archived ${place}s cannot add members.`
+                        ? t(m["members.archivedNoAdd"], { place })
                         : !session.outbox?.supports(9000)
-                          ? "Adding members is unavailable in this connection."
+                          ? t(m["members.addUnavailable"])
                           : solo
-                            ? "You cannot share this chat."
-                            : "Join this channel to add people and agents."}
+                            ? t(m["members.cannotShare"])
+                            : t(m["members.joinToAdd"])}
                 </p>
               )}
             {rosterError && (
@@ -2626,14 +2709,16 @@ export function ChannelMembersDialog({
                 <div
                   className={styles.loadingMembers}
                   role="status"
-                  aria-label="Loading members"
+                  aria-label={t(m["members.loadingMembers"])}
                 >
                   <CircleNotchIcon
                     size={24}
                     aria-hidden="true"
                     className="motion-safe:animate-spin"
                   />
-                  <span className="sr-only">Loading members…</span>
+                  <span className="sr-only">
+                    {t(m["members.loadingMembersText"])}
+                  </span>
                 </div>
               )
             ) : (
@@ -2644,13 +2729,16 @@ export function ChannelMembersDialog({
                   );
                   const page = Math.min(pages[group.name] ?? 0, pageCount - 1);
                   return (
-                    <section key={group.name} aria-label={group.name}>
+                    <section
+                      key={group.name}
+                      aria-label={groupLabel(group.name)}
+                    >
                       <h3
                         id={`${presenceId}-${group.name}-page`}
                         tabIndex={-1}
                         className={`${styles.groupHeading} pb-2 text-caption text-subtle`}
                       >
-                        {group.name} ·{" "}
+                        {groupLabel(group.name)} ·{" "}
                         {narrowed ? group.keys.length : group.count}
                       </h3>
                       <ul
@@ -2676,7 +2764,9 @@ export function ChannelMembersDialog({
                       </ul>
                       {pageCount > 1 && (
                         <nav
-                          aria-label={`${group.name} member pages`}
+                          aria-label={t(m["members.pagesLabel"], {
+                            name: groupLabel(group.name),
+                          })}
                           className="flex items-center justify-between gap-2 px-control-inset"
                         >
                           <Button
@@ -2687,14 +2777,19 @@ export function ChannelMembersDialog({
                               changeMemberPage(group.name, page - 1)
                             }
                           >
-                            Previous
+                            {t(m["members.previous"])}
                           </Button>
                           <span
                             className="text-caption text-subtle"
                             aria-live="polite"
                           >
-                            <span className="sr-only">Page </span>
-                            {page + 1} of {pageCount}
+                            <span className="sr-only">
+                              {t(m["members.pageWord"])}
+                            </span>
+                            {t(m["members.pageOf"], {
+                              page: page + 1,
+                              total: pageCount,
+                            })}
                           </span>
                           <Button
                             size="sm"
@@ -2704,7 +2799,7 @@ export function ChannelMembersDialog({
                               changeMemberPage(group.name, page + 1)
                             }
                           >
-                            Next
+                            {t(m["members.next"])}
                           </Button>
                         </nav>
                       )}
@@ -2719,10 +2814,10 @@ export function ChannelMembersDialog({
                   !search.more && (
                     <p className="px-control-inset text-body-sm text-subtle">
                       {query
-                        ? "No members match your search."
+                        ? t(m["members.noMatchSearch"])
                         : accessFilter !== "All"
-                          ? "No members match this filter."
-                          : "No members to show."}
+                          ? t(m["members.noMatchFilter"])
+                          : t(m["members.noMembers"])}
                     </p>
                   )}
               </>
@@ -2737,7 +2832,7 @@ export function ChannelMembersDialog({
                   <InlineHeader title={nonMemberHeading} />
                 </div>
                 {teams.length > 0 && (
-                  <ul aria-label="Teams" aria-busy={refreshing}>
+                  <ul aria-label={t(m["common.teams"])} aria-busy={refreshing}>
                     {teams.map(({ team, missing }) => (
                       <TeamRow
                         key={team.id}
@@ -2750,7 +2845,7 @@ export function ChannelMembersDialog({
                         onAdd={() =>
                           void addAll(
                             missing,
-                            `${team.name} is in the channel.`,
+                            t(m["members.teamIn"], { name: team.name }),
                           )
                         }
                       />
@@ -2763,15 +2858,15 @@ export function ChannelMembersDialog({
                       key={group.name}
                       aria-label={
                         group.name === "People"
-                          ? `People not in this ${place}`
-                          : group.name
+                          ? t(m["members.peopleNotIn"], { place })
+                          : groupLabel(group.name)
                       }
                       className="pb-4"
                     >
                       <h4
                         className={`${styles.groupHeading} flex items-center gap-2 px-control-inset pb-2 text-caption text-subtle`}
                       >
-                        {group.name}
+                        {groupLabel(group.name)}
                         {group.name === "Your agents" && (
                           <AgentCommunityScope
                             community={community}
@@ -2784,7 +2879,7 @@ export function ChannelMembersDialog({
                               openOnHover="preview"
                               render={
                                 <IconButton
-                                  aria-label="About your other agents"
+                                  aria-label={t(m["members.aboutOtherAgents"])}
                                   variant="ghost"
                                   size="xs"
                                   icon={
@@ -2795,11 +2890,10 @@ export function ChannelMembersDialog({
                             />
                             <PopoverPopup
                               side="top"
-                              aria-label="About your other agents"
+                              aria-label={t(m["members.aboutOtherAgents"])}
                             >
                               <p className="m-0 text-body-sm text-subtle">
-                                Your agents from other devices or earlier
-                                setups.
+                                {t(m["members.otherAgentsNote"])}
                               </p>
                             </PopoverPopup>
                           </PopoverRoot>
@@ -2846,7 +2940,7 @@ export function ChannelMembersDialog({
                               }));
                             }}
                           >
-                            Show more
+                            {t(m["common.showMore"])}
                           </Button>
                         </div>
                       )}
@@ -2856,19 +2950,19 @@ export function ChannelMembersDialog({
                 {!search.loading && !search.error && !available.length && (
                   <p className="px-control-inset text-body-sm text-subtle">
                     {solo && canAddSoloAgents && agentChoices.pending
-                      ? "Loading agents…"
+                      ? t(m["members.loadingAgents"])
                       : search.tooShort
-                        ? `Type at least ${SEARCH_MIN_CHARS} characters to search people.`
+                        ? t(m["members.typeMore"], { min: SEARCH_MIN_CHARS })
                         : !solo
-                          ? "No other matching people or agents."
+                          ? t(m["members.noOtherPeopleAgents"])
                           : !canAddSoloAgents
-                            ? "No other matching people."
-                            : "No other matching people or agents."}
+                            ? t(m["members.noOtherPeople"])
+                            : t(m["members.noOtherPeopleAgents"])}
                   </p>
                 )}
                 {agentsByMention && (
                   <p className="px-control-inset text-body-sm text-subtle">
-                    To add an agent, mention it in the chat.
+                    {t(m["members.mentionAgent"])}
                   </p>
                 )}
                 {searchFeedback}
@@ -2876,11 +2970,14 @@ export function ChannelMembersDialog({
             )}
             {!initialLoading && !offering && searchFeedback}
             {shareChannels.length > 0 && (
-              <section className={styles.memberGroup} aria-label="Channels">
+              <section
+                className={styles.memberGroup}
+                aria-label={t(m["common.channels"])}
+              >
                 <h3
                   className={`${styles.groupHeading} px-control-inset pb-2 text-caption text-subtle`}
                 >
-                  Channels
+                  {t(m["common.channels"])}
                 </h3>
                 <ul aria-busy={refreshing}>
                   {shareChannels.map((item) => {
@@ -2888,10 +2985,10 @@ export function ChannelMembersDialog({
                     const active = share.destination === item.id;
                     const action =
                       active && share.checkRequired
-                        ? "Check access and share"
+                        ? t(m["members.checkAndShare"])
                         : active && share.failed
-                          ? "Retry share"
-                          : "Share";
+                          ? t(m["members.retryShare"])
+                          : t(m["members.share"]);
                     return (
                       <li key={item.id} className={styles.member}>
                         <div className={styles.profileContent}>
@@ -2930,17 +3027,17 @@ export function ChannelMembersDialog({
             )}
             {ownership.failed && (
               <p role="status" className="text-body-sm text-subtle">
-                Some agent managers or their names could not load. Try again.
+                {t(m["members.managersFailed"])}
               </p>
             )}
             {agentChoices.error && (
               <p role="alert" className="text-body-sm text-danger">
-                Some agents could not load.
+                {t(m["members.agentsFailed"])}
               </p>
             )}
             {archives.status === "error" && (
               <p role="alert" className="text-body-sm text-danger">
-                Archived identities could not be checked.
+                {t(m["members.archivesFailed"])}
               </p>
             )}
             {notice && (
@@ -2950,10 +3047,7 @@ export function ChannelMembersDialog({
             )}
             {solo &&
               (!share.eligible && share.destination ? (
-                <p role="alert">
-                  Chat access changed. Close and reopen to check current access
-                  before retrying.
-                </p>
+                <p role="alert">{t(m["share.changed"])}</p>
               ) : share.error ? (
                 <p role="alert">{share.error}</p>
               ) : share.progress ? (
@@ -2966,12 +3060,14 @@ export function ChannelMembersDialog({
       )}
       {share.confirmation && chosen && (
         <AlertDialog
-          title="Share this chat?"
+          title={t(m["members.shareTitle"])}
           description={
             <>
               {share.confirmation.visibility === "public"
-                ? `This chat is already View only. Its link will be posted in ${channelText(chosen)}. `
-                : `This changes the chat from Private to View only and posts its link in ${channelText(chosen)}. `}
+                ? t(m["members.shareAlreadyView"], {
+                    where: channelText(chosen),
+                  })
+                : t(m["members.sharePrivate"], { where: channelText(chosen) })}
               <span className="mt-3 block">{soloShareDisclosure()}</span>
             </>
           }
@@ -2990,14 +3086,14 @@ export function ChannelMembersDialog({
                 disabled={share.busy}
                 onClick={share.cancelConfirmation}
               >
-                Cancel
+                {t(m["common.cancel"])}
               </Button>
               <Button
                 variant="prominent"
                 loading={share.busy}
                 onClick={() => void share.confirm()}
               >
-                Share
+                {t(m["members.share"])}
               </Button>
             </>
           }
@@ -3005,20 +3101,22 @@ export function ChannelMembersDialog({
       )}
       {dmChoice && (
         <AlertDialog
-          title={`Add ${label(dmChoice)}?`}
-          description="Include history to add them to this DM with its earlier messages."
+          title={t(m["members.addNameTitle"], { name: label(dmChoice) })}
+          description={t(m["members.includeHistoryNote"])}
           onClose={() => setDmChoice(undefined)}
           finalFocus={input}
           actions={
             <>
-              <Button onClick={() => setDmChoice(undefined)}>Cancel</Button>
+              <Button onClick={() => setDmChoice(undefined)}>
+                {t(m["common.cancel"])}
+              </Button>
               <Button
                 onClick={() => {
                   setDmChoice(undefined);
                   void add(dmChoice, label(dmChoice), false);
                 }}
               >
-                Start a new DM
+                {t(m["members.startNewDm"])}
               </Button>
               <Button
                 variant="prominent"
@@ -3027,7 +3125,7 @@ export function ChannelMembersDialog({
                   void add(dmChoice, label(dmChoice), true);
                 }}
               >
-                Include history
+                {t(m["members.includeHistory"])}
               </Button>
             </>
           }

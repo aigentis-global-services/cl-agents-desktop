@@ -55,6 +55,84 @@ import {
   sharedComponents,
 } from "../markdown/MarkdownDocument";
 import type { MarkdownProfile } from "../markdown/profiles";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    idle: { id: "agents.memory.idle", defaultMessage: "Memory isn't loaded." },
+    loading: { id: "agents.memory.loading", defaultMessage: "Loading memory…" },
+    blocked: {
+      id: "agents.memory.blocked",
+      defaultMessage: "Memory can be read once Colmenis is connected.",
+    },
+    error: {
+      id: "agents.memory.error",
+      defaultMessage: "Memory couldn't be read.",
+    },
+    denied: {
+      id: "agents.memory.denied",
+      defaultMessage:
+        "This community doesn't let you read this agent's memory.",
+    },
+    unavailable: {
+      id: "agents.memory.unavailable",
+      defaultMessage: "Memory isn't available here.",
+    },
+    retryLoading: {
+      id: "agents.memory.retryLoading",
+      defaultMessage: "Retry loading memories",
+    },
+    refresh: { id: "agents.memory.refresh", defaultMessage: "Refresh" },
+    coreTitle: {
+      id: "agents.memory.coreTitle",
+      defaultMessage: "Core memories",
+    },
+    coreDescription: {
+      id: "agents.memory.coreDescription",
+      defaultMessage: "Included in this agent’s context for every session.",
+    },
+    title: { id: "agents.memory.title", defaultMessage: "Memories" },
+    description: {
+      id: "agents.memory.description",
+      defaultMessage: "Details the agent can look up as needed.",
+    },
+    loadingMore: {
+      id: "agents.memory.loadingMore",
+      defaultMessage: "Loading more memories…",
+    },
+    partial: {
+      id: "agents.memory.partial",
+      defaultMessage: "Some memories couldn't be shown.",
+    },
+    loadingMemories: {
+      id: "agents.memory.loadingMemories",
+      defaultMessage: "Loading memories",
+    },
+    empty: { id: "agents.memory.empty", defaultMessage: "No memories yet" },
+    copied: {
+      id: "agents.memory.copied",
+      defaultMessage:
+        "{part, select, name {Memory name copied.} other {Memory body copied.}}",
+    },
+    copyFailed: {
+      id: "agents.memory.copyFailed",
+      defaultMessage:
+        "{part, select, name {Couldn’t copy the memory name.} other {Couldn’t copy the memory body.}}",
+    },
+    copyName: { id: "agents.memory.copyName", defaultMessage: "Copy name" },
+    copyBody: {
+      id: "agents.memory.copyBody",
+      defaultMessage: "Copy full body",
+    },
+    weeksAgo: {
+      id: "agents.memory.weeksAgo",
+      defaultMessage: "{weeks, plural, one {# week ago} other {# weeks ago}}",
+    },
+    monthAgo: { id: "agents.memory.monthAgo", defaultMessage: "1 month ago" },
+  }),
+);
 
 export type AgentMemories = RelaySession["agentMemories"];
 export type MemoryLinks = {
@@ -64,15 +142,16 @@ export type MemoryLinks = {
 };
 type View = ReturnType<AgentMemories["open"]>;
 
-const MESSAGES: Record<MemorySnapshot["status"], string> = {
-  idle: "Memory isn't loaded.",
-  loading: "Loading memory…",
-  blocked: "Memory can be read once Colmenis is connected.",
-  error: "Memory couldn't be read.",
-  denied: "This community doesn't let you read this agent's memory.",
-  unavailable: "Memory isn't available here.",
-  ready: "Memory isn't available here.",
-};
+const statusText = (status: MemorySnapshot["status"]): string =>
+  ({
+    idle: t(txt.idle),
+    loading: t(txt.loading),
+    blocked: t(txt.blocked),
+    error: t(txt.error),
+    denied: t(txt.denied),
+    unavailable: t(txt.unavailable),
+    ready: t(txt.unavailable),
+  })[status];
 
 const PROFILE: MarkdownProfile = {
   syntax: [remarkGfm],
@@ -202,7 +281,7 @@ export function MemoryPanel({
     status !== "denied";
   const refreshButton = canRefresh ? (
     <IconButton
-      aria-label={listing?.partial ? "Retry loading memories" : "Refresh"}
+      aria-label={listing?.partial ? t(txt.retryLoading) : t(txt.refresh)}
       disabled={refreshing}
       focusableWhenDisabled
       icon={
@@ -221,9 +300,9 @@ export function MemoryPanel({
       listing ? (
         <>
           <MemorySection
-            title="Core memories"
+            title={t(txt.coreTitle)}
             links={links}
-            description="Included in this agent’s context for every session."
+            description={t(txt.coreDescription)}
             community={
               <AgentCommunityScope community={community} scope="Memory" />
             }
@@ -232,9 +311,9 @@ export function MemoryPanel({
             refreshing={refreshing}
           />
           <MemorySection
-            title="Memories"
+            title={t(txt.title)}
             links={links}
-            description="Details the agent can look up as needed."
+            description={t(txt.description)}
             community={
               <AgentCommunityScope community={community} scope="Memory" />
             }
@@ -251,12 +330,12 @@ export function MemoryPanel({
                 className="motion-safe:animate-spin"
                 aria-hidden="true"
               />
-              Loading more memories…
+              {t(txt.loadingMore)}
             </div>
           ) : status === "error" ? (
             <div className="flex items-center justify-between gap-2">
               <p role="alert" className="m-0 text-body-sm text-danger">
-                {MESSAGES.error}
+                {statusText("error")}
               </p>
               {refreshButton}
             </div>
@@ -264,7 +343,7 @@ export function MemoryPanel({
             listing.partial && (
               <div className="flex items-center justify-between gap-2">
                 <p className="m-0 text-body-sm text-secondary">
-                  Some memories couldn't be shown.
+                  {t(txt.partial)}
                 </p>
                 {refreshButton}
               </div>
@@ -274,7 +353,7 @@ export function MemoryPanel({
       ) : status === "loading" ? (
         <div
           role="status"
-          aria-label="Loading memories"
+          aria-label={t(txt.loadingMemories)}
           className="flex min-h-12 items-center justify-center text-secondary"
         >
           <CircleNotchIcon
@@ -288,7 +367,7 @@ export function MemoryPanel({
             role={status === "error" ? "alert" : undefined}
             className={`m-0 text-body-sm ${status === "error" ? "text-danger" : "text-secondary"}`}
           >
-            {MESSAGES[status]}
+            {statusText(status)}
           </p>
           {refreshButton}
         </div>
@@ -346,7 +425,7 @@ function MemorySection({
             <SettingsGroup>
               <div className="flex flex-col items-center justify-center gap-3 py-8 text-secondary">
                 {emptyIcon}
-                <p className="m-0 text-body-sm">No memories yet</p>
+                <p className="m-0 text-body-sm">{t(txt.empty)}</p>
               </div>
             </SettingsGroup>
           </div>
@@ -422,14 +501,16 @@ function MemoryCopyMenu({ entry }: { entry: MemoryEntry }) {
   const notify = useToastNotification();
   const copy = (value: string, label: "name" | "body") =>
     writeClipboardText(value).then(
-      () => notify(`Memory ${label} copied.`, "success"),
-      () => notify(`Couldn’t copy the memory ${label}.`, "error"),
+      () => notify(t(txt.copied, { part: label }), "success"),
+      () => notify(t(txt.copyFailed, { part: label }), "error"),
     );
   return (
     <>
-      <MenuItem onClick={() => copy(entry.slug, "name")}>Copy name</MenuItem>
+      <MenuItem onClick={() => copy(entry.slug, "name")}>
+        {t(txt.copyName)}
+      </MenuItem>
       <MenuItem onClick={() => copy(entry.body, "body")}>
-        Copy full body
+        {t(txt.copyBody)}
       </MenuItem>
     </>
   );
@@ -439,9 +520,9 @@ function memoryTimestamp(createdAt: number, nowSeconds = Date.now() / 1_000) {
   const age = Math.max(0, nowSeconds - createdAt);
   if (age >= WEEK_SECONDS && age < MONTH_SECONDS) {
     const weeks = Math.floor(age / WEEK_SECONDS);
-    return `${weeks} week${weeks === 1 ? "" : "s"} ago`;
+    return t(txt.weeksAgo, { weeks });
   }
-  if (age >= MONTH_SECONDS && age < TWO_MONTHS_SECONDS) return "1 month ago";
+  if (age >= MONTH_SECONDS && age < TWO_MONTHS_SECONDS) return t(txt.monthAgo);
   return relativeTimestamp(createdAt, nowSeconds).replace(/^on /, "");
 }
 

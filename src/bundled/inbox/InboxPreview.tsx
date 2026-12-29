@@ -50,6 +50,85 @@ import { inboxTarget } from "./route";
 import type { InboxItem } from "../../features/relay/inbox";
 import listRowStyles from "../../features/messages/MessageListRow.module.css";
 import styles from "./InboxPreview.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    activity: { id: "inbox.activity", defaultMessage: "Activity" },
+    retryConn: {
+      id: "inbox.retryConnection",
+      defaultMessage: "Retry connection",
+    },
+    connecting: {
+      id: "inbox.connecting",
+      defaultMessage: "Connecting to your activity…",
+    },
+    choose: {
+      id: "inbox.chooseCommunity",
+      defaultMessage: "Choose a community to see your activity.",
+    },
+    markAsRead: { id: "inbox.markAsRead", defaultMessage: "Mark as read" },
+    markRow: {
+      id: "inbox.markAsReadRow",
+      defaultMessage: "Mark as read {sender} in {context}",
+    },
+    retryActivity: {
+      id: "inbox.retryActivity",
+      defaultMessage: "Retry activity",
+    },
+    checking: {
+      id: "inbox.checkingRecent",
+      defaultMessage: "Checking recent activity…",
+    },
+    markReadFailed: {
+      id: "inbox.markReadFailed",
+      defaultMessage: "Couldn't mark as read",
+    },
+    mentions: {
+      id: "inbox.countMentions",
+      defaultMessage: "{count, plural, one {# mention} other {# mentions}}",
+    },
+    threads: {
+      id: "inbox.countThreads",
+      defaultMessage: "{count, plural, one {# thread} other {# threads}}",
+    },
+    dms: {
+      id: "inbox.countDms",
+      defaultMessage: "{count, plural, one {# DM} other {# DMs}}",
+    },
+    unreadCount: { id: "inbox.unreadCount", defaultMessage: "{count} unread" },
+    nothingUnread: {
+      id: "inbox.nothingUnread",
+      defaultMessage: "Nothing unread",
+    },
+    recentLabel: {
+      id: "inbox.recentActivity",
+      defaultMessage: "Recent activity",
+    },
+    allCaughtUp: {
+      id: "inbox.youAreCaughtUp",
+      defaultMessage: "You're all caught up",
+    },
+    noUnreadBody: {
+      id: "inbox.noUnreadBody",
+      defaultMessage: "No unread mentions, direct messages, or thread replies.",
+    },
+    showRecent: {
+      id: "inbox.showRecent",
+      defaultMessage: "Show recent activity",
+    },
+    noRecent: { id: "inbox.noRecent", defaultMessage: "No recent activity" },
+    noRecentBody: {
+      id: "inbox.noRecentBody",
+      defaultMessage:
+        "Mentions, direct messages, thread replies, and reactions to your messages appear here.",
+    },
+    unreadOnly: { id: "inbox.unreadOnly", defaultMessage: "Unread only" },
+    openActivity: { id: "inbox.openActivity", defaultMessage: "Open Activity" },
+  }),
+);
 
 /** Rows the card renders and enriches; the Activity page holds the rest. */
 const maxRows = 50;
@@ -91,16 +170,16 @@ export function InboxPreview({
     <Card navigator={navigator} close={close}>
       <p className={`text-body text-subtle ${styles.notice}`} role="status">
         {connection.status === "connecting"
-          ? "Connecting to your activity…"
+          ? activeIntl().formatMessage(messages.connecting)
           : connection.denied
             ? // Its notice, on every page, offers what fixes it.
               communityRefusalTitle(connection.refusal)
-            : (connection.error ?? "Choose a community to see your activity.")}
+            : (connection.error ?? activeIntl().formatMessage(messages.choose))}
       </p>
       {connection.status === "error" && !connection.denied && (
         <div className={styles.notice}>
           <Button size="sm" onClick={relay.tryAgain}>
-            Retry connection
+            {activeIntl().formatMessage(messages.retryConn)}
           </Button>
         </div>
       )}
@@ -286,7 +365,7 @@ function InboxPreviewCard({
     try {
       await readRow(session, item);
     } catch {
-      notify("Couldn't mark as read", "error");
+      notify(activeIntl().formatMessage(messages.markReadFailed), "error");
     } finally {
       setReading((current) => {
         const next = new Set(current);
@@ -339,16 +418,22 @@ function InboxPreviewCard({
     else if (item.thread) threads++;
   }
   const kinds = [
-    mentions && `${mentions} ${mentions === 1 ? "mention" : "mentions"}`,
-    threads && `${threads} ${threads === 1 ? "thread" : "threads"}`,
-    dms && `${dms} ${dms === 1 ? "DM" : "DMs"}`,
+    mentions &&
+      activeIntl().formatMessage(messages.mentions, { count: mentions }),
+    threads && activeIntl().formatMessage(messages.threads, { count: threads }),
+    dms && activeIntl().formatMessage(messages.dms, { count: dms }),
   ].filter(Boolean);
   const summary = loading
-    ? "Checking recent activity…"
+    ? activeIntl().formatMessage(messages.checking)
     : unread.length
-      ? [`${unread.length} unread`, ...kinds].join(" · ")
+      ? [
+          activeIntl().formatMessage(messages.unreadCount, {
+            count: unread.length,
+          }),
+          ...kinds,
+        ].join(" · ")
       : checked
-        ? "Nothing unread"
+        ? activeIntl().formatMessage(messages.nothingUnread)
         : undefined;
   const open = (row: (typeof rows)[number]) => {
     const item =
@@ -382,12 +467,16 @@ function InboxPreviewCard({
         <div className={styles.notice} role="alert">
           <p className="text-body">{failure}</p>
           <Button ref={retryButton} size="sm" onClick={() => void retry()}>
-            Retry activity
+            {activeIntl().formatMessage(messages.retryActivity)}
           </Button>
         </div>
       )}
       {rows.length ? (
-        <ul ref={listRef} className={styles.list} aria-label="Recent activity">
+        <ul
+          ref={listRef}
+          className={styles.list}
+          aria-label={activeIntl().formatMessage(messages.recentLabel)}
+        >
           {rows.map((row) => {
             const item = row.item;
             const identity =
@@ -432,8 +521,16 @@ function InboxPreviewCard({
                             size="sm"
                             variant="ghost"
                             loading={reading.has(item.id)}
-                            aria-label={`Mark as read ${identity.sender} in ${identity.context}`}
-                            title="Mark as read"
+                            aria-label={activeIntl().formatMessage(
+                              messages.markRow,
+                              {
+                                sender: identity.sender,
+                                context: identity.context,
+                              },
+                            )}
+                            title={activeIntl().formatMessage(
+                              messages.markAsRead,
+                            )}
                             onClick={() => void markRead(row.item)}
                             icon={
                               <EnvelopeOpenIcon size={16} aria-hidden="true" />
@@ -466,8 +563,8 @@ function InboxPreviewCard({
               frame="none"
               level={4}
               icon={<ChecksIcon />}
-              title="You're all caught up"
-              description="No unread mentions, direct messages, or thread replies."
+              title={activeIntl().formatMessage(messages.allCaughtUp)}
+              description={activeIntl().formatMessage(messages.noUnreadBody)}
               action={
                 recent.length || reactions.items.length ? (
                   <Button
@@ -475,7 +572,7 @@ function InboxPreviewCard({
                     variant="ghost"
                     onClick={() => setUnreadOnly(false)}
                   >
-                    Show recent activity
+                    {activeIntl().formatMessage(messages.showRecent)}
                   </Button>
                 ) : undefined
               }
@@ -485,8 +582,8 @@ function InboxPreviewCard({
               frame="none"
               level={4}
               icon={<ChecksIcon />}
-              title="No recent activity"
-              description="Mentions, direct messages, thread replies, and reactions to your messages appear here."
+              title={activeIntl().formatMessage(messages.noRecent)}
+              description={activeIntl().formatMessage(messages.noRecentBody)}
             />
           )}
         </div>
@@ -517,7 +614,9 @@ function Card({
     <div className={styles.card}>
       <header className={styles.header}>
         <div className={styles.headerCopy}>
-          <h2 className={`text-label ${styles.title}`}>Activity</h2>
+          <h2 className={`text-label ${styles.title}`}>
+            {activeIntl().formatMessage(messages.activity)}
+          </h2>
           <p
             className={`text-caption text-subtle ${styles.summary}`}
             role="status"
@@ -529,7 +628,7 @@ function Card({
           <Switch
             ref={unreadOnlyRef}
             id={switchId}
-            aria-label="Unread only"
+            aria-label={activeIntl().formatMessage(messages.unreadOnly)}
             checked={!!unreadOnly}
             onCheckedChange={onUnreadOnlyChange}
             disabled={!onUnreadOnlyChange}
@@ -538,14 +637,14 @@ function Card({
             htmlFor={switchId}
             className={`text-caption ${onUnreadOnlyChange ? "text-subtle" : "text-disabled"}`}
           >
-            Unread only
+            {activeIntl().formatMessage(messages.unreadOnly)}
           </label>
         </div>
       </header>
       <div className={styles.body}>{children}</div>
       <footer className={styles.footer}>
         <NavigationItem
-          label="Open Activity"
+          label={activeIntl().formatMessage(messages.openActivity)}
           trailing={<ArrowRightIcon size="1rem" aria-hidden="true" />}
           onClick={() => {
             close();

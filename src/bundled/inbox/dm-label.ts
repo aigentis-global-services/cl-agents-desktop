@@ -3,6 +3,16 @@ import {
   dmNamedParticipants,
   sortParticipantNames,
 } from "../../features/identity-names/participant-order";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    notes: { id: "inbox.notesToSelf", defaultMessage: "Notes to self" },
+    unknown: { id: "inbox.unknownPerson", defaultMessage: "Unknown person" },
+  }),
+);
 
 /** One label recipe for Activity rows and details; callers own profile reads. */
 export function dmLabel(
@@ -16,16 +26,18 @@ export function dmLabel(
     fallback: string,
     candidates?: readonly string[],
   ) => string,
-  missing = "Notes to self",
+  missing = activeIntl().formatMessage(messages.notes),
 ) {
   if (!participants) return missing;
-  if (!participants.length) return "Notes to self";
+  if (!participants.length) return activeIntl().formatMessage(messages.notes);
   // Sort every name before bounding, so the shown three match other surfaces.
   const names = sortParticipantNames(
     dmNamedParticipants(participants, profiles).map((key) =>
       resolve(
         key,
-        profiles.get(key)?.name ?? formatPublicKey(key) ?? "Unknown person",
+        profiles.get(key)?.name ??
+          formatPublicKey(key) ??
+          activeIntl().formatMessage(messages.unknown),
         participants,
       ),
     ),

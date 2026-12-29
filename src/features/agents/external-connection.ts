@@ -6,6 +6,58 @@ import type {
 import type { AgentKey } from "./membership";
 import type { Agents } from "./service";
 import { communityDestination } from "../communities/destination";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    approvalUnavailable: {
+      id: "agents.externalService.approvalUnavailable",
+      defaultMessage: "Saved approval is unavailable.",
+    },
+    removeFailed: {
+      id: "agents.externalService.removeFailed",
+      defaultMessage: "Could not remove the saved approval. Try again.",
+    },
+    approvalMismatch: {
+      id: "agents.externalService.approvalMismatch",
+      defaultMessage: "The saved approval does not match this request.",
+    },
+    authUnavailable: {
+      id: "agents.externalService.authUnavailable",
+      defaultMessage: "External authorization is unavailable.",
+    },
+    cannotRestore: {
+      id: "agents.externalService.cannotRestore",
+      defaultMessage:
+        "Cannot restore this connection. Check the saved approval and selected community.",
+    },
+    cannotRead: {
+      id: "agents.externalService.cannotRead",
+      defaultMessage: "Cannot read saved external approval.",
+    },
+    ended: {
+      id: "agents.externalService.ended",
+      defaultMessage:
+        "This request has ended. Start setup again in the external app.",
+    },
+    hostCannot: {
+      id: "agents.externalService.hostCannot",
+      defaultMessage: "This Colmenis host cannot authorize external apps.",
+    },
+    failed: {
+      id: "agents.externalService.failed",
+      defaultMessage:
+        "Authorization failed. Start setup again in the external app.",
+    },
+    legacy: {
+      id: "agents.externalService.legacy",
+      defaultMessage:
+        "This app asks for limited access, which Colmenis no longer grants. Update the app, then start setup again.",
+    },
+  }),
+);
 
 export function externalMcpEnabled(community: string | null) {
   if (!community) return false;
@@ -23,8 +75,7 @@ export function externalMcpEnabled(community: string | null) {
 export type ExternalScope = "read" | "post" | "create" | "agent";
 export const fullAgentAccess = (scopes: readonly ExternalScope[]) =>
   scopes.length === 1 && scopes[0] === "agent";
-export const legacyRequest =
-  "This app asks for limited access, which Colmenis no longer grants. Update the app, then start setup again.";
+export const legacyRequest = () => t(txt.legacy);
 export type ExternalAuthorization = McpAuthorization &
   Readonly<{
     version: 1 | 2;
@@ -207,14 +258,14 @@ export function createExternalApps() {
     resuming = undefined;
     try {
       if (state.pairing && !host?.pairing)
-        throw new Error("Saved approval is unavailable.");
+        throw new Error(t(txt.approvalUnavailable));
       await host?.pairing?.("revoke");
       update({ ...state, pairing: undefined });
       await closeSession();
     } catch {
       update({
         ...state,
-        error: "Could not remove the saved approval. Try again.",
+        error: t(txt.removeFailed),
       });
     }
   };
@@ -244,7 +295,7 @@ export function createExternalApps() {
         JSON.stringify(pairing.approval.scopes) !==
           JSON.stringify(incoming.request.scope)
       )
-        throw new Error("The saved approval does not match this request.");
+        throw new Error(t(txt.approvalMismatch));
       attemptGeneration = ++generation;
       update({
         ...state,
@@ -280,7 +331,7 @@ export function createExternalApps() {
       }
       if (!result.authorize) {
         await result.close();
-        throw new Error("External authorization is unavailable.");
+        throw new Error(t(txt.authUnavailable));
       }
       await result.authorize({
         ...nativeRequest(incoming.request),
@@ -317,8 +368,7 @@ export function createExternalApps() {
       if (generation === attemptGeneration)
         update({
           ...state,
-          error:
-            "Cannot restore this connection. Check the saved approval and selected community.",
+          error: t(txt.cannotRestore),
         });
     } finally {
       if (candidate && candidate !== server) {
@@ -363,7 +413,7 @@ export function createExternalApps() {
             if (host === next)
               update({
                 ...state,
-                error: "Cannot read saved external approval.",
+                error: t(txt.cannotRead),
               });
           });
       }
@@ -402,15 +452,14 @@ export function createExternalApps() {
       if (!pending || !bound || pending.expires <= Date.now()) {
         update({
           ...state,
-          error:
-            "This request has ended. Start setup again in the external app.",
+          error: t(txt.ended),
         });
         return;
       }
       // Limited access is no longer granted, and is never widened to full access.
       if (!fullAgentAccess(pending.request.scope)) {
         await deny();
-        update({ ...state, error: legacyRequest });
+        update({ ...state, error: legacyRequest() });
         return;
       }
       clearPending();
@@ -451,8 +500,7 @@ export function createExternalApps() {
           server = undefined;
           update({ ...state, grant: { ...grant, phase: "ended" } });
         });
-        if (!result.authorize)
-          throw new Error("This Colmenis host cannot authorize external apps.");
+        if (!result.authorize) throw new Error(t(txt.hostCannot));
         try {
           await result.authorize(nativeRequest(pending.request));
         } finally {
@@ -479,7 +527,7 @@ export function createExternalApps() {
         update({
           ...state,
           grant: { ...grant, phase: "ended" },
-          error: "Authorization failed. Start setup again in the external app.",
+          error: t(txt.failed),
         });
       }
     },

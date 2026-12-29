@@ -16,6 +16,73 @@ import {
 } from "../../shared/design-system/icons";
 import type { Workspace } from "./workspace";
 import styles from "./WorkspaceSettings.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    already: {
+      id: "solo.workspace.alreadyAdded",
+      defaultMessage: "Already added.",
+    },
+    addFolderTitle: {
+      id: "solo.workspace.addFolderTitle",
+      defaultMessage: "Add a folder",
+    },
+    chooseLocation: {
+      id: "solo.workspace.chooseLocation",
+      defaultMessage: "Choose a worktree location",
+    },
+    needFolder: {
+      id: "solo.workspace.needFolder",
+      defaultMessage: "Add at least one folder to use a new worktree.",
+    },
+    instructions: {
+      id: "solo.workspace.instructions",
+      defaultMessage: "Instructions",
+    },
+    placeholder: {
+      id: "solo.workspace.instructionsPlaceholder",
+      defaultMessage:
+        "Instructions and context for agents working in this {scope, select, workspace {workspace} other {chat}}.",
+    },
+    folders: { id: "solo.workspace.folders", defaultMessage: "Folders" },
+    upTo: { id: "solo.workspace.upTo", defaultMessage: "Up to 20 folders." },
+    removeFolder: {
+      id: "solo.workspace.removeFolder",
+      defaultMessage: "Remove {name}",
+    },
+    addFolder: {
+      id: "solo.workspace.addFolder",
+      defaultMessage: "Add folder…",
+    },
+    folderPath: {
+      id: "solo.workspace.folderPath",
+      defaultMessage: "Folder path",
+    },
+    add: { id: "solo.workspace.add", defaultMessage: "Add" },
+    worktreeSwitch: {
+      id: "solo.workspace.worktreeSwitch",
+      defaultMessage: "Work in a new worktree",
+    },
+    worktreeLocation: {
+      id: "solo.workspace.worktreeLocation",
+      defaultMessage: "Worktree location",
+    },
+    worktreeLocationNamed: {
+      id: "solo.workspace.worktreeLocationNamed",
+      defaultMessage: "Worktree location: {location}",
+    },
+    baseBranch: {
+      id: "solo.workspace.baseBranch",
+      defaultMessage: "Base branch",
+    },
+  }),
+);
+
+/** A path shown as an example, which stays as written in every language. */
+const EXAMPLE_FOLDER_PATH = "~/Development/my-project";
 
 const MAX_FOLDERS = 20;
 const folderName = (path: string) =>
@@ -79,7 +146,7 @@ export function WorkspaceFields({
     const next = path.trim();
     if (!next) return false;
     if (existing.includes(next)) {
-      setError("Already added.");
+      setError(activeIntl().formatMessage(copy.already));
       return false;
     }
     if (existing.length >= MAX_FOLDERS) return false;
@@ -92,7 +159,7 @@ export function WorkspaceFields({
     setError("");
     try {
       const path = await invoke<string | null>("workspace_pick_folder", {
-        title: "Add a folder",
+        title: activeIntl().formatMessage(copy.addFolderTitle),
       });
       if (alive.current && path) attach(path);
     } catch (reason) {
@@ -110,7 +177,7 @@ export function WorkspaceFields({
     setError("");
     try {
       const path = await invoke<string | null>("workspace_pick_folder", {
-        title: "Choose a worktree location",
+        title: activeIntl().formatMessage(copy.chooseLocation),
         start: current.current.value.worktree?.location,
       });
       const latest = current.current.value;
@@ -140,11 +207,11 @@ export function WorkspaceFields({
   const folderError =
     error ||
     (worktree && !folders.length
-      ? "Add at least one folder to use a new worktree."
+      ? activeIntl().formatMessage(copy.needFolder)
       : undefined);
   return (
     <div className={styles.sections}>
-      <Field label="Instructions" optional>
+      <Field label={activeIntl().formatMessage(copy.instructions)} optional>
         <Textarea
           disabled={disabled}
           rows={instructionRows}
@@ -152,15 +219,17 @@ export function WorkspaceFields({
           onChange={(event) =>
             onChange({ ...value, canvas: event.target.value })
           }
-          placeholder={`Instructions and context for agents working in this ${instructionScope}.`}
+          placeholder={activeIntl().formatMessage(copy.placeholder, {
+            scope: instructionScope,
+          })}
         />
       </Field>
       <div className={styles.fields}>
         <Field
-          label="Folders"
+          label={activeIntl().formatMessage(copy.folders)}
           optional={!worktree}
           nativeLabel={false}
-          description={full ? "Up to 20 folders." : undefined}
+          description={full ? activeIntl().formatMessage(copy.upTo) : undefined}
           error={
             folderError ? (
               <span id={folderErrorId}>{folderError}</span>
@@ -184,7 +253,10 @@ export function WorkspaceFields({
                         disabled={disabled}
                         variant="ghost"
                         size="sm"
-                        aria-label={`Remove ${folderName(folder)}`}
+                        aria-label={activeIntl().formatMessage(
+                          copy.removeFolder,
+                          { name: folderName(folder) },
+                        )}
                         icon={<XIcon size={16} />}
                         onClick={() => remove(index)}
                       />
@@ -206,17 +278,17 @@ export function WorkspaceFields({
                 onClick={() => void browse()}
               >
                 <FolderPlusIcon size={16} aria-hidden="true" />
-                Add folder…
+                {activeIntl().formatMessage(copy.addFolder)}
               </Button>
             </div>
           ) : (
             <div className={styles.repositoryInput}>
               <Input
                 ref={pathInput}
-                aria-label="Folder path"
+                aria-label={activeIntl().formatMessage(copy.folderPath)}
                 value={typed}
                 disabled={disabled || full}
-                placeholder="~/Development/my-project"
+                placeholder={EXAMPLE_FOLDER_PATH}
                 onChange={(event) => setTyped(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.key !== "Enter") return;
@@ -232,14 +304,14 @@ export function WorkspaceFields({
                   if (attach(typed)) setTyped("");
                 }}
               >
-                Add
+                {activeIntl().formatMessage(copy.add)}
               </Button>
             </div>
           )}
         </Field>
         <Switch
           disabled={disabled}
-          label="Work in a new worktree"
+          label={activeIntl().formatMessage(copy.worktreeSwitch)}
           checked={!!worktree}
           onCheckedChange={(checked) =>
             onChange({
@@ -253,12 +325,18 @@ export function WorkspaceFields({
         {worktree && (
           <div className={styles.worktree}>
             {isTauri() ? (
-              <Field label="Worktree location" nativeLabel={false}>
+              <Field
+                label={activeIntl().formatMessage(copy.worktreeLocation)}
+                nativeLabel={false}
+              >
                 <FieldButton
                   ref={location}
                   dropdown={false}
                   title={worktree.location}
-                  aria-label={`Worktree location: ${worktree.location}`}
+                  aria-label={activeIntl().formatMessage(
+                    copy.worktreeLocationNamed,
+                    { location: worktree.location },
+                  )}
                   disabled={disabled || picking}
                   onClick={() => void pickLocation()}
                 >
@@ -266,7 +344,7 @@ export function WorkspaceFields({
                 </FieldButton>
               </Field>
             ) : (
-              <Field label="Worktree location">
+              <Field label={activeIntl().formatMessage(copy.worktreeLocation)}>
                 <Input
                   disabled={disabled}
                   value={worktree.location}
@@ -279,7 +357,7 @@ export function WorkspaceFields({
                 />
               </Field>
             )}
-            <Field label="Base branch">
+            <Field label={activeIntl().formatMessage(copy.baseBranch)}>
               <Input
                 disabled={disabled}
                 value={worktree.baseBranch}

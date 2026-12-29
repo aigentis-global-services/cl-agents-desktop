@@ -1,6 +1,26 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { Communities } from "../../features/communities/service";
 import type { SearchServices } from "./PageSearch";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    switchTo: {
+      id: "shell.shortcut.switchCommunity",
+      defaultMessage: "Switch to community {number} in the switcher",
+    },
+    next: {
+      id: "shell.shortcut.nextCommunity",
+      defaultMessage: "Switch to next community",
+    },
+    previous: {
+      id: "shell.shortcut.previousCommunity",
+      defaultMessage: "Switch to previous community",
+    },
+  }),
+);
 
 /** After Search and Settings, before tabs and focus. */
 const ORDER = 77;
@@ -44,7 +64,9 @@ export function CommunityShortcuts({
         shortcuts.registerHost({
           // New ids, so rebinds saved for the old numbering do not carry over.
           id: `community-${index + 1}`,
-          title: `Switch to community ${index + 1} in the switcher`,
+          title: activeIntl().formatMessage(copy.switchTo, {
+            number: index + 1,
+          }),
           binding: { key: String(index + 1), mod: true },
           order: ORDER + index / 100,
           allowInEditable: true,
@@ -57,13 +79,13 @@ export function CommunityShortcuts({
       ),
       ...(
         [
-          ["next-community", "Switch to next community", "]", "}", 1],
-          ["previous-community", "Switch to previous community", "[", "{", -1],
+          ["next-community", copy.next, "]", "}", 1],
+          ["previous-community", copy.previous, "[", "{", -1],
         ] as const
       ).map(([id, title, key, shifted, by], index) =>
         shortcuts.registerHost({
           id,
-          title,
+          title: activeIntl().formatMessage(title),
           // Shift turns brackets into braces on common layouts.
           binding: [
             { key, mod: true, shift: true },

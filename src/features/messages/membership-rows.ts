@@ -3,6 +3,8 @@ import type {
   MembershipChange,
   Profile,
 } from "../relay/contracts";
+import { formatLocale } from "../../i18n/intl";
+import { activeLocale } from "../../i18n/locale";
 
 export type TimelineRow = ChannelMessage & {
   membershipRows?: readonly ChannelMessage[];
@@ -128,7 +130,9 @@ export function membershipDescription(
   const plain = (text: string): MembershipPart => ({ text });
   const list = (items: readonly MembershipPart[]) => {
     let next = 0;
-    return new Intl.ListFormat(undefined, { type: "conjunction" })
+    return new Intl.ListFormat(formatLocale(activeLocale()), {
+      type: "conjunction",
+    })
       .formatToParts(items.map((item) => item.text))
       .map((part) =>
         part.type === "element"

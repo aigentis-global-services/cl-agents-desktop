@@ -1,3 +1,5 @@
+import { richMessage } from "../../shared/rich-message";
+import { m, t } from "./messages";
 import { motion, useReducedMotion } from "motion/react";
 import { Field } from "../../shared/design-system/ui/Field";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
@@ -21,7 +23,7 @@ export function channelDurationLabel(ttlSeconds: number) {
           : ttlSeconds % 60 === 0
             ? [ttlSeconds / 60, "minute"]
             : [ttlSeconds, "second"];
-  return `${duration} ${unit}${duration === 1 ? "" : "s"}`;
+  return t(m["duration.label"], { amount: duration, unit });
 }
 
 /** Draft-only lifetime controls shared by Create and Edit. */
@@ -54,7 +56,7 @@ export function ChannelDurationField({
   const label = channelDurationLabel(ttlSeconds);
   return (
     <Field
-      label={fieldLabel ?? "Duration"}
+      label={fieldLabel ?? t(m["duration.field"])}
       labelVisibility={fieldLabel ? "visible" : "hidden"}
       error={error}
     >
@@ -69,40 +71,50 @@ export function ChannelDurationField({
         <Radio
           value="ongoing"
           variant="card"
-          label="Ongoing"
-          description="No automatic archive."
+          label={t(m["duration.ongoing"])}
+          description={t(m["duration.noArchive"])}
         />
         <div className={styles.temporary}>
           <Radio
             value="temporary"
             variant="card"
-            label={<span className={styles.temporaryLabel}>Temporary</span>}
+            label={
+              <span className={styles.temporaryLabel}>
+                {t(m["duration.temporary"])}
+              </span>
+            }
             description={
               <>
                 <span className="sr-only">
                   {temporary
-                    ? `Archives after ${label} without activity.`
-                    : "Archives without activity."}
+                    ? t(m["duration.archivesAfter"], { label })
+                    : t(m["duration.archivesNoActivity"])}
                 </span>
                 <span aria-hidden="true">
-                  Archives{" "}
-                  <motion.span
-                    className={styles.durationReveal}
-                    initial={false}
-                    animate={{
-                      width: temporary ? "auto" : 0,
-                      opacity: temporary ? 1 : 0,
-                      whiteSpace: "nowrap",
-                      transitionEnd: {
-                        whiteSpace: temporary ? "normal" : "nowrap",
-                      },
-                    }}
-                    transition={{ ...transition, whiteSpace: { duration: 0 } }}
-                  >
-                    <strong className={styles.duration}>after {label}</strong>
-                    {"\u00a0"}
-                  </motion.span>
-                  without activity.
+                  {richMessage(m["duration.archivesVisual"], {
+                    label,
+                    reveal: (chunks) => (
+                      <motion.span
+                        className={styles.durationReveal}
+                        initial={false}
+                        animate={{
+                          width: temporary ? "auto" : 0,
+                          opacity: temporary ? 1 : 0,
+                          whiteSpace: "nowrap",
+                          transitionEnd: {
+                            whiteSpace: temporary ? "normal" : "nowrap",
+                          },
+                        }}
+                        transition={{
+                          ...transition,
+                          whiteSpace: { duration: 0 },
+                        }}
+                      >
+                        <strong className={styles.duration}>{chunks}</strong>
+                        {"\u00a0"}
+                      </motion.span>
+                    ),
+                  })}
                 </span>
               </>
             }
@@ -120,7 +132,7 @@ export function ChannelDurationField({
           >
             <div className={styles.adjustments}>
               <IconButton
-                aria-label="Decrease duration"
+                aria-label={t(m["duration.decrease"])}
                 icon={<MinusIcon />}
                 variant="subtle"
                 size="sm"
@@ -130,7 +142,7 @@ export function ChannelDurationField({
                 }}
               />
               <IconButton
-                aria-label="Increase duration"
+                aria-label={t(m["duration.increase"])}
                 icon={<PlusIcon />}
                 variant="subtle"
                 size="sm"

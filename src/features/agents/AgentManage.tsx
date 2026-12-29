@@ -6,6 +6,110 @@ import { Button } from "../../shared/design-system/ui/Button";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
 import { PreferenceRow } from "../../shared/design-system/ui/PreferenceRow";
 import type { Agent, Agents } from "./service";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    sharedSettings: {
+      id: "agents.manage.sharedSettings",
+      defaultMessage:
+        "Name, type and settings, including instructions, model and workspace, are shared across communities.",
+    },
+    sameMany: {
+      id: "agents.manage.sameMany",
+      defaultMessage:
+        "{shared} A change to them applies in every community. Their pictures and what they pay attention to are their own in each. Memory is kept per community, so anything they saved here before comes back, and so do their conversations here.",
+    },
+    sameOne: {
+      id: "agents.manage.sameOne",
+      defaultMessage:
+        "{shared} A change to them applies in every community. Its picture and what it pays attention to are its own in each. Memory is kept per community, so anything it saved here before comes back, and so do its conversations here.",
+    },
+    deleteAgent: {
+      id: "agents.manage.deleteAgent",
+      defaultMessage: "Delete agent",
+    },
+    deleteTitle: {
+      id: "agents.manage.deleteTitle",
+      defaultMessage: "Delete {name}?",
+    },
+    deleteHosted: {
+      id: "agents.manage.deleteHosted",
+      defaultMessage:
+        "Its provider deletes it and its key, then it leaves every channel and is archived so it no longer appears in member lists or mention suggestions. It can't be undone.",
+    },
+    deleteSeveral: {
+      id: "agents.manage.deleteSeveral",
+      defaultMessage:
+        "It stops in every community it's in. In each one it leaves every channel and is archived so it no longer appears in member lists or mention suggestions, then its key is deleted from this device. It can't be undone.",
+    },
+    deleteOne: {
+      id: "agents.manage.deleteOne",
+      defaultMessage:
+        "It stops, leaves every channel and is archived so it no longer appears in member lists or mention suggestions, then its key is deleted from this device. It can't be undone.",
+    },
+    cancel: { id: "agents.manage.cancel", defaultMessage: "Cancel" },
+    delete: { id: "agents.manage.delete", defaultMessage: "Delete" },
+    itsCommunities: {
+      id: "agents.manage.itsCommunities",
+      defaultMessage: "Its communities",
+    },
+    notConnected: {
+      id: "agents.manage.notConnected",
+      defaultMessage: " · Not connected",
+    },
+    forgetIn: {
+      id: "agents.manage.forgetIn",
+      defaultMessage: "Forget it in {host}",
+    },
+    forget: { id: "agents.manage.forget", defaultMessage: "Forget" },
+    dropNote: {
+      id: "agents.manage.dropNote",
+      defaultMessage:
+        "Remove from Colmenis anyway takes it out of this community and this app without its provider, which may still hold it.",
+    },
+    dropAnyway: {
+      id: "agents.manage.dropAnyway",
+      defaultMessage: "Remove from Colmenis anyway",
+    },
+    forgetNote: {
+      id: "agents.manage.forgetNote",
+      defaultMessage:
+        "Forget deletes it from this device without reaching that community, so it may stay in its channels there.",
+    },
+    deleteAgain: {
+      id: "agents.manage.deleteAgain",
+      defaultMessage: "Delete again to finish here.",
+    },
+    forgetIt: { id: "agents.manage.forgetIt", defaultMessage: "Forget it" },
+    removeTitle: {
+      id: "agents.manage.removeTitle",
+      defaultMessage: "Remove {name} from {place}?",
+    },
+    removeBody: {
+      id: "agents.manage.removeBody",
+      defaultMessage:
+        "It stops here, leaves this community's channels and is archived here. It stays in your other communities with the same name, type and settings. Add it here again and its memory and conversations here come back, but what it paid attention to here doesn't.",
+    },
+    remove: { id: "agents.manage.remove", defaultMessage: "Remove" },
+    archiveCheckFailed: {
+      id: "agents.manage.archiveCheckFailed",
+      defaultMessage: "Couldn't check whether it's archived: {reason}",
+    },
+    archiveState: {
+      id: "agents.manage.archiveState",
+      defaultMessage: "Archive state",
+    },
+    archiveUnchecked: {
+      id: "agents.manage.archiveUnchecked",
+      defaultMessage:
+        "Not checked since import, so it may be hidden from member lists and mentions.",
+    },
+    retry: { id: "agents.manage.retry", defaultMessage: "Retry" },
+  }),
+);
 
 const message = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
@@ -22,15 +126,14 @@ export const inSeveral = (agents: Agents, agent: Agent) =>
     .some((membership) => membership.key !== agent.key && !membership.deleting);
 
 /** One field list for every surface explaining shared settings. */
-export const sharedAgentSettings =
-  "Name, type and settings, including instructions, model and workspace, are shared across communities.";
+export const sharedAgentSettings = () => t(txt.sharedSettings);
 
 /** What adding the same agent to another community shares and what it keeps
  * there, as every place that adds one says it. */
 export const sameAgent = (many = false) =>
   many
-    ? `${sharedAgentSettings} A change to them applies in every community. Their pictures and what they pay attention to are their own in each. Memory is kept per community, so anything they saved here before comes back, and so do their conversations here.`
-    : `${sharedAgentSettings} A change to them applies in every community. Its picture and what it pays attention to are its own in each. Memory is kept per community, so anything it saved here before comes back, and so do its conversations here.`;
+    ? t(txt.sameMany, { shared: sharedAgentSettings() })
+    : t(txt.sameOne, { shared: sharedAgentSettings() });
 
 /** Delete, after a confirmation that says what it does. One that cannot
  * finish keeps the dialog open with what is left; the agent stays listed.
@@ -115,7 +218,7 @@ export function AgentDelete({
           variant="ghost"
           onClick={() => setConfirming(true)}
         >
-          <TrashIcon size={14} aria-hidden="true" /> Delete agent
+          <TrashIcon size={14} aria-hidden="true" /> {t(txt.deleteAgent)}
         </Button>
       )}
       <Dialog
@@ -126,13 +229,13 @@ export function AgentDelete({
           setConfirming(open);
           if (!open) setError("");
         }}
-        title={`Delete ${agent.name}?`}
+        title={t(txt.deleteTitle, { name: agent.name })}
         description={
           agent.place === "hosted"
-            ? "Its provider deletes it and its key, then it leaves every channel and is archived so it no longer appears in member lists or mention suggestions. It can't be undone."
+            ? t(txt.deleteHosted)
             : several
-              ? "It stops in every community it's in. In each one it leaves every channel and is archived so it no longer appears in member lists or mention suggestions, then its key is deleted from this device. It can't be undone."
-              : "It stops, leaves every channel and is archived so it no longer appears in member lists or mention suggestions, then its key is deleted from this device. It can't be undone."
+              ? t(txt.deleteSeveral)
+              : t(txt.deleteOne)
         }
         preventClose={busy}
         actions={
@@ -145,7 +248,7 @@ export function AgentDelete({
               }}
               disabled={busy}
             >
-              Cancel
+              {t(txt.cancel)}
             </Button>
             <Button
               variant="destructive"
@@ -153,7 +256,7 @@ export function AgentDelete({
               disabled={dropping}
               onClick={() => void remove()}
             >
-              Delete
+              {t(txt.delete)}
             </Button>
           </>
         }
@@ -162,7 +265,7 @@ export function AgentDelete({
           <div className="flex flex-col gap-3">
             {several && (
               <ul
-                aria-label="Its communities"
+                aria-label={t(txt.itsCommunities)}
                 className="m-0 flex list-none flex-col gap-1 p-0"
               >
                 {memberships.map((membership) => (
@@ -173,18 +276,22 @@ export function AgentDelete({
                     <span className="truncate">
                       {hostOf(membership.origin)}
                       {!membership.connected && (
-                        <span className="text-secondary"> · Not connected</span>
+                        <span className="text-secondary">
+                          {t(txt.notConnected)}
+                        </span>
                       )}
                     </span>
                     {unreachable.includes(membership) && (
                       <Button
                         size="compact"
                         variant="outline"
-                        aria-label={`Forget it in ${hostOf(membership.origin)}`}
+                        aria-label={t(txt.forgetIn, {
+                          host: hostOf(membership.origin),
+                        })}
                         disabled={busy}
                         onClick={() => void forget(membership.key)}
                       >
-                        Forget
+                        {t(txt.forget)}
                       </Button>
                     )}
                   </li>
@@ -199,8 +306,7 @@ export function AgentDelete({
             {agent.strandedError && (
               <>
                 <p className="m-0 text-body-sm text-secondary">
-                  Remove from Colmenis anyway takes it out of this community and
-                  this app without its provider, which may still hold it.
+                  {t(txt.dropNote)}
                 </p>
                 <div>
                   <Button
@@ -210,15 +316,14 @@ export function AgentDelete({
                     disabled={removing}
                     onClick={() => void removeFromColmenis()}
                   >
-                    Remove from Colmenis anyway
+                    {t(txt.dropAnyway)}
                   </Button>
                 </div>
               </>
             )}
             {unreachable.length > 0 && (
               <p className="m-0 text-body-sm text-secondary">
-                Forget deletes it from this device without reaching that
-                community, so it may stay in its channels there.
+                {t(txt.forgetNote)}
               </p>
             )}
             {forgot &&
@@ -226,7 +331,7 @@ export function AgentDelete({
               // A Delete marks every membership; a Remove only its own.
               memberships.every((membership) => membership.deleting) && (
                 <p className="m-0 text-body-sm text-secondary">
-                  Delete again to finish here.
+                  {t(txt.deleteAgain)}
                 </p>
               )}
             {!several && unreachable[0] && (
@@ -238,7 +343,7 @@ export function AgentDelete({
                   disabled={busy}
                   onClick={() => void forget(unreachable[0]?.key ?? "")}
                 >
-                  Forget it
+                  {t(txt.forgetIt)}
                 </Button>
               </div>
             )}
@@ -288,8 +393,8 @@ export function AgentRemoveHere({
         open={confirming}
         initialFocus={cancel}
         onOpenChange={setConfirming}
-        title={`Remove ${agent.name} from ${place}?`}
-        description="It stops here, leaves this community's channels and is archived here. It stays in your other communities with the same name, type and settings. Add it here again and its memory and conversations here come back, but what it paid attention to here doesn't."
+        title={t(txt.removeTitle, { name: agent.name, place })}
+        description={t(txt.removeBody)}
         preventClose={removing}
         actions={
           <>
@@ -298,14 +403,14 @@ export function AgentRemoveHere({
               onClick={() => setConfirming(false)}
               disabled={removing}
             >
-              Cancel
+              {t(txt.cancel)}
             </Button>
             <Button
               variant="destructive"
               loading={removing}
               onClick={() => void leave()}
             >
-              Remove
+              {t(txt.remove)}
             </Button>
           </>
         }
@@ -338,18 +443,15 @@ export function AgentArchiveRetry({
     try {
       setResult((await agents.unarchive(agent.key)) ?? "");
     } catch (reason) {
-      setResult(`Couldn't check whether it's archived: ${message(reason)}`);
+      setResult(t(txt.archiveCheckFailed, { reason: message(reason) }));
     } finally {
       setChecking(false);
     }
   };
   return (
     <PreferenceRow
-      title="Archive state"
-      subtitle={
-        result ||
-        "Not checked since import, so it may be hidden from member lists and mentions."
-      }
+      title={t(txt.archiveState)}
+      subtitle={result || t(txt.archiveUnchecked)}
       trailing={
         agent.archiveUnchecked ? (
           <Button
@@ -357,7 +459,7 @@ export function AgentArchiveRetry({
             loading={checking}
             onClick={() => void retry()}
           >
-            Retry
+            {t(txt.retry)}
           </Button>
         ) : undefined
       }

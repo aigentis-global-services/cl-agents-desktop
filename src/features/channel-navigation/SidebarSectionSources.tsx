@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import {
   createContext,
   useCallback,
@@ -327,15 +328,17 @@ function SectionUnavailable({
     <>
       <p role="alert">
         {inventory
-          ? "Conversations couldn’t open."
-          : "This optional control is unavailable. Other settings and channel recovery remain available."}
+          ? t(m["sources.inventoryFailed"])
+          : t(m["sources.optionalUnavailable"])}
       </p>
       <Button
         size="sm"
-        aria-label={title ? `Retry ${title}` : undefined}
+        aria-label={title ? t(m["sources.retryTitle"], { title }) : undefined}
         onClick={retry}
       >
-        {inventory && !title ? "Retry sidebar" : "Retry"}
+        {inventory && !title
+          ? t(m["sources.retrySidebar"])
+          : t(m["common.retry"])}
       </Button>
     </>
   );

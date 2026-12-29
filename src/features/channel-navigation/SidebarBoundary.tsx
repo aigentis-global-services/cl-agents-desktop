@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { Component, type ComponentProps, type ReactNode } from "react";
 import { SidebarFrame } from "./SidebarFrame";
 import { SidebarList } from "./SidebarList";
@@ -17,14 +18,14 @@ export class SidebarBoundary extends Component<
     return this.state.failed ? (
       <div className="shell-sidebar-default">
         <SidebarFrame
-          label="Sidebar"
+          label={t(m["common.sidebar"])}
           header={this.props.header}
           panelId={this.props.panelId}
         >
           <SidebarList>
-            <p role="alert">Conversations couldn’t open.</p>
+            <p role="alert">{t(m["boundary.failed"])}</p>
             <Button onClick={() => this.setState({ failed: false })}>
-              Retry sidebar
+              {t(m["boundary.retry"])}
             </Button>
           </SidebarList>
         </SidebarFrame>

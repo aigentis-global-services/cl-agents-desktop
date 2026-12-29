@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { memo, type Ref } from "react";
 import type {
   CodeBlockRenderer,
@@ -47,8 +48,7 @@ export const CanvasMarkdown = memo(function CanvasMarkdown({
     return (
       <>
         <p role="status" className="text-secondary">
-          This Canvas is too large or too complex to render, so it is shown as
-          Markdown source.
+          {t(m["view.tooLarge"])}
         </p>
         <MarkdownSource content={content} />
       </>
@@ -92,13 +92,13 @@ export function CanvasView({
   return (
     <LoadingRegion
       pending={!loaded && !readError}
-      label="Loading Canvas…"
+      label={t(m["view.loading"])}
       feedback={
         readError ? (
           <div className={styles.failure}>
             <p role="alert">{readError}</p>
             <Button ref={retryRef} loading={busy} onClick={retry}>
-              Retry loading
+              {t(m["editor.retryLoading"])}
             </Button>
           </div>
         ) : undefined
@@ -108,7 +108,7 @@ export function CanvasView({
         ref={focusRef}
         tabIndex={-1}
         data-tab-focus={active || undefined}
-        aria-label="Saved Canvas"
+        aria-label={t(m["view.saved"])}
         className={styles.markdown}
       >
         {!loaded ? null : content ? (
@@ -118,7 +118,7 @@ export function CanvasView({
             codeBlocks={codeBlocks}
           />
         ) : (
-          <p className="text-secondary">This Canvas is empty.</p>
+          <p className="text-secondary">{t(m["view.empty"])}</p>
         )}
       </article>
     </LoadingRegion>

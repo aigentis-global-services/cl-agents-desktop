@@ -370,6 +370,150 @@ import {
   HARNESS,
   TURN_READINESS_WAIT_MS,
 } from "./gateway/route";
+import { defineMessages } from "react-intl";
+import { formatList } from "../../i18n/format";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    noSuchAgent: {
+      id: "agents.service.noSuchAgent",
+      defaultMessage: "No such agent on this device",
+    },
+    homeDown: {
+      id: "agents.service.homeDown",
+      defaultMessage: "Its home isn't connected",
+    },
+    communityDown: {
+      id: "agents.service.communityDown",
+      defaultMessage: "Its community isn't connected. Try again once it is.",
+    },
+    deleteOnDevice: {
+      id: "agents.service.deleteOnDevice",
+      defaultMessage: "Delete it on the device that runs it",
+    },
+    notInstalled: {
+      id: "agents.service.notInstalled",
+      defaultMessage: "it isn't installed in this app",
+    },
+    moving: {
+      id: "agents.service.moving",
+      defaultMessage: "This team is moving to its community; try again shortly",
+    },
+    reopen: {
+      id: "agents.service.reopen",
+      defaultMessage:
+        "The last change had no answer and may still take effect; reopen the team to see where it stands.",
+    },
+    reopenContinue: {
+      id: "agents.service.reopenContinue",
+      defaultMessage: "Reopen the team to continue.",
+    },
+    unfinished: {
+      id: "agents.service.unfinished",
+      defaultMessage:
+        "{name} isn't deleted yet and may still be in some channels. It stays stopped; Delete it again to finish.",
+    },
+    unfinishedHome: {
+      id: "agents.service.unfinishedHome",
+      defaultMessage:
+        "{name} isn't deleted yet and may still be in some channels. It stays stopped; Delete it again to finish. Its home community isn't connected.",
+    },
+    unfinishedOffline: {
+      id: "agents.service.unfinishedOffline",
+      defaultMessage:
+        "{name} isn't deleted yet and may still be in some channels. It stays stopped; Delete it again to finish. Its community isn't connected.",
+    },
+    unfinishedStill: {
+      id: "agents.service.unfinishedStill",
+      defaultMessage:
+        "{name} isn't deleted yet and may still be in some channels. It stays stopped; Delete it again to finish. It is still in {hosts}.",
+    },
+    clearBestie: {
+      id: "agents.service.clearBestie",
+      defaultMessage:
+        "{name} was deleted, but Colmenis couldn't clear it as your Bestie in {places}. Open Bestie to choose another.",
+    },
+    lastCommunity: {
+      id: "agents.service.lastCommunity",
+      defaultMessage:
+        "This is {name}'s last community. Delete it to remove it here.",
+    },
+    hasntLeft: {
+      id: "agents.service.hasntLeft",
+      defaultMessage:
+        "{name} hasn't left {host} yet and may still be in some of its channels. It stays stopped there; Remove it again to finish.{offline, select, true { That community isn't connected.} other {}}",
+    },
+    stillArchived: {
+      id: "agents.service.stillArchived",
+      defaultMessage:
+        "{name} is still archived in this community, so it stays out of member lists and mentions there.",
+    },
+    unattested: {
+      id: "agents.service.unattested",
+      defaultMessage:
+        "{name} wasn't deleted: this community archives it only when its profile names you as its owner, and only its provider can publish that profile.",
+    },
+    archiveFailed: {
+      id: "agents.service.archiveFailed",
+      defaultMessage:
+        "{name} wasn't deleted: Colmenis couldn't archive it in this community. Delete it again.",
+    },
+    providerFailed: {
+      id: "agents.service.providerFailed",
+      defaultMessage:
+        "its provider couldn't remove it: {reason}.{unfinished, select, true {} other { It may still be running.}}",
+    },
+    nextAnyway: {
+      id: "agents.service.nextAnyway",
+      defaultMessage: "Delete it again, or remove it from Colmenis anyway.",
+    },
+    nextAgain: {
+      id: "agents.service.nextAgain",
+      defaultMessage: "Delete it again.",
+    },
+    strandedArchived: {
+      id: "agents.service.strandedArchived",
+      defaultMessage: "{name} is archived and hidden, but {reason} {next}",
+    },
+    strandedSkipped: {
+      id: "agents.service.strandedSkipped",
+      defaultMessage:
+        "{name} wasn't deleted: {reason} This community advertises no archive authority, so it wasn't archived. {next}",
+    },
+    strandedPlain: {
+      id: "agents.service.strandedPlain",
+      defaultMessage: "{name} wasn't deleted: {reason} {next}",
+    },
+    deleteFirst: {
+      id: "agents.service.deleteFirst",
+      defaultMessage: "Delete {name} first",
+    },
+    removeFailed: {
+      id: "agents.service.removeFailed",
+      defaultMessage:
+        "{name} wasn't removed from Colmenis: {reason}. Try again.",
+    },
+    agentCommunityDown: {
+      id: "agents.service.agentCommunityDown",
+      defaultMessage: "{name}'s community isn't connected",
+    },
+    added: { id: "agents.service.added", defaultMessage: "Added {list}." },
+    removed: {
+      id: "agents.service.removed",
+      defaultMessage: "Removed {list}.",
+    },
+    stoppedAt: {
+      id: "agents.service.stoppedAt",
+      defaultMessage: "Stopped at {name}.",
+    },
+    notTried: {
+      id: "agents.service.notTried",
+      defaultMessage: "Not tried: {list}.",
+    },
+  }),
+);
 
 /** Where an agent runs: `here`, with its key on this device; `hosted`, by its
  * type's provider; or `elsewhere`, on another of the owner's devices. Only an
@@ -2771,19 +2915,19 @@ export class AgentsService extends Service implements Agents {
     );
   }
   executionBinding(key: AgentKey) {
-    if (!this.liveMember(key)) throw new Error("No such agent on this device");
+    if (!this.liveMember(key)) throw new Error(t(txt.noSuchAgent));
     return this.executions.read(key);
   }
   async startsProtected() {
     return (await this.protection.snapshot()).defaults !== null;
   }
   async inspectExecution(key: AgentKey) {
-    if (!this.liveMember(key)) throw new Error("No such agent on this device");
+    if (!this.liveMember(key)) throw new Error(t(txt.noSuchAgent));
     return this.executions.inspect(key);
   }
   async execution(key: AgentKey, session: AgentExecutionSession) {
     const member = this.liveMember(key);
-    if (!member) throw new Error("No such agent on this device");
+    if (!member) throw new Error(t(txt.noSuchAgent));
     if (member.protection && (await this.executions.inspect(key)))
       throw new Error("Plugin execution does not support protected agents");
     return this.executions.open(this.ctx, key, member.type, session);
@@ -3089,7 +3233,7 @@ export class AgentsService extends Service implements Agents {
             (agent) => agent.pubkey === pubkey && !agent.deleted,
           );
           const agent = members[0];
-          if (!agent) throw new Error("No such agent on this device");
+          if (!agent) throw new Error(t(txt.noSuchAgent));
           const type = this.types().find((type) => type.key === agent.type);
           if (!type?.retire)
             throw new Error(
@@ -3311,17 +3455,17 @@ export class AgentsService extends Service implements Agents {
       pluginsSettled: () => this.ctx.pluginStatus.settled?.() ?? true,
       record: (key) => {
         const member = this.liveMember(key);
-        if (!member) throw new Error("No such agent on this device");
+        if (!member) throw new Error(t(txt.noSuchAgent));
         return this.recordOf(member);
       },
       change: async (key, apply) => {
         const record = await this.change(key, () => {
           const member = this.liveMember(key);
-          if (!member) throw new Error("No such agent on this device");
+          if (!member) throw new Error(t(txt.noSuchAgent));
           // In turn, so this is the newest saved record.
           return apply(this.recordOf(member));
         });
-        if (!record) throw new Error("No such agent on this device");
+        if (!record) throw new Error(t(txt.noSuchAgent));
         return record;
       },
       changing: (key) => this.changing.has(key),
@@ -4629,7 +4773,7 @@ export class AgentsService extends Service implements Agents {
       (agent) => agent.pubkey === pubkey && !agent.deleted,
     );
     const agent = members[0];
-    if (!this.native || !agent) throw new Error("No such agent on this device");
+    if (!this.native || !agent) throw new Error(t(txt.noSuchAgent));
     if (agent.protection)
       throw new Error("A protected agent can't be restarted here");
     const type = this.types().find((type) => type.key === agent.type);
@@ -5381,7 +5525,8 @@ export class AgentsService extends Service implements Agents {
     );
   readInterrupted = async (agent: Agent, signal: AbortSignal) => {
     const session = this.bindingOf(agent)?.session;
-    if (!session) throw new Error(`${agent.name}'s community isn't connected`);
+    if (!session)
+      throw new Error(t(txt.agentCommunityDown, { name: agent.name }));
     const ids = Object.keys(this.runners.interruptedTurns(agent.key));
     const events = await session.readRemote([{ ids, limit: ids.length }], {
       signal,
@@ -5987,7 +6132,7 @@ export class AgentsService extends Service implements Agents {
   async readModelSettings(key: AgentKey): Promise<AgentModelSettingsReadout> {
     const identity = this.liveMember(key);
     if (!identity || identity.deleting)
-      return { unavailable: "No such agent on this device" };
+      return { unavailable: t(txt.noSuchAgent) };
     return (await this.agentReadout(identity)).modelSettings;
   }
   private async agentReadout(identity: Member): Promise<AgentReadout> {
@@ -7007,7 +7152,7 @@ export class AgentsService extends Service implements Agents {
     // A hosted agent's key is its pubkey.
     if (!identity)
       return this.exclusive(key, () => this.saveHosted(key, change));
-    if (!this.native) throw new Error("No such agent on this device");
+    if (!this.native) throw new Error(t(txt.noSuchAgent));
     const { pubkey } = identity;
     if (change.config !== undefined && this.runners.transitioning(key))
       throw new Error(`${identity.name}'s provider is already changing`);
@@ -7666,7 +7811,7 @@ export class AgentsService extends Service implements Agents {
   private hosted(pubkey: string) {
     const { agent, remote, origin, binding } = this.hostedListing(pubkey);
     if (agent.unfinished) throw new Error("Finish the agent's setup first");
-    if (!remote) throw new Error("No such agent on this device");
+    if (!remote) throw new Error(t(txt.noSuchAgent));
     return { agent, remote, origin, binding };
   }
   /** A hosted agent shown now, finished or not, and its provider when its
@@ -7677,8 +7822,7 @@ export class AgentsService extends Service implements Agents {
     );
     const origin = agent && originOf(agent.relay);
     const binding = agent && this.bindingOf(agent);
-    if (!agent || !origin || !binding)
-      throw new Error("No such agent on this device");
+    if (!agent || !origin || !binding) throw new Error(t(txt.noSuchAgent));
     const remote = this.types().find(
       (entry) => entry.key === agent.type,
     )?.remote;
@@ -7725,8 +7869,7 @@ export class AgentsService extends Service implements Agents {
     }> = {},
   ) {
     const identity = this.liveMember(key);
-    if (!this.native || !identity)
-      throw new Error("No such agent on this device");
+    if (!this.native || !identity) throw new Error(t(txt.noSuchAgent));
     const kinds = new Map(this.types().map((kind) => [kind.key, kind]));
     const kind = kinds.get(type);
     if (!kind) throw new Error("That agent type is not available");
@@ -7836,7 +7979,7 @@ export class AgentsService extends Service implements Agents {
   ) {
     await this.checkExecutionType(identity.pubkey, type);
     const native = this.native;
-    if (!native) throw new Error("No such agent on this device");
+    if (!native) throw new Error(t(txt.noSuchAgent));
     const { pubkey } = identity;
     await native.setType(pubkey, type);
     try {
@@ -8073,8 +8216,7 @@ export class AgentsService extends Service implements Agents {
 
   previewRetype(key: AgentKey, type: string): RetypePreview {
     const identity = this.liveMember(key);
-    if (!this.native || !identity)
-      throw new Error("No such agent on this device");
+    if (!this.native || !identity) throw new Error(t(txt.noSuchAgent));
     const kinds = new Map(this.types().map((kind) => [kind.key, kind]));
     const kind = kinds.get(type);
     if (!kind) throw new Error("That agent type is not available");
@@ -8109,7 +8251,7 @@ export class AgentsService extends Service implements Agents {
     const native = this.native;
     if (!native) throw new Error("Agents run only in the desktop app");
     const identity = this.liveRows(pubkey)[0];
-    if (!identity) throw new Error("No such agent on this device");
+    if (!identity) throw new Error(t(txt.noSuchAgent));
     // A list that fails to show must not stop the removal.
     const refresh = () =>
       this.refresh().catch((error: unknown) =>
@@ -8130,13 +8272,13 @@ export class AgentsService extends Service implements Agents {
         }),
       ).values(),
     ];
-    const unfinished = `${identity.name} isn't deleted yet and may still be in some channels. It stays stopped; Delete it again to finish.`;
+    const unfinished = t(txt.unfinished, { name: identity.name });
     // Left its home, which keeps its config: that is archived first, so a
     // failure leaves it listed here to Delete again.
     if (!rows.some((row) => row.key === pubkey))
       await this.archiveHomeConfig(identity).catch((error: unknown) => {
         console.warn(`Agent ${identity.name} config was not archived`, error);
-        throw new Error(`${unfinished} Its home community isn't connected.`);
+        throw new Error(t(txt.unfinishedHome, { name: identity.name }));
       });
     // Its config channel can't be archived until its home's coordinator is
     // up, so nothing is removed before then.
@@ -8144,7 +8286,7 @@ export class AgentsService extends Service implements Agents {
       Object.keys(this.configBinding(identity)).length &&
       !this.communityConfigs.get(this.configHome(identity))
     )
-      throw new Error(`${unfinished} Its home community isn't connected.`);
+      throw new Error(t(txt.unfinishedHome, { name: identity.name }));
     const here = rows.filter((member) => originOf(member.relay) === shown);
     const left: Member[] = [];
     let offline = false;
@@ -8160,13 +8302,18 @@ export class AgentsService extends Service implements Agents {
     }
     if (left.length && rows.length === 1)
       throw new Error(
-        offline ? `${unfinished} Its community isn't connected.` : unfinished,
+        offline
+          ? t(txt.unfinishedOffline, { name: identity.name })
+          : unfinished,
       );
     if (left.length) {
       // Shows it gone from the communities it did leave.
       await refresh();
       throw new Error(
-        `${unfinished} It is still in ${left.map(hostOf).join(", ")}.`,
+        t(txt.unfinishedStill, {
+          name: identity.name,
+          hosts: formatList(left.map(hostOf)),
+        }),
       );
     }
     for (const origin of this.listings.keys()) this.unlist(origin, pubkey);
@@ -8182,7 +8329,10 @@ export class AgentsService extends Service implements Agents {
       }
     if (failed.length)
       throw new Error(
-        `${identity.name} was deleted, but Colmenis couldn't clear it as your Bestie in ${failed.join(", ")}. Open Bestie to choose another.`,
+        t(txt.clearBestie, {
+          name: identity.name,
+          places: formatList(failed),
+        }),
       );
   }
   /** Archives the config channel in the agent's home community, which it is
@@ -8192,7 +8342,7 @@ export class AgentsService extends Service implements Agents {
     const home = this.configHome(identity);
     const binding = this.bound.get(home)?.binding;
     const config = this.communityConfigs.get(home);
-    if (!binding || !config) throw new Error("Its home isn't connected");
+    if (!binding || !config) throw new Error(t(txt.homeDown));
     await config.remove(
       identity.pubkey,
       AbortSignal.any([
@@ -8285,7 +8435,7 @@ export class AgentsService extends Service implements Agents {
   async forget(key: AgentKey) {
     const native = this.native;
     const member = this.liveMember(key);
-    if (!native || !member) throw new Error("No such agent on this device");
+    if (!native || !member) throw new Error(t(txt.noSuchAgent));
     if (!member.deleting)
       throw new Error("Only an agent whose Delete started can be forgotten");
     await native.holdRemoval(member);
@@ -8330,7 +8480,7 @@ export class AgentsService extends Service implements Agents {
     const native = this.native;
     if (!native) throw new Error("Agents run only in the desktop app");
     const source = this.liveMember(key);
-    if (!source) throw new Error("No such agent on this device");
+    if (!source) throw new Error(t(txt.noSuchAgent));
     const { pubkey, name, picture } = source;
     if (source.deleting) throw new Error(`${name} is being deleted`);
     const binding = this.selectedBinding();
@@ -8402,23 +8552,25 @@ export class AgentsService extends Service implements Agents {
     const native = this.native;
     if (!native) throw new Error("Agents run only in the desktop app");
     const member = this.liveMember(key);
-    if (!member) throw new Error("No such agent on this device");
+    if (!member) throw new Error(t(txt.noSuchAgent));
     const { pubkey, name } = member;
     if (
       !this.liveRows(pubkey).some(
         (other) => other.key !== key && !other.deleting,
       )
     )
-      throw new Error(
-        `This is ${name}'s last community. Delete it to remove it here.`,
-      );
+      throw new Error(t(txt.lastCommunity, { name }));
     // Saved first, so neither a relaunch nor another copy runs it there again.
     await native.beginLeave(member);
     await this.refresh();
     const departed = await this.depart(member);
     if (departed !== "done")
       throw new Error(
-        `${name} hasn't left ${hostOf(member)} yet and may still be in some of its channels. It stays stopped there; Remove it again to finish.${departed === "offline" ? " That community isn't connected." : ""}`,
+        t(txt.hasntLeft, {
+          name,
+          host: hostOf(member),
+          offline: String(departed === "offline"),
+        }),
       );
     // Its home record keeps the agent's settings, but not what it paid
     // attention to there.
@@ -8439,8 +8591,7 @@ export class AgentsService extends Service implements Agents {
   async unarchive(key: AgentKey): Promise<string | undefined> {
     const identity = this.liveMember(key);
     const binding = identity && this.bindingOf(identity);
-    if (!binding)
-      throw new Error("Its community isn't connected. Try again once it is.");
+    if (!binding) throw new Error(t(txt.communityDown));
     const done = await unarchive(binding.session.archives, identity.pubkey);
     this.setArchiveUnchecked(key, false);
     this.update();
@@ -8457,7 +8608,7 @@ export class AgentsService extends Service implements Agents {
         (agent) => agent.pubkey === pubkey && agent.place === "elsewhere",
       )
     )
-      throw new Error("Delete it on the device that runs it");
+      throw new Error(t(txt.deleteOnDevice));
     return this.exclusive(pubkey, async () => {
       const { agent, remote, origin, binding } = this.hostedListing(pubkey);
       this.strand(binding.scope, pubkey);
@@ -8479,29 +8630,30 @@ export class AgentsService extends Service implements Agents {
         console.warn(`Agent ${agent.name} was not archived`, error);
         throw new Error(
           error instanceof UnattestedProfile
-            ? `${agent.name} wasn't deleted: this community archives it only when its profile names you as its owner, and only its provider can publish that profile.`
-            : `${agent.name} wasn't deleted: Colmenis couldn't archive it in this community. Delete it again.`,
+            ? t(txt.unattested, { name: agent.name })
+            : t(txt.archiveFailed, { name: agent.name }),
         );
       }
       try {
         // Only an unfinished setup is listed here without its provider.
-        if (!remote) throw new Error("it isn't installed in this app");
+        if (!remote) throw new Error(t(txt.notInstalled));
         await remote.remove({ pubkey, community: agent.relay, signal });
       } catch (error) {
         console.warn(`Agent ${agent.name} was not removed`, error);
-        const reason = `its provider couldn't remove it: ${message(error).replace(/\.$/, "")}.${agent.unfinished ? "" : " It may still be running."}`;
+        const reason = t(txt.providerFailed, {
+          reason: message(error).replace(/\.$/, ""),
+          unfinished: String(!!agent.unfinished),
+        });
         // A disconnect aborts it; that is no failure of its provider's.
         const strands =
           !signal.aborted && this.bound.get(origin)?.binding === binding;
-        const next = strands
-          ? "Delete it again, or remove it from Colmenis anyway."
-          : "Delete it again.";
+        const next = strands ? t(txt.nextAnyway) : t(txt.nextAgain);
         const stranded =
           archive === "archived"
-            ? `${agent.name} is archived and hidden, but ${reason} ${next}`
+            ? t(txt.strandedArchived, { name: agent.name, reason, next })
             : archive === "skipped"
-              ? `${agent.name} wasn't deleted: ${reason} This community advertises no archive authority, so it wasn't archived. ${next}`
-              : `${agent.name} wasn't deleted: ${reason} ${next}`;
+              ? t(txt.strandedSkipped, { name: agent.name, reason, next })
+              : t(txt.strandedPlain, { name: agent.name, reason, next });
         if (strands) this.strand(binding.scope, pubkey, stranded);
         throw new Error(stranded);
       }
@@ -8514,7 +8666,7 @@ export class AgentsService extends Service implements Agents {
     return this.exclusive(pubkey, async () => {
       const { agent, origin, binding } = this.hostedListing(pubkey);
       if (!this.stranded.get(binding.scope)?.has(pubkey))
-        throw new Error(`Delete ${agent.name} first`);
+        throw new Error(t(txt.deleteFirst, { name: agent.name }));
       try {
         await this.dropHosted(
           agent,
@@ -8528,7 +8680,10 @@ export class AgentsService extends Service implements Agents {
           error,
         );
         throw new Error(
-          `${agent.name} wasn't removed from Colmenis: ${message(error).replace(/\.$/, "")}. Try again.`,
+          t(txt.removeFailed, {
+            name: agent.name,
+            reason: message(error).replace(/\.$/, ""),
+          }),
         );
       }
       await this.handOnHosted(agent, binding);
@@ -8622,7 +8777,7 @@ export class AgentsService extends Service implements Agents {
       if (draft) this.teamDrafts.delete(draft);
       return team;
     }
-    if (id && this.moving.has(id)) throw new Error(MOVING);
+    if (id && this.moving.has(id)) throw new Error(moving());
     const unknown = members.find((pubkey) => !this.liveRows(pubkey).length);
     if (unknown) throw new Error("A member is not an agent on this device");
     if (id && !this.teamList.some((team) => team.id === id))
@@ -8709,7 +8864,7 @@ export class AgentsService extends Service implements Agents {
         );
       return config.removeTeam(id);
     }
-    if (this.moving.has(id)) throw new Error(MOVING);
+    if (this.moving.has(id)) throw new Error(moving());
     // Held as moving until Delete settles, so no retry starts meanwhile.
     this.moving.add(id);
     try {
@@ -10567,26 +10722,25 @@ function teamOutcome(result: TeamResult, name: (pubkey: string) => string) {
   const list = (pubkeys: readonly string[]) => pubkeys.map(name).join(", ");
   return [
     result.error,
-    result.added.length && `Added ${list(result.added)}.`,
-    result.removed.length && `Removed ${list(result.removed)}.`,
-    result.failed && `Stopped at ${name(result.failed)}.`,
-    result.skipped.length && `Not tried: ${list(result.skipped)}.`,
+    result.added.length && t(txt.added, { list: list(result.added) }),
+    result.removed.length && t(txt.removed, { list: list(result.removed) }),
+    result.failed && t(txt.stoppedAt, { name: name(result.failed) }),
+    result.skipped.length && t(txt.notTried, { list: list(result.skipped) }),
     result.uncertain
-      ? "The last change had no answer and may still take effect; reopen the team to see where it stands."
-      : (result.added.length || result.removed.length) &&
-        "Reopen the team to continue.",
+      ? t(txt.reopen)
+      : (result.added.length || result.removed.length) && t(txt.reopenContinue),
   ]
     .filter(Boolean)
     .join(" ");
 }
-const MOVING = "This team is moving to its community; try again shortly";
+const moving = () => t(txt.moving);
 /** A move found a different copy of the team already in its community. */
 class TeamConflict extends Error {}
 function hostOf({ relay }: Pick<AgentIdentity, "relay">) {
   return originOf(relay) ? new URL(relay).host : relay;
 }
 function stillArchived(name: string) {
-  return `${name} is still archived in this community, so it stays out of member lists and mentions there.`;
+  return t(txt.stillArchived, { name });
 }
 /** Unarchives an identity the owner may, as re-import does for one a Delete's
  * cleanup archived. False when it stays archived. */

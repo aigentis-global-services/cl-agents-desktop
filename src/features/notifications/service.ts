@@ -19,6 +19,31 @@ import {
   type SoundName,
 } from "./sound";
 import { pluginNotificationText, type NotificationText } from "./content";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    mentions: {
+      id: "notifications.category.mentions",
+      defaultMessage: "Mentions",
+    },
+    direct: {
+      id: "notifications.category.direct",
+      defaultMessage: "Direct messages",
+    },
+    thread: {
+      id: "notifications.category.thread",
+      defaultMessage: "Thread replies",
+    },
+    agent: {
+      id: "notifications.category.agent",
+      defaultMessage: "Solo chat completions",
+    },
+    newLabel: { id: "notifications.newLabel", defaultMessage: "New {label}" },
+  }),
+);
 
 export type NotificationCategoryDescriptor = Readonly<{
   id: string;
@@ -69,10 +94,30 @@ type Candidate = {
   text(): NotificationText;
 };
 const categories = Object.freeze([
-  { key: "mention", label: "Mentions" },
-  { key: "direct", label: "Direct messages" },
-  { key: "thread", label: "Thread replies" },
-  { key: "agent", label: "Solo chat completions" },
+  {
+    key: "mention",
+    get label() {
+      return activeIntl().formatMessage(copy.mentions);
+    },
+  },
+  {
+    key: "direct",
+    get label() {
+      return activeIntl().formatMessage(copy.direct);
+    },
+  },
+  {
+    key: "thread",
+    get label() {
+      return activeIntl().formatMessage(copy.thread);
+    },
+  },
+  {
+    key: "agent",
+    get label() {
+      return activeIntl().formatMessage(copy.agent);
+    },
+  },
 ]);
 const FRESH_MS = 120_000;
 export type NotificationSnapshot = Readonly<{
@@ -436,7 +481,9 @@ export class NotificationsService extends Service implements Notifications {
     eligible: () => NotificationEligibility = () => true,
     text: () => NotificationText = () => ({
       title: "Colmenis",
-      body: `New ${label.toLowerCase()}`,
+      body: activeIntl().formatMessage(copy.newLabel, {
+        label: label.toLowerCase(),
+      }),
     }),
   ) {
     const viewer = this.state.viewer;

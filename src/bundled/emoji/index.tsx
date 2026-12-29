@@ -14,6 +14,17 @@ import { CustomEmoji } from "./CustomEmoji";
 import { copyEmoji } from "./copy-emoji";
 import { CustomEmojiSettings } from "./CustomEmojiSettings";
 import { SmileyIcon } from "../../shared/design-system/icons";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    gif: { id: "emoji.openGifPicker", defaultMessage: "Open GIF picker" },
+    custom: { id: "emoji.customEmoji", defaultMessage: "Custom emoji" },
+    emoji: { id: "emoji.title", defaultMessage: "Emoji" },
+  }),
+);
 
 export const inject = ["conversation"];
 const entries = (content: InlineContent) =>
@@ -28,7 +39,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   ctx.inject(["shortcuts"], (scope) => {
     scope.shortcuts.register({
       id: "gif-picker",
-      title: "Open GIF picker",
+      title: activeIntl().formatMessage(messages.gif),
       binding: { key: "g", mod: true },
       allowInEditable: true,
       when: gifShortcut.available,
@@ -40,7 +51,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     const relay = scope.relay;
     scope.settingsCards.register({
       id: "custom-emoji",
-      title: "Custom emoji",
+      title: activeIntl().formatMessage(messages.custom),
       icon: SmileyIcon,
       component: ({ active }) => (
         <CustomEmojiSettings relay={relay} active={active} />
@@ -64,14 +75,14 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.conversation.registerCompletion({
     id: "typeahead",
-    title: "Emoji",
+    title: activeIntl().formatMessage(messages.emoji),
     order: 0,
     match: (observation) => emojiQuery(observation.text, observation.start),
     component: EmojiCompletion,
   });
   ctx.conversation.registerTool({
     id: "picker",
-    title: "Emoji",
+    title: activeIntl().formatMessage(messages.emoji),
     reactionComponent: createReactionPicker(addEmoji),
     component: ({
       session,
@@ -91,7 +102,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.conversation.registerInline({
     id: "custom",
-    title: "Custom emoji",
+    title: activeIntl().formatMessage(messages.custom),
     matches: (content) => [...emojiMatches(content.text, entries(content))],
     component: ({ text, content, media }) => {
       const emoji = entries(content).find(

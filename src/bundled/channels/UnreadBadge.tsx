@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { Button } from "../../shared/design-system/ui/Button";
 import {
   useCallback,
@@ -134,14 +135,23 @@ export function UnreadBadge({
     threadCount === 0 &&
     labelUnread === "ordinary";
   const unreadLabel = manual
-    ? `Marked unread${snapshot.manual === "local-only" ? " on this device only" : ""}`
-    : `${count} observed unread messages${snapshot.freshness === "stale" ? "; may be out of date" : ""}. Not an exact total.`;
+    ? t(m["unread.manual"], {
+        scope: snapshot.manual === "local-only" ? "local" : "other",
+      })
+    : t(m["unread.observed"], {
+        count: count ?? 0,
+        stale: snapshot.freshness === "stale" ? "stale" : "fresh",
+      });
   const mentionCount = activity.mentions?.length ?? 0;
-  const stale = activity.freshness === "stale" ? "; may be out of date" : "";
-  const mentionLabel = `${mentionCount} unread ${mentionCount === 1 ? "mention" : "mentions"}`;
+  const stale = activity.freshness === "stale" ? "stale" : "fresh";
   // Mentions share the thread dot. Without a thread they have only the
   // aria-hidden priority dot, or none when muted, so name them on their own.
-  const activityLabel = `${mentionCount ? `${mentionLabel}, ` : ""}${threadCount} unread ${threadCount === 1 ? "thread" : "threads"}${stale}`;
+  const activityLabel = t(m["unread.activity"], {
+    hasMentions: mentionCount ? "yes" : "no",
+    mentionCount,
+    threadCount,
+    stale,
+  });
   return (
     <>
       {label !== undefined && (
@@ -207,7 +217,7 @@ export function UnreadOptions({
     setError(undefined);
     void operation.catch((cause) =>
       setError(
-        cause instanceof Error ? cause.message : "Read-state operation failed",
+        cause instanceof Error ? cause.message : t(m["unread.operationFailed"]),
       ),
     );
   };
@@ -220,7 +230,7 @@ export function UnreadOptions({
             run(session.unread.markUnreadLocal({ kind: "channel", channelId }))
           }
         >
-          Mark as unread
+          {t(m["unread.markAsUnread"])}
         </Button>
       )}
       {channelId && sync.capability === "frontier-sync" && (
@@ -238,31 +248,29 @@ export function UnreadOptions({
                   last.id,
                 ),
               );
-            else setError("Load a verified message before marking through it.");
+            else setError(t(m["unread.loadVerified"]));
           }}
         >
-          Mark as read through loaded messages
+          {t(m["unread.markThroughLoaded"])}
         </Button>
       )}
       {error && <p role="alert">{error}</p>}
       <details>
-        <summary>Unread status</summary>
+        <summary>{t(m["unread.statusSummary"])}</summary>
+        <p>{t(m["unread.statusNote"])}</p>
         <p>
-          Observed messages only—not exact totals. Marking a whole channel
-          unread syncs to your other devices when this relay supports it;
-          otherwise it stays on this device. Older read hints can expire; this
-          is not an everlasting read receipt log.
-        </p>
-        <p>
-          Read sync: {sync.capability} · {sync.status}
+          {t(m["unread.readSync"], {
+            capability: String(sync.capability),
+            status: String(sync.status),
+          })}
         </p>
         {sync.error && <p role="alert">{sync.error}</p>}
         <Button type="button" onClick={() => run(session.unread.refresh())}>
-          Refresh unread observations
+          {t(m["unread.refresh"])}
         </Button>
         {sync.capability === "frontier-sync" && (
           <Button type="button" onClick={() => run(session.unread.retrySync())}>
-            Retry read sync
+            {t(m["unread.retrySync"])}
           </Button>
         )}
       </details>

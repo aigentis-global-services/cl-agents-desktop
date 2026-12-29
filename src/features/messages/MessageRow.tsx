@@ -143,6 +143,92 @@ import { messageCopyLink, messageCopyText } from "./message-copy";
 import { avatarMedia } from "../../shared/avatar-source";
 import { useSavedThreadDraft, useThreadDraft } from "./draft-places";
 import { useMissingThreadRoot } from "./missing-thread-roots";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    unreadLocal: {
+      id: "messages.row.unreadLocal",
+      defaultMessage: "Thread marked unread on this device only",
+    },
+    unreadRemote: {
+      id: "messages.row.unreadRemote",
+      defaultMessage: "Thread marked unread",
+    },
+    observedUnread: {
+      id: "messages.row.observedUnread",
+      defaultMessage:
+        "Observed unread replies{stale, select, yes {; may be out of date} other {}}. Not an exact total.",
+    },
+    agent: { id: "messages.row.agent", defaultMessage: "Agent" },
+    viewAgentActivity: {
+      id: "messages.row.viewAgentActivity",
+      defaultMessage: "View {name}’s activity",
+    },
+    viewActivity: {
+      id: "messages.row.viewActivity",
+      defaultMessage: "View activity",
+    },
+    report: { id: "messages.row.report", defaultMessage: "Report" },
+    presence: {
+      id: "messages.row.presence",
+      defaultMessage: "Presence: {presence}",
+    },
+    rawDiff: { id: "messages.row.rawDiff", defaultMessage: "Raw diff" },
+    noDiff: { id: "messages.row.noDiff", defaultMessage: "No diff content" },
+    diffTruncated: {
+      id: "messages.row.diffTruncated",
+      defaultMessage:
+        "Diff truncated. View the full diff at the source repository.",
+    },
+    workflow: { id: "messages.row.workflow", defaultMessage: "Workflow" },
+    viewProfile: {
+      id: "messages.row.viewProfile",
+      defaultMessage: "View {name} profile",
+    },
+    avatar: { id: "messages.row.avatar", defaultMessage: "{name} avatar" },
+    reported: {
+      id: "messages.row.reported",
+      defaultMessage: "Report submitted to community moderators",
+    },
+    reactions: { id: "messages.row.reactions", defaultMessage: "Reactions" },
+    sentFrom: { id: "messages.row.sentFrom", defaultMessage: "Sent from" },
+    threadExcerpt: {
+      id: "messages.row.threadExcerpt",
+      defaultMessage: "Thread — {excerpt}",
+    },
+    thread: { id: "messages.row.thread", defaultMessage: "Thread" },
+    openVideo: { id: "messages.row.openVideo", defaultMessage: "Open video" },
+    activityHistory: {
+      id: "messages.row.activityHistory",
+      defaultMessage:
+        "{open, select, yes {Collapse} other {Show}} activity history: {name}: Couldn’t finish",
+    },
+    viewTranscript: {
+      id: "messages.row.viewTranscript",
+      defaultMessage: "View transcript",
+    },
+    collapse: { id: "messages.row.collapse", defaultMessage: "Collapse" },
+    sentAsYou: { id: "messages.row.sentAsYou", defaultMessage: "Sent as you" },
+    sentAsName: {
+      id: "messages.row.sentAsName",
+      defaultMessage: "Sent as {name}",
+    },
+    toRecipients: {
+      id: "messages.row.toRecipients",
+      defaultMessage: "to {names}",
+    },
+    from: { id: "messages.row.from", defaultMessage: "from" },
+    pinned: { id: "messages.row.pinned", defaultMessage: "Pinned" },
+    threadBy: {
+      id: "messages.row.threadBy",
+      defaultMessage:
+        "Thread by {name}: {title}{edited, select, yes { (edited)} other {}}, {time}",
+    },
+  }),
+);
 
 export type MessageLinkOrigin = Readonly<{
   rootId: string;
@@ -446,11 +532,13 @@ function MessageRowContent({
   const showTime = useMessageTimeVisible(references?.channels, row.channelId);
   const unreadLabel =
     threadUnread?.manual === "local-only"
-      ? "Thread marked unread on this device only"
+      ? activeIntl().formatMessage(uiText.unreadLocal)
       : threadUnread?.manual === "remote"
-        ? "Thread marked unread"
+        ? activeIntl().formatMessage(uiText.unreadRemote)
         : (threadUnread?.observedCount ?? 0) > 0
-          ? `Observed unread replies${threadUnread?.freshness === "stale" ? "; may be out of date" : ""}. Not an exact total.`
+          ? activeIntl().formatMessage(uiText.observedUnread, {
+              stale: threadUnread?.freshness === "stale" ? "yes" : "no",
+            })
           : undefined;
   const workingLabel = threadAgents.length
     ? `${threadAgents
@@ -535,7 +623,7 @@ function MessageRowContent({
       pubkey,
       directory.agents.find((item) => item.pubkey === pubkey)?.name.trim() ||
         (profile?.nameIsFallback ? "" : profile?.name.trim()) ||
-        "Agent",
+        activeIntl().formatMessage(uiText.agent),
     );
   };
   const activityIcon = (
@@ -550,7 +638,7 @@ function MessageRowContent({
       <MenuSubmenu>
         <MenuSubmenuTrigger>
           {activityIcon}
-          View activity
+          {activeIntl().formatMessage(uiText.viewActivity)}
         </MenuSubmenuTrigger>
         <MenuSubmenuPopup>
           {activityViews.map(({ pubkey, view }) => (
@@ -565,8 +653,10 @@ function MessageRowContent({
         <MenuItem onClick={() => openActivity(onlyActivity.view)}>
           {activityIcon}
           {own
-            ? `View ${agentName(onlyActivity.pubkey)}’s activity`
-            : "View activity"}
+            ? activeIntl().formatMessage(uiText.viewAgentActivity, {
+                name: agentName(onlyActivity.pubkey),
+              })
+            : activeIntl().formatMessage(uiText.viewActivity)}
         </MenuItem>
       )
     );
@@ -740,7 +830,7 @@ function MessageRowContent({
         <MenuIcon>
           <FlagIcon />
         </MenuIcon>
-        Report
+        {activeIntl().formatMessage(uiText.report)}
       </MenuItem>
     </>
   );
@@ -949,13 +1039,13 @@ function MessageRowContent({
           // biome-ignore lint/a11y/noNoninteractiveTabindex: The raw scroll owner must support keyboard scrolling.
           tabIndex={0}
           role="region"
-          aria-label="Raw diff"
+          aria-label={activeIntl().formatMessage(uiText.rawDiff)}
         >
-          {row.content || "No diff content"}
+          {row.content || activeIntl().formatMessage(uiText.noDiff)}
         </pre>
         {row.diff.truncated && (
           <p className="text-body-sm">
-            Diff truncated. View the full diff at the source repository.
+            {activeIntl().formatMessage(uiText.diffTruncated)}
           </p>
         )}
       </div>
@@ -1010,8 +1100,8 @@ function MessageRowContent({
   const avatar = row.workflowOwnerId ? (
     <span className={styles.nestedAvatar}>
       <Avatar
-        alt="Workflow"
-        fallback="Workflow"
+        alt={activeIntl().formatMessage(uiText.workflow)}
+        fallback={activeIntl().formatMessage(uiText.workflow)}
         fallbackContent={<LightningIcon size={16} />}
         shape="squircle"
         size={avatarSize}
@@ -1034,7 +1124,7 @@ function MessageRowContent({
         <IconButton
           size="sm"
           shape="round"
-          aria-label={`View ${name} profile`}
+          aria-label={activeIntl().formatMessage(uiText.viewProfile, { name })}
           aria-describedby={presence !== "unknown" ? presenceId : undefined}
           icon={
             <>
@@ -1048,7 +1138,7 @@ function MessageRowContent({
               />
               {presence !== "unknown" && (
                 <span className="sr-only select-none" id={presenceId}>
-                  Presence: {presence}
+                  {activeIntl().formatMessage(uiText.presence, { presence })}
                 </span>
               )}
             </>
@@ -1064,8 +1154,8 @@ function MessageRowContent({
           presence === "unknown"
             ? ""
             : avatarShape === "squircle"
-              ? "Agent"
-              : `${name} avatar`
+              ? activeIntl().formatMessage(uiText.agent)
+              : activeIntl().formatMessage(uiText.avatar, { name })
         }
         fallback={name}
         size={avatarSize}
@@ -1214,7 +1304,7 @@ function MessageRowContent({
         <ToastNotice
           tone="success"
           timeout={5000}
-          title="Report submitted to community moderators"
+          title={activeIntl().formatMessage(uiText.reported)}
           onDismiss={() => setReporting(undefined)}
         />
       )}
@@ -1416,7 +1506,7 @@ function MessageRowContent({
         className={`${styles.reactions} ${styles.reactionFallback}`}
         data-message-reactions
         role="group"
-        aria-label="Reactions"
+        aria-label={activeIntl().formatMessage(uiText.reactions)}
         data-copy-text={fallbackReactions
           .map(({ reaction, count }) => `${reaction.content} ${count}`)
           .join(", ")}
@@ -1607,7 +1697,7 @@ function MessageRowContent({
                       className={referenceStyles.link}
                       onClick={() => openActivity(transcriptView)}
                     >
-                      View activity
+                      {activeIntl().formatMessage(uiText.viewActivity)}
                     </button>
                   </span>
                 )}
@@ -1630,7 +1720,7 @@ function MessageRowContent({
             )}
             {row.sentFromThread && (
               <div className={styles.sentFromThread}>
-                Sent from{" "}
+                {activeIntl().formatMessage(uiText.sentFrom)}{" "}
                 <MessageLink
                   url={`colmenis://message?${new URLSearchParams({ channel: row.channelId, id: row.sentFromThread.rootId, thread: row.sentFromThread.rootId })}`}
                   registry={extensions?.links}
@@ -1639,8 +1729,10 @@ function MessageRowContent({
                   onOpenLink={openLink}
                   label={
                     row.sentFromThread.excerpt
-                      ? `Thread — ${row.sentFromThread.excerpt}`
-                      : "Thread"
+                      ? activeIntl().formatMessage(uiText.threadExcerpt, {
+                          excerpt: row.sentFromThread.excerpt,
+                        })
+                      : activeIntl().formatMessage(uiText.thread)
                   }
                 />
               </div>
@@ -1669,7 +1761,7 @@ function MessageRowContent({
                         <Button
                           variant="subtle"
                           size="inline"
-                          title="Open video"
+                          title={activeIntl().formatMessage(uiText.openVideo)}
                           type="button"
                           onClick={() => onMediaTime(timeReply.anchor.seconds)}
                         >
@@ -1952,7 +2044,10 @@ function AgentsMessageRow(props: MessageRowProps & { failure?: boolean }) {
               expanded={open}
               onToggle={() => setOpen((value) => !value)}
               trigger={trigger}
-              label={`${open ? "Collapse" : "Show"} activity history: ${author.name}: Couldn’t finish`}
+              label={activeIntl().formatMessage(uiText.activityHistory, {
+                open: open ? "yes" : "no",
+                name: author.name,
+              })}
               summary={<ActivityOutcome state="error" />}
               expandedSummary={<ActivityOutcome state="error" />}
               actions={
@@ -1962,7 +2057,9 @@ function AgentsMessageRow(props: MessageRowProps & { failure?: boolean }) {
                   <IconButton
                     size="sm"
                     variant="subtle"
-                    aria-label="View transcript"
+                    aria-label={activeIntl().formatMessage(
+                      uiText.viewTranscript,
+                    )}
                     icon={<InfoIcon aria-hidden="true" />}
                     onClick={() => {
                       const target = profileActivityViewTarget(author.pubkey);
@@ -2048,7 +2145,7 @@ function AgentsMessageRow(props: MessageRowProps & { failure?: boolean }) {
                   />
                 )}
                 {active && <TypingDots size="message" />}
-                {open && bubble && "Collapse"}
+                {open && bubble && activeIntl().formatMessage(uiText.collapse)}
                 {!open && (
                   <span className={styles.audiencePreviewText}>
                     <ShimmerText active={active}>{visiblePreview}</ShimmerText>
@@ -2230,7 +2327,7 @@ function RelayedMessageRow(props: MessageRowProps) {
                     data-relayed-from={chat.channelType === "dm" ? "dm" : ""}
                     aria-hidden="true"
                   >
-                    from
+                    {activeIntl().formatMessage(uiText.from)}
                   </span>
                   <span className={styles.relayedChat} data-relayed-source="">
                     <MessageLink
@@ -2280,11 +2377,13 @@ function RelayedMessageRow(props: MessageRowProps) {
               <div className={styles.relayedBody}>
                 {message}
                 <p className={styles.relayedFooter}>
-                  Sent as{" "}
                   {row.authorId === (props.viewer ?? session?.viewer)
-                    ? "you"
-                    : name(row.authorId)}
-                  {recipients.length > 0 && ` · to ${recipients.join(", ")}`}
+                    ? activeIntl().formatMessage(uiText.sentAsYou)
+                    : activeIntl().formatMessage(uiText.sentAsName, {
+                        name: name(row.authorId),
+                      })}
+                  {recipients.length > 0 &&
+                    ` · ${activeIntl().formatMessage(uiText.toRecipients, { names: recipients.join(", ") })}`}
                 </p>
               </div>
             </Collapsible.Panel>
@@ -2382,7 +2481,12 @@ function ThreadTitleRow(props: MessageRowProps) {
                 type="button"
                 data-colmenis-ui=""
                 className={styles.relayedTrigger}
-                aria-label={`Thread by ${name}: ${title}${row.edited ? " (edited)" : ""}, ${formatFullTimestamp(row.createdAt)}`}
+                aria-label={activeIntl().formatMessage(uiText.threadBy, {
+                  name,
+                  title,
+                  edited: row.edited ? "yes" : "no",
+                  time: formatFullTimestamp(row.createdAt),
+                })}
                 onClick={(event) => {
                   event.currentTarget.focus({ preventScroll: true });
                   onOpenThread?.(row.id, row.id);
@@ -2574,7 +2678,11 @@ function PinnedLineMark({
   const pins = usePinnedMessages(session, row.channelId);
   if (!pins.set.has(row.id)) return null;
   return (
-    <span className={styles.relayedSubtle} role="img" aria-label="Pinned">
+    <span
+      className={styles.relayedSubtle}
+      role="img"
+      aria-label={activeIntl().formatMessage(uiText.pinned)}
+    >
       <PinIcon size={12} aria-hidden="true" />
     </span>
   );
@@ -2594,7 +2702,7 @@ function PinnedMarker({
     <div className={styles.pinnedMarker}>
       <span>
         <PinIcon size={12} aria-hidden="true" />
-        Pinned
+        {activeIntl().formatMessage(uiText.pinned)}
       </span>
     </div>
   );

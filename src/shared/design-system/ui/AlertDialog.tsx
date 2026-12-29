@@ -3,6 +3,15 @@ import { XIcon } from "../icons";
 import { IconButton } from "./IconButton";
 import { useModalWindowDrag } from "./ModalWindowDrag";
 import { useState, type ComponentProps, type ReactNode } from "react";
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    close: { id: "common.close", defaultMessage: "Close" },
+  }),
+);
 
 /** Confirmations keep alert-dialog semantics and focus behavior owned by Base UI. */
 export function AlertDialog({
@@ -71,7 +80,7 @@ export function AlertDialog({
             <BaseAlertDialog.Close
               render={
                 <IconButton
-                  aria-label="Close"
+                  aria-label={activeIntl().formatMessage(copy.close)}
                   tabIndex={
                     initialFocus === undefined && !focusEntered ? -1 : 0
                   }

@@ -31,6 +31,58 @@ import { MediaDownloadAction } from "./MediaDownloadAction";
 import { copyImageToClipboard, supportsImageCopy } from "./image-copy";
 import { copyNativeImage } from "./native-image-copy";
 import { MediaContextMenu } from "./MediaContextMenu";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    unavailable: {
+      id: "messages.imageStage.unavailable",
+      defaultMessage: "Image unavailable",
+    },
+    gallery: {
+      id: "messages.imageStage.gallery",
+      defaultMessage: "Image gallery",
+    },
+    preview: {
+      id: "messages.imageStage.preview",
+      defaultMessage: "Attachment preview",
+    },
+    clickZoom: {
+      id: "messages.imageStage.clickZoom",
+      defaultMessage: "Click the image to zoom.",
+    },
+    previous: {
+      id: "messages.imageStage.previous",
+      defaultMessage: "Previous image",
+    },
+    next: { id: "messages.imageStage.next", defaultMessage: "Next image" },
+    zoomOut: { id: "messages.imageStage.zoomOut", defaultMessage: "Zoom out" },
+    zoomLabel: {
+      id: "messages.imageStage.zoomLabel",
+      defaultMessage: "Image zoom: {zoom}%. Zoom to {next}%",
+    },
+    zoomIn: { id: "messages.imageStage.zoomIn", defaultMessage: "Zoom in" },
+    copy: { id: "messages.imageStage.copy", defaultMessage: "Copy image" },
+    copied: {
+      id: "messages.imageStage.copied",
+      defaultMessage: "Image copied",
+    },
+    copyFailed: {
+      id: "messages.imageStage.copyFailed",
+      defaultMessage: "Couldn't copy image",
+    },
+    download: {
+      id: "messages.imageStage.download",
+      defaultMessage: "Download image",
+    },
+    openBrowser: {
+      id: "messages.imageStage.openBrowser",
+      defaultMessage: "Open image in browser",
+    },
+  }),
+);
 
 const ZOOM_STEP = 0.25;
 const ZOOM_PRESETS = [0.5, 1, 1.5, 2];
@@ -239,7 +291,7 @@ export function ImageReviewStage({
   if (!selected)
     return (
       <p className={styles.mediaReviewUnavailable} role="status">
-        Image unavailable
+        {activeIntl().formatMessage(uiText.unavailable)}
       </p>
     );
   return (
@@ -254,7 +306,7 @@ export function ImageReviewStage({
       <div
         ref={stage}
         role="group"
-        aria-label="Image gallery"
+        aria-label={activeIntl().formatMessage(uiText.gallery)}
         tabIndex={-1}
         data-controls-idle={idle || undefined}
         data-controls-revealed={feedbackVisible || undefined}
@@ -326,7 +378,7 @@ export function ImageReviewStage({
               data-gallery-departing={!current ? "" : undefined}
               data-review-chrome={!current ? "" : undefined}
               src={item.source}
-              alt={current ? "Attachment preview" : ""}
+              alt={current ? activeIntl().formatMessage(uiText.preview) : ""}
               aria-describedby={current ? zoomHint : undefined}
               aria-hidden={!current || undefined}
               draggable={false}
@@ -344,12 +396,12 @@ export function ImageReviewStage({
               className={styles.mediaReviewUnavailable}
               role="status"
             >
-              Image unavailable
+              {activeIntl().formatMessage(uiText.unavailable)}
             </p>
           );
         })}
         <p id={zoomHint} className="sr-only">
-          Click the image to zoom.
+          {activeIntl().formatMessage(uiText.clickZoom)}
         </p>
         <div
           className={styles.imageReviewToolbar}
@@ -363,7 +415,7 @@ export function ImageReviewStage({
                 size="sm"
                 type="button"
                 ref={previousButton}
-                aria-label="Previous image"
+                aria-label={activeIntl().formatMessage(uiText.previous)}
                 disabled={selectedIndex === 0}
                 onClick={() => choose(selectedIndex - 1)}
                 icon={<CaretLeftIcon size={18} aria-hidden="true" />}
@@ -375,7 +427,7 @@ export function ImageReviewStage({
                 size="sm"
                 type="button"
                 ref={nextButton}
-                aria-label="Next image"
+                aria-label={activeIntl().formatMessage(uiText.next)}
                 disabled={selectedIndex === attachments.length - 1}
                 onClick={() => choose(selectedIndex + 1)}
                 icon={<CaretRightIcon size={18} aria-hidden="true" />}
@@ -386,7 +438,7 @@ export function ImageReviewStage({
             <IconButton
               size="sm"
               type="button"
-              aria-label="Zoom out"
+              aria-label={activeIntl().formatMessage(uiText.zoomOut)}
               disabled={zoom <= MIN_ZOOM}
               onClick={() => setBoundedZoom(zoom - ZOOM_STEP)}
               icon={<MinusIcon size={16} aria-hidden="true" />}
@@ -395,7 +447,10 @@ export function ImageReviewStage({
               variant="ghost"
               size="sm"
               type="button"
-              aria-label={`Image zoom: ${Math.round(zoom * 100)}%. Zoom to ${nextZoom * 100}%`}
+              aria-label={activeIntl().formatMessage(uiText.zoomLabel, {
+                zoom: Math.round(zoom * 100),
+                next: nextZoom * 100,
+              })}
               onClick={() => setBoundedZoom(nextZoom)}
             >
               {Math.round(zoom * 100)}%
@@ -403,7 +458,7 @@ export function ImageReviewStage({
             <IconButton
               size="sm"
               type="button"
-              aria-label="Zoom in"
+              aria-label={activeIntl().formatMessage(uiText.zoomIn)}
               disabled={zoom >= maxZoom}
               onClick={() => setBoundedZoom(zoom + ZOOM_STEP)}
               icon={<PlusIcon size={16} aria-hidden="true" />}
@@ -414,8 +469,8 @@ export function ImageReviewStage({
               hint="familiar"
               size="sm"
               type="button"
-              aria-label="Copy image"
-              title="Copy image"
+              aria-label={activeIntl().formatMessage(uiText.copy)}
+              title={activeIntl().formatMessage(uiText.copy)}
               disabled={!canCopyImage}
               loading={copying}
               onClick={() => void copyImage()}
@@ -425,8 +480,8 @@ export function ImageReviewStage({
           {copyNotice && (
             <span role={copyNotice === "error" ? "alert" : "status"}>
               {copyNotice === "success"
-                ? "Image copied"
-                : "Couldn't copy image"}
+                ? activeIntl().formatMessage(uiText.copied)
+                : activeIntl().formatMessage(uiText.copyFailed)}
             </span>
           )}
           {nativeSource && source && (
@@ -444,8 +499,8 @@ export function ImageReviewStage({
               role="link"
               render={<a href={source} download />}
               size="sm"
-              aria-label="Download image"
-              title="Download image"
+              aria-label={activeIntl().formatMessage(uiText.download)}
+              title={activeIntl().formatMessage(uiText.download)}
               icon={<DownloadIcon size={17} />}
             />
           )}
@@ -466,8 +521,8 @@ export function ImageReviewStage({
                 />
               }
               size="sm"
-              aria-label="Open image in browser"
-              title="Open image in browser"
+              aria-label={activeIntl().formatMessage(uiText.openBrowser)}
+              title={activeIntl().formatMessage(uiText.openBrowser)}
               icon={<ArrowSquareOutIcon size={17} />}
             />
           )}

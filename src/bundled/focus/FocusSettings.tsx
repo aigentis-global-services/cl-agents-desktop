@@ -6,9 +6,25 @@ import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
 import {
   type FocusLength,
   type FocusPreferences,
-  focusLengths,
+  focusLengthOptions,
   type Preferences,
 } from "./preferences";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    settings: { id: "focus.settings", defaultMessage: "Focus settings" },
+    title: { id: "focus.title", defaultMessage: "Focus" },
+    length: { id: "focus.defaultLength", defaultMessage: "Default length" },
+    hint: {
+      id: "focus.defaultLengthHint",
+      defaultMessage:
+        "Used by the Focus shortcut, ⌥F by default, and selected when you open Focus from the profile menu.",
+    },
+  }),
+);
 
 function Choice<T extends string>({
   title,
@@ -62,14 +78,14 @@ export function FocusSettings({
     if (active()) preferences.set(change);
   };
   return (
-    <section aria-label="Focus settings">
-      <Header title="Focus" />
+    <section aria-label={activeIntl().formatMessage(messages.settings)}>
+      <Header title={activeIntl().formatMessage(messages.title)} />
       <SettingsGroup>
         <Choice<FocusLength>
-          title="Default length"
-          subtitle="Used by the Focus shortcut, ⌥F by default, and selected when you open Focus from the profile menu."
+          title={activeIntl().formatMessage(messages.length)}
+          subtitle={activeIntl().formatMessage(messages.hint)}
           value={current.length}
-          options={focusLengths}
+          options={focusLengthOptions()}
           onChange={(length) => set({ length })}
         />
       </SettingsGroup>

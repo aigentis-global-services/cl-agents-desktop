@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import type { ReactNode } from "react";
 import {
   ArchiveIcon,
@@ -42,7 +43,7 @@ export function ChannelLifecycleMenu({
           <MenuIcon>
             <WarningCircleIcon size={14} />
           </MenuIcon>
-          Channel actions unavailable on this connection
+          {t(m["lifecycle.unavailable"])}
         </MenuItem>
       </>,
     );
@@ -65,7 +66,7 @@ export function ChannelLifecycleMenu({
           <MenuIcon>
             <EyeSlashIcon size={14} />
           </MenuIcon>
-          Hide conversation
+          {t(m["lifecycle.title.hide"])}
         </MenuItem>
       ) : (
         <>
@@ -74,7 +75,7 @@ export function ChannelLifecycleMenu({
               <MenuIcon>
                 <SignOutIcon size={14} />
               </MenuIcon>
-              Leave {noun}
+              {t(m["lifecycle.title.leave"], { noun })}
             </MenuItem>
           )}
           {(state.canArchive || state.canUnarchive) && (
@@ -87,7 +88,12 @@ export function ChannelLifecycleMenu({
               <MenuIcon>
                 <ArchiveIcon size={14} />
               </MenuIcon>
-              {state.canUnarchive ? `Unarchive ${noun}` : `Archive ${noun}`}
+              {t(
+                state.canUnarchive
+                  ? m["lifecycle.title.unarchive"]
+                  : m["lifecycle.title.archive"],
+                { noun },
+              )}
             </MenuItem>
           )}
           {state.canDelete && (
@@ -99,7 +105,7 @@ export function ChannelLifecycleMenu({
               <MenuIcon>
                 <TrashIcon size={14} />
               </MenuIcon>
-              Delete {noun}
+              {t(m["lifecycle.title.delete"], { noun })}
             </MenuItem>
           )}
         </>

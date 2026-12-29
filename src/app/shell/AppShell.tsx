@@ -1,4 +1,5 @@
 import { useToastClearance } from "../../shared/design-system/ui/Toast";
+import { activeIntl } from "../../i18n/intl";
 import { ActivityNavigationProvider } from "./ActivityNavigation";
 import { PageNavigation } from "./PageNavigation";
 import {
@@ -49,6 +50,21 @@ import { PanelFrame } from "../../features/panels/PanelFrame";
 import { useRelayConnection } from "../../features/relay/react";
 import { macTitleBarDragHandlers } from "./title-bar";
 import { hasIntegratedWindowControls, WindowControls } from "./WindowControls";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+
+const copy = plain(
+  defineMessages({
+    newMenu: { id: "shell.shortcut.newMenu", defaultMessage: "Open New menu" },
+    hideNav: { id: "shell.navigation.hide", defaultMessage: "Hide navigation" },
+    showNav: { id: "shell.navigation.show", defaultMessage: "Show navigation" },
+    hideSidebar: { id: "shell.sidebar.hide", defaultMessage: "Hide sidebar" },
+    showSidebar: { id: "shell.sidebar.show", defaultMessage: "Show sidebar" },
+    pages: { id: "shell.pages", defaultMessage: "Pages" },
+    skip: { id: "shell.skipToContent", defaultMessage: "Skip to content" },
+    dock: { id: "shell.appsDock", defaultMessage: "Apps dock" },
+  }),
+);
 
 const macDesktop = isTauri() && /Mac/i.test(navigator.platform);
 const titleBarDragProps = macDesktop ? macTitleBarDragHandlers : {};
@@ -235,7 +251,7 @@ function AppShellContent({
     () =>
       searchServices?.shortcuts.registerHost({
         id: "new",
-        title: "Open New menu",
+        title: activeIntl().formatMessage(copy.newMenu),
         binding: { key: "n", mod: true },
         order: 75,
         allowInEditable: true,
@@ -255,9 +271,11 @@ function AppShellContent({
   );
   const toggleLabel = narrow
     ? navigationOpen
-      ? "Hide navigation"
-      : "Show navigation"
-    : `${sidebarOpen ? "Hide" : "Show"} sidebar`;
+      ? activeIntl().formatMessage(copy.hideNav)
+      : activeIntl().formatMessage(copy.showNav)
+    : sidebarOpen
+      ? activeIntl().formatMessage(copy.hideSidebar)
+      : activeIntl().formatMessage(copy.showSidebar);
   // biome-ignore lint/correctness/useExhaustiveDependencies: Only a navigation attempt closes the drawer.
   useEffect(() => {
     if (navigationOpen && navigationToggle.current?.getClientRects().length) {
@@ -276,7 +294,10 @@ function AppShellContent({
     const content = sidebar
       ? sidebar(
           sidebarPages.length > 0 && (
-            <nav aria-label="Pages" className="shell-pages">
+            <nav
+              aria-label={activeIntl().formatMessage(copy.pages)}
+              className="shell-pages"
+            >
               <PageNavigation
                 pages={sidebarPages}
                 selected={selected}
@@ -311,7 +332,7 @@ function AppShellContent({
         }}
         className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded-lg focus:bg-surface focus:p-3"
       >
-        Skip to content
+        {activeIntl().formatMessage(copy.skip)}
       </a>
       <header
         ref={header}
@@ -377,7 +398,10 @@ function AppShellContent({
       </header>
 
       <div className="shell-workspace">
-        <nav className="shell-side-dock" aria-label="Apps dock">
+        <nav
+          className="shell-side-dock"
+          aria-label={activeIntl().formatMessage(copy.dock)}
+        >
           <div className="shell-dock-pages">
             <PageNavigation
               pages={dockPages}

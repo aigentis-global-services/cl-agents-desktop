@@ -1,4 +1,6 @@
 import { matchRank } from "../../features/search/match";
+import { activeIntl } from "../../i18n/intl";
+import { searchWord } from "./search-text";
 import {
   createContext,
   useContext,
@@ -34,6 +36,63 @@ import { useSearchHighlight } from "../../features/search/use-search-highlight";
 import { channelIconClass } from "../../shared/inline-reference";
 import { PageIcon } from "./PageIcon";
 import "./SearchChoices.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+
+const copy = plain(
+  defineMessages({
+    removeScope: {
+      id: "shell.search.scope.remove",
+      defaultMessage: "Remove {scope} search scope",
+    },
+    resultsLabel: {
+      id: "shell.search.resultsLabel",
+      defaultMessage: "Search results",
+    },
+    resultGroups: {
+      id: "shell.search.resultGroups",
+      defaultMessage: "Result groups",
+    },
+    dms: { id: "shell.search.group.dmsShort", defaultMessage: "DMs" },
+    bestMatch: { id: "shell.search.bestMatch", defaultMessage: "Best match" },
+    topOf: {
+      id: "shell.search.topOf",
+      defaultMessage: "Top {shown} of {count}",
+    },
+    reranked: { id: "shell.search.reranked", defaultMessage: "Reranked" },
+    showAllLabel: {
+      id: "shell.search.showAll.aria",
+      defaultMessage: "Show all {label}",
+    },
+    showAll: { id: "shell.search.showAll", defaultMessage: "Show all" },
+    noResults: {
+      id: "shell.search.noResults",
+      defaultMessage: "No matching results.",
+    },
+    preview: { id: "shell.search.preview", defaultMessage: "Preview" },
+    move: { id: "shell.search.keys.move", defaultMessage: "Move" },
+    keyTab: { id: "shell.search.keys.tab", defaultMessage: "Tab" },
+    nextGroup: {
+      id: "shell.search.keys.nextGroup",
+      defaultMessage: "Next group",
+    },
+    previous: { id: "shell.search.keys.previous", defaultMessage: "Previous" },
+    add: { id: "shell.search.keys.add", defaultMessage: "Add" },
+    open: { id: "shell.search.keys.open", defaultMessage: "Open" },
+    thisConversation: {
+      id: "shell.search.keys.thisConversation",
+      defaultMessage: "This conversation",
+    },
+    keyEsc: { id: "shell.search.keys.esc", defaultMessage: "esc" },
+    back: { id: "shell.search.keys.back", defaultMessage: "Back" },
+    backTo: {
+      id: "shell.search.keys.backTo",
+      defaultMessage: "Back to {place}",
+    },
+    top: { id: "shell.search.keys.top", defaultMessage: "top" },
+    close: { id: "shell.search.keys.close", defaultMessage: "Close" },
+  }),
+);
 
 /** Narrow windows have no room for the preview; SearchChoices.css stacks the
  * workspace at the same width. */
@@ -258,7 +317,7 @@ export function SearchChoices({
   displayQuery,
   onDisplayQueryChange,
   input,
-  label = "Search Colmenis",
+  label = searchWord("searchColmenis"),
   scope,
   fieldAction,
   children,
@@ -566,7 +625,8 @@ export function SearchChoices({
   useEffect(() => {
     input.current?.focus();
   }, [input]);
-  const resultsLabel = views?.resultsLabel ?? "Search results";
+  const resultsLabel =
+    views?.resultsLabel ?? activeIntl().formatMessage(copy.resultsLabel);
   // A group drawn in part says where each row sits in the whole of it.
   const positions = new Map<
     string,
@@ -883,7 +943,9 @@ export function SearchChoices({
           <button
             type="button"
             className="search-palette-scope"
-            aria-label={`Remove ${scope.label} search scope`}
+            aria-label={activeIntl().formatMessage(copy.removeScope, {
+              scope: scope.label,
+            })}
             onClick={scope.onRemove}
           >
             {scope.label} <span aria-hidden="true">×</span>
@@ -930,7 +992,7 @@ export function SearchChoices({
           aria-haspopup={hasControls ? "grid" : "listbox"}
           {...highlight.fieldProps}
           label={label}
-          placeholder="Search"
+          placeholder={searchWord("search")}
           value={displayQuery ?? query}
           onValueChange={onDisplayQueryChange ?? onQueryChange}
           spellCheck={false}
@@ -1082,7 +1144,7 @@ export function SearchChoices({
           // as from the field, not out of search.
           <fieldset
             className="search-peek-rail"
-            aria-label="Result groups"
+            aria-label={activeIntl().formatMessage(copy.resultGroups)}
             onKeyDown={(event) => {
               if (event.key !== "Escape" || !scoped || scoped.label === home)
                 return;
@@ -1112,9 +1174,9 @@ export function SearchChoices({
                   data-tone={group?.tone ?? "page"}
                   aria-hidden="true"
                 />
-                {group?.label === "Direct messages"
-                  ? "DMs"
-                  : (group?.label ?? "Top results")}
+                {group?.label === searchWord("directMessages")
+                  ? activeIntl().formatMessage(copy.dms)
+                  : (group?.label ?? searchWord("topResults"))}
                 {/* A landing group has no count yet. Top results has none:
                   it shows only the first rows of each group. */}
                 {group && group !== landing && (
@@ -1122,7 +1184,7 @@ export function SearchChoices({
                 )}
                 {index === 1 && group !== landing && !!query.trim() && (
                   <Badge size="xs" tone="success">
-                    Best match
+                    {activeIntl().formatMessage(copy.bestMatch)}
                   </Badge>
                 )}
               </Button>
@@ -1196,8 +1258,12 @@ export function SearchChoices({
                       // The heading's cut and rerank mark are hidden from
                       // assistive technology, so the group describes them.
                       const summary = [
-                        shown !== undefined && `Top ${shown} of ${count}`,
-                        reranked && "Reranked",
+                        shown !== undefined &&
+                          activeIntl().formatMessage(copy.topOf, {
+                            shown,
+                            count,
+                          }),
+                        reranked && activeIntl().formatMessage(copy.reranked),
                       ]
                         .filter(Boolean)
                         .join(", ");
@@ -1231,7 +1297,7 @@ export function SearchChoices({
                           {reranked && (
                             <SparklesIcon
                               size={12}
-                              title="Reranked"
+                              title={activeIntl().formatMessage(copy.reranked)}
                               className="search-peek-reranked"
                             />
                           )}
@@ -1285,14 +1351,17 @@ export function SearchChoices({
                                   <Button
                                     variant="ghost"
                                     size="xs"
-                                    aria-label={`Show all ${label}`}
+                                    aria-label={activeIntl().formatMessage(
+                                      copy.showAllLabel,
+                                      { label },
+                                    )}
                                     tabIndex={-1}
                                     onMouseDown={(event) =>
                                       event.preventDefault()
                                     }
                                     onClick={() => showScope(label)}
                                   >
-                                    Show all
+                                    {activeIntl().formatMessage(copy.showAll)}
                                     <ArrowRightIcon
                                       size={14}
                                       aria-hidden="true"
@@ -1334,7 +1403,10 @@ export function SearchChoices({
                                     {notice}
                                     {!destinations.length && (
                                       <p className="search-palette-group-empty">
-                                        {empty ?? "No matching results."}
+                                        {empty ??
+                                          activeIntl().formatMessage(
+                                            copy.noResults,
+                                          )}
                                       </p>
                                     )}
                                   </div>
@@ -1354,7 +1426,10 @@ export function SearchChoices({
           </div>
         </div>
         {preview && !narrow && (
-          <aside className="search-peek-side" aria-label="Preview">
+          <aside
+            className="search-peek-side"
+            aria-label={activeIntl().formatMessage(copy.preview)}
+          >
             {/* Not live: the highlighted row is already announced, and the
               preview changes with every keystroke. */}
             <div className="search-peek-preview">
@@ -1386,35 +1461,43 @@ export function SearchChoices({
         >
           <span>
             <kbd>{formatBinding(steps.previous, apple).text}</kbd>
-            <kbd>{formatBinding(steps.next, apple).text}</kbd> Move
+            <kbd>{formatBinding(steps.next, apple).text}</kbd>{" "}
+            {activeIntl().formatMessage(copy.move)}
           </span>
           {ranked.length > 0 && (
             <span>
-              <kbd>Tab</kbd> Next group
+              <kbd>{activeIntl().formatMessage(copy.keyTab)}</kbd>{" "}
+              {activeIntl().formatMessage(copy.nextGroup)}
             </span>
           )}
           {ranked.length > 0 && (
             <span>
               <kbd>⇧</kbd>
-              <kbd>Tab</kbd> Previous
+              <kbd>{activeIntl().formatMessage(copy.keyTab)}</kbd>{" "}
+              {activeIntl().formatMessage(copy.previous)}
             </span>
           )}
           <span>
-            <kbd>↵</kbd> {onBack ? "Add" : "Open"}
+            <kbd>↵</kbd>{" "}
+            {onBack
+              ? activeIntl().formatMessage(copy.add)
+              : activeIntl().formatMessage(copy.open)}
           </span>
           {conversationShortcut && (
             <span>
-              <kbd>{formatBinding(conversationShortcut, apple).text}</kbd> This
-              conversation
+              <kbd>{formatBinding(conversationShortcut, apple).text}</kbd>{" "}
+              {activeIntl().formatMessage(copy.thisConversation)}
             </span>
           )}
           <span>
-            <kbd>esc</kbd>{" "}
+            <kbd>{activeIntl().formatMessage(copy.keyEsc)}</kbd>{" "}
             {onBack
-              ? "Back"
+              ? activeIntl().formatMessage(copy.back)
               : scoped && scoped.label !== home
-                ? `Back to ${home ?? "top"}`
-                : "Close"}
+                ? activeIntl().formatMessage(copy.backTo, {
+                    place: home ?? activeIntl().formatMessage(copy.top),
+                  })
+                : activeIntl().formatMessage(copy.close)}
           </span>
         </div>
       )}

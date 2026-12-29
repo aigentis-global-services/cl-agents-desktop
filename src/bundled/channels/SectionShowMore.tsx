@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { CaretDownIcon } from "../../shared/design-system/icons";
 import { NavigationItem } from "../../shared/design-system/ui/NavigationItem";
 import type { SectionCap } from "./sidebar-section-caps";
@@ -24,8 +25,8 @@ export function SectionShowMore({
         <NavigationItem
           variant="text"
           data-show-more-expand=""
-          label="Show more"
-          aria-label={`Show more in ${title}`}
+          label={t(m["common.showMore"])}
+          aria-label={t(m["sectionShowMore.moreIn"], { title })}
           icon={
             <span className={styles.sectionShowMoreIcon} aria-hidden="true">
               <CaretDownIcon size={16} />
@@ -38,8 +39,8 @@ export function SectionShowMore({
         <NavigationItem
           variant="text"
           data-show-more-fold=""
-          label="Show fewer"
-          aria-label={`Show fewer in ${title}`}
+          label={t(m["common.showFewer"])}
+          aria-label={t(m["sectionShowMore.fewerIn"], { title })}
           onClick={fewer}
         />
       )}

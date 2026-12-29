@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { workspaceMessageTarget } from "../../features/channel-navigation/new-message-route";
 import { WorkspaceNewMenu } from "./WorkspaceNewMenu";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
@@ -761,8 +762,8 @@ export function ChannelInventory({
         <SpringLoadedNavigationItem
           key={draft?.linked ?? draft?.project ?? "new-chat"}
           onSpring={() => void navigator.open(destination)}
-          label="New chat"
-          aria-description="Unsent draft"
+          label={t(m["common.newChat"])}
+          aria-description={t(m["inventory.unsentDraft"])}
           selected={selected}
           aria-current={selected ? "page" : undefined}
           icon={<PlusIcon size={16} />}
@@ -1282,16 +1283,18 @@ export function ChannelInventory({
             <MenuIcon>
               <FolderSimpleIcon size={14} />
             </MenuIcon>
-            Move to…
+            {t(m["inventory.moveTo"])}
           </MenuSubmenuTrigger>
           <MenuSubmenuPopup
-            aria-label={`Move ${channel.name} to workspace`}
+            aria-label={t(m["inventory.moveToWorkspace"], {
+              name: channel.name,
+            })}
             // The root restores by channel identity after relocation;
             // a nested popup must not refocus its retired trigger.
             finalFocus={false}
           >
             <MenuGroup>
-              <MenuGroupLabel>Move to…</MenuGroupLabel>
+              <MenuGroupLabel>{t(m["inventory.moveTo"])}</MenuGroupLabel>
             </MenuGroup>
             <MenuRadioGroup
               value={
@@ -1318,7 +1321,7 @@ export function ChannelInventory({
             >
               <MenuRadioItem value="starred" closeOnClick={false}>
                 <MenuIcon>★</MenuIcon>
-                Starred
+                {t(m["sections.starred"])}
               </MenuRadioItem>
               {preferences.data?.sections.map((group) => (
                 <MenuRadioItem
@@ -1346,7 +1349,7 @@ export function ChannelInventory({
                   <ChatCircleIcon size={14} />
                 </MenuIcon>
                 {sections.find((section) => section.key === home)?.title ??
-                  "Unfiled"}
+                  t(m["inventory.unfiled"])}
               </MenuRadioItem>
             </MenuRadioGroup>
             <MenuSeparator />
@@ -1370,7 +1373,7 @@ export function ChannelInventory({
               <MenuIcon>
                 <PlusIcon size={14} />
               </MenuIcon>
-              Create new…
+              {t(m["inventory.createNew"])}
             </MenuItem>
             {(starred || currentSectionId) && (
               <MenuItem
@@ -1384,8 +1387,11 @@ export function ChannelInventory({
                 <MenuIcon>
                   <MinusIcon size={14} />
                 </MenuIcon>
-                Remove from{" "}
-                {sections.find((section) => section.key === sectionKey)?.title}
+                {t(m["inventory.removeFrom"], {
+                  name:
+                    sections.find((section) => section.key === sectionKey)
+                      ?.title ?? "",
+                })}
               </MenuItem>
             )}
           </MenuSubmenuPopup>
@@ -1410,7 +1416,7 @@ export function ChannelInventory({
           <MenuIcon>
             {muted ? <BellIcon size={14} /> : <BellSlashIcon size={14} />}
           </MenuIcon>
-          {muted ? "Unmute" : "Mute"}
+          {muted ? t(m["inventory.unmute"]) : t(m["inventory.mute"])}
         </MenuItem>,
       );
     }
@@ -1509,7 +1515,7 @@ export function ChannelInventory({
           <MenuIcon>
             <XIcon size={14} />
           </MenuIcon>
-          Close conversation
+          {t(m["inventory.closeConversation"])}
         </MenuItem>,
       );
     }
@@ -1554,7 +1560,7 @@ export function ChannelInventory({
     actionsRowMenu && actionsChannel ? (
       <>
         {rowActions(actionsChannel, actionsRowMenu.sectionKey)}
-        {readWrite?.pending && <p role="status">Saving…</p>}
+        {readWrite?.pending && <p role="status">{t(m["common.saving"])}</p>}
         {readWrite?.error && <p role="alert">{readWrite.error}</p>}
       </>
     ) : undefined;
@@ -1565,7 +1571,7 @@ export function ChannelInventory({
     if (actionsChannel && actionsMenuContent !== undefined) {
       lastActionsMenu.current = {
         channelId: actionsChannel.id,
-        label: `Actions for ${actionsChannel.name}`,
+        label: t(m["inventory.actionsFor"], { name: actionsChannel.name }),
         content: actionsMenuContent,
       };
     }
@@ -1573,7 +1579,7 @@ export function ChannelInventory({
   const activeActionsMenu = actionsChannel
     ? {
         channelId: actionsChannel.id,
-        label: `Actions for ${actionsChannel.name}`,
+        label: t(m["inventory.actionsFor"], { name: actionsChannel.name }),
         content: actionsMenuContent,
       }
     : lastActionsMenu.current;
@@ -1937,14 +1943,14 @@ export function ChannelInventory({
           <p role="alert">
             {kitState.error}{" "}
             <Button onClick={() => void queries.channelKit.refresh()}>
-              Retry templates
+              {t(m["inventory.retryTemplates"])}
             </Button>
           </p>
         )}
         {setupNotices.map((notice) => (
           <ToastNotice
             key={notice.id}
-            title={`Channel setup couldn’t finish: ${notice.name}`}
+            title={t(m["inventory.setupFailed"], { name: notice.name })}
             description={notice.error}
             tone="warning"
           >
@@ -1952,13 +1958,13 @@ export function ChannelInventory({
               size="sm"
               onClick={() => queries.channelCreation.dismissNotice(notice.id)}
             >
-              Dismiss
+              {t(m["common.dismiss"])}
             </Button>
           </ToastNotice>
         ))}
         {!cached && dmVisibility.status === "error" && (
           <div role="alert">
-            Hidden conversations could not be refreshed.{" "}
+            {t(m["inventory.hiddenFailed"])}{" "}
             <Button
               onClick={() =>
                 void lifecycle.refreshVisibility(
@@ -1966,7 +1972,7 @@ export function ChannelInventory({
                 )
               }
             >
-              Retry hidden conversations
+              {t(m["inventory.retryHidden"])}
             </Button>
           </div>
         )}
@@ -2149,7 +2155,7 @@ export function ChannelInventory({
                                     });
                                   }}
                                 >
-                                  Workspace settings
+                                  {t(m["common.workspaceSettings"])}
                                 </MenuItem>
                               )
                             : undefined
@@ -2163,8 +2169,8 @@ export function ChannelInventory({
                           ) : section.key === "solo" ? (
                             <IconButton
                               size="compact"
-                              aria-label="New Solo chat"
-                              title="New chat"
+                              aria-label={t(m["inventory.newSoloChat"])}
+                              title={t(m["common.newChat"])}
                               icon={<PlusIcon size={15} strokeWidth={2.5} />}
                               onClick={() => newChat()}
                             />
@@ -2369,7 +2375,9 @@ export function ChannelInventory({
                                       <>
                                         {rowActions(channel, section.key)}
                                         {readWrite?.pending && (
-                                          <p role="status">Saving…</p>
+                                          <p role="status">
+                                            {t(m["common.saving"])}
+                                          </p>
                                         )}
                                         {readWrite?.error && (
                                           <p role="alert">{readWrite.error}</p>
@@ -2472,7 +2480,7 @@ export function ChannelInventory({
       <>
         {!startup.ready && (
           <p className={styles.empty} role="status">
-            Loading your sidebar…
+            {t(m["inventory.loading"])}
           </p>
         )}
         {list.status === "error" && !rosterRecovers && (
@@ -2481,7 +2489,7 @@ export function ChannelInventory({
           </p>
         )}
         {startup.ready && list.status === "ready" && !channels.length && (
-          <p className={styles.empty}>No channels yet.</p>
+          <p className={styles.empty}>{t(m["inventory.noChannels"])}</p>
         )}
       </>
     ),
@@ -2489,31 +2497,35 @@ export function ChannelInventory({
       <>
         {cached && connectionError && (
           <p className={styles.preferenceNotice} role="status">
-            Offline · Showing saved conversations.
-            <Button onClick={relay.tryAgain}>Retry connection</Button>
+            {t(m["inventory.offline"])}
+            <Button onClick={relay.tryAgain}>
+              {t(m["inventory.retryConnection"])}
+            </Button>
           </p>
         )}
         {preferences.sortErrors?.map(({ group, mode, error }) => (
           <div key={group} className={styles.preferenceNotice} role="alert">
             <p>
-              Couldn’t save the sort order for{" "}
-              {sections.find(
-                ({ key }) =>
-                  key ===
-                  (group.startsWith("section:")
-                    ? `group:${group.slice(8)}`
-                    : group),
-              )?.title ?? "this section"}
-              . {error}
+              {t(m["inventory.sortFailed"], {
+                name:
+                  sections.find(
+                    ({ key }) =>
+                      key ===
+                      (group.startsWith("section:")
+                        ? `group:${group.slice(8)}`
+                        : group),
+                  )?.title ?? t(m["inventory.thisSection"]),
+                error,
+              })}
             </p>
             <button type="button" onClick={() => setSectionSort(group, mode)}>
-              Retry sort
+              {t(m["inventory.retrySort"])}
             </button>
             <button
               type="button"
               onClick={() => preferences.dismissSortError(group)}
             >
-              Dismiss
+              {t(m["common.dismiss"])}
             </button>
           </div>
         ))}
@@ -2521,15 +2533,17 @@ export function ChannelInventory({
           ({ group, mode, activeWindowSeconds, error }) => (
             <div key={group} className={styles.preferenceNotice} role="alert">
               <p>
-                Couldn’t save the filter for{" "}
-                {sections.find(
-                  ({ key }) =>
-                    key ===
-                    (group.startsWith("section:")
-                      ? `group:${group.slice(8)}`
-                      : group),
-                )?.title ?? "this section"}
-                . {error}
+                {t(m["inventory.filterFailed"], {
+                  name:
+                    sections.find(
+                      ({ key }) =>
+                        key ===
+                        (group.startsWith("section:")
+                          ? `group:${group.slice(8)}`
+                          : group),
+                    )?.title ?? t(m["inventory.thisSection"]),
+                  error,
+                })}
               </p>
               <button
                 type="button"
@@ -2539,13 +2553,13 @@ export function ChannelInventory({
                   )
                 }
               >
-                Retry filter
+                {t(m["inventory.retryFilter"])}
               </button>
               <button
                 type="button"
                 onClick={() => preferences.dismissFilterError(group)}
               >
-                Dismiss
+                {t(m["common.dismiss"])}
               </button>
             </div>
           ),
@@ -2553,20 +2567,17 @@ export function ChannelInventory({
         {preferences.orderError && (
           <div className={styles.preferenceNotice} role="alert">
             <p>
-              Couldn’t save the move for{" "}
-              {sections.find(
-                ({ key }) => key === preferences.orderError?.sectionId,
-              )?.title ?? "this section"}
-              . {preferences.orderError.error}
+              {t(m["inventory.moveFailed"], {
+                name:
+                  sections.find(
+                    ({ key }) => key === preferences.orderError?.sectionId,
+                  )?.title ?? t(m["inventory.thisSection"]),
+                error: preferences.orderError.error,
+              })}
             </p>
-            <p>
-              The previous placement is shown. A partial save may already exist
-              on the relay.
-            </p>
+            <p>{t(m["inventory.previousPlacement"])}</p>
             {!preferences.sectionOrderWritable && (
-              <p>
-                Refresh saved sidebar preferences before retrying this move.
-              </p>
+              <p>{t(m["inventory.refreshPrefs"])}</p>
             )}
             <button
               type="button"
@@ -2580,7 +2591,7 @@ export function ChannelInventory({
                 setGroupFocus(failed.sectionId);
               }}
             >
-              Retry move
+              {t(m["common.retryMove"])}
             </button>
             <button
               type="button"
@@ -2590,7 +2601,7 @@ export function ChannelInventory({
                 if (failed) setGroupFocus(failed.sectionId);
               }}
             >
-              Dismiss
+              {t(m["common.dismiss"])}
             </button>
           </div>
         )}
@@ -2599,20 +2610,15 @@ export function ChannelInventory({
           .map((move) => (
             <div key={move.id} className={styles.preferenceNotice} role="alert">
               <p>
-                Couldn’t save the move for{" "}
-                {channels.find(({ id }) => id === move.channelId)?.name ??
-                  "this channel"}
-                . {move.error}
+                {t(m["inventory.moveFailed"], {
+                  name:
+                    channels.find(({ id }) => id === move.channelId)?.name ??
+                    t(m["inventory.thisChannel"]),
+                  error: move.error,
+                })}
               </p>
-              <p>
-                The previous placement is shown. A partial save may already
-                exist on the relay.
-              </p>
-              {!preferences.writable && (
-                <p>
-                  Refresh saved sidebar preferences before retrying this move.
-                </p>
-              )}
+              <p>{t(m["inventory.previousPlacement"])}</p>
+              {!preferences.writable && <p>{t(m["inventory.refreshPrefs"])}</p>}
               <button
                 type="button"
                 disabled={
@@ -2625,7 +2631,7 @@ export function ChannelInventory({
                   )
                 }
               >
-                Retry move
+                {t(m["common.retryMove"])}
               </button>
               <button
                 type="button"
@@ -2634,7 +2640,7 @@ export function ChannelInventory({
                   focusChannelPlacement(move.channelId);
                 }}
               >
-                Dismiss
+                {t(m["common.dismiss"])}
               </button>
             </div>
           ))}
@@ -2642,12 +2648,12 @@ export function ChannelInventory({
         startup.ready &&
         preferences.data?.workspaceMigrationPending ? (
           <ToastNotice
-            title="Some workspaces couldn’t load"
-            description="Retry to load your previous workspaces and edit the layout."
+            title={t(m["inventory.workspacesFailedTitle"])}
+            description={t(m["inventory.workspacesFailedDescription"])}
             tone="warning"
           >
             <Button type="button" size="sm" onClick={preferences.reload}>
-              Retry
+              {t(m["common.retry"])}
             </Button>
           </ToastNotice>
         ) : !cached &&
@@ -2655,23 +2661,23 @@ export function ChannelInventory({
           preferences.status === "error" &&
           !preferences.transient ? (
           <ToastNotice
-            title="Saved sidebar preferences couldn’t refresh"
-            description="Your conversations are still available."
+            title={t(m["inventory.prefsFailedTitle"])}
+            description={t(m["inventory.prefsFailedDescription"])}
             tone="warning"
           >
             <Button type="button" size="sm" onClick={preferences.reload}>
-              Retry
+              {t(m["common.retry"])}
             </Button>
           </ToastNotice>
         ) : !cached && startup.ready && preferences.status === "unsupported" ? (
           <p className={styles.preferenceNotice} role="status">
-            Saved groups and stars aren’t supported by this host yet.
+            {t(m["inventory.unsupported"])}
           </p>
         ) : null}
         {list.activityStatus === "error" && !activityErrorDismissed && (
           <ToastNotice
-            title="Couldn’t refresh recent activity"
-            description="Activity filters and Recent sorting may be out of date."
+            title={t(m["inventory.activityFailedTitle"])}
+            description={t(m["inventory.activityFailedDescription"])}
             tone="warning"
             onDismiss={() => setActivityErrorDismissed(true)}
           >
@@ -2680,7 +2686,7 @@ export function ChannelInventory({
               size="sm"
               onClick={() => queries.channels.refreshList?.()}
             >
-              Retry
+              {t(m["common.retry"])}
             </Button>
           </ToastNotice>
         )}

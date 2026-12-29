@@ -11,6 +11,21 @@ import type {
   Agents,
   AgentUpdateRequest,
 } from "../../features/agents/service";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "../../features/agents/text";
+
+const txt = plain(
+  defineMessages({
+    edit: { id: "agents.updateReview.edit", defaultMessage: "Edit {name}" },
+    close: { id: "agents.updateReview.close", defaultMessage: "Close" },
+    problem: {
+      id: "agents.updateReview.problem",
+      defaultMessage:
+        "{problem} Close this review and ask the agent for a new proposal.",
+    },
+  }),
+);
 
 /** Review proposed changes in the owner dialog, seeded from the target agent. */
 export function UpdateReview({ agents }: { agents: Agents }) {
@@ -68,16 +83,16 @@ export function UpdateReview({ agents }: { agents: Agents }) {
       <Dialog
         key={request.id}
         open
-        title={`Edit ${agent.name}`}
+        title={t(txt.edit, { name: agent.name })}
         size="compact"
-        closeLabel="Close"
+        closeLabel={t(txt.close)}
         dismissOnOutsideClick={false}
         onOpenChange={(open) => {
           if (!open) agents.dismissUpdate(request.id);
         }}
       >
         <p role="alert" className="m-0 text-body-sm text-danger">
-          {problem} Close this review and ask the agent for a new proposal.
+          {t(txt.problem, { problem })}
         </p>
       </Dialog>
     );

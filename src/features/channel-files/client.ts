@@ -13,6 +13,73 @@ import {
   type FilesWrite,
   type IndexState,
 } from "./types";
+import { defineMessages, type MessageDescriptor } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    forbidden: {
+      id: "channelFiles.client.forbidden",
+      defaultMessage:
+        "You don’t have permission to do that in this channel’s files.",
+    },
+    notFound: {
+      id: "channelFiles.client.notFound",
+      defaultMessage:
+        "That file or folder no longer exists, or you are no longer in this channel.",
+    },
+    pathExists: {
+      id: "channelFiles.client.pathExists",
+      defaultMessage: "A file or folder with that name already exists here.",
+    },
+    tooLarge: {
+      id: "channelFiles.client.tooLarge",
+      defaultMessage: "That file is larger than this community allows.",
+    },
+    invalidPath: {
+      id: "channelFiles.client.invalidPath",
+      defaultMessage:
+        "That name isn’t allowed. Avoid slashes, control characters and very long names.",
+    },
+    invalidBlob: {
+      id: "channelFiles.client.invalidBlob",
+      defaultMessage:
+        "The uploaded file could not be attached. Upload it again.",
+    },
+    sizeMismatch: {
+      id: "channelFiles.client.sizeMismatch",
+      defaultMessage:
+        "The uploaded file changed while it was saved. Upload it again.",
+    },
+    tooManyEntries: {
+      id: "channelFiles.client.tooManyEntries",
+      defaultMessage:
+        "That folder holds more than 10,000 items. Move or delete smaller parts of it.",
+    },
+    quotaExceeded: {
+      id: "channelFiles.client.quotaExceeded",
+      defaultMessage:
+        "This channel has used all of its file storage. Delete files to make room.",
+    },
+    busy: {
+      id: "channelFiles.client.busy",
+      defaultMessage: "Too many requests. Try again in a moment.",
+    },
+    empty: {
+      id: "channelFiles.client.empty",
+      defaultMessage: "That file is empty, so there is nothing to upload.",
+    },
+    unavailable: {
+      id: "channelFiles.client.unavailable",
+      defaultMessage: "Files are unavailable right now. Try again.",
+    },
+    invalid: {
+      id: "channelFiles.client.invalid",
+      defaultMessage: "The server returned an unexpected answer. Try again.",
+    },
+  }),
+);
 
 export type ChannelFilesErrorKind =
   | "forbidden"
@@ -29,25 +96,20 @@ export type ChannelFilesErrorKind =
   | "unavailable"
   | "invalid";
 
-const MESSAGES: Record<ChannelFilesErrorKind, string> = {
-  forbidden: "You don’t have permission to do that in this channel’s files.",
-  not_found:
-    "That file or folder no longer exists, or you are no longer in this channel.",
-  path_exists: "A file or folder with that name already exists here.",
-  too_large: "That file is larger than this community allows.",
-  invalid_path:
-    "That name isn’t allowed. Avoid slashes, control characters and very long names.",
-  invalid_blob: "The uploaded file could not be attached. Upload it again.",
-  size_mismatch:
-    "The uploaded file changed while it was saved. Upload it again.",
-  too_many_entries:
-    "That folder holds more than 10,000 items. Move or delete smaller parts of it.",
-  quota_exceeded:
-    "This channel has used all of its file storage. Delete files to make room.",
-  busy: "Too many requests. Try again in a moment.",
-  empty: "That file is empty, so there is nothing to upload.",
-  unavailable: "Files are unavailable right now. Try again.",
-  invalid: "The server returned an unexpected answer. Try again.",
+const MESSAGES: Record<ChannelFilesErrorKind, MessageDescriptor> = {
+  forbidden: uiText.forbidden,
+  not_found: uiText.notFound,
+  path_exists: uiText.pathExists,
+  too_large: uiText.tooLarge,
+  invalid_path: uiText.invalidPath,
+  invalid_blob: uiText.invalidBlob,
+  size_mismatch: uiText.sizeMismatch,
+  too_many_entries: uiText.tooManyEntries,
+  quota_exceeded: uiText.quotaExceeded,
+  busy: uiText.busy,
+  empty: uiText.empty,
+  unavailable: uiText.unavailable,
+  invalid: uiText.invalid,
 };
 
 /** A refused or failed file request, with text a person can act on. */
@@ -56,7 +118,7 @@ export class ChannelFilesError extends Error {
     readonly kind: ChannelFilesErrorKind,
     readonly status?: number,
   ) {
-    super(MESSAGES[kind]);
+    super(activeIntl().formatMessage(MESSAGES[kind]));
     this.name = "ChannelFilesError";
   }
 }

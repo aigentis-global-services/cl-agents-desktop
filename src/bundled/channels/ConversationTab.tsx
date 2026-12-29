@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import {
   useCallback,
   useEffect,
@@ -172,7 +173,7 @@ export function ConversationTab({
       <section
         data-attachment-drop-zone=""
         className={styles.conversation}
-        aria-label={`Conversation in ${channel.name}`}
+        aria-label={t(m["conversationTab.in"], { name: channel.name })}
       >
         <MessageManagementStatus />
         {tab.kind === "thread" ? (

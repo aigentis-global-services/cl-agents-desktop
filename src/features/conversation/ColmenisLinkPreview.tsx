@@ -24,17 +24,91 @@ import {
   sortParticipantNames,
 } from "../identity-names/participant-order";
 import { namedChannel, useChannelReference } from "./channel-reference";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+import { formatDate } from "../../i18n/format";
+
+const uiText = plain(
+  defineMessages({
+    withheld: {
+      id: "conversation.linkPreview.withheld",
+      defaultMessage:
+        "Private channel. You aren’t a member, it no longer exists, or the link is from another community.",
+    },
+    notFound: {
+      id: "conversation.linkPreview.notFound",
+      defaultMessage: "This message isn’t available. It may have been deleted.",
+    },
+    unavailable: {
+      id: "conversation.linkPreview.unavailable",
+      defaultMessage: "Couldn’t load this preview.",
+    },
+    loading: {
+      id: "conversation.linkPreview.loading",
+      defaultMessage: "Loading message…",
+    },
+    notes: {
+      id: "conversation.linkPreview.notes",
+      defaultMessage: "Notes to self",
+    },
+    channelUnavailable: {
+      id: "conversation.linkPreview.channelUnavailable",
+      defaultMessage: "Channel unavailable",
+    },
+    attachment: {
+      id: "conversation.linkPreview.attachment",
+      defaultMessage: "Attachment",
+    },
+    empty: {
+      id: "conversation.linkPreview.empty",
+      defaultMessage: "Empty message",
+    },
+    openLink: {
+      id: "conversation.linkPreview.openLink",
+      defaultMessage: "Open link",
+    },
+    private: {
+      id: "conversation.linkPreview.private",
+      defaultMessage: "Private channel",
+    },
+    public: {
+      id: "conversation.linkPreview.public",
+      defaultMessage: "Public channel",
+    },
+    archived: {
+      id: "conversation.linkPreview.archived",
+      defaultMessage: "Archived",
+    },
+    joined: { id: "conversation.linkPreview.joined", defaultMessage: "Joined" },
+    notJoined: {
+      id: "conversation.linkPreview.notJoined",
+      defaultMessage: "Not joined",
+    },
+    members: {
+      id: "conversation.linkPreview.members",
+      defaultMessage: "{count, plural, one {# member} other {# members}}",
+    },
+  }),
+);
 
 /** Why a message link's preview can't be shown. Surfaces that report a failed
  * message link use these words too. */
 export const previewFailures = {
-  withheld:
-    "Private channel. You aren’t a member, it no longer exists, or the link is from another community.",
-  "not-found": "This message isn’t available. It may have been deleted.",
-  unavailable: "Couldn’t load this preview.",
-} as const;
+  get withheld() {
+    return activeIntl().formatMessage(uiText.withheld);
+  },
+  get "not-found"() {
+    return activeIntl().formatMessage(uiText.notFound);
+  },
+  get unavailable() {
+    return activeIntl().formatMessage(uiText.unavailable);
+  },
+};
 type FoundChannel = Extract<ChannelReference, { state: "found" }>;
-const loading = <span role="status">Loading message…</span>;
+const loading = () => (
+  <span role="status">{activeIntl().formatMessage(uiText.loading)}</span>
+);
 
 /** Mounted only while a preview is open. The session owns access, edits and
  * deletion. Like a click, the card looks the channel up before trusting a
@@ -76,7 +150,7 @@ export function ColmenisLinkPreview({
   }, [session, channelId, messageId, readable, withheld]);
   const destination = namedChannel(reference);
   if (withheld) return <PreviewFailure reason="withheld" />;
-  if (read?.readable !== readable) return loading;
+  if (read?.readable !== readable) return loading();
   if (!read.view)
     return <PreviewFailure reason="unavailable" channel={destination} />;
   return (
@@ -138,7 +212,7 @@ function PreviewContent({
       void session.profiles.ensure([authorId], "background").catch(() => {});
   }, [session, authorId, profileGeneration]);
   if (!ready || !message) {
-    if (!stopped || looking) return loading;
+    if (!stopped || looking) return loading();
     // The card stops at any failed read, as navigation does at a failed root.
     const reason =
       threadFailure(snapshot, true) ??
@@ -169,8 +243,9 @@ function PreviewContent({
               channel.participants,
             ),
           ),
-        ).join(", ") || "Notes to self"
-      : (channel?.name ?? "Channel unavailable");
+        ).join(", ") || activeIntl().formatMessage(uiText.notes)
+      : (channel?.name ??
+        activeIntl().formatMessage(uiText.channelUnavailable));
   const ChannelIcon =
     channel?.hidden || channel?.channelType === "dm"
       ? LockIcon
@@ -196,7 +271,7 @@ function PreviewContent({
             <strong>{name}</strong>
             <time
               dateTime={date.toISOString()}
-              title={date.toLocaleString(undefined, {
+              title={formatDate(date, {
                 dateStyle: "full",
                 timeStyle: "short",
               })}
@@ -212,7 +287,9 @@ function PreviewContent({
       </span>
       <span className={styles.message}>
         {messagePreviewText(message.content) ||
-          (message.attachments.length ? "Attachment" : "Empty message")}
+          (message.attachments.length
+            ? activeIntl().formatMessage(uiText.attachment)
+            : activeIntl().formatMessage(uiText.empty))}
       </span>
     </>
   );
@@ -232,7 +309,11 @@ function PreviewFailure({
       {channel && <ChannelByline channel={channel} />}
       <span role="status">{previewFailures[reason]}</span>
       {/* A withheld destination's card explains why; it opens nothing. */}
-      {reason !== "withheld" && <span className={styles.hint}>Open link</span>}
+      {reason !== "withheld" && (
+        <span className={styles.hint}>
+          {activeIntl().formatMessage(uiText.openLink)}
+        </span>
+      )}
     </>
   );
 }
@@ -254,11 +335,15 @@ export function ChannelLinkPreview({ channel }: { channel: FoundChannel }) {
 function ChannelByline({ channel }: { channel: FoundChannel }) {
   const Icon = channelIcon(channel.private ? { private: true } : undefined);
   const details = [
-    channel.private ? "Private channel" : "Public channel",
-    channel.archived ? "Archived" : "",
-    channel.joined ? "Joined" : "Not joined",
+    channel.private
+      ? activeIntl().formatMessage(uiText.private)
+      : activeIntl().formatMessage(uiText.public),
+    channel.archived ? activeIntl().formatMessage(uiText.archived) : "",
+    channel.joined
+      ? activeIntl().formatMessage(uiText.joined)
+      : activeIntl().formatMessage(uiText.notJoined),
     channel.members
-      ? `${channel.members} ${channel.members === 1 ? "member" : "members"}`
+      ? activeIntl().formatMessage(uiText.members, { count: channel.members })
       : "",
   ].filter(Boolean);
   return (

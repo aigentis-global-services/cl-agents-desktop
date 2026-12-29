@@ -9,11 +9,75 @@ import { Select } from "../../shared/design-system/ui/Select";
 import { SettingsGroupExpand } from "../../shared/design-system/ui/SettingsGroup";
 import { type RecommendedCandidate, recommendedSetup } from "./recommended";
 import type { ModelRoute } from "./model-routes";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t, rich } from "./text";
+
+const txt = plain(
+  defineMessages({
+    effortLow: { id: "agents.aiSettings.effortLow", defaultMessage: "Low" },
+    effortMedium: {
+      id: "agents.aiSettings.effortMedium",
+      defaultMessage: "Medium",
+    },
+    effortHigh: { id: "agents.aiSettings.effortHigh", defaultMessage: "High" },
+    effortXhigh: {
+      id: "agents.aiSettings.effortXhigh",
+      defaultMessage: "Extra high",
+    },
+    skipped: {
+      id: "agents.aiSettings.skipped",
+      defaultMessage:
+        "Colmenis’s usual pick, {skipped}, isn’t set up on this computer, so this agent uses {model}.",
+    },
+    checking: {
+      id: "agents.aiSettings.checking",
+      defaultMessage: "Checking this computer…",
+    },
+    noRecommended: {
+      id: "agents.aiSettings.noRecommended",
+      defaultMessage:
+        "No recommended model is available, so this uses {title}’s default.",
+    },
+    chooseOwn: {
+      id: "agents.aiSettings.chooseOwn",
+      defaultMessage: "Choose your own settings.",
+    },
+    recommendedBy: {
+      id: "agents.aiSettings.recommendedBy",
+      defaultMessage: "Recommended by {name}.",
+    },
+    useRecommended: {
+      id: "agents.aiSettings.useRecommended",
+      defaultMessage: "Use recommended settings.",
+    },
+    title: { id: "agents.aiSettings.title", defaultMessage: "AI setup" },
+    setToTitle: {
+      id: "agents.aiSettings.setToTitle",
+      defaultMessage: "Set to {model} (recommended)",
+    },
+    setTo: {
+      id: "agents.aiSettings.setTo",
+      defaultMessage: "<lead>Set to</lead> {model} <tail>(recommended)</tail>",
+    },
+    automatic: {
+      id: "agents.aiSettings.automatic",
+      defaultMessage: "Automatic",
+    },
+    custom: { id: "agents.aiSettings.custom", defaultMessage: "Custom" },
+  }),
+);
 
 const effortLabel = (effort: string) =>
   effort === "xhigh"
-    ? "Extra high"
-    : `${effort.charAt(0).toUpperCase()}${effort.slice(1)}`;
+    ? t(txt.effortXhigh)
+    : effort === "low"
+      ? t(txt.effortLow)
+      : effort === "medium"
+        ? t(txt.effortMedium)
+        : effort === "high"
+          ? t(txt.effortHigh)
+          : `${effort.charAt(0).toUpperCase()}${effort.slice(1)}`;
 
 type Mark = ComponentType<{ size?: number | string }> | undefined;
 
@@ -82,7 +146,7 @@ export function UsesLine({
         <>
           {" "}
           <span className="mt-1 block text-body-sm">
-            {`Colmenis’s usual pick, ${skipped}, isn’t set up on this computer, so this agent uses ${candidate.label}.`}
+            {t(txt.skipped, { skipped, model: candidate.label })}
           </span>
         </>
       )}
@@ -100,7 +164,7 @@ export function Checking() {
   }, []);
   return (
     <span className="colmenis-uses-line inline-flex items-center">
-      {shown ? "Checking this computer…" : "\u00a0"}
+      {shown ? t(txt.checking) : "\u00a0"}
     </span>
   );
 }
@@ -150,7 +214,7 @@ export function runsOnDetails(
     };
   }
   return {
-    summary: `No recommended model is available, so this uses ${type.title}’s default.`,
+    summary: t(txt.noRecommended, { title: type.title }),
   };
 }
 
@@ -162,7 +226,7 @@ export function AISettings({
   summary,
   action,
   automaticHint,
-  manualHint = "Choose your own settings.",
+  manualHint = t(txt.chooseOwn),
   disabled = false,
   onChange,
   children,
@@ -189,18 +253,18 @@ export function AISettings({
     recommendedSetup();
   const description =
     [
-      recommendedBy && `Recommended by ${recommendedBy}.`,
+      recommendedBy && t(txt.recommendedBy, { name: recommendedBy }),
       automaticHint ?? configuredDescription,
     ]
       .filter(Boolean)
-      .join(" ") || "Use recommended settings.";
+      .join(" ") || t(txt.useRecommended);
   return (
     <>
       <PreferenceRow
         icon={
           <AISettingsIcon automatic={automatic} harnessIcon={HarnessIcon} />
         }
-        title="AI setup"
+        title={t(txt.title)}
         // One lasting live region, announced as it changes (from checking to
         // available); a link or button in `action` stays outside it.
         subtitle={
@@ -208,11 +272,13 @@ export function AISettings({
             {automatic && modelName && (
               <span
                 className="flex min-w-0 items-baseline gap-1"
-                title={`Set to ${modelName} (recommended)`}
+                title={t(txt.setToTitle, { model: modelName })}
               >
-                <span className="shrink-0">Set to</span>{" "}
-                <span className="truncate">{modelName}</span>{" "}
-                <span className="shrink-0"> (recommended)</span>
+                {rich(txt.setTo, {
+                  lead: (chunks) => <span className="shrink-0">{chunks}</span>,
+                  model: <span className="truncate">{modelName}</span>,
+                  tail: (chunks) => <span className="shrink-0">{chunks}</span>,
+                })}
               </span>
             )}
             <span
@@ -227,7 +293,7 @@ export function AISettings({
         trailing={(control) => (
           <Select
             describedBy={control["aria-describedby"]}
-            label="AI setup"
+            label={t(txt.title)}
             variant="compact"
             align="end"
             value={automatic ? "automatic" : "manual"}
@@ -238,7 +304,7 @@ export function AISettings({
                 options: [
                   {
                     value: "automatic",
-                    label: "Automatic",
+                    label: t(txt.automatic),
                     description: (
                       <span className="grid gap-1.5 text-caption">
                         {description && (
@@ -255,7 +321,7 @@ export function AISettings({
                   },
                   {
                     value: "manual",
-                    label: "Custom",
+                    label: t(txt.custom),
                     description: manualHint,
                   },
                 ],

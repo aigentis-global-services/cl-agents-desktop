@@ -39,6 +39,45 @@ import type { EmojiSearchSelection } from "./emoji-mart";
 import { PREVIEW_ACTION_SLOT, type AddEmoji } from "./add-emoji";
 import { SKIN_TONE_SLOT, defaultSkinTone, toneHand } from "./skin-tone";
 import { rootFontSize, spaciousGrid } from "./picker-layout";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    gifCheck: {
+      id: "emoji.gifCheckFailed",
+      defaultMessage: "Could not check GIF availability.",
+    },
+    add: { id: "emoji.addEmoji", defaultMessage: "Add emoji" },
+    skin: {
+      id: "emoji.chooseSkinTone",
+      defaultMessage: "Choose default skin tone",
+    },
+    noGifs: {
+      id: "emoji.gifsUnavailable",
+      defaultMessage: "GIFs are not available in this community.",
+    },
+    remove: { id: "emoji.removeEmoji", defaultMessage: "Remove emoji" },
+    media: { id: "emoji.mediaType", defaultMessage: "Media type" },
+    emoji: { id: "emoji.tabEmoji", defaultMessage: "Emoji" },
+    loadFailed: {
+      id: "emoji.pickerLoadFailed",
+      defaultMessage: "Could not load emoji picker: {error}",
+    },
+    retryPicker: { id: "emoji.retryPicker", defaultMessage: "Retry picker" },
+    loadingCommunity: {
+      id: "emoji.loadingCommunity",
+      defaultMessage: "Loading community emoji…",
+    },
+    retryEmoji: { id: "emoji.retryEmoji", defaultMessage: "Retry emoji" },
+    addReaction: { id: "emoji.addReaction", defaultMessage: "Add reaction" },
+    emojiGifs: { id: "emoji.emojiAndGifs", defaultMessage: "Emoji and GIFS" },
+    controls: { id: "emoji.controls", defaultMessage: "Emoji controls" },
+    picker: { id: "emoji.picker", defaultMessage: "Emoji picker" },
+  }),
+);
+
 const NO_ADD_EMOJI = {
   snapshot: () => undefined,
   subscribe: () => () => {},
@@ -271,7 +310,7 @@ export function EmojiPicker({
           setGifAvailability({
             community,
             supported: undefined,
-            error: "Could not check GIF availability.",
+            error: activeIntl().formatMessage(messages.gifCheck),
           });
           setGifDiscoveryRequested(false);
         }
@@ -365,8 +404,8 @@ export function EmojiPicker({
             size="sm"
             variant="ghost"
             type="button"
-            aria-label="Add emoji"
-            title="Add emoji"
+            aria-label={activeIntl().formatMessage(messages.add)}
+            title={activeIntl().formatMessage(messages.add)}
             hint="familiar"
             icon={<PlusIcon size="1rem" aria-hidden="true" />}
             onClick={addCustomEmoji}
@@ -374,7 +413,7 @@ export function EmojiPicker({
         ) : (
           <Button size="sm" variant="ghost" onClick={addCustomEmoji}>
             <PlusIcon size="1rem" aria-hidden="true" />
-            Add emoji
+            {activeIntl().formatMessage(messages.add)}
           </Button>
         )}
       </span>,
@@ -388,8 +427,8 @@ export function EmojiPicker({
           size="sm"
           variant="ghost"
           type="button"
-          aria-label="Choose default skin tone"
-          title="Choose default skin tone"
+          aria-label={activeIntl().formatMessage(messages.skin)}
+          title={activeIntl().formatMessage(messages.skin)}
           hint="familiar"
           aria-expanded={skinTone.open}
           emoji={toneHand(skinTone.tone)}
@@ -416,7 +455,7 @@ export function EmojiPicker({
       enabled={gifs === true}
       unavailable={
         gifs === false
-          ? "GIFs are not available in this community."
+          ? activeIntl().formatMessage(messages.noGifs)
           : gifAvailability?.community === community
             ? gifAvailability.error
             : undefined
@@ -458,17 +497,17 @@ export function EmojiPicker({
               setOpen(false);
             }}
           >
-            Remove emoji
+            {activeIntl().formatMessage(messages.remove)}
           </Button>
         </div>
       )}
       <Tabs
         variant="panel"
-        label="Media type"
+        label={activeIntl().formatMessage(messages.media)}
         value={tab}
         onValueChange={setTab}
         items={[
-          { value: "emoji", label: "Emoji" },
+          { value: "emoji", label: activeIntl().formatMessage(messages.emoji) },
           ...(showGifTab ? [{ value: "gifs" as const, label: "GIF" }] : []),
         ]}
         renderPanel={(value) => (value === "emoji" ? emojiContent : gifContent)}
@@ -476,9 +515,9 @@ export function EmojiPicker({
 
       {tab === "emoji" && error && (
         <div role="alert" className={styles.emojiStatus}>
-          Could not load emoji picker: {error}
+          {activeIntl().formatMessage(messages.loadFailed, { error })}
           <Button type="button" onClick={() => retry(attempt + 1)}>
-            Retry picker
+            {activeIntl().formatMessage(messages.retryPicker)}
           </Button>
         </div>
       )}
@@ -486,7 +525,10 @@ export function EmojiPicker({
       {tab === "emoji" &&
         (catalog.status === "loading" ||
           (catalog.status === "error" && catalog.transient)) && (
-          <LoadingRegion pending label="Loading community emoji…">
+          <LoadingRegion
+            pending
+            label={activeIntl().formatMessage(messages.loadingCommunity)}
+          >
             {null}
           </LoadingRegion>
         )}
@@ -494,7 +536,7 @@ export function EmojiPicker({
         <div className={styles.emojiStatus}>
           <p role="alert">{catalog.error}</p>
           <Button type="button" onClick={() => void session.emoji.refresh()}>
-            Retry emoji
+            {activeIntl().formatMessage(messages.retryEmoji)}
           </Button>
         </div>
       )}
@@ -507,8 +549,16 @@ export function EmojiPicker({
       shape={reaction ? "round" : "control"}
       ref={trigger}
       type="button"
-      aria-label={reaction ? "Add reaction" : "Emoji and GIFS"}
-      title={reaction ? "Add reaction" : "Emoji and GIFS"}
+      aria-label={
+        reaction
+          ? activeIntl().formatMessage(messages.addReaction)
+          : activeIntl().formatMessage(messages.emojiGifs)
+      }
+      title={
+        reaction
+          ? activeIntl().formatMessage(messages.addReaction)
+          : activeIntl().formatMessage(messages.emojiGifs)
+      }
       aria-busy={(gifDiscoveryRequested && gifs === undefined) || undefined}
       disabled={disabled}
       onPointerEnter={() => setGifDiscoveryRequested(true)}
@@ -527,7 +577,7 @@ export function EmojiPicker({
       ref={controls}
       data-external-trigger={!!externalTrigger || undefined}
       disabled={disabled}
-      aria-label="Emoji controls"
+      aria-label={activeIntl().formatMessage(messages.controls)}
       className={styles.emojiPicker}
       onKeyDownCapture={(event) => {
         // Mart stops search key events before they bubble out of its shadow root.
@@ -574,7 +624,7 @@ export function EmojiPicker({
         initialFocus={false}
         padding="none"
         id={externalTrigger?.id}
-        aria-label="Emoji picker"
+        aria-label={activeIntl().formatMessage(messages.picker)}
         style={{
           width: popupWidth,
           overflow: "hidden",

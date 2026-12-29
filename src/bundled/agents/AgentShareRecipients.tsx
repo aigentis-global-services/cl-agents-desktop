@@ -11,6 +11,51 @@ import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { NavigationItem } from "../../shared/design-system/ui/NavigationItem";
 import { SearchField } from "../../shared/design-system/ui/SearchField";
 import styles from "./AgentShareDialog.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "../../features/agents/text";
+
+const txt = plain(
+  defineMessages({
+    label: {
+      id: "agents.shareRecipients.label",
+      defaultMessage: "Search people and channels",
+    },
+    placeholder: {
+      id: "agents.shareRecipients.placeholder",
+      defaultMessage: "Send to people or a channel",
+    },
+    sendingTo: {
+      id: "agents.shareRecipients.sendingTo",
+      defaultMessage: "Sending to · {count}",
+    },
+    people: { id: "agents.shareRecipients.people", defaultMessage: "People" },
+    channels: {
+      id: "agents.shareRecipients.channels",
+      defaultMessage: "Channels",
+    },
+    searching: {
+      id: "agents.shareRecipients.searching",
+      defaultMessage: "Searching…",
+    },
+    loading: {
+      id: "agents.shareRecipients.loading",
+      defaultMessage: "Loading people…",
+    },
+    tooShort: {
+      id: "agents.shareRecipients.tooShort",
+      defaultMessage: "Type at least {min} characters to search people.",
+    },
+    noMatch: {
+      id: "agents.shareRecipients.noMatch",
+      defaultMessage: "No people or channels match your search.",
+    },
+    noOne: {
+      id: "agents.shareRecipients.noOne",
+      defaultMessage: "No one else to send to yet.",
+    },
+  }),
+);
 
 export type ShareTarget =
   | { kind: "person"; id: string; name: string; picture?: string | undefined }
@@ -120,33 +165,33 @@ export function AgentShareRecipients({
     <>
       <SearchField
         inputRef={inputRef}
-        label="Search people and channels"
-        placeholder="Send to people or a channel"
+        label={t(txt.label)}
+        placeholder={t(txt.placeholder)}
         value={query}
         disabled={disabled}
         onValueChange={onQueryChange}
         maxLength={256}
       />
       <div className={`${styles.results} colmenis-thin-scrollbar`}>
-        {group(`Sending to · ${chosen.length}`, [...chosen], true)}
-        {group("People", people)}
-        {group("Channels", channels)}
+        {group(t(txt.sendingTo, { count: chosen.length }), [...chosen], true)}
+        {group(t(txt.people), people)}
+        {group(t(txt.channels), channels)}
         {directory.loading && !people.length ? (
           <p
             role="status"
             className={`${styles.note} text-body-sm text-subtle`}
           >
-            {needle ? "Searching…" : "Loading people…"}
+            {needle ? t(txt.searching) : t(txt.loading)}
           </p>
         ) : (
           !people.length &&
           !channels.length && (
             <p className={`${styles.note} text-body-sm text-subtle`}>
               {directory.tooShort
-                ? `Type at least ${SEARCH_MIN_CHARS} characters to search people.`
+                ? t(txt.tooShort, { min: SEARCH_MIN_CHARS })
                 : needle
-                  ? "No people or channels match your search."
-                  : "No one else to send to yet."}
+                  ? t(txt.noMatch)
+                  : t(txt.noOne)}
             </p>
           )
         )}

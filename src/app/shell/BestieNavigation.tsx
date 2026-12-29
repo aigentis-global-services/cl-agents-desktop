@@ -25,6 +25,18 @@ import {
   BestieConversationContext,
   type BestieMark,
 } from "./bestie-context";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    create: {
+      id: "shell.bestie.createAgent",
+      defaultMessage: "Create an agent",
+    },
+  }),
+);
 
 /** Shell projection of the account-saved Bestie and its existing exact DM. */
 export function BestieNavigationProvider({
@@ -110,7 +122,7 @@ export function BestieNavigationProvider({
         !choices.archives.error &&
         !choices.error
       ? {
-          label: "Create an agent",
+          label: activeIntl().formatMessage(copy.create),
           detail: "Bestie",
           placeholder: true,
         }

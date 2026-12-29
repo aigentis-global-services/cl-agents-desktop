@@ -52,6 +52,68 @@ import { MediaReviewFrame } from "./MediaReviewFrame";
 import { ComposerScopeProvider } from "./composer-overlay";
 import { avatarMedia } from "../../shared/avatar-source";
 import { LinkThreadTabContext } from "../conversation/LinkLabelContext";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    attachmentUnavailable: {
+      id: "messages.mediaReview.attachmentUnavailable",
+      defaultMessage: "Attachment unavailable.",
+    },
+    originalUnavailable: {
+      id: "messages.mediaReview.originalUnavailable",
+      defaultMessage: "Original message unavailable.",
+    },
+    previous: {
+      id: "messages.mediaReview.previous",
+      defaultMessage: "Previous media",
+    },
+    next: { id: "messages.mediaReview.next", defaultMessage: "Next media" },
+    hideComments: {
+      id: "messages.mediaReview.hideComments",
+      defaultMessage: "Hide comments",
+    },
+    showComments: {
+      id: "messages.mediaReview.showComments",
+      defaultMessage: "Show comments",
+    },
+    mediaComments: {
+      id: "messages.mediaReview.mediaComments",
+      defaultMessage: "Media comments",
+    },
+    comments: {
+      id: "messages.mediaReview.comments",
+      defaultMessage: "Comments",
+    },
+    atFrame: {
+      id: "messages.mediaReview.atFrame",
+      defaultMessage: "Comment at current frame",
+    },
+    loadingComments: {
+      id: "messages.mediaReview.loadingComments",
+      defaultMessage: "Loading comments…",
+    },
+    retry: { id: "messages.mediaReview.retry", defaultMessage: "Retry" },
+    loadingMedia: {
+      id: "messages.mediaReview.loadingMedia",
+      defaultMessage: "Loading media…",
+    },
+    mediaUnavailable: {
+      id: "messages.mediaReview.mediaUnavailable",
+      defaultMessage: "Media unavailable",
+    },
+    noComments: {
+      id: "messages.mediaReview.noComments",
+      defaultMessage: "No comments yet. Add the first below.",
+    },
+    limit: {
+      id: "messages.mediaReview.limit",
+      defaultMessage: "Thread history limit reached.",
+    },
+  }),
+);
 
 type MediaReviewViewerProps = {
   attachment: Attachment;
@@ -196,8 +258,8 @@ function ResolvedReview({
         error={
           snapshot.error ??
           (snapshot.root
-            ? "Attachment unavailable."
-            : "Original message unavailable.")
+            ? activeIntl().formatMessage(uiText.attachmentUnavailable)
+            : activeIntl().formatMessage(uiText.originalUnavailable))
         }
         unavailable
         retry={view.refresh}
@@ -217,7 +279,7 @@ function ResolvedReview({
     return (
       <ReviewShell
         {...props}
-        error="Original message unavailable."
+        error={activeIntl().formatMessage(uiText.originalUnavailable)}
         unavailable
         retry={view.refresh}
       />
@@ -436,7 +498,7 @@ function ReviewShell({
             <div className={styles.imageReviewSwitcher}>
               <IconButton
                 size="compact"
-                aria-label="Previous media"
+                aria-label={activeIntl().formatMessage(uiText.previous)}
                 disabled={mediaIndex <= 0}
                 onClick={() => navigateMedia(-1)}
                 icon={<CaretLeftIcon size={20} />}
@@ -446,7 +508,7 @@ function ReviewShell({
               </span>
               <IconButton
                 size="compact"
-                aria-label="Next media"
+                aria-label={activeIntl().formatMessage(uiText.next)}
                 disabled={mediaIndex >= mediaAttachments.length - 1}
                 onClick={() => navigateMedia(1)}
                 icon={<CaretRightIcon size={20} />}
@@ -455,7 +517,11 @@ function ReviewShell({
           )}
           <IconButton
             size="compact"
-            aria-label={commentsOpen ? "Hide comments" : "Show comments"}
+            aria-label={
+              commentsOpen
+                ? activeIntl().formatMessage(uiText.hideComments)
+                : activeIntl().formatMessage(uiText.showComments)
+            }
             aria-pressed={commentsOpen}
             onClick={(event) => {
               prepareSidebarMotion(event.detail > 0);
@@ -472,7 +538,7 @@ function ReviewShell({
           className={styles.mediaReviewConversation}
           inert={!commentsOpen}
           aria-hidden={!commentsOpen || undefined}
-          aria-label="Media comments"
+          aria-label={activeIntl().formatMessage(uiText.mediaComments)}
           data-attachment-drop-zone=""
         >
           <div className={styles.mediaReviewConversationContent}>
@@ -481,7 +547,7 @@ function ReviewShell({
                 variant="compact"
                 title={
                   <PanelHeaderLabel
-                    title="Comments"
+                    title={activeIntl().formatMessage(uiText.comments)}
                     icon={<ChatCircleIcon size={20} />}
                   />
                 }
@@ -516,7 +582,7 @@ function ReviewShell({
                   <div className={styles.mediaReviewTimeOption}>
                     <span>{videoTime(currentTime)}</span>
                     <Checkbox
-                      label="Comment at current frame"
+                      label={activeIntl().formatMessage(uiText.atFrame)}
                       checked={includeTime}
                       onCheckedChange={setIncludeTime}
                     />
@@ -550,13 +616,15 @@ function ReviewShell({
                 </div>
               </MessageEditScope>
             ) : !error ? (
-              <MessageLoading label="Loading comments…" />
+              <MessageLoading
+                label={activeIntl().formatMessage(uiText.loadingComments)}
+              />
             ) : (
               <p className={styles.empty} role="alert">
                 {error}
                 {retry && !unavailable && (
                   <Button size="sm" type="button" onClick={retryThread}>
-                    Retry
+                    {activeIntl().formatMessage(uiText.retry)}
                   </Button>
                 )}
               </p>
@@ -574,10 +642,13 @@ function ReviewShell({
           className={styles.mediaReviewUnavailable}
           role={error ? "alert" : "status"}
         >
-          {error ?? (loading ? "Loading media…" : "Media unavailable")}
+          {error ??
+            (loading
+              ? activeIntl().formatMessage(uiText.loadingMedia)
+              : activeIntl().formatMessage(uiText.mediaUnavailable))}
           {retry && unavailable && (
             <Button size="sm" type="button" onClick={retryThread}>
-              Retry
+              {activeIntl().formatMessage(uiText.retry)}
             </Button>
           )}
         </p>
@@ -720,7 +791,7 @@ function ReviewComments({
         ref={comments}
         data-message-scroller
         className={styles.mediaReviewThread}
-        aria-label="Media comments"
+        aria-label={activeIntl().formatMessage(uiText.mediaComments)}
       >
         {replies.map((row, index) => {
           const recorded = activity.byRow.get(row.id);
@@ -781,11 +852,13 @@ function ReviewComments({
         />
         {!replies.length && (
           <p className={styles.threadNote}>
-            No comments yet. Add the first below.
+            {activeIntl().formatMessage(uiText.noComments)}
           </p>
         )}
         {limited && (
-          <p className={styles.threadNote}>Thread history limit reached.</p>
+          <p className={styles.threadNote}>
+            {activeIntl().formatMessage(uiText.limit)}
+          </p>
         )}
       </section>
     </LinkThreadTabContext>

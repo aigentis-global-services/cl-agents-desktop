@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { SoloDisclosure } from "../../features/channel-navigation/SoloDisclosure";
 import {
   RegionChannelGroup,
@@ -292,12 +293,12 @@ function RegionFrame({
     <>
       <p role={region.reason === "failed" ? "alert" : "status"}>
         {region.reason === "not-installed"
-          ? "The plugin for these chats is not installed."
+          ? t(m["regions.notInstalled"])
           : region.reason === "off"
-            ? "The plugin for these chats is off."
+            ? t(m["regions.off"])
             : region.reason === "loading"
-              ? `Loading ${region.title}…`
-              : `${region.title} could not load`}
+              ? t(m["regions.loading"], { title: region.title })
+              : t(m["regions.failed"], { title: region.title })}
       </p>
       {source ? (
         <Button
@@ -306,7 +307,7 @@ function RegionFrame({
             service.retry(region.key);
           }}
         >
-          Retry
+          {t(m["common.retry"])}
         </Button>
       ) : (
         <Button
@@ -319,7 +320,7 @@ function RegionFrame({
             })
           }
         >
-          Open plugin settings
+          {t(m["regions.openSettings"])}
         </Button>
       )}
       {region.channels.map((channel) => (
@@ -355,7 +356,7 @@ function RegionFrame({
   );
   const headerNotice = actionError && (
     <p className={styles.contributionFeedback} role="alert">
-      The action could not run.
+      {t(m["regions.actionFailed"])}
     </p>
   );
   const unavailable = (

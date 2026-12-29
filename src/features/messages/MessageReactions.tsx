@@ -32,6 +32,31 @@ import { selectProfiles } from "../relay/profile-selection";
 import styles from "./Messages.module.css";
 import { isUnicodeEmojiOnly } from "./emoji-size";
 import { catalogEmoji, useReactionEmoji } from "./reaction-emoji";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    everyone: {
+      id: "messages.reactions.everyone",
+      defaultMessage: "Everyone who reacted",
+    },
+    reactions: {
+      id: "messages.reactions.reactions",
+      defaultMessage: "Reactions",
+    },
+    failed: {
+      id: "messages.reactions.failed",
+      defaultMessage: "Could not update reaction. Try again.",
+    },
+    you: { id: "messages.reactions.you", defaultMessage: "You" },
+    peopleWith: {
+      id: "messages.reactions.peopleWith",
+      defaultMessage: "People who reacted with {name}",
+    },
+  }),
+);
 
 type Props = {
   row: ChannelMessage;
@@ -89,7 +114,7 @@ function useReactionAction({ row, session, disabled }: Props) {
       setError(
         reason instanceof Error
           ? reason.message
-          : "Could not update reaction. Try again.",
+          : activeIntl().formatMessage(uiText.failed),
       );
       return false;
     }
@@ -223,7 +248,7 @@ function ReactionPreviewContent({
   );
   const users = previewAuthors.map((authorId) =>
     authorId === session.viewer
-      ? "You"
+      ? activeIntl().formatMessage(uiText.you)
       : (loadedReactors.get(authorId)?.name ??
         profiles?.get(authorId)?.name ??
         authorId.slice(0, 10)),
@@ -286,7 +311,7 @@ function ReactionPreviewContent({
       <section
         ref={observePeople}
         className={styles.reactionPreviewNames}
-        aria-label="Everyone who reacted"
+        aria-label={activeIntl().formatMessage(uiText.everyone)}
         tabIndex={overflowing ? 0 : undefined}
       >
         <div>
@@ -356,7 +381,7 @@ function ReactionEmoji({
   const authorId = authorIds[0] ?? "";
   const user =
     authorId === session.viewer
-      ? "You"
+      ? activeIntl().formatMessage(uiText.you)
       : (loadedLabel.get(authorId)?.name ??
         profiles?.get(authorId)?.name ??
         authorId.slice(0, 10));
@@ -384,7 +409,7 @@ function ReactionEmoji({
         sticky
         {...(overflowing && {
           actionRef: peopleList,
-          "aria-label": `People who reacted with ${name}`,
+          "aria-label": activeIntl().formatMessage(uiText.peopleWith, { name }),
         })}
         className={[
           styles.reactionPreview,
@@ -507,7 +532,7 @@ export function MessageReactions(
       data-testid="reaction-row"
       data-populated={(active && reactions.length > 0) || undefined}
       role="group"
-      aria-label="Reactions"
+      aria-label={activeIntl().formatMessage(uiText.reactions)}
       // Copies keep each reaction and how many people chose it.
       data-copy-text={
         active

@@ -22,6 +22,17 @@ import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { Button } from "../../shared/design-system/ui/Button";
 import { LinkLabel } from "../links/InlineLink";
 import styles from "./AgentCardLink.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "../../features/agents/text";
+
+const txt = plain(
+  defineMessages({
+    named: { id: "agents.cardLink.named", defaultMessage: "{name} agent card" },
+    card: { id: "agents.cardLink.card", defaultMessage: "Agent card" },
+    add: { id: "agents.cardLink.add", defaultMessage: "Add to Colmenis" },
+  }),
+);
 
 /** The card id of a share link of this build's Builderlab, such as
  * `https://app.builderlab.xyz/a/av_…` in a build configured for Block's
@@ -140,7 +151,7 @@ export function AgentCardLink({
   const preview = useMemo(
     () =>
       card && {
-        label: `${card.name} agent card`,
+        label: t(txt.named, { name: card.name }),
         render: (open: (target: string) => boolean) => (
           <AgentCardLinkPreview
             card={card}
@@ -190,10 +201,10 @@ function AgentCardLinkPreview({ card, onAdd }: { card: Card; onAdd(): void }) {
       />
       <span className={styles.identity}>
         <strong className={styles.name}>{card.name}</strong>
-        <span className={styles.kind}>Agent card</span>
+        <span className={styles.kind}>{t(txt.card)}</span>
       </span>
       <Button variant="primary" size="sm" onClick={onAdd}>
-        Add to Colmenis
+        {t(txt.add)}
       </Button>
     </div>
   );

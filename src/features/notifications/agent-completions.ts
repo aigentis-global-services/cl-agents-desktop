@@ -5,6 +5,34 @@ import type {
 } from "../agents/local-activity";
 import type { OpenTarget } from "../navigation/targets";
 import { localWorkRoot } from "../agents/local-activity";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    error: {
+      id: "notifications.completion.error",
+      defaultMessage: "{name} encountered an error",
+    },
+    done: {
+      id: "notifications.completion.done",
+      defaultMessage: "{name} is done",
+    },
+    viewIn: {
+      id: "notifications.completion.viewIn",
+      defaultMessage: "View in {name}",
+    },
+    view: {
+      id: "notifications.completion.view",
+      defaultMessage: "View conversation",
+    },
+    toastIn: {
+      id: "notifications.completion.toastIn",
+      defaultMessage: "{title} in {name}",
+    },
+  }),
+);
 
 const completed = (state: LocalWorkState) =>
   state === "done" || state === "error";
@@ -44,16 +72,16 @@ export function completionTitle(
   work: Pick<LocalWork, "state">,
 ) {
   return work.state === "error"
-    ? `${agentName} encountered an error`
-    : `${agentName} is done`;
+    ? activeIntl().formatMessage(copy.error, { name: agentName })
+    : activeIntl().formatMessage(copy.done, { name: agentName });
 }
 
 export function completionBody(
   work: Pick<LocalWork, "state" | "error" | "conversationName">,
 ) {
   const destination = work.conversationName
-    ? `View in ${work.conversationName}`
-    : "View conversation";
+    ? activeIntl().formatMessage(copy.viewIn, { name: work.conversationName })
+    : activeIntl().formatMessage(copy.view);
   return work.state === "error" && work.error
     ? `${destination} · ${work.error}`
     : destination;
@@ -64,7 +92,12 @@ export function completionToast(
   work: Pick<LocalWork, "state" | "conversationName">,
 ) {
   const title = completionTitle(agentName, work);
-  return work.conversationName ? `${title} in ${work.conversationName}` : title;
+  return work.conversationName
+    ? activeIntl().formatMessage(copy.toastIn, {
+        title,
+        name: work.conversationName,
+      })
+    : title;
 }
 
 export function shouldShowForegroundCompletion(state: {

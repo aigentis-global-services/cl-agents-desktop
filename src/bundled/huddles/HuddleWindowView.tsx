@@ -19,6 +19,29 @@ import {
   PhoneEndIcon,
 } from "../../shared/design-system/icons";
 import styles from "./Huddles.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    connecting: {
+      id: "huddles.connectingMic",
+      defaultMessage: "Connecting your microphone…",
+    },
+    leaving: { id: "huddles.leaving", defaultMessage: "Leaving…" },
+    mute: { id: "huddles.mute", defaultMessage: "Mute" },
+    unmute: { id: "huddles.unmute", defaultMessage: "Unmute" },
+    leave: { id: "huddles.leave", defaultMessage: "Leave huddle" },
+    chat: { id: "huddles.chat", defaultMessage: "Huddle chat" },
+    minimizeAria: {
+      id: "huddles.minimizeAria",
+      defaultMessage: "Minimize Huddle to compact controls",
+    },
+    minimize: { id: "huddles.minimize", defaultMessage: "Minimize Huddle" },
+    chatPanel: { id: "huddles.chatPanel", defaultMessage: "Huddle chat panel" },
+  }),
+);
 
 type WindowProps = {
   view: HuddleView;
@@ -146,8 +169,8 @@ function HuddleWindowContent({ view, act, error }: WindowProps) {
         {view.phase !== "connected" && (
           <p role="status" className="text-body text-secondary">
             {view.phase === "connecting"
-              ? "Connecting your microphone…"
-              : "Leaving…"}
+              ? activeIntl().formatMessage(messages.connecting)
+              : activeIntl().formatMessage(messages.leaving)}
           </p>
         )}
         <HuddleAvatarCloud
@@ -176,8 +199,16 @@ function HuddleWindowContent({ view, act, error }: WindowProps) {
                 variant="glass"
                 shape="round"
                 ref={focus.mute}
-                aria-label={view.muted ? "Unmute" : "Mute"}
-                title={view.muted ? "Unmute" : "Mute"}
+                aria-label={
+                  view.muted
+                    ? activeIntl().formatMessage(messages.unmute)
+                    : activeIntl().formatMessage(messages.mute)
+                }
+                title={
+                  view.muted
+                    ? activeIntl().formatMessage(messages.unmute)
+                    : activeIntl().formatMessage(messages.mute)
+                }
                 aria-pressed={view.muted}
                 disabled={view.phase !== "connected"}
                 onClick={() => act("mute")}
@@ -187,8 +218,8 @@ function HuddleWindowContent({ view, act, error }: WindowProps) {
                 size="large"
                 variant="glass"
                 shape="round"
-                aria-label="Huddle chat"
-                title="Huddle chat"
+                aria-label={activeIntl().formatMessage(messages.chat)}
+                title={activeIntl().formatMessage(messages.chat)}
                 aria-expanded={open && !closing}
                 onClick={toggleChat}
                 icon={<ChatCircleIcon />}
@@ -199,8 +230,8 @@ function HuddleWindowContent({ view, act, error }: WindowProps) {
                 variant="glass"
                 shape="round"
                 data-huddle-leave=""
-                aria-label="Leave huddle"
-                title="Leave huddle"
+                aria-label={activeIntl().formatMessage(messages.leave)}
+                title={activeIntl().formatMessage(messages.leave)}
                 disabled={view.phase === "leaving"}
                 onClick={() => act("leave")}
                 icon={<PhoneEndIcon />}
@@ -210,8 +241,8 @@ function HuddleWindowContent({ view, act, error }: WindowProps) {
               size="large"
               variant="ghost"
               shape="round"
-              aria-label="Minimize Huddle to compact controls"
-              title="Minimize Huddle"
+              aria-label={activeIntl().formatMessage(messages.minimizeAria)}
+              title={activeIntl().formatMessage(messages.minimize)}
               onClick={() => act("minimize")}
               icon={<HuddleMinimizeIcon />}
             />
@@ -223,7 +254,7 @@ function HuddleWindowContent({ view, act, error }: WindowProps) {
           {view.discussion && (
             <aside
               className={styles.windowDiscussionBody}
-              aria-label="Huddle chat panel"
+              aria-label={activeIntl().formatMessage(messages.chatPanel)}
             >
               <HuddleDiscussionView
                 allowImageCopy={false}

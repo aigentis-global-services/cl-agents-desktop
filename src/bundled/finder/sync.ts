@@ -13,6 +13,18 @@ import type {
   FinderCorpus,
   FinderDoc,
 } from "../../features/search/fuzzy/corpus.ts";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    conversation: { id: "finder.conversation", defaultMessage: "Conversation" },
+    dm: { id: "finder.directMessage", defaultMessage: "Direct message" },
+    you: { id: "finder.you", defaultMessage: "You" },
+    failed: { id: "finder.indexingFailed", defaultMessage: "Indexing failed" },
+  }),
+);
 
 const KINDS = [9, 40002];
 const DAYS = 90;
@@ -115,11 +127,12 @@ const chunks = <T>(items: readonly T[], size: number) =>
 /** Where a message was said, as Finder names it. */
 function placeOf(session: RelaySession, channelId: string) {
   const found = session.channels.get?.(channelId);
-  if (!found) return "Conversation";
-  if (found.channelType === "dm") return found.name || "Direct message";
+  if (!found) return activeIntl().formatMessage(messages.conversation);
+  if (found.channelType === "dm")
+    return found.name || activeIntl().formatMessage(messages.dm);
   return found.channelType === "stream" || found.channelType === "forum"
     ? `#${found.name}`
-    : found.name || "Conversation";
+    : found.name || activeIntl().formatMessage(messages.conversation);
 }
 const nameOf = (session: RelaySession, pubkey: string) =>
   session.profiles.snapshot().get(pubkey)?.name ?? pubkey.slice(0, 10);
@@ -155,7 +168,7 @@ export const finderDoc = (
   ...message,
   author:
     message.authorId === session.viewer
-      ? "You"
+      ? activeIntl().formatMessage(messages.you)
       : nameOf(session, message.authorId),
   place: placeOf(session, message.channelId),
 });
@@ -664,7 +677,10 @@ export function startFinderSync({
     if (!signal.aborted)
       publish({
         phase: "error",
-        error: error instanceof Error ? error.message : "Indexing failed",
+        error:
+          error instanceof Error
+            ? error.message
+            : activeIntl().formatMessage(messages.failed),
       });
   });
 

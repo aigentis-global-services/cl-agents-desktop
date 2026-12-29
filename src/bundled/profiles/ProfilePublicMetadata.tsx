@@ -9,6 +9,20 @@ import {
   CopyStatus,
   useCopyFeedback,
 } from "../../shared/CopyFeedback";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    copyNip: {
+      id: "profilePanel.copyNip05",
+      defaultMessage: "Copy NIP-05: {value}",
+    },
+    hint: { id: "profilePanel.copyNip05Hint", defaultMessage: "Copy NIP-05" },
+    copy: { id: "profilePanel.copy", defaultMessage: "Copy" },
+  }),
+);
 
 export function ProfilePublicMetadata({
   nip05,
@@ -20,8 +34,8 @@ export function ProfilePublicMetadata({
       key={`nip05:${nip05}`}
       label="NIP-05"
       value={nip05}
-      copyLabel={`Copy NIP-05: ${nip05}`}
-      hint="Copy NIP-05"
+      copyLabel={activeIntl().formatMessage(messages.copyNip, { value: nip05 })}
+      hint={activeIntl().formatMessage(messages.hint)}
     />
   ) : null;
 }
@@ -60,7 +74,7 @@ export function ProfileCopyField({
               onClick={() => void copy(() => writeClipboardText(value))}
             >
               <CopyLabel
-                label="Copy"
+                label={activeIntl().formatMessage(messages.copy)}
                 icon={<CopyIcon size={16} aria-hidden="true" />}
                 copied={copied}
                 failed={failed}

@@ -1,5 +1,30 @@
 import type { Host } from "../../features/host/service";
 import { baseName, gitDirectory } from "./paths";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    big: {
+      id: "changesets.tooBig",
+      defaultMessage: "This is too big to show here.",
+    },
+    slow: { id: "changesets.gitSlow", defaultMessage: "git took too long." },
+    more: {
+      id: "changesets.tooManyFiles",
+      defaultMessage: "More than {count} files changed.",
+    },
+    cleaned: {
+      id: "changesets.snapshotsCleaned",
+      defaultMessage: "git has cleaned up this changeset's snapshots.",
+    },
+    moved: {
+      id: "changesets.repoMoved",
+      defaultMessage: "Its repository has moved or gone.",
+    },
+  }),
+);
 
 type Spawn = NonNullable<Host["spawn"]>;
 
@@ -75,8 +100,9 @@ export function createGit(spawn: Spawn): Git {
     await child.end(input).catch(() => {});
     const code = await child.exited.finally(() => clearTimeout(timer));
     if (stopped === "big")
-      throw new Unreadable("This is too big to show here.");
-    if (stopped === "slow") throw new Error("git took too long.");
+      throw new Unreadable(activeIntl().formatMessage(messages.big));
+    if (stopped === "slow")
+      throw new Error(activeIntl().formatMessage(messages.slow));
     if (code !== 0)
       throw new Error(
         err.join("").trim().split("\n")[0] || `git exited with ${code}.`,
@@ -216,7 +242,9 @@ async function take(git: Git, checkout: Checkout): Promise<string> {
     ),
   );
   if (changed.length > MAX_FILES)
-    throw new Error(`More than ${MAX_FILES} files changed.`);
+    throw new Error(
+      activeIntl().formatMessage(messages.more, { count: String(MAX_FILES) }),
+    );
   const large = changed.length
     ? await largeFiles(git, at, gitDir, changed)
     : [];
@@ -333,9 +361,9 @@ const compare = (before: string, after: string) => {
 const gone = (error: unknown): never => {
   const text = String(error);
   if (/bad object|unable to read tree|not a tree/i.test(text))
-    throw new Unreadable("git has cleaned up this changeset's snapshots.");
+    throw new Unreadable(activeIntl().formatMessage(messages.cleaned));
   if (/cannot change to|No such file|not a git repository/i.test(text))
-    throw new Unreadable("Its repository has moved or gone.");
+    throw new Unreadable(activeIntl().formatMessage(messages.moved));
   throw error;
 };
 

@@ -7,6 +7,38 @@ import type { Contribution } from "../../plugins/contributions";
 import { ContributionBoundary, contributionKey } from "./ContributionBoundary";
 import { messageViewKey } from "../messages/view-key";
 import type { Outbox, OutgoingEvent } from "../relay/outbox";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    unavailable: {
+      id: "conversation.reactionTool.unavailable",
+      defaultMessage: "Reactions unavailable",
+    },
+    addFailed: {
+      id: "conversation.reactionTool.addFailed",
+      defaultMessage: "Could not add reaction. Try again.",
+    },
+    retryFailed: {
+      id: "conversation.reactionTool.retryFailed",
+      defaultMessage: "Could not retry the reaction. Try again.",
+    },
+    updateFailed: {
+      id: "conversation.reactionTool.updateFailed",
+      defaultMessage: "Couldn’t update reaction.",
+    },
+    notConfirmed: {
+      id: "conversation.reactionTool.notConfirmed",
+      defaultMessage: "Reaction delivery not confirmed.",
+    },
+    retry: {
+      id: "conversation.reactionTool.retry",
+      defaultMessage: "Retry reaction",
+    },
+  }),
+);
 
 const toolOrder = (tool: ComposerTool) =>
   Number.isFinite(tool.order) ? (tool.order ?? 0) : 0;
@@ -46,7 +78,11 @@ export function ReactionTool({
     <span className="contents" data-reaction-tool="">
       <ContributionBoundary
         key={contributionKey(tool)}
-        fallback={<span role="status">Reactions unavailable</span>}
+        fallback={
+          <span role="status">
+            {activeIntl().formatMessage(uiText.unavailable)}
+          </span>
+        }
       >
         <OwnedReactionTool
           key={messageViewKey(props.session, props.scope, props.messageId)}
@@ -116,7 +152,7 @@ function OwnedReactionTool({
             setError(
               reason instanceof Error
                 ? reason.message
-                : "Could not add reaction. Try again.",
+                : activeIntl().formatMessage(uiText.addFailed),
             );
             return false;
           }
@@ -198,7 +234,7 @@ export function ReactionDelivery({
       setError(
         reason instanceof Error
           ? reason.message
-          : "Could not retry the reaction. Try again.",
+          : activeIntl().formatMessage(uiText.retryFailed),
       );
     } finally {
       inFlight.current = false;
@@ -216,8 +252,8 @@ export function ReactionDelivery({
     <>
       <span role="status">
         {operation.delivery === "failed"
-          ? "Couldn’t update reaction."
-          : "Reaction delivery not confirmed."}{" "}
+          ? activeIntl().formatMessage(uiText.updateFailed)
+          : activeIntl().formatMessage(uiText.notConfirmed)}{" "}
         <Button
           size="sm"
           variant="ghost"
@@ -225,7 +261,7 @@ export function ReactionDelivery({
           disabled={retrying}
           onClick={() => retry(operation)}
         >
-          Retry reaction
+          {activeIntl().formatMessage(uiText.retry)}
         </Button>
       </span>
       {error && <span role="alert">{error}</span>}

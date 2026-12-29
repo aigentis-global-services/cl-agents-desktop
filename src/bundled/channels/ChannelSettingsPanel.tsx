@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { usePanelTabHost } from "../../features/panels/PanelWorkspace";
 import {
   useEffect,
@@ -102,7 +103,7 @@ export function ChannelSettingsPanel({
   ) => (
     <Panel
       as="aside"
-      aria-label="Channel settings"
+      aria-label={t(m["settings.channel"])}
       aria-busy={loading}
       onKeyDown={(event) => {
         // Shift+Escape is Mark all as read, not a dismissal.
@@ -124,13 +125,13 @@ export function ChannelSettingsPanel({
             title={
               <Tabs
                 variant="navigation"
-                label="Panel tabs"
+                label={t(m["settings.panelTabs"])}
                 value="settings"
                 onValueChange={() => {}}
                 items={[
                   {
                     value: "settings",
-                    label: "Channel settings",
+                    label: t(m["settings.channel"]),
                     icon: <GearIcon size="1rem" />,
                     panelId,
                     onClose: close,
@@ -161,7 +162,7 @@ export function ChannelSettingsPanel({
                     <button
                       type="button"
                       className={styles.settingsTitleAction}
-                      aria-label="Edit channel name"
+                      aria-label={t(m["settings.editName"])}
                       disabled={edit.pending}
                       aria-busy={edit.pending}
                       aria-description={channel.name}
@@ -195,7 +196,7 @@ export function ChannelSettingsPanel({
                 {channel.channelType !== "solo" &&
                   channel.channelType !== "dm" && (
                     <SettingsDetail
-                      label="Description"
+                      label={t(m["settings.description"])}
                       value={
                         channel.description === undefined
                           ? "Not available"
@@ -217,7 +218,7 @@ export function ChannelSettingsPanel({
                       }
                       valueClassName={styles.settingsDescription}
                       labelOnly
-                      actionLabel="Edit"
+                      actionLabel={t(m["settings.editDescription"])}
                       loading={edit?.pending}
                       onOpen={
                         edit
@@ -256,7 +257,7 @@ export function ChannelSettingsPanel({
                   )}
                 {channel.members && (
                   <SettingsDetail
-                    label="Members"
+                    label={t(m["settings.members"])}
                     value={String(channel.members.length)}
                     trailingIcon={
                       <CaretRightIcon size={16} aria-hidden="true" />
@@ -272,7 +273,7 @@ export function ChannelSettingsPanel({
           {setupTools}
           {diagnosticsAvailable && (
             <details className={styles.settingsDiagnostics}>
-              <summary>Diagnostics</summary>
+              <summary>{t(m["settings.diagnostics"])}</summary>
               <div className={styles.settingsTools}>{children}</div>
             </details>
           )}
@@ -290,7 +291,7 @@ export function ChannelSettingsPanel({
   ) : (
     renderPanel(
       undefined,
-      editable ? <p>Editing is unavailable on this connection.</p> : undefined,
+      editable ? <p>{t(m["settings.editUnavailable"])}</p> : undefined,
     )
   );
 }
@@ -346,13 +347,12 @@ function AutoJoinSetting({
           message:
             // Setting the same value again is idempotent, so retrying is the check.
             error instanceof ChannelLifecycleUnconfirmed
-              ? "Saved, but not confirmed yet. Try again to check."
+              ? t(m["settings.unconfirmed"])
               : // A rate limit or a write that never left this device, not a refusal.
                 error instanceof PublishNotSent
-                ? "Not sent. Try again."
+                ? t(m["settings.notSent"])
                 : error instanceof PublishRejected
-                  ? (error.reason ??
-                    "Only community owners and admins can change this.")
+                  ? (error.reason ?? t(m["settings.adminsOnly"]))
                   : error instanceof Error
                     ? error.message
                     : String(error),
@@ -370,15 +370,13 @@ function AutoJoinSetting({
       data-disabled={disabled || undefined}
     >
       <dt>
-        <label htmlFor={control}>Starter channel for new members</label>
+        <label htmlFor={control}>{t(m["settings.starter"])}</label>
       </dt>
       <dd>
-        <span id={description}>
-          New community members are added to this channel automatically.
-        </span>
+        <span id={description}>{t(m["settings.starterNote"])}</span>
         <Switch
           id={control}
-          aria-label="Starter channel for new members"
+          aria-label={t(m["settings.starter"])}
           aria-describedby={error ? `${description} ${alert}` : description}
           checked={!!channel.autoJoin}
           disabled={disabled}
@@ -457,7 +455,7 @@ function AccessDetail({
   const { label } = generalAccessOptions[access];
   return (
     <SettingsDetail
-      label="Access"
+      label={t(m["settings.access"])}
       value={label}
       content={
         <span className={styles.settingsAccess}>
@@ -465,7 +463,7 @@ function AccessDetail({
           {label}
         </span>
       }
-      actionLabel="Change"
+      actionLabel={t(m["settings.changeAccess"])}
       trailingIcon={
         canChange && <CaretRightIcon size={16} aria-hidden="true" />
       }
@@ -522,9 +520,8 @@ function SettingsDetail({
                     : styles.settingsDetailAction
                 }
                 aria-label={
-                  actionLabel
-                    ? `${actionLabel} ${label.toLowerCase()}`
-                    : `View ${label.toLowerCase()}`
+                  actionLabel ??
+                  t(m["settings.viewDetail"], { label: label.toLowerCase() })
                 }
                 aria-description={labelOnly ? undefined : value}
                 aria-haspopup={hasPopup}
@@ -584,17 +581,17 @@ function ChannelIdDetail({ id }: { id: string }) {
   }
   return (
     <SettingsDetail
-      label="Channel ID"
+      label={t(m["settings.channelId"])}
       value={id}
       valueClassName={styles.settingsId}
       feedback={
         state === "failed" && (
           <p role="alert" className="text-danger">
-            Couldn’t copy channel ID. Try again.
+            {t(m["settings.copyFailed"])}
           </p>
         )
       }
-      actionLabel="Copy"
+      actionLabel={t(m["settings.copyChannelId"])}
       actionIcon={<CopyIcon size={14} />}
       hasPopup={false}
       disabled={state === "copying"}
@@ -607,7 +604,7 @@ function ChannelIdDetail({ id }: { id: string }) {
             if (!open) setFeedbackOpen(false);
           }}
           disableHoverablePopup
-          content={<span role="status">Channel ID copied</span>}
+          content={<span role="status">{t(m["settings.idCopied"])}</span>}
         >
           {action}
         </Tooltip>

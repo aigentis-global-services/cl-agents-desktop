@@ -51,6 +51,7 @@ import { formatList } from "../../i18n/format";
 import { activeIntl } from "../../i18n/intl";
 import { useActiveLocale } from "../../i18n/locale";
 import styles from "./BaseInstructions.module.css";
+import { t } from "./text";
 
 type Mode = "default" | "off" | "custom";
 type SectionEdit = { text: string } | "default";
@@ -64,8 +65,7 @@ const defaultText = (section: Section) =>
   ).trim();
 const bytes = (text: string) => new TextEncoder().encode(text.trim()).length;
 
-const firstChoiceNotice =
-  "Older Codex conversations on this device may start over once on their next turn.";
+const firstChoiceNotice = () => t(messages.firstChoiceNotice);
 
 const PROFILE: MarkdownProfile = {
   syntax: [remarkGfm],
@@ -124,6 +124,138 @@ const messages = plain(
       id: "agents.baseInstructions.byteCount",
       defaultMessage: "{count, number} of {limit, number} bytes",
     },
+    firstChoiceNotice: {
+      id: "agents.baseInstructions.firstChoiceNotice",
+      defaultMessage:
+        "Older Codex conversations on this device may start over once on their next turn.",
+    },
+    openingLines: {
+      id: "agents.baseInstructions.openingLines",
+      defaultMessage: "Opening lines",
+    },
+    modified: {
+      id: "agents.baseInstructions.modified",
+      defaultMessage: "Modified",
+    },
+    disabled: {
+      id: "agents.baseInstructions.disabled",
+      defaultMessage: "Disabled",
+    },
+    defaultChangedSuffix: {
+      id: "agents.baseInstructions.defaultChangedSuffix",
+      defaultMessage: " · Default changed",
+    },
+    edit: { id: "agents.baseInstructions.edit", defaultMessage: "Edit" },
+    noLongerUsed: {
+      id: "agents.baseInstructions.noLongerUsed",
+      defaultMessage: "No longer used",
+    },
+    alreadySet: {
+      id: "agents.baseInstructions.alreadySet",
+      defaultMessage: "Already set",
+    },
+    enableToEdit: {
+      id: "agents.baseInstructions.enableToEdit",
+      defaultMessage: "Enable to edit",
+    },
+    setToDefault: {
+      id: "agents.baseInstructions.setToDefault",
+      defaultMessage: "Set to default instruction",
+    },
+    yourTextFor: {
+      id: "agents.baseInstructions.yourTextFor",
+      defaultMessage: "Your text for {title}",
+    },
+    defaultChanged: {
+      id: "agents.baseInstructions.defaultChanged",
+      defaultMessage: "The default text changed after you made this choice.",
+    },
+    defaultNow: {
+      id: "agents.baseInstructions.defaultNow",
+      defaultMessage: " The default is now:",
+    },
+    canBeChanged: {
+      id: "agents.baseInstructions.canBeChanged",
+      defaultMessage: "This instruction can be changed.",
+    },
+    problemWithCount: {
+      id: "agents.baseInstructions.problemWithCount",
+      defaultMessage: "{problem} {count}.",
+    },
+    enterInstructions: {
+      id: "agents.baseInstructions.enterInstructions",
+      defaultMessage: "Enter the instructions.",
+    },
+    optionsFor: {
+      id: "agents.baseInstructions.optionsFor",
+      defaultMessage: "Options for {title}",
+    },
+    options: {
+      id: "agents.baseInstructions.options",
+      defaultMessage: "Options",
+    },
+    disabledToast: {
+      id: "agents.baseInstructions.disabledToast",
+      defaultMessage: "Instruction disabled.",
+    },
+    enabledToast: {
+      id: "agents.baseInstructions.enabledToast",
+      defaultMessage: "Instruction enabled.",
+    },
+    enable: { id: "agents.baseInstructions.enable", defaultMessage: "Enable" },
+    disable: {
+      id: "agents.baseInstructions.disable",
+      defaultMessage: "Disable",
+    },
+    keepMine: {
+      id: "agents.baseInstructions.keepMine",
+      defaultMessage: "Keep mine",
+    },
+    cancel: { id: "agents.baseInstructions.cancel", defaultMessage: "Cancel" },
+    savedToast: {
+      id: "agents.baseInstructions.savedToast",
+      defaultMessage: "Instruction saved.",
+    },
+    save: { id: "agents.baseInstructions.save", defaultMessage: "Save" },
+    pageTitle: {
+      id: "agents.baseInstructions.pageTitle",
+      defaultMessage: "Base instructions",
+    },
+    pageSubtitle: {
+      id: "agents.baseInstructions.pageSubtitle",
+      defaultMessage:
+        "What Colmenis tells every agent on this device before its own instructions. You can turn some sections off or replace them with your own text.",
+    },
+    unreadable: {
+      id: "agents.baseInstructions.unreadable",
+      defaultMessage:
+        "Your saved choices could not be read, so every section uses its default text. Saving replaces them.",
+    },
+    statusChanged: {
+      id: "agents.baseInstructions.statusChanged",
+      defaultMessage: "{status}. Default changed.",
+    },
+    noLongerUsedLabel: {
+      id: "agents.baseInstructions.noLongerUsedLabel",
+      defaultMessage: "{id}, no longer used",
+    },
+    turnedOff: {
+      id: "agents.baseInstructions.turnedOff",
+      defaultMessage: "You turned this section off. Colmenis no longer has it.",
+    },
+    showLess: {
+      id: "agents.baseInstructions.showLess",
+      defaultMessage: "Show less",
+    },
+    showAll: {
+      id: "agents.baseInstructions.showAll",
+      defaultMessage: "Show all ({count})",
+    },
+    appliesFrom: {
+      id: "agents.baseInstructions.appliesFrom",
+      defaultMessage:
+        "Applies to each agent from its next turn. A session that is running a turn changes when the turn ends. Agents in the standalone agent host get a change when it next starts. Mesh agents do not get the base instructions.",
+    },
   }),
 );
 const canReplace = (plugins: readonly string[]) =>
@@ -131,9 +263,14 @@ const canReplace = (plugins: readonly string[]) =>
     names: formatList(plugins),
     count: plugins.length,
   });
-const sectionTitle = (section: Section) => section.title ?? "Opening lines";
+const sectionTitle = (section: Section) =>
+  section.title ?? t(messages.openingLines);
 const instructionStatus = (mode: Mode | undefined) =>
-  mode === "custom" ? "Modified" : mode === "off" ? "Disabled" : undefined;
+  mode === "custom"
+    ? t(messages.modified)
+    : mode === "off"
+      ? t(messages.disabled)
+      : undefined;
 
 function InstructionTitle({
   title,
@@ -160,7 +297,9 @@ function InstructionTitle({
         </span>
       )}
       {changed && (
-        <span className="text-caption text-subtle">{" · Default changed"}</span>
+        <span className="text-caption text-subtle">
+          {t(messages.defaultChangedSuffix)}
+        </span>
       )}
     </>
   );
@@ -190,8 +329,14 @@ function InstructionRowTitle({
       <span aria-hidden="true" className={`min-w-0 grow ${styles.rowTitle}`}>
         <InstructionTitle title={title} mode={mode} changed={changed} />
       </span>
-      {mode && <span className="shrink-0 text-caption text-subtle">Edit</span>}
-      {retired && <span className="text-secondary">No longer used</span>}
+      {mode && (
+        <span className="shrink-0 text-caption text-subtle">
+          {t(messages.edit)}
+        </span>
+      )}
+      {retired && (
+        <span className="text-secondary">{t(messages.noLongerUsed)}</span>
+      )}
     </span>
   );
 }
@@ -360,10 +505,10 @@ export function BaseInstructions({
     const dirty = enabled && (mode !== savedMode || text !== savedSource);
     const defaultSaved = savedMode === "default" && !dirty;
     const defaultHint = defaultSaved
-      ? "Already set"
+      ? t(messages.alreadySet)
       : enabled
         ? undefined
-        : "Enable to edit";
+        : t(messages.enableToEdit);
     const savingText = saving === id && !write?.enabledChanged;
     const problem =
       dirty && mode !== "off" && !usesDefault ? textProblem(source) : undefined;
@@ -400,7 +545,7 @@ export function BaseInstructions({
     };
     const defaultItem = (
       <MenuItem disabled={!!defaultHint} onClick={() => updateEdit("default")}>
-        Set to default instruction
+        {t(messages.setToDefault)}
       </MenuItem>
     );
     return (
@@ -414,7 +559,7 @@ export function BaseInstructions({
               key={editorRevisions[id]}
               variant="field"
               editing
-              label={`Your text for ${title}`}
+              label={t(messages.yourTextFor, { title })}
               aria-describedby={details}
               aria-invalid={!!problem}
               value={source}
@@ -431,8 +576,8 @@ export function BaseInstructions({
           {changed && choice && (
             <div className="grid gap-2">
               <p id={notice} className="m-0 text-body-sm text-secondary">
-                The default text changed after you made this choice.
-                {mode === "custom" && " The default is now:"}
+                {t(messages.defaultChanged)}
+                {mode === "custom" && t(messages.defaultNow)}
               </p>
               {mode === "custom" && (
                 <InstructionReadingArea>
@@ -449,7 +594,7 @@ export function BaseInstructions({
         )}
         {restartNote && (
           <p id={restartNoteId} className="m-0 text-caption text-subtle">
-            {firstChoiceNotice}
+            {firstChoiceNotice()}
           </p>
         )}
         <footer className="mt-1 flex flex-wrap items-center gap-2">
@@ -458,14 +603,14 @@ export function BaseInstructions({
               id={details}
               className="mr-auto grid gap-1 text-caption text-subtle"
             >
-              <p className="m-0">This instruction can be changed.</p>
+              <p className="m-0">{t(messages.canBeChanged)}</p>
               {problem ? (
                 <p role="alert" className="m-0 text-danger">
                   {byteCount > SECTION_TEXT_BYTES
-                    ? `${problem} ${count}.`
+                    ? t(messages.problemWithCount, { problem, count })
                     : source.trim()
                       ? problem
-                      : "Enter the instructions."}
+                      : t(messages.enterInstructions)}
                 </p>
               ) : (
                 showCount && <p className="m-0 tabular-nums">{count}</p>
@@ -480,13 +625,13 @@ export function BaseInstructions({
                   <Button
                     size="sm"
                     variant="ghost"
-                    aria-label={`Options for ${title}`}
+                    aria-label={t(messages.optionsFor, { title })}
                     aria-describedby={actionDescription}
                     data-instruction-actions=""
                     loading={saving === id && !!write?.enabledChanged}
                     focusableWhenDisabled
                   >
-                    Options
+                    {t(messages.options)}
                   </Button>
                 }
               />
@@ -513,12 +658,12 @@ export function BaseInstructions({
                           : undefined,
                       openSectionActions() ?? undefined,
                       enabled
-                        ? "Instruction disabled."
-                        : "Instruction enabled.",
+                        ? t(messages.disabledToast)
+                        : t(messages.enabledToast),
                     )
                   }
                 >
-                  {mode === "off" ? "Enable" : "Disable"}
+                  {mode === "off" ? t(messages.enable) : t(messages.disable)}
                 </MenuItem>
                 {defaultHint ? (
                   <Tooltip content={defaultHint} disableHoverablePopup>
@@ -531,7 +676,7 @@ export function BaseInstructions({
                   <MenuItem
                     onClick={() => void saveSection(id, { ...choice, basedOn })}
                   >
-                    Keep mine
+                    {t(messages.keepMine)}
                   </MenuItem>
                 )}
               </MenuPopup>
@@ -550,7 +695,7 @@ export function BaseInstructions({
                 setOpenRow(null);
               }}
             >
-              Cancel
+              {t(messages.cancel)}
             </Button>
             <Button
               size="sm"
@@ -568,11 +713,11 @@ export function BaseInstructions({
                   id,
                   next,
                   event.currentTarget,
-                  "Instruction saved.",
+                  t(messages.savedToast),
                 );
               }}
             >
-              Save
+              {t(messages.save)}
             </Button>
           </div>
         </footer>
@@ -589,13 +734,12 @@ export function BaseInstructions({
     <section className="mt-section-gap" aria-labelledby={`${noticeId}-title`}>
       <InlineHeader
         id={`${noticeId}-title`}
-        title="Base instructions"
-        subtitle="What Colmenis tells every agent on this device before its own instructions. You can turn some sections off or replace them with your own text."
+        title={t(messages.pageTitle)}
+        subtitle={t(messages.pageSubtitle)}
       />
       {saved.unreadable && (
         <p role="alert" className="m-0 text-body-sm text-danger">
-          Your saved choices could not be read, so every section uses its
-          default text. Saving replaces them.
+          {t(messages.unreadable)}
         </p>
       )}
       {error && error.id !== openRow && (
@@ -630,7 +774,7 @@ export function BaseInstructions({
                         value: title,
                         triggerLabel: title,
                         triggerDescription: changed
-                          ? `${status}. Default changed.`
+                          ? t(messages.statusChanged, { status })
                           : status,
                         title: (
                           <InstructionRowTitle
@@ -676,7 +820,7 @@ export function BaseInstructions({
                     items={[
                       {
                         value: `${id}, no longer used`,
-                        triggerLabel: `${id}, no longer used`,
+                        triggerLabel: t(messages.noLongerUsedLabel, { id }),
                         title: (
                           <InstructionRowTitle
                             title={id}
@@ -694,7 +838,7 @@ export function BaseInstructions({
                                 text={
                                   choice.mode === "custom"
                                     ? choice.text
-                                    : "You turned this section off. Colmenis no longer has it."
+                                    : t(messages.turnedOff)
                                 }
                               />
                             </InstructionReadingArea>
@@ -722,16 +866,15 @@ export function BaseInstructions({
               }}
             >
               {showAll
-                ? "Show less"
-                : `Show all (${SECTIONS.length + unused.length})`}
+                ? t(messages.showLess)
+                : t(messages.showAll, {
+                    count: SECTIONS.length + unused.length,
+                  })}
             </Button>
           </div>
         </div>
         <p className="m-0 text-caption text-secondary">
-          Applies to each agent from its next turn. A session that is running a
-          turn changes when the turn ends. Agents in the standalone agent host
-          get a change when it next starts. Mesh agents do not get the base
-          instructions.
+          {t(messages.appliesFrom)}
         </p>
       </div>
     </section>

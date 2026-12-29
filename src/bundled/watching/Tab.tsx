@@ -23,6 +23,102 @@ import { AttentionEmptyState } from "./AttentionEmptyState";
 import { createWatchComponents } from "./WatchRow";
 export { heading, describe } from "./presentation";
 import "./AttentionPage.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    interestGone: {
+      id: "watching.interestGone",
+      defaultMessage: "This interest no longer exists.",
+    },
+    interest: { id: "watching.interest", defaultMessage: "Interest" },
+    interestStatusFor: {
+      id: "watching.interestStatusFor",
+      defaultMessage: "Interest status for {name}",
+    },
+    deleteNamed: {
+      id: "watching.deleteTitleNamed",
+      defaultMessage: "Delete {name}?",
+    },
+    deleteBody: {
+      id: "watching.deleteInterestBody",
+      defaultMessage:
+        "This deletes the interest and all its watches. The agent will stop watching for these triggers. This cannot be undone.",
+    },
+    cancel: { id: "watching.cancel", defaultMessage: "Cancel" },
+    delete: { id: "watching.delete", defaultMessage: "Delete" },
+    noInstructions: {
+      id: "watching.noInstructions",
+      defaultMessage: "No instructions saved.",
+    },
+    interestLabel: {
+      id: "watching.interestAria",
+      defaultMessage: "Interest {label}",
+    },
+    triggers: { id: "watching.triggers", defaultMessage: "Triggers" },
+    sources: { id: "watching.sources", defaultMessage: "Sources" },
+    respondsIn: { id: "watching.respondsIn", defaultMessage: "Responds in" },
+    status: { id: "watching.status", defaultMessage: "Status" },
+    noWatches: {
+      id: "watching.noWatchesYet",
+      defaultMessage: "No watches yet, so nothing wakes this interest.",
+    },
+    watchesOf: { id: "watching.watchesOf", defaultMessage: "{label} watches" },
+    instructions: {
+      id: "watching.instructions",
+      defaultMessage: "Instructions",
+    },
+    channelName: {
+      id: "watching.channelFallback",
+      defaultMessage: "Channel {id}",
+    },
+    settings: {
+      id: "watching.settingsAria",
+      defaultMessage: "Attention settings",
+    },
+    attention: { id: "watching.attention", defaultMessage: "Attention" },
+    attentionSubtitle: {
+      id: "watching.attentionSubtitle",
+      defaultMessage:
+        "Let {name} watch for updates and check in on a schedule. Runs while Colmenis is open on this device.",
+    },
+    removeUnreadable: {
+      id: "watching.removeUnreadable",
+      defaultMessage: "Remove unreadable {slug}",
+    },
+    stray: { id: "watching.strayWatches", defaultMessage: "Stray watches" },
+    strayBody: {
+      id: "watching.strayBody",
+      defaultMessage:
+        "These saved watches have no matching Interest. Remove them and create watches under an Interest.",
+    },
+    deleteSlug: { id: "watching.deleteSlug", defaultMessage: "Delete {slug}" },
+    noClassifier: {
+      id: "watching.noClassifier",
+      defaultMessage:
+        "This device can't run message filters, so every message in these channels wakes the agent.",
+    },
+    chooseCommunity: {
+      id: "watching.chooseCommunity",
+      defaultMessage: "Choose a community to manage this agent's watches.",
+    },
+    loading: {
+      id: "watching.loadingWatches",
+      defaultMessage: "Loading watches…",
+    },
+    otherCommunity: {
+      id: "watching.otherCommunity",
+      defaultMessage:
+        "This agent belongs to another community. Switch to it to manage its watches.",
+    },
+    notRunning: {
+      id: "watching.notRunningHere",
+      defaultMessage: "This agent isn't running on this device.",
+    },
+  }),
+);
 
 const button = { variant: "ghost" as const, size: "sm" as const };
 /** The watches of an Interest that this app skipped, such as ones over the
@@ -90,7 +186,8 @@ export function createAttentionComponents({
       action.run(async () => {
         const focused = document.activeElement;
         const expected = agent.attention[slug];
-        if (!expected) throw new Error("This interest no longer exists.");
+        if (!expected)
+          throw new Error(activeIntl().formatMessage(messages.interestGone));
         const id = slug.slice("interest/".length);
         const watches = Object.values(agent.attention).filter(
           (object) =>
@@ -132,12 +229,14 @@ export function createAttentionComponents({
         <div className="attention-actions">
           <AttentionStatus
             name={label}
-            heading="Interest"
+            heading={activeIntl().formatMessage(messages.interest)}
             triggerRef={trigger}
             popupRef={popup}
             deleteConfirms={hasWatches}
             returnFocus={returnFocus}
-            label={`Interest status for ${label}`}
+            label={activeIntl().formatMessage(messages.interestStatusFor, {
+              name: label,
+            })}
             active={
               agent.attention[slug]?.value.type === "interest" &&
               agent.attention[slug]?.value.paused !== true
@@ -148,7 +247,9 @@ export function createAttentionComponents({
                 const expected = agent.attention[slug];
                 const value = expected?.value;
                 if (!expected || value?.type !== "interest")
-                  throw new Error("This interest no longer exists.");
+                  throw new Error(
+                    activeIntl().formatMessage(messages.interestGone),
+                  );
                 await agents.save(agent.key, {
                   attentionExpected: { [slug]: expected },
                   attention: { [slug]: { ...value, paused: !active } },
@@ -160,8 +261,10 @@ export function createAttentionComponents({
         </div>
         {confirming && (
           <AlertDialog
-            title={`Delete ${label}?`}
-            description="This deletes the interest and all its watches. The agent will stop watching for these triggers. This cannot be undone."
+            title={activeIntl().formatMessage(messages.deleteNamed, {
+              name: label,
+            })}
+            description={activeIntl().formatMessage(messages.deleteBody)}
             pending={action.pending}
             initialFocus={cancel}
             finalFocus={() =>
@@ -177,14 +280,14 @@ export function createAttentionComponents({
                   disabled={action.pending}
                   onClick={() => setConfirming(false)}
                 >
-                  Cancel
+                  {activeIntl().formatMessage(messages.cancel)}
                 </Button>
                 <Button
                   variant="destructive"
                   loading={action.pending}
                   onClick={() => void remove()}
                 >
-                  Delete
+                  {activeIntl().formatMessage(messages.delete)}
                 </Button>
               </>
             }
@@ -245,7 +348,7 @@ export function createAttentionComponents({
     const instructions =
       interest?.type === "interest"
         ? interest.instructions
-        : "No instructions saved.";
+        : activeIntl().formatMessage(messages.noInstructions);
     const firstLine =
       instructions.split("\n").find((line) => line.trim()) || "";
     const label =
@@ -255,7 +358,9 @@ export function createAttentionComponents({
       <SettingsGroup layout="cards">
         <section
           className="attention-interest"
-          aria-label={`Interest ${label}`}
+          aria-label={activeIntl().formatMessage(messages.interestLabel, {
+            label,
+          })}
         >
           <div className="attention-interest-head">
             <h4 className="text-label">{label}</h4>
@@ -276,23 +381,30 @@ export function createAttentionComponents({
           )}
           {subscriptions.length > 0 && (
             <div className="attention-column-headings text-caption text-subtle">
-              <h5 className="text-caption">Triggers</h5>
-              <span>Sources</span>
-              <span>Responds in</span>
-              <span>{"Status"}</span>
+              <h5 className="text-caption">
+                {activeIntl().formatMessage(messages.triggers)}
+              </h5>
+              <span>{activeIntl().formatMessage(messages.sources)}</span>
+              <span>{activeIntl().formatMessage(messages.respondsIn)}</span>
+              <span>{activeIntl().formatMessage(messages.status)}</span>
             </div>
           )}
           {!subscriptions.length && (
             <h5 className="attention-section-label text-caption text-subtle">
-              Triggers
+              {activeIntl().formatMessage(messages.triggers)}
             </h5>
           )}
           {!subscriptions.length && (
             <p className="text-body-sm text-subtle">
-              {"No watches yet, so nothing wakes this interest."}
+              {activeIntl().formatMessage(messages.noWatches)}
             </p>
           )}
-          <ul className="attention-list" aria-label={`${label} watches`}>
+          <ul
+            className="attention-list"
+            aria-label={activeIntl().formatMessage(messages.watchesOf, {
+              label,
+            })}
+          >
             {subscriptions.map((object) => (
               <Subscription
                 key={object.slug}
@@ -308,7 +420,7 @@ export function createAttentionComponents({
             ))}
           </ul>
           <h5 className="attention-section-label text-caption text-subtle">
-            Instructions
+            {activeIntl().formatMessage(messages.instructions)}
           </h5>
           <Instructions instructions={instructions} />
         </section>
@@ -330,7 +442,9 @@ export function createAttentionComponents({
   }) {
     const action = useAction();
     const find = (id: string) => channels.find((channel) => channel.id === id);
-    const name = (id: string) => find(id)?.name ?? `Channel ${id.slice(0, 8)}`;
+    const name = (id: string) =>
+      find(id)?.name ??
+      activeIntl().formatMessage(messages.channelName, { id: id.slice(0, 8) });
     const { interests, watches, orphans } = attentionOf(agent.attention);
     const skipped = Object.values(agent.skipped ?? {});
     const empty =
@@ -343,14 +457,16 @@ export function createAttentionComponents({
         <SettingsGroup layout="cards">
           <section
             className="attention-setting"
-            aria-label="Attention settings"
+            aria-label={activeIntl().formatMessage(messages.settings)}
           >
             {!empty && (
               <AttentionSonar name={agent.name} picture={agent.picture} />
             )}
             <PreferenceRow
-              title="Attention"
-              subtitle={`Let ${agent.name} watch for updates and check in on a schedule. Runs while Colmenis is open on this device.`}
+              title={activeIntl().formatMessage(messages.attention)}
+              subtitle={activeIntl().formatMessage(messages.attentionSubtitle, {
+                name: agent.name,
+              })}
             />
           </section>
         </SettingsGroup>
@@ -370,7 +486,11 @@ export function createAttentionComponents({
                   }),
                 )
               }
-            >{`Remove unreadable ${object.slug}`}</Button>
+            >
+              {activeIntl().formatMessage(messages.removeUnreadable, {
+                slug: object.slug,
+              })}
+            </Button>
           </section>
         ))}
         {interests.map((object) => (
@@ -391,12 +511,15 @@ export function createAttentionComponents({
           />
         ))}
         {orphans.length > 0 && (
-          <section className="attention-interest" aria-label="Stray watches">
-            <h4 className="text-label">{"Stray watches"}</h4>
+          <section
+            className="attention-interest"
+            aria-label={activeIntl().formatMessage(messages.stray)}
+          >
+            <h4 className="text-label">
+              {activeIntl().formatMessage(messages.stray)}
+            </h4>
             <p className="text-body-sm text-subtle">
-              {
-                "These saved watches have no matching Interest. Remove them and create watches under an Interest."
-              }
+              {activeIntl().formatMessage(messages.strayBody)}
             </p>
             {orphans.map((object) => (
               <div key={object.slug} className="attention-agent-head">
@@ -412,7 +535,11 @@ export function createAttentionComponents({
                       }),
                     )
                   }
-                >{`Delete ${object.slug}`}</Button>
+                >
+                  {activeIntl().formatMessage(messages.deleteSlug, {
+                    slug: object.slug,
+                  })}
+                </Button>
               </div>
             ))}
           </section>
@@ -469,7 +596,7 @@ export function createAttentionComponents({
       <section
         data-colmenis-ui=""
         className="attention-page"
-        aria-label="Attention"
+        aria-label={activeIntl().formatMessage(messages.attention)}
         ref={page}
         tabIndex={-1}
       >
@@ -481,9 +608,7 @@ export function createAttentionComponents({
               ({ value }) => value.type === "event" && value.classifier,
             ) && (
               <p className="text-body-sm text-secondary">
-                {
-                  "This device can't run message filters, so every message in these channels wakes the agent."
-                }
+                {activeIntl().formatMessage(messages.noClassifier)}
               </p>
             )}
           {agent && here ? (
@@ -502,12 +627,12 @@ export function createAttentionComponents({
               role={snapshot.status === "loading" ? "status" : undefined}
             >
               {!connection.scope
-                ? "Choose a community to manage this agent's watches."
+                ? activeIntl().formatMessage(messages.chooseCommunity)
                 : snapshot.status === "loading"
-                  ? "Loading watches…"
+                  ? activeIntl().formatMessage(messages.loading)
                   : agent
-                    ? "This agent belongs to another community. Switch to it to manage its watches."
-                    : "This agent isn't running on this device."}
+                    ? activeIntl().formatMessage(messages.otherCommunity)
+                    : activeIntl().formatMessage(messages.notRunning)}
             </p>
           )}
         </div>

@@ -5,6 +5,7 @@ import { pickerIcons } from "../../shared/design-system/icons/svg";
 // Emoji Mart config adapted from aigentis-global-services/cl-agents-core's shared picker; see NOTICE.md.
 import data from "@emoji-mart/data";
 import english from "@emoji-mart/data/i18n/en.json";
+import spanish from "@emoji-mart/data/i18n/es.json";
 import { Data, FrequentlyUsed, Picker, SearchIndex } from "emoji-mart";
 import type { CustomEmoji } from "../../features/relay/emoji";
 import { rankShortcodes } from "./emoji-search";
@@ -18,6 +19,21 @@ import {
   toneHand,
 } from "./skin-tone";
 import { rootFontSize, spaciousGrid } from "./picker-layout";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+import { activeLanguage } from "../../i18n/locale";
+
+const messages = plain(
+  defineMessages({
+    custom: { id: "emoji.martCustom", defaultMessage: "Custom" },
+    search: { id: "emoji.martSearch", defaultMessage: "Search emoji" },
+    skin: {
+      id: "emoji.martChooseSkinTone",
+      defaultMessage: "Choose skin tone",
+    },
+  }),
+);
 
 const martSearch = SearchIndex.search;
 /** Mart 5.6's private Picker component; `dispose` cancels its prop timer. */
@@ -53,12 +69,28 @@ const resolvedTheme = (value: unknown): "light" | "dark" =>
 
 // Idle and with no matches, the footer shows only its actions; the empty grid
 // under the query already says nothing matched.
-const previewStrings = {
-  ...english,
+const previewStrings = () => ({
+  ...pickerStrings(),
   pick: "",
   search_no_results_1: "",
   search_no_results_2: "",
-};
+});
+/** Mart's own labels (categories, tones, search) in the UI language. Its
+ * Spanish file is Castilian in a few places; these are the Mexican terms. */
+const pickerStrings = () =>
+  activeLanguage() === "es"
+    ? {
+        ...spanish,
+        add_custom: "Agregar emoji personalizado",
+        search_no_results_1: "¡Vaya!",
+        categories: {
+          ...spanish.categories,
+          foods: "Comida y bebida",
+          people: "Caritas y personas",
+        },
+        skins: { ...spanish.skins, "1": "Predeterminado" },
+      }
+    : english;
 // Unknown IDs render nothing in place of Mart's pointing and crying emoji.
 const NO_PREVIEW_EMOJI = "colmenis-none";
 /** Mart sets `title` only without a preview; identify results by their glyph. */
@@ -164,7 +196,13 @@ export function mountEmojiMart({
   const picker = new Picker({
     data,
     custom: emojis.length
-      ? [{ id: "colmenis-custom", name: "Custom", emojis }]
+      ? [
+          {
+            id: "colmenis-custom",
+            name: activeIntl().formatMessage(messages.custom),
+            emojis,
+          },
+        ]
       : [],
     autoFocus: false,
     categoryIcons,
@@ -184,9 +222,9 @@ export function mountEmojiMart({
           previewPosition: "bottom",
           previewEmoji: NO_PREVIEW_EMOJI,
           noResultsEmoji: NO_PREVIEW_EMOJI,
-          i18n: previewStrings,
+          i18n: previewStrings(),
         }
-      : { previewPosition: "none" }),
+      : { previewPosition: "none", i18n: pickerStrings() }),
     set: "native",
     // Mart prefers its saved tone; this covers a tone it could not save.
     skin: savedSkinTone() ?? 1,
@@ -572,7 +610,8 @@ ${[1, 2, 3, 4, 5, 6].map((tone) => `    .menu .skin-tone-${tone}::before { conte
       "colmenis-skin-tone-nav-button flex flex-center flex-middle";
     button.setAttribute(
       "aria-label",
-      source.getAttribute("aria-label") ?? "Choose skin tone",
+      source.getAttribute("aria-label") ??
+        activeIntl().formatMessage(messages.skin),
     );
     button.title = source.title;
     const tone = host.ownerDocument.createElement("span");
@@ -855,8 +894,11 @@ ${[1, 2, 3, 4, 5, 6].map((tone) => `    .menu .skin-tone-${tone}::before { conte
       true,
     );
     input.spellcheck = false;
-    input.placeholder = "Search emoji";
-    input.setAttribute("aria-label", "Search emoji");
+    input.placeholder = activeIntl().formatMessage(messages.search);
+    input.setAttribute(
+      "aria-label",
+      activeIntl().formatMessage(messages.search),
+    );
     input.setAttribute("autocorrect", "off");
     input.setAttribute("autocapitalize", "off");
     if (search) {

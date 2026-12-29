@@ -14,6 +14,20 @@ import {
   shouldShowForegroundCompletion,
 } from "./agent-completions";
 import { playNotificationSound, resolveCategorySound } from "./sound";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    category: {
+      id: "notifications.category.agent",
+      defaultMessage: "Solo chat completions",
+    },
+    view: { id: "notifications.completion.action", defaultMessage: "View" },
+    agent: { id: "notifications.completion.agent", defaultMessage: "Agent" },
+  }),
+);
 
 export function AgentCompletionNotifications({
   services,
@@ -35,7 +49,7 @@ export function AgentCompletionNotifications({
           const name = agentName(services, work.agent);
           void services.notifications.admit(
             "agent",
-            "Solo chat completions",
+            activeIntl().formatMessage(copy.category),
             {
               sourceKey: completionSourceKey(work),
               target,
@@ -60,7 +74,7 @@ export function AgentCompletionNotifications({
             completionToast(agentName(services, work.agent), work),
             work.state === "error" ? "error" : "success",
             {
-              label: "View",
+              label: activeIntl().formatMessage(copy.view),
               onClick: () => void services.navigation.open(target),
             },
           );
@@ -77,6 +91,6 @@ function agentName(
 ): string {
   return (
     services.agents.local().agents.find((agent) => agent.pubkey === pubkey)
-      ?.name ?? "Agent"
+      ?.name ?? activeIntl().formatMessage(copy.agent)
   );
 }

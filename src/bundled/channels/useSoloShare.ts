@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { viewerMember } from "../../features/relay/membership";
 import { useProfileGeneration } from "../../features/relay/react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -101,9 +102,7 @@ export function useSoloShare({
             consistency: "strong",
             signal: controller.signal,
           })
-        : Promise.reject(
-            new Error("Current access is unavailable on this connection."),
-          )
+        : Promise.reject(new Error(t(m["share.unavailable"])))
     )
       .then((fresh) => {
         if (controller.signal.aborted) return;
@@ -111,7 +110,7 @@ export function useSoloShare({
           .list()
           .channels.find((item) => item.id === channelId);
         if (!fresh || current?.cached || !current?.members)
-          throw new Error("Current access could not be confirmed.");
+          throw new Error(t(m["share.unconfirmed"]));
         setRosterState("ready");
       })
       .catch((reason: unknown) => {
@@ -120,7 +119,7 @@ export function useSoloShare({
           setRosterError(
             reason instanceof Error
               ? reason.message
-              : "Current access could not be confirmed.",
+              : t(m["share.unconfirmed"]),
           );
         }
       });
@@ -171,9 +170,7 @@ export function useSoloShare({
   const submit = async (target: string, confirmed?: ChannelDetails) => {
     if (!visible() || running.current || !target) return;
     if (!eligible) {
-      setError(
-        "Chat access changed. Close and reopen to check current access before retrying.",
-      );
+      setError(t(m["share.changed"]));
       return;
     }
     running.current = true;
@@ -182,7 +179,7 @@ export function useSoloShare({
     setFailed(false);
     setBusy(true);
     setError("");
-    setProgress("Checking chat access…");
+    setProgress(t(m["share.checking"]));
     const controller = new AbortController();
     const cancelled = () => controller.abort();
     signal?.addEventListener("abort", cancelled, { once: true });
@@ -200,7 +197,7 @@ export function useSoloShare({
         check: () => {
           active.throwIfAborted();
           if (!visible())
-            throw new DOMException("Share cancelled", "AbortError");
+            throw new DOMException(t(m["share.cancelled"]), "AbortError");
         },
       });
       if (confirmation) {
@@ -210,7 +207,7 @@ export function useSoloShare({
       active.throwIfAborted();
       if (!visible()) return;
       setConfirmation(undefined);
-      setProgress("Posting chat link…");
+      setProgress(t(m["share.posting"]));
       const current = session.channels
         .list()
         .channels.find((item) => item.id === channelId);
@@ -232,11 +229,14 @@ export function useSoloShare({
         .list()
         .channels.find((item) => item.id === target);
       notify(
-        `${accessChanged.current ? "Chat changed to View only. " : ""}${shared ? `Shared in ${channelText(shared)}` : "Shared"}`,
+        t(m["share.done"], {
+          changed: accessChanged.current ? "yes" : "no",
+          where: shared ? channelText(shared) : "none",
+        }),
         "success",
         view && navigationController
           ? {
-              label: "View",
+              label: t(m["share.view"]),
               onClick: () => {
                 void navigationController.open(view);
               },
@@ -249,7 +249,10 @@ export function useSoloShare({
       if (!visible()) return;
       setFailed(true);
       setError(
-        `${reason instanceof Error ? reason.message : "Couldn’t share this chat."} The link was not posted. Any access change already saved is kept.`,
+        t(m["share.failed"], {
+          reason:
+            reason instanceof Error ? reason.message : t(m["share.couldNot"]),
+        }),
       );
     } finally {
       signal?.removeEventListener("abort", cancelled);

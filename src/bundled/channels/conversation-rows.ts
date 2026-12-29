@@ -1,5 +1,6 @@
+import { m, t } from "./messages";
 /** The sidebar's navigation landmark, which scopes every scan below. */
-export const CONVERSATION_LIST_LABEL = "Subscribed channels";
+export const conversationListLabel = () => t(m["rows.listLabel"]);
 /** What a row shows when it has unread messages or thread activity. */
 export const UNREAD_MARKERS = "[data-channel-unread], [data-channel-activity]";
 
@@ -17,7 +18,7 @@ const rowId = (row: HTMLElement) =>
  */
 export function conversationRows(root: ParentNode = document) {
   const list = root.querySelector<HTMLElement>(
-    `nav[aria-label="${CONVERSATION_LIST_LABEL}"]`,
+    `nav[aria-label="${conversationListLabel()}"]`,
   );
   if (!list) return [];
   return [...list.querySelectorAll<HTMLButtonElement>(ROWS)].filter((row) => {

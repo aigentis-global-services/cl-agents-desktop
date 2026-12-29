@@ -5,6 +5,77 @@ import { namedToolTitle } from "../../colmenis-mcp/tool-titles";
 import { readEventBody } from "../agent-harness/turn-records";
 import { terminalOutcome } from "./observer";
 import { freshTurnTriggers, turnTriggerIds } from "./turn-triggers";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    identity: {
+      id: "agents.transcriptData.identity",
+      defaultMessage: "Identity",
+    },
+    base: { id: "agents.transcriptData.base", defaultMessage: "Base" },
+    workspace: {
+      id: "agents.transcriptData.workspace",
+      defaultMessage: "Workspace",
+    },
+    repositories: {
+      id: "agents.transcriptData.repositories",
+      defaultMessage: "Repositories folder",
+    },
+    instructions: {
+      id: "agents.transcriptData.instructions",
+      defaultMessage: "Agent instructions",
+    },
+    team: { id: "agents.transcriptData.team", defaultMessage: "Team" },
+    coreMemory: {
+      id: "agents.transcriptData.coreMemory",
+      defaultMessage: "Core memory",
+    },
+    recentNotes: {
+      id: "agents.transcriptData.recentNotes",
+      defaultMessage: "Recent notes",
+    },
+    context: { id: "agents.transcriptData.context", defaultMessage: "Context" },
+    mention: { id: "agents.transcriptData.mention", defaultMessage: "Mention" },
+    event: {
+      id: "agents.transcriptData.event",
+      defaultMessage: "Colmenis event",
+    },
+    events: {
+      id: "agents.transcriptData.events",
+      defaultMessage: "Colmenis events",
+    },
+    threadContext: {
+      id: "agents.transcriptData.threadContext",
+      defaultMessage: "Thread context",
+    },
+    conversationContext: {
+      id: "agents.transcriptData.conversationContext",
+      defaultMessage: "Conversation context",
+    },
+    turnContext: {
+      id: "agents.transcriptData.turnContext",
+      defaultMessage: "Turn context",
+    },
+    interest: {
+      id: "agents.transcriptData.interest",
+      defaultMessage: "Interest",
+    },
+    text: { id: "agents.transcriptData.text", defaultMessage: "Text" },
+    cancelled: {
+      id: "agents.transcriptData.cancelled",
+      defaultMessage: "Cancelled",
+    },
+    mode: { id: "agents.transcriptData.mode", defaultMessage: "Mode: {mode}" },
+    elided: {
+      id: "agents.transcriptData.elided",
+      defaultMessage:
+        "A {kind} frame was too large and was elided by the agent.",
+    },
+  }),
+);
 
 type Source = Readonly<{
   id: string;
@@ -124,29 +195,30 @@ const PROMPT_METHODS = new Set([
   "_goose/unstable/session/steer",
 ]);
 
-const TITLES = new Map(
-  Object.entries({
-    identity: "Identity",
-    base: "Base",
-    workspace: "Workspace",
-    "community-repositories": "Repositories folder",
-    "agent-instructions": "Agent instructions",
-    team: "Team",
-    "core-memory": "Core memory",
-    "recent-notes": "Recent notes",
-    context: "Context",
-    mention: "Mention",
-    "colmenis-event": "Colmenis event",
-    "colmenis-events": "Colmenis events",
-    "thread-context": "Thread context",
-    "conversation-context": "Conversation context",
-    "turn-context": "Turn context",
-    interest: "Interest",
-    text: "Text",
-  }),
-);
+const titles = (): Map<string, string> =>
+  new Map(
+    Object.entries({
+      identity: t(txt.identity),
+      base: t(txt.base),
+      workspace: t(txt.workspace),
+      "community-repositories": t(txt.repositories),
+      "agent-instructions": t(txt.instructions),
+      team: t(txt.team),
+      "core-memory": t(txt.coreMemory),
+      "recent-notes": t(txt.recentNotes),
+      context: t(txt.context),
+      mention: t(txt.mention),
+      "colmenis-event": t(txt.event),
+      "colmenis-events": t(txt.events),
+      "thread-context": t(txt.threadContext),
+      "conversation-context": t(txt.conversationContext),
+      "turn-context": t(txt.turnContext),
+      interest: t(txt.interest),
+      text: t(txt.text),
+    }),
+  );
 /** A prompt section's readable title; an unknown tag shows as it is. */
-export const sectionTitle = (tag: string) => TITLES.get(tag) ?? tag;
+export const sectionTitle = (tag: string) => titles().get(tag) ?? tag;
 
 /** A steer's section holds its event, or before exact records, a whole turn. */
 export const STEER = "new-message-arrived-while-you-were-working";
@@ -616,7 +688,7 @@ function buildTranscript(
           );
           request.tool.permission.outcome =
             outcome.outcome === "cancelled"
-              ? "Cancelled"
+              ? t(txt.cancelled)
               : str(option?.name) || str(option?.kind) || str(outcome.optionId);
         }
       }
@@ -722,7 +794,7 @@ function buildTranscript(
             id,
             at,
             type: "status",
-            text: `Mode: ${str(update.currentModeId)}`,
+            text: t(txt.mode, { mode: str(update.currentModeId) }),
           });
         else if (type === "config_option_update") {
           const labels = configLabels(update.configOptions);
@@ -740,7 +812,7 @@ function buildTranscript(
         id,
         at,
         type: "status",
-        text: `A ${kind} frame was too large and was elided by the agent.`,
+        text: t(txt.elided, { kind }),
       });
   }
 

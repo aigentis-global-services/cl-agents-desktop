@@ -6,6 +6,18 @@ import {
   type ReactNode,
 } from "react";
 import { useToastNotification } from "../../shared/design-system/ui/Toast";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    label: {
+      id: "messages.mediaActions.label",
+      defaultMessage: "Media actions",
+    },
+  }),
+);
 
 const Announce = createContext<((text: string) => void) | null>(null);
 
@@ -26,7 +38,7 @@ export function MediaActionAnnouncements({
       <span
         className="sr-only"
         role="status"
-        aria-label="Media actions"
+        aria-label={activeIntl().formatMessage(uiText.label)}
         aria-live="polite"
       >
         {notice.text && <span key={notice.sequence}>{notice.text}</span>}

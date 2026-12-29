@@ -17,6 +17,28 @@ import {
 } from "../../shared/design-system/ui/Menu";
 import styles from "./WorkspaceControl.module.css";
 import { useRegionWorkspace } from "./chat-workspace";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    workspaceNamed: {
+      id: "solo.workspaceControl.named",
+      defaultMessage: "Workspace: {name}",
+    },
+    add: { id: "solo.workspaceControl.add", defaultMessage: "Add workspace" },
+    choose: {
+      id: "solo.workspaceControl.choose",
+      defaultMessage: "Choose workspace",
+    },
+    none: { id: "solo.workspaceControl.none", defaultMessage: "No workspace" },
+    retry: {
+      id: "solo.workspaceControl.retry",
+      defaultMessage: "Retry workspaces",
+    },
+  }),
+);
 
 export function WorkspaceControl({
   session,
@@ -76,7 +98,9 @@ export function WorkspaceControl({
       )
       .finally(() => setBusy(false));
   };
-  const name = project ? `Workspace: ${project.name}` : "Add workspace";
+  const name = project
+    ? activeIntl().formatMessage(copy.workspaceNamed, { name: project.name })
+    : activeIntl().formatMessage(copy.add);
   if (channelId && regions.managed.has(channelId) && !filed) return null;
   return (
     <span className={styles.control}>
@@ -117,10 +141,14 @@ export function WorkspaceControl({
             </Button>
           )}
         />
-        <MenuPopup side="top" align="end" aria-label="Choose workspace">
+        <MenuPopup
+          side="top"
+          align="end"
+          aria-label={activeIntl().formatMessage(copy.choose)}
+        >
           <MenuRadioGroup value={projectId} onValueChange={choose}>
             <MenuRadioItem value="" closeOnClick>
-              No workspace
+              {activeIntl().formatMessage(copy.none)}
             </MenuRadioItem>
             {(snapshot.data?.sections ?? []).map((item) => (
               <MenuRadioItem key={item.id} value={item.id} closeOnClick>
@@ -130,7 +158,7 @@ export function WorkspaceControl({
           </MenuRadioGroup>
           {snapshot.status === "error" && (
             <MenuItem onClick={() => void session.sidebarPreferences.refresh()}>
-              Retry workspaces
+              {activeIntl().formatMessage(copy.retry)}
             </MenuItem>
           )}
         </MenuPopup>

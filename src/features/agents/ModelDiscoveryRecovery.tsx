@@ -1,5 +1,17 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    tryAgain: {
+      id: "agents.modelDiscovery.tryAgain",
+      defaultMessage: "Try again",
+    },
+  }),
+);
 
 /** Keep recovery focus until discovery settles, without stealing it back. */
 export function ModelDiscoveryRecovery({
@@ -40,7 +52,7 @@ export function ModelDiscoveryRecovery({
           onBlur={() => setFocused(false)}
           onClick={retry}
         >
-          Try again
+          {t(txt.tryAgain)}
         </Button>
       )}
     </>

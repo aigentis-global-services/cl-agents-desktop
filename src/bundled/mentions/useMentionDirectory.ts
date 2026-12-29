@@ -5,6 +5,18 @@ import { matchPerson } from "../../features/search/person-match";
 import { searchedNames } from "../../features/profiles/useVerifiedNames";
 import { searchDebounce, searchable } from "../../shared/search-debounce";
 import { typedPublicKey } from "../../shared/identity/public-key";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    failed: {
+      id: "mentions.searchFailed",
+      defaultMessage: "Could not search community people. Retry to refresh.",
+    },
+  }),
+);
 
 type Person = Awaited<
   ReturnType<ComposerSession["directMessages"]["people"]>
@@ -206,7 +218,7 @@ export function useMentionDirectory(
           if (!controller.signal.aborted)
             setState({
               ...current,
-              error: "Could not search community people. Retry to refresh.",
+              error: activeIntl().formatMessage(messages.failed),
             });
         },
       );

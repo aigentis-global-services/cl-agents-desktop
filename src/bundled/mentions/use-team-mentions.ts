@@ -19,6 +19,62 @@ import { extendsName, normalizeName } from "../../features/search/person-match";
 import type { RelaySession } from "../../features/relay/session";
 import { mentionMatch } from "./mention-ranking";
 import { typedPublicKey } from "../../shared/identity/public-key";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    teamChanged: {
+      id: "mentions.teamChanged",
+      defaultMessage: "Team changed or unavailable. Reopen to refresh.",
+    },
+    teamMembership: {
+      id: "mentions.teamMembershipChanged",
+      defaultMessage:
+        "Channel membership changed. Reopen to review adding this team.",
+    },
+    noAgents: {
+      id: "mentions.teamNoAgents",
+      defaultMessage: "This team has no agents.",
+    },
+    tooMany: {
+      id: "mentions.teamTooMany",
+      defaultMessage: "Teams can mention at most 32 agents.",
+    },
+    memberGone: {
+      id: "mentions.teamMemberUnavailable",
+      defaultMessage:
+        "A team member is unavailable. Edit the team or refresh choices.",
+    },
+    outsideDm: {
+      id: "mentions.teamOutsideDm",
+      defaultMessage: "{count} not in DM · Will not be notified",
+    },
+    adds: {
+      id: "mentions.teamAdds",
+      defaultMessage:
+        "Adds {count} to {place, select, channel {channel} other {chat}} when you send",
+    },
+    outsideChannel: {
+      id: "mentions.teamOutsideChannel",
+      defaultMessage: "{count} not in channel",
+    },
+    saved: {
+      id: "mentions.savedTeam",
+      defaultMessage:
+        "Saved team · {count, plural, one {# agent} other {# agents}}",
+    },
+    loadingTeams: {
+      id: "mentions.loadingTeams",
+      defaultMessage: "Loading legacy teams…",
+    },
+    teamsFailed: {
+      id: "mentions.teamsLoadFailed",
+      defaultMessage: "Could not load legacy teams. Retry to refresh.",
+    },
+  }),
+);
 
 const empty = { status: "unavailable", entries: [] } as const;
 type Catalog = Pick<
@@ -217,15 +273,15 @@ export function useTeamMentions(
           return person ? [{ pubkey: person.pubkey, name: person.name }] : [];
         });
         const disabled = !current()
-          ? "Team changed or unavailable. Reopen to refresh."
+          ? activeIntl().formatMessage(messages.teamChanged)
           : members.some((key) => !eligible.get(key)?.member)
-            ? "Channel membership changed. Reopen to review adding this team."
+            ? activeIntl().formatMessage(messages.teamMembership)
             : !value.agents.length
-              ? "This team has no agents."
+              ? activeIntl().formatMessage(messages.noAgents)
               : value.agents.length > 32
-                ? "Teams can mention at most 32 agents."
+                ? activeIntl().formatMessage(messages.tooMany)
                 : recipients.length !== value.agents.length
-                  ? "A team member is unavailable. Edit the team or refresh choices."
+                  ? activeIntl().formatMessage(messages.memberGone)
                   : undefined;
         const outside = recipients.filter(
           (person) => !eligible.get(person.pubkey)?.member,
@@ -236,10 +292,18 @@ export function useTeamMentions(
         const consequence = !outside
           ? ""
           : channel?.channelType === "dm"
-            ? `${outside} not in DM · Will not be notified`
+            ? activeIntl().formatMessage(messages.outsideDm, { count: outside })
             : inviteAgents
-              ? `Adds ${outside} to ${channel && channel.channelType !== "solo" ? "channel" : "chat"} when you send`
-              : `${outside} not in channel`;
+              ? activeIntl().formatMessage(messages.adds, {
+                  count: outside,
+                  place:
+                    channel && channel.channelType !== "solo"
+                      ? "channel"
+                      : "chat",
+                })
+              : activeIntl().formatMessage(messages.outsideChannel, {
+                  count: outside,
+                });
         return {
           id: `team:${value.id}`,
           name: value.name,
@@ -247,7 +311,12 @@ export function useTeamMentions(
           disabled,
           detail:
             disabled ??
-            [`Saved team · ${recipients.length} agents`, consequence]
+            [
+              activeIntl().formatMessage(messages.saved, {
+                count: recipients.length,
+              }),
+              consequence,
+            ]
               .filter(Boolean)
               .join(" · "),
           canSelect: () => {
@@ -279,9 +348,9 @@ export function useTeamMentions(
       readNames: () => readSaved().map((team) => team.name),
       status:
         open && (catalog.status === "idle" || catalog.status === "loading")
-          ? "Loading legacy teams…"
+          ? activeIntl().formatMessage(messages.loadingTeams)
           : open && catalog.status === "error"
-            ? "Could not load legacy teams. Retry to refresh."
+            ? activeIntl().formatMessage(messages.teamsFailed)
             : undefined,
       canRetry: open && catalog.status === "error",
       retry: () => void kit?.refresh(),

@@ -37,6 +37,117 @@ import {
 } from "./native-download";
 import { useNativeDownload, type DownloadState } from "./use-native-download";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    file: { id: "messages.fileAttachment.file", defaultMessage: "File" },
+    retryDownload: {
+      id: "messages.fileAttachment.retryDownload",
+      defaultMessage: "Retry download {name}",
+    },
+    downloadName: {
+      id: "messages.fileAttachment.downloadName",
+      defaultMessage: "Download {name}",
+    },
+    preview: {
+      id: "messages.fileAttachment.preview",
+      defaultMessage: "Preview {name}",
+    },
+    downloading: {
+      id: "messages.fileAttachment.downloading",
+      defaultMessage: "Downloading…",
+    },
+    saved: {
+      id: "messages.fileAttachment.saved",
+      defaultMessage: "Saved to Downloads",
+    },
+    failedRetry: {
+      id: "messages.fileAttachment.failedRetry",
+      defaultMessage: "Couldn’t download · Retry",
+    },
+    downloadedSize: {
+      id: "messages.fileAttachment.downloadedSize",
+      defaultMessage: "{size} · Downloaded",
+    },
+    downloaded: {
+      id: "messages.fileAttachment.downloaded",
+      defaultMessage: "Downloaded",
+    },
+    moved: {
+      id: "messages.fileAttachment.moved",
+      defaultMessage: "Moved or changed · Download again",
+    },
+    openFailed: {
+      id: "messages.fileAttachment.openFailed",
+      defaultMessage: "Couldn’t open · Try again",
+    },
+    checking: {
+      id: "messages.fileAttachment.checking",
+      defaultMessage: "Checking…",
+    },
+    downloadFile: {
+      id: "messages.fileAttachment.downloadFile",
+      defaultMessage: "Download file",
+    },
+    openFile: {
+      id: "messages.fileAttachment.openFile",
+      defaultMessage: "Open file",
+    },
+    unavailable: {
+      id: "messages.fileAttachment.unavailable",
+      defaultMessage: "File unavailable",
+    },
+    openName: {
+      id: "messages.fileAttachment.openName",
+      defaultMessage: "Open {name}",
+    },
+    announceDownloading: {
+      id: "messages.fileAttachment.announceDownloading",
+      defaultMessage: "Downloading {name}",
+    },
+    announceSaved: {
+      id: "messages.fileAttachment.announceSaved",
+      defaultMessage: "Saved {name} to Downloads",
+    },
+    announceFailed: {
+      id: "messages.fileAttachment.announceFailed",
+      defaultMessage: "Couldn’t download {name}. Try again.",
+    },
+    movedNotice: {
+      id: "messages.fileAttachment.movedNotice",
+      defaultMessage: "{name} was moved or changed. Download it again.",
+    },
+    openFailedNotice: {
+      id: "messages.fileAttachment.openFailedNotice",
+      defaultMessage: "Couldn’t open {name}. Try again.",
+    },
+    checkingNotice: {
+      id: "messages.fileAttachment.checkingNotice",
+      defaultMessage: "Checking for a saved copy of {name}",
+    },
+    actionLabel: {
+      id: "messages.fileAttachment.actionLabel",
+      defaultMessage:
+        "{action, select, retry {Retry download} open {Open} other {Download}} {name}",
+    },
+    showFinder: {
+      id: "messages.fileAttachment.showFinder",
+      defaultMessage: "Show in Finder",
+    },
+    showFolder: {
+      id: "messages.fileAttachment.showFolder",
+      defaultMessage: "Show in folder",
+    },
+    open: { id: "messages.fileAttachment.open", defaultMessage: "Open" },
+    downloadAgain: {
+      id: "messages.fileAttachment.downloadAgain",
+      defaultMessage: "Download again",
+    },
+  }),
+);
 
 /** A native file card. `checking` has not heard yet whether a saved copy
  * exists, and `choosing` is a click waiting to hear. `ready` has a copy to
@@ -92,7 +203,10 @@ export function FileAttachment({
   onPreview,
   typeLabel,
 }: Omit<FileCardProps, "source"> & { source: string | undefined }) {
-  const displayName = attachment.name ?? mimeLabel(attachment.mime) ?? "File";
+  const displayName =
+    attachment.name ??
+    mimeLabel(attachment.mime) ??
+    activeIntl().formatMessage(uiText.file);
   const nativeSource = source ? isNativeMediaSource(source) : false;
   const proxySource = source ? isProxySource(source) || nativeSource : false;
   const externalSource = !!source && safeOpenUrl(source) && !proxySource;
@@ -110,8 +224,17 @@ export function FileAttachment({
       download?: () => Promise<void>,
     ) => {
       const action = {
-        "aria-label": `${state === "failed" ? "Retry download" : "Download"} ${displayName}`,
-        title: `Download ${displayName}`,
+        "aria-label":
+          state === "failed"
+            ? activeIntl().formatMessage(uiText.retryDownload, {
+                name: displayName,
+              })
+            : activeIntl().formatMessage(uiText.downloadName, {
+                name: displayName,
+              }),
+        title: activeIntl().formatMessage(uiText.downloadName, {
+          name: displayName,
+        }),
         icon:
           state === "failed" ? (
             <ArrowsClockwiseIcon aria-hidden="true" />
@@ -128,7 +251,9 @@ export function FileAttachment({
               app's engine does not report that style to the copy walk. */}
           <div className={styles.filePreviewMain} data-copy-skip>
             <NavigationItem
-              aria-label={`Preview ${displayName}`}
+              aria-label={activeIntl().formatMessage(uiText.preview, {
+                name: displayName,
+              })}
               icon={
                 <span className={fileIconStyles.slot}>
                   <FileTypeIcon name={attachment.name} mime={attachment.mime} />
@@ -144,14 +269,16 @@ export function FileAttachment({
                   </span>
                   <span className={styles.fileAttachmentMeta}>
                     {state === "pending" ? (
-                      "Downloading…"
+                      activeIntl().formatMessage(uiText.downloading)
                     ) : state === "saved" ? (
-                      "Saved to Downloads"
+                      activeIntl().formatMessage(uiText.saved)
                     ) : state === "failed" ? (
-                      "Couldn’t download · Retry"
+                      activeIntl().formatMessage(uiText.failedRetry)
                     ) : (
                       <>
-                        {typeLabel ?? mimeLabel(attachment.mime) ?? "File"}
+                        {typeLabel ??
+                          mimeLabel(attachment.mime) ??
+                          activeIntl().formatMessage(uiText.file)}
                         {attachment.size !== undefined &&
                           ` · ${formatFileSize(attachment.size)}`}
                       </>
@@ -205,26 +332,28 @@ export function FileAttachment({
         {/* A copied selection leaves this out: it would run into the name. */}
         <span className={styles.fileAttachmentMeta} data-copy-skip>
           {state === "pending"
-            ? "Downloading…"
+            ? activeIntl().formatMessage(uiText.downloading)
             : state === "ready"
               ? attachment.size
-                ? `${formatFileSize(attachment.size)} · Downloaded`
-                : "Downloaded"
+                ? activeIntl().formatMessage(uiText.downloadedSize, {
+                    size: formatFileSize(attachment.size),
+                  })
+                : activeIntl().formatMessage(uiText.downloaded)
               : state === "moved"
-                ? "Moved or changed · Download again"
+                ? activeIntl().formatMessage(uiText.moved)
                 : state === "openFailed"
-                  ? "Couldn’t open · Try again"
+                  ? activeIntl().formatMessage(uiText.openFailed)
                   : state === "failed"
-                    ? "Couldn’t download · Retry"
+                    ? activeIntl().formatMessage(uiText.failedRetry)
                     : state === "choosing"
-                      ? "Checking…"
+                      ? activeIntl().formatMessage(uiText.checking)
                       : source
                         ? attachment.size
                           ? formatFileSize(attachment.size)
                           : proxySource
-                            ? "Download file"
-                            : "Open file"
-                        : "File unavailable"}
+                            ? activeIntl().formatMessage(uiText.downloadFile)
+                            : activeIntl().formatMessage(uiText.openFile)
+                        : activeIntl().formatMessage(uiText.unavailable)}
         </span>
       </span>
       {state === "pending" || state === "choosing" ? (
@@ -256,7 +385,9 @@ export function FileAttachment({
         href={source}
         target="_blank"
         rel="noreferrer"
-        aria-label={`Open ${displayName}`}
+        aria-label={activeIntl().formatMessage(uiText.openName, {
+          name: displayName,
+        })}
         title={displayName}
         // A copied selection labels the link with this, not its text, which
         // runs the name into the size.
@@ -285,7 +416,9 @@ export function FileAttachment({
       className={styles.fileAttachment}
       href={source}
       download={attachment.name ?? ""}
-      aria-label={`Download ${displayName}`}
+      aria-label={activeIntl().formatMessage(uiText.downloadName, {
+        name: displayName,
+      })}
       title={displayName}
     >
       {content()}
@@ -309,11 +442,17 @@ function NativeDownloadAction({
   const { state, download } = useNativeDownload(source, name);
   const announcement =
     state === "pending"
-      ? `Downloading ${displayName}`
+      ? activeIntl().formatMessage(uiText.announceDownloading, {
+          name: displayName,
+        })
       : state === "saved"
-        ? `Saved ${displayName} to Downloads`
+        ? activeIntl().formatMessage(uiText.announceSaved, {
+            name: displayName,
+          })
         : state === "failed"
-          ? `Couldn’t download ${displayName}. Try again.`
+          ? activeIntl().formatMessage(uiText.announceFailed, {
+              name: displayName,
+            })
           : "";
   return (
     <>
@@ -395,29 +534,45 @@ function NativeFileDownload({
   };
   const save = async () => {
     setState("pending");
-    setNotice(`Downloading ${displayName}`);
+    setNotice(
+      activeIntl().formatMessage(uiText.announceDownloading, {
+        name: displayName,
+      }),
+    );
     try {
       await downloadNativeMedia(source, name);
       setState("ready");
-      setNotice(`Saved ${displayName} to Downloads`);
+      setNotice(
+        activeIntl().formatMessage(uiText.announceSaved, { name: displayName }),
+      );
     } catch {
       // A failed Download again leaves the earlier copy, and its menu.
       setState((await hasSavedCopy(source, name)) ? "failedAgain" : "failed");
-      setNotice(`Couldn’t download ${displayName}. Try again.`);
+      setNotice(
+        activeIntl().formatMessage(uiText.announceFailed, {
+          name: displayName,
+        }),
+      );
     }
   };
   const show = async (reveal: boolean) => {
     try {
       if ((await openSavedDownload(source, name, reveal)) === "moved") {
         setState("moved");
-        setNotice(`${displayName} was moved or changed. Download it again.`);
+        setNotice(
+          activeIntl().formatMessage(uiText.movedNotice, { name: displayName }),
+        );
       } else {
         setState("ready");
         setNotice("");
       }
     } catch {
       setState("openFailed");
-      setNotice(`Couldn’t open ${displayName}. Try again.`);
+      setNotice(
+        activeIntl().formatMessage(uiText.openFailedNotice, {
+          name: displayName,
+        }),
+      );
     }
   };
   const download = () => run(save);
@@ -427,7 +582,11 @@ function NativeFileDownload({
   const choose = () =>
     run(async () => {
       setState("choosing");
-      setNotice(`Checking for a saved copy of ${displayName}`);
+      setNotice(
+        activeIntl().formatMessage(uiText.checkingNotice, {
+          name: displayName,
+        }),
+      );
       await ((await hasSavedCopy(source, name)) ? show(false) : save());
     });
   const saved = state === "ready" || state === "openFailed";
@@ -447,7 +606,10 @@ function NativeFileDownload({
             ref={trigger}
             type="button"
             className={styles.fileAttachment}
-            aria-label={`${retry ? "Retry download" : saved ? "Open" : "Download"} ${displayName}`}
+            aria-label={activeIntl().formatMessage(uiText.actionLabel, {
+              action: retry ? "retry" : saved ? "open" : "download",
+              name: displayName,
+            })}
             aria-disabled={working}
             aria-busy={working}
             title={displayName}
@@ -489,21 +651,21 @@ function NativeFileDownload({
           <MenuIcon>
             <ArrowUpRightIcon size={16} />
           </MenuIcon>
-          Open
+          {activeIntl().formatMessage(uiText.open)}
         </MenuItem>
         <MenuItem onClick={() => void open(true)}>
           <MenuIcon>
             <FolderOpenIcon size={16} />
           </MenuIcon>
           {isApplePlatform(navigator.platform)
-            ? "Show in Finder"
-            : "Show in folder"}
+            ? activeIntl().formatMessage(uiText.showFinder)
+            : activeIntl().formatMessage(uiText.showFolder)}
         </MenuItem>
         <MenuItem onClick={() => void download()}>
           <MenuIcon>
             <DownloadIcon size={16} />
           </MenuIcon>
-          Download again
+          {activeIntl().formatMessage(uiText.downloadAgain)}
         </MenuItem>
       </MenuPopup>
     </ContextMenuRoot>
@@ -525,7 +687,7 @@ function UnavailableFileAttachment({
       <span className={styles.fileAttachmentBody}>
         <span className={styles.fileAttachmentName}>{displayName}</span>
         <span className={styles.fileAttachmentMeta} data-copy-skip>
-          File unavailable
+          {activeIntl().formatMessage(uiText.unavailable)}
         </span>
       </span>
     </span>

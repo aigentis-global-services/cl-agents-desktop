@@ -1,5 +1,23 @@
 import type { AgentLibrarySnapshot } from "../agents/library";
 import type { ChannelSummary, Profile } from "../relay/contracts";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    loading: {
+      id: "solo.recipients.loading",
+      defaultMessage:
+        "Chat participants are still loading. Retry or @mention an agent.",
+    },
+    multiple: {
+      id: "solo.recipients.multiple",
+      defaultMessage:
+        "There are multiple agents in this chat. @mention who should respond.",
+    },
+  }),
+);
 
 /** Classification never grants access: candidates must be in the current relay roster. */
 export function soloAgents(
@@ -30,14 +48,9 @@ export function soloRecipients(
 ): readonly string[] {
   if (channel?.channelType !== "solo" || explicit.length) return explicit;
   const agents = soloAgents(channel, profiles, library, viewer);
-  if (!agents)
-    throw new Error(
-      "Chat participants are still loading. Retry or @mention an agent.",
-    );
+  if (!agents) throw new Error(activeIntl().formatMessage(copy.loading));
   if (agents.length > 1)
-    throw new Error(
-      "There are multiple agents in this chat. @mention who should respond.",
-    );
+    throw new Error(activeIntl().formatMessage(copy.multiple));
   return agents;
 }
 

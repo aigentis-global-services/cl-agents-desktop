@@ -31,6 +31,19 @@ import {
   TEAMS_KEY,
   UNFINISHED_KEY,
 } from "./store";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    nativeStorage: {
+      id: "agents.state.nativeStorage",
+      defaultMessage:
+        "Native agent storage is unavailable. Restart Colmenis before running agents.",
+    },
+  }),
+);
 
 export { localStore, type AgentStore } from "./store";
 
@@ -87,14 +100,10 @@ export function executionStorage(fallback: AgentStore): AgentStore {
   return Object.freeze({
     ...fallback,
     read: async () => {
-      throw new Error(
-        "Native agent storage is unavailable. Restart Colmenis before running agents.",
-      );
+      throw new Error(t(txt.nativeStorage));
     },
     add: async () => {
-      throw new Error(
-        "Native agent storage is unavailable. Restart Colmenis before running agents.",
-      );
+      throw new Error(t(txt.nativeStorage));
     },
   });
 }

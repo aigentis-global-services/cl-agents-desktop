@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { RelaySession } from "../../features/relay/session";
@@ -36,7 +37,7 @@ export function ChannelHeaderMenu({
   startChat,
   afterDetails,
   size = "toolbar",
-  label = "Channel actions",
+  label = t(m["headerMenu.actions"]),
 }: {
   channel: ChannelSummary | undefined;
   session: RelaySession;
@@ -88,7 +89,7 @@ export function ChannelHeaderMenu({
       {finishConversion && (
         <MenuItem onClick={finishConversion}>
           <MenuIcon>{null}</MenuIcon>
-          Finish conversion
+          {t(m["headerMenu.finishConversion"])}
         </MenuItem>
       )}
       <MenuItem
@@ -106,7 +107,7 @@ export function ChannelHeaderMenu({
         <MenuIcon>
           <InfoIcon size={16} />
         </MenuIcon>
-        View channel details
+        {t(m["headerMenu.details"])}
       </MenuItem>
       {afterDetails?.(surface.close)}
       {menuPanels?.map((panel) => (
@@ -118,7 +119,9 @@ export function ChannelHeaderMenu({
         </MenuItem>
       ))}
       {channel && <ChannelHeaderActions channel={channel} surface={surface} />}
-      {readAction.state?.pending && <MenuNote role="status">Saving…</MenuNote>}
+      {readAction.state?.pending && (
+        <MenuNote role="status">{t(m["common.saving"])}</MenuNote>
+      )}
       {readAction.state?.error && (
         <MenuNote role="alert">{readAction.state.error}</MenuNote>
       )}

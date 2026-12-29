@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import type { SidebarContextProps } from "../../features/sidebar/contracts";
 import { useSyncExternalStore } from "react";
 import { MessagesSidebar } from "./MessagesSidebar";
@@ -72,7 +73,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   registerFiles(ctx);
   ctx.conversation.registerCompletion({
     id: "channel-typeahead",
-    title: "Channel",
+    title: t(m["index.channel"]),
     match: ({ text, start }) => channelQuery(text, start),
     component: ChannelCompletion,
   });
@@ -90,7 +91,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   const navigator = ctx.navigation;
   ctx.conversation.registerMessageAction({
     id: "start-solo-chat",
-    title: "Start Solo chat",
+    title: t(m["index.startSolo"]),
     placement: "menu",
     icon: () => <ChatCircleIcon size={16} aria-hidden="true" />,
     matches: canStartLinkedChatFrom,
@@ -107,7 +108,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   const archive: ArchiveShortcut = {};
   ctx.shortcuts.register({
     id: "archive-chat",
-    title: "Archive chat",
+    title: t(m["index.archiveChat"]),
     // Apple Mail's Archive. Elsewhere Ctrl is Mod, and Ctrl+Shift+A opens Inbox unread.
     binding: isApplePlatform(globalThis.navigator?.platform ?? "")
       ? { key: "a", mod: true, ctrl: true }
@@ -121,18 +122,30 @@ export const apply: PluginModule["apply"] = (ctx) => {
   // keep Option+Arrow, and stepping is unavailable (the key is left alone)
   // while the sidebar renders no rows.
   const stepping = [
-    ["previous-conversation", "Previous conversation", "ArrowUp", false, 30],
-    ["next-conversation", "Next conversation", "ArrowDown", false, 31],
+    [
+      "previous-conversation",
+      t(m["index.previousConversation"]),
+      "ArrowUp",
+      false,
+      30,
+    ],
+    [
+      "next-conversation",
+      t(m["index.nextConversation"]),
+      "ArrowDown",
+      false,
+      31,
+    ],
     [
       "previous-unread-conversation",
-      "Previous unread conversation",
+      t(m["index.previousUnread"]),
       "ArrowUp",
       true,
       32,
     ],
     [
       "next-unread-conversation",
-      "Next unread conversation",
+      t(m["index.nextUnread"]),
       "ArrowDown",
       true,
       33,
@@ -155,7 +168,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   const read: ReadShortcut = {};
   ctx.shortcuts.register({
     id: "mark-read",
-    title: "Mark conversation as read",
+    title: t(m["index.markRead"]),
     binding: { key: "Escape" },
     order: 40,
     allowInEditable: true,
@@ -167,7 +180,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   const membership = ctx.adminAccess.membership;
   ctx.settingsCards.register({
     id: "templates",
-    title: "Channel templates",
+    title: t(m["index.templates"]),
     group: "App",
     icon: CopyIcon,
     component: ({ active }) => (
@@ -176,7 +189,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.pages.register({
     id: "channels",
-    title: "Channels",
+    title: t(m["common.channels"]),
     primary: true,
     placement: "dock",
     layout: "workspace",

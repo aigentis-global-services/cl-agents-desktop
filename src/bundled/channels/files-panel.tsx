@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { useSyncExternalStore } from "react";
 import type { Context } from "@deepseek-ai/cordis";
 import type {
@@ -55,8 +56,8 @@ function Launcher({
       <IconButton
         size="toolbar"
         icon={<FolderSimpleIcon size={16} aria-hidden="true" />}
-        aria-label="Files"
-        title="Files"
+        aria-label={t(m["common.files"])}
+        title={t(m["common.files"])}
         aria-expanded={pressed}
         onClick={(event) => {
           event.currentTarget.focus();
@@ -64,7 +65,7 @@ function Launcher({
         }}
       />
       {settings.status === "ready" && settings.value.knowledge && (
-        <Badge tone="success">Knowledge active</Badge>
+        <Badge tone="success">{t(m["files.knowledgeActive"])}</Badge>
       )}
     </>
   );
@@ -72,18 +73,14 @@ function Launcher({
 
 export function registerFiles(ctx: Context) {
   function Panel({ channelContext }: PanelProps) {
-    usePanelTabTitle("Files", tabIcon);
+    usePanelTabTitle(t(m["common.files"]), tabIcon);
     const state = useSyncExternalStore(ctx.relay.subscribe, ctx.relay.snapshot);
     if (
       !channelContext ||
       state.status !== "ready" ||
       state.scope !== channelContext.scope
     )
-      return (
-        <p role="status">
-          Files are unavailable while the connection recovers.
-        </p>
-      );
+      return <p role="status">{t(m["files.unavailable"])}</p>;
     return (
       <FilesView
         key={`${state.scope}:${state.generation}:${channelContext.channelId}`}
@@ -94,7 +91,7 @@ export function registerFiles(ctx: Context) {
   }
   ctx.panels.register({
     id: "files",
-    title: "Files",
+    title: t(m["common.files"]),
     matches: () => false,
     channelLauncher: (props) => <Launcher {...props} relay={ctx.relay} />,
     channelPlacement: "tab",

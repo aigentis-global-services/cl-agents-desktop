@@ -1,3 +1,5 @@
+import { formatNumber } from "../../i18n/format";
+import { m, t } from "./messages";
 import {
   useCallback,
   useLayoutEffect,
@@ -106,15 +108,14 @@ export function SidebarContributionSection({
           hideMoreActions={!reorderable}
         >
           <p role="alert">
-            {entry.title} is unavailable. Other sidebar sections remain
-            available.
+            {t(m["contribution.unavailable"], { title: entry.title })}
           </p>
           <Button
             ref={retry}
             size="sm"
             onClick={() => setAttempt((count) => count + 1)}
           >
-            Retry
+            {t(m["common.retry"])}
           </Button>
         </DroppableSidebarSection>
       }
@@ -238,7 +239,7 @@ function SectionContents({
       headerNotice={
         actionError && (
           <p className={styles.contributionFeedback} role="alert">
-            This sidebar action couldn’t finish.
+            {t(m["contribution.actionFailed"])}
           </p>
         )
       }
@@ -247,7 +248,7 @@ function SectionContents({
         const trailing = [
           row.badge,
           typeof row.count === "number" && Number.isFinite(row.count)
-            ? new Intl.NumberFormat().format(row.count)
+            ? formatNumber(row.count)
             : undefined,
           row.status,
         ]

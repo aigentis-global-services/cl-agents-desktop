@@ -38,6 +38,118 @@ import styles from "./Mentions.module.css";
 
 import type { ComposerToolProps } from "../../features/conversation/contracts";
 import { avatarMedia } from "../../shared/avatar-source";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    namesUnavailable: {
+      id: "mentions.namesUnavailable",
+      defaultMessage:
+        "Names unavailable. Exact public keys still identify recipients.",
+    },
+    controls: { id: "mentions.controls", defaultMessage: "Mention controls" },
+    sendingTo: {
+      id: "mentions.sendingTo",
+      defaultMessage: "Sending to {names}. Change agents",
+    },
+    changeAgents: {
+      id: "mentions.changeAgents",
+      defaultMessage: "Change agents",
+    },
+    chooseAgent: { id: "mentions.chooseAgent", defaultMessage: "Choose agent" },
+    mentionMember: {
+      id: "mentions.mentionMember",
+      defaultMessage: "Mention a member",
+    },
+    mentionMemberOrAgent: {
+      id: "mentions.mentionMemberOrAgent",
+      defaultMessage: "Mention a member or agent",
+    },
+    searchCommunity: {
+      id: "mentions.searchCommunity",
+      defaultMessage: "Search community people and agents",
+    },
+    searchRecipients: {
+      id: "mentions.searchRecipients",
+      defaultMessage: "Search recipients",
+    },
+    searchMembers: {
+      id: "mentions.searchMembers",
+      defaultMessage: "Search members and agents",
+    },
+    joinChannel: {
+      id: "mentions.agentsJoinChannel",
+      defaultMessage:
+        "Agents you mention join this channel when you send, with access to its history.",
+    },
+    joinChat: {
+      id: "mentions.agentsJoinChat",
+      defaultMessage:
+        "Agents you mention join this chat when you send, with access to its history.",
+    },
+    searching: {
+      id: "mentions.searchingCommunity",
+      defaultMessage: "Searching community…",
+    },
+    retryCommunity: {
+      id: "mentions.retryCommunitySearch",
+      defaultMessage: "Retry community search",
+    },
+    loadingAgents: {
+      id: "mentions.loadingAgents",
+      defaultMessage: "Loading agents…",
+    },
+    retryAgents: {
+      id: "mentions.retryAgentList",
+      defaultMessage: "Retry agent list",
+    },
+    retryArchive: {
+      id: "mentions.retryArchive",
+      defaultMessage: "Retry archive information",
+    },
+    retryTeams: {
+      id: "mentions.retryLegacyTeams",
+      defaultMessage: "Retry legacy teams",
+    },
+    memRefresh: {
+      id: "mentions.membershipRefreshFailed",
+      defaultMessage: "Could not refresh channel membership.",
+    },
+    retryMembership: {
+      id: "mentions.retryMembership",
+      defaultMessage: "Retry channel membership",
+    },
+    memUnavail: {
+      id: "mentions.membershipUnavailable",
+      defaultMessage: "Channel membership unavailable.",
+    },
+    agent: { id: "mentions.agent", defaultMessage: "Agent" },
+    addsChannelSend: {
+      id: "mentions.addsToChannelOnSend",
+      defaultMessage: "Adds to channel when you send",
+    },
+    addsChatSend: {
+      id: "mentions.addsToChatOnSend",
+      defaultMessage: "Adds to chat when you send",
+    },
+    noMatching: {
+      id: "mentions.noMatchingMembers",
+      defaultMessage: "No matching channel members.",
+    },
+    tags: {
+      id: "mentions.yourMessageTags",
+      defaultMessage:
+        "Your message tags {names}, so picks here add or remove tags.",
+    },
+    pressEnter: {
+      id: "mentions.pressEnter",
+      defaultMessage:
+        "{label}. Press Enter to {action, select, toggle {add or remove this agent} other {mention}}.",
+    },
+  }),
+);
 
 /** Select identities from the shared relay roster, never from display-name matching. */
 export function MentionPicker({
@@ -114,9 +226,7 @@ export function MentionPicker({
       .ensure(memberKey.split(":"), "background")
       .catch(() => {
         if (current)
-          setError(
-            "Names unavailable. Exact public keys still identify recipients.",
-          );
+          setError(activeIntl().formatMessage(messages.namesUnavailable));
       });
     return () => {
       current = false;
@@ -216,7 +326,7 @@ export function MentionPicker({
         ref={controls}
         disabled={disabled}
         className={styles.pickerControls}
-        aria-label="Mention controls"
+        aria-label={activeIntl().formatMessage(messages.controls)}
       >
         <PopoverTrigger
           disabled={disabled}
@@ -229,10 +339,12 @@ export function MentionPicker({
                 size="toolbar"
                 ref={trigger}
                 type="button"
-                aria-label={`Sending to ${audience.recipients
-                  .map((person) => person.name)
-                  .join(", ")}. Change agents`}
-                title="Change agents"
+                aria-label={activeIntl().formatMessage(messages.sendingTo, {
+                  names: audience.recipients
+                    .map((person) => person.name)
+                    .join(", "),
+                })}
+                title={activeIntl().formatMessage(messages.changeAgents)}
                 icon={<CaretDownIcon size={16} aria-hidden="true" />}
               />
             ) : audience ? (
@@ -244,10 +356,12 @@ export function MentionPicker({
                 type="button"
                 aria-label={
                   audience.recipients.length
-                    ? `Sending to ${audience.recipients
-                        .map((person) => person.name)
-                        .join(", ")}. Change agents`
-                    : "Choose agent"
+                    ? activeIntl().formatMessage(messages.sendingTo, {
+                        names: audience.recipients
+                          .map((person) => person.name)
+                          .join(", "),
+                      })
+                    : activeIntl().formatMessage(messages.chooseAgent)
                 }
               >
                 <AvatarStack
@@ -262,7 +376,8 @@ export function MentionPicker({
                     shape: "squircle",
                   }))}
                 />
-                {audience.recipients[0]?.name ?? "Choose agent"}
+                {audience.recipients[0]?.name ??
+                  activeIntl().formatMessage(messages.chooseAgent)}
                 <CaretDownIcon size={12} aria-hidden="true" />
               </Button>
             ) : (
@@ -272,8 +387,8 @@ export function MentionPicker({
                 size="toolbar"
                 ref={trigger}
                 type="button"
-                aria-label="Mention a member"
-                title="Mention a member"
+                aria-label={activeIntl().formatMessage(messages.mentionMember)}
+                title={activeIntl().formatMessage(messages.mentionMember)}
                 icon={<AtIcon size={20} aria-hidden="true" />}
               />
             )
@@ -291,7 +406,7 @@ export function MentionPicker({
             overflow: "hidden",
             display: "flex",
           }}
-          aria-label="Mention a member or agent"
+          aria-label={activeIntl().formatMessage(messages.mentionMemberOrAgent)}
           finalFocus={
             // The agent menu stays open across picks; closing it resumes
             // typing in the draft, unless focus went somewhere else. The
@@ -311,10 +426,10 @@ export function MentionPicker({
               label={
                 !audience &&
                 allowsOutsideMentions(channel, draftRoster, inviteAgents)
-                  ? "Search community people and agents"
+                  ? activeIntl().formatMessage(messages.searchCommunity)
                   : draftRoster
-                    ? "Search recipients"
-                    : "Search members and agents"
+                    ? activeIntl().formatMessage(messages.searchRecipients)
+                    : activeIntl().formatMessage(messages.searchMembers)
               }
               value={search}
               onValueChange={setSearch}
@@ -336,23 +451,27 @@ export function MentionPicker({
             {!draftRoster && inviteAgents && (
               <p>
                 {parentAdmission
-                  ? "Agents you mention join this channel when you send, with access to its history."
-                  : "Agents you mention join this chat when you send, with access to its history."}
+                  ? activeIntl().formatMessage(messages.joinChannel)
+                  : activeIntl().formatMessage(messages.joinChat)}
               </p>
             )}
             {model.directory.loading && (
-              <p role="status">Searching community…</p>
+              <p role="status">
+                {activeIntl().formatMessage(messages.searching)}
+              </p>
             )}
             {model.directory.error && (
               <>
                 <p role="status">{model.directory.error}</p>
                 <Button type="button" onClick={model.directory.retry}>
-                  Retry community search
+                  {activeIntl().formatMessage(messages.retryCommunity)}
                 </Button>
               </>
             )}
             {agents.status === "loading" && !candidates.length && (
-              <p role="status">Loading agents…</p>
+              <p role="status">
+                {activeIntl().formatMessage(messages.loadingAgents)}
+              </p>
             )}
             {(agents.status === "error" || !!agents.error) && (
               <Button
@@ -363,7 +482,7 @@ export function MentionPicker({
                   )
                 }
               >
-                Retry agent list
+                {activeIntl().formatMessage(messages.retryAgents)}
               </Button>
             )}
             {model.archives.status === "error" && (
@@ -371,32 +490,38 @@ export function MentionPicker({
                 type="button"
                 onClick={() => void session.archives?.refresh()}
               >
-                Retry archive information
+                {activeIntl().formatMessage(messages.retryArchive)}
               </Button>
             )}
             {teams.status && (
               <p role="status">
                 {teams.status}{" "}
                 {teams.canRetry && (
-                  <Button onClick={teams.retry}>Retry legacy teams</Button>
+                  <Button onClick={teams.retry}>
+                    {activeIntl().formatMessage(messages.retryTeams)}
+                  </Button>
                 )}
               </p>
             )}
             {error && <p role="status">{error}</p>}
             {!draftRoster && list.error && (
               <>
-                <p role="alert">Could not refresh channel membership.</p>
+                <p role="alert">
+                  {activeIntl().formatMessage(messages.memRefresh)}
+                </p>
                 <Button
                   disabled={disabled}
                   type="button"
                   onClick={() => session.channels.refreshList?.()}
                 >
-                  Retry channel membership
+                  {activeIntl().formatMessage(messages.retryMembership)}
                 </Button>
               </>
             )}
             {!draftRoster && (!inviteAgents || !!channel) && !members && (
-              <p role="status">Channel membership unavailable.</p>
+              <p role="status">
+                {activeIntl().formatMessage(messages.memUnavail)}
+              </p>
             )}
             <div
               className={`${styles.mentionChoices} colmenis-thin-scrollbar`}
@@ -457,7 +582,12 @@ export function MentionPicker({
                                 <RobotIcon />
                               </span>
                             )}
-                            {agent && <span className="sr-only"> Agent</span>}
+                            {agent && (
+                              <span className="sr-only">
+                                {" "}
+                                {activeIntl().formatMessage(messages.agent)}
+                              </span>
+                            )}
                           </span>
                           {reason && <small>{reason}</small>}
                           {(remoteDetail ||
@@ -479,8 +609,12 @@ export function MentionPicker({
                                         recipient.pubkey,
                                       )
                                     ? parentAdmission
-                                      ? "Adds to channel when you send"
-                                      : "Adds to chat when you send"
+                                      ? activeIntl().formatMessage(
+                                          messages.addsChannelSend,
+                                        )
+                                      : activeIntl().formatMessage(
+                                          messages.addsChatSend,
+                                        )
                                     : outsideMentionDetail(channel, elsewhere),
                               ]
                                 .filter(Boolean)
@@ -547,18 +681,23 @@ export function MentionPicker({
                 />
               ))}
               {members && !candidates.length && !teams.choices.length && (
-                <p>No matching channel members.</p>
+                <p>{activeIntl().formatMessage(messages.noMatching)}</p>
               )}
               {audience?.named && (
                 <p className="text-caption text-subtle">
-                  Your message tags{" "}
-                  {audience.recipients.map((person) => person.name).join(", ")},
-                  so picks here add or remove tags.
+                  {activeIntl().formatMessage(messages.tags, {
+                    names: audience.recipients
+                      .map((person) => person.name)
+                      .join(", "),
+                  })}
                 </p>
               )}
               <p role="status" className="sr-only">
                 {highlightedLabel
-                  ? `${highlightedLabel}. Press Enter to ${audience ? "add or remove this agent" : "mention"}.`
+                  ? activeIntl().formatMessage(messages.pressEnter, {
+                      label: highlightedLabel,
+                      action: audience ? "toggle" : "mention",
+                    })
                   : ""}
               </p>
             </div>

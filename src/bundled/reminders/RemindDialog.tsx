@@ -16,6 +16,46 @@ import {
   todayDateString,
 } from "./model";
 import styles from "./Reminders.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    saveFailed: {
+      id: "reminders.saveFailed",
+      defaultMessage: "The reminder could not be saved. Try again.",
+    },
+    title: { id: "reminders.remindMe", defaultMessage: "Remind me" },
+    description: {
+      id: "reminders.dialogDescription",
+      defaultMessage: "Choose when to be reminded about this message.",
+    },
+    cancel: { id: "reminders.cancel", defaultMessage: "Cancel" },
+    set: { id: "reminders.setReminder", defaultMessage: "Set reminder" },
+    when: { id: "reminders.when", defaultMessage: "When" },
+    custom: {
+      id: "reminders.customDateTime",
+      defaultMessage: "Custom date & time",
+    },
+    date: { id: "reminders.reminderDate", defaultMessage: "Reminder date" },
+    time: { id: "reminders.reminderTime", defaultMessage: "Reminder time" },
+    future: {
+      id: "reminders.chooseFuture",
+      defaultMessage: "Choose a date and time in the future.",
+    },
+    dst: {
+      id: "reminders.dstSkipped",
+      defaultMessage:
+        "That time is skipped by daylight saving. The reminder will be set for {when}.",
+    },
+    note: { id: "reminders.noteOptional", defaultMessage: "Note (optional)" },
+    notePlaceholder: {
+      id: "reminders.notePlaceholder",
+      defaultMessage: "What do you want to follow up on?",
+    },
+  }),
+);
 
 /** "Remind me" for one message: a preset or custom time, plus an optional note. */
 export function RemindDialog({
@@ -54,7 +94,7 @@ export function RemindDialog({
       );
       close();
     } catch {
-      setError("The reminder could not be saved. Try again.");
+      setError(activeIntl().formatMessage(messages.saveFailed));
       setPending(false);
     }
   };
@@ -71,12 +111,12 @@ export function RemindDialog({
           : (fields.current?.querySelector<HTMLElement>('[role="combobox"]') ??
             null)
       }
-      title="Remind me"
-      description="Choose when to be reminded about this message."
+      title={activeIntl().formatMessage(messages.title)}
+      description={activeIntl().formatMessage(messages.description)}
       actions={
         <>
           <Button disabled={pending} onClick={close}>
-            Cancel
+            {activeIntl().formatMessage(messages.cancel)}
           </Button>
           <Button
             variant="prominent"
@@ -87,14 +127,14 @@ export function RemindDialog({
               if (at !== null) void submit(at);
             }}
           >
-            Set reminder
+            {activeIntl().formatMessage(messages.set)}
           </Button>
         </>
       }
     >
       <div ref={fields} className={styles.form}>
         <Select
-          label="When"
+          label={activeIntl().formatMessage(messages.when)}
           variant="field"
           value={when}
           disabled={pending}
@@ -105,9 +145,12 @@ export function RemindDialog({
               options: [
                 ...TIME_PRESETS.map((item) => ({
                   value: item.label,
-                  label: item.label,
+                  label: activeIntl().formatMessage(item.message),
                 })),
-                { value: "custom", label: "Custom date & time" },
+                {
+                  value: "custom",
+                  label: activeIntl().formatMessage(messages.custom),
+                },
               ],
             },
           ]}
@@ -115,7 +158,7 @@ export function RemindDialog({
         {when === "custom" && (
           <>
             <div className={styles.custom}>
-              <Field label="Reminder date">
+              <Field label={activeIntl().formatMessage(messages.date)}>
                 <Input
                   type="date"
                   min={todayDateString()}
@@ -124,7 +167,7 @@ export function RemindDialog({
                   onChange={(event) => setDate(event.target.value)}
                 />
               </Field>
-              <Field label="Reminder time">
+              <Field label={activeIntl().formatMessage(messages.time)}>
                 <Input
                   type="time"
                   value={time}
@@ -135,20 +178,21 @@ export function RemindDialog({
             </div>
             {custom === null && (
               <p role="status" className="text-body-sm text-subtle">
-                Choose a date and time in the future.
+                {activeIntl().formatMessage(messages.future)}
               </p>
             )}
             {custom !== null && shiftedFrom(time, custom) && (
               <p role="status" className="text-body-sm text-subtle">
-                That time is skipped by daylight saving. The reminder will be
-                set for {formatDue(custom)}.
+                {activeIntl().formatMessage(messages.dst, {
+                  when: formatDue(custom),
+                })}
               </p>
             )}
           </>
         )}
-        <Field label="Note (optional)">
+        <Field label={activeIntl().formatMessage(messages.note)}>
           <Textarea
-            placeholder="What do you want to follow up on?"
+            placeholder={activeIntl().formatMessage(messages.notePlaceholder)}
             rows={2}
             maxLength={4096}
             value={note}

@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { useSoloNavigation } from "../../features/channel-navigation/solo-navigation-react";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { conversionLabel } from "../../features/solo/conversion";
@@ -89,7 +90,7 @@ export function SoloChatMenuItems({
                   onReadResult?.(
                     error instanceof Error
                       ? error.message
-                      : "Read state couldn’t be saved. Try again.",
+                      : t(m["soloMenu.readFailed"]),
                   ),
               )
             }
@@ -100,7 +101,7 @@ export function SoloChatMenuItems({
           <MenuIcon>
             <PencilSimpleIcon size={14} />
           </MenuIcon>
-          Rename
+          {t(m["common.rename"])}
         </MenuItem>
       )}
       <MenuItem
@@ -113,7 +114,7 @@ export function SoloChatMenuItems({
         <MenuIcon>
           <GearIcon size={14} />
         </MenuIcon>
-        Chat settings
+        {t(m["soloMenu.settings"])}
       </MenuItem>
       {active &&
         !regions.managed.has(channel.id) &&
@@ -124,16 +125,22 @@ export function SoloChatMenuItems({
               <MenuIcon>
                 <FolderSimpleIcon size={14} />
               </MenuIcon>
-              Move to
+              {t(m["soloMenu.moveTo"])}
             </MenuSubmenuTrigger>
-            <MenuSubmenuPopup aria-label="Workspace">
-              {grouped && <MenuItem onClick={() => onMove()}>Chats</MenuItem>}
+            <MenuSubmenuPopup aria-label={t(m["soloMenu.workspace"])}>
+              {grouped && (
+                <MenuItem onClick={() => onMove()}>
+                  {t(m["soloMenu.chats"])}
+                </MenuItem>
+              )}
               {groups.map((group) => (
                 <MenuItem key={group.id} onClick={() => onMove(group.id)}>
                   {group.name}
                 </MenuItem>
               ))}
-              <MenuItem onClick={onNewWorkspace}>New workspace</MenuItem>
+              <MenuItem onClick={onNewWorkspace}>
+                {t(m["common.newWorkspace"])}
+              </MenuItem>
             </MenuSubmenuPopup>
           </MenuSubmenu>
         )}
@@ -147,7 +154,7 @@ export function SoloChatMenuItems({
           <MenuIcon>
             <ShareIcon size={14} />
           </MenuIcon>
-          Share access
+          {t(m["common.shareAccess"])}
         </MenuItem>
       )}
       {includeChannelControls && (

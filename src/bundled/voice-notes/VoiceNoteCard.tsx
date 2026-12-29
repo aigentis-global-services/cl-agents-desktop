@@ -22,6 +22,40 @@ import {
   voiceNoteDisplayPeaks,
 } from "./audio";
 import styles from "./VoiceNotes.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    legend: { id: "voiceNotes.legend", defaultMessage: "Voice note" },
+    retry: { id: "voiceNotes.retry", defaultMessage: "Retry voice note" },
+    cancelLoading: {
+      id: "voiceNotes.cancelLoading",
+      defaultMessage: "Cancel loading voice note",
+    },
+    pause: { id: "voiceNotes.pause", defaultMessage: "Pause voice note" },
+    play: { id: "voiceNotes.play", defaultMessage: "Play voice note" },
+    seek: { id: "voiceNotes.seek", defaultMessage: "Seek voice note" },
+    valueText: {
+      id: "voiceNotes.timeOf",
+      defaultMessage: "{time} of {duration}",
+    },
+    speed: {
+      id: "voiceNotes.playbackSpeed",
+      defaultMessage: "Playback speed {rate} times; change to {next} times",
+    },
+    unavailable: {
+      id: "voiceNotes.audioUnavailable",
+      defaultMessage: "Audio unavailable",
+    },
+    unavailableRetry: {
+      id: "voiceNotes.audioUnavailableRetry",
+      defaultMessage: "Audio unavailable. Retry playback.",
+    },
+    remove: { id: "voiceNotes.remove", defaultMessage: "Remove voice note" },
+  }),
+);
 
 const BAR_KEYS = Array.from({ length: 64 }, (_, index) => `bar-${index}`);
 type Props = {
@@ -177,7 +211,9 @@ function Player({
   }
   return (
     <fieldset className={styles.card}>
-      <legend className="sr-only">Voice note</legend>
+      <legend className="sr-only">
+        {activeIntl().formatMessage(messages.legend)}
+      </legend>
       <span className={styles.play}>
         <IconButton
           type="button"
@@ -187,12 +223,12 @@ function Player({
           style={{ width: "100%", height: "100%", borderRadius: "inherit" }}
           aria-label={
             error
-              ? "Retry voice note"
+              ? activeIntl().formatMessage(messages.retry)
               : loading
-                ? "Cancel loading voice note"
+                ? activeIntl().formatMessage(messages.cancelLoading)
                 : playing
-                  ? "Pause voice note"
-                  : "Play voice note"
+                  ? activeIntl().formatMessage(messages.pause)
+                  : activeIntl().formatMessage(messages.play)
           }
           onClick={() => void toggle()}
           icon={
@@ -229,13 +265,16 @@ function Player({
           <input
             className={styles.seek}
             type="range"
-            aria-label="Seek voice note"
+            aria-label={activeIntl().formatMessage(messages.seek)}
             min={0}
             max={duration || 1}
             step={0.01}
             value={Math.min(time, duration || 1)}
             disabled={!duration || !metadataReady}
-            aria-valuetext={`${formatVoiceNoteDuration(time)} of ${formatVoiceNoteDuration(duration)}`}
+            aria-valuetext={activeIntl().formatMessage(messages.valueText, {
+              time: formatVoiceNoteDuration(time),
+              duration: formatVoiceNoteDuration(duration),
+            })}
             onChange={(event) => {
               const element = audio.current;
               if (!element || element.readyState === 0) return;
@@ -258,7 +297,10 @@ function Player({
             size="xs"
             style={{ width: "100%" }}
             type="button"
-            aria-label={`Playback speed ${rate} times; change to ${nextVoiceNotePlaybackRate(rate)} times`}
+            aria-label={activeIntl().formatMessage(messages.speed, {
+              rate,
+              next: nextVoiceNotePlaybackRate(rate),
+            })}
             onClick={() => {
               const next = nextVoiceNotePlaybackRate(rate);
               if (audio.current)
@@ -273,8 +315,8 @@ function Player({
       {(error || unavailable) && (
         <span className={styles.error} role="alert">
           {unavailable
-            ? "Audio unavailable"
-            : "Audio unavailable. Retry playback."}
+            ? activeIntl().formatMessage(messages.unavailable)
+            : activeIntl().formatMessage(messages.unavailableRetry)}
         </span>
       )}
       {downloadName !== undefined && !onRemove && (
@@ -295,7 +337,7 @@ function Player({
             shape="round"
             variant="media"
             type="button"
-            aria-label="Remove voice note"
+            aria-label={activeIntl().formatMessage(messages.remove)}
             onClick={onRemove}
             icon={<X size={16} aria-hidden="true" />}
           />

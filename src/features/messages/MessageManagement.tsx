@@ -41,6 +41,155 @@ import { useAfterMessageMenuClose } from "./MessageActionBar";
 import { lastEditableMessage, useCloseAfterPaint } from "./useMessageEdit";
 import { readingDocumentActive } from "./use-reading";
 import styles from "./Messages.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    unreadFailed: {
+      id: "messages.management.unreadFailed",
+      defaultMessage: "Could not update unread state. Try again.",
+    },
+    unreadRestoreFailed: {
+      id: "messages.management.unreadRestoreFailed",
+      defaultMessage: "Could not restore unread state.",
+    },
+    markRead: {
+      id: "messages.management.markRead",
+      defaultMessage: "Mark as read",
+    },
+    markUnread: {
+      id: "messages.management.markUnread",
+      defaultMessage: "Mark as unread",
+    },
+    removeFromDevice: {
+      id: "messages.management.removeFromDevice",
+      defaultMessage: "Remove from this device",
+    },
+    deleteMessage: {
+      id: "messages.management.deleteMessage",
+      defaultMessage: "Delete message",
+    },
+    pinFailed: {
+      id: "messages.management.pinFailed",
+      defaultMessage: "Could not update the pin. Try again.",
+    },
+    pinAction: {
+      id: "messages.management.pinAction",
+      defaultMessage:
+        "{state, select, unpinDm {Unpin from DM} unpinChannel {Unpin from channel} pinDm {Pin to DM} other {Pin to channel}}",
+    },
+    followFailed: {
+      id: "messages.management.followFailed",
+      defaultMessage: "Could not save thread follow. Try again.",
+    },
+    unfollowThread: {
+      id: "messages.management.unfollowThread",
+      defaultMessage: "Unfollow thread",
+    },
+    followThread: {
+      id: "messages.management.followThread",
+      defaultMessage: "Follow thread",
+    },
+    conversationUnavailable: {
+      id: "messages.management.conversationUnavailable",
+      defaultMessage: "This conversation is no longer available for changes.",
+    },
+    deliveryChanged: {
+      id: "messages.management.deliveryChanged",
+      defaultMessage:
+        "This message’s delivery changed. Cancel to see its current status.",
+    },
+    deleteFailed: {
+      id: "messages.management.deleteFailed",
+      defaultMessage: "Could not delete this message. Try again.",
+    },
+    removeTitle: {
+      id: "messages.management.removeTitle",
+      defaultMessage: "Remove message from this device?",
+    },
+    deleteTitle: {
+      id: "messages.management.deleteTitle",
+      defaultMessage: "Delete message?",
+    },
+    unconfirmedBody: {
+      id: "messages.management.unconfirmedBody",
+      defaultMessage:
+        "Colmenis couldn’t confirm whether this message was delivered. Removing it stops this device from sending it. If it was delivered, it stays in the conversation. This cannot be undone.",
+    },
+    localBody: {
+      id: "messages.management.localBody",
+      defaultMessage:
+        "This message wasn’t sent. Deleting it removes it from this device. This cannot be undone.",
+    },
+    relayBody: {
+      id: "messages.management.relayBody",
+      defaultMessage:
+        "This requests removal of this message from Colmenis’s relay. People may still have copies. This cannot be undone.",
+    },
+    close: { id: "messages.management.close", defaultMessage: "Close" },
+    cancel: { id: "messages.management.cancel", defaultMessage: "Cancel" },
+    removing: {
+      id: "messages.management.removing",
+      defaultMessage: "Removing…",
+    },
+    deleting: {
+      id: "messages.management.deleting",
+      defaultMessage: "Deleting…",
+    },
+    retry: { id: "messages.management.retry", defaultMessage: "Retry" },
+    remove: { id: "messages.management.remove", defaultMessage: "Remove" },
+    delete: { id: "messages.management.delete", defaultMessage: "Delete" },
+    deliveryUnconfirmedRetry: {
+      id: "messages.management.deliveryUnconfirmedRetry",
+      defaultMessage:
+        "Delivery could not be confirmed. Retry sends the same operation.",
+    },
+    noticeEdit: {
+      id: "messages.management.noticeEdit",
+      defaultMessage: "Message edit",
+    },
+    noticePin: { id: "messages.management.noticePin", defaultMessage: "Pin" },
+    noticeUnpin: {
+      id: "messages.management.noticeUnpin",
+      defaultMessage: "Unpin",
+    },
+    noticeDelete: {
+      id: "messages.management.noticeDelete",
+      defaultMessage: "Message deletion",
+    },
+    deliveryUnconfirmed: {
+      id: "messages.management.deliveryUnconfirmed",
+      defaultMessage: "Delivery could not be confirmed.",
+    },
+    mayHaveReached: {
+      id: "messages.management.mayHaveReached",
+      defaultMessage:
+        "This may already have reached the conversation. Retry sends the same operation; dismissing does not undo it.",
+    },
+    dismissFailed: {
+      id: "messages.management.dismissFailed",
+      defaultMessage: "Could not dismiss the operation.",
+    },
+    discardFailedUpdate: {
+      id: "messages.management.discardFailedUpdate",
+      defaultMessage: "Discard failed update",
+    },
+    dismissUnconfirmed: {
+      id: "messages.management.dismissUnconfirmed",
+      defaultMessage: "Dismiss unconfirmed update",
+    },
+    editMessage: {
+      id: "messages.management.editMessage",
+      defaultMessage: "Edit message",
+    },
+    retryUpdate: {
+      id: "messages.management.retryUpdate",
+      defaultMessage: "Retry message update",
+    },
+  }),
+);
 
 // A channel tab and its thread can coexist, but unread state owns one visit.
 const visits = new WeakMap<
@@ -204,7 +353,7 @@ export function useMessageKeyActions(session: RelaySession) {
             management.report(
               cause instanceof Error
                 ? cause.message
-                : "Could not update unread state. Try again.",
+                : activeIntl().formatMessage(uiText.unreadFailed),
             ),
           );
       },
@@ -417,7 +566,9 @@ export function MessageManagement({
                     error:
                       cause instanceof Error
                         ? cause.message
-                        : "Could not restore unread state.",
+                        : activeIntl().formatMessage(
+                            uiText.unreadRestoreFailed,
+                          ),
                   }
                 : current,
             );
@@ -512,13 +663,15 @@ export function MessageReadStateItem({
           management.report(
             cause instanceof Error
               ? cause.message
-              : "Could not update unread state. Try again.",
+              : activeIntl().formatMessage(uiText.unreadFailed),
           ),
         );
       }}
     >
       <MenuIcon>{unread ? <EnvelopeOpenIcon /> : <EnvelopeIcon />}</MenuIcon>
-      {unread ? "Mark as read" : "Mark as unread"}
+      {unread
+        ? activeIntl().formatMessage(uiText.markRead)
+        : activeIntl().formatMessage(uiText.markUnread)}
     </MenuItem>
   );
 }
@@ -571,8 +724,8 @@ function UnsentMessageItems({
         <TrashIcon size={14} />
       </MenuIcon>
       {row.delivery === "unknown"
-        ? "Remove from this device"
-        : "Delete message"}
+        ? activeIntl().formatMessage(uiText.removeFromDevice)
+        : activeIntl().formatMessage(uiText.deleteMessage)}
     </MenuItem>
   );
 }
@@ -670,7 +823,7 @@ function ManagedMessageItems({
               management.report(
                 cause instanceof Error
                   ? cause.message
-                  : "Could not update the pin. Try again.",
+                  : activeIntl().formatMessage(uiText.pinFailed),
               );
             }
           }}
@@ -678,7 +831,9 @@ function ManagedMessageItems({
           <MenuIcon>
             {pins.set.has(row.id) ? <PinOffIcon /> : <PinIcon />}
           </MenuIcon>
-          {`${pins.set.has(row.id) ? "Unpin from" : "Pin to"} ${dm ? "DM" : "channel"}`}
+          {activeIntl().formatMessage(uiText.pinAction, {
+            state: `${pins.set.has(row.id) ? "unpin" : "pin"}${dm ? "Dm" : "Channel"}`,
+          })}
         </MenuItem>
       )}
       {canEdit && (
@@ -698,7 +853,7 @@ function ManagedMessageItems({
           <MenuIcon>
             <PencilSimpleIcon size={14} />
           </MenuIcon>
-          Edit message
+          {activeIntl().formatMessage(uiText.editMessage)}
         </MenuItem>
       )}
       {canDelete && (
@@ -727,7 +882,7 @@ function ManagedMessageItems({
           <MenuIcon>
             <TrashIcon size={14} />
           </MenuIcon>
-          Delete message
+          {activeIntl().formatMessage(uiText.deleteMessage)}
         </MenuItem>
       )}
       {!dm && (
@@ -740,13 +895,15 @@ function ManagedMessageItems({
                 management.report(
                   cause instanceof Error
                     ? cause.message
-                    : "Could not save thread follow. Try again.",
+                    : activeIntl().formatMessage(uiText.followFailed),
                 ),
               );
           }}
         >
           <MenuIcon>{following ? <BellSlashIcon /> : <BellIcon />}</MenuIcon>
-          {following ? "Unfollow thread" : "Follow thread"}
+          {following
+            ? activeIntl().formatMessage(uiText.unfollowThread)
+            : activeIntl().formatMessage(uiText.followThread)}
         </MenuItem>
       )}
     </>
@@ -806,7 +963,7 @@ function DeleteMessageDialog({
           )
       )
         throw new Error(
-          "This conversation is no longer available for changes.",
+          activeIntl().formatMessage(uiText.conversationUnavailable),
         );
       if (local) {
         // dismiss() leaves a send that is retrying alone, without an error.
@@ -814,9 +971,7 @@ function DeleteMessageDialog({
           ?.snapshot()
           .find((item) => item.event.id === row.id);
         if (!session.outbox || !discardable(session, row, item))
-          throw new Error(
-            "This message’s delivery changed. Cancel to see its current status.",
-          );
+          throw new Error(activeIntl().formatMessage(uiText.deliveryChanged));
         setDiscarding(true);
         await (unconfirmed && item?.recovery
           ? followUpQueue(session).discard(row.id)
@@ -835,22 +990,24 @@ function DeleteMessageDialog({
       setError(
         cause instanceof Error
           ? cause.message
-          : "Could not delete this message. Try again.",
+          : activeIntl().formatMessage(uiText.deleteFailed),
       );
     }
   };
   return (
     <AlertDialog
       title={
-        unconfirmed ? "Remove message from this device?" : "Delete message?"
+        unconfirmed
+          ? activeIntl().formatMessage(uiText.removeTitle)
+          : activeIntl().formatMessage(uiText.deleteTitle)
       }
       initialFocus={cancelAction}
       description={
         unconfirmed
-          ? "Colmenis couldn’t confirm whether this message was delivered. Removing it stops this device from sending it. If it was delivered, it stays in the conversation. This cannot be undone."
+          ? activeIntl().formatMessage(uiText.unconfirmedBody)
           : local
-            ? "This message wasn’t sent. Deleting it removes it from this device. This cannot be undone."
-            : "This requests removal of this message from Colmenis’s relay. People may still have copies. This cannot be undone."
+            ? activeIntl().formatMessage(uiText.localBody)
+            : activeIntl().formatMessage(uiText.relayBody)
       }
       pending={pending}
       finalFocus={() =>
@@ -860,18 +1017,20 @@ function DeleteMessageDialog({
       actions={
         <>
           <Button ref={cancelAction} disabled={pending} onClick={close}>
-            {operationId ? "Close" : "Cancel"}
+            {operationId
+              ? activeIntl().formatMessage(uiText.close)
+              : activeIntl().formatMessage(uiText.cancel)}
           </Button>
           <Button variant="destructive" disabled={pending} onClick={run}>
             {pending
               ? unconfirmed
-                ? "Removing…"
-                : "Deleting…"
+                ? activeIntl().formatMessage(uiText.removing)
+                : activeIntl().formatMessage(uiText.deleting)
               : retryable
-                ? "Retry"
+                ? activeIntl().formatMessage(uiText.retry)
                 : unconfirmed
-                  ? "Remove"
-                  : "Delete"}
+                  ? activeIntl().formatMessage(uiText.remove)
+                  : activeIntl().formatMessage(uiText.delete)}
           </Button>
         </>
       }
@@ -880,7 +1039,7 @@ function DeleteMessageDialog({
         <p role="alert">
           {error ??
             operation?.error ??
-            "Delivery could not be confirmed. Retry sends the same operation."}
+            activeIntl().formatMessage(uiText.deliveryUnconfirmedRetry)}
         </p>
       )}
     </AlertDialog>
@@ -916,13 +1075,15 @@ export function MessageManagementStatus() {
         >
           <p>
             {item.event.kind === 40003
-              ? "Message edit"
+              ? activeIntl().formatMessage(uiText.noticeEdit)
               : item.event.kind === PIN_KIND
-                ? "Pin"
+                ? activeIntl().formatMessage(uiText.noticePin)
                 : item.event.kind === UNPIN_KIND
-                  ? "Unpin"
-                  : "Message deletion"}
-            : {item.error ?? "Delivery could not be confirmed."}
+                  ? activeIntl().formatMessage(uiText.noticeUnpin)
+                  : activeIntl().formatMessage(uiText.noticeDelete)}
+            :{" "}
+            {item.error ??
+              activeIntl().formatMessage(uiText.deliveryUnconfirmed)}
           </p>
           {item.event.kind === 40003 && <p>{item.event.content}</p>}
           {refusedPinCommand(item) ? (
@@ -932,10 +1093,7 @@ export function MessageManagementStatus() {
           ) : (
             <>
               {item.delivery === "unknown" && (
-                <p>
-                  This may already have reached the conversation. Retry sends
-                  the same operation; dismissing does not undo it.
-                </p>
+                <p>{activeIntl().formatMessage(uiText.mayHaveReached)}</p>
               )}
               <RetryMessageUpdate session={session} event={item.event} />
             </>
@@ -949,14 +1107,14 @@ export function MessageManagementStatus() {
                 setError(
                   cause instanceof Error
                     ? cause.message
-                    : "Could not dismiss the operation.",
+                    : activeIntl().formatMessage(uiText.dismissFailed),
                 );
               }
             }}
           >
             {item.delivery === "failed"
-              ? "Discard failed update"
-              : "Dismiss unconfirmed update"}
+              ? activeIntl().formatMessage(uiText.discardFailedUpdate)
+              : activeIntl().formatMessage(uiText.dismissUnconfirmed)}
           </Button>
         </div>
       ))}
@@ -988,7 +1146,7 @@ function RetryMessageUpdate({
       disabled={!eligible}
       onClick={() => session.outbox?.retry(event.id)}
     >
-      Retry message update
+      {activeIntl().formatMessage(uiText.retryUpdate)}
     </Button>
   );
 }

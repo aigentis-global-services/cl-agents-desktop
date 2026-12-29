@@ -1,6 +1,29 @@
 import { useMemo, useState } from "react";
 import { Checkbox } from "../../shared/design-system/ui/Checkbox";
 import { Combobox } from "../../shared/design-system/ui/Combobox";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    show: {
+      id: "profiles.timeZone.show",
+      defaultMessage: "Show my local time on my profile",
+    },
+    byDefault: {
+      id: "profiles.timeZone.byDefault",
+      defaultMessage:
+        "This device’s time zone is shared by default. Uncheck and save to stop sharing it.",
+    },
+    label: { id: "profiles.timeZone.label", defaultMessage: "Time zone" },
+    none: {
+      id: "profiles.timeZone.none",
+      defaultMessage: "No matching time zones.",
+    },
+    now: { id: "profiles.timeZone.now", defaultMessage: "Now {zone}" },
+  }),
+);
 
 const zoneLabel = (zone: string) => zone.replaceAll("_", " ");
 
@@ -74,15 +97,14 @@ export function TimeZoneField({
   return (
     <div className="grid gap-2">
       <Checkbox
-        label="Show my local time on my profile"
+        label={activeIntl().formatMessage(copy.show)}
         checked={value !== undefined}
         disabled={disabled}
         onCheckedChange={(checked) => onChange(checked ? shown : undefined)}
       />
       {byDefault && value !== undefined && (
         <p className="text-caption text-secondary">
-          This device’s time zone is shared by default. Uncheck and save to stop
-          sharing it.
+          {activeIntl().formatMessage(copy.byDefault)}
         </p>
       )}
       <Combobox.Root
@@ -102,7 +124,7 @@ export function TimeZoneField({
         }}
       >
         <Combobox.Trigger
-          label="Time zone"
+          label={activeIntl().formatMessage(copy.label)}
           disabled={disabled || value === undefined}
         >
           {zoneLabel(shown)}
@@ -112,7 +134,7 @@ export function TimeZoneField({
           size="compact"
           side="bottom"
           collisionAvoidance={{ side: "none", align: "shift" }}
-          empty="No matching time zones."
+          empty={activeIntl().formatMessage(copy.none)}
         >
           <Combobox.List>
             {(zone: string) => (
@@ -120,7 +142,11 @@ export function TimeZoneField({
                 key={zone}
                 value={zone}
                 description={
-                  renamed[zone] ? `Now ${zoneLabel(renamed[zone])}` : undefined
+                  renamed[zone]
+                    ? activeIntl().formatMessage(copy.now, {
+                        zone: zoneLabel(renamed[zone]),
+                      })
+                    : undefined
                 }
               >
                 {zoneLabel(zone)}

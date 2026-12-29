@@ -1,6 +1,22 @@
 import { useCallback, useSyncExternalStore } from "react";
 import type { ChannelDetailsDraft } from "../relay/channel-details-protocol";
 import type { RelaySession } from "../relay/session";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    finish: {
+      id: "solo.conversion.finish",
+      defaultMessage: "Finish conversion",
+    },
+    convert: {
+      id: "solo.conversion.convert",
+      defaultMessage: "Convert to channel",
+    },
+  }),
+);
 
 /** In-process orchestration. Channel details own the signed write and its recovery. */
 export type ChatConversion = {
@@ -49,6 +65,6 @@ export function useChatConversions(session: RelaySession) {
 }
 export function conversionLabel(session: RelaySession, id: string) {
   return chatConversion(session, id)
-    ? "Finish conversion"
-    : "Convert to channel";
+    ? activeIntl().formatMessage(copy.finish)
+    : activeIntl().formatMessage(copy.convert);
 }

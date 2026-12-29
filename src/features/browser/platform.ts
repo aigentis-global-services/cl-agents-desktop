@@ -1,5 +1,34 @@
 import type { BuilderlabViewerSession } from "./api";
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    required: {
+      id: "navigation.browser.error.required",
+      defaultMessage: "A URL is required",
+    },
+    malformed: {
+      id: "navigation.browser.error.malformed",
+      defaultMessage: "Malformed URL",
+    },
+    protocol: {
+      id: "navigation.browser.error.protocol",
+      defaultMessage: "Only http and https URLs are supported",
+    },
+    credentials: {
+      id: "navigation.browser.error.credentials",
+      defaultMessage: "URLs with embedded credentials are not supported",
+    },
+    tooLong: {
+      id: "navigation.browser.error.tooLong",
+      defaultMessage: "URL exceeds {bytes} bytes",
+    },
+  }),
+);
+
 const MAX_URL_BYTES = 2048;
 const encoder = new TextEncoder();
 
@@ -9,23 +38,28 @@ export type UrlValidation =
 
 export function validateBrowsableUrl(url: string): UrlValidation {
   if (typeof url !== "string" || !url)
-    return { ok: false, reason: "A URL is required" };
+    return { ok: false, reason: activeIntl().formatMessage(copy.required) };
   let parsed: URL;
   try {
     parsed = new URL(url);
   } catch {
-    return { ok: false, reason: "Malformed URL" };
+    return { ok: false, reason: activeIntl().formatMessage(copy.malformed) };
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:")
-    return { ok: false, reason: "Only http and https URLs are supported" };
+    return { ok: false, reason: activeIntl().formatMessage(copy.protocol) };
   if (parsed.username || parsed.password)
     return {
       ok: false,
-      reason: "URLs with embedded credentials are not supported",
+      reason: activeIntl().formatMessage(copy.credentials),
     };
   const normalized = parsed.toString();
   if (encoder.encode(normalized).length > MAX_URL_BYTES)
-    return { ok: false, reason: `URL exceeds ${MAX_URL_BYTES} bytes` };
+    return {
+      ok: false,
+      reason: activeIntl().formatMessage(copy.tooLong, {
+        bytes: String(MAX_URL_BYTES),
+      }),
+    };
   return { ok: true, url: normalized };
 }
 

@@ -7,6 +7,23 @@ import { formatPublicKey } from "../../shared/identity/public-key";
 import { avatarMedia } from "../../shared/avatar-source";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import styles from "./Huddles.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    participant: { id: "huddles.participant", defaultMessage: "Participant" },
+    thinkingName: {
+      id: "huddles.nameThinking",
+      defaultMessage: "{name}{thinking, select, yes {, thinking} other {}}",
+    },
+    inThis: {
+      id: "huddles.inThisHuddle",
+      defaultMessage: "In this Huddle: {label}",
+    },
+  }),
+);
 
 export function HuddleAvatarStack({
   participants,
@@ -36,11 +53,18 @@ export function HuddleAvatarStack({
         .catch(() => {});
   }, [keys, session, profileGeneration]);
   const name = (key: string) =>
-    profiles.get(key)?.name || formatPublicKey(key) || "Participant";
+    profiles.get(key)?.name ||
+    formatPublicKey(key) ||
+    activeIntl().formatMessage(messages.participant);
   const isThinking = (key: string) =>
     thinking.includes(key) && !speakers?.[key];
   const label = participants
-    .map((key) => `${name(key)}${isThinking(key) ? ", thinking" : ""}`)
+    .map((key) =>
+      activeIntl().formatMessage(messages.thinkingName, {
+        name: name(key),
+        thinking: isThinking(key) ? "yes" : "no",
+      }),
+    )
     .join(", ");
   const visible = participants.slice(-4);
   const hidden = participants.length - visible.length;
@@ -49,7 +73,7 @@ export function HuddleAvatarStack({
     <span
       className={styles.avatarStack}
       role="img"
-      aria-label={`In this Huddle: ${label}`}
+      aria-label={activeIntl().formatMessage(messages.inThis, { label })}
       title={label}
       style={{ width: `${1.25 + Math.max(0, slots - 1) * 0.875}rem` }}
     >

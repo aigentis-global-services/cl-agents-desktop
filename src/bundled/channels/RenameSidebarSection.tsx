@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { useId, useState, type RefObject } from "react";
 import type { RelaySession } from "../../features/relay/session";
 import type { SidebarSectionEdit } from "../../features/relay/sidebar-preferences";
@@ -57,12 +58,12 @@ export function RenameSidebarSection({
       open
       onOpenChange={(open) => !open && close()}
       preventClose={pending}
-      title="Rename section"
+      title={t(m["renameSection.title"])}
       finalFocus={finalFocus}
       actions={
         <>
           <Button disabled={pending} onClick={close}>
-            Cancel
+            {t(m["common.cancel"])}
           </Button>
           <Button
             form={formId}
@@ -71,7 +72,7 @@ export function RenameSidebarSection({
             loading={pending}
             disabled={!next}
           >
-            Rename
+            {t(m["common.rename"])}
           </Button>
         </>
       }
@@ -92,8 +93,8 @@ export function RenameSidebarSection({
         >
           <Input
             autoFocus
-            aria-label="Section name"
-            placeholder="Section name"
+            aria-label={t(m["renameSection.name"])}
+            placeholder={t(m["renameSection.name"])}
             required
             maxLength={256}
             disabled={pending}
@@ -106,7 +107,7 @@ export function RenameSidebarSection({
       {error && <p role="alert">{error}</p>}
       {pending && (
         <p role="status" className="sr-only">
-          Renaming section and waiting for confirmation…
+          {t(m["renameSection.saving"])}
         </p>
       )}
     </Dialog>

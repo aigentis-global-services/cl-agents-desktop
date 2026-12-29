@@ -5,8 +5,142 @@ import {
   RobotIcon,
   UserIcon,
 } from "../../shared/design-system/icons/index";
+import { activeIntl } from "../../i18n/intl";
 import { NavigationItem } from "../../shared/design-system/ui/NavigationItem";
 import { ValueChip } from "../../shared/design-system/ui/ValueChip";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+
+const copy = plain(
+  defineMessages({
+    fromLabel: {
+      id: "shell.search.guide.from.label",
+      defaultMessage: "Who sent it",
+    },
+    fromAbout: {
+      id: "shell.search.guide.from.about",
+      defaultMessage:
+        "Messages one person sent. Type a name after it to pick someone, or me for your own.",
+    },
+    fromExample: {
+      id: "shell.search.guide.from.example",
+      defaultMessage: "Your messages",
+    },
+    inLabel: {
+      id: "shell.search.guide.in.label",
+      defaultMessage: "Where it was sent",
+    },
+    inAbout: {
+      id: "shell.search.guide.in.about",
+      defaultMessage:
+        "Messages in one channel, or in:@name for your direct messages with someone.",
+    },
+    inExample: {
+      id: "shell.search.guide.in.example",
+      defaultMessage: "In #{channel}",
+    },
+    askLabel: {
+      id: "shell.search.guide.ask.label",
+      defaultMessage: "Ask {agent}",
+    },
+    askAbout: {
+      id: "shell.search.guide.ask.about",
+      defaultMessage:
+        "{agent} searches Colmenis for you and answers in a new chat. Filters you’ve added stay in the question.",
+    },
+    askExample: {
+      id: "shell.search.guide.ask.example",
+      defaultMessage: "Ask a question",
+    },
+    yourAgentLower: {
+      id: "shell.search.guide.yourAgent.lower",
+      defaultMessage: "your agent",
+    },
+    yourAgentUpper: {
+      id: "shell.search.guide.yourAgent.upper",
+      defaultMessage: "Your agent",
+    },
+    duringLabel: {
+      id: "shell.search.guide.during.label",
+      defaultMessage: "When it was sent",
+    },
+    duringAbout: {
+      id: "shell.search.guide.during.about",
+      defaultMessage:
+        "Messages from a day, a month (march or 2026-03) or a year, or from the past few days, weeks, months or years (7d, 2w, 3m, 1y).",
+    },
+    today: { id: "shell.search.guide.during.today", defaultMessage: "Today" },
+    past7: {
+      id: "shell.search.guide.during.past7",
+      defaultMessage: "Past 7 days",
+    },
+    inMarch: {
+      id: "shell.search.guide.during.march",
+      defaultMessage: "In March",
+    },
+    thisYear: {
+      id: "shell.search.guide.during.year",
+      defaultMessage: "This year",
+    },
+    beforeLabel: {
+      id: "shell.search.guide.before.label",
+      defaultMessage: "Before a day",
+    },
+    beforeAbout: {
+      id: "shell.search.guide.before.about",
+      defaultMessage:
+        "Messages sent before a day, not on it. Name the day as YYYY-MM-DD, today or yesterday.",
+    },
+    beforeExample: {
+      id: "shell.search.guide.before.example",
+      defaultMessage: "Before today",
+    },
+    afterLabel: {
+      id: "shell.search.guide.after.label",
+      defaultMessage: "After a day",
+    },
+    afterAbout: {
+      id: "shell.search.guide.after.about",
+      defaultMessage:
+        "Messages sent on or after a day. Name the day as YYYY-MM-DD, today or yesterday.",
+    },
+    afterExample: {
+      id: "shell.search.guide.after.example",
+      defaultMessage: "Since yesterday",
+    },
+    onLabel: {
+      id: "shell.search.guide.on.label",
+      defaultMessage: "On one day",
+    },
+    onAbout: {
+      id: "shell.search.guide.on.about",
+      defaultMessage:
+        "Messages sent on a single day. Name the day as YYYY-MM-DD, today or yesterday.",
+    },
+    onExample: {
+      id: "shell.search.guide.on.example",
+      defaultMessage: "Yesterday",
+    },
+    phraseLabel: {
+      id: "shell.search.guide.phrase.label",
+      defaultMessage: "Exact words",
+    },
+    phraseAbout: {
+      id: "shell.search.guide.phrase.about",
+      defaultMessage:
+        "Words in quotes match together, in that order. Put - before a word to leave it out.",
+    },
+    phraseExample: {
+      id: "shell.search.guide.phrase.example",
+      defaultMessage: "That phrase",
+    },
+    phraseExclude: {
+      id: "shell.search.guide.phrase.exclude",
+      defaultMessage: "Without “draft”",
+    },
+    try: { id: "shell.search.guide.try", defaultMessage: "Try" },
+  }),
+);
 
 /** A filter the guide teaches, with what Enter on its row types. */
 export type GuideFilter = {
@@ -40,81 +174,94 @@ export function guideFilters({
   const filters: (GuideFilter | false)[] = [
     {
       key: "from",
-      label: "Who sent it",
+      label: activeIntl().formatMessage(copy.fromLabel),
       syntax: "from:",
-      about:
-        "Messages one person sent. Type a name after it to pick someone, or me for your own.",
-      examples: [["from:me", "Your messages"]],
+      about: activeIntl().formatMessage(copy.fromAbout),
+      examples: [["from:me", activeIntl().formatMessage(copy.fromExample)]],
       icon: UserIcon,
     },
     !scoped && {
       key: "in",
-      label: "Where it was sent",
+      label: activeIntl().formatMessage(copy.inLabel),
       syntax: "in:",
-      about:
-        "Messages in one channel, or in:@name for your direct messages with someone.",
-      examples: channel ? [[`in:#${channel}`, `In #${channel}`]] : [],
+      about: activeIntl().formatMessage(copy.inAbout),
+      examples: channel
+        ? [
+            [
+              `in:#${channel}`,
+              activeIntl().formatMessage(copy.inExample, { channel }),
+            ],
+          ]
+        : [],
       icon: HashIcon,
     },
     ask && {
       key: "ask",
-      label: `Ask ${agent ?? "your agent"}`,
+      label: activeIntl().formatMessage(copy.askLabel, {
+        agent: agent ?? activeIntl().formatMessage(copy.yourAgentLower),
+      }),
       syntax: "ask:",
-      about: `${agent ?? "Your agent"} searches Colmenis for you and answers in a new chat. Filters you’ve added stay in the question.`,
-      examples: [["ask: what did we ship?", "Ask a question"]],
+      about: activeIntl().formatMessage(copy.askAbout, {
+        agent: agent ?? activeIntl().formatMessage(copy.yourAgentUpper),
+      }),
+      examples: [
+        ["ask: what did we ship?", activeIntl().formatMessage(copy.askExample)],
+      ],
       icon: RobotIcon,
     },
 
     {
       key: "during",
-      label: "When it was sent",
+      label: activeIntl().formatMessage(copy.duringLabel),
       syntax: "during:",
-      about:
-        "Messages from a day, a month (march or 2026-03) or a year, or from the past few days, weeks, months or years (7d, 2w, 3m, 1y).",
+      about: activeIntl().formatMessage(copy.duringAbout),
       examples: [
-        ["during:today", "Today"],
-        ["during:7d", "Past 7 days"],
-        ["during:march", "In March"],
-        [`during:${new Date().getFullYear()}`, "This year"],
+        ["during:today", activeIntl().formatMessage(copy.today)],
+        ["during:7d", activeIntl().formatMessage(copy.past7)],
+        ["during:march", activeIntl().formatMessage(copy.inMarch)],
+        [
+          `during:${new Date().getFullYear()}`,
+          activeIntl().formatMessage(copy.thisYear),
+        ],
       ],
       icon: CalendarIcon,
     },
     {
       key: "before",
-      label: "Before a day",
+      label: activeIntl().formatMessage(copy.beforeLabel),
       syntax: "before:",
-      about:
-        "Messages sent before a day, not on it. Name the day as YYYY-MM-DD, today or yesterday.",
-      examples: [["before:today", "Before today"]],
+      about: activeIntl().formatMessage(copy.beforeAbout),
+      examples: [
+        ["before:today", activeIntl().formatMessage(copy.beforeExample)],
+      ],
       icon: CalendarIcon,
     },
     {
       key: "after",
-      label: "After a day",
+      label: activeIntl().formatMessage(copy.afterLabel),
       syntax: "after:",
-      about:
-        "Messages sent on or after a day. Name the day as YYYY-MM-DD, today or yesterday.",
-      examples: [["after:yesterday", "Since yesterday"]],
+      about: activeIntl().formatMessage(copy.afterAbout),
+      examples: [
+        ["after:yesterday", activeIntl().formatMessage(copy.afterExample)],
+      ],
       icon: CalendarIcon,
     },
     {
       key: "on",
-      label: "On one day",
+      label: activeIntl().formatMessage(copy.onLabel),
       syntax: "on:",
-      about:
-        "Messages sent on a single day. Name the day as YYYY-MM-DD, today or yesterday.",
-      examples: [["on:yesterday", "Yesterday"]],
+      about: activeIntl().formatMessage(copy.onAbout),
+      examples: [["on:yesterday", activeIntl().formatMessage(copy.onExample)]],
       icon: CalendarIcon,
     },
     {
       key: "phrase",
-      label: "Exact words",
+      label: activeIntl().formatMessage(copy.phraseLabel),
       syntax: '"',
-      about:
-        "Words in quotes match together, in that order. Put - before a word to leave it out.",
+      about: activeIntl().formatMessage(copy.phraseAbout),
       examples: [
-        ['"release notes"', "That phrase"],
-        ["-draft", "Without “draft”"],
+        ['"release notes"', activeIntl().formatMessage(copy.phraseExample)],
+        ["-draft", activeIntl().formatMessage(copy.phraseExclude)],
       ],
       icon: ChatCircleIcon,
     },
@@ -171,7 +318,9 @@ export function FilterGuidePreview({
       </div>
       {filter.examples.length > 0 && (
         <div className="search-guide-examples">
-          <span className="text-label-sm text-subtle">Try</span>
+          <span className="text-label-sm text-subtle">
+            {activeIntl().formatMessage(copy.try)}
+          </span>
           <div className="search-guide-tries">
             {filter.examples.map(([example, meaning]) => (
               <NavigationItem

@@ -1,4 +1,32 @@
 import { typedPublicKey } from "../../shared/identity/public-key";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    choose: {
+      id: "agents.accessPolicy.choose",
+      defaultMessage: "Choose who can send instructions",
+    },
+    notKey: {
+      id: "agents.accessPolicy.notKey",
+      defaultMessage: "Not a Nostr public key: {entry}",
+    },
+    notChannel: {
+      id: "agents.accessPolicy.notChannel",
+      defaultMessage: "Not a channel: {entry}",
+    },
+    maxPeople: {
+      id: "agents.accessPolicy.maxPeople",
+      defaultMessage: "An agent can allow at most {max} people",
+    },
+    maxChannels: {
+      id: "agents.accessPolicy.maxChannels",
+      defaultMessage: "An agent can allow at most {max} channels",
+    },
+  }),
+);
 
 /** Who besides its owner may send an agent instructions by DM or mention.
  * `owner_only` is the default for new, imported and older agents. */
@@ -119,26 +147,25 @@ export function revisedAccess(
     edit.mode !== "allowlist" &&
     edit.mode !== "channels"
   )
-    throw new Error("Choose who can send instructions");
+    throw new Error(t(txt.choose));
   const keys = new Set<string>();
   if (edit.mode === "allowlist")
     for (const entry of edit.allowed ?? []) {
       const key = normalizePubkey(entry);
-      if (!key)
-        throw new Error(`Not a Nostr public key: ${entry.slice(0, 24)}`);
+      if (!key) throw new Error(t(txt.notKey, { entry: entry.slice(0, 24) }));
       if (key !== owner.toLowerCase()) keys.add(key);
     }
   const ids = new Set<string>();
   if (edit.mode === "channels")
     for (const entry of edit.channels ?? []) {
       if (!CHANNEL.test(entry))
-        throw new Error(`Not a channel: ${entry.slice(0, 24)}`);
+        throw new Error(t(txt.notChannel, { entry: entry.slice(0, 24) }));
       ids.add(entry);
     }
   if (keys.size > MAX_ALLOWED)
-    throw new Error(`An agent can allow at most ${MAX_ALLOWED} people`);
+    throw new Error(t(txt.maxPeople, { max: MAX_ALLOWED }));
   if (ids.size > MAX_ALLOWED)
-    throw new Error(`An agent can allow at most ${MAX_ALLOWED} channels`);
+    throw new Error(t(txt.maxChannels, { max: MAX_ALLOWED }));
   const allowed = [...keys].sort();
   const channels = [...ids].sort();
   const mode: AgentAccessMode = allowed.length

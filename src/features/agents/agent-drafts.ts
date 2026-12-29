@@ -1,3 +1,116 @@
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    anAgent: { id: "agents.drafts.anAgent", defaultMessage: "An agent" },
+    denied: {
+      id: "agents.drafts.denied",
+      defaultMessage:
+        "You can't create agents in this community; ask a community admin.",
+    },
+    notFound: {
+      id: "agents.drafts.notFound",
+      defaultMessage: "This proposal no longer exists.",
+    },
+    resolved: {
+      id: "agents.drafts.resolved",
+      defaultMessage: "This proposal was already answered.",
+    },
+    expired: {
+      id: "agents.drafts.expired",
+      defaultMessage:
+        "This proposal expired. Ask the agent to propose it again.",
+    },
+    limit: {
+      id: "agents.drafts.limit",
+      defaultMessage: "Your remote agent limit has been reached.",
+    },
+    nameConflict: {
+      id: "agents.drafts.nameConflict",
+      defaultMessage: "Another agent already has this name.",
+    },
+    modelNotOffered: {
+      id: "agents.drafts.modelNotOffered",
+      defaultMessage: "This community does not offer the chosen model.",
+    },
+    pending: {
+      id: "agents.drafts.pending",
+      defaultMessage:
+        "Finish setup for an existing agent before approving another.",
+    },
+    unavailable: {
+      id: "agents.drafts.unavailable",
+      defaultMessage: "This community is not available right now.",
+    },
+    awaitingAdmin: {
+      id: "agents.drafts.awaitingAdmin",
+      defaultMessage:
+        "This proposal is waiting for your community's administrators.",
+    },
+    notMember: {
+      id: "agents.drafts.notMember",
+      defaultMessage:
+        "You are no longer a member of this community, so the agent can't be created for you.",
+    },
+    requestFailed: {
+      id: "agents.drafts.requestFailed",
+      defaultMessage: "Builderlab request failed (HTTP {status}).",
+    },
+    noneAllowed: {
+      id: "agents.drafts.noneAllowed",
+      defaultMessage:
+        "This community allows no model your organization offers.",
+    },
+    budget: {
+      id: "agents.drafts.budget",
+      defaultMessage: "The monthly budget for models is reached.",
+    },
+    noneAvailable: {
+      id: "agents.drafts.noneAvailable",
+      defaultMessage: "No model is available right now.",
+    },
+    noneForCommunity: {
+      id: "agents.drafts.noneForCommunity",
+      defaultMessage: "No model is available for this community right now.",
+    },
+    nameRule: {
+      id: "agents.drafts.nameRule",
+      defaultMessage:
+        "Use 1–64 letters, numbers, spaces, dots, hyphens or underscores.",
+    },
+    atMost: {
+      id: "agents.drafts.atMost",
+      defaultMessage: "Use at most {max} characters.",
+    },
+    purposeLine: {
+      id: "agents.drafts.purposeLine",
+      defaultMessage: "Keep the purpose to one line.",
+    },
+    needInstructions: {
+      id: "agents.drafts.needInstructions",
+      defaultMessage: "Write the instructions the agent follows.",
+    },
+    channels: {
+      id: "agents.drafts.channels",
+      defaultMessage: "Choose at most {max} different channels.",
+    },
+    modelNotOfferedShort: {
+      id: "agents.drafts.modelNotOfferedShort",
+      defaultMessage: "This community does not offer that model.",
+    },
+    modelUnavailable: {
+      id: "agents.drafts.modelUnavailable",
+      defaultMessage: "That model is not available right now.",
+    },
+    effort: {
+      id: "agents.drafts.effort",
+      defaultMessage: "Choose a reasoning effort the model supports.",
+    },
+  }),
+);
+
 /** An agent change an agent in the cloud asked for, kept by the runtime until
  * its owner reviews it, so it survives an owner who is offline. */
 export type AgentDraft = Readonly<{
@@ -179,7 +292,7 @@ export function parseAgentDraft(value: unknown): AgentDraft {
     status: row.status as AgentDraft["status"],
     community: text(row.community_url),
     requestId: text(row.request_id) ?? "",
-    requestedByName: text(row.requested_by_agent_name) ?? "An agent",
+    requestedByName: text(row.requested_by_agent_name) ?? t(txt.anAgent),
     requestedById: text(row.requested_by_agent_id) ?? "",
     targetId: text(row.target_agent_id),
     targetName: text(payload?.target_agent_name),
@@ -199,24 +312,20 @@ export function parseAgentDraft(value: unknown): AgentDraft {
   };
 }
 
-export const AGENT_CREATION_DENIED =
-  "You can't create agents in this community; ask a community admin.";
+export const agentCreationDenied = () => t(txt.denied);
 
-const DRAFT_ERRORS: Record<string, string> = {
-  not_found: "This proposal no longer exists.",
-  draft_resolved: "This proposal was already answered.",
-  draft_expired: "This proposal expired. Ask the agent to propose it again.",
-  limit_reached: "Your remote agent limit has been reached.",
-  name_conflict: "Another agent already has this name.",
-  model_not_offered: "This community does not offer the chosen model.",
-  pending_registration:
-    "Finish setup for an existing agent before approving another.",
-  community_unavailable: "This community is not available right now.",
-  draft_awaiting_admin:
-    "This proposal is waiting for your community's administrators.",
-  requester_not_member:
-    "You are no longer a member of this community, so the agent can't be created for you.",
-};
+const draftErrors = (): Record<string, string> => ({
+  not_found: t(txt.notFound),
+  draft_resolved: t(txt.resolved),
+  draft_expired: t(txt.expired),
+  limit_reached: t(txt.limit),
+  name_conflict: t(txt.nameConflict),
+  model_not_offered: t(txt.modelNotOffered),
+  pending_registration: t(txt.pending),
+  community_unavailable: t(txt.unavailable),
+  draft_awaiting_admin: t(txt.awaitingAdmin),
+  requester_not_member: t(txt.notMember),
+});
 
 /** User-facing text for a runtime refusal of a draft route. */
 export function draftErrorMessage(
@@ -226,11 +335,11 @@ export function draftErrorMessage(
 ) {
   return (
     (code === "authorization_denied" && reason === "agent_creation"
-      ? AGENT_CREATION_DENIED
+      ? agentCreationDenied()
       : undefined) ||
-    (code && DRAFT_ERRORS[code]) ||
-    (status === 404 ? DRAFT_ERRORS.not_found : undefined) ||
-    `Builderlab request failed (HTTP ${status}).`
+    (code && draftErrors()[code]) ||
+    (status === 404 ? draftErrors().not_found : undefined) ||
+    t(txt.requestFailed, { status })
   );
 }
 
@@ -273,13 +382,13 @@ export const draftFormOf = (draft: AgentDraft): DraftForm => ({
 export function recommendationUnavailableText(code: string) {
   switch (code) {
     case "none_allowed":
-      return "This community allows no model your organization offers.";
+      return t(txt.noneAllowed);
     case "budget_reached":
-      return "The monthly budget for models is reached.";
+      return t(txt.budget);
     case "none_available":
-      return "No model is available right now.";
+      return t(txt.noneAvailable);
     default:
-      return "No model is available for this community right now.";
+      return t(txt.noneForCommunity);
   }
 }
 
@@ -291,30 +400,25 @@ export function validateDraftForm(
   catalog?: RemoteAgentModelCatalog,
 ): DraftFormErrors {
   const errors: DraftFormErrors = {};
-  if (!AGENT_NAME.test(form.name.trim()))
-    errors.name =
-      "Use 1–64 letters, numbers, spaces, dots, hyphens or underscores.";
+  if (!AGENT_NAME.test(form.name.trim())) errors.name = t(txt.nameRule);
   const purpose = form.purpose.trim();
   if (purpose.length > MAX_DRAFT_PURPOSE)
-    errors.purpose = `Use at most ${MAX_DRAFT_PURPOSE} characters.`;
-  else if (/\p{Cc}/u.test(purpose))
-    errors.purpose = "Keep the purpose to one line.";
-  if (!form.instructions.trim())
-    errors.instructions = "Write the instructions the agent follows.";
+    errors.purpose = t(txt.atMost, { max: MAX_DRAFT_PURPOSE });
+  else if (/\p{Cc}/u.test(purpose)) errors.purpose = t(txt.purposeLine);
+  if (!form.instructions.trim()) errors.instructions = t(txt.needInstructions);
   else if (form.instructions.length > MAX_DRAFT_INSTRUCTIONS)
-    errors.instructions = `Use at most ${MAX_DRAFT_INSTRUCTIONS} characters.`;
+    errors.instructions = t(txt.atMost, { max: MAX_DRAFT_INSTRUCTIONS });
   if (
     form.channelIds.length > MAX_DRAFT_CHANNELS ||
     new Set(form.channelIds).size !== form.channelIds.length
   )
-    errors.channels = `Choose at most ${MAX_DRAFT_CHANNELS} different channels.`;
+    errors.channels = t(txt.channels, { max: MAX_DRAFT_CHANNELS });
   if (form.modelId && catalog) {
     const model = catalog.models.find((item) => item.id === form.modelId);
-    if (!model) errors.model = "This community does not offer that model.";
-    else if (model.available === false)
-      errors.model = "That model is not available right now.";
+    if (!model) errors.model = t(txt.modelNotOfferedShort);
+    else if (model.available === false) errors.model = t(txt.modelUnavailable);
     else if (!model.supportedReasoningEfforts.includes(form.reasoningEffort))
-      errors.model = "Choose a reasoning effort the model supports.";
+      errors.model = t(txt.effort);
   }
   return errors;
 }

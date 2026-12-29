@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { Button } from "../../shared/design-system/ui/Button";
 import { isWorkflowOperation } from "../../features/workflows/protocol";
 import { useState, useSyncExternalStore } from "react";
@@ -16,8 +17,8 @@ import { RefusedPin } from "../../features/messages/RefusedPin";
 function additionLabel(tags: readonly (readonly string[])[]) {
   const people = tags.filter(([tag]) => tag === "p");
   return people.length > 1
-    ? `Add ${people.length} people`
-    : `Add agent ${people[0]?.[1]?.slice(0, 12) ?? ""}`;
+    ? t(m["outbox.addPeople"], { count: people.length })
+    : t(m["outbox.addAgent"], { id: people[0]?.[1]?.slice(0, 12) ?? "" });
 }
 
 /** Delivery belongs to the session, including messages from other pages or a previous launch. */
@@ -47,8 +48,8 @@ export function OutboxStatus({
 
   return (
     <details>
-      <summary>Outbox · {operations.length} items</summary>
-      <p>Removing an item from the outbox does not delete a sent message.</p>
+      <summary>{t(m["outbox.summary"], { count: operations.length })}</summary>
+      <p>{t(m["outbox.removeNote"])}</p>
       <ul
         style={{
           maxHeight: "10rem",
@@ -60,18 +61,18 @@ export function OutboxStatus({
           <li key={item.event.id}>
             <span>
               {item.setup
-                ? "Opening agent admin setup"
+                ? t(m["outbox.openingSetup"])
                 : item.event.kind === 9000
                   ? additionLabel(item.event.tags)
                   : item.event.content.slice(0, 100)}{" "}
               ·{" "}
               {
                 {
-                  sending: "Sending",
-                  accepted: "Sent",
-                  unknown: "Unconfirmed",
-                  failed: "Not sent",
-                  seen: "Sent",
+                  sending: t(m["outbox.sending"]),
+                  accepted: t(m["outbox.sent"]),
+                  unknown: t(m["outbox.unconfirmed"]),
+                  failed: t(m["outbox.notSent"]),
+                  seen: t(m["outbox.sent"]),
                 }[item.delivery]
               }
             </span>{" "}
@@ -100,9 +101,7 @@ export function OutboxStatus({
                             tag === "p" && value ? [value] : [],
                         );
                         if (!channelId || !pubkeys.length)
-                          throw new Error(
-                            "Reopen Members to check this addition.",
-                          );
+                          throw new Error(t(m["outbox.reopenMembers"]));
                         // A stale explicit role must never overwrite a newer
                         // admission, so each person is checked again. A guest
                         // addition is retried as one, so it never sends a
@@ -137,15 +136,12 @@ export function OutboxStatus({
                     }
                   }}
                 >
-                  Retry
+                  {t(m["common.retry"])}
                 </Button>
               )}{" "}
             {item.guarded &&
               (item.delivery === "failed" || item.delivery === "unknown") && (
-                <span>
-                  Retry from the channel or agent profile after checking
-                  membership.
-                </span>
+                <span>{t(m["outbox.retryFromProfile"])}</span>
               )}{" "}
             {item.held &&
               (item.delivery === "failed" || item.delivery === "unknown") && (
@@ -176,7 +172,7 @@ export function OutboxStatus({
                     }
                   }}
                 >
-                  Remove from outbox
+                  {t(m["outbox.remove"])}
                 </Button>
               )}
           </li>

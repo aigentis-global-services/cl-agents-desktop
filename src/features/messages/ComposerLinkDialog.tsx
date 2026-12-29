@@ -6,6 +6,54 @@ import { Input } from "../../shared/design-system/ui/Input";
 import type { ComposerInputElement, ComposerLinkEdit } from "./composer-dom";
 import { Combobox } from "../../shared/design-system/ui/Combobox";
 import { composerLinkUrl } from "./composer-link";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    invalidUrl: {
+      id: "messages.linkDialog.invalidUrl",
+      defaultMessage: "Use an HTTP(S) URL or a valid colmenis:// link.",
+    },
+    oneLine: {
+      id: "messages.linkDialog.oneLine",
+      defaultMessage: "Link text must stay on one line.",
+    },
+    changedLimit: {
+      id: "messages.linkDialog.changedLimit",
+      defaultMessage:
+        "The draft changed or this link exceeds the {limit} limit. Close and try again.",
+    },
+    edit: { id: "messages.linkDialog.edit", defaultMessage: "Edit link" },
+    add: { id: "messages.linkDialog.add", defaultMessage: "Add link" },
+    changed: {
+      id: "messages.linkDialog.changed",
+      defaultMessage: "The draft changed. Close and try again.",
+    },
+    remove: { id: "messages.linkDialog.remove", defaultMessage: "Remove link" },
+    cancel: { id: "messages.linkDialog.cancel", defaultMessage: "Cancel" },
+    save: { id: "messages.linkDialog.save", defaultMessage: "Save" },
+    destination: {
+      id: "messages.linkDialog.destination",
+      defaultMessage: "Link destination",
+    },
+    browse: {
+      id: "messages.linkDialog.browse",
+      defaultMessage: "Browse destinations",
+    },
+    search: {
+      id: "messages.linkDialog.search",
+      defaultMessage: "Search destinations…",
+    },
+    empty: {
+      id: "messages.linkDialog.empty",
+      defaultMessage: "No destinations match.",
+    },
+    text: { id: "messages.linkDialog.text", defaultMessage: "Text" },
+    url: { id: "messages.linkDialog.url", defaultMessage: "URL" },
+  }),
+);
 
 export function ComposerLinkDialog({
   edit,
@@ -34,16 +82,16 @@ export function ComposerLinkDialog({
     if (disabled) return;
     const href = composerLinkUrl(url);
     if (!href) {
-      setError("Use an HTTP(S) URL or a valid colmenis:// link.");
+      setError(activeIntl().formatMessage(uiText.invalidUrl));
       return;
     }
     if (/[\r\n]/.test(text)) {
-      setError("Link text must stay on one line.");
+      setError(activeIntl().formatMessage(uiText.oneLine));
       return;
     }
     if (!edit.save(text, href)) {
       setError(
-        `The draft changed or this link exceeds the ${limitLabel} limit. Close and try again.`,
+        activeIntl().formatMessage(uiText.changedLimit, { limit: limitLabel }),
       );
       return;
     }
@@ -57,7 +105,11 @@ export function ComposerLinkDialog({
       onOpenChange={(open) => {
         if (!open) close();
       }}
-      title={edit.existing ? "Edit link" : "Add link"}
+      title={
+        edit.existing
+          ? activeIntl().formatMessage(uiText.edit)
+          : activeIntl().formatMessage(uiText.add)
+      }
       initialFocus={edit.text ? urlInput : textInput}
       finalFocus={finalFocus}
       actions={
@@ -67,20 +119,22 @@ export function ComposerLinkDialog({
               disabled={disabled}
               onClick={() => {
                 if (edit.remove()) close();
-                else setError("The draft changed. Close and try again.");
+                else setError(activeIntl().formatMessage(uiText.changed));
               }}
             >
-              Remove link
+              {activeIntl().formatMessage(uiText.remove)}
             </Button>
           )}
-          <Button onClick={close}>Cancel</Button>
+          <Button onClick={close}>
+            {activeIntl().formatMessage(uiText.cancel)}
+          </Button>
           <Button
             variant="prominent"
             type="submit"
             form={formId}
             disabled={disabled || !url.trim()}
           >
-            Save
+            {activeIntl().formatMessage(uiText.save)}
           </Button>
         </>
       }
@@ -107,11 +161,11 @@ export function ComposerLinkDialog({
             }}
           >
             <Combobox.Control
-              label="Link destination"
-              triggerLabel="Browse destinations"
-              placeholder="Search destinations…"
+              label={activeIntl().formatMessage(uiText.destination)}
+              triggerLabel={activeIntl().formatMessage(uiText.browse)}
+              placeholder={activeIntl().formatMessage(uiText.search)}
             />
-            <Combobox.Popup empty="No destinations match.">
+            <Combobox.Popup empty={activeIntl().formatMessage(uiText.empty)}>
               <Combobox.List>
                 {(item) => (
                   <Combobox.Item key={item.href} value={item}>
@@ -122,7 +176,7 @@ export function ComposerLinkDialog({
             </Combobox.Popup>
           </Combobox.Root>
         )}
-        <Field label="Text">
+        <Field label={activeIntl().formatMessage(uiText.text)}>
           <Input
             ref={textInput}
             value={text}
@@ -131,7 +185,10 @@ export function ComposerLinkDialog({
             autoComplete="off"
           />
         </Field>
-        <Field label="URL" error={error || undefined}>
+        <Field
+          label={activeIntl().formatMessage(uiText.url)}
+          error={error || undefined}
+        >
           <Input
             ref={urlInput}
             value={url}

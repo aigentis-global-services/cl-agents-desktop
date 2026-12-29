@@ -15,6 +15,39 @@ import {
   type History,
 } from "./agent-config-history";
 import type { Agents, ConfigHistory } from "./service";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    previous: {
+      id: "agents.configHistoryRow.previous",
+      defaultMessage: "Previous versions",
+    },
+    loading: {
+      id: "agents.configHistoryRow.loading",
+      defaultMessage: "Loading versions…",
+    },
+    unavailable: {
+      id: "agents.configHistoryRow.unavailable",
+      defaultMessage: "Version count unavailable",
+    },
+    count: {
+      id: "agents.configHistoryRow.count",
+      defaultMessage:
+        "{count, plural, one {#{more} version} other {#{more} versions}}",
+    },
+    settings: {
+      id: "agents.configHistoryRow.settings",
+      defaultMessage: "Settings",
+    },
+    instructions: {
+      id: "agents.configHistoryRow.instructions",
+      defaultMessage: "Instructions",
+    },
+  }),
+);
 
 /** One settings disclosure; each track keeps its existing history owner. */
 export function AgentConfigHistoryRow({
@@ -89,10 +122,13 @@ export function ConfigHistoryRow({
   const summary = tracks.some(
     (track) => !track || (!track.next && !track.failed),
   )
-    ? "Loading versions…"
+    ? t(txt.loading)
     : tracks.some((track) => track?.failed)
-      ? "Version count unavailable"
-      : `${count.toLocaleString()}${tracks.some((track) => !track?.done) ? "+" : ""} ${count === 1 ? "version" : "versions"}`;
+      ? t(txt.unavailable)
+      : t(txt.count, {
+          count,
+          more: tracks.some((track) => !track?.done) ? "+" : "",
+        });
   const revisions = history.sides
     .flatMap((track) => {
       const loaded = counts[track.side];
@@ -120,19 +156,21 @@ export function ConfigHistoryRow({
           value: "Previous versions",
           title: (
             <span className="flex items-center justify-between gap-3 text-body-sm text-left">
-              <span>Previous versions</span>
+              <span>{t(txt.previous)}</span>
               <span className="text-secondary">{summary}</span>
             </span>
           ),
           content: (
             <div className="grid gap-2">
-              <ol className={styles.list} aria-label="Previous versions">
+              <ol className={styles.list} aria-label={t(txt.previous)}>
                 {revisions.map(({ track, event }) => (
                   <AgentConfigVersionRow
                     key={`${track.side}/${event.id}`}
                     event={event}
                     label={
-                      track.side === "settings" ? "Settings" : "Instructions"
+                      track.side === "settings"
+                        ? t(txt.settings)
+                        : t(txt.instructions)
                     }
                     head={track.head}
                     expected={track.expected}
@@ -150,7 +188,9 @@ export function ConfigHistoryRow({
                   key={`${expected.channel}/${expected.d}`}
                   selected={selected?.side === side ? selected.id : undefined}
                   onSelect={(id) => setSelected(id ? { side, id } : undefined)}
-                  title={side === "settings" ? "Settings" : "Instructions"}
+                  title={
+                    side === "settings" ? t(txt.settings) : t(txt.instructions)
+                  }
                   expected={expected}
                   head={head}
                   version={version}

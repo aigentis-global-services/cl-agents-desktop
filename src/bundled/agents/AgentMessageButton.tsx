@@ -10,6 +10,29 @@ import type { PageNavigation } from "../../features/navigation/service";
 import { useRelayConnection } from "../../features/relay/react";
 import type { RelayData } from "../../features/relay/service";
 import { Button } from "../../shared/design-system/ui/Button";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "../../features/agents/text";
+
+const txt = plain(
+  defineMessages({
+    loading: {
+      id: "agents.messageButton.loading",
+      defaultMessage: "Agent details are still loading. Try again.",
+    },
+    unavailable: {
+      id: "agents.messageButton.unavailable",
+      defaultMessage:
+        "This agent is unavailable in this community. Refresh its details and try again.",
+    },
+    openFailed: {
+      id: "agents.messageButton.openFailed",
+      defaultMessage: "Could not open the conversation. Try again.",
+    },
+    message: { id: "agents.messageButton.message", defaultMessage: "Message" },
+    retry: { id: "agents.messageButton.retry", defaultMessage: "Retry" },
+  }),
+);
 
 /** Open your DM with the agent, or a draft to them, without sending a message. */
 export function AgentMessageButton({
@@ -80,9 +103,7 @@ export function AgentMessageButton({
       )
         throw new Error(
           choices.error ??
-            (choices.pending
-              ? "Agent details are still loading. Try again."
-              : "This agent is unavailable in this community. Refresh its details and try again."),
+            (choices.pending ? t(txt.loading) : t(txt.unavailable)),
         );
       const destination = await messagePerson(
         session,
@@ -110,11 +131,7 @@ export function AgentMessageButton({
       );
     } catch (reason) {
       if (!controller.signal.aborted)
-        setError(
-          reason instanceof Error
-            ? reason.message
-            : "Could not open the conversation. Try again.",
-        );
+        setError(reason instanceof Error ? reason.message : t(txt.openFailed));
     } finally {
       navigation?.signal.removeEventListener("abort", abort);
       if (attempt.current === controller) attempt.current = null;
@@ -131,7 +148,7 @@ export function AgentMessageButton({
         loading={opening}
         onClick={() => void open()}
       >
-        Message
+        {t(txt.message)}
       </Button>
       {error && (
         <p role="alert" className="m-0 text-body-sm text-danger">
@@ -142,7 +159,7 @@ export function AgentMessageButton({
             disabled={!available || opening}
             onClick={() => void open(true)}
           >
-            Retry
+            {t(txt.retry)}
           </Button>
         </p>
       )}

@@ -17,6 +17,7 @@ import { MessageTimestamp, useMessageTimeVisible } from "./MessageTimestamp";
 import { useReferenceDirectory } from "./ReferenceText";
 import { useActivityFocusHandoff } from "./use-activity-focus-handoff";
 import styles from "./Messages.module.css";
+import { formatList } from "../../i18n/format";
 
 /** One line for a run of relayed messages, in the shape of each relayed line:
  * the latest one, where they came from and how many more. Opening it lists
@@ -92,9 +93,7 @@ export function RelayedRunPreview({
       ? `${excerpt.slice(0, 279).join("")}…`
       : excerpt.join("");
   const more = run.relayed.length - 1;
-  const names = new Intl.ListFormat(undefined, { type: "conjunction" }).format(
-    named.map((agent) => agent.name),
-  );
+  const names = formatList(named.map((agent) => agent.name));
   const from = chatLabel
     ? ` from ${chatLabel}`
     : sameSource

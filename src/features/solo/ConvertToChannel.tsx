@@ -27,7 +27,7 @@ import {
   type ChatConversion,
 } from "./conversion";
 import {
-  SOLO_ACCESS_DISCLOSURE,
+  soloAccessDisclosure,
   SOLO_LABEL,
   soloLabels,
   soloRetainedAccessWarning,
@@ -42,6 +42,67 @@ import {
 import { channelIcon } from "../channels/channel-icon";
 import { ChannelTextField } from "../../bundled/channels/ChannelTextField";
 import styles from "./ConvertToChannel.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    inProgress: {
+      id: "solo.convert.inProgress",
+      defaultMessage: "Conversion is already in progress in another view.",
+    },
+    changed: {
+      id: "solo.convert.settingsChanged",
+      defaultMessage:
+        "Channel settings changed. Reload details before continuing.",
+    },
+    converted: {
+      id: "solo.convert.converted",
+      defaultMessage: "Converted to channel.",
+    },
+    title: { id: "solo.convert.title", defaultMessage: "Convert to channel" },
+    description: {
+      id: "solo.convert.description",
+      defaultMessage:
+        "Change this chat to a channel. It keeps its workspace, history, Canvas, members and lifetime.",
+    },
+    close: { id: "solo.convert.close", defaultMessage: "Close" },
+    cancel: { id: "solo.convert.cancel", defaultMessage: "Cancel" },
+    finish: { id: "solo.convert.finish", defaultMessage: "Finish conversion" },
+    check: { id: "solo.convert.check", defaultMessage: "Check status" },
+    access: {
+      id: "solo.convert.generalAccess",
+      defaultMessage: "General access",
+    },
+    finishToReturn: {
+      id: "solo.convert.finishToReturn",
+      defaultMessage:
+        "Channel converted. Finish to return to the conversation.",
+    },
+    loading: {
+      id: "solo.convert.loading",
+      defaultMessage: "Loading chat details…",
+    },
+    noPermission: {
+      id: "solo.convert.noPermission",
+      defaultMessage: "You don’t have permission to convert this chat.",
+    },
+    onlySolo: {
+      id: "solo.convert.onlySolo",
+      defaultMessage: "Only a Solo chat can be converted.",
+    },
+    finishChange: {
+      id: "solo.convert.finishChange",
+      defaultMessage:
+        "Finish the existing channel details change before converting.",
+    },
+    reload: {
+      id: "solo.convert.reload",
+      defaultMessage: "Reload chat details",
+    },
+  }),
+);
 
 /** Presentation gating only; fresh signed details authorize the actual write. */
 export function canConvertToChannel(
@@ -219,7 +280,7 @@ export function ConvertToChannel({
         if (!active.aborted) acceptDetails(next);
       } else {
         if (chatConversion(session, id)?.running)
-          throw new Error("Conversion is already in progress in another view.");
+          throw new Error(activeIntl().formatMessage(copy.inProgress));
         if (
           action !== "finish" &&
           (!base ||
@@ -249,9 +310,7 @@ export function ConvertToChannel({
               setBase(fresh);
               if (!details.snapshot(id))
                 updateChatConversion(session, id, undefined);
-              throw new Error(
-                "Channel settings changed. Reload details before continuing.",
-              );
+              throw new Error(activeIntl().formatMessage(copy.changed));
             }
           } else if (base)
             await applySharedChannelDetails(
@@ -267,7 +326,7 @@ export function ConvertToChannel({
         active.throwIfAborted();
         updateChatConversion(session, id, undefined);
         if (!active.aborted) {
-          notify("Converted to channel.", "success");
+          notify(activeIntl().formatMessage(copy.converted), "success");
           completed.current = true;
           setOpen(false);
         }
@@ -302,16 +361,16 @@ export function ConvertToChannel({
         if (completed.current && !signal?.aborted) onConverted?.();
       }}
       initialFocus={cancel}
-      title="Convert to channel"
+      title={activeIntl().formatMessage(copy.title)}
       size="compact"
       footerGap="compact"
       description={
         base?.visibility === "private" && selectedAccess !== "private"
-          ? SOLO_ACCESS_DISCLOSURE
+          ? soloAccessDisclosure()
           : (base &&
               selectedAccess === "private" &&
               soloRetainedAccessWarning(base)) ||
-            "Change this chat to a channel. It keeps its workspace, history, Canvas, members and lifetime."
+            activeIntl().formatMessage(copy.description)
       }
       onOpenChange={(open) => {
         if (!open) setOpen(false);
@@ -321,7 +380,9 @@ export function ConvertToChannel({
       actions={
         <>
           <Button ref={cancel} onClick={() => setOpen(false)} disabled={busy}>
-            {converted ? "Close" : "Cancel"}
+            {converted
+              ? activeIntl().formatMessage(copy.close)
+              : activeIntl().formatMessage(copy.cancel)}
           </Button>
           {canFinish ? (
             <Button
@@ -329,14 +390,14 @@ export function ConvertToChannel({
               disabled={busy || !!receipt?.running || !!signal?.aborted}
               onClick={() => void run("finish")}
             >
-              Finish conversion
+              {activeIntl().formatMessage(copy.finish)}
             </Button>
           ) : attempt?.status === "unconfirmed" && matchingAttempt ? (
             <Button
               disabled={busy || !!receipt?.running || !!signal?.aborted}
               onClick={() => void run("check")}
             >
-              Check status
+              {activeIntl().formatMessage(copy.check)}
             </Button>
           ) : (
             <Button
@@ -352,7 +413,7 @@ export function ConvertToChannel({
                 !!signal?.aborted
               }
             >
-              Convert to channel
+              {activeIntl().formatMessage(copy.title)}
             </Button>
           )}
         </>
@@ -377,7 +438,7 @@ export function ConvertToChannel({
           onChange={setName}
         />
         <Select
-          label="General access"
+          label={activeIntl().formatMessage(copy.access)}
           variant="field"
           value={selectedAccess}
           groups={[{ label: "", options: Object.values(generalAccessOptions) }]}
@@ -391,21 +452,19 @@ export function ConvertToChannel({
         />
       </form>
       {converted && (
-        <p role="status">
-          Channel converted. Finish to return to the conversation.
-        </p>
+        <p role="status">{activeIntl().formatMessage(copy.finishToReturn)}</p>
       )}
-      {!base && !error && <p role="status">Loading chat details…</p>}
+      {!base && !error && (
+        <p role="status">{activeIntl().formatMessage(copy.loading)}</p>
+      )}
       {base && !base.canEdit && !canFinish && (
-        <p role="status">You don’t have permission to convert this chat.</p>
+        <p role="status">{activeIntl().formatMessage(copy.noPermission)}</p>
       )}
       {base?.canEdit && !eligible && !matchingAttempt && !canFinish && (
-        <p role="status">Only a Solo chat can be converted.</p>
+        <p role="status">{activeIntl().formatMessage(copy.onlySolo)}</p>
       )}
       {attempt && !matchingAttempt && !converted && (
-        <p role="status">
-          Finish the existing channel details change before converting.
-        </p>
+        <p role="status">{activeIntl().formatMessage(copy.finishChange)}</p>
       )}
       {error && <p role="alert">{error}</p>}
       {error && !converted && (
@@ -413,7 +472,7 @@ export function ConvertToChannel({
           disabled={busy || !!signal?.aborted}
           onClick={() => void run("reload")}
         >
-          Reload chat details
+          {activeIntl().formatMessage(copy.reload)}
         </Button>
       )}
     </Dialog>

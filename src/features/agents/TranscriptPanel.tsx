@@ -15,6 +15,23 @@ import { ActivityTranscript } from "./ActivityTranscript";
 import type { Transcript, TranscriptTurn } from "./activity-transcript";
 import { AgentsContext } from "./react";
 import type { AgentViewProps } from "./service";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    title: { id: "agents.transcriptPanel.title", defaultMessage: "Transcript" },
+    refresh: {
+      id: "agents.transcriptPanel.refresh",
+      defaultMessage: "Refresh transcript",
+    },
+    refreshing: {
+      id: "agents.transcriptPanel.refreshing",
+      defaultMessage: "Refreshing transcript…",
+    },
+  }),
+);
 
 /** How long after a read an open transcript is read again while its agent
  * works. */
@@ -408,12 +425,12 @@ export function TranscriptPanel<T extends Transcript>({
     <div className={activityStyles.transcript} data-transcript>
       <div className={activityStyles.transcriptHeader} data-transcript-header>
         <InlineHeader
-          title="Transcript"
+          title={t(txt.title)}
           actions={
             <IconButton
               hint="familiar"
-              aria-label="Refresh transcript"
-              title="Refresh transcript"
+              aria-label={t(txt.refresh)}
+              title={t(txt.refresh)}
               onClick={refresh}
               icon={<ArrowsClockwiseIcon size="1rem" aria-hidden="true" />}
             />
@@ -422,7 +439,7 @@ export function TranscriptPanel<T extends Transcript>({
       </div>
       <LoadingRegion
         pending={loading}
-        label={transcript === undefined ? reading : "Refreshing transcript…"}
+        label={transcript === undefined ? reading : t(txt.refreshing)}
         statusVisibility={
           transcript === undefined ? "visible" : "screen-reader"
         }

@@ -22,6 +22,100 @@ import messages from "../messages/Messages.module.css";
 import { AgentsContext, useAgents, useAgent } from "./react";
 import type { PortableAgent } from "./native";
 import type { Agents, RegisteredAgentType } from "./service";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    dismissFailed: {
+      id: "agents.connectionSetup.dismissFailed",
+      defaultMessage: "Could not save dismissal. Try again.",
+    },
+    dismiss: {
+      id: "agents.connectionSetup.dismiss",
+      defaultMessage: "Dismiss",
+    },
+    preview: {
+      id: "agents.connectionSetup.preview",
+      defaultMessage: "Preview only. No agent was imported.",
+    },
+    title: {
+      id: "agents.connectionSetup.title",
+      defaultMessage: "Agent connection setup",
+    },
+    dismissFor: {
+      id: "agents.connectionSetup.dismissFor",
+      defaultMessage: "Dismiss connection setup for {name}",
+    },
+    connected: {
+      id: "agents.connectionSetup.connected",
+      defaultMessage: "{name} connected",
+    },
+    connect: {
+      id: "agents.connectionSetup.connect",
+      defaultMessage: "Connect {name}",
+    },
+    choosePreview: {
+      id: "agents.connectionSetup.choosePreview",
+      defaultMessage: "Choose a harness to import this agent.",
+    },
+    sendReply: {
+      id: "agents.connectionSetup.sendReply",
+      defaultMessage:
+        "Send “{reply}” to {name} in your original message’s thread.",
+    },
+    sendMessage: {
+      id: "agents.connectionSetup.sendMessage",
+      defaultMessage: "Send a message to continue your conversation.",
+    },
+    review: {
+      id: "agents.connectionSetup.review",
+      defaultMessage:
+        "Review the settings to import this agent and continue your conversation.",
+    },
+    chooseContinue: {
+      id: "agents.connectionSetup.chooseContinue",
+      defaultMessage: "Choose a harness to continue.",
+    },
+    stopOld: {
+      id: "agents.connectionSetup.stopOld",
+      defaultMessage:
+        "Stop this agent in old Colmenis before connecting, so only one app replies.",
+    },
+    harness: {
+      id: "agents.connectionSetup.harness",
+      defaultMessage: "Harness",
+    },
+    chooseHarness: {
+      id: "agents.connectionSetup.chooseHarness",
+      defaultMessage: "Choose harness",
+    },
+    connecting: {
+      id: "agents.connectionSetup.connecting",
+      defaultMessage: "Connecting…",
+    },
+    connectButton: {
+      id: "agents.connectionSetup.connectButton",
+      defaultMessage: "Connect",
+    },
+    queued: {
+      id: "agents.connectionSetup.queued",
+      defaultMessage: "Follow-up queued",
+    },
+    sending: {
+      id: "agents.connectionSetup.sending",
+      defaultMessage: "Sending…",
+    },
+    askRespond: {
+      id: "agents.connectionSetup.askRespond",
+      defaultMessage: "Ask {name} to respond",
+    },
+  }),
+);
+
+/** Sent to the agent, which reads it: it stays English (D114). */
+const RESPOND_REQUEST = "Please respond to my message above.";
 
 export function connectionDraft(
   candidate: PortableAgent,
@@ -301,13 +395,13 @@ function Candidate({
       scope={session.scope}
       onDismiss={() => {
         if (!writeView(session.scope, dismissalKey, true))
-          notify("Could not save dismissal. Try again.", "error");
+          notify(t(txt.dismissFailed), "error");
       }}
       onStart={() => setPhase("pending")}
       onFinish={(success, error) => {
         if (error)
           notify(error, "error", {
-            label: "Dismiss",
+            label: t(txt.dismiss),
             onClick() {},
             timeout: Infinity,
           });
@@ -319,7 +413,7 @@ function Candidate({
               session.messages.reply(
                 message.channelId,
                 message.threadRootId ?? message.id,
-                "Please respond to my message above.",
+                RESPOND_REQUEST,
                 [peer],
                 [],
                 message.id,
@@ -387,7 +481,7 @@ export function AgentConnectionForm({
   const connect = async () => {
     if (!type || !draft || pending || !configurationReady) return;
     if (preview) {
-      setError("Preview only. No agent was imported.");
+      setError(t(txt.preview));
       return;
     }
     setPending(true);
@@ -426,7 +520,7 @@ export function AgentConnectionForm({
     }
   };
   return (
-    <section aria-label="Agent connection setup" data-agent-connection-setup="">
+    <section aria-label={t(txt.title)} data-agent-connection-setup="">
       <div className={messages.message}>
         <div className={messages.messageBody}>
           <div className="w-full max-w-xl">
@@ -447,7 +541,7 @@ export function AgentConnectionForm({
                       size="sm"
                       variant="ghost"
                       disabled={pending}
-                      aria-label={`Dismiss connection setup for ${candidate.name}`}
+                      aria-label={t(txt.dismissFor, { name: candidate.name })}
                       icon={<XIcon size={18} aria-hidden="true" />}
                       onClick={onDismiss}
                     />
@@ -456,32 +550,34 @@ export function AgentConnectionForm({
                 <div className="flex flex-col gap-1">
                   <h3 className="m-0 text-label">
                     {done
-                      ? `${candidate.name} connected`
-                      : `Connect ${candidate.name}`}
+                      ? t(txt.connected, { name: candidate.name })
+                      : t(txt.connect, { name: candidate.name })}
                   </h3>
                   <p className="m-0 text-body-sm text-subtle">
                     {preview
-                      ? "Choose a harness to import this agent."
+                      ? t(txt.choosePreview)
                       : done
                         ? onSendAgain
-                          ? `Send “Please respond to my message above.” to ${candidate.name} in your original message’s thread.`
-                          : "Send a message to continue your conversation."
+                          ? t(txt.sendReply, {
+                              reply: RESPOND_REQUEST,
+                              name: candidate.name,
+                            })
+                          : t(txt.sendMessage)
                         : type
-                          ? "Review the settings to import this agent and continue your conversation."
-                          : "Choose a harness to continue."}
-                    {!done &&
-                      " Stop this agent in old Colmenis before connecting, so only one app replies."}
+                          ? t(txt.review)
+                          : t(txt.chooseContinue)}
+                    {!done && ` ${t(txt.stopOld)}`}
                   </p>
                 </div>
                 {!done && (
                   <>
                     <div className="flex max-w-full flex-col items-start gap-3">
                       <Select
-                        label="Harness"
+                        label={t(txt.harness)}
                         variant="compact"
                         appearance="inverted"
                         size="sm"
-                        placeholder="Choose harness"
+                        placeholder={t(txt.chooseHarness)}
                         value={type?.key ?? ""}
                         disabled={pending}
                         onValueChange={(key) => {
@@ -533,7 +629,7 @@ export function AgentConnectionForm({
                         }
                         onClick={() => void connect()}
                       >
-                        {pending ? "Connecting…" : "Connect"}
+                        {pending ? t(txt.connecting) : t(txt.connectButton)}
                       </Button>
                     </div>
                   </>
@@ -547,10 +643,10 @@ export function AgentConnectionForm({
                       onClick={() => void sendAgain()}
                     >
                       {sentAgain
-                        ? "Follow-up queued"
+                        ? t(txt.queued)
                         : pending
-                          ? "Sending…"
-                          : `Ask ${candidate.name} to respond`}
+                          ? t(txt.sending)
+                          : t(txt.askRespond, { name: candidate.name })}
                     </Button>
                   </div>
                 )}

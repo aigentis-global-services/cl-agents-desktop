@@ -11,6 +11,23 @@ import {
 import { uncropped } from "../../features/profiles/avatar-upload";
 import { AgentAvatarPicker, type AvatarSelection } from "./AgentAvatarPicker";
 import styles from "./AgentCreate.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "../../features/agents/text";
+
+const txt = plain(
+  defineMessages({
+    title: {
+      id: "agents.identityDialog.title",
+      defaultMessage: "Change avatar",
+    },
+    remove: {
+      id: "agents.identityDialog.remove",
+      defaultMessage: "Remove avatar",
+    },
+    save: { id: "agents.identityDialog.save", defaultMessage: "Save changes" },
+  }),
+);
 
 /** Avatar edits use creation's picker and only publish on Save. */
 export function AgentIdentityDialog({
@@ -66,7 +83,7 @@ export function AgentIdentityDialog({
   return (
     <Dialog
       open
-      title="Change avatar"
+      title={t(txt.title)}
       description={
         community ? (
           <AgentCommunityScope
@@ -103,7 +120,7 @@ export function AgentIdentityDialog({
               setError("");
             }}
           >
-            Remove avatar
+            {t(txt.remove)}
           </Button>
         )
       }
@@ -115,7 +132,7 @@ export function AgentIdentityDialog({
           loading={pending}
           disabled={pending || avatarBusy || !changed}
         >
-          Save changes
+          {t(txt.save)}
         </Button>
       }
     >

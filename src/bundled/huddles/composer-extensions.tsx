@@ -14,12 +14,28 @@ import { mentionQuery } from "../mentions/mention-query";
 import { ChannelCompletion } from "../channels/ChannelCompletion";
 import { channelQuery } from "../channels/channel-query";
 import { ResourcePicker } from "../repos/ResourcePicker";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    emoji: { id: "huddles.extEmoji", defaultMessage: "Emoji" },
+    mentions: { id: "huddles.extMentions", defaultMessage: "Mentions" },
+    issues: {
+      id: "huddles.extIssues",
+      defaultMessage: "Issues and pull requests",
+    },
+    mention: { id: "huddles.extMention", defaultMessage: "Mention" },
+    channel: { id: "huddles.extChannel", defaultMessage: "Channel" },
+  }),
+);
 
 /** Native companions reuse bundled tools only while their main-app contribution is enabled. */
 const tools = (gifRequests?: GifRequests): Record<string, ComposerTool> => ({
   "colmenis.emoji/picker": {
     id: "picker",
-    title: "Emoji",
+    title: activeIntl().formatMessage(messages.emoji),
     component: ({ session, scope, disabled, insertText }) => (
       <EmojiPicker
         session={session}
@@ -32,7 +48,7 @@ const tools = (gifRequests?: GifRequests): Record<string, ComposerTool> => ({
   },
   "colmenis.mentions/picker": {
     id: "picker",
-    title: "Mentions",
+    title: activeIntl().formatMessage(messages.mentions),
     order: -10,
     component: ({
       session,
@@ -54,28 +70,28 @@ const tools = (gifRequests?: GifRequests): Record<string, ComposerTool> => ({
   },
   "colmenis.repos/resources": {
     id: "resources",
-    title: "Issues and pull requests",
+    title: activeIntl().formatMessage(messages.issues),
     component: ResourcePicker,
   },
 });
 const completions: Record<string, ComposerCompletion> = {
   "colmenis.emoji/typeahead": {
     id: "typeahead",
-    title: "Emoji",
+    title: activeIntl().formatMessage(messages.emoji),
     order: 0,
     match: ({ text, start }) => emojiQuery(text, start),
     component: EmojiCompletion,
   },
   "colmenis.mentions/typeahead": {
     id: "typeahead",
-    title: "Mention",
+    title: activeIntl().formatMessage(messages.mention),
     order: -10,
     match: ({ text, start }) => mentionQuery(text, start),
     component: MentionCompletion,
   },
   "colmenis.channels/channel-typeahead": {
     id: "channel-typeahead",
-    title: "Channel",
+    title: activeIntl().formatMessage(messages.channel),
     match: ({ text, start }) => channelQuery(text, start),
     component: ChannelCompletion,
   },

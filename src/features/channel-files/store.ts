@@ -3,6 +3,18 @@ import type { ChannelFiles } from "./client";
 import { fileChange, type FileChange } from "./events";
 import { within } from "./paths";
 import type { FileEntry, FileSettings } from "./types";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    unavailable: {
+      id: "channelFiles.store.unavailable",
+      defaultMessage: "Files are unavailable right now.",
+    },
+  }),
+);
 
 export type Loadable<T> =
   | Readonly<{ status: "loading"; value?: T | undefined }>
@@ -40,7 +52,9 @@ type Entry<T> = {
 };
 
 const messageOf = (error: unknown) =>
-  error instanceof Error ? error.message : "Files are unavailable right now.";
+  error instanceof Error
+    ? error.message
+    : activeIntl().formatMessage(uiText.unavailable);
 
 /** One keyed, observable, reloadable value. */
 function resource<T>(

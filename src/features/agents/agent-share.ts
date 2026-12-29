@@ -19,6 +19,86 @@ import {
   AGENT_SNAPSHOT_FORMAT,
   LEGACY_AGENT_SNAPSHOT_CHUNK,
 } from "../../shared/wire-format";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    catalogCannot: {
+      id: "agents.shareService.catalogCannot",
+      defaultMessage: "This community cannot update catalog sharing.",
+    },
+    tryAgain: {
+      id: "agents.shareService.tryAgain",
+      defaultMessage: "Try again.",
+    },
+    stillListed: {
+      id: "agents.shareService.stillListed",
+      defaultMessage: "Its catalog share is still listed. Try again.",
+    },
+    tooLarge: {
+      id: "agents.shareService.tooLarge",
+      defaultMessage: "Snapshot exceeds the size limit.",
+    },
+    invalidPng: {
+      id: "agents.shareService.invalidPng",
+      defaultMessage: "Invalid PNG snapshot.",
+    },
+    invalidJson: {
+      id: "agents.shareService.invalidJson",
+      defaultMessage: "Invalid snapshot JSON.",
+    },
+    badFormat: {
+      id: "agents.shareService.badFormat",
+      defaultMessage: "Unsupported snapshot format.",
+    },
+    badVersion: {
+      id: "agents.shareService.badVersion",
+      defaultMessage: "Unsupported snapshot version.",
+    },
+    nameRequired: {
+      id: "agents.shareService.nameRequired",
+      defaultMessage: "Display name is required",
+    },
+    displayName: {
+      id: "agents.shareService.displayName",
+      defaultMessage: "Display name",
+    },
+    instructionsLabel: {
+      id: "agents.shareService.instructionsLabel",
+      defaultMessage: "Agent instructions",
+    },
+    credential: {
+      id: "agents.shareService.credential",
+      defaultMessage:
+        "Portable configuration appears to contain a credential. Remove it before sharing or exporting.",
+    },
+    prohibited: {
+      id: "agents.shareService.prohibited",
+      defaultMessage:
+        "{label} contains prohibited invisible or formatting character U+{code}",
+    },
+    nameTooLong: {
+      id: "agents.shareService.nameTooLong",
+      defaultMessage: "Display name is too long ({count} characters, max 128)",
+    },
+    instructionsTooLong: {
+      id: "agents.shareService.instructionsTooLong",
+      defaultMessage:
+        "Agent instructions are too long ({count} bytes, max {max})",
+    },
+    notShareable: {
+      id: "agents.shareService.notShareable",
+      defaultMessage:
+        "Agent ''{name}'' uses a runtime that cannot be shared with the community catalog.",
+    },
+    noChunk: {
+      id: "agents.shareService.noChunk",
+      defaultMessage: "PNG does not contain a {chunk} tEXt chunk.",
+    },
+  }),
+);
 
 /** A shared agent apart from who shared it. */
 export type SharedDefinition = Omit<SharedAgent, "id" | "owner">;
@@ -86,7 +166,14 @@ function visible(value: string, label: string, layout: boolean) {
       (ignorable(char) && !emoji)
     )
       throw new Error(
-        `${label} contains prohibited invisible or formatting character U+${char.codePointAt(0)?.toString(16).toUpperCase().padStart(4, "0")}`,
+        t(txt.prohibited, {
+          label,
+          code: char
+            .codePointAt(0)
+            ?.toString(16)
+            .toUpperCase()
+            .padStart(4, "0"),
+        }),
       );
   });
 }
@@ -94,15 +181,14 @@ function visible(value: string, label: string, layout: boolean) {
 /** Refuses a name or instructions aigentis-global-services/cl-agents-core would refuse. */
 export function checkText(name: string, instructions: string) {
   const chars = Array.from(name).length;
-  if (chars > 128)
-    throw new Error(`Display name is too long (${chars} characters, max 128)`);
+  if (chars > 128) throw new Error(t(txt.nameTooLong, { count: chars }));
   const bytes = new TextEncoder().encode(instructions).length;
   if (bytes > 64 * 1024)
     throw new Error(
-      `Agent instructions are too long (${bytes} bytes, max ${64 * 1024})`,
+      t(txt.instructionsTooLong, { count: bytes, max: 64 * 1024 }),
     );
-  visible(name, "Display name", false);
-  visible(instructions, "Agent instructions", true);
+  visible(name, t(txt.displayName), false);
+  visible(instructions, t(txt.instructionsLabel), true);
 }
 
 const https = (value: unknown) => {
@@ -125,9 +211,7 @@ export function shareable(
   if (agent.configProblem) throw new Error(agent.configProblem);
   const shared = type?.exportShared?.(agent.config);
   if (!type || !shared)
-    throw new Error(
-      `Agent '${agent.name}' uses a runtime that cannot be shared with the community catalog.`,
-    );
+    throw new Error(t(txt.notShareable, { name: agent.name }));
   const instructions = type.carry?.(agent.config).instructions ?? "";
   checkText(agent.name, instructions);
   // A query or fragment can carry a token, so such a picture stays behind
@@ -153,9 +237,7 @@ export function shareable(
       .filter(Boolean)
       .some(credentialLike)
   )
-    throw new Error(
-      "Portable configuration appears to contain a credential. Remove it before sharing or exporting.",
-    );
+    throw new Error(t(txt.credential));
   return definition;
 }
 
@@ -218,7 +300,7 @@ export async function publishShare(
 ): Promise<EventData> {
   const outbox = session.outbox;
   if (!outbox?.supports(AGENT_CATALOG_KIND))
-    throw new Error("This community cannot update catalog sharing.");
+    throw new Error(t(txt.catalogCannot));
   await outbox.ready();
   signal.throwIfAborted();
   const id = outbox.send(
@@ -232,8 +314,8 @@ export async function publishShare(
     () => !signal.aborted,
   );
   const sent = outbox.snapshot().find((item) => item.event.id === id)?.event;
-  if (!sent) throw new Error("Try again.");
-  await delivered(outbox, id, signal, "Try again.");
+  if (!sent) throw new Error(t(txt.tryAgain));
+  await delivered(outbox, id, signal, t(txt.tryAgain));
   await outbox.dismiss(id);
   return sent;
 }
@@ -251,7 +333,7 @@ export async function unshare(
   if (!head || !isShared(head)) return;
   await publishShare(session, pubkey, head.content, false, head, signal);
   if (isShared(await catalogHead(session, owner, pubkey, signal)))
-    throw new Error("Its catalog share is still listed. Try again.");
+    throw new Error(t(txt.stillListed));
 }
 
 /** A buzz-agent-snapshot v1 `.agent.json` without memory. */
@@ -314,8 +396,7 @@ export function snapshotPng(
   chunk.set(typed, 4);
   view.setUint32(typed.length + 4, crc32(typed));
   const png = cleanPng(artwork, chunk);
-  if (png.size > MAX_PNG_BYTES)
-    throw new Error("Snapshot exceeds the size limit.");
+  if (png.size > MAX_PNG_BYTES) throw new Error(t(txt.tooLarge));
   return png;
 }
 
@@ -327,7 +408,7 @@ function pngManifest(bytes: Uint8Array): Uint8Array {
   try {
     chunks = pngChunks(bytes);
   } catch {
-    throw new Error("Invalid PNG snapshot.");
+    throw new Error(t(txt.invalidPng));
   }
   let found: { payload: Uint8Array; keyword: Uint8Array } | undefined;
   for (const { kind, payload } of chunks) {
@@ -340,17 +421,14 @@ function pngManifest(bytes: Uint8Array): Uint8Array {
       break;
     }
   }
-  if (!found)
-    throw new Error(
-      `PNG does not contain a ${AGENT_SNAPSHOT_CHUNK} tEXt chunk.`,
-    );
+  if (!found) throw new Error(t(txt.noChunk, { chunk: AGENT_SNAPSHOT_CHUNK }));
   try {
     const encoded = decoder.decode(
       found.payload.subarray(found.keyword.length),
     );
     return bytesOf(atob(encoded));
   } catch {
-    throw new Error("Invalid PNG snapshot.");
+    throw new Error(t(txt.invalidPng));
   }
 }
 
@@ -361,21 +439,21 @@ export async function readSnapshot(file: Blob): Promise<SharedDefinition> {
   const head = new Uint8Array(await file.slice(0, PNG.length).arrayBuffer());
   const png = PNG.every((byte, i) => head[i] === byte);
   if (file.size > (png ? MAX_PNG_BYTES : MAX_JSON_BYTES))
-    throw new Error("Snapshot exceeds the size limit.");
+    throw new Error(t(txt.tooLarge));
   const bytes = new Uint8Array(await file.arrayBuffer());
   const manifest = png ? pngManifest(bytes) : bytes;
   let snapshot: Record<string, unknown> | undefined;
   try {
     snapshot = object(decoder.decode(manifest));
   } catch {}
-  if (!snapshot) throw new Error("Invalid snapshot JSON.");
+  if (!snapshot) throw new Error(t(txt.invalidJson));
   if (snapshot.format !== AGENT_SNAPSHOT_FORMAT)
-    throw new Error("Unsupported snapshot format.");
-  if (snapshot.version !== 1) throw new Error("Unsupported snapshot version.");
+    throw new Error(t(txt.badFormat));
+  if (snapshot.version !== 1) throw new Error(t(txt.badVersion));
   const definition = record(snapshot.definition);
   const profile = record(snapshot.profile);
   const name = text(profile.displayName) || text(definition.name);
-  if (!name) throw new Error("Display name is required");
+  if (!name) throw new Error(t(txt.nameRequired));
   const picture = https(profile.avatarUrl);
   const runtime = text(definition.runtime);
   const provider = text(definition.provider);

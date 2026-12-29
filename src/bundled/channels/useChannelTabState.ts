@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import type { Navigation } from "../../features/navigation/controller";
 import { retainTabVisits } from "../../features/messages/tab-visit-lifetime";
 import { threadTabPane } from "../../features/messages/thread-preferences";
@@ -517,7 +518,7 @@ export function channelTabs(session: RelaySession, navigation?: Navigation) {
         channel.archived ||
         channel.cached
       )
-        throw new Error("Your owner cannot open threads in this channel.");
+        throw new Error(t(m["tabState.ownerThreads"]));
       if (threads(channelId).some((thread) => thread.root === rootId))
         return false;
       store.update(keyOf("messages", channelId), (state) => {

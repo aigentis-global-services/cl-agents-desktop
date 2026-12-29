@@ -21,6 +21,27 @@ import { PreferenceRow } from "../../shared/design-system/ui/PreferenceRow";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
 import { ProviderDialog } from "./ProviderDialog";
 import type { PageNavigation } from "../../features/navigation/service";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "../../features/agents/text";
+
+const txt = plain(
+  defineMessages({
+    title: { id: "agents.defaults.title", defaultMessage: "Harness defaults" },
+    unavailableAria: {
+      id: "agents.defaults.unavailableAria",
+      defaultMessage: "{name}, unavailable",
+    },
+    unavailable: {
+      id: "agents.defaults.unavailable",
+      defaultMessage: "Unavailable",
+    },
+    setUp: { id: "agents.defaults.setUp", defaultMessage: "Set up {name}" },
+    model: { id: "agents.defaults.model", defaultMessage: "Default model" },
+    checking: { id: "agents.defaults.checking", defaultMessage: "Checking…" },
+    edit: { id: "agents.defaults.edit", defaultMessage: "Edit configuration" },
+  }),
+);
 
 const NONE: readonly never[] = [];
 
@@ -62,7 +83,7 @@ export function AgentDefaults({
   }, [types]);
   return (
     <div className="mt-section-gap">
-      <InlineHeader title="Harness defaults" />
+      <InlineHeader title={t(txt.title)} />
       <SettingsGroup>
         {types.map((type) => {
           if (!type.provider) return null;
@@ -73,9 +94,9 @@ export function AgentDefaults({
                 <Button
                   size="sm"
                   disabled
-                  aria-label={`${type.title}, unavailable`}
+                  aria-label={t(txt.unavailableAria, { name: type.title })}
                 >
-                  Unavailable
+                  {t(txt.unavailable)}
                 </Button>
               }
             />
@@ -140,7 +161,7 @@ function ProviderDefaults({
   }
   const label =
     state.readiness === "attention"
-      ? (state.attentionLabel ?? `Set up ${type.title}`)
+      ? (state.attentionLabel ?? t(txt.setUp, { name: type.title }))
       : type.title;
   const Icon = type.icon;
   const notInstalled =
@@ -190,7 +211,7 @@ function ProviderDefaults({
               }}
               className="flex flex-wrap items-center gap-2"
             >
-              <span className="text-body-sm text-subtle">Default model</span>
+              <span className="text-body-sm text-subtle">{t(txt.model)}</span>
               <DefaultControl
                 onConfigure={() => {
                   setOpen(true);
@@ -217,10 +238,10 @@ function ProviderDefaults({
                 />
               )}
               {checking
-                ? "Checking…"
+                ? t(txt.checking)
                 : state.readiness === "attention"
                   ? label
-                  : "Edit configuration"}
+                  : t(txt.edit)}
             </Button>
           );
         }}

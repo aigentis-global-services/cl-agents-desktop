@@ -1,6 +1,34 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useToastNotification } from "../../shared/design-system/ui/Toast";
 import type { WorkStop } from "./work-stop";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    stopped: {
+      id: "agents.workStops.stopped",
+      defaultMessage: "Stopped {name}",
+    },
+    nothing: {
+      id: "agents.workStops.nothing",
+      defaultMessage: "{name} had nothing running to stop",
+    },
+    stopping: {
+      id: "agents.workStops.stopping",
+      defaultMessage: "Stopping {name}",
+    },
+    notStopped: {
+      id: "agents.workStops.notStopped",
+      defaultMessage: "{name} hasn’t stopped yet. Try again.",
+    },
+    failed: {
+      id: "agents.workStops.failed",
+      defaultMessage: "Couldn’t stop {name}. {reason}",
+    },
+  }),
+);
 
 const HOSTED_STOP_MS = 30_000;
 
@@ -52,18 +80,18 @@ export function useWorkStops(controls: readonly WorkStop[]) {
         if (current) forget(key);
         notify(
           control.lifecycle
-            ? `Stopped ${name}`
-            : `${name} had nothing running to stop`,
+            ? t(txt.stopped, { name })
+            : t(txt.nothing, { name }),
           control.lifecycle ? "success" : "info",
         );
       } else {
-        notify(`Stopping ${name}`, "success");
+        notify(t(txt.stopping, { name }), "success");
         timers.current.set(
           key,
           setTimeout(() => {
             if (attempts.current.get(key) !== attempt) return;
             forget(key);
-            notify(`${name} hasn’t stopped yet. Try again.`, "error");
+            notify(t(txt.notStopped, { name }), "error");
           }, HOSTED_STOP_MS),
         );
       }
@@ -72,7 +100,10 @@ export function useWorkStops(controls: readonly WorkStop[]) {
       if (current && current !== attempt) return;
       if (current) forget(key);
       notify(
-        `Couldn’t stop ${name}. ${error instanceof Error ? error.message : String(error)}`,
+        t(txt.failed, {
+          name,
+          reason: error instanceof Error ? error.message : String(error),
+        }),
         "error",
       );
     }

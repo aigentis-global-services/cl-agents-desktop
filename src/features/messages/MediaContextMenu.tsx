@@ -32,6 +32,59 @@ import { copyImageToClipboard, supportsImageCopy } from "./image-copy";
 import { copyNativeImage } from "./native-image-copy";
 import { downloadNativeMedia } from "./native-download";
 import { useMediaActionNotification } from "./MediaActionAnnouncements";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    open: {
+      id: "messages.mediaMenu.open",
+      defaultMessage: "Open {kind, select, image {image} other {video}}",
+    },
+    copyImage: {
+      id: "messages.mediaMenu.copyImage",
+      defaultMessage: "Copy image",
+    },
+    copyUrl: {
+      id: "messages.mediaMenu.copyUrl",
+      defaultMessage: "Copy {kind, select, image {image} other {video}} URL",
+    },
+    download: {
+      id: "messages.mediaMenu.download",
+      defaultMessage: "Download {kind, select, image {image} other {video}}",
+    },
+    starting: {
+      id: "messages.mediaMenu.starting",
+      defaultMessage: "Starting download…",
+    },
+    unavailable: {
+      id: "messages.mediaMenu.unavailable",
+      defaultMessage: "Image unavailable",
+    },
+    copied: { id: "messages.mediaMenu.copied", defaultMessage: "Image copied" },
+    copyFailed: {
+      id: "messages.mediaMenu.copyFailed",
+      defaultMessage: "Couldn’t copy image. Try again.",
+    },
+    urlCopied: {
+      id: "messages.mediaMenu.urlCopied",
+      defaultMessage: "{kind, select, image {Image} other {Video}} URL copied",
+    },
+    urlFailed: {
+      id: "messages.mediaMenu.urlFailed",
+      defaultMessage: "Couldn’t copy URL. Try again.",
+    },
+    saved: {
+      id: "messages.mediaMenu.saved",
+      defaultMessage: "Saved to Downloads",
+    },
+    downloadFailed: {
+      id: "messages.mediaMenu.downloadFailed",
+      defaultMessage: "Couldn’t download. Try again.",
+    },
+  }),
+);
 
 type Target = {
   source: string;
@@ -92,7 +145,7 @@ export function MediaContextMenu({
     if (downloadSource && pending.has(downloadSource)) return;
     if (downloadSource) pending.add(downloadSource);
     const notice = downloadSource
-      ? notify("Starting download…", "info")
+      ? notify(activeIntl().formatMessage(uiText.starting), "info")
       : undefined;
     try {
       await action();
@@ -206,7 +259,7 @@ export function MediaContextMenu({
                 <MenuIcon>
                   <ArrowsOutIcon size={16} />
                 </MenuIcon>
-                Open {kind}
+                {activeIntl().formatMessage(uiText.open, { kind })}
               </MenuItem>
             )}
             {kind === "image" && allowCopy && (
@@ -217,33 +270,37 @@ export function MediaContextMenu({
                     () => {
                       if (native) return copyNativeImage(target.source);
                       if (!target.image)
-                        return Promise.reject(new Error("Image unavailable"));
+                        return Promise.reject(
+                          new Error(
+                            activeIntl().formatMessage(uiText.unavailable),
+                          ),
+                        );
                       return copyImageToClipboard(target.image);
                     },
-                    "Image copied",
-                    "Couldn’t copy image. Try again.",
+                    activeIntl().formatMessage(uiText.copied),
+                    activeIntl().formatMessage(uiText.copyFailed),
                   )
                 }
               >
                 <MenuIcon>
                   <CopyIcon size={16} />
                 </MenuIcon>
-                Copy image
+                {activeIntl().formatMessage(uiText.copyImage)}
               </MenuItem>
             )}
             <MenuItem
               onClick={() =>
                 void run(
                   () => writeClipboardText(target.url),
-                  `${kind === "image" ? "Image" : "Video"} URL copied`,
-                  "Couldn’t copy URL. Try again.",
+                  activeIntl().formatMessage(uiText.urlCopied, { kind }),
+                  activeIntl().formatMessage(uiText.urlFailed),
                 )
               }
             >
               <MenuIcon>
                 <LinkIcon size={16} />
               </MenuIcon>
-              Copy {kind} URL
+              {activeIntl().formatMessage(uiText.copyUrl, { kind })}
             </MenuItem>
             <MenuSeparator />
             {native ? (
@@ -251,8 +308,8 @@ export function MediaContextMenu({
                 onClick={() =>
                   void run(
                     () => downloadNativeMedia(target.source, name),
-                    "Saved to Downloads",
-                    "Couldn’t download. Try again.",
+                    activeIntl().formatMessage(uiText.saved),
+                    activeIntl().formatMessage(uiText.downloadFailed),
                     target.source,
                   )
                 }
@@ -260,14 +317,14 @@ export function MediaContextMenu({
                 <MenuIcon>
                   <DownloadIcon size={16} />
                 </MenuIcon>
-                Download {kind}
+                {activeIntl().formatMessage(uiText.download, { kind })}
               </MenuItem>
             ) : (
               <MenuLinkItem href={target.source} download={name} closeOnClick>
                 <MenuIcon>
                   <DownloadIcon size={16} />
                 </MenuIcon>
-                Download {kind}
+                {activeIntl().formatMessage(uiText.download, { kind })}
               </MenuLinkItem>
             )}
           </MenuPopup>

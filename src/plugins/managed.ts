@@ -1,5 +1,17 @@
 import { parseInstallOnlyRecommendations } from "./managed-config";
 import type { ManagedEntry, ManagedPlugins } from "./types";
+import { defineMessages } from "react-intl";
+import { plain } from "../i18n/descriptors";
+import { activeIntl } from "../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    auto: {
+      id: "plugins.managed.automatic",
+      defaultMessage: "{source} · updates automatically",
+    },
+  }),
+);
 
 const installOnlyRecommendations = parseInstallOnlyRecommendations(
   import.meta.env.VITE_COLMENIS_INSTALL_ONLY_RECOMMENDATIONS ?? "",
@@ -53,6 +65,8 @@ export function managedBy(
 export function managedLabel(managed: ReturnType<typeof managedBy>) {
   return (
     managed &&
-    `${managed.source}${managed.entry.update === "automatic" ? " · updates automatically" : ""}`
+    (managed.entry.update === "automatic"
+      ? activeIntl().formatMessage(copy.auto, { source: managed.source })
+      : managed.source)
   );
 }

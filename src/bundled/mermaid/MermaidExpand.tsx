@@ -6,6 +6,18 @@ import { IconButton } from "../../shared/design-system/ui/IconButton";
 import { MermaidDiagram } from "./MermaidDiagram";
 import { writeClipboardText } from "../../shared/clipboard";
 import { CopyLabel, useCopyFeedback } from "../../shared/CopyFeedback";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    expand: { id: "charts.mermaidExpand", defaultMessage: "Expand diagram" },
+    title: { id: "charts.mermaidTitle", defaultMessage: "Mermaid diagram" },
+    close: { id: "charts.mermaidClose", defaultMessage: "Close diagram" },
+    copy: { id: "charts.mermaidCopyCode", defaultMessage: "Copy code" },
+  }),
+);
 
 /** Opens a complex diagram at full size, with its source a click away. */
 export function MermaidExpand({ code }: { code: string }) {
@@ -16,17 +28,17 @@ export function MermaidExpand({ code }: { code: string }) {
       <IconButton
         hint="familiar"
         ref={expand}
-        aria-label="Expand diagram"
-        title="Expand diagram"
+        aria-label={activeIntl().formatMessage(messages.expand)}
+        title={activeIntl().formatMessage(messages.expand)}
         icon={<ArrowsOutIcon />}
         onClick={() => setOpen(true)}
       />
       <Dialog
         open={open}
         onOpenChange={setOpen}
-        title="Mermaid diagram"
+        title={activeIntl().formatMessage(messages.title)}
         size="expanded"
-        closeLabel="Close diagram"
+        closeLabel={activeIntl().formatMessage(messages.close)}
         finalFocus={expand}
         leadingActions={<CopyCode code={code} />}
       >
@@ -46,7 +58,7 @@ function CopyCode({ code }: { code: string }) {
   return (
     <>
       <Button
-        aria-label="Copy code"
+        aria-label={activeIntl().formatMessage(messages.copy)}
         disabled={copying}
         focusableWhenDisabled
         onClick={() => {
@@ -57,7 +69,7 @@ function CopyCode({ code }: { code: string }) {
         }}
       >
         <CopyLabel
-          label="Copy code"
+          label={activeIntl().formatMessage(messages.copy)}
           icon={<CopyIcon size={16} aria-hidden="true" />}
           copied={copied}
           failed={failed}

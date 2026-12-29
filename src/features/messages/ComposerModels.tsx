@@ -53,6 +53,161 @@ import {
 import { Tooltip } from "../../shared/design-system/ui/Tooltip";
 import { ShimmerText } from "../../shared/design-system/ui/ShimmerText";
 import styles from "./ComposerModels.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    savedLoadFailed: {
+      id: "messages.composerModels.savedLoadFailed",
+      defaultMessage:
+        "Saved model and effort choices could not be loaded. Open model and effort controls to retry or reset them.",
+    },
+    availability: {
+      id: "messages.composerModels.availability",
+      defaultMessage: "Saved model and effort availability",
+    },
+    title: {
+      id: "messages.composerModels.title",
+      defaultMessage: "Model and effort",
+    },
+    agentsFailed: {
+      id: "messages.composerModels.agentsFailed",
+      defaultMessage: "Agents could not be loaded.",
+    },
+    retryAgents: {
+      id: "messages.composerModels.retryAgents",
+      defaultMessage: "Retry agents",
+    },
+    reset: {
+      id: "messages.composerModels.reset",
+      defaultMessage: "Reset model and effort",
+    },
+    loading: {
+      id: "messages.composerModels.loading",
+      defaultMessage: "Loading model and effort…",
+    },
+    failed: {
+      id: "messages.composerModels.failed",
+      defaultMessage: "Model and effort could not be loaded.",
+    },
+    retry: { id: "messages.composerModels.retry", defaultMessage: "Retry" },
+    sessionControlsChat: {
+      id: "messages.composerModels.sessionControlsChat",
+      defaultMessage:
+        "{chat, select, yes {Session controls for this chat} other {Session controls}}",
+    },
+    allControls: {
+      id: "messages.composerModels.allControls",
+      defaultMessage:
+        "{chat, select, yes {Model, effort, and session controls for this chat} other {Model, effort, and session controls}}",
+    },
+    modelChat: {
+      id: "messages.composerModels.modelChat",
+      defaultMessage: "Model and effort for this chat",
+    },
+    modelNext: {
+      id: "messages.composerModels.modelNext",
+      defaultMessage: "Model and effort for the next run",
+    },
+    targetChat: {
+      id: "messages.composerModels.targetChat",
+      defaultMessage: "this chat",
+    },
+    targetNext: {
+      id: "messages.composerModels.targetNext",
+      defaultMessage: "next run",
+    },
+    pickedLabel: {
+      id: "messages.composerModels.pickedLabel",
+      defaultMessage: "{label}. {target}: {picked}",
+    },
+    latestFell: {
+      id: "messages.composerModels.latestFell",
+      defaultMessage: "Latest turn fell back to {label}",
+    },
+    latest: {
+      id: "messages.composerModels.latest",
+      defaultMessage: "Latest turn: {label}",
+    },
+    modelForChat: {
+      id: "messages.composerModels.modelForChat",
+      defaultMessage: "Model for {name} in this chat",
+    },
+    modelForNext: {
+      id: "messages.composerModels.modelForNext",
+      defaultMessage: "Model for {name}'s next run",
+    },
+    noThinking: {
+      id: "messages.composerModels.noThinking",
+      defaultMessage: "{label} · No thinking options",
+    },
+    modelUnavailable: {
+      id: "messages.composerModels.modelUnavailable",
+      defaultMessage: "Model unavailable",
+    },
+    compacted: {
+      id: "messages.composerModels.compacted",
+      defaultMessage: "Session compacted",
+    },
+    interruptRequested: {
+      id: "messages.composerModels.interruptRequested",
+      defaultMessage: "Interrupt requested",
+    },
+    actionFailed: {
+      id: "messages.composerModels.actionFailed",
+      defaultMessage: "Session action failed",
+    },
+    sessionOf: {
+      id: "messages.composerModels.sessionOf",
+      defaultMessage: "{name}'s session",
+    },
+    newStarted: {
+      id: "messages.composerModels.newStarted",
+      defaultMessage: "New session started",
+    },
+    compact: {
+      id: "messages.composerModels.compact",
+      defaultMessage: "Compact session",
+    },
+    newSession: {
+      id: "messages.composerModels.newSession",
+      defaultMessage: "Start a new session",
+    },
+    interrupt: {
+      id: "messages.composerModels.interrupt",
+      defaultMessage: "Interrupt",
+    },
+    controlsUnavailable: {
+      id: "messages.composerModels.controlsUnavailable",
+      defaultMessage:
+        "{label}: session controls unavailable. Check the agent's connection and the app running it.",
+    },
+    interruptCompaction: {
+      id: "messages.composerModels.interruptCompaction",
+      defaultMessage: "Interrupt compaction",
+    },
+    compacting: {
+      id: "messages.composerModels.compacting",
+      defaultMessage:
+        "Compacting session. Wait for it to finish, or interrupt it.",
+    },
+    nothingToInterrupt: {
+      id: "messages.composerModels.nothingToInterrupt",
+      defaultMessage: "Nothing to interrupt. The session is idle.",
+    },
+    waitCompact: {
+      id: "messages.composerModels.waitCompact",
+      defaultMessage: "Wait for the active turn to finish before compacting.",
+    },
+    waitNew: {
+      id: "messages.composerModels.waitNew",
+      defaultMessage:
+        "Wait for the active turn to finish before starting a new session.",
+    },
+  }),
+);
 
 /** The draft's picks, each with the agent type it was made under. */
 export type DraftPicks = Readonly<
@@ -227,7 +382,7 @@ function ComposerModelsFor({
       onResolved(
         null,
         inventoryFailed || mentioned.some((choice) => choice.failed)
-          ? "Saved model and effort choices could not be loaded. Open model and effort controls to retry or reset them."
+          ? activeIntl().formatMessage(uiText.savedLoadFailed)
           : undefined,
       );
       return () => onResolved(undefined);
@@ -333,13 +488,19 @@ function ComposerModelsFor({
   };
   const label =
     choices.length > 0 && choices.every((choice) => choice.automatic)
-      ? `Session controls${resettable ? " for this chat" : ""}`
+      ? activeIntl().formatMessage(uiText.sessionControlsChat, {
+          chat: resettable ? "yes" : "no",
+        })
       : choices.some((choice) => choice.session)
-        ? `Model, effort, and session controls${resettable ? " for this chat" : ""}`
+        ? activeIntl().formatMessage(uiText.allControls, {
+            chat: resettable ? "yes" : "no",
+          })
         : resettable
-          ? "Model and effort for this chat"
-          : "Model and effort for the next run";
-  const target = resettable ? "this chat" : "next run";
+          ? activeIntl().formatMessage(uiText.modelChat)
+          : activeIntl().formatMessage(uiText.modelNext);
+  const target = resettable
+    ? activeIntl().formatMessage(uiText.targetChat)
+    : activeIntl().formatMessage(uiText.targetNext);
   const unavailableDescriptionText = unavailableDescription.join(" ");
   return (
     <Popover.Root open={open && !disabled} onOpenChange={setOpen}>
@@ -363,7 +524,11 @@ function ComposerModelsFor({
             }
             title={
               picked.length
-                ? `${label}. ${target}: ${picked.join(", ")}`
+                ? activeIntl().formatMessage(uiText.pickedLabel, {
+                    label,
+                    target,
+                    picked: picked.join(", "),
+                  })
                 : label
             }
             icon={<GaugeIcon size={18} aria-hidden="true" />}
@@ -388,7 +553,7 @@ function ComposerModelsFor({
             <div
               className="sr-only"
               role="status"
-              aria-label="Saved model and effort availability"
+              aria-label={activeIntl().formatMessage(uiText.availability)}
               aria-atomic="true"
             >
               <span className={styles.statusCopy}>
@@ -399,12 +564,16 @@ function ComposerModelsFor({
               <div className={`${styles.agent} floating-surface`}>
                 <PanelHeader
                   variant="card"
-                  title={<PanelHeaderLabel title="Model and effort" />}
+                  title={
+                    <PanelHeaderLabel
+                      title={activeIntl().formatMessage(uiText.title)}
+                    />
+                  }
                 />
                 <div className={styles.controls}>
                   <div className={styles.status}>
                     <span className={styles.statusCopy} role="alert">
-                      Agents could not be loaded.
+                      {activeIntl().formatMessage(uiText.agentsFailed)}
                     </span>
                     {onRetryInventory && (
                       <Button
@@ -414,7 +583,7 @@ function ComposerModelsFor({
                           setOpen(false);
                         }}
                       >
-                        Retry agents
+                        {activeIntl().formatMessage(uiText.retryAgents)}
                       </Button>
                     )}
                   </div>
@@ -439,7 +608,7 @@ function ComposerModelsFor({
                   setOpen(false);
                 }}
               >
-                Reset model and effort
+                {activeIntl().formatMessage(uiText.reset)}
               </Button>
             )}
             {choices.map((choice, index) => (
@@ -575,7 +744,9 @@ function AgentChoice({
               />
             </span>
             <div className={styles.statusCopy}>
-              <ShimmerText>Loading model and effort…</ShimmerText>
+              <ShimmerText>
+                {activeIntl().formatMessage(uiText.loading)}
+              </ShimmerText>
             </div>
           </div>
         </div>
@@ -595,7 +766,9 @@ function AgentChoice({
   // last one. Only while it still runs on a route.
   const chose =
     latest && (onRoute || choice.automatic)
-      ? `${latest.fallback ? "Latest turn fell back to" : "Latest turn:"} ${latest.label}`
+      ? latest.fallback
+        ? activeIntl().formatMessage(uiText.latestFell, { label: latest.label })
+        : activeIntl().formatMessage(uiText.latest, { label: latest.label })
       : undefined;
   // Chat choices stay explicit even when they match the provider default.
   // An effort the new model lacks falls back to its default.
@@ -617,8 +790,12 @@ function AgentChoice({
             disabled={disabled}
             aria-label={
               chatScoped
-                ? `Model for ${choice.name} in this chat`
-                : `Model for ${choice.name}'s next run`
+                ? activeIntl().formatMessage(uiText.modelForChat, {
+                    name: choice.name,
+                  })
+                : activeIntl().formatMessage(uiText.modelForNext, {
+                    name: choice.name,
+                  })
             }
             render={
               <Button variant="subtle" size="sm">
@@ -679,10 +856,10 @@ function AgentChoice({
           {choice.failed ? (
             <div className={styles.status}>
               <span className={styles.statusCopy} role="alert">
-                Model and effort could not be loaded.
+                {activeIntl().formatMessage(uiText.failed)}
               </span>
               <Button size="sm" disabled={disabled} onClick={retry}>
-                Retry
+                {activeIntl().formatMessage(uiText.retry)}
               </Button>
             </div>
           ) : runs.efforts.length > 0 ? (
@@ -718,8 +895,10 @@ function AgentChoice({
                 ) : (
                   <span>
                     {runs.id
-                      ? `${runs.label} · No thinking options`
-                      : "Model unavailable"}
+                      ? activeIntl().formatMessage(uiText.noThinking, {
+                          label: runs.label,
+                        })
+                      : activeIntl().formatMessage(uiText.modelUnavailable)}
                   </span>
                 )}
               </div>
@@ -781,25 +960,36 @@ function SessionActions({
         setStarted({});
       } else {
         onFeedback(
-          action === "compact" ? "Session compacted" : "Interrupt requested",
+          action === "compact"
+            ? activeIntl().formatMessage(uiText.compacted)
+            : activeIntl().formatMessage(uiText.interruptRequested),
         );
       }
     } catch (error) {
       onFeedback(
-        error instanceof Error ? error.message : "Session action failed",
+        error instanceof Error
+          ? error.message
+          : activeIntl().formatMessage(uiText.actionFailed),
       );
     }
   };
   return (
-    <fieldset className={styles.actions} aria-label={`${name}'s session`}>
+    <fieldset
+      className={styles.actions}
+      aria-label={activeIntl().formatMessage(uiText.sessionOf, { name })}
+    >
       <span className="sr-only" role="status">
-        {started ? "New session started" : ""}
+        {started ? activeIntl().formatMessage(uiText.newStarted) : ""}
       </span>
       {(
         [
-          ["compact", "Compact session", FoldIcon],
-          ["new", "Start a new session", ArrowCounterClockwiseIcon],
-          ["interrupt", "Interrupt", StopIcon],
+          ["compact", activeIntl().formatMessage(uiText.compact), FoldIcon],
+          [
+            "new",
+            activeIntl().formatMessage(uiText.newSession),
+            ArrowCounterClockwiseIcon,
+          ],
+          ["interrupt", activeIntl().formatMessage(uiText.interrupt), StopIcon],
         ] as const
       ).map(([action, label, Icon]) => {
         const enabled =
@@ -808,21 +998,25 @@ function SessionActions({
             : state === "idle";
         const title =
           state === "unavailable"
-            ? `${label}: session controls unavailable. Check the agent's connection and the app running it.`
+            ? activeIntl().formatMessage(uiText.controlsUnavailable, { label })
             : state === "compacting"
               ? action === "interrupt"
-                ? "Interrupt compaction"
-                : "Compacting session. Wait for it to finish, or interrupt it."
+                ? activeIntl().formatMessage(uiText.interruptCompaction)
+                : activeIntl().formatMessage(uiText.compacting)
               : enabled
                 ? label
                 : action === "interrupt"
-                  ? "Nothing to interrupt. The session is idle."
-                  : `Wait for the active turn to finish before ${action === "compact" ? "compacting" : "starting a new session"}.`;
+                  ? activeIntl().formatMessage(uiText.nothingToInterrupt)
+                  : action === "compact"
+                    ? activeIntl().formatMessage(uiText.waitCompact)
+                    : activeIntl().formatMessage(uiText.waitNew);
         const succeeded = action === "new" && !!started;
         return (
           <Tooltip
             key={action}
-            content={succeeded ? "New session started" : title}
+            content={
+              succeeded ? activeIntl().formatMessage(uiText.newStarted) : title
+            }
             {...(succeeded && !hintDismissed ? { open: true } : {})}
             onOpenChange={(open) => {
               if (!open && succeeded) setHintDismissed(true);

@@ -366,7 +366,7 @@ it.each([
     expect(connect).not.toHaveBeenCalled();
     expect(deny).toHaveBeenCalledOnce();
     expect(connection.snapshot().pending).toBeUndefined();
-    expect(connection.snapshot().error).toBe(legacyRequest);
+    expect(connection.snapshot().error).toBe(legacyRequest());
   },
 );
 it.each([{ scope: ["agent"] }] as const)(

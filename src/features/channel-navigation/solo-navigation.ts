@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { Service, type Context } from "@deepseek-ai/cordis";
 import { createContributions } from "../../plugins/contributions";
 import {
@@ -435,15 +436,16 @@ export class SoloNavigationService extends Service implements SoloNavigation {
           (label, title) => {
             const key = `solo-region-title:${label}`;
             const scope = connection.scope;
-            if (!scope) return title ?? "Plugin chats";
+            if (!scope) return title ?? t(m["solo.pluginChats"]);
             const cacheKey = `${scope}/${label}`;
             if (title && this.titles.get(cacheKey) !== title) {
               this.titles.set(cacheKey, title);
               writeView(scope, key, title);
             }
             const saved =
-              this.titles.get(cacheKey) ?? readView(scope, key, "Plugin chats");
-            return typeof saved === "string" ? saved : "Plugin chats";
+              this.titles.get(cacheKey) ??
+              readView(scope, key, t(m["solo.pluginChats"]));
+            return typeof saved === "string" ? saved : t(m["solo.pluginChats"]);
           },
           (label) => pluginForRegionLabel(label)?.enabled === false,
         );
@@ -510,7 +512,7 @@ export class SoloNavigationService extends Service implements SoloNavigation {
     if (!source?.composeWorkspaces || !source.openWorkspace) return false;
     const binding = this.value.binding;
     if (!binding || region?.reason)
-      throw new Error("Workspace selection is not ready. Try again.");
+      throw new Error(t(m["solo.selectionNotReady"]));
     await source.openWorkspace(binding, workspaceId);
     return true;
   }
@@ -697,5 +699,5 @@ export function prepareSoloMove(session: RelaySession, channelId: string) {
     .regions.find((region) =>
       region.channels.some((channel) => channel.id === channelId),
     );
-  return region ? `This chat is managed by ${region.title}.` : undefined;
+  return region ? t(m["solo.managedBy"], { title: region.title }) : undefined;
 }

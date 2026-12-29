@@ -1,6 +1,15 @@
 import type { PluginModule } from "../../plugins/api";
 import { CommunityAdmin } from "./CommunityAdmin";
 import { canManageMembership } from "./membership";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    title: { id: "moderation.membership", defaultMessage: "Membership" },
+  }),
+);
 
 export const inject = ["relay", "settingsCards", "adminAccess", "navigation"];
 export const apply: PluginModule["apply"] = (ctx) => {
@@ -11,7 +20,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   // still opens the roster and invite controls in native builds.
   ctx.settingsCards.register({
     id: "membership",
-    title: "Membership",
+    title: activeIntl().formatMessage(messages.title),
     section: "administration",
     visibility: {
       snapshot: () => {

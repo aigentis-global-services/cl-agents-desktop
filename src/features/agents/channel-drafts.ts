@@ -1,6 +1,41 @@
 // Colmenis addition (COL-450, ADR D98): channel drafts, a channel an agent in
 // the cloud proposed and its requester creates from a form.
 import { canonicalDetailsName } from "../relay/channel-details-protocol";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    anAgent: { id: "agents.channelDrafts.anAgent", defaultMessage: "An agent" },
+    nameControl: {
+      id: "agents.channelDrafts.nameControl",
+      defaultMessage: "Enter a channel name without control characters.",
+    },
+    nameLength: {
+      id: "agents.channelDrafts.nameLength",
+      defaultMessage: "Keep the channel name to {max} characters.",
+    },
+    purposeLine: {
+      id: "agents.channelDrafts.purposeLine",
+      defaultMessage: "Write the purpose on one line.",
+    },
+    purposeLength: {
+      id: "agents.channelDrafts.purposeLength",
+      defaultMessage: "Keep the purpose to {max} characters.",
+    },
+    people: {
+      id: "agents.channelDrafts.people",
+      defaultMessage:
+        "A channel starts with at most {max} people and agents together.",
+    },
+    notApproved: {
+      id: "agents.channelDrafts.notApproved",
+      defaultMessage:
+        "The channel was created, but the proposal could not be marked accepted: {reason}",
+    },
+  }),
+);
 
 export type ChannelVisibility = "open" | "private";
 export type ChannelKind = "stream" | "forum";
@@ -108,7 +143,7 @@ export function parseChannelDraft(value: unknown): ChannelDraft {
     id: row.draft_id as string,
     status: row.status as ChannelDraft["status"],
     community: text(row.community_url),
-    requestedByName: text(row.requested_by_agent_name) ?? "An agent",
+    requestedByName: text(row.requested_by_agent_name) ?? t(txt.anAgent),
     requestedById: text(row.requested_by_agent_id) ?? "",
     form: {
       name: form.channel_name,
@@ -142,18 +177,18 @@ export function channelFormErrors(form: ChannelDraftForm): ChannelFormErrors {
   const people = channelPeople(form);
   return {
     ...(!name || CONTROL.test(name)
-      ? { name: "Enter a channel name without control characters." }
+      ? { name: t(txt.nameControl) }
       : [...name].length > MAX_NAME
-        ? { name: `Keep the channel name to ${MAX_NAME} characters.` }
+        ? { name: t(txt.nameLength, { max: MAX_NAME }) }
         : {}),
     ...(/[\r\n]/.test(purpose) || CONTROL.test(purpose)
-      ? { purpose: "Write the purpose on one line." }
+      ? { purpose: t(txt.purposeLine) }
       : [...purpose].length > MAX_PURPOSE
-        ? { purpose: `Keep the purpose to ${MAX_PURPOSE} characters.` }
+        ? { purpose: t(txt.purposeLength, { max: MAX_PURPOSE }) }
         : {}),
     ...(people.length > MAX_PEOPLE || people.some((key) => !KEY.test(key))
       ? {
-          people: `A channel starts with at most ${MAX_PEOPLE} people and agents together.`,
+          people: t(txt.people, { max: MAX_PEOPLE }),
         }
       : {}),
   };
@@ -193,9 +228,7 @@ export class ChannelCreatedNotApproved extends Error {
   override name = "ChannelCreatedNotApproved";
   readonly channelId: string;
   constructor(channelId: string, reason: string) {
-    super(
-      `The channel was created, but the proposal could not be marked accepted: ${reason}`,
-    );
+    super(t(txt.notApproved, { reason }));
     this.channelId = channelId;
   }
 }

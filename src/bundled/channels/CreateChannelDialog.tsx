@@ -1,3 +1,5 @@
+import { richMessage } from "../../shared/rich-message";
+import { m, t } from "./messages";
 import type { ChannelCreationInput } from "../../features/channel-templates/setup";
 import type { RelaySession } from "../../features/relay/session";
 import type { Agents } from "../../features/agents/service";
@@ -132,7 +134,7 @@ function OpenCreateChannelDialog({
       await session.channelKit.refresh();
       const kit = session.channelKit.snapshot();
       if (kit.status !== "ready")
-        throw new Error(kit.error ?? "Workspace defaults could not load.");
+        throw new Error(kit.error ?? t(m["create.defaultsFailed"]));
       const preferred = projectDefault(
         kit.entries,
         await projectTemplateId(initialGroup),
@@ -144,7 +146,7 @@ function OpenCreateChannelDialog({
       if (!active || !preferred) return;
       setWorkspaceTemplate({
         ...channelDefaults(preferred, kit.entries),
-        name: "Workspace defaults",
+        name: t(m["create.defaultsName"]),
         teams: [],
       });
     })()
@@ -234,13 +236,17 @@ function OpenCreateChannelDialog({
     !unresolved &&
     ([
       templateSetup.agents.length
-        ? `Adds ${templateSetup.agents.map((key) => agentNames.get(key)).join(", ")}`
+        ? t(m["create.adds"], {
+            agents: templateSetup.agents
+              .map((key) => agentNames.get(key))
+              .join(", "),
+          })
         : "",
-      templateSetup.canvas.trim() ? "Starts the Canvas" : "",
+      templateSetup.canvas.trim() ? t(m["create.startsCanvas"]) : "",
     ]
       .filter(Boolean)
       .join(" · ") ||
-      "None of its agents are in this community, and it has no Canvas.");
+      t(m["create.noneAvailable"]));
   const destination = destinations.find((g) => g.id === groupId);
   const editing = useRef(false);
   editing.current = !busy && !privacyChoice && !confirmDiscard;
@@ -310,8 +316,8 @@ function OpenCreateChannelDialog({
       )
         throw new Error(
           groupsReady
-            ? "This workspace is no longer available. Choose another workspace or Team."
-            : "Wait for saved workspaces to load, then try again.",
+            ? t(m["create.workspaceGone"])
+            : t(m["create.waitWorkspaces"]),
         );
       await onCreate({
         name: normalizedName,
@@ -336,9 +342,7 @@ function OpenCreateChannelDialog({
     } catch (reason) {
       if (mounted.current)
         setError(
-          reason instanceof Error
-            ? reason.message
-            : "The channel could not be created.",
+          reason instanceof Error ? reason.message : t(m["create.failed"]),
         );
     } finally {
       if (mounted.current) setBusy(false);
@@ -363,44 +367,46 @@ function OpenCreateChannelDialog({
       preventClose={busy}
       title={
         confirmDiscard ? (
-          "Discard changes?"
+          t(m["details.discardTitle"])
         ) : privacyChoice ? (
           privacyChoice === "private" ? (
-            "Make channel private?"
+            t(m["create.makePrivate"])
           ) : (
-            "Make channel public?"
+            t(m["create.makePublic"])
           )
         ) : (
           <span className={styles.title}>
-            Create a channel
-            {(groupId || starred) && (
-              <>
-                {" in "}
-                {starred ? (
-                  <>
-                    <SidebarStarIcon />{" "}
-                  </>
-                ) : destination?.icon ? (
-                  <>
-                    <SidebarGroupIcon
-                      icon={destination.icon}
-                      session={session}
-                    />{" "}
-                  </>
-                ) : null}
-                {starred ? "Starred" : (destination?.name ?? "saved workspace")}
-              </>
-            )}
+            {groupId || starred
+              ? richMessage(m["create.titleIn"], {
+                  destination: (
+                    <>
+                      {starred ? (
+                        <>
+                          <SidebarStarIcon />{" "}
+                        </>
+                      ) : destination?.icon ? (
+                        <>
+                          <SidebarGroupIcon
+                            icon={destination.icon}
+                            session={session}
+                          />{" "}
+                        </>
+                      ) : null}
+                      {starred
+                        ? t(m["sections.starred"])
+                        : (destination?.name ?? t(m["create.savedWorkspace"]))}
+                    </>
+                  ),
+                })
+              : t(m["create.title"])}
           </span>
         )
       }
-      description={
-        confirmDiscard ? "Your channel draft has unsaved changes." : undefined
-      }
+      description={confirmDiscard ? t(m["create.draftUnsaved"]) : undefined}
       closeLabel={
         confirmDiscard || privacyChoice
-          ? "Back to channel creation"
-          : "Close channel creation"
+          ? t(m["create.back"])
+          : t(m["create.close"])
       }
       initialFocus={input}
       finalFocus={finalFocus}
@@ -408,7 +414,7 @@ function OpenCreateChannelDialog({
         confirmDiscard ? (
           <>
             <Button ref={keepEditing} onClick={() => setConfirmDiscard(false)}>
-              Keep editing
+              {t(m["common.keepEditing"])}
             </Button>
             <Button
               variant="destructive"
@@ -416,7 +422,7 @@ function OpenCreateChannelDialog({
                 if (!busy) onOpenChange(false);
               }}
             >
-              Discard changes
+              {t(m["common.discardChanges"])}
             </Button>
           </>
         ) : privacyChoice ? (
@@ -425,7 +431,7 @@ function OpenCreateChannelDialog({
               ref={privacyCancel}
               onClick={() => setPrivacyChoice(undefined)}
             >
-              Cancel
+              {t(m["common.cancel"])}
             </Button>
             <Button
               variant="prominent"
@@ -438,7 +444,7 @@ function OpenCreateChannelDialog({
                 setError("");
               }}
             >
-              Continue
+              {t(m["create.continue"])}
             </Button>
           </>
         ) : (
@@ -447,7 +453,7 @@ function OpenCreateChannelDialog({
               <Switch
                 id={privateControlId}
                 ref={privateSwitch}
-                aria-label="Private"
+                aria-label={t(m["common.private"])}
                 checked={privateChannel}
                 readOnly={busy}
                 aria-disabled={busy || undefined}
@@ -464,7 +470,7 @@ function OpenCreateChannelDialog({
                 }}
               />
               <label className="text-label-sm" htmlFor={privateControlId}>
-                Private
+                {t(m["common.private"])}
               </label>
             </span>
             <Button
@@ -474,7 +480,7 @@ function OpenCreateChannelDialog({
               loading={busy}
               disabled={invalid}
             >
-              Create channel
+              {t(m["common.createChannel"])}
             </Button>
           </>
         )
@@ -519,16 +525,21 @@ function OpenCreateChannelDialog({
           />
           {initialGroup && (
             <Select
-              label="Destination workspace"
+              label={t(m["create.destination"])}
               variant="field"
               value={groupId}
               groups={[
                 {
                   label: "",
                   options: [
-                    { value: "", label: "Team" },
+                    { value: "", label: t(m["create.teamOption"]) },
                     ...(groupId && !destination
-                      ? [{ value: groupId, label: "Saved workspace" }]
+                      ? [
+                          {
+                            value: groupId,
+                            label: t(m["create.savedWorkspaceOption"]),
+                          },
+                        ]
                       : []),
                     ...destinations.map(({ id, name }) => ({
                       value: id,
@@ -551,33 +562,31 @@ function OpenCreateChannelDialog({
                 size="xs"
                 onClick={() => setDefaultsAttempt(defaultsAttempt + 1)}
               >
-                Retry
+                {t(m["common.retry"])}
               </Button>{" "}
               <Button size="xs" onClick={() => setTemplateId("")}>
-                Use no template
+                {t(m["create.useNoTemplate"])}
               </Button>
             </p>
           )}
           {(templates.length > 0 || loadingDefaults) && (
             <div ref={templateField} style={{ display: "contents" }}>
               <Select
-                label="Template"
+                label={t(m["create.template"])}
                 variant="field"
                 value={templateId}
                 description={
                   loadingDefaults && chosenTemplate === undefined
-                    ? "Loading workspace defaults…"
+                    ? t(m["create.loadingDefaults"])
                     : checkingAgents
-                      ? "Checking which of its agents are in this community…"
+                      ? t(m["create.checkingAgents"])
                       : templateNote
                 }
                 error={
                   (unresolved && !checkingAgents) ||
                   (needsAgents && retrying) ? (
                     <>
-                      Its agents can’t be checked right now, so they can’t be
-                      added. Retry, or choose None to create the channel without
-                      them.{" "}
+                      {t(m["create.agentsUnchecked"])}{" "}
                       <Button
                         ref={retryButton}
                         size="xs"
@@ -585,7 +594,7 @@ function OpenCreateChannelDialog({
                         loading={retrying}
                         onClick={() => void retryAgents()}
                       >
-                        Retry
+                        {t(m["common.retry"])}
                       </Button>
                     </>
                   ) : undefined
@@ -594,7 +603,7 @@ function OpenCreateChannelDialog({
                   {
                     label: "",
                     options: [
-                      { value: "", label: "None" },
+                      { value: "", label: t(m["create.none"]) },
                       ...templates.map((item) => ({
                         value: item.id,
                         label: item.name,
@@ -613,7 +622,7 @@ function OpenCreateChannelDialog({
           )}
           {usesWorkspaceDefaults && template.canvas.trim() && (
             <Checkbox
-              label="Copy workspace instructions to the shared Canvas"
+              label={t(m["create.copyInstructions"])}
               checked={shareWorkspaceInstructions}
               onCheckedChange={setShareWorkspaceInstructions}
             />

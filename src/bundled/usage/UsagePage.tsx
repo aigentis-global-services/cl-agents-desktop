@@ -43,6 +43,199 @@ import {
   stats,
   type Total,
 } from "./stats";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+import { formatDate } from "../../i18n/format";
+import { richMessage } from "../../shared/rich-message";
+
+const messages = plain(
+  defineMessages({
+    readFailed: {
+      id: "usage.readFailed",
+      defaultMessage:
+        "Couldn’t read the sessions of {agents}{hasReason, select, yes {: {reason}.} other {.}}",
+    },
+    manyAgents: { id: "usage.manyAgents", defaultMessage: "{count} agents" },
+    showingBefore: {
+      id: "usage.showingBefore",
+      defaultMessage: "Showing what was read before.",
+    },
+    noPrices: {
+      id: "usage.noPrices",
+      defaultMessage: "Couldn’t load prices to estimate costs.",
+    },
+    tryAgain: { id: "usage.tryAgain", defaultMessage: "Try again" },
+    desktopOnly: {
+      id: "usage.desktopOnlyTitle",
+      defaultMessage: "Usage runs in the desktop app",
+    },
+    desktopOnlyBody: {
+      id: "usage.desktopOnlyBody",
+      defaultMessage: "It reads the sessions your agents run on your computer.",
+    },
+    unavailableTitle: {
+      id: "usage.agentsUnavailable",
+      defaultMessage: "Agents aren’t available",
+    },
+    tryMoment: {
+      id: "usage.tryMoment",
+      defaultMessage: "Try again in a moment.",
+    },
+    readingSessions: {
+      id: "usage.readingSessions",
+      defaultMessage: "Reading your agents’ sessions…",
+    },
+    noUsageTitle: {
+      id: "usage.noUsageTitle",
+      defaultMessage: "No agent usage to show",
+    },
+    noUsageBody: {
+      id: "usage.noUsageBody",
+      defaultMessage:
+        "Usage reads the sessions your Claude Code, Codex and goose agents run on this computer. Add one from Agents to see what it spends.",
+    },
+    openAgents: { id: "usage.openAgents", defaultMessage: "Open Agents" },
+    period: { id: "usage.period", defaultMessage: "Period" },
+    lastDays: { id: "usage.lastDays", defaultMessage: "Last {days} days" },
+    agent: { id: "usage.agent", defaultMessage: "Agent" },
+    allAgents: { id: "usage.allAgents", defaultMessage: "All agents" },
+    harness: { id: "usage.harness", defaultMessage: "Harness" },
+    allHarnesses: { id: "usage.allHarnesses", defaultMessage: "All harnesses" },
+    title: { id: "usage.pageTitle", defaultMessage: "Usage" },
+    subtitle: {
+      id: "usage.subtitle",
+      defaultMessage:
+        "Estimated cost of your agents’ sessions on this computer.",
+    },
+    refresh: { id: "usage.refresh", defaultMessage: "Refresh usage" },
+    noSessionsRead: {
+      id: "usage.noSessionsReadTitle",
+      defaultMessage: "No sessions read",
+    },
+    noSessionsReadBody: {
+      id: "usage.noSessionsReadBody",
+      defaultMessage:
+        "The sessions that couldn’t be read may include some from this period. Try again to read them.",
+    },
+    noSessionsPeriod: {
+      id: "usage.noSessionsPeriodTitle",
+      defaultMessage: "No sessions in this period",
+    },
+    noSessionsPeriodBody: {
+      id: "usage.noSessionsPeriodBody",
+      defaultMessage:
+        "Your agents ran no sessions here in the selected period. Choose a longer period or another agent.",
+    },
+    progress: {
+      id: "usage.progress",
+      defaultMessage: "Reading your agents’ sessions: {done} of {total} done…",
+    },
+    summary: {
+      id: "usage.summary",
+      defaultMessage:
+        "{single, select, yes {<b>{name}</b> ran <b>{sessions}</b>} other {Your <b>{agents}</b> ran <b>{sessions}</b>}}{multiHarness, select, yes { across <b>{harnesses}</b>} other {}} in the last {days} days.{share, select, yes { <b>{top}</b> accounts for <b>{percent}</b> of the {counted, select, yes {counted cost} other {cost}}{hasModel, select, yes {, mostly on <b>{model}</b>} other {}}.} other {}}",
+    },
+    agentsN: { id: "usage.summaryAgents", defaultMessage: "{count} agents" },
+    harnessesN: {
+      id: "usage.summaryHarnesses",
+      defaultMessage: "{count} harnesses",
+    },
+    estimatedCost: {
+      id: "usage.estimatedCost",
+      defaultMessage: "Estimated cost",
+    },
+    estimatedCostPeriod: {
+      id: "usage.estimatedCostPeriod",
+      defaultMessage: "Estimated cost · last {days} days",
+    },
+    waitingEvery: {
+      id: "usage.waitingEvery",
+      defaultMessage: "Waiting for every agent",
+    },
+    noChange: {
+      id: "usage.noChange",
+      defaultMessage: "No change from the previous {days} days",
+    },
+    change: {
+      id: "usage.change",
+      defaultMessage:
+        "{percent} {direction, select, more {more} other {less}} than the previous {days} days",
+    },
+    perDay: { id: "usage.perDay", defaultMessage: "{amount} a day" },
+    partial: { id: "usage.partial", defaultMessage: "Partial" },
+    footnote: {
+      id: "usage.estimateNote",
+      defaultMessage:
+        "Best-effort estimate from local session files at published API prices, not your bill.",
+    },
+    tokens: { id: "usage.tokens", defaultMessage: "Tokens" },
+    reading: { id: "usage.reading", defaultMessage: "Reading…" },
+    output: { id: "usage.output", defaultMessage: "{amount} output" },
+    cacheRate: { id: "usage.cacheHitRate", defaultMessage: "Cache hit rate" },
+    cachePartial: {
+      id: "usage.cachePartial",
+      defaultMessage: "Of the prompts with cache counts",
+    },
+    cacheRead: {
+      id: "usage.cacheRead",
+      defaultMessage: "Prompt tokens read from cache",
+    },
+    sessions: { id: "usage.sessions", defaultMessage: "Sessions" },
+    daily: { id: "usage.dailyCostTitle", defaultMessage: "Daily cost" },
+    filling: {
+      id: "usage.fillingIn",
+      defaultMessage: "Filling in as agents finish: {done} of {total}",
+    },
+    byAgent: { id: "usage.byAgent", defaultMessage: "By agent" },
+    byAgentCount: {
+      id: "usage.byAgentCount",
+      defaultMessage:
+        "By {count, plural, one {{formatted} agent} other {{formatted} agents}}",
+    },
+    openInAgents: {
+      id: "usage.openInAgents",
+      defaultMessage: "{name}, {harness}, {cost}. Open in Agents",
+    },
+    harnessReading: {
+      id: "usage.harnessReading",
+      defaultMessage: "{harness} · Reading…",
+    },
+    costliest: { id: "usage.costliest", defaultMessage: "Costliest sessions" },
+    shownOnce: {
+      id: "usage.shownOnce",
+      defaultMessage: "Shown once every agent is read.",
+    },
+    untitled: {
+      id: "usage.untitledSession",
+      defaultMessage: "Untitled session",
+    },
+    noConversation: {
+      id: "usage.noConversation",
+      defaultMessage: "No conversation",
+    },
+    partlyRead: { id: "usage.partlyRead", defaultMessage: "partly read" },
+    openConversation: {
+      id: "usage.openConversation",
+      defaultMessage: "{name}, {agent}, {cost}. Open conversation",
+    },
+    byRoutine: { id: "usage.byRoutine", defaultMessage: "By routine" },
+    other: { id: "usage.other", defaultMessage: "Other" },
+    otherNote: {
+      id: "usage.otherNote",
+      defaultMessage:
+        "Other includes Claude Code, goose and Pi turns run while Usage was off, and the timers and watches of an agent with one session per community.",
+    },
+    costUnavailable: {
+      id: "usage.costUnavailable",
+      defaultMessage: "cost unavailable",
+    },
+    partlyText: {
+      id: "usage.partlySuffix",
+      defaultMessage: "{text} · partial",
+    },
+  }),
+);
 
 const RANGES = [7, 30];
 /** The period shown until another is chosen. */
@@ -307,7 +500,7 @@ export function UsagePage({
       ? [
           {
             key: "other",
-            label: "Other",
+            label: activeIntl().formatMessage(messages.other),
             color: `var(--chart-series-${SERIES})`,
             harnesses: rest.map((type) => type.key),
           },
@@ -386,17 +579,24 @@ export function UsagePage({
       <p className={styles.notice} role="status">
         {failed.length > 0 && (
           <>
-            Couldn’t read the sessions of{" "}
-            {failed.length > 3
-              ? `${failed.length} agents`
-              : failed.map((agent) => agent.name).join(", ")}
-            {reason ? `: ${reason.replace(/\.$/, "")}. ` : ". "}
+            {activeIntl().formatMessage(messages.readFailed, {
+              agents:
+                failed.length > 3
+                  ? activeIntl().formatMessage(messages.manyAgents, {
+                      count: failed.length,
+                    })
+                  : failed.map((agent) => agent.name).join(", "),
+              hasReason: reason ? "yes" : "no",
+              reason: reason?.replace(/\.$/, "") ?? "",
+            })}{" "}
             {failed.some((agent) =>
               load?.usage.some((entry) => keyOf(entry.agent) === keyOf(agent)),
-            ) && "Showing what was read before. "}
+            ) && <>{activeIntl().formatMessage(messages.showingBefore)} </>}
           </>
         )}
-        {load?.unpriced && "Couldn’t load prices to estimate costs. "}
+        {load?.unpriced && (
+          <>{activeIntl().formatMessage(messages.noPrices)} </>
+        )}
         <Button
           size="sm"
           variant="ghost"
@@ -406,7 +606,7 @@ export function UsagePage({
             setReload((value) => value + 1);
           }}
         >
-          Try again
+          {activeIntl().formatMessage(messages.tryAgain)}
         </Button>
       </p>
     ) : undefined;
@@ -417,26 +617,32 @@ export function UsagePage({
     body = (
       <EmptyState
         icon={<ChartBarIcon size="1.5rem" />}
-        title="Usage runs in the desktop app"
-        description="It reads the sessions your agents run on your computer."
+        title={activeIntl().formatMessage(messages.desktopOnly)}
+        description={activeIntl().formatMessage(messages.desktopOnlyBody)}
       />
     );
   else if (snapshot.status === "error")
     body = (
       <EmptyState
         icon={<ChartBarIcon size="1.5rem" />}
-        title="Agents aren’t available"
-        description={snapshot.error || "Try again in a moment."}
+        title={activeIntl().formatMessage(messages.unavailableTitle)}
+        description={
+          snapshot.error || activeIntl().formatMessage(messages.tryMoment)
+        }
       />
     );
   else if (snapshot.status !== "ready" || (targets.length && !ready))
-    body = <p className={styles.status}>Reading your agents’ sessions…</p>;
+    body = (
+      <p className={styles.status}>
+        {activeIntl().formatMessage(messages.readingSessions)}
+      </p>
+    );
   else if (!targets.length || !result)
     body = (
       <EmptyState
         icon={<ChartBarIcon size="1.5rem" />}
-        title="No agent usage to show"
-        description="Usage reads the sessions your Claude Code, Codex and goose agents run on this computer. Add one from Agents to see what it spends."
+        title={activeIntl().formatMessage(messages.noUsageTitle)}
+        description={activeIntl().formatMessage(messages.noUsageBody)}
         action={
           <Button
             onClick={() =>
@@ -448,7 +654,7 @@ export function UsagePage({
               })
             }
           >
-            Open Agents
+            {activeIntl().formatMessage(messages.openAgents)}
           </Button>
         }
       />
@@ -470,15 +676,17 @@ export function UsagePage({
         filters={
           <div className={styles.filters}>
             <Select
-              label="Period"
+              label={activeIntl().formatMessage(messages.period)}
               size="sm"
               value={String(days)}
               groups={[
                 {
-                  label: "Period",
+                  label: activeIntl().formatMessage(messages.period),
                   options: RANGES.map((range) => ({
                     value: String(range),
-                    label: `Last ${range} days`,
+                    label: activeIntl().formatMessage(messages.lastDays, {
+                      days: range,
+                    }),
                   })),
                 },
               ]}
@@ -486,14 +694,17 @@ export function UsagePage({
             />
             {targets.length > 1 && (
               <Select
-                label="Agent"
+                label={activeIntl().formatMessage(messages.agent)}
                 size="sm"
                 value={agentFilter}
                 groups={[
                   {
-                    label: "Agent",
+                    label: activeIntl().formatMessage(messages.agent),
                     options: [
-                      { value: ALL, label: "All agents" },
+                      {
+                        value: ALL,
+                        label: activeIntl().formatMessage(messages.allAgents),
+                      },
                       ...targets.map((agent) => ({
                         value: agent.pubkey,
                         label: agent.name,
@@ -506,14 +717,19 @@ export function UsagePage({
             )}
             {usedHarnesses.length > 1 && (
               <Select
-                label="Harness"
+                label={activeIntl().formatMessage(messages.harness)}
                 size="sm"
                 value={harnessFilter}
                 groups={[
                   {
-                    label: "Harness",
+                    label: activeIntl().formatMessage(messages.harness),
                     options: [
-                      { value: ALL, label: "All harnesses" },
+                      {
+                        value: ALL,
+                        label: activeIntl().formatMessage(
+                          messages.allHarnesses,
+                        ),
+                      },
                       ...usedHarnesses.map((type) => ({
                         value: type.key,
                         label: type.title,
@@ -533,10 +749,10 @@ export function UsagePage({
     );
 
   return (
-    <section aria-label="Usage">
+    <section aria-label={activeIntl().formatMessage(messages.title)}>
       <Header
-        title="Usage"
-        subtitle="Estimated cost of your agents’ sessions on this computer."
+        title={activeIntl().formatMessage(messages.title)}
+        subtitle={activeIntl().formatMessage(messages.subtitle)}
         actions={
           targets.length > 0 && (
             <IconButton
@@ -545,8 +761,8 @@ export function UsagePage({
               size="sm"
               variant="ghost"
               icon={<ArrowsClockwiseIcon size="1rem" aria-hidden="true" />}
-              aria-label="Refresh usage"
-              title="Refresh usage"
+              aria-label={activeIntl().formatMessage(messages.refresh)}
+              title={activeIntl().formatMessage(messages.refresh)}
               loading={loading}
               onClick={() => setReload((value) => value + 1)}
             />
@@ -587,7 +803,6 @@ function Dashboard({
   /** The agents still read, with nothing to show yet. */
   waiting: readonly Agent[];
 }) {
-  const period = `last ${days} days`;
   const top = result.agents[0];
   const spent = result.cost.value ?? 0;
   const before = result.previousCost?.value ?? 0;
@@ -609,68 +824,70 @@ function Dashboard({
       {!result.sessions && !progress && unread ? (
         <EmptyState
           icon={<ChartBarIcon size="1.5rem" />}
-          title="No sessions read"
-          description="The sessions that couldn’t be read may include some from this period. Try again to read them."
+          title={activeIntl().formatMessage(messages.noSessionsRead)}
+          description={activeIntl().formatMessage(messages.noSessionsReadBody)}
         />
       ) : !result.sessions && !progress ? (
         <EmptyState
           icon={<ChartBarIcon size="1.5rem" />}
-          title="No sessions in this period"
-          description="Your agents ran no sessions here in the selected period. Choose a longer period or another agent."
+          title={activeIntl().formatMessage(messages.noSessionsPeriod)}
+          description={activeIntl().formatMessage(
+            messages.noSessionsPeriodBody,
+          )}
         />
       ) : (
         <>
           {progress ? (
             <p className={styles.summary} role="status">
-              Reading your agents’ sessions: {progress.done} of {progress.total}{" "}
-              done…
+              {activeIntl().formatMessage(messages.progress, {
+                done: progress.done,
+                total: progress.total,
+              })}
             </p>
           ) : (
             <p className={styles.summary}>
-              {result.agents.length === 1 && top ? (
-                <>
-                  <b>{top.agent.name}</b> ran{" "}
-                  <b>{count(result.sessions, "session")}</b>
-                </>
-              ) : (
-                <>
-                  Your <b>{result.agents.length} agents</b> ran{" "}
-                  <b>{count(result.sessions, "session")}</b>
-                </>
-              )}
-              {harnessCount > 1 && (
-                <>
-                  {" "}
-                  across <b>{harnessCount} harnesses</b>
-                </>
-              )}{" "}
-              in the {period}.
-              {top && result.agents.length > 1 && spent > 0 && (
-                <>
-                  {" "}
-                  <b>{top.agent.name}</b> accounts for{" "}
-                  <b>{percent((top.cost.value ?? 0) / spent)}</b> of the{" "}
-                  {result.cost.partial ? "counted cost" : "cost"}
-                  {top.model && (
-                    <>
-                      , mostly on <b>{modelName(top.model)}</b>
-                    </>
-                  )}
-                  .
-                </>
-              )}
+              {richMessage(messages.summary, {
+                b: (chunks) => <b>{chunks}</b>,
+                single: result.agents.length === 1 && top ? "yes" : "no",
+                name: top?.agent.name ?? "",
+                sessions: count(result.sessions, "session"),
+                agents: activeIntl().formatMessage(messages.agentsN, {
+                  count: result.agents.length,
+                }),
+                multiHarness: harnessCount > 1 ? "yes" : "no",
+                harnesses: activeIntl().formatMessage(messages.harnessesN, {
+                  count: harnessCount,
+                }),
+                days,
+                share:
+                  top && result.agents.length > 1 && spent > 0 ? "yes" : "no",
+                top: top?.agent.name ?? "",
+                percent: percent((top?.cost.value ?? 0) / (spent || 1)),
+                counted: result.cost.partial ? "yes" : "no",
+                hasModel: top?.model ? "yes" : "no",
+                model: top?.model ? modelName(top.model) : "",
+              })}
             </p>
           )}
-          <section className={styles.hero} aria-label="Estimated cost">
-            <p className={styles.label}>Estimated cost · {period}</p>
+          <section
+            className={styles.hero}
+            aria-label={activeIntl().formatMessage(messages.estimatedCost)}
+          >
+            <p className={styles.label}>
+              {activeIntl().formatMessage(messages.estimatedCostPeriod, {
+                days,
+              })}
+            </p>
             <p className={styles.heroValue}>
               {progress ? "—" : amount(result.cost, cost)}
             </p>
             <p className={styles.meta}>
               {progress ? (
-                <span>Waiting for every agent</span>
+                <span>{activeIntl().formatMessage(messages.waitingEvery)}</span>
               ) : change === undefined ? null : Math.abs(change) < 0.005 ? (
-                <span>No change from the previous {days} days</span>
+                <span>
+                  {activeIntl().formatMessage(messages.noChange, { days })}
+                </span>
               ) : (
                 <span className={styles.delta}>
                   {change > 0 ? (
@@ -678,36 +895,46 @@ function Dashboard({
                   ) : (
                     <ArrowDownIcon size="0.875rem" aria-hidden="true" />
                   )}
-                  {percent(Math.abs(change))} {change > 0 ? "more" : "less"}{" "}
-                  than the previous {days} days
+                  {activeIntl().formatMessage(messages.change, {
+                    percent: percent(Math.abs(change)),
+                    direction: change > 0 ? "more" : "less",
+                    days,
+                  })}
                 </span>
               )}
               {!progress && result.cost.value !== undefined && (
-                <span>{cost(spent / days)} a day</span>
+                <span>
+                  {activeIntl().formatMessage(messages.perDay, {
+                    amount: cost(spent / days),
+                  })}
+                </span>
               )}
-              {!progress && result.cost.partial && <span>Partial</span>}
+              {!progress && result.cost.partial && (
+                <span>{activeIntl().formatMessage(messages.partial)}</span>
+              )}
             </p>
             <p className={styles.footnote} role="note">
               <InfoIcon size="0.875rem" aria-hidden="true" />
-              Best-effort estimate from local session files at published API
-              prices, not your bill.
+              {activeIntl().formatMessage(messages.footnote)}
             </p>
           </section>
           <div className={styles.tiles}>
             <Tile
-              label="Tokens"
+              label={activeIntl().formatMessage(messages.tokens)}
               value={progress ? "—" : amount(result.tokens, count)}
               detail={
                 progress
-                  ? "Reading…"
+                  ? activeIntl().formatMessage(messages.reading)
                   : partly(
                       result.tokens,
-                      `${amount(result.output, count)} output`,
+                      activeIntl().formatMessage(messages.output, {
+                        amount: amount(result.output, count),
+                      }),
                     )
               }
             />
             <Tile
-              label="Cache hit rate"
+              label={activeIntl().formatMessage(messages.cacheRate)}
               value={
                 !progress && result.cacheHit
                   ? amount(result.cacheHit, percent)
@@ -715,34 +942,42 @@ function Dashboard({
               }
               detail={
                 progress
-                  ? "Reading…"
+                  ? activeIntl().formatMessage(messages.reading)
                   : result.cacheHit?.partial
-                    ? "Of the prompts with cache counts"
-                    : "Prompt tokens read from cache"
+                    ? activeIntl().formatMessage(messages.cachePartial)
+                    : activeIntl().formatMessage(messages.cacheRead)
               }
             />
             <Tile
-              label="Sessions"
+              label={activeIntl().formatMessage(messages.sessions)}
               value={progress ? "—" : String(result.sessions)}
               detail={
                 progress
-                  ? "Reading…"
-                  : `By ${count(result.agents.length, "agent")}`
+                  ? activeIntl().formatMessage(messages.reading)
+                  : activeIntl().formatMessage(messages.byAgentCount, {
+                      count: result.agents.length,
+                      formatted: count(result.agents.length),
+                    })
               }
             />
           </div>
           <section className={styles.section}>
             <InlineHeader
-              title="Daily cost"
+              title={activeIntl().formatMessage(messages.daily)}
               {...(progress && {
-                subtitle: `Filling in as agents finish: ${progress.done} of ${progress.total}`,
+                subtitle: activeIntl().formatMessage(messages.filling, {
+                  done: progress.done,
+                  total: progress.total,
+                }),
               })}
             />
             <DailyCostChart days={result.days} series={series} />
           </section>
           <div className={styles.columns}>
             <section className={styles.section}>
-              <InlineHeader title="By agent" />
+              <InlineHeader
+                title={activeIntl().formatMessage(messages.byAgent)}
+              />
               <ul className={styles.list}>
                 {result.agents.map((entry) => (
                   <li key={entry.agent.pubkey}>
@@ -780,7 +1015,14 @@ function Dashboard({
                         </span>
                       }
                       trailing={<Amount total={entry.cost} />}
-                      aria-label={`${entry.agent.name}, ${titleOf(entry.harness)}, ${costLabel(entry.cost)}. Open in Agents`}
+                      aria-label={activeIntl().formatMessage(
+                        messages.openInAgents,
+                        {
+                          name: entry.agent.name,
+                          harness: titleOf(entry.harness),
+                          cost: costLabel(entry.cost),
+                        },
+                      )}
                       onClick={() =>
                         void open({
                           ...agentTarget(entry.agent.pubkey),
@@ -801,7 +1043,9 @@ function Dashboard({
                     <div className={styles.agentText}>
                       <span className={styles.name}>{agent.name}</span>
                       <span className={styles.label}>
-                        {titleOf(agent.type)} · Reading…
+                        {activeIntl().formatMessage(messages.harnessReading, {
+                          harness: titleOf(agent.type),
+                        })}
                       </span>
                       <span className={styles.track} aria-hidden="true" />
                     </div>
@@ -811,9 +1055,13 @@ function Dashboard({
               </ul>
             </section>
             <section className={styles.section}>
-              <InlineHeader title="Costliest sessions" />
+              <InlineHeader
+                title={activeIntl().formatMessage(messages.costliest)}
+              />
               {progress ? (
-                <p className={styles.label}>Shown once every agent is read.</p>
+                <p className={styles.label}>
+                  {activeIntl().formatMessage(messages.shownOnce)}
+                </p>
               ) : (
                 <ul className={styles.list}>
                   {result.costliest.map(({ agent, session, cost: total }) => {
@@ -821,18 +1069,21 @@ function Dashboard({
                     // A watch's or timer's turn has no conversation to open.
                     const name =
                       session.title ??
-                      (channelId ? "Untitled session" : "No conversation");
+                      (channelId
+                        ? activeIntl().formatMessage(messages.untitled)
+                        : activeIntl().formatMessage(messages.noConversation));
                     const label = (
                       <span className={styles.sessionText}>
                         <span className={styles.name}>{name}</span>
                         <span className={styles.label}>
                           {[
                             agent.name,
-                            new Date(session.lastAt).toLocaleDateString(
-                              undefined,
-                              { month: "short", day: "numeric" },
-                            ),
-                            session.gaps.length > 0 && "partly read",
+                            formatDate(session.lastAt, {
+                              month: "short",
+                              day: "numeric",
+                            }),
+                            session.gaps.length > 0 &&
+                              activeIntl().formatMessage(messages.partlyRead),
                           ]
                             .filter(Boolean)
                             .join(" · ")}
@@ -845,7 +1096,14 @@ function Dashboard({
                           <NavigationItem
                             label={label}
                             trailing={<Amount total={total} />}
-                            aria-label={`${name}, ${agent.name}, ${costLabel(total)}. Open conversation`}
+                            aria-label={activeIntl().formatMessage(
+                              messages.openConversation,
+                              {
+                                name,
+                                agent: agent.name,
+                                cost: costLabel(total),
+                              },
+                            )}
                             onClick={() =>
                               void open({
                                 version: 1,
@@ -875,8 +1133,13 @@ function Dashboard({
             </section>
           </div>
           {!progress && result.routines.length > 0 && (
-            <section className={styles.section} aria-label="By routine">
-              <InlineHeader title="By routine" />
+            <section
+              className={styles.section}
+              aria-label={activeIntl().formatMessage(messages.byRoutine)}
+            >
+              <InlineHeader
+                title={activeIntl().formatMessage(messages.byRoutine)}
+              />
               <ul className={styles.list}>
                 {result.routines.map(
                   ({ agent, wake, cost: total, sessions }) => (
@@ -885,7 +1148,9 @@ function Dashboard({
                     >
                       <div className={styles.staticRow}>
                         <span className={styles.sessionText}>
-                          <span className={styles.name}>{wake ?? "Other"}</span>
+                          <span className={styles.name}>
+                            {wake ?? activeIntl().formatMessage(messages.other)}
+                          </span>
                           <span className={styles.label}>
                             {[agent?.name, count(sessions, "session")]
                               .filter(Boolean)
@@ -900,9 +1165,7 @@ function Dashboard({
               </ul>
               <p className={styles.footnote} role="note">
                 <InfoIcon size="0.875rem" aria-hidden="true" />
-                Other includes Claude Code, goose and Pi turns run while Usage
-                was off, and the timers and watches of an agent with one session
-                per community.
+                {activeIntl().formatMessage(messages.otherNote)}
               </p>
             </section>
           )}
@@ -913,10 +1176,12 @@ function Dashboard({
 }
 
 const partly = (total: Total, text: string) =>
-  total.partial ? `${text} · partial` : text;
+  total.partial
+    ? activeIntl().formatMessage(messages.partlyText, { text })
+    : text;
 const costLabel = (total: Total) =>
   total.value === undefined
-    ? "cost unavailable"
+    ? activeIntl().formatMessage(messages.costUnavailable)
     : partly(total, cost(total.value));
 
 /** A cost in a list row: `—` when unknown, marked when partial. */

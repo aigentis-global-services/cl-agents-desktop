@@ -29,6 +29,63 @@ import styles from "./Inbox.module.css";
 import rowStyles from "../../features/messages/MessageListRow.module.css";
 import { MessageListRow } from "../../features/messages/MessageListRow";
 import { PreviewText } from "../../features/messages/PreviewText";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+import { formatList } from "../../i18n/format";
+
+const messages = plain(
+  defineMessages({
+    previewUnavailable: {
+      id: "inbox.previewUnavailable",
+      defaultMessage: "Preview unavailable. Retry activity.",
+    },
+    previewUpdating: {
+      id: "inbox.previewUpdating",
+      defaultMessage: "Preview updating…",
+    },
+    dm: { id: "inbox.dm", defaultMessage: "DM" },
+    dmDot: { id: "inbox.dmDot", defaultMessage: "DM · {label}" },
+    dmWith: { id: "inbox.dmWith", defaultMessage: "DM with {label}" },
+    directMessage: {
+      id: "inbox.directMessage",
+      defaultMessage: "Direct message",
+    },
+    unknownSender: {
+      id: "inbox.unknownSender",
+      defaultMessage: "Unknown sender",
+    },
+    conversation: { id: "inbox.conversation", defaultMessage: "Conversation" },
+    others: {
+      id: "inbox.otherSenders",
+      defaultMessage: "{count, plural, one {# other} other {# others}}",
+    },
+    more: {
+      id: "inbox.moreMessages",
+      defaultMessage:
+        "and {count} more {count, plural, one {message} other {messages}}{hasNames, select, yes { from {names}} other {}}",
+    },
+    someone: { id: "inbox.someone", defaultMessage: "Someone" },
+    senderMany: {
+      id: "inbox.reactSenderMany",
+      defaultMessage: "{names} and {count} others",
+    },
+    senderThree: {
+      id: "inbox.reactSenderThree",
+      defaultMessage: "{first}, {second} and {third}",
+    },
+    senderTwo: {
+      id: "inbox.reactSenderTwo",
+      defaultMessage: "{first} and {second}",
+    },
+    reactedWith: {
+      id: "inbox.reactedWith",
+      defaultMessage: "{sender} reacted with {emojis} to your message:",
+    },
+    reacted: { id: "inbox.reacted", defaultMessage: "reacted" },
+    inContext: { id: "inbox.inContext", defaultMessage: "in {context}" },
+  }),
+);
 
 type ResolveName = (
   key: string,
@@ -61,8 +118,8 @@ export const incompletePreview = (
 ) =>
   ids.some((id) => id !== undefined && feed.incomplete.includes(id))
     ? feed.status === "error"
-      ? "Preview unavailable. Retry activity."
-      : "Preview updating…"
+      ? activeIntl().formatMessage(messages.previewUnavailable)
+      : activeIntl().formatMessage(messages.previewUpdating)
     : undefined;
 
 /** Where a DM row's message is: plain "DM" when `sender`, whom the row
@@ -71,14 +128,24 @@ export const incompletePreview = (
 function dmContext(
   channel: ChannelSummary,
   sender: string | undefined,
-  join: string,
+  join: "dot" | "with",
   profiles: ReadonlyMap<string, Profile>,
   name: ResolveName,
 ) {
   return channel.participants?.length === 1 &&
     channel.participants[0] === sender
-    ? "DM"
-    : `DM${join}${dmLabel(channel.participants, profiles, name, channel.name ?? "Direct message")}`;
+    ? activeIntl().formatMessage(messages.dm)
+    : activeIntl().formatMessage(
+        join === "dot" ? messages.dmDot : messages.dmWith,
+        {
+          label: dmLabel(
+            channel.participants,
+            profiles,
+            name,
+            channel.name ?? activeIntl().formatMessage(messages.directMessage),
+          ),
+        },
+      );
 }
 
 /** Who sent a row and where, as the Inbox page and its sidebar preview name
@@ -115,7 +182,9 @@ function senderName(
   const profile = profiles.get(id);
   const resolved = name(
     id,
-    profile?.name ?? formatPublicKey(id) ?? "Unknown sender",
+    profile?.name ??
+      formatPublicKey(id) ??
+      activeIntl().formatMessage(messages.unknownSender),
     channel?.members,
   );
   return {
@@ -137,13 +206,13 @@ export function rowIdentity(
           channel,
           // A workflow's row names its owner, not the key that signed it.
           item.workflowOwnerId ? undefined : item.authorId,
-          " · ",
+          "dot",
           profiles,
           name,
         )
       : channel
         ? channelText(channel)
-        : "Conversation";
+        : activeIntl().formatMessage(messages.conversation);
   return {
     sender,
     context,
@@ -182,13 +251,15 @@ function moreUnread(
   });
   const names = people.map((person) => person.name);
   const rest = others.length - people.length;
-  if (rest) names.push(`${rest} ${rest === 1 ? "other" : "others"}`);
-  const label = `and ${more.count} more ${more.count === 1 ? "message" : "messages"}`;
+  if (rest)
+    names.push(activeIntl().formatMessage(messages.others, { count: rest }));
   return {
     people,
-    description: names.length
-      ? `${label} from ${new Intl.ListFormat(undefined, { type: "conjunction" }).format(names)}`
-      : label,
+    description: activeIntl().formatMessage(messages.more, {
+      count: more.count,
+      hasNames: names.length ? "yes" : "no",
+      names: formatList(names),
+    }),
   };
 }
 
@@ -339,29 +410,43 @@ export function ReactionRowButton({
     .map((id) =>
       name(
         id,
-        profiles.get(id)?.name ?? formatPublicKey(id) ?? "Someone",
+        profiles.get(id)?.name ??
+          formatPublicKey(id) ??
+          activeIntl().formatMessage(messages.someone),
         channel?.members,
       ),
     );
   const sender =
     authors.length > 3
-      ? `${names.join(", ")} and ${authors.length - 2} others`
+      ? activeIntl().formatMessage(messages.senderMany, {
+          names: names.join(", "),
+          count: authors.length - 2,
+        })
       : authors.length === 3
-        ? `${names[0]}, ${names[1]} and ${names[2]}`
-        : names.join(" and ");
+        ? activeIntl().formatMessage(messages.senderThree, {
+            first: names[0],
+            second: names[1],
+            third: names[2],
+          })
+        : names.length === 2
+          ? activeIntl().formatMessage(messages.senderTwo, {
+              first: names[0],
+              second: names[1],
+            })
+          : names.join("");
   const profile = profiles.get(authors[0] ?? "");
   const context =
     channel?.channelType === "dm"
       ? dmContext(
           channel,
           authors.length === 1 ? authors[0] : undefined,
-          " with ",
+          "with",
           profiles,
           name,
         )
       : channel
         ? channelText(channel)
-        : "Conversation";
+        : activeIntl().formatMessage(messages.conversation);
   const reactions = groupReactions(item.events);
   const preview = rowPreview(item.message.content);
   const emojiNames = reactions
@@ -390,7 +475,10 @@ export function ReactionRowButton({
       label={
         <span className={rowStyles.content}>
           <span id={nameId} hidden>
-            {`${sender} reacted with ${emojiNames} to your message:`}
+            {activeIntl().formatMessage(messages.reactedWith, {
+              sender,
+              emojis: emojiNames,
+            })}
           </span>
           <span className={rowStyles.heading}>
             <span className={rowStyles.identity}>
@@ -403,7 +491,7 @@ export function ReactionRowButton({
                 <span
                   className={`text-body-sm text-standard ${styles.reactionTail}`}
                 >
-                  {"\u00a0reacted "}
+                  {`\u00a0${activeIntl().formatMessage(messages.reacted)} `}
                   {reactions.map((reaction) => (
                     <ActivityReactionGlyph
                       key={JSON.stringify([
@@ -437,7 +525,7 @@ export function ReactionRowButton({
             />
           </span>
           <span className={`text-caption ${rowStyles.source}`}>
-            in {context}
+            {activeIntl().formatMessage(messages.inContext, { context })}
           </span>
         </span>
       }
