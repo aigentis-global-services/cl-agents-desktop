@@ -96,6 +96,7 @@
         "gateway_access_revoked",
         "harness_not_allowed",
         "idempotency_key_reused",
+        "integration_not_shared",
         "integration_verification_failed",
         "integrations_unavailable",
         "invalid_proof",

@@ -43,6 +43,11 @@ const integrationText = plain(
       defaultMessage:
         "Odoo sent an unexpected reply, so the key couldn’t be checked.",
     },
+    credential_expired: {
+      id: "admin.integration.credential_expired",
+      defaultMessage:
+        "The key expired, so agents can’t use this account. Save a new key under Edit to use it again.",
+    },
     generic: {
       id: "admin.integration.generic",
       defaultMessage: "The key couldn’t be checked against Odoo.",
@@ -89,6 +94,7 @@ const FAILURES: ReadonlyMap<string, MessageDescriptor> = new Map([
   ["odoo_blocked", integrationText.odoo_blocked],
   ["odoo_unavailable", integrationText.odoo_unavailable],
   ["invalid_response", integrationText.invalid_response],
+  ["credential_expired", integrationText.credential_expired],
 ]);
 
 /** Shown before an admin may accept a key whose Odoo user has the Settings right. */

@@ -398,8 +398,16 @@ workspace) authorizes every call. Nothing is read until the section is opened.
   create button.
 - `Integrations` connects Odoo (`integrations/*`, `docs/admin-api-contract.md`
   section 4.10 and 5.11 in the workspace repository): the API key of a
-  dedicated Odoo user, the areas (contacts, sales, inventory, read only) and the
-  workspaces whose agents may read it. The key is verified by the server before
+  dedicated Odoo user, a permanent alias (`^[a-z][a-z0-9]{1,19}$`, unique per
+  organization and kind, read-only when editing), the areas (contacts, sales,
+  inventory, read only) and the communities whose agents may read it
+  (`community_ids`; the deprecated `workspace_ids` only where Builderlab names
+  no communities). Accounts are listed by kind with their alias, the tool name
+  agents see (`mcp_server_name`), environment, health (`health`: active, failed,
+  expiring, expired; derived from `status` and `secret_expires_at` when the
+  runtime sends none), last and next check and how many agents are pinned to
+  them. The form fields stay Odoo-specific until marketplace manifests exist
+  (COL-401). The key is verified by the server before
   it is stored, and a refusal comes back as a code that this client turns into
   words. A changed URL or database needs a new key. Disconnecting destroys the
   stored key; deleting the key in Odoo is the emergency stop. A 503
@@ -408,8 +416,11 @@ workspace) authorizes every call. Nothing is read until the section is opened.
 - `Agents` lists every agent of the organization (`agents/list`, paginated,
   filtered by workspace and status on the server): owner, workspace, harness,
   model, status, observed state and who may instruct it (only the counts of
-  the access lists; the owner alone changes them, and the panel offers no edit
-  or move because `agents/update` and `agents/move` are not served yet). The
+  the access lists; the owner alone changes them). "Integration accounts" pins
+  an agent to some of the accounts shared with its community, or back to all of
+  them (`agents/update` with `integration_account_ids`, `null` = all; 422
+  `integration_not_shared`); a runtime without the route shows its refusal. The
+  panel offers no move because `agents/move` answers 410. The
   owner's subject becomes a name through the members of the agent's workspace
   (`members/list`, read once per workspace), and shows the subject itself when
   no member matches. Suspend, Resume and Delete each ask first and say what

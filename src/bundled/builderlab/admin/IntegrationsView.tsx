@@ -17,13 +17,14 @@ import {
   keyAge,
 } from "./integration-text";
 import { commonText } from "./common-text";
-import { IntegrationForm } from "./IntegrationForm";
+import { IntegrationForm, type ShareTarget } from "./IntegrationForm";
 import { ErrorLine, LoadFailure } from "./parts";
 import {
   INTEGRATION_AREAS,
   type AreaCheck,
   type Integration,
   type IntegrationCatalogEntry,
+  type IntegrationHealth,
   type Workspace,
 } from "./schema";
 import { useCommunityShares } from "./use-community-shares";
@@ -130,17 +131,42 @@ const integrationsText = plain(
       id: "admin.integrations.odooUser",
       defaultMessage: "Odoo user {name}",
     },
-    statusActive: {
-      id: "admin.integrations.statusActive",
+    healthActive: {
+      id: "admin.integrations.healthActive",
       defaultMessage: "Active",
     },
-    statusFailed: {
-      id: "admin.integrations.statusFailed",
+    healthFailed: {
+      id: "admin.integrations.healthFailed",
       defaultMessage: "Failed",
     },
-    statusUnknown: {
-      id: "admin.integrations.statusUnknown",
-      defaultMessage: "Status unknown",
+    healthExpiring: {
+      id: "admin.integrations.healthExpiring",
+      defaultMessage: "Expiring soon",
+    },
+    healthExpired: {
+      id: "admin.integrations.healthExpired",
+      defaultMessage: "Expired",
+    },
+    kindAccounts: {
+      id: "admin.integrations.kindAccounts",
+      defaultMessage: "{kind} accounts",
+    },
+    aliasLine: {
+      id: "admin.integrations.aliasLine",
+      defaultMessage: "Alias {alias}",
+    },
+    toolName: {
+      id: "admin.integrations.toolName",
+      defaultMessage: "Agents see it as {name}",
+    },
+    pinnedTo: {
+      id: "admin.integrations.pinnedTo",
+      defaultMessage:
+        "Pinned to {count, plural, one {# agent} other {# agents}}",
+    },
+    nextCheckOn: {
+      id: "admin.integrations.nextCheckOn",
+      defaultMessage: "Next scheduled check {when}",
     },
     enabled: { id: "admin.integrations.enabled", defaultMessage: "Enabled" },
     disabled: { id: "admin.integrations.disabled", defaultMessage: "Disabled" },
@@ -255,6 +281,21 @@ const CHECK_TEXT: Record<AreaCheck, MessageDescriptor> = {
   unavailable: integrationsText.checkUnavailable,
   unknown: integrationsText.checkUnknown,
 };
+const HEALTH_TEXT: Record<IntegrationHealth, MessageDescriptor> = {
+  active: integrationsText.healthActive,
+  failed: integrationsText.healthFailed,
+  expiring: integrationsText.healthExpiring,
+  expired: integrationsText.healthExpired,
+};
+const kindName = (kind: string) =>
+  kind === "odoo" ? "Odoo" : kind.charAt(0).toUpperCase() + kind.slice(1);
+/** Accounts grouped by kind, in the order each kind first appears. */
+function byKind(accounts: readonly Integration[]) {
+  const groups = new Map<string, Integration[]>();
+  for (const account of accounts)
+    groups.set(account.kind, [...(groups.get(account.kind) ?? []), account]);
+  return [...groups];
+}
 const title = (text: string) =>
   text in AREA_NAMES
     ? activeIntl().formatMessage(AREA_NAMES[text as keyof typeof AREA_NAMES])
@@ -265,25 +306,59 @@ export function IntegrationsView({
   client,
   orgId,
   community,
+  communities,
   readOnly = false,
 }: {
   client: AdminClient;
   orgId: string;
   /** Show only the accounts shared with this community. */
   community?: AdminCommunity | undefined;
+  /** The organization's communities, where Builderlab names them: accounts are
+   * shared with these. Without them the deprecated workspaces are used. */
+  communities?: readonly AdminCommunity[] | undefined;
   /** Connecting, testing, editing and disconnecting accounts is an
    * organization administrator's: a community administrator only reads. */
   readOnly?: boolean;
 }) {
   const intl = activeIntl();
+  const byCommunity = communities?.length ? communities : undefined;
   const loaded = useLoad(
     (signal) => client.listIntegrations(orgId, signal),
     orgId,
   );
+  // How many agents each account is pinned to. Optional: an organization
+  // administrator's extra, so a failure or an older runtime shows no counts.
+  const pins = useLoad<ReadonlyMap<string, number>>(
+    async (signal) => {
+      const counts = new Map<string, number>();
+      if (readOnly) return counts;
+      try {
+        let cursor: string | undefined;
+        for (let pages = 0; pages < 20; pages++) {
+          const page = await client.listAgents(
+            orgId,
+            { cursor, limit: 100, communityId: community?.id },
+            signal,
+          );
+          for (const agent of page.items)
+            for (const id of agent.integrationAccountIds ?? [])
+              counts.set(id, (counts.get(id) ?? 0) + 1);
+          cursor = page.nextCursor;
+          if (!cursor) break;
+        }
+      } catch (error) {
+        if (signal.aborted) throw error;
+        return new Map<string, number>();
+      }
+      return counts;
+    },
+    `${orgId}|${community?.id ?? ""}`,
+  );
+  const pinned = pins.state.kind === "ready" ? pins.state.value : undefined;
   const shares = useCommunityShares(client, orgId, community);
   const workspaces = useLoad<Workspace[]>(async (signal) => {
     const all: Workspace[] = [];
-    if (readOnly) return all;
+    if (readOnly || byCommunity) return all;
     let cursor: string | undefined;
     do {
       const page = await client.listWorkspaces(
@@ -342,9 +417,19 @@ export function IntegrationsView({
         )
       : loaded.state.value.integrations;
   const known = workspaces.state.kind === "ready" ? workspaces.state.value : [];
-  const canChange = !readOnly && workspaces.state.kind === "ready";
+  const canChange =
+    !readOnly &&
+    (byCommunity !== undefined || workspaces.state.kind === "ready");
+  const by = byCommunity ? "community" : "workspace";
+  const targets: ShareTarget[] = byCommunity
+    ? byCommunity.map((c) => ({ id: c.id, name: c.name }))
+    : known.map((w) => ({
+        id: w.workspaceId,
+        name: w.name,
+        deleting: w.status !== "active",
+      }));
   const nameOf = (id: string) =>
-    known.find((w) => w.workspaceId === id)?.name ??
+    targets.find((t) => t.id === id)?.name ??
     intl.formatMessage(integrationsText.removedCommunity);
   const close = () => setDialog(undefined);
   const verify = async (integration: Integration) => {
@@ -392,7 +477,7 @@ export function IntegrationsView({
           {intl.formatMessage(integrationsText.adminConnects)}
         </p>
       )}
-      {!readOnly && workspaces.state.kind === "failed" && (
+      {!readOnly && !byCommunity && workspaces.state.kind === "failed" && (
         <p className="m-0 text-body-sm text-subtle">
           {intl.formatMessage(integrationsText.communitiesFailed)}
         </p>
@@ -409,67 +494,88 @@ export function IntegrationsView({
           }
         />
       ) : (
-        <ul className="m-0 grid list-none gap-2 p-0">
-          {integrations.map((integration) => (
-            <li key={integration.integrationId}>
-              <ManagementRow
-                icon={<LinkIcon size={20} />}
-                title={integration.name}
-                detail={
-                  <IntegrationFacts
-                    integration={integration}
-                    nameOf={readOnly ? undefined : nameOf}
-                  />
-                }
-                actions={
-                  readOnly ? undefined : (
-                    <>
-                      <Button
-                        size="sm"
-                        aria-label={intl.formatMessage(
-                          integrationsText.testAria,
-                          {
-                            name: integration.name,
-                          },
-                        )}
-                        loading={verifying === integration.integrationId}
-                        onClick={() => void verify(integration)}
-                      >
-                        {intl.formatMessage(integrationsText.test)}
-                      </Button>
-                      <Button
-                        size="sm"
-                        aria-label={intl.formatMessage(
-                          integrationsText.editAria,
-                          {
-                            name: integration.name,
-                          },
-                        )}
-                        disabled={!canChange}
-                        onClick={() => setDialog({ kind: "edit", integration })}
-                      >
-                        {intl.formatMessage(commonText.edit)}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        aria-label={intl.formatMessage(
-                          integrationsText.disconnectAria,
-                          { name: integration.name },
-                        )}
-                        onClick={() =>
-                          setDialog({ kind: "disconnect", integration })
-                        }
-                      >
-                        {intl.formatMessage(integrationsText.disconnect)}
-                      </Button>
-                    </>
-                  )
-                }
-              />
-            </li>
+        <div className="grid gap-4">
+          {byKind(integrations).map(([kind, accounts]) => (
+            <section
+              key={kind}
+              aria-label={intl.formatMessage(integrationsText.kindAccounts, {
+                kind: kindName(kind),
+              })}
+              className="grid gap-2"
+            >
+              <h3 className="m-0 text-label-sm">
+                {intl.formatMessage(integrationsText.kindAccounts, {
+                  kind: kindName(kind),
+                })}
+              </h3>
+              <ul className="m-0 grid list-none gap-2 p-0">
+                {accounts.map((integration) => (
+                  <li key={integration.integrationId}>
+                    <ManagementRow
+                      icon={<LinkIcon size={20} />}
+                      title={integration.name}
+                      detail={
+                        <IntegrationFacts
+                          integration={integration}
+                          nameOf={readOnly ? undefined : nameOf}
+                          by={by}
+                          pinned={pinned?.get(integration.integrationId)}
+                        />
+                      }
+                      actions={
+                        readOnly ? undefined : (
+                          <>
+                            <Button
+                              size="sm"
+                              aria-label={intl.formatMessage(
+                                integrationsText.testAria,
+                                {
+                                  name: integration.name,
+                                },
+                              )}
+                              loading={verifying === integration.integrationId}
+                              onClick={() => void verify(integration)}
+                            >
+                              {intl.formatMessage(integrationsText.test)}
+                            </Button>
+                            <Button
+                              size="sm"
+                              aria-label={intl.formatMessage(
+                                integrationsText.editAria,
+                                {
+                                  name: integration.name,
+                                },
+                              )}
+                              disabled={!canChange}
+                              onClick={() =>
+                                setDialog({ kind: "edit", integration })
+                              }
+                            >
+                              {intl.formatMessage(commonText.edit)}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              aria-label={intl.formatMessage(
+                                integrationsText.disconnectAria,
+                                { name: integration.name },
+                              )}
+                              onClick={() =>
+                                setDialog({ kind: "disconnect", integration })
+                              }
+                            >
+                              {intl.formatMessage(integrationsText.disconnect)}
+                            </Button>
+                          </>
+                        )
+                      }
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
       <Catalog catalog={catalog} />
       {(dialog?.kind === "connect" || dialog?.kind === "edit") && (
@@ -483,7 +589,8 @@ export function IntegrationsView({
           orgId={orgId}
           integration={dialog.kind === "edit" ? dialog.integration : undefined}
           notice={dialog.kind === "edit" ? dialog.notice : undefined}
-          workspaces={known}
+          targets={targets}
+          by={by}
           onClose={close}
           onSaved={() => {
             close();
@@ -522,13 +629,21 @@ export function IntegrationsView({
 function IntegrationFacts({
   integration,
   nameOf,
+  by,
+  pinned,
 }: {
   integration: Integration;
   nameOf: ((id: string) => string) | undefined;
+  by: "community" | "workspace";
+  /** How many agents are pinned to it; unknown when not read. */
+  pinned: number | undefined;
 }) {
   const intl = activeIntl();
   const check = integration.lastVerification;
-  const when = managementDate(check?.at);
+  const when = managementDate(check?.at ?? integration.lastVerifiedAt);
+  const next = managementDate(integration.nextCheckAt);
+  const sharedWith =
+    by === "community" ? integration.communityIds : integration.workspaceIds;
   const age = keyAge(integration.secretUpdatedAt);
   const expires = integration.secretExpiresAt;
   const warning = expiryWarning(expires);
@@ -550,12 +665,15 @@ function IntegrationFacts({
   return (
     <>
       <span className="flex flex-wrap items-center gap-2">
-        <Badge tone={integration.status === "active" ? "success" : "neutral"}>
-          {integration.status === "active"
-            ? intl.formatMessage(integrationsText.statusActive)
-            : integration.status === "failed"
-              ? intl.formatMessage(integrationsText.statusFailed)
-              : intl.formatMessage(integrationsText.statusUnknown)}
+        <Badge tone={integration.health === "active" ? "success" : "neutral"}>
+          {intl.formatMessage(HEALTH_TEXT[integration.health])}
+        </Badge>
+        <Badge>
+          {integration.environment === "staging"
+            ? intl.formatMessage(integrationsText.envStaging)
+            : integration.environment === "production"
+              ? intl.formatMessage(integrationsText.envProduction)
+              : intl.formatMessage(integrationsText.envUnknown)}
         </Badge>
         <Badge>
           {integration.enabled
@@ -577,24 +695,40 @@ function IntegrationFacts({
             : intl.formatMessage(integrationsText.riskAccepted)}
         </span>
       )}
+      {integration.alias && (
+        <span className="block break-words">
+          {[
+            intl.formatMessage(integrationsText.aliasLine, {
+              alias: integration.alias,
+            }),
+            integration.mcpServerName
+              ? intl.formatMessage(integrationsText.toolName, {
+                  name: integration.mcpServerName,
+                })
+              : undefined,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
+      )}
       <span className="block break-words">
-        {integration.url} ·{" "}
-        {integration.environment === "staging"
-          ? intl.formatMessage(integrationsText.envStaging)
-          : integration.environment === "production"
-            ? intl.formatMessage(integrationsText.envProduction)
-            : intl.formatMessage(integrationsText.envUnknown)}
+        {integration.url}
         {integration.database
           ? ` · ${intl.formatMessage(integrationsText.database, { name: integration.database })}`
           : ""}
       </span>
       {nameOf && (
         <span className="block">
-          {integration.workspaceIds.length
+          {sharedWith.length
             ? intl.formatMessage(integrationsText.communities, {
-                names: integration.workspaceIds.map(nameOf).join(", "),
+                names: sharedWith.map(nameOf).join(", "),
               })
             : intl.formatMessage(integrationsText.noCommunity)}
+        </span>
+      )}
+      {pinned !== undefined && pinned > 0 && (
+        <span className="block">
+          {intl.formatMessage(integrationsText.pinnedTo, { count: pinned })}
         </span>
       )}
       {check === null ? (
@@ -627,6 +761,11 @@ function IntegrationFacts({
             <span className="block break-words">{about.join(" · ")}</span>
           )}
         </>
+      )}
+      {next && (
+        <span className="block">
+          {intl.formatMessage(integrationsText.nextCheckOn, { when: next })}
+        </span>
       )}
       {checked.map((area) => (
         <span key={area} className="block">

@@ -141,6 +141,11 @@ const messages = plain(
       id: "errors.identity_already_bound",
       defaultMessage: "That identity is already linked to another account.",
     },
+    integration_not_shared: {
+      id: "errors.integration_not_shared",
+      defaultMessage:
+        "That account isn’t shared with this community. Share it first.",
+    },
     integration_verification_failed: {
       id: "errors.integration_verification_failed",
       defaultMessage:

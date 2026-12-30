@@ -927,6 +927,10 @@ export type Agent = Readonly<{
   /** Why a platform agent is limited; null when it is not, or unknown. */
   platformNotice: PlatformNotice | null;
   access: Readonly<{ sharing: boolean; people: number; channels: number }>;
+  /** The integration accounts the agent is pinned to: null uses every
+   * account shared with its community; a list is an explicit subset of
+   * them, and an empty one means none. Older runtimes omit it (null). */
+  integrationAccountIds: readonly string[] | null;
   createdAt: string;
   updatedAt: string;
   revision: number;
@@ -963,6 +967,9 @@ export function parseAgent(value: unknown): Agent {
       people: integer(access, "people"),
       channels: integer(access, "channels"),
     },
+    integrationAccountIds: Array.isArray(raw.integration_account_ids)
+      ? strings(raw, "integration_account_ids")
+      : null,
     createdAt: text(raw, "created_at"),
     updatedAt: text(raw, "updated_at"),
     revision: integer(raw, "revision"),
@@ -1329,10 +1336,37 @@ export type AdminUserRiskAcceptance = Readonly<{
   acceptedBy: string;
   acceptedAt: string;
 }>;
+/** How an account stands now (contract §4.10): `expired` and `failed` accounts
+ * give agents nothing; `expiring` is within 14 days of the key's expiry. */
+export type IntegrationHealth = "active" | "failed" | "expiring" | "expired";
+const INTEGRATION_HEALTH = ["active", "failed", "expiring", "expired"] as const;
+const EXPIRING_DAYS = 14;
+
+/** What the runtime computes at read time, for a runtime that sends no
+ * `health`: expired first, then failed, then expiring, else active. */
+export function deriveIntegrationHealth(
+  status: string,
+  secretExpiresAt: string | null,
+  now = Date.now(),
+): IntegrationHealth {
+  const expires = secretExpiresAt ? Date.parse(secretExpiresAt) : Number.NaN;
+  if (Number.isFinite(expires) && expires <= now) return "expired";
+  if (status === "failed") return "failed";
+  if (Number.isFinite(expires) && expires <= now + EXPIRING_DAYS * 86_400_000)
+    return "expiring";
+  return "active";
+}
+
 /** The key is write-only: only whether one is stored, when, and its expiry. */
 export type Integration = Readonly<{
   integrationId: string;
   orgId: string;
+  /** The kind of system, such as `odoo`; accounts are grouped by it. */
+  kind: string;
+  /** Permanent, unique per organization and kind; null on a runtime without aliases. */
+  alias: string | null;
+  /** The name agents see the account under (`odoo`, `od1`, ...). */
+  mcpServerName: string | null;
   name: string;
   enabled: boolean;
   status: "active" | "failed" | "unknown";
@@ -1343,7 +1377,15 @@ export type Integration = Readonly<{
   secretUpdatedAt: string | null;
   secretExpiresAt: string | null;
   areas: Readonly<Record<IntegrationArea, AreaAccess>>;
+  /** The settings rows of the communities it is shared with (deprecated). */
   workspaceIds: readonly string[];
+  /** The communities that may use it; empty from a runtime that sends none. */
+  communityIds: readonly string[];
+  health: IntegrationHealth;
+  /** The last check's time; null when it was never checked. */
+  lastVerifiedAt: string | null;
+  /** When the scheduled check next looks at it. */
+  nextCheckAt: string | null;
   lastVerification: IntegrationVerification | null;
   adminUserRiskAcceptance: AdminUserRiskAcceptance | null;
   createdAt: string;
@@ -1401,28 +1443,44 @@ export function parseIntegration(value: unknown): Integration {
   const areas = record(raw.areas ?? {}, "areas");
   const access = (area: IntegrationArea): AreaAccess =>
     areas[area] === "read" ? "read" : "none";
+  const status = oneOf(INTEGRATION_STATUSES, raw.status);
+  const secretExpiresAt = nullableText(raw, "secret_expires_at");
+  const verification =
+    raw.last_verification === null || raw.last_verification === undefined
+      ? null
+      : parseVerification(raw.last_verification);
+  const health = INTEGRATION_HEALTH.find((value) => value === raw.health);
   return {
     integrationId: text(raw, "integration_id"),
     orgId: text(raw, "org_id"),
+    kind: optionalText(raw, "kind") ?? "odoo",
+    alias: nullableText(raw, "alias"),
+    mcpServerName: nullableText(raw, "mcp_server_name"),
     name: text(raw, "name"),
     enabled: raw.enabled === true,
-    status: oneOf(INTEGRATION_STATUSES, raw.status),
+    status,
     url: text(settings, "url"),
     database: nullableText(settings, "database"),
     environment: oneOf(ENVIRONMENTS, settings.environment),
     hasSecret: raw.has_secret === true,
     secretUpdatedAt: nullableText(raw, "secret_updated_at"),
-    secretExpiresAt: nullableText(raw, "secret_expires_at"),
+    secretExpiresAt,
     areas: {
       contacts: access("contacts"),
       sales: access("sales"),
       inventory: access("inventory"),
     },
-    workspaceIds: strings(raw, "workspace_ids"),
-    lastVerification:
-      raw.last_verification === null || raw.last_verification === undefined
-        ? null
-        : parseVerification(raw.last_verification),
+    workspaceIds: Array.isArray(raw.workspace_ids)
+      ? strings(raw, "workspace_ids")
+      : [],
+    communityIds: Array.isArray(raw.community_ids)
+      ? strings(raw, "community_ids")
+      : [],
+    health: health ?? deriveIntegrationHealth(status, secretExpiresAt),
+    lastVerifiedAt:
+      nullableText(raw, "last_verified_at") ?? verification?.at ?? null,
+    nextCheckAt: nullableText(raw, "next_check_at"),
+    lastVerification: verification,
     adminUserRiskAcceptance: parseAcceptance(raw.admin_user_risk_acceptance),
     createdAt: text(raw, "created_at"),
     updatedAt: text(raw, "updated_at"),

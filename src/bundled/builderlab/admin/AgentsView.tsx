@@ -19,6 +19,7 @@ import {
   suspendedReasonText,
 } from "./format";
 import type { AdminCommunity } from "./communities";
+import { AgentIntegrations } from "./AgentIntegrations";
 import { DuplicateAgent } from "./DuplicateAgent";
 import { LocalAgentsView } from "./LocalAgentsView";
 import { commonText } from "./common-text";
@@ -34,6 +35,23 @@ import { activeIntl } from "../../../i18n/intl";
 
 const agentsText = plain(
   defineMessages({
+    integrationAccounts: {
+      id: "admin.agents.integrationAccounts",
+      defaultMessage: "Integration accounts",
+    },
+    integrationAccountsAria: {
+      id: "admin.agents.integrationAccountsAria",
+      defaultMessage: "Integration accounts of {name}",
+    },
+    accountsAll: {
+      id: "admin.agents.accountsAll",
+      defaultMessage: "All shared with the community",
+    },
+    accountsCount: {
+      id: "admin.agents.accountsCount",
+      defaultMessage:
+        "{count, plural, =0 {None} one {# account} other {# accounts}}",
+    },
     anyStatus: { id: "admin.agents.anyStatus", defaultMessage: "Any status" },
     refusalOwnerInactive: {
       id: "admin.agents.refusalOwnerInactive",
@@ -390,6 +408,7 @@ function HostedAgents({
   );
   const [dialog, setDialog] = useState<Dialogs>();
   const [copying, setCopying] = useState<Agent>();
+  const [pinning, setPinning] = useState<Agent>();
   const known = workspaces.state.kind === "ready" ? workspaces.state.value : [];
   const workspaceName = (id: string) =>
     known.find((w) => w.workspaceId === id)?.name ??
@@ -483,6 +502,7 @@ function HostedAgents({
                   : undefined
               }
               onAct={(action) => setDialog({ action, agent })}
+              onAccounts={() => setPinning(agent)}
               onDuplicate={
                 communities &&
                 agent.communityId &&
@@ -506,6 +526,22 @@ function HostedAgents({
         </div>
       )}
       {list.moreError !== undefined && <ErrorLine error={list.moreError} />}
+      {pinning && (
+        <AgentIntegrations
+          client={client}
+          orgId={orgId}
+          agent={pinning}
+          onClose={(changed) => {
+            setPinning(undefined);
+            // A refusal can mean the agent changed: read it again.
+            if (changed) list.reload();
+          }}
+          onDone={() => {
+            setPinning(undefined);
+            list.reload();
+          }}
+        />
+      )}
       {copying && communities && (
         <DuplicateAgent
           client={client}
@@ -547,6 +583,7 @@ function AgentRow({
   community,
   restricted,
   onAct,
+  onAccounts,
   onDuplicate,
 }: {
   agent: Agent;
@@ -557,6 +594,7 @@ function AgentRow({
   /** The agent's community, where communities are named. */
   community?: string | undefined;
   onAct(action: Action): void;
+  onAccounts(): void;
   /** Absent where the agent cannot be copied to another community. */
   onDuplicate?: (() => void) | undefined;
 }) {
@@ -620,6 +658,20 @@ function AgentRow({
                   : intl.formatMessage(agentsText.suspend)}
               </Button>
             ))}
+          {!platform && (
+            <Button
+              size="sm"
+              aria-label={intl.formatMessage(
+                agentsText.integrationAccountsAria,
+                {
+                  name: agent.name,
+                },
+              )}
+              onClick={onAccounts}
+            >
+              {intl.formatMessage(agentsText.integrationAccounts)}
+            </Button>
+          )}
           {onDuplicate && !platform && (
             <Button
               size="sm"
@@ -662,6 +714,19 @@ function AgentRow({
             value: harnessLabel(agent.harness),
           },
           { label: intl.formatMessage(agentsText.model), value: model },
+          ...(platform
+            ? []
+            : [
+                {
+                  label: intl.formatMessage(agentsText.integrationAccounts),
+                  value:
+                    agent.integrationAccountIds === null
+                      ? intl.formatMessage(agentsText.accountsAll)
+                      : intl.formatMessage(agentsText.accountsCount, {
+                          count: agent.integrationAccountIds.length,
+                        }),
+                },
+              ]),
           {
             label: intl.formatMessage(agentsText.canInstruct),
             value: (

@@ -186,6 +186,16 @@ const errorText = plain(
       defaultMessage:
         "This base can’t be registered. It may already be registered, or aiGentis hasn’t granted it to your organization yet. Ask aiGentis to grant it.",
     },
+    integration_not_shared: {
+      id: "admin.error.integration_not_shared",
+      defaultMessage:
+        "One of those accounts isn’t shared with this agent’s community. Share it with the community first.",
+    },
+    alias_taken: {
+      id: "admin.error.alias_taken",
+      defaultMessage:
+        "That alias is already used by another account of this kind. Choose another one.",
+    },
     integration_in_use: {
       id: "admin.error.integration_in_use",
       defaultMessage:
@@ -488,6 +498,8 @@ export type IntegrationSettingsInput = Readonly<{
 }>;
 export type IntegrationCreate = Readonly<{
   name: string;
+  /** Permanent: `^[a-z][a-z0-9]{1,19}$`, unique per organization and kind. */
+  alias?: string;
   url: string;
   database?: string;
   environment: "production" | "staging";
@@ -496,7 +508,10 @@ export type IntegrationCreate = Readonly<{
   /** RFC 3339. */
   secretExpiresAt?: string;
   areas: Readonly<Record<IntegrationArea, AreaAccess>>;
-  workspaceIds: readonly string[];
+  /** The communities that may use it; sent as `community_ids`. */
+  communityIds?: readonly string[];
+  /** The deprecated way: settings rows, for a panel that names no communities. */
+  workspaceIds?: readonly string[];
   /** The admin accepts that the key's Odoo user has the Settings right. */
   acceptAdminUserRisk?: boolean;
 }>;
@@ -510,6 +525,8 @@ export type IntegrationUpdate = Readonly<{
   /** `null` clears the expiry. */
   secretExpiresAt?: string | null;
   areas?: Readonly<Record<IntegrationArea, AreaAccess>>;
+  /** Replaces the communities that may use it; sent as `community_ids`. */
+  communityIds?: readonly string[];
   workspaceIds?: readonly string[];
   /** With a new key: the admin accepts that its Odoo user has the Settings right. */
   acceptAdminUserRisk?: boolean;
@@ -1098,6 +1115,29 @@ export function createAdminClient(session: BuilderlabSession) {
         signal,
         (value) => parsePage(value, "agents", parseAgent),
       ),
+    /**
+     * Pins an agent to some of the accounts shared with its community
+     * (`integrationAccountIds`: a list, `[]` for none) or back to all of them
+     * (`null`). Refused with 422 `integration_not_shared` for an account that
+     * is not shared with the agent's community.
+     */
+    updateAgent: (
+      orgId: string,
+      agentId: string,
+      patch: { integrationAccountIds: readonly string[] | null },
+      expectedRevision: number,
+      signal: AbortSignal,
+    ) =>
+      read(
+        "agents/update",
+        {
+          ...agentIn(orgId, agentId),
+          expected_revision: expectedRevision,
+          integration_account_ids: patch.integrationAccountIds,
+        },
+        signal,
+        oneAgent,
+      ),
     /** Stops the agent and keeps its identity; idempotent. */
     /** Agents that run on people's computers; only the owner filter applies. */
     listLocalAgents: (
@@ -1237,7 +1277,14 @@ export function createAdminClient(session: BuilderlabSession) {
           secret: { api_key: input.apiKey },
           ...drop({ secret_expires_at: input.secretExpiresAt }),
           areas: input.areas,
-          workspace_ids: input.workspaceIds,
+          ...drop({
+            alias: input.alias,
+            community_ids: input.communityIds,
+            workspace_ids:
+              input.communityIds === undefined
+                ? (input.workspaceIds ?? [])
+                : undefined,
+          }),
           ...(input.acceptAdminUserRisk
             ? { accept_admin_user_risk: true }
             : {}),
@@ -1266,6 +1313,7 @@ export function createAdminClient(session: BuilderlabSession) {
                 ? undefined
                 : { api_key: patch.apiKey },
             areas: patch.areas,
+            community_ids: patch.communityIds,
             workspace_ids: patch.workspaceIds,
           }),
           ...(patch.acceptAdminUserRisk

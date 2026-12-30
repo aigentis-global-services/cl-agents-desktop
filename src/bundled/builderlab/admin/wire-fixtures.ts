@@ -308,6 +308,7 @@ export const wireAgent = (patch: Record<string, unknown> = {}) => ({
   suspended_reason: null,
   runtime_state: "running",
   access: { sharing: true, people: 2, channels: 1 },
+  integration_account_ids: null,
   created_at: at,
   updated_at: at,
   revision: 3,
@@ -487,10 +488,28 @@ export const wireUsers = (patch: Record<string, unknown> = {}) => ({
 
 export const INTEGRATION_ODOO = "01930000-0000-7000-8000-0000000000e1";
 
-export const wireIntegration = (patch: Record<string, unknown> = {}) => ({
+/** What the runtime computes at read time (contract §4.10): `expired`, then
+ * `failed`, then `expiring` (within 14 days), else `active`. */
+export const wireHealth = (account: {
+  status?: unknown;
+  secret_expires_at?: unknown;
+}) => {
+  const expires =
+    typeof account.secret_expires_at === "string"
+      ? Date.parse(account.secret_expires_at)
+      : Number.NaN;
+  if (expires <= Date.now()) return "expired";
+  if (account.status === "failed") return "failed";
+  if (expires <= Date.now() + 14 * 86_400_000) return "expiring";
+  return "active";
+};
+
+const wireAccount = (patch: Record<string, unknown>) => ({
   integration_id: INTEGRATION_ODOO,
   org_id: ORG_ID,
   kind: "odoo",
+  alias: "acme",
+  mcp_server_name: "odoo",
   name: "Acme Odoo",
   enabled: true,
   status: "active",
@@ -504,6 +523,9 @@ export const wireIntegration = (patch: Record<string, unknown> = {}) => ({
   secret_expires_at: null,
   areas: { contacts: "read", sales: "read", inventory: "none" },
   workspace_ids: [WS_RESEARCH],
+  community_ids: [],
+  last_verified_at: at,
+  next_check_at: null,
   last_verification: {
     result: "succeeded",
     error_code: null,
@@ -520,6 +542,11 @@ export const wireIntegration = (patch: Record<string, unknown> = {}) => ({
   revision: 1,
   ...patch,
 });
+
+export const wireIntegration = (patch: Record<string, unknown> = {}) => {
+  const account = wireAccount(patch);
+  return { ...account, health: wireHealth(account), ...patch };
+};
 
 export const wireIntegrationCatalog = () => [
   {
