@@ -184,3 +184,8 @@ history: names in earlier entries are the ones in use at the time.
   animations load from `assets.colmenis.ai` instead of Block's CDN, with the
   same paths and unmodified files. Pictures saved with the earlier address are
   mapped to the new host when read; stored profiles are not rewritten.
+- Remote agent errors (desktop): a refused request (400, 404, 409) says why
+  from `error.code`; the creation and deletion refusal texts match what the
+  server means; an Active agent whose model status the server left out shows as
+  Active, not "Needs setup"; and a hosted agent whose profile is not published
+  yet can be deleted.

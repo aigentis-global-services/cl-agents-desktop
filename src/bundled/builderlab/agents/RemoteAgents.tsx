@@ -61,6 +61,10 @@ const messages = plain(
       id: "builderlabAgents.list.state.unknown",
       defaultMessage: "Unknown",
     },
+    active: {
+      id: "builderlabAgents.list.state.active",
+      defaultMessage: "Active",
+    },
     configured: {
       id: "builderlabAgents.list.state.configured",
       defaultMessage: "Configured",
@@ -486,8 +490,14 @@ function AgentRow({
   );
 }
 
-type AgentState = "revoked" | "unknown" | "configured" | "needs-setup";
+type AgentState =
+  | "revoked"
+  | "unknown"
+  | "configured"
+  | "active"
+  | "needs-setup";
 
+// The server leaves the model status out when it couldn't check it.
 function agentState(agent: RemoteAgent): AgentState {
   return agent.status === "Revoked"
     ? "revoked"
@@ -495,7 +505,9 @@ function agentState(agent: RemoteAgent): AgentState {
       ? "unknown"
       : agent.status === "Active" && agent.modelSelectionStatus === "valid"
         ? "configured"
-        : "needs-setup";
+        : agent.status === "Active" && agent.modelSelectionStatus === undefined
+          ? "active"
+          : "needs-setup";
 }
 
 function stateLabel(state: AgentState) {
@@ -507,6 +519,8 @@ function stateLabel(state: AgentState) {
       return intl.formatMessage(messages.unknown);
     case "configured":
       return intl.formatMessage(messages.configured);
+    case "active":
+      return intl.formatMessage(messages.active);
     case "needs-setup":
       return intl.formatMessage(messages.needsSetup);
   }

@@ -292,9 +292,12 @@ export function ModelSettings({
     modelId !== (saved?.modelId ?? "") ||
     effort !== (saved?.reasoningEffort ?? "");
   const instructionsChanged = instructions !== (saved?.instructions ?? "");
-  const saveModel =
-    modelChanged ||
-    (!instructionsChanged && saved?.modelSelectionStatus !== "valid");
+  // The server leaves the status out when it couldn't check a saved model.
+  const status =
+    saved?.modelSelectionStatus ??
+    (saved?.modelId ? "valid" : "setup-required");
+  const needsModel = status !== "valid";
+  const saveModel = modelChanged || (!instructionsChanged && needsModel);
   const disabled =
     !hasAccess ||
     !saved ||
@@ -441,10 +444,10 @@ export function ModelSettings({
           void save();
         }}
       >
-        {hasAccess && saved && saved.modelSelectionStatus !== "valid" && (
+        {hasAccess && saved && status !== "valid" && (
           <p role="status" className="m-0 text-body-sm text-warning">
             {[
-              modelStatus(saved.modelSelectionStatus ?? "unknown"),
+              modelStatus(status),
               saved.modelId &&
                 intl.formatMessage(messages.savedModel, {
                   name:

@@ -146,7 +146,10 @@ it.each(["deadline", "cancel"] as const)(
   },
 );
 async function fixture(
-  selection: Partial<RemoteAgent> = {},
+  {
+    omitStatus,
+    ...selection
+  }: Partial<RemoteAgent> & { omitStatus?: boolean } = {},
   catalog?: readonly RemoteAgentModel[],
 ) {
   let agent: RemoteAgent = {
@@ -154,7 +157,7 @@ async function fixture(
     name: "Helper",
     pubkey: "ab".repeat(32),
     status: "Active",
-    modelSelectionStatus: "setup-required",
+    ...(omitStatus ? {} : { modelSelectionStatus: "setup-required" as const }),
     ...selection,
   };
   let subject = "account";
@@ -286,6 +289,20 @@ it("shows the instruction limit as accessible field help", async () => {
     screen.getByRole("textbox", { name: "Instructions" }),
   ).toHaveAccessibleDescription("Up to 20,000 characters.");
   expect(screen.getByText("Up to 20,000 characters.")).toBeVisible();
+});
+
+it("doesn't warn about a saved model whose status the server left out", async () => {
+  await fixture({
+    modelId: "model-two",
+    reasoningEffort: "none",
+    omitStatus: true,
+  });
+  expect(screen.queryByText(/has not confirmed|finish setup/)).toBeNull();
+});
+
+it("asks for a model when neither it nor its status is saved", async () => {
+  await fixture({ omitStatus: true });
+  expect(screen.getByText(/finish setup/)).toBeVisible();
 });
 
 it("requires an explicit supported pair, clears effort when the model changes, and reads back server validity", async () => {

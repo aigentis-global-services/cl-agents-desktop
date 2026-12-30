@@ -8618,13 +8618,13 @@ export class AgentsService extends Service implements Agents {
       // nothing offers it once it is gone. A retry finds it archived.
       let archive: "archived" | "skipped" | "unprofiled";
       try {
-        // An unfinished setup's provider may never have published its profile.
+        // Its provider may not have published its profile yet, or ever.
         archive = await archiveAgent(
           binding.session,
           pubkey,
           signal,
           owner,
-          !!agent.unfinished,
+          true,
         );
       } catch (error) {
         console.warn(`Agent ${agent.name} was not archived`, error);
@@ -8712,14 +8712,14 @@ export class AgentsService extends Service implements Agents {
     const { signal } = binding.controller;
     // Before its record goes, so a failure leaves it listed to Delete again.
     await unshare(binding.session, binding.viewer, pubkey, signal);
-    // An unfinished one may have published its profile before setup failed.
+    // Its profile may have been published since Delete started.
     await removeRelayAgent(
       binding.session,
       binding.viewer,
       pubkey,
       signal,
       owner,
-      !!agent.unfinished,
+      true,
     );
     this.unlist(origin, pubkey);
     await this.writeUnfinished(

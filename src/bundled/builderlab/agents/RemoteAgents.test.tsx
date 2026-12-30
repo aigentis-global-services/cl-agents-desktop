@@ -316,7 +316,8 @@ it("copies the agent key and exposes a recoverable clipboard failure", async () 
 it.each([
   [2, 1, "Configured"],
   [2, 2, "Needs setup"],
-  [2, undefined, "Needs setup"],
+  [2, undefined, "Active"],
+  [1, undefined, "Needs setup"],
   [1, 1, "Needs setup"],
   [3, 1, "Revoked"],
   [0, 1, "Unknown"],
