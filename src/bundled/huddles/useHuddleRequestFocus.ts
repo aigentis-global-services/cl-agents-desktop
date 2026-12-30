@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
+import { searchWord } from "../../app/shell/search-text";
 
 /** Only transfer focus when it belonged to the request being replaced. */
 export function useHuddleRequestFocus(
@@ -20,7 +21,9 @@ export function useHuddleRequestFocus(
       // Cancel/failure removes the request. Search survives it in the main app;
       // the native companion closes and returns focus to its owning window.
       document
-        .querySelector<HTMLButtonElement>("[data-page-search-trigger]")
+        .querySelector<HTMLButtonElement>(
+          `[aria-label="${CSS.escape(searchWord("searchColmenis"))}"]`,
+        )
         ?.focus({ preventScroll: true });
       retry.current = document.activeElement;
     }

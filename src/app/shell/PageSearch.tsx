@@ -404,7 +404,6 @@ export function PageSearch({
         size="sm"
         shape="capsule"
         aria-label={searchWord("searchColmenis")}
-        data-page-search-trigger=""
         title={activeIntl().formatMessage(copy.triggerTitle, {
           shortcut: formatBinding(binding, apple).text,
         })}

@@ -2729,10 +2729,10 @@ function ChannelWorkspace({
             diagnostics
           />
           <p>
-            {t(m["page.roster"], {
-              coverage: list.coverage === "partial" ? "partial" : "full",
-              count: channels.length,
-            })}
+            {/* Diagnostics only: English, and kept out of the catalog so a
+                release bundle carries none of it. */}
+            {list.coverage === "partial" ? "Partial roster" : "Roster"} ·{" "}
+            {channels.length} channels
           </p>
           <Button
             type="button"
@@ -2741,7 +2741,7 @@ function ChannelWorkspace({
             {t(m["page.refreshChannels"])}
           </Button>
           {preferences.error && (
-            <p>{t(m["page.savedGroups"], { error: preferences.error })}</p>
+            <p>Saved groups and stars: {preferences.error}</p>
           )}
           {preferences.status !== "unsupported" && (
             <Button
@@ -2749,7 +2749,7 @@ function ChannelWorkspace({
               disabled={preferences.status === "loading"}
               onClick={preferences.reload}
             >
-              {t(m["page.refreshGroups"])}
+              Refresh groups and stars
             </Button>
           )}
           {current && (
@@ -2757,7 +2757,7 @@ function ChannelWorkspace({
               type="button"
               onClick={() => queries.channels.refresh?.(current.id)}
             >
-              {t(m["page.refreshMessages"])}
+              Refresh messages
             </Button>
           )}
           {queries.outbox ? (

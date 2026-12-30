@@ -1293,10 +1293,6 @@ export const m = plain(
       id: "channels.live.established",
       defaultMessage: "stream established",
     },
-    "live.lastRejection": {
-      id: "channels.live.lastRejection",
-      defaultMessage: "Last rejection: {error}",
-    },
     "live.limited": {
       id: "channels.live.limited",
       defaultMessage: "Live updates limited",
@@ -1327,10 +1323,6 @@ export const m = plain(
     "live.rosterMissing": {
       id: "channels.live.rosterMissing",
       defaultMessage: "Some channels are missing from the current roster.",
-    },
-    "live.status": {
-      id: "channels.live.status",
-      defaultMessage: "Live updates: {status}",
     },
     "live.unavailable": {
       id: "channels.live.unavailable",
@@ -1902,10 +1894,6 @@ export const m = plain(
       id: "channels.outbox.openingSetup",
       defaultMessage: "Opening agent admin setup",
     },
-    "outbox.remove": {
-      id: "channels.outbox.remove",
-      defaultMessage: "Remove from outbox",
-    },
     "outbox.removeNote": {
       id: "channels.outbox.removeNote",
       defaultMessage:
@@ -2036,26 +2024,9 @@ export const m = plain(
       id: "channels.page.refreshChannels",
       defaultMessage: "Refresh channels",
     },
-    "page.refreshGroups": {
-      id: "channels.page.refreshGroups",
-      defaultMessage: "Refresh groups and stars",
-    },
-    "page.refreshMessages": {
-      id: "channels.page.refreshMessages",
-      defaultMessage: "Refresh messages",
-    },
     "page.retryRestoring": {
       id: "channels.page.retryRestoring",
       defaultMessage: "Retry restoring message",
-    },
-    "page.roster": {
-      id: "channels.page.roster",
-      defaultMessage:
-        "{coverage, select, partial {Partial roster} other {Roster}} · {count} channels",
-    },
-    "page.savedGroups": {
-      id: "channels.page.savedGroups",
-      defaultMessage: "Saved groups and stars: {error}",
     },
     "page.selectChannel": {
       id: "channels.page.selectChannel",
@@ -2668,14 +2639,6 @@ export const m = plain(
       id: "channels.thread.title",
       defaultMessage: "Thread",
     },
-    "timings.capture": {
-      id: "channels.timings.capture",
-      defaultMessage: "Capture timings",
-    },
-    "timings.export": {
-      id: "channels.timings.export",
-      defaultMessage: "Export timings",
-    },
     "timings.title": {
       id: "channels.timings.title",
       defaultMessage: "Relay timings",
@@ -2708,10 +2671,6 @@ export const m = plain(
       id: "channels.unread.markAsUnread",
       defaultMessage: "Mark as unread",
     },
-    "unread.markThroughLoaded": {
-      id: "channels.unread.markThroughLoaded",
-      defaultMessage: "Mark as read through loaded messages",
-    },
     "unread.observed": {
       id: "channels.unread.observed",
       defaultMessage:
@@ -2720,10 +2679,6 @@ export const m = plain(
     "unread.operationFailed": {
       id: "channels.unread.operationFailed",
       defaultMessage: "Read-state operation failed",
-    },
-    "unread.readSync": {
-      id: "channels.unread.readSync",
-      defaultMessage: "Read sync: {capability} · {status}",
     },
     "unread.refresh": {
       id: "channels.unread.refresh",

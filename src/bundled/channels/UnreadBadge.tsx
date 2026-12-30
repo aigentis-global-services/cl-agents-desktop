@@ -253,7 +253,7 @@ export function UnreadOptions({
             else setError(t(m["unread.loadVerified"]));
           }}
         >
-          {t(m["unread.markThroughLoaded"])}
+          Mark as read through loaded messages
         </Button>
       )}
       {error && <p role="alert">{error}</p>}
@@ -261,10 +261,7 @@ export function UnreadOptions({
         <summary>{t(m["unread.statusSummary"])}</summary>
         <p>{t(m["unread.statusNote"])}</p>
         <p>
-          {t(m["unread.readSync"], {
-            capability: String(sync.capability),
-            status: String(sync.status),
-          })}
+          Read sync: {sync.capability} · {sync.status}
         </p>
         {sync.error && <p role="alert">{sync.error}</p>}
         <Button type="button" onClick={() => run(session.unread.refresh())}>

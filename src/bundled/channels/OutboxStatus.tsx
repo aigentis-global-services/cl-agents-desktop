@@ -172,7 +172,7 @@ export function OutboxStatus({
                     }
                   }}
                 >
-                  {t(m["outbox.remove"])}
+                  Remove from outbox
                 </Button>
               )}
           </li>

@@ -12,7 +12,7 @@ export function RelayTimings({ profiling }: { profiling: RelayProfiler }) {
     <details>
       <summary>{t(m["timings.title"])}</summary>
       <Button type="button" onClick={() => setSamples(profiling.snapshot())}>
-        {t(m["timings.capture"])}
+        Capture timings
       </Button>
       <Button
         type="button"
@@ -29,7 +29,7 @@ export function RelayTimings({ profiling }: { profiling: RelayProfiler }) {
           setTimeout(() => URL.revokeObjectURL(url), 1000);
         }}
       >
-        {t(m["timings.export"])}
+        Export timings
       </Button>
       <pre style={{ maxHeight: "16rem", overflow: "auto" }}>
         {samples

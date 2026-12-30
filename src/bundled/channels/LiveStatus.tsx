@@ -157,22 +157,17 @@ export function LiveStatus({
     return (
       <>
         <p>
-          {t(m["live.status"], {
-            status: issue
-              ? reason
-              : recovering.length
-                ? t(m["live.recovering"])
-                : connecting
-                  ? t(m["live.connecting"])
-                  : t(m["live.established"]),
-          })}
+          Live updates:{" "}
+          {issue
+            ? reason
+            : recovering.length
+              ? t(m["live.recovering"])
+              : connecting
+                ? t(m["live.connecting"])
+                : t(m["live.established"])}
         </p>
         {(error || recovering[0]?.error) && (
-          <p>
-            {t(m["live.lastRejection"], {
-              error: String(error ?? recovering[0]?.error ?? ""),
-            })}
-          </p>
+          <p>Last rejection: {error ?? recovering[0]?.error}</p>
         )}
       </>
     );

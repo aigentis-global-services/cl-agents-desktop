@@ -17,11 +17,7 @@ function Request({
   const focus = useHuddleRequestFocus(false, error, initial);
   return (
     <>
-      <button
-        type="button"
-        aria-label="Search Colmenis"
-        data-page-search-trigger=""
-      >
+      <button type="button" aria-label="Search Colmenis">
         Search
       </button>
       <textarea aria-label="Message" />
