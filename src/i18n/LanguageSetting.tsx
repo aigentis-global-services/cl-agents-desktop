@@ -54,7 +54,11 @@ const choices: readonly LocalePreference[] = ["system", "es", "en", "pseudo"];
 /** The language choice in Settings: System, Español or English. Offered only
  * by builds with `COLMENIS_LOCALIZATION` on; the pseudo-locale only in
  * development builds. */
-export function LanguageSetting({ account }: { account?: AccountLocale }) {
+export function LanguageSetting({
+  account,
+}: {
+  account?: AccountLocale | undefined;
+}) {
   const intl = useIntl();
   const preference = useLocalePreference();
   const title = intl.formatMessage(messages.title);
