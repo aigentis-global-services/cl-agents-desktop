@@ -41,7 +41,7 @@ env:
   # Keychain item is named under this prefix (crates/credential-store/build.rs),
   # so it never reads or writes the installed app's data, agents or keys.
   COLMENIS_KEYCHAIN_PREFIX: com.colmenis.desktop.pilot
-  # The language choice is on in dev builds until the core flows are translated.
+  # Spanish and the language choice ship in every build (COL-499, ADR D116).
   COLMENIS_LOCALIZATION: "1"
 
 jobs:

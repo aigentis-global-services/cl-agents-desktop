@@ -47,6 +47,8 @@ env:
   # The endpoint is baked into every install and cannot be re-pointed, so it is
   # a host aiGentis owns (S3 + CloudFront), never a repository URL.
   COLMENIS_UPDATER_ENDPOINT: ${{ !inputs.candidates && (contains(inputs.release_version, '-') && 'https://updates.colmenis.ai/desktop/preview/latest.json' || 'https://updates.colmenis.ai/desktop/stable/latest.json') || '' }}
+  # Spanish and the language choice ship in every release (COL-499, ADR D116).
+  COLMENIS_LOCALIZATION: "1"
   # Read by scripts/candidate-version.mjs; an empty RELEASE_VERSION selects PREVIEW_VERSION.
   RELEASE_VERSION: ${{ inputs.release_version }}
   PREVIEW_VERSION: ${{ inputs.preview_version }}
