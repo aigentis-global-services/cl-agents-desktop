@@ -6,6 +6,7 @@ import { useChannelTemplates } from "../channel-templates/local";
 import { useTemplateAgents } from "../channel-templates/useTemplateAgents";
 import { TemplateAgentsStatus } from "../channel-templates/TemplateAgentsStatus";
 import { emptyLineup, parseLineup } from "../channel-templates/model";
+import { kitErrorText } from "../channel-templates/error-text";
 import { Button } from "../../shared/design-system/ui/Button";
 import type { Dialog } from "../../shared/design-system/ui/Dialog";
 import { Select } from "../../shared/design-system/ui/Select";
@@ -409,7 +410,7 @@ export function WorkspaceSettings({
         );
     } catch (reason) {
       if (alive.current) {
-        setError(reason instanceof Error ? reason.message : String(reason));
+        setError(kitErrorText(reason));
         setCanvasError(true);
       }
     } finally {
@@ -544,9 +545,7 @@ export function WorkspaceSettings({
               confirmedWorkspace.current = snapshot(canvas, lineup);
               setBase(id);
             } catch (reason) {
-              throw new CanvasSettingsError(
-                reason instanceof Error ? reason.message : String(reason),
-              );
+              throw new CanvasSettingsError(kitErrorText(reason));
             }
           } else if (
             target.kind === "chat" &&
@@ -594,7 +593,7 @@ export function WorkspaceSettings({
           activeIntl().formatMessage(copy.saveError, {
             nameSaved: String(nameConfirmed),
             canvasSaved: String(canvasConfirmed),
-            reason: reason instanceof Error ? reason.message : String(reason),
+            reason: kitErrorText(reason),
           }),
         );
         const conflictedName = reason instanceof WorkspaceNameConflict;

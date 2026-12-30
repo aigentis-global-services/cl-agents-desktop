@@ -17,6 +17,7 @@ import { Select } from "../../shared/design-system/ui/Select";
 import { useTeams } from "../../features/agents/react";
 import { useAgentChoices } from "../../features/agents/use-choices";
 import { templateEvidence } from "../../features/channel-templates/useTemplateAgents";
+import { kitErrorText } from "../../features/channel-templates/error-text";
 import { templateAgentChoices } from "../../features/agents/choices";
 import {
   useEffect,
@@ -151,10 +152,7 @@ function OpenCreateChannelDialog({
       });
     })()
       .catch((reason: unknown) => {
-        if (active)
-          setDefaultsError(
-            reason instanceof Error ? reason.message : String(reason),
-          );
+        if (active) setDefaultsError(kitErrorText(reason));
       })
       .finally(() => {
         if (active) setLoadingDefaults(false);
@@ -342,7 +340,9 @@ function OpenCreateChannelDialog({
     } catch (reason) {
       if (mounted.current)
         setError(
-          reason instanceof Error ? reason.message : t(m["create.failed"]),
+          reason instanceof Error
+            ? kitErrorText(reason)
+            : t(m["create.failed"]),
         );
     } finally {
       if (mounted.current) setBusy(false);

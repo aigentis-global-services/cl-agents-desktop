@@ -105,6 +105,98 @@ export const m = plain(
       id: "channelTemplates.capability.workspacesUnverified",
       defaultMessage: "Saved chat workspaces could not be verified",
     },
+    "error.agent_unavailable": {
+      id: "channelTemplates.error.agent_unavailable",
+      defaultMessage:
+        "Agent {agent} is unavailable in this community; remove or replace it",
+    },
+    "error.choose_fewer_agents": {
+      id: "channelTemplates.error.choose_fewer_agents",
+      defaultMessage: "Choose at most {max} distinct agents",
+    },
+    "error.duplicate_group": {
+      id: "channelTemplates.error.duplicate_group",
+      defaultMessage: "Duplicate Solo group",
+    },
+    "error.invalid_group_placement": {
+      id: "channelTemplates.error.invalid_group_placement",
+      defaultMessage: "Invalid Solo group placement",
+    },
+    "error.invalid_payload": {
+      id: "channelTemplates.error.invalid_payload",
+      defaultMessage: "Invalid portable team payload",
+    },
+    "error.invalid_payload_id": {
+      id: "channelTemplates.error.invalid_payload_id",
+      defaultMessage: "Invalid team payload ID",
+    },
+    "error.invalid_payload_record": {
+      id: "channelTemplates.error.invalid_payload_record",
+      defaultMessage: "Invalid team payload record",
+    },
+    "error.invalid_recipe": {
+      id: "channelTemplates.error.invalid_recipe",
+      defaultMessage: "Invalid channel recipe",
+    },
+    "error.invalid_recipe_id": {
+      id: "channelTemplates.error.invalid_recipe_id",
+      defaultMessage: "Invalid channel recipe ID",
+    },
+    "error.invalid_recipe_selection": {
+      id: "channelTemplates.error.invalid_recipe_selection",
+      defaultMessage: "Invalid channel recipe selection",
+    },
+    "error.invalid_recipe_text": {
+      id: "channelTemplates.error.invalid_recipe_text",
+      defaultMessage: "Invalid channel recipe text",
+    },
+    "error.invalid_team_manifest": {
+      id: "channelTemplates.error.invalid_team_manifest",
+      defaultMessage: "Invalid portable team manifest",
+    },
+    "error.invalid_text_manifest": {
+      id: "channelTemplates.error.invalid_text_manifest",
+      defaultMessage: "Invalid team instructions manifest",
+    },
+    "error.invalid_text_record": {
+      id: "channelTemplates.error.invalid_text_record",
+      defaultMessage: "Invalid team instructions record",
+    },
+    "error.portable_needs_v2": {
+      id: "channelTemplates.error.portable_needs_v2",
+      defaultMessage: "Portable teams require version 2",
+    },
+    "error.portable_unsupported": {
+      id: "channelTemplates.error.portable_unsupported",
+      defaultMessage: "Unsupported portable recipe",
+    },
+    "error.recipe_too_large": {
+      id: "channelTemplates.error.recipe_too_large",
+      defaultMessage:
+        "This saved recipe exceeds 16 KiB; shorten its Canvas or selections",
+    },
+    "error.recipe_type_unsupported": {
+      id: "channelTemplates.error.recipe_type_unsupported",
+      defaultMessage: "Unsupported channel recipe type",
+    },
+    "error.recipe_unsupported": {
+      id: "channelTemplates.error.recipe_unsupported",
+      defaultMessage: "Unsupported recipe or wrong community",
+    },
+    "error.solo_storage_full": {
+      id: "channelTemplates.error.solo_storage_full",
+      defaultMessage:
+        "Solo workspace storage is full. Remove a chat from a workspace, then try again.",
+    },
+    "error.team_unavailable": {
+      id: "channelTemplates.error.team_unavailable",
+      defaultMessage:
+        "A selected team is unavailable ({team}); remove or replace it",
+    },
+    "error.too_many_groups": {
+      id: "channelTemplates.error.too_many_groups",
+      defaultMessage: "Too many Solo groups",
+    },
     "setup.browser": {
       id: "channelTemplates.setup.browser",
       defaultMessage:

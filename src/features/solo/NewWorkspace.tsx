@@ -10,6 +10,7 @@ import {
 } from "react";
 import type { RelaySession } from "../relay/session";
 import { emptyLineup } from "../channel-templates/model";
+import { kitErrorText } from "../channel-templates/error-text";
 import type { Resume } from "../channel-templates/capability";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
@@ -237,7 +238,7 @@ export function NewWorkspace({
       refocusAfterFailure.current = true;
       setError(
         reason instanceof Error
-          ? reason.message
+          ? kitErrorText(reason)
           : activeIntl().formatMessage(copy.createFailed),
       );
     } finally {

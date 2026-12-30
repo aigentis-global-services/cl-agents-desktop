@@ -20,7 +20,9 @@ export const apply: PluginModule["apply"] = (ctx) => {
   const { agents, navigation, relay } = ctx;
   ctx.settingsCards.register({
     id: "usage",
-    title: activeIntl().formatMessage(messages.title),
+    get title() {
+      return activeIntl().formatMessage(messages.title);
+    },
     icon: ChartBarIcon,
     group: "Plugins",
     component: () => (
