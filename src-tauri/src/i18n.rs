@@ -233,9 +233,7 @@ mod tests {
 
     #[test]
     fn product_names_stay_in_spanish_texts() {
-        for message in [Message::UpgradeAgentsBody] {
-            assert!(text(Locale::Es, message).contains("Colmenis"));
-        }
+        assert!(text(Locale::Es, Message::UpgradeAgentsBody).contains("Colmenis"));
     }
 
     #[test]
