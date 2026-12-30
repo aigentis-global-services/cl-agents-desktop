@@ -2690,6 +2690,11 @@ export const m = plain(
       defaultMessage:
         "{hasMentions, select, yes {{mentionCount} unread {mentionCount, plural, one {mention} other {mentions}}, } other {}}{threadCount} unread {threadCount, plural, one {thread} other {threads}}{stale, select, stale {; may be out of date} other {}}",
     },
+    "unread.mentions": {
+      id: "channels.unread.mentions",
+      defaultMessage:
+        "{mentionCount} unread {mentionCount, plural, one {mention} other {mentions}}{stale, select, stale {; may be out of date} other {}}",
+    },
     "unread.loadVerified": {
       id: "channels.unread.loadVerified",
       defaultMessage: "Load a verified message before marking through it.",

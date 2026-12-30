@@ -13,11 +13,11 @@ import {
   recommendedSetup,
   RETRY_MS,
   recommendedRun,
-  recommendedNote,
   setRuntimeRecommendation,
   SOURCE_MS,
   withRecommended,
 } from "./recommended";
+import { recommendedNote } from "./recommended-note";
 
 // Synthetic candidates; real values come only from a packager's build.
 const CODEX = {

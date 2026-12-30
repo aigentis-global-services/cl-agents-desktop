@@ -5,7 +5,8 @@ import type {
   ChannelDetailsDraft,
 } from "../relay/channel-details-protocol";
 import { chatShareDestination, shareSoloChatAccess } from "../solo/share";
-import { ownSolo, soloShareDisclosure } from "../solo/labels";
+import { soloShareDisclosure } from "../solo/disclosure";
+import { ownSolo } from "../solo/labels";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
 import { Button } from "../../shared/design-system/ui/Button";
 import { defineMessages } from "react-intl";

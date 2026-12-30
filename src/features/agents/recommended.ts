@@ -28,7 +28,7 @@
 //   harness's own default.
 // - The pick at creation: `useRecommendedPick(types)` in
 //   `useRecommendedPick.ts`, which wraps `pickRecommended` and
-//   `recommendedNote`.
+//   `recommendedNote` (recommended-note.ts).
 // - Elsewhere: `AgentType.recommends(candidate)` per harness (service.ts).
 //   Only local harnesses are candidates; hosted types such as Builderlab
 //   keep their own model choices and are never picked.
@@ -42,20 +42,6 @@
 //   it to Manual. A pick that reaches a run anyway, such as a Solo chat's
 //   saved from before it switched, is ignored (runner.ts), so it runs on the
 //   recommendation. Pi is never a candidate.
-
-import { defineMessages } from "react-intl";
-import { plain } from "../../i18n/descriptors";
-import { t } from "./text";
-
-const txt = plain(
-  defineMessages({
-    note: {
-      id: "agents.recommended.note",
-      defaultMessage:
-        "{skipped} isn’t set up on this computer, so this uses {used}.",
-    },
-  }),
-);
 
 export type RecommendedCandidate = Readonly<{
   /** The agent type's id: `codex`, `goose` or `claude-code`. */
@@ -426,14 +412,6 @@ export type RecommendedPick<T extends RecommendedHarness = RegisteredType> =
     skipped: readonly T[];
   }>;
 type RegisteredType = import("./service").RegisteredAgentType;
-
-/** One line when Automatic skipped a preferred harness, never the order. */
-export const recommendedNote = (pick: RecommendedPick<RecommendedHarness>) => {
-  const [first] = pick.skipped;
-  return first
-    ? t(txt.note, { skipped: first.title, used: pick.type.title })
-    : undefined;
-};
 
 /** The first candidate this computer can run now: its harness is installed
  * here (Codex and Claude Code are not on Windows), follows Recommended, and says, within

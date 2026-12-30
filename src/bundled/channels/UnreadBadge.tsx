@@ -182,7 +182,9 @@ export function UnreadBadge({
         />
       )}
       {mentionCount > 0 && threadCount === 0 && (
-        <span className="sr-only">{`${mentionLabel}${stale}`}</span>
+        <span className="sr-only">
+          {t(m["unread.mentions"], { mentionCount, stale })}
+        </span>
       )}
       {threadCount > 0 &&
         (hideUnreadDots ? (

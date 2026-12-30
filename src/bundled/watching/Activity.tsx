@@ -36,7 +36,7 @@ import { defineMessages } from "react-intl";
 import { activeIntl } from "../../i18n/intl";
 import { plain } from "../../i18n/descriptors";
 
-const messages = plain(
+const copy = plain(
   defineMessages({
     runsIn: { id: "watching.runsIn", defaultMessage: "Runs in" },
     thread: { id: "watching.threadName", defaultMessage: "{name} thread" },
@@ -92,7 +92,7 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
     name,
     scope,
     summary,
-    prefix = activeIntl().formatMessage(messages.runsIn),
+    prefix = activeIntl().formatMessage(copy.runsIn),
     compact = false,
   }: {
     channel: string;
@@ -109,7 +109,7 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
         {prefix}
         {h(channelIcon(summary), { size: 16, "aria-hidden": true })}
         <span className="attention-channel-name">
-          {root ? activeIntl().formatMessage(messages.thread, { name }) : name}
+          {root ? activeIntl().formatMessage(copy.thread, { name }) : name}
         </span>
       </span>
     );
@@ -118,7 +118,7 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
       return (
         <span
           className="text-caption text-subtle"
-          title={activeIntl().formatMessage(messages.deliversTo, { name })}
+          title={activeIntl().formatMessage(copy.deliversTo, { name })}
         >
           {text}
         </span>
@@ -128,11 +128,11 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
         variant={compact ? "outline" : "link"}
         size={compact ? "xs" : "inline"}
         type="button"
-        title={activeIntl().formatMessage(messages.deliversTo, { name })}
+        title={activeIntl().formatMessage(copy.deliversTo, { name })}
         aria-label={
           compact
-            ? activeIntl().formatMessage(messages.openReference, { name })
-            : activeIntl().formatMessage(messages.openDestination, { name })
+            ? activeIntl().formatMessage(copy.openReference, { name })
+            : activeIntl().formatMessage(copy.openDestination, { name })
         }
         onClick={() =>
           openFromPanel(
@@ -304,15 +304,14 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
     const summary =
       (command
         ? heading(entry.text.trim().split("\n")[0] ?? "").text
-        : plainText(entry.text)) ||
-      activeIntl().formatMessage(messages.recorded);
+        : plainText(entry.text)) || activeIntl().formatMessage(copy.recorded);
     return (
       <li className="attention-timeline-event">
         <details open={open}>
           {/* biome-ignore lint/a11y/noStaticElementInteractions: Native summary handles keyboard activation; the click controls lazy mounting. */}
           <summary
             className="attention-activity-row"
-            aria-label={activeIntl().formatMessage(messages.openActivity, {
+            aria-label={activeIntl().formatMessage(copy.openActivity, {
               summary,
             })}
             onClick={(event: React.MouseEvent) => {
@@ -374,28 +373,28 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
       <details className="attention-watch-activity">
         <summary
           className="attention-disclosure text-body-sm text-subtle"
-          aria-label={activeIntl().formatMessage(messages.showActivity, {
+          aria-label={activeIntl().formatMessage(copy.showActivity, {
             label,
           })}
         >
           <span className="attention-disclosure-icon">
             <ClockIcon size={16} aria-hidden={true} />
           </span>
-          {activeIntl().formatMessage(messages.activity)}
+          {activeIntl().formatMessage(copy.activity)}
           <span className="attention-detail-preview">
             {history?.events?.length
-              ? activeIntl().formatMessage(messages.events, {
+              ? activeIntl().formatMessage(copy.events, {
                   count: history.events.length,
                 })
               : history?.output
-                ? activeIntl().formatMessage(messages.oneEvent)
-                : activeIntl().formatMessage(messages.none)}
+                ? activeIntl().formatMessage(copy.oneEvent)
+                : activeIntl().formatMessage(copy.none)}
           </span>
           <CaretRightIcon size={16} aria-hidden={true} />
         </summary>
         <ol
           className="attention-timeline"
-          aria-label={activeIntl().formatMessage(messages.activityFor, {
+          aria-label={activeIntl().formatMessage(copy.activityFor, {
             label,
           })}
         >
@@ -430,7 +429,7 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
           {!history?.events?.length && !history?.output && (
             <li>
               <p className="text-body-sm text-subtle">
-                {activeIntl().formatMessage(messages.none)}
+                {activeIntl().formatMessage(copy.none)}
               </p>
             </li>
           )}

@@ -345,6 +345,7 @@ function TypeField({
                       onValueChange={(next) => choose(String(next))}
                     >
                       {[true, false].map((remote) => {
+                        const group = remote ? "Remote" : "Local";
                         const label = remote ? t(txt.remote) : t(txt.local);
                         const choices = types.filter(
                           (item) => Boolean(item.remote) === remote,
@@ -354,7 +355,7 @@ function TypeField({
                           unavailable.includes(item),
                         );
                         return (
-                          <MenuGroup key={label}>
+                          <MenuGroup key={group}>
                             <MenuGroupLabel emphasis="quiet">
                               <span className="text-caption">{label}</span>
                             </MenuGroupLabel>
@@ -382,9 +383,9 @@ function TypeField({
                               <UnavailableHarnessChoices
                                 types={blocked}
                                 source={type}
-                                open={helpOpen === label}
+                                open={helpOpen === group}
                                 onOpenChange={(open) =>
-                                  setHelpOpen(open ? label : undefined)
+                                  setHelpOpen(open ? group : undefined)
                                 }
                               />
                             )}

@@ -70,7 +70,8 @@ import {
   canAddToDirectMessage,
   canShareSoloChat,
 } from "../../features/channel-members/members";
-import { ownSolo, soloShareDisclosure } from "../../features/solo/labels";
+import { soloShareDisclosure } from "../../features/solo/disclosure";
+import { ownSolo } from "../../features/solo/labels";
 import { soloChatLink } from "../../features/solo/share";
 import {
   canonicalPublicKey,

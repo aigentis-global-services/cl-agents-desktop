@@ -26,12 +26,8 @@ import {
   useChatConversions,
   type ChatConversion,
 } from "./conversion";
-import {
-  soloAccessDisclosure,
-  SOLO_LABEL,
-  soloLabels,
-  soloRetainedAccessWarning,
-} from "./labels";
+import { soloAccessDisclosure, soloRetainedAccessWarning } from "./disclosure";
+import { SOLO_LABEL, soloLabels } from "./labels";
 import { applySharedChannelDetails } from "./share";
 import {
   generalAccessOptions,

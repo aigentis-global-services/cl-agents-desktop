@@ -29,9 +29,9 @@ import styles from "./ChannelMembersDialog.module.css";
 import { privacyConsequence } from "./ChannelPrivacyConfirmation";
 import {
   soloAccessDisclosure,
-  soloLabels,
   soloRetainedAccessWarning,
-} from "../../features/solo/labels";
+} from "../../features/solo/disclosure";
+import { soloLabels } from "../../features/solo/labels";
 import {
   generalAccessOptions,
   generalAccessPolicy,

@@ -5,8 +5,8 @@ import {
   pickRecommended,
   type RecommendedHarness,
   type RecommendedPick,
-  recommendedNote,
 } from "./recommended";
+import { recommendedNote } from "./recommended-note";
 
 export type RecommendedPickState<T extends RecommendedHarness> =
   /** Not asked: off for this view, such as an edit or a requested agent. */

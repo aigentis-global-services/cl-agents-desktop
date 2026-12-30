@@ -591,8 +591,7 @@ export function MessageMarkdown({
 export function EditedMarker() {
   return (
     <span className={`${styles.edited} select-none`}>
-      {" "}
-      {activeIntl().formatMessage(uiText.edited)}
+      {` ${activeIntl().formatMessage(uiText.edited)}`}
     </span>
   );
 }

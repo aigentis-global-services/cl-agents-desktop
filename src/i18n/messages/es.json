@@ -3165,6 +3165,7 @@
   "channels.unread.manual": "Marcado como sin leer{scope, select, local { solo en este dispositivo} other {}}",
   "channels.unread.markAsUnread": "Marcar como sin leer",
   "channels.unread.markThroughLoaded": "Marcar como leído hasta los mensajes cargados",
+  "channels.unread.mentions": "{mentionCount, plural, one {{mentionCount} mención sin leer} other {{mentionCount} menciones sin leer}}{stale, select, stale {; puede estar desactualizado} other {}}",
   "channels.unread.observed": "{count, plural, one {{count} mensaje sin leer observado} other {{count} mensajes sin leer observados}}{stale, select, stale {; puede estar desactualizado} other {}}. No es un total exacto.",
   "channels.unread.operationFailed": "No se pudo actualizar el estado de lectura",
   "channels.unread.readSync": "Sincronización de lectura: {capability} · {status}",

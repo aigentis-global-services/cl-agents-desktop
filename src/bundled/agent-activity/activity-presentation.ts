@@ -109,7 +109,7 @@ export function activityPresentation(entry: ToolItem) {
           failed: result.exit_code !== 0 || result.timed_out,
           note: [
             result.exit_code !== 0
-              ? t(txt.exitCode, { code: result.exit_code })
+              ? t(txt.exitCode, { code: Number(result.exit_code) })
               : "",
             result.timed_out ? t(txt.timedOut) : "",
             result.stdout_truncated || result.stderr_truncated
