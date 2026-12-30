@@ -1,5 +1,7 @@
 import { Context } from "@deepseek-ai/cordis";
 import { expect, it, vi } from "vitest";
+import { activeIntl } from "../../i18n/intl";
+import { setLocalePreference } from "../../i18n/locale";
 import { flush } from "../relay/testing";
 import { SettingsCardsService } from "./service";
 
@@ -125,4 +127,45 @@ it("refuses a Personal-space card that also claims a group or section", () => {
   expect(() => cards.register({ ...card, identityRow: true as never })).toThrow(
     "Settings cards need an id, title and component",
   );
+});
+
+it("keeps a getter title live so a card follows a language change", async () => {
+  vi.stubEnv("VITE_COLMENIS_LOCALIZATION", "1");
+  setLocalePreference("en");
+  const root = new Context();
+  root.provide("pluginStatus", {
+    isActive: () => true,
+    subscribe: () => () => {},
+  });
+  const cards = new SettingsCardsService(root);
+  const fiber = root
+    .extend({ pluginOwner: { id: "usage", revision: "one" } })
+    .plugin((ctx) => {
+      ctx.settingsCards.register({
+        id: "usage",
+        get title() {
+          return activeIntl().formatMessage({
+            id: "usage.title",
+            defaultMessage: "Usage",
+          });
+        },
+        component: () => null,
+      });
+    });
+  await fiber.await();
+  await flush();
+
+  const [card] = cards.snapshot();
+  expect(card?.title).toBe("Usage");
+  expect(card?.key).toBe("usage/usage");
+  setLocalePreference("es");
+  expect(card?.title).toBe("Uso");
+  // The registered card is still the same frozen object.
+  expect(cards.snapshot()[0]).toBe(card);
+  expect(Object.isFrozen(card)).toBe(true);
+
+  setLocalePreference("system");
+  vi.unstubAllEnvs();
+  await fiber.dispose();
+  await root.fiber.dispose();
 });

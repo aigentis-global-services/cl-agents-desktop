@@ -1,3 +1,4 @@
+import { kitErrorText } from "./error-text";
 import { m, t } from "./messages";
 import type { RelayReader } from "../relay/reader";
 import { isTransientFailure } from "../relay/errors";
@@ -204,7 +205,7 @@ export function createChannelKit({
           update({
             ...state,
             status: "error",
-            error: error instanceof Error ? error.message : String(error),
+            error: kitErrorText(error),
             transient: isTransientFailure(error) || undefined,
           });
       } finally {

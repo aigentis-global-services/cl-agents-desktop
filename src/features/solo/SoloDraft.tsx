@@ -1,5 +1,6 @@
 import { hostComposerProvenance } from "../messages/mention-draft";
 import { formatList } from "../../i18n/format";
+import { kitErrorText } from "../channel-templates/error-text";
 import { sendWithOwnerMentions } from "../relay/owner-mentions";
 import { linkedDraftKey, readLinkedChat, type LinkedChat } from "./linked-chat";
 import {
@@ -987,8 +988,7 @@ export function SoloDraft({
         void restore();
       });
     } catch (reason) {
-      if (mounted.current)
-        setError(reason instanceof Error ? reason.message : String(reason));
+      if (mounted.current) setError(kitErrorText(reason));
     } finally {
       submitting.current = false;
       if (mounted.current) setBusy(false);

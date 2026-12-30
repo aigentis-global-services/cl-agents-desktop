@@ -1,3 +1,4 @@
+import { KitError } from "./coded-error.ts";
 // Wire format, kept for compatibility with stored events.
 export const TEAM_PAYLOAD_TAG = "buzz-team-payload-v1";
 export const TEAM_MANIFEST_TAG = "buzz-channel-kit-v2";
@@ -36,7 +37,10 @@ export function parseTeamManifest(raw: unknown): TeamManifest {
     value.bytes > TEAM_PAYLOAD_BYTES ||
     value.chunks !== Math.ceil(value.bytes / TEAM_CHUNK_BYTES)
   )
-    throw new Error("Invalid portable team manifest");
+    throw new KitError(
+      "invalid_team_manifest",
+      "Invalid portable team manifest",
+    );
   return {
     version: 1,
     owner: value.owner,
@@ -63,7 +67,7 @@ export function parseTeamPayload(raw: unknown, community: string): TeamPayload {
       value.data,
     )
   )
-    throw new Error("Invalid portable team payload");
+    throw new KitError("invalid_payload", "Invalid portable team payload");
   return {
     version: 1,
     community,
@@ -90,6 +94,9 @@ export function parseTextManifest(raw: unknown): TeamManifest {
     manifest.bytes < TEXT_PREFIX.length ||
     manifest.bytes > TEXT_PREFIX.length + TEAM_TEXT_BYTES
   )
-    throw new Error("Invalid team instructions manifest");
+    throw new KitError(
+      "invalid_text_manifest",
+      "Invalid team instructions manifest",
+    );
   return manifest;
 }

@@ -103,7 +103,9 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.settingsCards.register({
     id: "focus",
-    title: activeIntl().formatMessage(messages.title),
+    get title() {
+      return activeIntl().formatMessage(messages.title);
+    },
     group: "Plugins",
     icon: TelescopeIcon,
     component: ({ active }) => (

@@ -81,12 +81,20 @@ export function createContributions<T extends { id: string }>(root: Context) {
       const key = `${owner.id}/${value.id}`;
       if (entries.some((entry) => entry.key === key))
         throw new Error(`Contribution already registered: ${key}`);
-      const entry = Object.freeze({
-        ...value,
-        key,
-        pluginId: owner.id,
-        revision: owner.revision,
-      });
+      // Copy the property descriptors, not the values: a getter such as
+      // `get title()` must run on every read so text follows a language
+      // change, where a spread would call it once, here.
+      const entry = Object.freeze(
+        Object.defineProperties(
+          {},
+          {
+            ...Object.getOwnPropertyDescriptors(value),
+            key: { value: key, enumerable: true },
+            pluginId: { value: owner.id, enumerable: true },
+            revision: { value: owner.revision, enumerable: true },
+          },
+        ),
+      ) as Contribution<T>;
       if (isBundledOwner(owner)) bundledContribution(entry);
       const remove = ctx.effect(() => {
         entries = [...entries, entry];

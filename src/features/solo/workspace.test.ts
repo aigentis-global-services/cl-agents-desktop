@@ -1,5 +1,6 @@
 import { expect, it, vi } from "vitest";
 import type { RelaySession } from "../relay/session";
+import { setLocalePreference } from "../../i18n/locale";
 import {
   LIVE_CANVAS_BYTES,
   LIVE_CANVAS_LIMIT,
@@ -11,6 +12,7 @@ import {
   loadChannelSetup,
   loadChatSetup,
   readWorkspace,
+  projectTemplate,
   projectTemplateId,
   workspaceCanvas,
   workspaceDirectories,
@@ -438,3 +440,31 @@ it.each([
     expect(result).not.toContain("/private");
   },
 );
+
+it("writes the defaults description in the language of the person creating them", () => {
+  vi.stubEnv("VITE_COLMENIS_LOCALIZATION", "1");
+  try {
+    setLocalePreference("en");
+    const english = projectTemplate("https://relay.test:viewer", "id", "Work", {
+      teamIds: [],
+      agents: [],
+      canvas: "",
+    });
+    expect(english.description).toBe(
+      "Starting workspace and Canvas for new chats in this workspace.",
+    );
+    expect(english.name).toBe("Work chats");
+    setLocalePreference("es");
+    const spanish = projectTemplate("https://relay.test:viewer", "id", "Work", {
+      teamIds: [],
+      agents: [],
+      canvas: "",
+    });
+    expect(spanish.description).toBe(
+      "Espacio de trabajo y lienzo iniciales para los chats nuevos de este espacio de trabajo.",
+    );
+  } finally {
+    setLocalePreference("system");
+    vi.unstubAllEnvs();
+  }
+});

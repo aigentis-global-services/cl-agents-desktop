@@ -8,7 +8,20 @@ import {
 } from "../channel-templates/model";
 import { splitPartition } from "../relay/partition";
 import { readView, writeView } from "../../shared/view-state";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
 import type { RelaySession } from "../relay/session";
+
+const copy = plain(
+  defineMessages({
+    projectDefaultsDescription: {
+      id: "solo.workspace.projectDefaultsDescription",
+      defaultMessage:
+        "Starting workspace and Canvas for new chats in this workspace.",
+    },
+  }),
+);
 
 export type Workspace = {
   folders: string[];
@@ -286,8 +299,8 @@ export function projectTemplate(
     type: "template",
     id,
     name: `${projectName.slice(0, 100)} chats`,
-    description:
-      "Starting workspace and Canvas for new chats in this workspace.",
+    // Written once, in the language of the person who creates it.
+    description: activeIntl().formatMessage(copy.projectDefaultsDescription),
   };
   // Validate the complete encrypted recipe budget, including the community
   // URL, before publication.

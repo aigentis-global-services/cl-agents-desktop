@@ -180,7 +180,9 @@ export const apply: PluginModule["apply"] = (ctx) => {
   const membership = ctx.adminAccess.membership;
   ctx.settingsCards.register({
     id: "templates",
-    title: t(m["index.templates"]),
+    get title() {
+      return t(m["index.templates"]);
+    },
     group: "App",
     icon: CopyIcon,
     component: ({ active }) => (

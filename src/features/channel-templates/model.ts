@@ -9,6 +9,7 @@ import {
   TEAM_MANIFEST_TAG,
   type TeamManifest,
 } from "./team-payload.ts";
+import { KitError } from "./coded-error.ts";
 
 // Wire format, kept for compatibility with stored events.
 /** Private, community-scoped recipes. Never an OG channel-sections writer. */
@@ -90,7 +91,7 @@ const keyPattern = /^[0-9a-f]{64}$/;
 const idPattern = /^[a-zA-Z0-9_-]{1,128}$/;
 export function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value))
-    throw new Error("Invalid channel recipe");
+    throw new KitError("invalid_recipe", "Invalid channel recipe");
   return value as Record<string, unknown>;
 }
 function text(value: unknown, max: number, nonempty = false): string {
@@ -99,12 +100,12 @@ function text(value: unknown, max: number, nonempty = false): string {
     value.length > max ||
     (nonempty && !value.trim())
   )
-    throw new Error("Invalid channel recipe text");
+    throw new KitError("invalid_recipe_text", "Invalid channel recipe text");
   return value;
 }
 function id(value: unknown): string {
   if (typeof value !== "string" || !idPattern.test(value))
-    throw new Error("Invalid channel recipe ID");
+    throw new KitError("invalid_recipe_id", "Invalid channel recipe ID");
   return value;
 }
 function keys(value: unknown, pattern: RegExp, max: number): string[] {
@@ -114,15 +115,20 @@ function keys(value: unknown, pattern: RegExp, max: number): string[] {
     value.some((v) => typeof v !== "string" || !pattern.test(v)) ||
     new Set(value).size !== value.length
   )
-    throw new Error("Invalid channel recipe selection");
+    throw new KitError(
+      "invalid_recipe_selection",
+      "Invalid channel recipe selection",
+    );
   return [...value] as string[];
 }
 export function parseLineup(raw: unknown): Lineup {
   const v = object(raw);
   const canvas = text(v.canvas, TEMPLATE_CANVAS_BYTES);
   if (new TextEncoder().encode(canvas).length > TEMPLATE_CANVAS_BYTES)
-    throw new Error(
+    throw new KitError(
+      "canvas_too_large",
       `Canvas is too large (${TEMPLATE_CANVAS_BYTES / 1024} KiB maximum)`,
+      { size: TEMPLATE_CANVAS_BYTES / 1024 },
     );
   return {
     teamIds: keys(v.teamIds, idPattern, 100),
@@ -146,7 +152,10 @@ export function parseKitRecord(raw: unknown, community: string): KitRecord {
     r.community !== community ||
     typeof r.deleted !== "boolean"
   )
-    throw new Error("Unsupported recipe or wrong community");
+    throw new KitError(
+      "recipe_unsupported",
+      "Unsupported recipe or wrong community",
+    );
   let value: KitValue;
   if (v.type === "team")
     value = {
@@ -166,7 +175,7 @@ export function parseKitRecord(raw: unknown, community: string): KitRecord {
     };
   else if (v.type === "groups" && v.id === "me") {
     if (!Array.isArray(v.groups) || v.groups.length > 100)
-      throw new Error("Too many Solo groups");
+      throw new KitError("too_many_groups", "Too many Solo groups");
     const groups = v.groups.map((raw) => {
       const g = object(raw);
       return {
@@ -177,7 +186,7 @@ export function parseKitRecord(raw: unknown, community: string): KitRecord {
       };
     });
     if (new Set(groups.map((g) => g.id)).size !== groups.length)
-      throw new Error("Duplicate Solo group");
+      throw new KitError("duplicate_group", "Duplicate Solo group");
     const assignments = Object.entries(object(v.assignments));
     if (
       assignments.length > 1000 ||
@@ -187,7 +196,10 @@ export function parseKitRecord(raw: unknown, community: string): KitRecord {
           !groups.some((g) => g.id === group),
       )
     )
-      throw new Error("Invalid Solo group placement");
+      throw new KitError(
+        "invalid_group_placement",
+        "Invalid Solo group placement",
+      );
     value = {
       type: "groups",
       id: v.id,
@@ -196,14 +208,18 @@ export function parseKitRecord(raw: unknown, community: string): KitRecord {
       // it here frees that space on the next write.
       assignments: Object.fromEntries(assignments) as Record<string, string>,
     };
-  } else throw new Error("Unsupported channel recipe type");
+  } else
+    throw new KitError(
+      "recipe_type_unsupported",
+      "Unsupported channel recipe type",
+    );
   if (
     r.version === 2 &&
     (value.type !== "team" || !value.portable || !value.agents.length)
   )
-    throw new Error("Unsupported portable recipe");
+    throw new KitError("portable_unsupported", "Unsupported portable recipe");
   if (r.version === 1 && v.portable !== undefined)
-    throw new Error("Portable teams require version 2");
+    throw new KitError("portable_needs_v2", "Portable teams require version 2");
   const result: KitRecord = {
     version: r.version,
     community,
@@ -211,11 +227,12 @@ export function parseKitRecord(raw: unknown, community: string): KitRecord {
     value,
   };
   if (!kitRecordFits(result))
-    throw new Error(
-      value.type === "groups"
-        ? soloCapacityMessage
-        : "This saved recipe exceeds 16 KiB; shorten its Canvas or selections",
-    );
+    throw value.type === "groups"
+      ? new KitError("solo_storage_full", soloCapacityMessage)
+      : new KitError(
+          "recipe_too_large",
+          "This saved recipe exceeds 16 KiB; shorten its Canvas or selections",
+        );
   return result;
 }
 export function kitTag(record: KitRecord) {
@@ -244,21 +261,29 @@ export function resolveLineup(
       (e) => e.record.value.type === "team" && e.record.value.id === teamId,
     );
     if (!entry || entry.record.deleted || entry.record.value.type !== "team")
-      throw new Error(
+      throw new KitError(
+        "team_unavailable",
         `A selected team is unavailable (${teamId}); remove or replace it`,
+        { team: teamId },
       );
     entry.record.value.agents.forEach((key) => {
       selected.add(key);
     });
   }
   if (selected.size > 200)
-    throw new Error("Choose at most 200 distinct agents");
+    throw new KitError(
+      "choose_fewer_agents",
+      "Choose at most 200 distinct agents",
+      { max: 200 },
+    );
   const available = new Map(agents.map((a) => [a.pubkey, a]));
   return [...selected].map((pubkey) => {
     const agent = available.get(pubkey);
     if (!agent)
-      throw new Error(
+      throw new KitError(
+        "agent_unavailable",
         `Agent ${npubEncode(pubkey)} is unavailable in this community; remove or replace it`,
+        { agent: npubEncode(pubkey) },
       );
     return agent;
   });
@@ -276,10 +301,10 @@ export function parsePayloadRecord(
     r.deleted !== false ||
     value.type !== "team-payload"
   )
-    throw new Error("Invalid team payload record");
+    throw new KitError("invalid_payload_record", "Invalid team payload record");
   const payload = parseTeamPayload(value, community);
   if (value.id !== `${payload.revision}-${payload.index}`)
-    throw new Error("Invalid team payload ID");
+    throw new KitError("invalid_payload_id", "Invalid team payload ID");
   return {
     version: 1,
     community,
@@ -304,10 +329,16 @@ export function parseTextRecord(raw: unknown, community: string): TextRecord {
     typeof value.owner !== "string" ||
     !keyPattern.test(value.owner)
   )
-    throw new Error("Invalid team instructions record");
+    throw new KitError(
+      "invalid_text_record",
+      "Invalid team instructions record",
+    );
   const manifest = r.deleted ? null : parseTextManifest(value.manifest);
   if (r.deleted ? value.manifest !== null : manifest?.owner !== value.owner)
-    throw new Error("Invalid team instructions record");
+    throw new KitError(
+      "invalid_text_record",
+      "Invalid team instructions record",
+    );
   const result: TextRecord = {
     version: 1,
     community,
@@ -322,7 +353,10 @@ export function parseTextRecord(raw: unknown, community: string): TextRecord {
   if (
     new TextEncoder().encode(JSON.stringify(result)).length > KIT_RECORD_BYTES
   )
-    throw new Error("Invalid team instructions record");
+    throw new KitError(
+      "invalid_text_record",
+      "Invalid team instructions record",
+    );
   return result;
 }
 export function textCoordinate(

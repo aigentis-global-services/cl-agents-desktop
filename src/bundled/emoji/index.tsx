@@ -51,7 +51,9 @@ export const apply: PluginModule["apply"] = (ctx) => {
     const relay = scope.relay;
     scope.settingsCards.register({
       id: "custom-emoji",
-      title: activeIntl().formatMessage(messages.custom),
+      get title() {
+        return activeIntl().formatMessage(messages.custom);
+      },
       icon: SmileyIcon,
       component: ({ active }) => (
         <CustomEmojiSettings relay={relay} active={active} />
