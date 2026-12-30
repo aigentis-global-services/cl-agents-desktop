@@ -49,7 +49,8 @@ function failure(run: () => unknown): KitError {
 }
 
 it("reports each validation failure with a stable code and the English message", () => {
-  const big = "x".repeat(TEMPLATE_CANVAS_BYTES + 1);
+  // Within the character limit, over the byte limit: two bytes per character.
+  const big = "é".repeat(TEMPLATE_CANVAS_BYTES / 2 + 1);
   const cases: [string, () => unknown, string][] = [
     ["invalid_recipe", () => parseLineup(null), "Invalid channel recipe"],
     [
@@ -162,7 +163,7 @@ it("translates a coded error into the language of the UI now, with its parameter
   const large = failure(() =>
     parseLineup({
       ...emptyLineup(),
-      canvas: "x".repeat(TEMPLATE_CANVAS_BYTES + 1),
+      canvas: "é".repeat(TEMPLATE_CANVAS_BYTES / 2 + 1),
     }),
   );
   expect(kitErrorText(large)).toBe(
