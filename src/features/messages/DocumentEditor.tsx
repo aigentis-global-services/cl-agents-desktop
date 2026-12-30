@@ -32,6 +32,31 @@ import {
 import { MAX_MARKDOWN_LENGTH } from "../relay/message-content";
 import markdownStyles from "../markdown/Markdown.module.css";
 import styles from "./DocumentEditor.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    formatting: {
+      id: "messages.documentEditor.formatting",
+      defaultMessage: "Document formatting",
+    },
+    body: {
+      id: "messages.documentEditor.body",
+      defaultMessage: "Document body",
+    },
+    write: { id: "messages.documentEditor.write", defaultMessage: "Write…" },
+    content: {
+      id: "messages.documentEditor.content",
+      defaultMessage: "Document content",
+    },
+    markdown: {
+      id: "messages.documentEditor.markdown",
+      defaultMessage: "Markdown",
+    },
+  }),
+);
 
 const noDecorations = () => [];
 
@@ -160,7 +185,7 @@ function DocumentFormattingToolbar({
       <motion.fieldset
         ref={surfaceRef}
         className={styles.editorToolbar}
-        aria-label="Document formatting"
+        aria-label={activeIntl().formatMessage(uiText.formatting)}
         aria-hidden={!present || undefined}
         inert={!present}
         initial={hidden}
@@ -194,8 +219,8 @@ export function DocumentEditor({
   "aria-describedby": describedBy,
   "aria-invalid": invalid,
   destinations,
-  label = "Document body",
-  placeholder = "Write…",
+  label = activeIntl().formatMessage(uiText.body),
+  placeholder = activeIntl().formatMessage(uiText.write),
   maxLength,
   linkOpen: controlledLinkOpen,
   onLinkOpenChange: setControlledLinkOpen,
@@ -381,13 +406,15 @@ export function DocumentEditor({
     >
       <section
         className={`${styles.editorBody} text-message`}
-        aria-label="Document content"
+        aria-label={activeIntl().formatMessage(uiText.content)}
       >
         <div hidden={!editing}>
           {source ? (
             <Textarea
               ref={sourceInput}
-              aria-label={field ? label : "Markdown"}
+              aria-label={
+                field ? label : activeIntl().formatMessage(uiText.markdown)
+              }
               aria-describedby={describedBy}
               aria-invalid={invalid || undefined}
               value={value}

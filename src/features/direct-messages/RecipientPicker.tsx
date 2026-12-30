@@ -35,6 +35,109 @@ import { peopleRelationships } from "../profiles/relationships";
 import { useChipRemoval } from "./useChipRemoval";
 import styles from "./NewMessage.module.css";
 import { avatarMedia } from "../../shared/avatar-source";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    recipients: {
+      id: "directMessages.picker.recipients",
+      defaultMessage: "Recipients",
+    },
+    removeName: {
+      id: "directMessages.picker.removeName",
+      defaultMessage: "Remove {name}",
+    },
+    to: { id: "directMessages.picker.to", defaultMessage: "To:" },
+    agent: { id: "directMessages.picker.agent", defaultMessage: "Agent" },
+    unavailable: {
+      id: "directMessages.picker.unavailable",
+      defaultMessage: "Unavailable",
+    },
+    messageRecipients: {
+      id: "directMessages.picker.messageRecipients",
+      defaultMessage: "Message recipients",
+    },
+    selected: {
+      id: "directMessages.picker.selected",
+      defaultMessage:
+        "{count, plural, one {# person selected} other {# people selected}}",
+    },
+    addAnother: {
+      id: "directMessages.picker.addAnother",
+      defaultMessage: "Add another person…",
+    },
+    findPersonOrChannel: {
+      id: "directMessages.picker.findPersonOrChannel",
+      defaultMessage: "Find a person or channel…",
+    },
+    findPerson: {
+      id: "directMessages.picker.findPerson",
+      defaultMessage: "Find a person…",
+    },
+    removeChannel: {
+      id: "directMessages.picker.removeChannel",
+      defaultMessage: "Remove this channel to choose another destination.",
+    },
+    onePerson: {
+      id: "directMessages.picker.onePerson",
+      defaultMessage:
+        "One person at a time. Remove them to choose someone else.",
+    },
+    upTo: {
+      id: "directMessages.picker.upTo",
+      defaultMessage: "You can message up to {max} people at once.",
+    },
+    peopleAndChannels: {
+      id: "directMessages.picker.peopleAndChannels",
+      defaultMessage: "People and channels",
+    },
+    people: { id: "directMessages.picker.people", defaultMessage: "People" },
+    channelAria: {
+      id: "directMessages.picker.channelAria",
+      defaultMessage:
+        "{name}, {private, select, yes {private channel} other {channel}}",
+    },
+    privateChannel: {
+      id: "directMessages.picker.privateChannel",
+      defaultMessage: "Private channel",
+    },
+    channel: { id: "directMessages.picker.channel", defaultMessage: "Channel" },
+    noMatchBoth: {
+      id: "directMessages.picker.noMatchBoth",
+      defaultMessage: 'No people or channels match "{query}".',
+    },
+    typeAtLeast: {
+      id: "directMessages.picker.typeAtLeast",
+      defaultMessage: "Type at least {min} characters to search people.",
+    },
+    noMatchPeople: {
+      id: "directMessages.picker.noMatchPeople",
+      defaultMessage: "No matching people.",
+    },
+    loadingPeople: {
+      id: "directMessages.picker.loadingPeople",
+      defaultMessage: "Loading people",
+    },
+    loadFailed: {
+      id: "directMessages.picker.loadFailed",
+      defaultMessage: "Could not load people.",
+    },
+    retryLoad: {
+      id: "directMessages.picker.retryLoad",
+      defaultMessage: "Retry loading people",
+    },
+    loadMore: {
+      id: "directMessages.picker.loadMore",
+      defaultMessage: "Load more people",
+    },
+    invalid: {
+      id: "directMessages.picker.invalid",
+      defaultMessage: "“{query}” is not a valid recipient",
+    },
+  }),
+);
 
 export type RecipientChannel = Readonly<{
   id: string;
@@ -506,7 +609,7 @@ export function RecipientPicker({
       }}
     >
       <fieldset
-        aria-label="Recipients"
+        aria-label={activeIntl().formatMessage(uiText.recipients)}
         className={styles.recipientHeader}
         data-appearance={appearance}
         ref={field}
@@ -532,13 +635,15 @@ export function RecipientPicker({
             }
           }}
         >
-          <label htmlFor={id}>To:</label>
+          <label htmlFor={id}>{activeIntl().formatMessage(uiText.to)}</label>
           {selectedChannel && (
             <span className={styles.chip}>
               <Button
                 size="inline"
                 disabled={disabled}
-                aria-label={`Remove ${selectedChannel.name}`}
+                aria-label={activeIntl().formatMessage(uiText.removeName, {
+                  name: selectedChannel.name,
+                })}
                 onClick={() => {
                   onChannelChange?.(undefined);
                   focus();
@@ -554,7 +659,9 @@ export function RecipientPicker({
               <button
                 type="button"
                 className={styles.remove}
-                aria-label={`Remove ${label(person)}`}
+                aria-label={activeIntl().formatMessage(uiText.removeName, {
+                  name: label(person),
+                })}
                 disabled={disabled}
                 ref={(element) => {
                   if (element) controls.current.set(person.pubkey, element);
@@ -582,9 +689,15 @@ export function RecipientPicker({
               {discriminator(person) && (
                 <span className={styles.agent}>{discriminator(person)}</span>
               )}
-              {person.isAgent && <span className={styles.agent}>Agent</span>}
+              {person.isAgent && (
+                <span className={styles.agent}>
+                  {activeIntl().formatMessage(uiText.agent)}
+                </span>
+              )}
               {agentUnavailable(session, person.pubkey) && (
-                <span className={styles.agent}>Unavailable</span>
+                <span className={styles.agent}>
+                  {activeIntl().formatMessage(uiText.unavailable)}
+                </span>
               )}
             </span>
           ))}
@@ -592,7 +705,7 @@ export function RecipientPicker({
             id={id}
             ref={input}
             className={styles.toInput}
-            aria-label="Message recipients"
+            aria-label={activeIntl().formatMessage(uiText.messageRecipients)}
             role="combobox"
             aria-expanded={visible}
             aria-controls={listed ? highlight.listId : undefined}
@@ -602,11 +715,13 @@ export function RecipientPicker({
             placeholder={
               selected.length
                 ? atLimit
-                  ? `${maxRecipients} ${maxRecipients === 1 ? "person" : "people"} selected`
-                  : "Add another person…"
+                  ? activeIntl().formatMessage(uiText.selected, {
+                      count: maxRecipients,
+                    })
+                  : activeIntl().formatMessage(uiText.addAnother)
                 : channelOptions.length
-                  ? "Find a person or channel…"
-                  : "Find a person…"
+                  ? activeIntl().formatMessage(uiText.findPersonOrChannel)
+                  : activeIntl().formatMessage(uiText.findPerson)
             }
             value={query}
             disabled={disabled}
@@ -695,7 +810,9 @@ export function RecipientPicker({
             role="status"
             className="mt-1 text-body-sm text-danger"
           >
-            “{shortened(query.trim())}” is not a valid recipient
+            {activeIntl().formatMessage(uiText.invalid, {
+              query: shortened(query.trim()),
+            })}
           </p>
         )}
         <Popover.Portal>
@@ -721,10 +838,12 @@ export function RecipientPicker({
               {atLimit ? (
                 <p role="status">
                   {selectedChannel
-                    ? "Remove this channel to choose another destination."
+                    ? activeIntl().formatMessage(uiText.removeChannel)
                     : maxRecipients === 1
-                      ? "One person at a time. Remove them to choose someone else."
-                      : `You can message up to ${maxRecipients} people at once.`}
+                      ? activeIntl().formatMessage(uiText.onePerson)
+                      : activeIntl().formatMessage(uiText.upTo, {
+                          max: maxRecipients,
+                        })}
                 </p>
               ) : (
                 <div
@@ -732,7 +851,9 @@ export function RecipientPicker({
                   id={highlight.listId}
                   role="listbox"
                   aria-label={
-                    channelOptions.length ? "People and channels" : "People"
+                    channelOptions.length
+                      ? activeIntl().formatMessage(uiText.peopleAndChannels)
+                      : activeIntl().formatMessage(uiText.people)
                   }
                   onPointerMove={(event) => {
                     const key = optionKey(event.target);
@@ -791,10 +912,20 @@ export function RecipientPicker({
                           selected={highlight.active === key}
                           aria-selected={highlight.active === key}
                           aria-current={false}
-                          aria-label={`${channel.name}, ${channel.private ? "private channel" : "channel"}`}
+                          aria-label={activeIntl().formatMessage(
+                            uiText.channelAria,
+                            {
+                              name: channel.name,
+                              private: channel.private ? "yes" : "no",
+                            },
+                          )}
                           label={`#${channel.name}`}
                           trailing={
-                            channel.private ? "Private channel" : "Channel"
+                            channel.private
+                              ? activeIntl().formatMessage(
+                                  uiText.privateChannel,
+                                )
+                              : activeIntl().formatMessage(uiText.channel)
                           }
                           onMouseDown={(event) => event.preventDefault()}
                         />
@@ -807,16 +938,25 @@ export function RecipientPicker({
                       <p>
                         {channelOptions.length &&
                         (channelsOnly || !directory.tooShort)
-                          ? `No people or channels match "${query.trim()}".`
+                          ? activeIntl().formatMessage(uiText.noMatchBoth, {
+                              query: query.trim(),
+                            })
                           : directory.tooShort
-                            ? `Type at least ${SEARCH_MIN_CHARS} characters to search people.`
-                            : "No matching people."}
+                            ? activeIntl().formatMessage(uiText.typeAtLeast, {
+                                min: SEARCH_MIN_CHARS,
+                              })
+                            : activeIntl().formatMessage(uiText.noMatchPeople)}
                       </p>
                     )}
                   {!channelsOnly &&
                     directory.loading &&
                     (!query.trim() || !candidates.length) && (
-                      <div role="status" aria-label="Loading people">
+                      <div
+                        role="status"
+                        aria-label={activeIntl().formatMessage(
+                          uiText.loadingPeople,
+                        )}
+                      >
                         <div aria-hidden="true">
                           {Array.from(
                             {
@@ -835,7 +975,9 @@ export function RecipientPicker({
                       </div>
                     )}
                   {!channelsOnly && directory.error && (
-                    <p role="alert">Could not load people.</p>
+                    <p role="alert">
+                      {activeIntl().formatMessage(uiText.loadFailed)}
+                    </p>
                   )}
                   {!channelsOnly && !directory.loading && directory.hasMore && (
                     <Button
@@ -844,8 +986,8 @@ export function RecipientPicker({
                       onClick={directory.loadMore}
                     >
                       {directory.error
-                        ? "Retry loading people"
-                        : "Load more people"}
+                        ? activeIntl().formatMessage(uiText.retryLoad)
+                        : activeIntl().formatMessage(uiText.loadMore)}
                     </Button>
                   )}
                 </div>
@@ -930,7 +1072,10 @@ const RecipientOption = memo(function RecipientOption({
       trailing={
         discriminator || person.isAgent ? (
           <span className={styles.agent}>
-            {[discriminator, person.isAgent ? "Agent" : ""]
+            {[
+              discriminator,
+              person.isAgent ? activeIntl().formatMessage(uiText.agent) : "",
+            ]
               .filter(Boolean)
               .join(" · ")}
           </span>

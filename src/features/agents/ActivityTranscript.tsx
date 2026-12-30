@@ -65,6 +65,156 @@ import { bundledPoster } from "./avatar-packs";
 import { AgentsContext } from "./react";
 import { useProfileGeneration } from "../relay/react";
 import type { ProfileQueries } from "../relay/profile-directory";
+import { defineMessages } from "react-intl";
+import { formatNumber } from "../../i18n/format";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    statusPending: {
+      id: "agents.transcript.statusPending",
+      defaultMessage: "Pending",
+    },
+    statusRunning: {
+      id: "agents.transcript.statusRunning",
+      defaultMessage: "Running",
+    },
+    statusFailed: {
+      id: "agents.transcript.statusFailed",
+      defaultMessage: "Failed",
+    },
+    statusTerminated: {
+      id: "agents.transcript.statusTerminated",
+      defaultMessage: "Terminated",
+    },
+    statusYielded: {
+      id: "agents.transcript.statusYielded",
+      defaultMessage: "Yielded",
+    },
+    seconds: { id: "agents.transcript.seconds", defaultMessage: "{seconds}s" },
+    minutesSeconds: {
+      id: "agents.transcript.minutesSeconds",
+      defaultMessage: "{minutes}m {seconds}s",
+    },
+    tool: { id: "agents.transcript.tool", defaultMessage: "tool" },
+    actionRun: { id: "agents.transcript.actionRun", defaultMessage: "Run" },
+    actionRead: { id: "agents.transcript.actionRead", defaultMessage: "Read" },
+    actionEdit: { id: "agents.transcript.actionEdit", defaultMessage: "Edit" },
+    actionDelete: {
+      id: "agents.transcript.actionDelete",
+      defaultMessage: "Delete",
+    },
+    actionMove: { id: "agents.transcript.actionMove", defaultMessage: "Move" },
+    actionSearch: {
+      id: "agents.transcript.actionSearch",
+      defaultMessage: "Search",
+    },
+    actionFetch: {
+      id: "agents.transcript.actionFetch",
+      defaultMessage: "Fetch",
+    },
+    actionThink: {
+      id: "agents.transcript.actionThink",
+      defaultMessage: "Think",
+    },
+    noTurns: {
+      id: "agents.transcript.noTurns",
+      defaultMessage: "No turns captured for this scope yet.",
+    },
+    newSession: {
+      id: "agents.transcript.newSession",
+      defaultMessage: "New session",
+    },
+    continued: {
+      id: "agents.transcript.continued",
+      defaultMessage: "Session continued; earlier turns not shown",
+    },
+    outcomeFailed: {
+      id: "agents.transcript.outcomeFailed",
+      defaultMessage: "Failed",
+    },
+    outcomeStopped: {
+      id: "agents.transcript.outcomeStopped",
+      defaultMessage: "Stopped",
+    },
+    outcomeUnknown: {
+      id: "agents.transcript.outcomeUnknown",
+      defaultMessage: "Status unknown",
+    },
+    outcomeCompleted: {
+      id: "agents.transcript.outcomeCompleted",
+      defaultMessage: "Completed",
+    },
+    outcomeWorking: {
+      id: "agents.transcript.outcomeWorking",
+      defaultMessage: "Working",
+    },
+    turnAt: { id: "agents.transcript.turnAt", defaultMessage: "Turn {time}" },
+    turn: { id: "agents.transcript.turn", defaultMessage: "Turn" },
+    thread: { id: "agents.transcript.thread", defaultMessage: "Thread {id}" },
+    channel: { id: "agents.transcript.channel", defaultMessage: "Channel" },
+    conversationUnknown: {
+      id: "agents.transcript.conversationUnknown",
+      defaultMessage: "Conversation unknown",
+    },
+    partial: {
+      id: "agents.transcript.partial",
+      defaultMessage: "The start of this turn isn't loaded.",
+    },
+    working: { id: "agents.transcript.working", defaultMessage: "Working" },
+    sections: {
+      id: "agents.transcript.sections",
+      defaultMessage:
+        "{title} · {count, plural, one {# section} other {# sections}}",
+    },
+    systemPrompt: {
+      id: "agents.transcript.systemPrompt",
+      defaultMessage: "System prompt",
+    },
+    request: { id: "agents.transcript.request", defaultMessage: "Request" },
+    steer: { id: "agents.transcript.steer", defaultMessage: "(steer)" },
+    promptContext: {
+      id: "agents.transcript.promptContext",
+      defaultMessage: "Prompt context",
+    },
+    thinking: { id: "agents.transcript.thinking", defaultMessage: "Thinking" },
+    thought: { id: "agents.transcript.thought", defaultMessage: "Thought" },
+    posted: { id: "agents.transcript.posted", defaultMessage: " · Posted" },
+    plan: { id: "agents.transcript.plan", defaultMessage: "Plan" },
+    steps: { id: "agents.transcript.steps", defaultMessage: "{count} steps" },
+    newFile: { id: "agents.transcript.newFile", defaultMessage: "New file" },
+    changed: { id: "agents.transcript.changed", defaultMessage: "Changed" },
+    fileLine: {
+      id: "agents.transcript.fileLine",
+      defaultMessage: "{state} {path}",
+    },
+    failedCalls: {
+      id: "agents.transcript.failedCalls",
+      defaultMessage:
+        "{count, plural, one {# failed call} other {# failed calls}}",
+    },
+    permissionOptions: {
+      id: "agents.transcript.permissionOptions",
+      defaultMessage: "Permission options: {options}",
+    },
+    permissionRequested: {
+      id: "agents.transcript.permissionRequested",
+      defaultMessage: "Permission requested",
+    },
+    elided: {
+      id: "agents.transcript.elided",
+      defaultMessage:
+        "Part of this tool call was too large and was elided by the agent.",
+    },
+    input: { id: "agents.transcript.input", defaultMessage: "Input" },
+    output: { id: "agents.transcript.output", defaultMessage: "Output" },
+    callsRecorded: {
+      id: "agents.transcript.callsRecorded",
+      defaultMessage: "Calls recorded during this script",
+    },
+  }),
+);
 
 const noSubscribe = () => () => {};
 const none = () => undefined;
@@ -128,13 +278,16 @@ const ICONS: Record<string, typeof WrenchIcon> = {
   fetch: GlobeIcon,
   think: BulbIcon,
 };
-const STATUS: Record<string, string> = {
-  pending: "Pending",
-  in_progress: "Running",
-  failed: "Failed",
-  terminated: "Terminated",
-  yielded: "Yielded",
-};
+const statusText = (status: string): string | undefined =>
+  (
+    ({
+      pending: () => t(txt.statusPending),
+      in_progress: () => t(txt.statusRunning),
+      failed: () => t(txt.statusFailed),
+      terminated: () => t(txt.statusTerminated),
+      yielded: () => t(txt.statusYielded),
+    }) as Record<string, (() => string) | undefined>
+  )[status]?.();
 const line = (text: string) => text.split("\n").find(Boolean)?.trim() ?? "";
 const time = (at: number) => formatTime(at / 1000);
 /** Zero, non-finite and out-of-range times are unknown: show nothing rather
@@ -172,11 +325,23 @@ function Stamp({ item }: { item: TranscriptItem }) {
   );
 }
 export function duration(ms: number) {
-  if (ms < 60_000) return `${(ms / 1000).toFixed(ms < 10_000 ? 1 : 0)}s`;
+  if (ms < 60_000) {
+    const digits = ms < 10_000 ? 1 : 0;
+    return t(txt.seconds, {
+      seconds: formatNumber(ms / 1000, {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      }),
+    });
+  }
   const minutes = Math.floor(ms / 60_000);
-  return `${minutes}m ${Math.floor((ms % 60_000) / 1000)}s`;
+  return t(txt.minutesSeconds, {
+    minutes,
+    seconds: Math.floor((ms % 60_000) / 1000),
+  });
 }
-const toolName = (item: ToolItem) => line(item.title) || "tool";
+const toolName = (item: ToolItem) => line(item.title) || t(txt.tool);
+/** The verbs adapters start a tool title with, which the label drops. */
 const ACTIONS: Record<string, string> = {
   execute: "Run",
   read: "Read",
@@ -187,12 +352,25 @@ const ACTIONS: Record<string, string> = {
   fetch: "Fetch",
   think: "Think",
 };
+const actionText = (kind: string): string =>
+  (
+    ({
+      execute: () => t(txt.actionRun),
+      read: () => t(txt.actionRead),
+      edit: () => t(txt.actionEdit),
+      delete: () => t(txt.actionDelete),
+      move: () => t(txt.actionMove),
+      search: () => t(txt.actionSearch),
+      fetch: () => t(txt.actionFetch),
+      think: () => t(txt.actionThink),
+    }) as Record<string, () => string>
+  )[kind]?.() ?? "";
 function toolLabel(item: ToolItem) {
   const title = toolName(item);
   const action = ACTIONS[item.kind];
   if (!action) return { action: colmenisToolTitle(item) ?? title, detail: "" };
   const prefix = new RegExp(`^${action}(?:\\s+|$)`, "i");
-  return { action, detail: title.replace(prefix, "") };
+  return { action: actionText(item.kind), detail: title.replace(prefix, "") };
 }
 
 /** The first location, unless the adapter's title already names it. */
@@ -443,17 +621,13 @@ export function ActivityTranscript({
         >
           {before}
           {!transcript.turns.length && (
-            <p className="text-body text-secondary">
-              No turns captured for this scope yet.
-            </p>
+            <p className="text-body text-secondary">{t(txt.noTurns)}</p>
           )}
           {transcript.turns.map((turn) => (
             <Fragment key={turn.turnId}>
               {(turn.newSession || turn.continued) && (
                 <p className={`text-body ${styles.session}`}>
-                  {turn.newSession
-                    ? "New session"
-                    : "Session continued; earlier turns not shown"}
+                  {turn.newSession ? t(txt.newSession) : t(txt.continued)}
                 </p>
               )}
               <MemoizedTurn
@@ -491,24 +665,31 @@ function Turn({
     openConversation && channelId && threadRootId !== undefined
       ? () => openConversation(channelId, threadRootId ?? undefined)
       : undefined;
-  const status =
+  const outcome =
     turn.error || turn.outcome === "error"
-      ? "Failed"
-      : turn.outcome === "stopped"
-        ? "Stopped"
-        : turn.outcome === "unknown"
-          ? "Status unknown"
-          : turn.outcome === "ended"
-            ? "Completed"
-            : state === "working"
-              ? "Working"
-              : turn.endedAt
-                ? "Completed"
-                : "Status unknown";
-  const tone =
-    status === "Failed"
       ? "failed"
-      : status === "Completed"
+      : turn.outcome === "stopped"
+        ? "stopped"
+        : turn.outcome === "unknown"
+          ? "unknown"
+          : turn.outcome === "ended"
+            ? "completed"
+            : state === "working"
+              ? "working"
+              : turn.endedAt
+                ? "completed"
+                : "unknown";
+  const status = {
+    failed: t(txt.outcomeFailed),
+    stopped: t(txt.outcomeStopped),
+    unknown: t(txt.outcomeUnknown),
+    completed: t(txt.outcomeCompleted),
+    working: t(txt.outcomeWorking),
+  }[outcome];
+  const tone =
+    outcome === "failed"
+      ? "failed"
+      : outcome === "completed"
         ? "completed"
         : "unknown";
   const StatusIcon =
@@ -522,7 +703,9 @@ function Turn({
       className={styles.turn}
       data-entry={`turn:${turn.turnId}`}
       aria-label={
-        known(turn.startedAt) ? `Turn ${time(turn.startedAt)}` : "Turn"
+        known(turn.startedAt)
+          ? t(txt.turnAt, { time: time(turn.startedAt) })
+          : t(txt.turn)
       }
     >
       {state !== "working" && (
@@ -551,18 +734,16 @@ function Turn({
               onClick={openPlace}
             >
               {turn.threadRootId
-                ? `Thread ${turn.threadRootId.slice(0, 8)}`
-                : "Channel"}
+                ? t(txt.thread, { id: turn.threadRootId.slice(0, 8) })
+                : t(txt.channel)}
             </button>
           ) : (
-            "Conversation unknown"
+            t(txt.conversationUnknown)
           )}
         </div>
       )}
       {turn.partial && (
-        <p className="text-body text-secondary">
-          The start of this turn isn't loaded.
-        </p>
+        <p className="text-body text-secondary">{t(txt.partial)}</p>
       )}
       {turn.items.map((item) => (
         <Entry key={item.id} item={item} agentName={agentName} />
@@ -594,7 +775,7 @@ function WorkingLabel() {
       <span className={`${styles.workingIcon} text-accent`}>
         <TypingDots size="small" />
       </span>
-      <ShimmerText>Working</ShimmerText>
+      <ShimmerText>{t(txt.working)}</ShimmerText>
     </>
   );
 }
@@ -635,9 +816,7 @@ function Sections({
     >
       <summary className="text-body text-subtle">
         <FileTextIcon size="1rem" aria-hidden="true" />
-        <span>
-          {title} · {sections.length} sections
-        </span>
+        <span>{t(txt.sections, { title, count: sections.length })}</span>
         <CaretRightIcon
           className={styles.chevron}
           size={14}
@@ -746,9 +925,9 @@ function Item({
   const { picture: avatarSource } = useContext(RowContext);
   switch (item.type) {
     case "system":
-      return <Sections title="System prompt" sections={item.sections} />;
+      return <Sections title={t(txt.systemPrompt)} sections={item.sections} />;
     case "prompt": {
-      const name = item.author || "Request";
+      const name = item.author || t(txt.request);
       return (
         <Disclosure
           item={item}
@@ -757,18 +936,19 @@ function Item({
           preview={line(item.text)}
         >
           <p className={styles.text} data-arrival-surface>
-            {item.steer && <em>(steer) </em>}
+            {item.steer && <em>{t(txt.steer)} </em>}
             {item.text}
           </p>
           {item.sections.length > 1 && (
-            <Sections title="Prompt context" sections={item.sections} />
+            <Sections title={t(txt.promptContext)} sections={item.sections} />
           )}
         </Disclosure>
       );
     }
     case "thought": {
       const heading =
-        line(item.text).replace(/^#{1,6}\s+|^\*\*|\*\*$/g, "") || "Thinking";
+        line(item.text).replace(/^#{1,6}\s+|^\*\*|\*\*$/g, "") ||
+        t(txt.thinking);
       const body = item.text
         .trimStart()
         .split("\n")
@@ -778,7 +958,7 @@ function Item({
       return (
         <Disclosure
           item={item}
-          icon={<BulbIcon size={16} aria-label="Thought" />}
+          icon={<BulbIcon size={16} aria-label={t(txt.thought)} />}
           label={<span className={styles.subject}>{heading}</span>}
         >
           {body && <Reply text={body} />}
@@ -804,7 +984,9 @@ function Item({
             <span className={styles.subject}>
               {agentName}
               {item.posted && (
-                <span className="text-body text-secondary"> · Posted</span>
+                <span className="text-body text-secondary">
+                  {t(txt.posted)}
+                </span>
               )}
             </span>
           }
@@ -824,10 +1006,10 @@ function Item({
         <Disclosure
           item={item}
           icon={<ListChecksIcon size={16} aria-hidden="true" />}
-          label={<span className={styles.subject}>Plan</span>}
-          preview={`${item.entries.length} steps`}
+          label={<span className={styles.subject}>{t(txt.plan)}</span>}
+          preview={t(txt.steps, { count: item.entries.length })}
         >
-          <ul className={styles.plan} aria-label="Plan">
+          <ul className={styles.plan} aria-label={t(txt.plan)}>
             {item.entries.map((entry, index) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: plan entries are positional and carry no row state.
               <li key={index} data-status={entry.status}>
@@ -903,7 +1085,10 @@ function Diff({ diff }: { diff: ToolDiff }) {
   return (
     <figure className={styles.diff}>
       <figcaption className="text-body text-secondary">
-        {diff.oldText === undefined ? "New file" : "Changed"} {diff.path}
+        {t(txt.fileLine, {
+          state: diff.oldText === undefined ? t(txt.newFile) : t(txt.changed),
+          path: diff.path,
+        })}
       </figcaption>
       <pre className={styles.pre}>
         {removed.map((text, index) => (
@@ -941,7 +1126,7 @@ function ToolInput({ text }: { text: string }) {
 
 function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
   const Icon = ICONS[item.kind] ?? WrenchIcon;
-  const status = STATUS[item.status];
+  const status = statusText(item.status);
   const path = toolPath(item);
   const label = toolLabel(item);
   const failedChildren =
@@ -960,8 +1145,7 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
           {failedChildren > 0 && (
             <span className={styles.error}>
               {" "}
-              · {failedChildren} failed{" "}
-              {failedChildren === 1 ? "call" : "calls"}
+              · {t(txt.failedCalls, { count: failedChildren })}
             </span>
           )}
           {path && <span className={`text-body ${styles.path}`}> {path}</span>}
@@ -971,18 +1155,18 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
         item.permission && (
           <span
             className={`text-body text-secondary ${styles.badge}`}
-            title={`Permission options: ${item.permission.options.join(", ")}`}
+            title={t(txt.permissionOptions, {
+              options: item.permission.options.join(", "),
+            })}
           >
             <ShieldIcon size={14} aria-hidden="true" />
-            {item.permission.outcome ?? "Permission requested"}
+            {item.permission.outcome ?? t(txt.permissionRequested)}
           </span>
         )
       }
       footer={
         item.truncated && (
-          <p className="text-body text-secondary">
-            Part of this tool call was too large and was elided by the agent.
-          </p>
+          <p className="text-body text-secondary">{t(txt.elided)}</p>
         )
       }
     >
@@ -993,7 +1177,7 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
       {item.input && (
         <section className={styles.codePanel}>
           <h3 className={`text-body text-secondary ${styles.codePanelHeading}`}>
-            Input
+            {t(txt.input)}
           </h3>
           <ToolInput text={item.input} />
         </section>
@@ -1005,7 +1189,7 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
       {item.output && (
         <section className={styles.codePanel}>
           <h3 className={`text-body text-secondary ${styles.codePanelHeading}`}>
-            Output
+            {t(txt.output)}
           </h3>
           <pre className={styles.pre}>{item.output}</pre>
         </section>
@@ -1013,7 +1197,7 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
       {item.children?.length ? (
         <div className={styles.section}>
           <p className="text-body text-secondary">
-            {item.childrenLabel || "Calls recorded during this script"}
+            {item.childrenLabel || t(txt.callsRecorded)}
           </p>
           {item.children.map((child) => (
             <Entry key={child.id} item={child} agentName={agentName} />

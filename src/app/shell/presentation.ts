@@ -10,12 +10,34 @@ import {
   SendIcon,
 } from "../../shared/design-system/icons/index";
 import type { RegisteredPage } from "../../features/pages/service";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    settings: { id: "shell.presentation.settings", defaultMessage: "Settings" },
+    messages: { id: "shell.presentation.messages", defaultMessage: "Messages" },
+  }),
+);
 
 // Shell-owned presentation keeps plugin content independent of navigation chrome.
 // Add page identities here; unknown plugins inherit a consistent layout default.
 export const shellPresentation = {
-  settings: { label: "Settings", icon: GearIcon, tone: "lavender" },
-  channels: { label: "Messages", icon: ChatsCircleIcon, tone: "lime" },
+  settings: {
+    get label() {
+      return activeIntl().formatMessage(copy.settings);
+    },
+    icon: GearIcon,
+    tone: "lavender",
+  },
+  channels: {
+    get label() {
+      return activeIntl().formatMessage(copy.messages);
+    },
+    icon: ChatsCircleIcon,
+    tone: "lime",
+  },
 } as const;
 
 // Navigation order is host policy, never plugin activation timing. Match full

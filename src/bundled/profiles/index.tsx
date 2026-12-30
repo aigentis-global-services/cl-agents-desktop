@@ -5,6 +5,15 @@ import {
   profileActivityViewKey,
 } from "../../features/profiles/target";
 import { ProfilePanel, type PersonProfileInfoContent } from "./ProfilePanel";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    title: { id: "profilePanel.title", defaultMessage: "Profile" },
+  }),
+);
 
 export const inject = [
   "panels",
@@ -17,7 +26,7 @@ export const inject = [
 export const apply: PluginModule["apply"] = (ctx) => {
   ctx.panels.register({
     id: "profile",
-    title: "Profile",
+    title: activeIntl().formatMessage(messages.title),
     matches: (target) =>
       !!profilePanelKey(target) || !!profileActivityViewKey(target),
     component: Object.assign(

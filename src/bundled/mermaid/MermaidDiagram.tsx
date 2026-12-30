@@ -1,6 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import type { MountOptions } from "pele/lazy";
 import styles from "./Mermaid.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    failed: {
+      id: "charts.mermaidFailed",
+      defaultMessage: "This diagram couldn't be drawn.",
+    },
+  }),
+);
 
 // Diagrams are untrusted message content: no navigation out of the
 // conversation and no network fetches. Pele's zoom buttons would bypass the
@@ -35,7 +47,7 @@ export function MermaidDiagram({
     if (!element) return;
     let live = true;
     let diagram: { destroy(): void } | undefined;
-    const fail = (message = "This diagram couldn't be drawn.") => {
+    const fail = (message = activeIntl().formatMessage(messages.failed)) => {
       if (!live) return;
       element.replaceChildren();
       setFailure({ code, message });

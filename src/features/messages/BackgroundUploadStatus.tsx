@@ -8,6 +8,30 @@ import {
   useBackgroundUploads,
 } from "./background-upload";
 import styles from "./Messages.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    cancelTo: {
+      id: "messages.backgroundUpload.cancelTo",
+      defaultMessage: "Cancel upload to {name}",
+    },
+    cancel: {
+      id: "messages.backgroundUpload.cancel",
+      defaultMessage: "Cancel",
+    },
+    open: {
+      id: "messages.backgroundUpload.open",
+      defaultMessage: "Open {name}",
+    },
+    retry: {
+      id: "messages.backgroundUpload.retry",
+      defaultMessage: "Retry failed send recovery",
+    },
+  }),
+);
 
 /** Desktop's composer upload pill and failure toasts, for this session's sends. */
 export function BackgroundUploadStatus({
@@ -91,13 +115,15 @@ export function BackgroundUploadStatus({
             }}
             size="sm"
             variant="ghost"
-            aria-label={`Cancel upload to ${uploads.destination.name}`}
+            aria-label={activeIntl().formatMessage(uiText.cancelTo, {
+              name: uploads.destination.name,
+            })}
             // Pressing Cancel can disable it; focus stays for the handoff above.
             disabled={!uploads.cancellable}
             focusableWhenDisabled
             onClick={() => cancelBackgroundUpload(session)}
           >
-            Cancel
+            {activeIntl().formatMessage(uiText.cancel)}
           </Button>
         </div>
       )}
@@ -113,7 +139,7 @@ export function BackgroundUploadStatus({
           >
             {notice.retry && (
               <Button type="button" onClick={notice.retry}>
-                Retry failed send recovery
+                {activeIntl().formatMessage(uiText.retry)}
               </Button>
             )}
             {onOpenLink && link && link !== here && (
@@ -124,7 +150,9 @@ export function BackgroundUploadStatus({
                   if (onOpenLink(link) && !notice.retry) dismiss();
                 }}
               >
-                {`Open ${notice.destination.name}`}
+                {activeIntl().formatMessage(uiText.open, {
+                  name: notice.destination.name,
+                })}
               </Button>
             )}
           </ToastNotice>

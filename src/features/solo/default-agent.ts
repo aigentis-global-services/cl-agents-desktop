@@ -8,6 +8,38 @@ import {
   subscribeView,
   writeView,
 } from "../../shared/view-state";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    read: {
+      id: "solo.bestie.readFailed",
+      defaultMessage: "Your Bestie couldn't be read from your account.",
+    },
+    save: {
+      id: "solo.bestie.saveFailed",
+      defaultMessage:
+        "Your bestie couldn't be saved to your account. Try again.",
+    },
+    remove: {
+      id: "solo.bestie.removeFailed",
+      defaultMessage:
+        "Removing your Bestie couldn't be saved to your account. Try again.",
+    },
+    saving: {
+      id: "solo.bestie.stillSaving",
+      defaultMessage:
+        "Another change to your owner's Bestie is still saving. Try again.",
+    },
+    notAllowed: {
+      id: "solo.bestie.notAllowed",
+      defaultMessage:
+        "Only an agent your owner owns and can tag in this community can be their Bestie.",
+    },
+  }),
+);
 
 // Cached on this device for the account and community (the view scope). A
 // choice made in Agents is also saved to the account, which every install
@@ -122,8 +154,7 @@ export async function chooseDefaultAgent(
         adopted.delete(account);
         readErrors.set(
           account,
-          readFailures.get(account) ??
-            "Your Bestie couldn't be read from your account.",
+          readFailures.get(account) ?? activeIntl().formatMessage(copy.read),
         );
         saved.set(account, saved.get(account));
         notifySaved();
@@ -131,9 +162,7 @@ export async function chooseDefaultAgent(
         failedChoices.add(account);
       }
     }
-    throw new Error(
-      "Your bestie couldn't be saved to your account. Try again.",
-    );
+    throw new Error(activeIntl().formatMessage(copy.save));
   }
   failedChoices.delete(account);
   remember(account, pubkey);
@@ -159,16 +188,13 @@ export async function clearDefaultAgent(session: RelaySession, scope: string) {
         adopted.delete(account);
         readErrors.set(
           account,
-          readFailures.get(account) ??
-            "Your Bestie couldn't be read from your account.",
+          readFailures.get(account) ?? activeIntl().formatMessage(copy.read),
         );
         saved.set(account, saved.get(account));
         notifySaved();
       }
     }
-    throw new Error(
-      "Removing your Bestie couldn't be saved to your account. Try again.",
-    );
+    throw new Error(activeIntl().formatMessage(copy.remove));
   }
   if (revision(account) === attempt) remember(account, undefined);
 }
@@ -193,9 +219,7 @@ export function defaultAgentControl(session: RelaySession, scope: string) {
   // finish, which a change started meanwhile could restore as if it had been.
   const exclusive = async <T>(change: () => Promise<T>) => {
     if (pending() || (account && changing.has(account)))
-      throw new Error(
-        "Another change to your owner's Bestie is still saving. Try again.",
-      );
+      throw new Error(activeIntl().formatMessage(copy.saving));
     if (!account) return change();
     changing.add(account);
     try {
@@ -218,10 +242,7 @@ export function defaultAgentControl(session: RelaySession, scope: string) {
     async set(pubkey: string, check?: () => void) {
       const here = await tagged(pubkey);
       check?.();
-      if (!here)
-        throw new Error(
-          "Only an agent your owner owns and can tag in this community can be their Bestie.",
-        );
+      if (!here) throw new Error(activeIntl().formatMessage(copy.notAllowed));
       return exclusive(async () => {
         const previous = chosenAgent(scope);
         try {
@@ -317,7 +338,7 @@ function adopt(account: Account, scope: string) {
         const error =
           cause instanceof Error
             ? cause.message
-            : "Your Bestie couldn't be read from your account.";
+            : activeIntl().formatMessage(copy.read);
         readFailures.set(account, error);
         if (started !== revision(account)) {
           if (failedChoices.delete(account)) {

@@ -1,6 +1,24 @@
 import type { AgentLibrary, AgentLibraryReader } from "./library";
 import { definitionSlug } from "./relay-library";
 import { retryRead } from "../relay/read-retry";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    localDown: {
+      id: "agents.inventory.localDown",
+      defaultMessage:
+        "Local library unavailable; showing relay inventory. Refresh agents to include local identities.",
+    },
+    relayDown: {
+      id: "agents.inventory.relayDown",
+      defaultMessage:
+        "Relay inventory unavailable; showing local library. Refresh agents to discover other identities.",
+    },
+  }),
+);
 
 /** Preserve local names/artwork; add relay-only keys. Names never join identities. */
 export function combineInventory(
@@ -81,9 +99,9 @@ export function inventoryReader(
       throw new Error("Agent inventory sources unavailable");
     const error =
       saved.status === "rejected"
-        ? "Local library unavailable; showing relay inventory. Refresh agents to include local identities."
+        ? t(txt.localDown)
         : remote.status === "rejected"
-          ? "Relay inventory unavailable; showing local library. Refresh agents to discover other identities."
+          ? t(txt.relayDown)
           : undefined;
     return {
       ...combineInventory(

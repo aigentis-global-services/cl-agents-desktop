@@ -17,6 +17,18 @@ import { XIcon } from "../icons";
 import { focusWithKeyboard } from "../useKeyboardFocusVisibility";
 import { Button } from "./Button";
 import { IconButton } from "./IconButton";
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    dismiss: {
+      id: "common.toast.dismiss",
+      defaultMessage: "Dismiss notification",
+    },
+  }),
+);
 
 const ToastHost = createContext("");
 
@@ -253,7 +265,7 @@ function ToastCard({
   details,
   children,
   tone,
-  closeLabel = "Dismiss notification",
+  closeLabel = activeIntl().formatMessage(copy.dismiss),
   onClose,
   navigation,
 }: ToastCardProps) {
@@ -357,7 +369,7 @@ export function ToastNotice({
   details,
   children,
   onDismiss,
-  closeLabel = "Dismiss notification",
+  closeLabel = activeIntl().formatMessage(copy.dismiss),
   timeout = 0,
   tone = "error",
   navigation,

@@ -10,48 +10,140 @@ import {
   type InviteSummary,
 } from "./api";
 import styles from "./CommunityAdmin.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+import type { MessageDescriptor } from "react-intl";
+import { formatDate } from "../../i18n/format";
+
+const messages = plain(
+  defineMessages({
+    notFound: {
+      id: "moderation.inviteNotFound",
+      defaultMessage: "No invite link in this community matches that link.",
+    },
+    notRevocable: {
+      id: "moderation.inviteNotRevocable",
+      defaultMessage:
+        "This link can’t be revoked. It stops working when it expires or reaches its use limit.",
+    },
+    restricted: {
+      id: "moderation.inviteRestricted",
+      defaultMessage:
+        "You can’t revoke invite links while you’re restricted in this community.",
+    },
+    active: { id: "moderation.statusActive", defaultMessage: "Active" },
+    revoked: { id: "moderation.statusRevoked", defaultMessage: "Revoked" },
+    expired: { id: "moderation.statusExpired", defaultMessage: "Expired" },
+    exhausted: { id: "moderation.statusExhausted", defaultMessage: "Used up" },
+    never: { id: "moderation.neverExpires", defaultMessage: "Never expires" },
+    expiredAt: { id: "moderation.expiredAt", defaultMessage: "Expired {date}" },
+    expiresAt: { id: "moderation.expiresAt", defaultMessage: "Expires {date}" },
+    usesUnlimited: {
+      id: "moderation.usesCount",
+      defaultMessage: "{count, plural, one {# use} other {# uses}}",
+    },
+    usesOf: {
+      id: "moderation.usesOf",
+      defaultMessage: "{count} of {max} uses",
+    },
+    revokedNotice: {
+      id: "moderation.inviteRevoked",
+      defaultMessage: "Invite link revoked. People who already joined stay in.",
+    },
+    thisLink: { id: "moderation.thisLink", defaultMessage: "this link" },
+    revokeLink: {
+      id: "moderation.revokeLink",
+      defaultMessage: "Revoke a link",
+    },
+    paste: {
+      id: "moderation.pasteInvitePlaceholder",
+      defaultMessage: "Paste an invite link",
+    },
+    revoke: { id: "moderation.revoke", defaultMessage: "Revoke" },
+    inviteLinks: {
+      id: "moderation.inviteLinks",
+      defaultMessage: "Invite links",
+    },
+    retry: { id: "moderation.retry", defaultMessage: "Retry" },
+    refresh: { id: "moderation.refresh", defaultMessage: "Refresh" },
+    loading: {
+      id: "moderation.loadingInvites",
+      defaultMessage: "Loading invite links…",
+    },
+    none: {
+      id: "moderation.noInvites",
+      defaultMessage: "No invite links yet.",
+    },
+    linkLabel: {
+      id: "moderation.linkLabel",
+      defaultMessage: "Link {id} by {name}, created {date}",
+    },
+    revokeAria: {
+      id: "moderation.revokeAria",
+      defaultMessage: "Revoke {label}",
+    },
+    showMore: { id: "moderation.showMore", defaultMessage: "Show more" },
+    revokeTitle: {
+      id: "moderation.revokeTitle",
+      defaultMessage: "Revoke {label}?",
+    },
+    revokeBody: {
+      id: "moderation.revokeBody",
+      defaultMessage:
+        "Nobody new can join with it. People who already joined stay in.",
+    },
+    cancel: { id: "moderation.cancel", defaultMessage: "Cancel" },
+  }),
+);
 
 const message = (reason: unknown) =>
   reason instanceof Error ? reason.message : String(reason);
 // Exact relay revoke refusal codes, forwarded unchanged by the broker.
-const REVOKE_REFUSALS: Record<string, string> = {
-  invite_not_found: "No invite link in this community matches that link.",
-  invite_not_revocable:
-    "This link can’t be revoked. It stops working when it expires or reaches its use limit.",
-  invite_restricted:
-    "You can’t revoke invite links while you’re restricted in this community.",
+const REVOKE_REFUSALS: Record<string, MessageDescriptor> = {
+  invite_not_found: messages.notFound,
+  invite_not_revocable: messages.notRevocable,
+  invite_restricted: messages.restricted,
 };
 const revokeMessage = (reason: unknown) => {
   const text = message(reason);
-  return Object.hasOwn(REVOKE_REFUSALS, text) ? REVOKE_REFUSALS[text] : text;
+  const refusal = Object.hasOwn(REVOKE_REFUSALS, text)
+    ? REVOKE_REFUSALS[text]
+    : undefined;
+  return refusal ? activeIntl().formatMessage(refusal) : text;
 };
-const STATUS: Record<InviteSummary["status"], string> = {
-  active: "Active",
-  revoked: "Revoked",
-  expired: "Expired",
-  exhausted: "Used up",
+const STATUS: Record<InviteSummary["status"], MessageDescriptor> = {
+  active: messages.active,
+  revoked: messages.revoked,
+  expired: messages.expired,
+  exhausted: messages.exhausted,
 };
 
 /** How a link's expiry reads wherever it is shown. */
 export function inviteExpiry(expiresAt: number | null) {
-  if (expiresAt === null) return "Never expires";
-  const date = new Date(expiresAt * 1000).toLocaleString(undefined, {
+  if (expiresAt === null) return activeIntl().formatMessage(messages.never);
+  const date = formatDate(expiresAt * 1000, {
     dateStyle: "medium",
     timeStyle: "short",
   });
-  return expiresAt * 1000 <= Date.now() ? `Expired ${date}` : `Expires ${date}`;
+  return activeIntl().formatMessage(
+    expiresAt * 1000 <= Date.now() ? messages.expiredAt : messages.expiresAt,
+    { date },
+  );
 }
 
 const created = (at: number) =>
-  new Date(at * 1000).toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  formatDate(at * 1000, { dateStyle: "medium", timeStyle: "short" });
 
 const uses = (invite: InviteSummary) =>
   invite.max_uses === null
-    ? `${invite.use_count} ${invite.use_count === 1 ? "use" : "uses"}`
-    : `${invite.use_count} of ${invite.max_uses} uses`;
+    ? activeIntl().formatMessage(messages.usesUnlimited, {
+        count: invite.use_count,
+      })
+    : activeIntl().formatMessage(messages.usesOf, {
+        count: invite.use_count,
+        max: invite.max_uses,
+      });
 
 /** The community's invite links, with revoking by row or by pasted link. */
 export function InviteLinks({
@@ -166,7 +258,7 @@ export function InviteLinks({
       if ("code" in pending) setPasted("");
       else setFocusList((n) => n + 1);
       setPending(null);
-      setNotice("Invite link revoked. People who already joined stay in.");
+      setNotice(activeIntl().formatMessage(messages.revokedNotice));
     } catch (reason) {
       // The outcome may be unknown after a timeout; Refresh shows what the relay holds.
       setRevokeError(revokeMessage(reason) ?? "");
@@ -192,11 +284,14 @@ export function InviteLinks({
         onSubmit={(event) => {
           event.preventDefault();
           if (pastedCode && "code" in pastedCode)
-            setPending({ code: pastedCode.code, label: "this link" });
+            setPending({
+              code: pastedCode.code,
+              label: activeIntl().formatMessage(messages.thisLink),
+            });
         }}
       >
         <label htmlFor="invite-revoke-link" className="text-body-sm">
-          Revoke a link
+          {activeIntl().formatMessage(messages.revokeLink)}
         </label>
         <div className="flex gap-2">
           <div className="min-w-0 flex-1">
@@ -207,7 +302,7 @@ export function InviteLinks({
                 aria-describedby={
                   pastedError ? "invite-revoke-link-error" : undefined
                 }
-                placeholder="Paste an invite link"
+                placeholder={activeIntl().formatMessage(messages.paste)}
                 value={pasted}
                 onChange={(event) => setPasted(event.currentTarget.value)}
                 autoComplete="off"
@@ -232,13 +327,15 @@ export function InviteLinks({
               locked || revoking || !pastedCode || !("code" in pastedCode)
             }
           >
-            Revoke
+            {activeIntl().formatMessage(messages.revoke)}
           </Button>
         </div>
       </form>
       <div>
         <div className="flex items-center justify-between gap-3 pb-2">
-          <h3 className="m-0 text-caption text-subtle">Invite links</h3>
+          <h3 className="m-0 text-caption text-subtle">
+            {activeIntl().formatMessage(messages.inviteLinks)}
+          </h3>
           <Button
             size="sm"
             variant="subtle"
@@ -246,43 +343,54 @@ export function InviteLinks({
             disabled={loading}
             onClick={() => void load()}
           >
-            {error ? "Retry" : "Refresh"}
+            {error
+              ? activeIntl().formatMessage(messages.retry)
+              : activeIntl().formatMessage(messages.refresh)}
           </Button>
         </div>
         {shown === undefined ? (
-          !error && <p role="status">Loading invite links…</p>
+          !error && (
+            <p role="status">{activeIntl().formatMessage(messages.loading)}</p>
+          )
         ) : shown.length === 0 ? (
           <p role="status" className="text-body-sm text-muted">
-            No invite links yet.
+            {activeIntl().formatMessage(messages.none)}
           </p>
         ) : (
           <ul
             ref={listRef}
             tabIndex={-1}
             className={styles.members}
-            aria-label="Invite links"
+            aria-label={activeIntl().formatMessage(messages.inviteLinks)}
           >
             {shown.map((invite) => {
               // Creation time and a short id tell one creator's links apart.
-              const label = `Link ${invite.id.slice(0, 8)} by ${name(invite.created_by)}, created ${created(invite.created_at)}`;
+              const label = activeIntl().formatMessage(messages.linkLabel, {
+                id: invite.id.slice(0, 8),
+                name: name(invite.created_by),
+                date: created(invite.created_at),
+              });
               return (
                 <li key={invite.id} className={styles.member}>
                   <div className="min-w-0 flex-1">
                     <p className="m-0 truncate text-body-sm">{label}</p>
                     <p className="m-0 truncate text-caption text-subtle">
-                      {STATUS[invite.status]} · {uses(invite)} ·{" "}
-                      {inviteExpiry(invite.expires_at)}
+                      {activeIntl().formatMessage(STATUS[invite.status])} ·{" "}
+                      {uses(invite)} · {inviteExpiry(invite.expires_at)}
                     </p>
                   </div>
                   {invite.status !== "revoked" && (
                     <Button
                       size="sm"
                       variant="subtle"
-                      aria-label={`Revoke ${label}`}
+                      aria-label={activeIntl().formatMessage(
+                        messages.revokeAria,
+                        { label },
+                      )}
                       disabled={locked || revoking}
                       onClick={() => setPending({ id: invite.id, label })}
                     >
-                      Revoke
+                      {activeIntl().formatMessage(messages.revoke)}
                     </Button>
                   )}
                 </li>
@@ -298,7 +406,7 @@ export function InviteLinks({
               disabled={loading}
               onClick={() => void load(list.next ?? undefined)}
             >
-              Show more
+              {activeIntl().formatMessage(messages.showMore)}
             </Button>
           </div>
         )}
@@ -317,14 +425,16 @@ export function InviteLinks({
       </div>
       {pending && visible && (
         <AlertDialog
-          title={`Revoke ${pending.label}?`}
-          description="Nobody new can join with it. People who already joined stay in."
+          title={activeIntl().formatMessage(messages.revokeTitle, {
+            label: pending.label,
+          })}
+          description={activeIntl().formatMessage(messages.revokeBody)}
           pending={revoking}
           onClose={close}
           actions={
             <>
               <Button disabled={revoking} onClick={close}>
-                Cancel
+                {activeIntl().formatMessage(messages.cancel)}
               </Button>
               <Button
                 variant="destructive"
@@ -333,7 +443,9 @@ export function InviteLinks({
                 disabled={locked}
                 onClick={() => void revoke()}
               >
-                {revokeError ? "Retry" : "Revoke"}
+                {revokeError
+                  ? activeIntl().formatMessage(messages.retry)
+                  : activeIntl().formatMessage(messages.revoke)}
               </Button>
             </>
           }

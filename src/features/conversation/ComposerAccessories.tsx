@@ -13,6 +13,18 @@ import type {
   ContributionReader,
 } from "./contracts";
 import { ContributionBoundary, contributionKey } from "./ContributionBoundary";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    unavailable: {
+      id: "conversation.accessories.unavailable",
+      defaultMessage: "{title} unavailable",
+    },
+  }),
+);
 
 export function ComposerAccessories({
   registry,
@@ -51,7 +63,11 @@ export function ComposerAccessories({
           fallback={
             <>
               {entry === decorator && props.renderMessageSummary?.()}
-              <p role="status">{entry.title} unavailable</p>
+              <p role="status">
+                {activeIntl().formatMessage(uiText.unavailable, {
+                  title: entry.title,
+                })}
+              </p>
             </>
           }
         >

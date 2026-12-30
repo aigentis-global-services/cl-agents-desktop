@@ -10,6 +10,42 @@ import { RobotIcon } from "../../shared/design-system/icons";
 import { agentAvatars } from "../../features/agents/avatar-packs";
 import { PackedAgentAvatar } from "../../features/agents/PackedAgentAvatar";
 import "./sonar.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const sonar = plain(
+  defineMessages({
+    m0: { id: "watching.hint0", defaultMessage: "Watch for customer feedback" },
+    m1: {
+      id: "watching.hint1",
+      defaultMessage: "Remind me to follow up tomorrow",
+    },
+    m2: {
+      id: "watching.hint2",
+      defaultMessage: "Tell me when we have a decision",
+    },
+    m3: { id: "watching.hint3", defaultMessage: "Watch for design approval" },
+    m4: {
+      id: "watching.hint4",
+      defaultMessage: "Let me know when there’s a reply",
+    },
+    m5: { id: "watching.hint5", defaultMessage: "Check in every Monday" },
+    m6: {
+      id: "watching.hint6",
+      defaultMessage: "Watch for changes to the plan",
+    },
+    m7: {
+      id: "watching.hint7",
+      defaultMessage: "Tell me when someone needs help",
+    },
+    m8: { id: "watching.hint8", defaultMessage: "Watch for launch updates" },
+    m9: {
+      id: "watching.hint9",
+      defaultMessage: "Tell me when this PR is approved",
+    },
+  }),
+);
 
 export const sonarDefaults = {
   size: 160,
@@ -46,18 +82,19 @@ export const SonarSettingsContext = createContext({
   },
   previewPicture: "",
 });
-const messages = [
-  "Watch for customer feedback",
-  "Remind me to follow up tomorrow",
-  "Tell me when we have a decision",
-  "Watch for design approval",
-  "Let me know when there’s a reply",
-  "Check in every Monday",
-  "Watch for changes to the plan",
-  "Tell me when someone needs help",
-  "Watch for launch updates",
-  "Tell me when this PR is approved",
-];
+const hintTexts = () =>
+  [
+    sonar.m0,
+    sonar.m1,
+    sonar.m2,
+    sonar.m3,
+    sonar.m4,
+    sonar.m5,
+    sonar.m6,
+    sonar.m7,
+    sonar.m8,
+    sonar.m9,
+  ].map((hint) => activeIntl().formatMessage(hint));
 
 export function AttentionSonar({
   picture,
@@ -74,7 +111,7 @@ export function AttentionSonar({
   const settings = tuning[size];
   picture = tuning.previewPicture || picture;
   const [messageDeck] = useState(() => {
-    const deck = [...messages];
+    const deck = hintTexts();
     for (let index = deck.length - 1; index > 0; index--) {
       const other = Math.floor(Math.random() * (index + 1));
       const left = deck[index];

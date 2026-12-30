@@ -3,7 +3,7 @@ import {
   formatFullTimestamp,
   formatItemTimestamp,
 } from "../../shared/datetime";
-import { formatNumber } from "../../i18n/format";
+import { formatDate, formatNumber } from "../../i18n/format";
 import { useClockFormat } from "../../shared/clock-preference";
 import { relativeTimestamp } from "../../shared/relative-timestamp";
 import type { RelayEvent } from "../relay/events";
@@ -33,12 +33,138 @@ import {
 } from "./agent-config-history";
 import styles from "./AgentConfigHistory.module.css";
 import { AGENT_SETTINGS_TYPE } from "../../shared/wire-format";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    unloaded: {
+      id: "agents.configHistory.unloaded",
+      defaultMessage: "Older revisions aren't loaded yet.",
+    },
+    capped: {
+      id: "agents.configHistory.capped",
+      defaultMessage:
+        "Older history isn't available from this relay (limit {limit} revisions).",
+    },
+    failedGap: {
+      id: "agents.configHistory.failedGap",
+      defaultMessage: "Couldn't load older revisions.",
+    },
+    unavailable: {
+      id: "agents.configHistory.unavailable",
+      defaultMessage: "A revision here isn't available (removed or expired).",
+    },
+    unconfirmed: {
+      id: "agents.configHistory.unconfirmed",
+      defaultMessage:
+        "Couldn't confirm the revert was saved ({detail}). It may still arrive; check the history before trying again.",
+    },
+    history: { id: "agents.configHistory.history", defaultMessage: "History" },
+    notReverted: {
+      id: "agents.configHistory.notReverted",
+      defaultMessage: "Not reverted: {reason}",
+    },
+    retry: { id: "agents.configHistory.retry", defaultMessage: "Retry" },
+    loadOlder: {
+      id: "agents.configHistory.loadOlder",
+      defaultMessage: "Load older",
+    },
+    invalidRevision: {
+      id: "agents.configHistory.invalidRevision",
+      defaultMessage:
+        "This revision isn't valid config ({problem}), so changes can't be shown.",
+    },
+    previousInvalid: {
+      id: "agents.configHistory.previousInvalid",
+      defaultMessage:
+        "The previous revision isn't valid config, so changes can't be shown.",
+    },
+    previousNotLoaded: {
+      id: "agents.configHistory.previousNotLoaded",
+      defaultMessage:
+        "The previous revision isn't loaded, so changes can't be shown.",
+    },
+    changes: { id: "agents.configHistory.changes", defaultMessage: "Changes" },
+    noSettingChanges: {
+      id: "agents.configHistory.noSettingChanges",
+      defaultMessage: "No setting changes.",
+    },
+    noRevisions: {
+      id: "agents.configHistory.noRevisions",
+      defaultMessage: "{title}: No revisions returned.",
+    },
+    gap: { id: "agents.configHistory.gap", defaultMessage: "{title}: {gap}" },
+    versionTitle: {
+      id: "agents.configHistory.versionTitle",
+      defaultMessage: "{title} version",
+    },
+    current: { id: "agents.configHistory.current", defaultMessage: "Current" },
+    restoreThis: {
+      id: "agents.configHistory.restoreThis",
+      defaultMessage: "Restore this",
+    },
+    revertTo: {
+      id: "agents.configHistory.revertTo",
+      defaultMessage: "Revert to this",
+    },
+    removedConfig: {
+      id: "agents.configHistory.removedConfig",
+      defaultMessage: "This version removed this configuration.",
+    },
+    loadingVersion: {
+      id: "agents.configHistory.loadingVersion",
+      defaultMessage: "Loading version…",
+    },
+    notInHistory: {
+      id: "agents.configHistory.notInHistory",
+      defaultMessage: "This version isn't in the loaded history.",
+    },
+    version: { id: "agents.configHistory.version", defaultMessage: "Version" },
+    deleted: {
+      id: "agents.configHistory.deleted",
+      defaultMessage: " · Deleted",
+    },
+    restored: {
+      id: "agents.configHistory.restored",
+      defaultMessage: " · Restored",
+    },
+    moved: { id: "agents.configHistory.moved", defaultMessage: " · Moved" },
+    currentMark: {
+      id: "agents.configHistory.currentMark",
+      defaultMessage: "· Current",
+    },
+    notValid: {
+      id: "agents.configHistory.notValid",
+      defaultMessage: " · Not valid",
+    },
+    currentVersion: {
+      id: "agents.configHistory.currentVersion",
+      defaultMessage: "Current version",
+    },
+    incompatible: {
+      id: "agents.configHistory.incompatible",
+      defaultMessage: "Incompatible",
+    },
+  }),
+);
+
+/** The numeric date and time `toLocaleString()` showed. */
+const DATE_TIME: Intl.DateTimeFormatOptions = {
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+  hour: "numeric",
+  minute: "numeric",
+  second: "numeric",
+};
 
 const gapText = (): Record<Gap, string> => ({
-  unloaded: "Older revisions aren't loaded yet.",
-  capped: `Older history isn't available from this relay (limit ${formatNumber(HISTORY_LIMIT)} revisions).`,
-  failed: "Couldn't load older revisions.",
-  unavailable: "A revision here isn't available (removed or expired).",
+  unloaded: t(txt.unloaded),
+  capped: t(txt.capped, { limit: formatNumber(HISTORY_LIMIT) }),
+  failed: t(txt.failedGap),
+  unavailable: t(txt.unavailable),
 });
 
 /** The text a person edits, for the line diff. */
@@ -54,8 +180,7 @@ function text(expected: Expected, event: RelayEvent) {
 
 const message = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
-const unconfirmed = (detail: string) =>
-  `Couldn't confirm the revert was saved (${detail}). It may still arrive; check the history before trying again.`;
+const unconfirmed = (detail: string) => t(txt.unconfirmed, { detail });
 
 /** What a revert's send came to: accepted, definitely not saved, or maybe. */
 export type RevertOutcome =
@@ -70,7 +195,7 @@ export function AgentConfigHistory({
   settings,
   onRevert,
   revertProblem,
-  title = "History",
+  title = t(txt.history),
   onHistoryChange,
   selected,
   onSelect,
@@ -151,13 +276,13 @@ export function AgentConfigHistory({
     try {
       template = revertTemplate(expected, head, target, settings);
     } catch (error) {
-      return fail(`Not reverted: ${message(error)}`);
+      return fail(t(txt.notReverted, { reason: message(error) }));
     }
     setReverting(target.id);
     try {
       const delivery = await onRevert(template);
       if (delivery.status === "refused")
-        fail(`Not reverted: ${delivery.message}`);
+        fail(t(txt.notReverted, { reason: delivery.message }));
       else if (delivery.status === "uncertain")
         fail(unconfirmed(delivery.message));
       else setOpen(undefined);
@@ -171,7 +296,7 @@ export function AgentConfigHistory({
   const gapAction = (gap: Gap) =>
     gap === "unloaded" || gap === "failed" ? (
       <Button size="inline" variant="subtle" loading={loading} onClick={more}>
-        {gap === "failed" ? "Retry" : "Load older"}
+        {gap === "failed" ? t(txt.retry) : t(txt.loadOlder)}
       </Button>
     ) : null;
 
@@ -179,27 +304,16 @@ export function AgentConfigHistory({
     const problem = revisionProblem(expected, event, settings);
     if (problem)
       return (
-        <p className="text-body-sm">
-          This revision isn't valid config ({problem}), so changes can't be
-          shown.
-        </p>
+        <p className="text-body-sm">{t(txt.invalidRevision, { problem })}</p>
       );
     if (before && revisionProblem(expected, before, settings))
-      return (
-        <p className="text-body-sm">
-          The previous revision isn't valid config, so changes can't be shown.
-        </p>
-      );
+      return <p className="text-body-sm">{t(txt.previousInvalid)}</p>;
     if (!before && artifactOp(event) !== "create")
-      return (
-        <p className="text-body-sm">
-          The previous revision isn't loaded, so changes can't be shown.
-        </p>
-      );
+      return <p className="text-body-sm">{t(txt.previousNotLoaded)}</p>;
     if (expected.type === AGENT_SETTINGS_TYPE) {
       const fields = settingsDiff(before?.content ?? "", event.content);
       return fields.length ? (
-        <ul className={styles.diff} aria-label="Changes">
+        <ul className={styles.diff} aria-label={t(txt.changes)}>
           {fields.map(({ field, before, after }) => (
             <li key={field}>
               {field}: {JSON.stringify(before) ?? "—"} →{" "}
@@ -208,7 +322,7 @@ export function AgentConfigHistory({
           ))}
         </ul>
       ) : (
-        <p className="text-body-sm">No setting changes.</p>
+        <p className="text-body-sm">{t(txt.noSettingChanges)}</p>
       );
     }
     return (
@@ -216,7 +330,7 @@ export function AgentConfigHistory({
       <pre
         className={styles.diff}
         role="region"
-        aria-label="Changes"
+        aria-label={t(txt.changes)}
         // biome-ignore lint/a11y/noNoninteractiveTabindex: The scroll owner must support keyboard panning.
         tabIndex={0}
       >
@@ -268,7 +382,7 @@ export function AgentConfigHistory({
         !history.failed &&
         !loading &&
         history.next > 0 && (
-          <p className="text-body-sm">{title}: No revisions returned.</p>
+          <p className="text-body-sm">{t(txt.noRevisions, { title })}</p>
         )}
       {!history.revisions.length && history.failed && (
         <div className={styles.gap}>
@@ -280,7 +394,7 @@ export function AgentConfigHistory({
         segment.gap ? (
           <div className={styles.gap} key={segment.revisions[0]?.id}>
             <span className={`text-caption ${styles.label}`}>
-              {title}: {gapText()[segment.gap]}
+              {t(txt.gap, { title, gap: gapText()[segment.gap] })}
             </span>
             {gapAction(segment.gap)}
           </div>
@@ -293,17 +407,17 @@ export function AgentConfigHistory({
         }}
         title={
           <span className="flex flex-wrap items-center gap-2">
-            <span>{title} version</span>{" "}
+            <span>{t(txt.versionTitle, { title })}</span>{" "}
             {current && (
               <span className={`${styles.currentBadge} text-label-sm`}>
-                Current
+                {t(txt.current)}
               </span>
             )}
           </span>
         }
         description={
           event
-            ? `${artifactOp(event)} · ${new Date(event.created_at * 1000).toLocaleString()}`
+            ? `${artifactOp(event)} · ${formatDate(new Date(event.created_at * 1000), DATE_TIME)}`
             : undefined
         }
         size="default"
@@ -318,8 +432,8 @@ export function AgentConfigHistory({
               onClick={() => void revert(event)}
             >
               {artifactOp(head) === "delete"
-                ? "Restore this"
-                : "Revert to this"}
+                ? t(txt.restoreThis)
+                : t(txt.revertTo)}
             </Button>
           )
         }
@@ -328,17 +442,13 @@ export function AgentConfigHistory({
           {revertProblem && <p className="text-body-sm">{revertProblem}</p>}
           {event ? (
             deleted ? (
-              <p className="m-0 text-body-sm">
-                This version removed this configuration.
-              </p>
+              <p className="m-0 text-body-sm">{t(txt.removedConfig)}</p>
             ) : (
               changes(event, segment?.revisions[index + 1])
             )
           ) : (
             <p className="m-0 text-body-sm">
-              {loading
-                ? "Loading version…"
-                : "This version isn't in the loaded history."}
+              {loading ? t(txt.loadingVersion) : t(txt.notInHistory)}
             </p>
           )}
           {!event &&
@@ -401,27 +511,29 @@ export function AgentConfigVersionRow({
         <span className="flex w-full min-w-0 items-center justify-between gap-3 text-body text-left">
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate">
-              {label ?? "Version"}
-              {operation === "delete" ? " · Deleted" : ""}
-              {operation === "restore" ? " · Restored" : ""}
-              {operation === "move" ? " · Moved" : ""}
+              {label ?? t(txt.version)}
+              {operation === "delete" ? t(txt.deleted) : ""}
+              {operation === "restore" ? t(txt.restored) : ""}
+              {operation === "move" ? t(txt.moved) : ""}
               {event.id === head?.id && (
                 <>
                   {" "}
-                  <span className="sr-only">· Current</span>
+                  <span className="sr-only">{t(txt.currentMark)}</span>
                 </>
               )}
-              {invalid && !incompatible && " · Not valid"}
+              {invalid && !incompatible && t(txt.notValid)}
             </span>
             {event.id === head?.id && (
               <span
                 className={styles.current}
-                title="Current version"
+                title={t(txt.currentVersion)}
                 aria-hidden="true"
               />
             )}
             {incompatible && (
-              <span className="shrink-0 text-danger">Incompatible</span>
+              <span className="shrink-0 text-danger">
+                {t(txt.incompatible)}
+              </span>
             )}
           </span>{" "}
           <time

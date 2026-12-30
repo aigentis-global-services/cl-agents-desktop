@@ -3,6 +3,56 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import styles from "./ComposerAttachments.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    tryAgain: { id: "messages.ffmpeg.tryAgain", defaultMessage: "Try again" },
+    retryUpload: {
+      id: "messages.ffmpeg.retryUpload",
+      defaultMessage: "Retry upload",
+    },
+    installOrUpdate: {
+      id: "messages.ffmpeg.installOrUpdate",
+      defaultMessage: "Install or update",
+    },
+    install: { id: "messages.ffmpeg.install", defaultMessage: "Install" },
+    titleUpdate: {
+      id: "messages.ffmpeg.titleUpdate",
+      defaultMessage: "Install or update FFmpeg",
+    },
+    title: { id: "messages.ffmpeg.title", defaultMessage: "Install FFmpeg" },
+    uploadFailed: {
+      id: "messages.ffmpeg.uploadFailed",
+      defaultMessage: "Upload failed for {name}.",
+    },
+    needsNewer: {
+      id: "messages.ffmpeg.needsNewer",
+      defaultMessage: "Colmenis needs FFmpeg 8 or newer to upload this photo.",
+    },
+    uses: {
+      id: "messages.ffmpeg.uses",
+      defaultMessage:
+        "Colmenis uses FFmpeg to send voice notes, videos, and photos.",
+    },
+    installNewer: {
+      id: "messages.ffmpeg.installNewer",
+      defaultMessage:
+        "Install FFmpeg 8 or newer on the computer running Colmenis, then retry or upload a JPEG.",
+    },
+    installPlain: {
+      id: "messages.ffmpeg.installPlain",
+      defaultMessage:
+        "Install FFmpeg on the computer running Colmenis, then retry the upload.",
+    },
+    buttonLabel: {
+      id: "messages.ffmpeg.buttonLabel",
+      defaultMessage: "{label} for {name}",
+    },
+  }),
+);
 
 export function FfmpegInstall({
   file,
@@ -62,33 +112,42 @@ export function FfmpegInstall({
     }
   }
   const label = error
-    ? "Try again"
+    ? activeIntl().formatMessage(uiText.tryAgain)
     : !desktop
-      ? "Retry upload"
+      ? activeIntl().formatMessage(uiText.retryUpload)
       : needsUpdate
-        ? "Install or update"
-        : "Install";
+        ? activeIntl().formatMessage(uiText.installOrUpdate)
+        : activeIntl().formatMessage(uiText.install);
   return (
     <div className={styles.encoderCard}>
       <div>
         <strong>
-          {needsUpdate ? "Install or update FFmpeg" : "Install FFmpeg"}
+          {needsUpdate
+            ? activeIntl().formatMessage(uiText.titleUpdate)
+            : activeIntl().formatMessage(uiText.title)}
         </strong>
         <p role="alert">
-          <span className="sr-only">Upload failed for {file.name}. </span>
+          <span className="sr-only">
+            {activeIntl().formatMessage(uiText.uploadFailed, {
+              name: file.name,
+            })}{" "}
+          </span>
           {error ||
             (desktop
               ? needsUpdate
-                ? "Colmenis needs FFmpeg 8 or newer to upload this photo."
-                : "Colmenis uses FFmpeg to send voice notes, videos, and photos."
+                ? activeIntl().formatMessage(uiText.needsNewer)
+                : activeIntl().formatMessage(uiText.uses)
               : needsUpdate
-                ? "Install FFmpeg 8 or newer on the computer running Colmenis, then retry or upload a JPEG."
-                : "Install FFmpeg on the computer running Colmenis, then retry the upload.")}
+                ? activeIntl().formatMessage(uiText.installNewer)
+                : activeIntl().formatMessage(uiText.installPlain))}
         </p>
       </div>
       <Button
         ref={button}
-        aria-label={`${label} for ${file.name}`}
+        aria-label={activeIntl().formatMessage(uiText.buttonLabel, {
+          label,
+          name: file.name,
+        })}
         variant="prominent"
         size="sm"
         disabled={disabled}

@@ -9,6 +9,23 @@ import { useRelayConnection } from "../../features/relay/react";
 import { HuddleAvatarStack } from "./HuddleAvatarStack";
 import styles from "./HuddleCard.module.css";
 import { canonicalAppLink } from "../../features/navigation/colmenis-links";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    ended: { id: "huddles.ended", defaultMessage: "Huddle ended" },
+    inProgress: {
+      id: "huddles.inProgress",
+      defaultMessage: "Huddle in progress",
+    },
+    huddle: { id: "huddles.title", defaultMessage: "Huddle" },
+    open: { id: "huddles.open", defaultMessage: "Open" },
+    join: { id: "huddles.join", defaultMessage: "Join" },
+    view: { id: "huddles.view", defaultMessage: "View" },
+  }),
+);
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export const huddleTarget = (parent: string, room: string) =>
@@ -112,7 +129,11 @@ export function HuddleCard({
   return (
     <section
       className={styles.card}
-      aria-label={finished ? "Huddle ended" : "Huddle"}
+      aria-label={
+        finished
+          ? activeIntl().formatMessage(messages.ended)
+          : activeIntl().formatMessage(messages.huddle)
+      }
     >
       <div
         className={styles.status}
@@ -135,7 +156,11 @@ export function HuddleCard({
       </div>
       <div className={styles.details}>
         <strong>
-          {finished ? "Huddle ended" : active ? "Huddle in progress" : "Huddle"}
+          {finished
+            ? activeIntl().formatMessage(messages.ended)
+            : active
+              ? activeIntl().formatMessage(messages.inProgress)
+              : activeIntl().formatMessage(messages.huddle)}
         </strong>
         <div className={`${styles.summary} text-secondary`}>
           {(active || endedAt !== undefined) && (
@@ -179,7 +204,9 @@ export function HuddleCard({
               );
             }}
           >
-            {current ? "Open" : "Join"}
+            {current
+              ? activeIntl().formatMessage(messages.open)
+              : activeIntl().formatMessage(messages.join)}
           </Button>
         )}
         {finished && open && (
@@ -188,7 +215,7 @@ export function HuddleCard({
             variant="subtle"
             onClick={() => open(huddleTarget(message.channelId, room))}
           >
-            View
+            {activeIntl().formatMessage(messages.view)}
           </Button>
         )}
       </div>

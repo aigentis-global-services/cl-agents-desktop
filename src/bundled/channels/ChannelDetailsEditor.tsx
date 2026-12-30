@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import {
   useCallback,
   useEffect,
@@ -258,11 +259,7 @@ export function ChannelDetailsEditor({
     attempt?.status === "unconfirmed" || view.error ? (
       <div id={statusId} className={styles.detailsEditor}>
         {attempt?.status === "unconfirmed" && (
-          <p role="status">
-            The change may have been saved. Check its status before trying
-            again. Checking never resends it. Closing this dialog does not undo
-            the change.
-          </p>
+          <p role="status">{t(m["details.unconfirmed"])}</p>
         )}
         {view.error && <p role="alert">{view.error}</p>}
         {!attempt && view.error && (
@@ -272,7 +269,7 @@ export function ChannelDetailsEditor({
               if (lifetime.current) void load(lifetime.current.signal);
             }}
           >
-            Reload details
+            {t(m["details.reload"])}
           </Button>
         )}
       </div>
@@ -280,7 +277,7 @@ export function ChannelDetailsEditor({
   const trigger = (
     <section
       className={styles.detailsEditor}
-      aria-label="Edit channel details"
+      aria-label={t(m["details.edit"])}
       aria-busy={view.loading}
     >
       {(canEdit || attempt) && (
@@ -290,7 +287,7 @@ export function ChannelDetailsEditor({
           loading={pending}
           disabled={pending}
         >
-          Edit details
+          {t(m["details.editAction"])}
         </Button>
       )}
       {!view.editing && status}
@@ -325,16 +322,14 @@ export function ChannelDetailsEditor({
           if (!open) requestClose();
         }}
         dismissOnOutsideClick
-        title={confirmDiscard ? "Discard changes?" : "Edit channel details"}
-        description={
-          confirmDiscard
-            ? "Your channel details have unsaved changes."
-            : undefined
+        title={
+          confirmDiscard ? t(m["details.discardTitle"]) : t(m["details.edit"])
         }
+        description={confirmDiscard ? t(m["details.unsaved"]) : undefined}
         closeLabel={
           confirmDiscard
-            ? "Back to edit channel details"
-            : "Close edit channel details"
+            ? t(m["details.backToEdit"])
+            : t(m["details.closeEdit"])
         }
         preventClose={pending}
         initialFocus={
@@ -352,16 +347,16 @@ export function ChannelDetailsEditor({
                 ref={keepEditing}
                 onClick={() => patch({ confirmDiscard: false })}
               >
-                Keep editing
+                {t(m["common.keepEditing"])}
               </Button>
               <Button variant="destructive" onClick={close}>
-                Discard changes
+                {t(m["common.discardChanges"])}
               </Button>
             </>
           ) : (
             <>
               <Button disabled={pending} onClick={close}>
-                {attempt ? "Close" : "Cancel"}
+                {attempt ? t(m["common.close"]) : t(m["common.cancel"])}
               </Button>
               {attempt?.status === "unconfirmed" ? (
                 <Button
@@ -370,7 +365,7 @@ export function ChannelDetailsEditor({
                   disabled={view.loading}
                   onClick={() => void check()}
                 >
-                  Check save status
+                  {t(m["common.checkSaveStatus"])}
                 </Button>
               ) : (
                 <Button
@@ -380,7 +375,7 @@ export function ChannelDetailsEditor({
                   loading={pending}
                   disabled={!canSave}
                 >
-                  Save changes
+                  {t(m["details.saveChanges"])}
                 </Button>
               )}
             </>

@@ -4,6 +4,19 @@ import { ImageReviewStage } from "./ImageReviewStage";
 import { safeMessageUrl } from "../relay/message-content";
 import type { Attachment } from "../relay/contracts";
 import type { RelayData, RelaySnapshot } from "../relay/service";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    image: { id: "messages.imageViewer.image", defaultMessage: "Image" },
+    viewer: {
+      id: "messages.imageViewer.viewer",
+      defaultMessage: "Image viewer",
+    },
+  }),
+);
 
 export type ImageViewerProps = Readonly<{
   /** An https image URL, relay-hosted media included. Anything else, or media
@@ -34,12 +47,12 @@ export function ImageViewer({
     if (!source) onClose();
   }, [source, onClose]);
   if (!url || !source) return null;
-  const title = name?.trim() || "Image";
+  const title = name?.trim() || activeIntl().formatMessage(uiText.image);
   const attachment: Attachment = { url, name: title, kind: "image" };
   return (
     <MediaReviewFrame
       title={title}
-      label="Image viewer"
+      label={activeIntl().formatMessage(uiText.viewer)}
       isVideo={false}
       video={video}
       frame={frame}

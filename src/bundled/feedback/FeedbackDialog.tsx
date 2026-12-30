@@ -15,11 +15,116 @@ import { feedbackDiagnostics, feedbackImage } from "./prepare-feedback";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
 import { Textarea } from "../../shared/design-system/ui/Textarea";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    bug: { id: "feedback.categoryBug", defaultMessage: "Bug" },
+    praise: { id: "feedback.categoryPraise", defaultMessage: "Praise" },
+    needsWork: {
+      id: "feedback.categoryNeedsWork",
+      defaultMessage: "Needs work",
+    },
+    loadFailed: {
+      id: "feedback.loadSavedFailed",
+      defaultMessage: "Could not load saved feedback.",
+    },
+    uploadFailed: {
+      id: "feedback.imageUploadFailed",
+      defaultMessage: "Image upload failed.",
+    },
+    sendFailed: {
+      id: "feedback.sendFailed",
+      defaultMessage: "Could not send feedback.",
+    },
+    clearFailed: {
+      id: "feedback.clearFailed",
+      defaultMessage: "Could not clear feedback.",
+    },
+    confirmDiscard: {
+      id: "feedback.confirmDiscard",
+      defaultMessage:
+        "Discard this saved feedback locally? It may already have been delivered; discarding will not undo delivery or delete uploaded attachments.",
+    },
+    retryFailed: {
+      id: "feedback.retryFailed",
+      defaultMessage: "Could not retry feedback.",
+    },
+    title: { id: "feedback.send", defaultMessage: "Send feedback" },
+    description: {
+      id: "feedback.description",
+      defaultMessage:
+        "Feedback text goes to this Colmenis deployment's feedback inbox, not a channel. Images and optional diagnostics use ordinary media storage, not inbox-only access; people allowed to read media on this deployment may access them if they have the link. Images upload when selected; diagnostics upload when you send. Removing an attachment or closing this form does not delete uploaded files.",
+    },
+    close: { id: "feedback.close", defaultMessage: "Close" },
+    done: { id: "feedback.done", defaultMessage: "Done" },
+    discardLocal: {
+      id: "feedback.discardLocally",
+      defaultMessage: "Discard locally",
+    },
+    retrySame: {
+      id: "feedback.retrySame",
+      defaultMessage: "Retry same feedback",
+    },
+    received: {
+      id: "feedback.received",
+      defaultMessage: "Feedback received by the relay.",
+    },
+    unknown: {
+      id: "feedback.deliveryUnknown",
+      defaultMessage:
+        "Delivery could not be confirmed. Retry the same feedback; do not submit a duplicate.",
+    },
+    notDelivered: {
+      id: "feedback.notDelivered",
+      defaultMessage: "Feedback was not delivered. {detail}",
+    },
+    retryToSend: {
+      id: "feedback.retryToSend",
+      defaultMessage: "Retry to send.",
+    },
+    sending: { id: "feedback.sending", defaultMessage: "Sending feedback…" },
+    category: {
+      id: "feedback.categoryLegend",
+      defaultMessage: "Feedback category (optional)",
+    },
+    yours: { id: "feedback.yourFeedback", defaultMessage: "Your feedback" },
+    placeholder: {
+      id: "feedback.placeholder",
+      defaultMessage: "Tell us what went wrong, or share general feedback.",
+    },
+    attach: {
+      id: "feedback.attachImage",
+      defaultMessage: "Attach image (optional)",
+    },
+    uploaded: {
+      id: "feedback.imageUploaded",
+      defaultMessage: "Image uploaded: {name}",
+    },
+    removeImage: { id: "feedback.removeImage", defaultMessage: "Remove image" },
+    diagnostics: {
+      id: "feedback.attachDiagnostics",
+      defaultMessage: "Attach diagnostics",
+    },
+    diagnosticsBody: {
+      id: "feedback.diagnosticsBody",
+      defaultMessage:
+        "Includes capture time, app version when available, platform, user agent, and language. No application logs.",
+    },
+    connect: {
+      id: "feedback.connect",
+      defaultMessage:
+        "Connect to a Colmenis deployment to send or retry feedback.",
+    },
+  }),
+);
 
 const categories = [
-  ["bug", "Bug"],
-  ["praise", "Praise"],
-  ["needs-work", "Needs work"],
+  ["bug", messages.bug],
+  ["praise", messages.praise],
+  ["needs-work", messages.needsWork],
 ] as const;
 const emptyItems: readonly OutgoingEvent[] = [];
 const emptyEntries = () => emptyItems;
@@ -110,7 +215,7 @@ function FeedbackForConnection({
           setError(
             reason instanceof Error
               ? reason.message
-              : "Could not load saved feedback.",
+              : activeIntl().formatMessage(messages.loadFailed),
           );
       },
     );
@@ -152,7 +257,7 @@ function FeedbackForConnection({
             ? file
             : reason instanceof Error
               ? reason.message
-              : "Image upload failed.",
+              : activeIntl().formatMessage(messages.uploadFailed),
         );
     } finally {
       if (uploadController.current === controller)
@@ -225,7 +330,9 @@ function FeedbackForConnection({
         !uploadController.current?.signal.aborted
       )
         setError(
-          reason instanceof Error ? reason.message : "Could not send feedback.",
+          reason instanceof Error
+            ? reason.message
+            : activeIntl().formatMessage(messages.sendFailed),
         );
     } finally {
       if (active.current && currentAttempt === attempt.current) {
@@ -251,7 +358,9 @@ function FeedbackForConnection({
     } catch (reason) {
       if (!active.current || !isCurrent() || epoch !== attempt.current) return;
       setError(
-        reason instanceof Error ? reason.message : "Could not clear feedback.",
+        reason instanceof Error
+          ? reason.message
+          : activeIntl().formatMessage(messages.clearFailed),
       );
     } finally {
       if (active.current && isCurrent() && epoch === attempt.current)
@@ -262,9 +371,7 @@ function FeedbackForConnection({
     if (
       !pending ||
       (pending.delivery !== "failed" && pending.delivery !== "unknown") ||
-      !window.confirm(
-        "Discard this saved feedback locally? It may already have been delivered; discarding will not undo delivery or delete uploaded attachments.",
-      )
+      !window.confirm(activeIntl().formatMessage(messages.confirmDiscard))
     )
       return;
     void clearPending();
@@ -276,7 +383,9 @@ function FeedbackForConnection({
       setError("");
     } catch (reason) {
       setError(
-        reason instanceof Error ? reason.message : "Could not retry feedback.",
+        reason instanceof Error
+          ? reason.message
+          : activeIntl().formatMessage(messages.retryFailed),
       );
     }
   }
@@ -297,31 +406,33 @@ function FeedbackForConnection({
         else onOpenChange(next);
       }}
       dismissOnOutsideClick={false}
-      title="Send feedback"
-      description="Feedback text goes to this Colmenis deployment's feedback inbox, not a channel. Images and optional diagnostics use ordinary media storage, not inbox-only access; people allowed to read media on this deployment may access them if they have the link. Images upload when selected; diagnostics upload when you send. Removing an attachment or closing this form does not delete uploaded files."
+      title={activeIntl().formatMessage(messages.title)}
+      description={activeIntl().formatMessage(messages.description)}
       actions={
         <>
-          <Button onClick={close}>Close</Button>
+          <Button onClick={close}>
+            {activeIntl().formatMessage(messages.close)}
+          </Button>
           {delivered ? (
             <Button
               variant="prominent"
               disabled={busy}
               onClick={() => void clearPending()}
             >
-              Done
+              {activeIntl().formatMessage(messages.done)}
             </Button>
           ) : pending?.delivery === "failed" ||
             pending?.delivery === "unknown" ? (
             <>
               <Button disabled={busy} onClick={discard}>
-                Discard locally
+                {activeIntl().formatMessage(messages.discardLocal)}
               </Button>
               <Button
                 variant="prominent"
                 disabled={!available || busy}
                 onClick={retry}
               >
-                Retry same feedback
+                {activeIntl().formatMessage(messages.retrySame)}
               </Button>
             </>
           ) : !pending ? (
@@ -330,7 +441,7 @@ function FeedbackForConnection({
               disabled={!available || !message.trim() || busy}
               onClick={() => void submit()}
             >
-              Send feedback
+              {activeIntl().formatMessage(messages.title)}
             </Button>
           ) : null}
         </>
@@ -341,18 +452,24 @@ function FeedbackForConnection({
           <p className="mb-4 whitespace-pre-wrap">{pending.event.content}</p>
           <p role="status">
             {delivered
-              ? "Feedback received by the relay."
+              ? activeIntl().formatMessage(messages.received)
               : pending.delivery === "unknown"
-                ? "Delivery could not be confirmed. Retry the same feedback; do not submit a duplicate."
+                ? activeIntl().formatMessage(messages.unknown)
                 : pending.delivery === "failed"
-                  ? `Feedback was not delivered. ${pending.error ?? "Retry to send."}`
-                  : "Sending feedback…"}
+                  ? activeIntl().formatMessage(messages.notDelivered, {
+                      detail:
+                        pending.error ??
+                        activeIntl().formatMessage(messages.retryToSend),
+                    })
+                  : activeIntl().formatMessage(messages.sending)}
           </p>
         </>
       ) : (
         <>
           <fieldset className="flex flex-wrap gap-2 mb-4">
-            <legend className="sr-only">Feedback category (optional)</legend>
+            <legend className="sr-only">
+              {activeIntl().formatMessage(messages.category)}
+            </legend>
             {categories.map(([id, label]) => (
               <Button
                 key={id}
@@ -361,19 +478,19 @@ function FeedbackForConnection({
                 disabled={busy}
                 onClick={() => setCategory(category === id ? null : id)}
               >
-                {label}
+                {activeIntl().formatMessage(label)}
               </Button>
             ))}
           </fieldset>
           <label htmlFor="feedback-message" className="text-label-sm">
-            Your feedback
+            {activeIntl().formatMessage(messages.yours)}
           </label>
           <Textarea
             id="feedback-message"
             value={message}
             disabled={busy}
             onChange={(event) => setMessage(event.target.value)}
-            placeholder="Tell us what went wrong, or share general feedback."
+            placeholder={activeIntl().formatMessage(messages.placeholder)}
           />
           {connection.session.feedbackUpload && (
             <>
@@ -381,7 +498,7 @@ function FeedbackForConnection({
                 htmlFor="feedback-image"
                 className="text-label-sm block mt-4"
               >
-                Attach image (optional)
+                {activeIntl().formatMessage(messages.attach)}
               </label>
               <input
                 id="feedback-image"
@@ -396,9 +513,11 @@ function FeedbackForConnection({
               />
               {image && (
                 <p>
-                  Image uploaded: {image.name}{" "}
+                  {activeIntl().formatMessage(messages.uploaded, {
+                    name: image.name,
+                  })}{" "}
                   <Button disabled={busy} onClick={() => setImage(undefined)}>
-                    Remove image
+                    {activeIntl().formatMessage(messages.removeImage)}
                   </Button>
                 </p>
               )}
@@ -411,20 +530,15 @@ function FeedbackForConnection({
                     setIncludeDiagnostics(event.target.checked)
                   }
                 />{" "}
-                Attach diagnostics
+                {activeIntl().formatMessage(messages.diagnostics)}
               </label>
-              <p>
-                Includes capture time, app version when available, platform,
-                user agent, and language. No application logs.
-              </p>
+              <p>{activeIntl().formatMessage(messages.diagnosticsBody)}</p>
             </>
           )}
         </>
       )}
       {!available && (
-        <p role="status">
-          Connect to a Colmenis deployment to send or retry feedback.
-        </p>
+        <p role="status">{activeIntl().formatMessage(messages.connect)}</p>
       )}
       {error instanceof File ? (
         <FfmpegInstall

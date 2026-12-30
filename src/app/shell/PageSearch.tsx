@@ -1,4 +1,6 @@
 import { useSearchSettings } from "./SearchSettings";
+import { activeIntl } from "../../i18n/intl";
+import { searchWord } from "./search-text";
 import { usePagePresentation } from "./BestieNavigation";
 import { isBestiePage, useBestieConversation } from "./bestie-context";
 import {
@@ -56,6 +58,72 @@ import {
   type DeviceIndex,
   useDeviceIndex,
 } from "../../features/search/device-index";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+
+const copy = plain(
+  defineMessages({
+    prevResult: {
+      id: "shell.search.previousResult",
+      defaultMessage: "Previous search result",
+    },
+    nextResult: {
+      id: "shell.search.nextResult",
+      defaultMessage: "Next search result",
+    },
+    triggerTitle: {
+      id: "shell.search.trigger.title",
+      defaultMessage: "Search Colmenis ({shortcut})",
+    },
+    savedOnly: {
+      id: "shell.search.notice.savedOnly",
+      defaultMessage:
+        "Only saved conversations are searched {connecting, select, true {until this community connects} other {while this community is disconnected}}.",
+    },
+    disconnected: {
+      id: "shell.search.notice.disconnected",
+      defaultMessage:
+        "Message search is unavailable while this community is disconnected.",
+    },
+    connecting: {
+      id: "shell.search.notice.connecting",
+      defaultMessage: "Connecting to this community…",
+    },
+    retry: {
+      id: "shell.search.notice.retry",
+      defaultMessage: "Retry connection",
+    },
+    thisConversation: {
+      id: "shell.search.scope.thisConversation",
+      defaultMessage: "This conversation",
+    },
+    connectToSearch: {
+      id: "shell.search.empty.connect",
+      defaultMessage: "Connect to this community to search messages.",
+    },
+    noPages: {
+      id: "shell.search.empty.noPages",
+      defaultMessage: "No matching pages.",
+    },
+    enableMessages: {
+      id: "shell.search.empty.enableMessages",
+      defaultMessage: "Enable Messages to see conversations.",
+    },
+    chooseCommunity: {
+      id: "shell.search.empty.chooseCommunity",
+      defaultMessage: "Choose a community to see recent conversations.",
+    },
+    resultsLabel: {
+      id: "shell.search.page.resultsLabel",
+      defaultMessage: "Search results",
+    },
+    draftKept: {
+      id: "shell.search.draft.kept",
+      defaultMessage: "New chat already has an unsent draft",
+    },
+    replace: { id: "shell.search.draft.replace", defaultMessage: "Replace it" },
+  }),
+);
 
 export type SearchServices = Pick<
   AppServices,
@@ -209,7 +277,7 @@ export function PageSearch({
     () =>
       services?.shortcuts.registerHost({
         id: SEARCH_ID,
-        title: "Search Colmenis",
+        title: searchWord("searchColmenis"),
         binding: SEARCH_BINDINGS,
         order: HOST_SHORTCUT_ORDER.search,
         allowInEditable: true,
@@ -221,7 +289,7 @@ export function PageSearch({
     () =>
       services?.shortcuts.registerHost({
         id: CONVERSATION_SEARCH_ID,
-        title: "Search this conversation",
+        title: searchWord("searchThisConversation"),
         binding: CONVERSATION_SEARCH_BINDING,
         order: HOST_SHORTCUT_ORDER.search + 1,
         allowInEditable: true,
@@ -242,10 +310,14 @@ export function PageSearch({
       [
         [
           PREVIOUS_RESULT_ID,
-          "Previous search result",
+          activeIntl().formatMessage(copy.prevResult),
           DEFAULT_SEARCH_STEPS.previous,
         ],
-        [NEXT_RESULT_ID, "Next search result", DEFAULT_SEARCH_STEPS.next],
+        [
+          NEXT_RESULT_ID,
+          activeIntl().formatMessage(copy.nextResult),
+          DEFAULT_SEARCH_STEPS.next,
+        ],
       ] as const
     ).map(([id, title, binding], index) =>
       services.shortcuts.registerHost(
@@ -331,8 +403,10 @@ export function PageSearch({
         variant="inverted"
         size="sm"
         shape="capsule"
-        aria-label="Search Colmenis"
-        title={`Search Colmenis (${formatBinding(binding, apple).text})`}
+        aria-label={searchWord("searchColmenis")}
+        title={activeIntl().formatMessage(copy.triggerTitle, {
+          shortcut: formatBinding(binding, apple).text,
+        })}
         onClick={() => {
           trigger.current?.focus();
           begin();
@@ -340,7 +414,7 @@ export function PageSearch({
       >
         <span className="shell-search-content">
           <MagnifyingGlassIcon size={16} aria-hidden="true" />
-          <span className="shell-search-label">Search</span>
+          <span className="shell-search-label">{searchWord("search")}</span>
           <span className="shell-search-shortcut">
             <KeyCombo binding={binding} apple={apple} />
           </span>
@@ -353,7 +427,11 @@ export function PageSearch({
           escaped.current = true;
           return false;
         }}
-        title={scopedChannelId ? "Search this conversation" : "Search Colmenis"}
+        title={
+          scopedChannelId
+            ? searchWord("searchThisConversation")
+            : searchWord("searchColmenis")
+        }
         footerGap="none"
         motion="default"
         dismissOnOutsideClick
@@ -429,7 +507,7 @@ export function PageSearch({
               query={query}
               onQueryChange={setQuery}
               input={input}
-              groups={[{ label: "Pages", destinations }]}
+              groups={[{ label: searchWord("pages"), destinations }]}
             />
           ))}
       </Dialog>
@@ -501,11 +579,13 @@ function CommunitySearch({
     !enabled || !client.selected || connection.status === "ready"
       ? undefined
       : saved
-        ? `Only saved conversations are searched ${connecting ? "until this community connects" : "while this community is disconnected"}.`
+        ? activeIntl().formatMessage(copy.savedOnly, {
+            connecting: String(connecting),
+          })
         : !connecting
-          ? "Message search is unavailable while this community is disconnected."
+          ? activeIntl().formatMessage(copy.disconnected)
           : query.trim() && !scopedChannelId
-            ? "Connecting to this community…"
+            ? activeIntl().formatMessage(copy.connecting)
             : undefined;
   const offline = notice && (
     <div className="px-3 text-body-sm text-subtle" aria-live="polite">
@@ -521,7 +601,7 @@ function CommunitySearch({
             services.communities.relay.tryAgain();
           }}
         >
-          Retry connection
+          {activeIntl().formatMessage(copy.retry)}
         </Button>
       )}
     </div>
@@ -538,12 +618,16 @@ function CommunitySearch({
         query={query}
         onQueryChange={onQueryChange}
         input={input}
-        label={scopedChannelId ? "Search this conversation" : "Search Colmenis"}
+        label={
+          scopedChannelId
+            ? searchWord("searchThisConversation")
+            : searchWord("searchColmenis")
+        }
         scope={
           scopedChannelId
             ? {
                 id: scopedChannelId,
-                label: "This conversation",
+                label: activeIntl().formatMessage(copy.thisConversation),
                 onRemove: () => onScopeChange(),
               }
             : undefined
@@ -552,28 +636,28 @@ function CommunitySearch({
           scopedChannelId
             ? [
                 {
-                  label: "Most relevant",
+                  label: searchWord("mostRelevant"),
                   destinations: [],
-                  empty: "Connect to this community to search messages.",
+                  empty: activeIntl().formatMessage(copy.connectToSearch),
                 },
               ]
             : query.trim()
               ? [
                   {
-                    label: "Pages",
+                    label: searchWord("pages"),
                     destinations: pages,
-                    empty: "No matching pages.",
+                    empty: activeIntl().formatMessage(copy.noPages),
                   },
                 ]
               : [
                   {
-                    label: "Recents",
+                    label: searchWord("recents"),
                     destinations: [],
                     empty: !enabled
-                      ? "Enable Messages to see conversations."
+                      ? activeIntl().formatMessage(copy.enableMessages)
                       : !client.selected
-                        ? "Choose a community to see recent conversations."
-                        : "Connecting to this community…",
+                        ? activeIntl().formatMessage(copy.chooseCommunity)
+                        : activeIntl().formatMessage(copy.connecting),
                   },
                 ]
         }
@@ -613,7 +697,7 @@ function CommunitySearch({
   const views =
     !scopedChannelId && !saved && connection.session.channels.readDirectory
       ? {
-          resultsLabel: "Search results",
+          resultsLabel: activeIntl().formatMessage(copy.resultsLabel),
           place,
         }
       : undefined;
@@ -689,8 +773,8 @@ function CommunitySearch({
           close();
           if (!kept) ask();
           else
-            notify("New chat already has an unsent draft", "info", {
-              label: "Replace it",
+            notify(activeIntl().formatMessage(copy.draftKept), "info", {
+              label: activeIntl().formatMessage(copy.replace),
               // The notice outlives search: after a community or session
               // switch it does nothing rather than overwrite the old draft.
               onClick: () => {

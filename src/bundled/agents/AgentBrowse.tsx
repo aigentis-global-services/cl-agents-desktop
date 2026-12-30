@@ -60,6 +60,99 @@ import hero from "../../features/profiles/ProfileHero.module.css";
 import pageStyles from "./AgentsPage.module.css";
 import cardStyles from "./AgentCard.module.css";
 import styles from "./AgentBrowse.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t, rich } from "../../features/agents/text";
+
+const txt = plain(
+  defineMessages({
+    connect: {
+      id: "agents.browse.connect",
+      defaultMessage: "Connect to a community to browse shared agents.",
+    },
+    loading: {
+      id: "agents.browse.loading",
+      defaultMessage: "Loading shared agents…",
+    },
+    loadFailed: {
+      id: "agents.browse.loadFailed",
+      defaultMessage: "Couldn’t load shared agents.",
+    },
+    tryAgain: { id: "agents.browse.tryAgain", defaultMessage: "Try again" },
+    none: {
+      id: "agents.browse.none",
+      defaultMessage: "No shared agents found in this community yet.",
+    },
+    loadMore: { id: "agents.browse.loadMore", defaultMessage: "Load more" },
+    identity: {
+      id: "agents.browse.identity",
+      defaultMessage: "{name} identity",
+    },
+    about: { id: "agents.browse.about", defaultMessage: "About" },
+    sharedBy: { id: "agents.browse.sharedBy", defaultMessage: "Shared by" },
+    model: { id: "agents.browse.model", defaultMessage: "Model" },
+    notGiven: { id: "agents.browse.notGiven", defaultMessage: "Not given" },
+    instructions: {
+      id: "agents.browse.instructions",
+      defaultMessage: "Instructions",
+    },
+    noInstructions: {
+      id: "agents.browse.noInstructions",
+      defaultMessage: "No instructions included.",
+    },
+    seeLess: { id: "agents.browse.seeLess", defaultMessage: "See less" },
+    seeMore: { id: "agents.browse.seeMore", defaultMessage: "See more" },
+    import: { id: "agents.browse.import", defaultMessage: "Import" },
+    sharedAgent: {
+      id: "agents.browse.sharedAgent",
+      defaultMessage: "Shared agent",
+    },
+    loadingTypes: {
+      id: "agents.browse.loadingTypes",
+      defaultMessage: "Loading agent types…",
+    },
+    desktopOnly: {
+      id: "agents.browse.desktopOnly",
+      defaultMessage:
+        "Agents runs in the desktop app. Open Colmenis there to import one.",
+    },
+    couldNotLoad: {
+      id: "agents.browse.couldNotLoad",
+      defaultMessage: "Agents could not load. {reason}",
+    },
+    tryAgainSentence: {
+      id: "agents.browse.tryAgainSentence",
+      defaultMessage: "Try again.",
+    },
+    noHarness: {
+      id: "agents.browse.noHarness",
+      defaultMessage:
+        "No harness that runs agents on this computer is available. Check <link>Manage plugins</link>.",
+    },
+    existing: {
+      id: "agents.browse.existing",
+      defaultMessage: "You already have this agent.",
+    },
+    edited: {
+      id: "agents.browse.edited",
+      defaultMessage: "Edited. Changes only affect your copy.",
+    },
+    importHint: {
+      id: "agents.browse.importHint",
+      defaultMessage:
+        "Import it as is, or edit anything below first. Changes only affect your copy.",
+    },
+    undo: { id: "agents.browse.undo", defaultMessage: "Undo changes" },
+    cancel: { id: "agents.browse.cancel", defaultMessage: "Cancel" },
+    importCopy: {
+      id: "agents.browse.importCopy",
+      defaultMessage: "Import a copy",
+    },
+    open: { id: "agents.browse.open", defaultMessage: "Open {name}" },
+    harness: { id: "agents.browse.harness", defaultMessage: "Harness" },
+    choose: { id: "agents.browse.choose", defaultMessage: "Choose" },
+  }),
+);
 
 const pageSize = 200;
 
@@ -89,8 +182,7 @@ export function AgentBrowse({
   ...selection
 }: Selection & { relay: RelayData }) {
   const connection = useRelayConnection(relay);
-  if (connection.status !== "ready")
-    return <p>Connect to a community to browse shared agents.</p>;
+  if (connection.status !== "ready") return <p>{t(txt.connect)}</p>;
   // A new session (another community) starts over from the first page.
   return (
     <SharedAgentList
@@ -181,18 +273,16 @@ function SharedAgentList({
   }, [present, selectedId]);
   return (
     <div className="flex flex-col gap-section-gap">
-      {loading && <p role="status">Loading shared agents…</p>}
+      {loading && <p role="status">{t(txt.loading)}</p>}
       {error && (
         <div role="alert">
-          <p>Couldn’t load shared agents.</p>
+          <p>{t(txt.loadFailed)}</p>
           <Button onClick={() => setAttempt((value) => value + 1)}>
-            Try again
+            {t(txt.tryAgain)}
           </Button>
         </div>
       )}
-      {!loading && !error && !agents.length && (
-        <p>No shared agents found in this community yet.</p>
-      )}
+      {!loading && !error && !agents.length && <p>{t(txt.none)}</p>}
       <div ref={grid} className={cardStyles.grid}>
         {agents.map((agent) => (
           <SurfaceButton
@@ -223,7 +313,7 @@ function SharedAgentList({
             if (last) setCursor({ until: last.created_at, before_id: last.id });
           }}
         >
-          Load more
+          {t(txt.loadMore)}
         </Button>
       )}
     </div>
@@ -246,7 +336,7 @@ export function SharedAgentPanel({
     <div className={pageStyles.detailsScroll}>
       <section
         className={`${hero.hero} ${hero.panelHero}`}
-        aria-label={`${agent.name} identity`}
+        aria-label={t(txt.identity, { name: agent.name })}
       >
         <ProfileBackdrop src={backdrop} />
         <span className={pageStyles.identityPortrait}>
@@ -265,10 +355,10 @@ export function SharedAgentPanel({
         </div>
       </section>
       <section>
-        <InlineHeader title="About" />
+        <InlineHeader title={t(txt.about)} />
         <SettingsGroup>
           <PreferenceRow
-            title="Shared by"
+            title={t(txt.sharedBy)}
             trailing={
               <Sharer
                 pubkey={agent.owner}
@@ -278,11 +368,11 @@ export function SharedAgentPanel({
             }
           />
           <PreferenceRow
-            title="Model"
+            title={t(txt.model)}
             trailing={
               <span className={styles.fact}>
                 <ModelIcon model={agent.model} />
-                {agent.model || "Not given"}
+                {agent.model || t(txt.notGiven)}
               </span>
             }
           />
@@ -301,14 +391,14 @@ function SharedAgentDetails({ agent }: { agent: SharedAgent }) {
     agent.instructions.split("\n").length > 5;
   return (
     <div className={styles.details}>
-      <InlineHeader title="Instructions" />
+      <InlineHeader title={t(txt.instructions)} />
       <section
         id={id}
         className={styles.instructions}
         data-collapsed={long && !expanded ? "" : undefined}
-        aria-label="Instructions"
+        aria-label={t(txt.instructions)}
       >
-        {agent.instructions || "No instructions included."}
+        {agent.instructions || t(txt.noInstructions)}
       </section>
       {long && (
         <div className={styles.instructionsAction}>
@@ -318,7 +408,7 @@ function SharedAgentDetails({ agent }: { agent: SharedAgent }) {
             aria-controls={id}
             onClick={() => setExpanded(!expanded)}
           >
-            {expanded ? "See less" : "See more"}
+            {expanded ? t(txt.seeLess) : t(txt.seeMore)}
           </Button>
         </div>
       )}
@@ -383,7 +473,7 @@ function ImportShared({
         shape="control"
         onClick={() => setOpen(true)}
       >
-        Import
+        {t(txt.import)}
       </Button>
       {open && (
         <SharedImportDialog
@@ -420,7 +510,7 @@ export function SharedAgentCardContent({
           <span className={cardStyles.detail}>
             <ModelIcon model={agent.model} />
             <span className={cardStyles.detailText}>
-              {agent.model || "Shared agent"}
+              {agent.model || t(txt.sharedAgent)}
             </span>
           </span>
         )}
@@ -465,26 +555,26 @@ export function NoImportTypes({
   const { snapshot } = useAgents(agents);
   if (snapshot.status === "loading")
     return (
-      <LoadingRegion pending label="Loading agent types…">
+      <LoadingRegion pending label={t(txt.loadingTypes)}>
         {null}
       </LoadingRegion>
     );
   return (
     <p className="m-0 text-body-sm text-secondary">
-      {snapshot.status === "unavailable" ? (
-        // As the Agents page's own empty state words it.
-        "Agents runs in the desktop app. Open Colmenis there to import one."
-      ) : snapshot.status === "error" ? (
-        `Agents could not load. ${snapshot.error ?? "Try again."}`
-      ) : (
-        <>
-          No harness that runs agents on this computer is available. Check{" "}
-          <SettingsSectionLink section="plugins" open={openSettings}>
-            Manage plugins
-          </SettingsSectionLink>
-          .
-        </>
-      )}
+      {snapshot.status === "unavailable"
+        ? // As the Agents page's own empty state words it.
+          t(txt.desktopOnly)
+        : snapshot.status === "error"
+          ? t(txt.couldNotLoad, {
+              reason: snapshot.error ?? t(txt.tryAgainSentence),
+            })
+          : rich(txt.noHarness, {
+              link: (chunks) => (
+                <SettingsSectionLink section="plugins" open={openSettings}>
+                  {chunks}
+                </SettingsSectionLink>
+              ),
+            })}
     </p>
   );
 }
@@ -580,11 +670,7 @@ export function SharedImportDialog({
       open
       title={shared.name}
       description={
-        existing
-          ? "You already have this agent."
-          : edited
-            ? "Edited. Changes only affect your copy."
-            : "Import it as is, or edit anything below first. Changes only affect your copy."
+        existing ? t(txt.existing) : edited ? t(txt.edited) : t(txt.importHint)
       }
       footerGap="compact"
       finalFocus={finalFocus}
@@ -595,7 +681,7 @@ export function SharedImportDialog({
       leadingActions={
         edited && (
           <Button variant="ghost" disabled={pending} onClick={undo}>
-            Undo changes
+            {t(txt.undo)}
           </Button>
         )
       }
@@ -603,7 +689,7 @@ export function SharedImportDialog({
         <>
           {!(existing && onOpen) && (
             <Button disabled={pending} onClick={onClose}>
-              Cancel
+              {t(txt.cancel)}
             </Button>
           )}
           <Button
@@ -612,7 +698,7 @@ export function SharedImportDialog({
             loading={pending}
             onClick={() => void run()}
           >
-            {existing ? "Import a copy" : "Import"}
+            {existing ? t(txt.importCopy) : t(txt.import)}
           </Button>
           {existing && onOpen && (
             <Button
@@ -620,7 +706,7 @@ export function SharedImportDialog({
               disabled={pending}
               onClick={() => onOpen(existing)}
             >
-              Open {existing.name}
+              {t(txt.open, { name: existing.name })}
             </Button>
           )}
         </>
@@ -645,13 +731,13 @@ export function SharedImportDialog({
         ) : (
           <SettingsGroup>
             <PreferenceRow
-              title="Harness"
+              title={t(txt.harness)}
               trailing={
                 <Select
-                  label="Harness"
+                  label={t(txt.harness)}
                   variant="compact"
                   align="end"
-                  placeholder="Choose"
+                  placeholder={t(txt.choose)}
                   value={type}
                   disabled={pending}
                   groups={[
@@ -669,7 +755,7 @@ export function SharedImportDialog({
             />
             {Model && (
               <PreferenceRow
-                title="Model"
+                title={t(txt.model)}
                 trailing={
                   <Model
                     key={type}

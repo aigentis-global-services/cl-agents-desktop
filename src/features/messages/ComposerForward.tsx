@@ -14,6 +14,42 @@ import { useReferenceDirectory } from "./ReferenceText";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import { XIcon } from "../../shared/design-system/icons";
 import styles from "./ForwardMessage.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    openMain: {
+      id: "messages.composerForward.openMain",
+      defaultMessage:
+        "Open this conversation in the main window to paste a forwarded message.",
+    },
+    otherCommunity: {
+      id: "messages.composerForward.otherCommunity",
+      defaultMessage:
+        "This message belongs to another community. Switch communities to forward it.",
+    },
+    cantLoad: {
+      id: "messages.composerForward.cantLoad",
+      defaultMessage:
+        "Couldn't load this message. It may have been deleted, or you no longer have access.",
+    },
+    remove: {
+      id: "messages.composerForward.remove",
+      defaultMessage: "Remove forwarded message",
+    },
+    attachments: {
+      id: "messages.composerForward.attachments",
+      defaultMessage:
+        "{count, plural, one {# attachment} other {# attachments}} included",
+    },
+    loading: {
+      id: "messages.composerForward.loading",
+      defaultMessage: "Loading forwarded message…",
+    },
+  }),
+);
 
 export function useComposerForward(
   session: RelaySession | ComposerSession | undefined,
@@ -86,13 +122,13 @@ export function useComposerForward(
   const problem = !reference
     ? undefined
     : !session
-      ? "Open this conversation in the main window to paste a forwarded message."
+      ? activeIntl().formatMessage(uiText.openMain)
       : !sameCommunity
-        ? "This message belongs to another community. Switch communities to forward it."
+        ? activeIntl().formatMessage(uiText.otherCommunity)
         : resolved?.error || resolved?.source?.problem
           ? (resolved.error ?? resolved.source?.problem)
           : source.unavailable
-            ? "Couldn't load this message. It may have been deleted, or you no longer have access."
+            ? activeIntl().formatMessage(uiText.cantLoad)
             : forwardRow
               ? host?.messages.forwardProblem(
                   destination,
@@ -130,7 +166,7 @@ export function ComposerForward({
     <div className={styles.composerPreview}>
       <div className={styles.removeForward}>
         <IconButton
-          aria-label="Remove forwarded message"
+          aria-label={activeIntl().formatMessage(uiText.remove)}
           icon={<XIcon size={16} />}
           onClick={onRemove}
         />
@@ -156,14 +192,16 @@ export function ComposerForward({
           />
           {snapshotAttachments(state.row).length > 0 && (
             <span className="text-body-sm">
-              {snapshotAttachments(state.row).length} attachments included
+              {activeIntl().formatMessage(uiText.attachments, {
+                count: snapshotAttachments(state.row).length,
+              })}
             </span>
           )}
         </ForwardedMessage>
       ) : (
         !state.problem && (
           <p role="status" className="text-body-sm">
-            Loading forwarded message…
+            {activeIntl().formatMessage(uiText.loading)}
           </p>
         )
       )}

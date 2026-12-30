@@ -2,6 +2,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChannelFiles } from "./client";
 import { joinPath } from "./paths";
 import type { FileEntry } from "./types";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    unfinished: {
+      id: "channelFiles.uploads.unfinished",
+      defaultMessage: "Upload did not finish.",
+    },
+  }),
+);
 
 export type Upload = Readonly<{
   id: number;
@@ -67,7 +79,7 @@ export function useUploads(
               error:
                 error instanceof Error
                   ? error.message
-                  : "Upload did not finish.",
+                  : activeIntl().formatMessage(uiText.unfinished),
             });
           },
         )

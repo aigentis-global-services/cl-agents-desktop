@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useAgentsSnapshot, useTeams } from "../../features/agents/react";
 import type { Agent, Agents, Team } from "../../features/agents/service";
@@ -39,8 +40,8 @@ export function ChannelTemplateSettings({
     if (active()) setEditing("new");
   };
   return (
-    <section aria-label="Channel templates settings">
-      <Header title="Channel templates" />
+    <section aria-label={t(m["templateSettings.section"])}>
+      <Header title={t(m["templateSettings.title"])} />
       {templates.length ? (
         <div className={styles.stack}>
           <SettingsGroup>
@@ -51,12 +52,14 @@ export function ChannelTemplateSettings({
                 subtitle={summary(item, choices, teams)}
                 trailing={
                   <Button
-                    aria-label={`Edit ${item.name}`}
+                    aria-label={t(m["templateSettings.editItem"], {
+                      name: item.name,
+                    })}
                     onClick={() => {
                       if (active()) setEditing(item.id);
                     }}
                   >
-                    Edit
+                    {t(m["templateSettings.edit"])}
                   </Button>
                 }
               />
@@ -64,16 +67,21 @@ export function ChannelTemplateSettings({
           </SettingsGroup>
           <div className={styles.actions}>
             <Button onClick={newTemplate}>
-              <PlusIcon size={14} aria-hidden="true" /> New template
+              <PlusIcon size={14} aria-hidden="true" />{" "}
+              {t(m["templateSettings.new"])}
             </Button>
           </div>
         </div>
       ) : (
         <EmptyState
           icon={<CopyIcon />}
-          title="No channel templates yet"
-          description="Start new channels with your agents, teams and a Canvas already in place."
-          action={<Button onClick={newTemplate}>New template</Button>}
+          title={t(m["templateSettings.emptyTitle"])}
+          description={t(m["templateSettings.emptyDescription"])}
+          action={
+            <Button onClick={newTemplate}>
+              {t(m["templateSettings.new"])}
+            </Button>
+          }
         />
       )}
       {(editing === "new" || template) && (
@@ -125,9 +133,12 @@ function summary(
     ),
   ];
   return (
-    [names.join(", "), template.canvas.trim() ? "Canvas" : ""]
+    [
+      names.join(", "),
+      template.canvas.trim() ? t(m["templateSettings.canvas"]) : "",
+    ]
       .filter(Boolean)
-      .join(" · ") || "Empty"
+      .join(" · ") || t(m["templateSettings.empty"])
   );
 }
 
@@ -196,24 +207,28 @@ function TemplateDialog({
       }
       title={
         confirmDiscard
-          ? "Discard changes?"
+          ? t(m["details.discardTitle"])
           : template
-            ? "Edit template"
-            : "New template"
+            ? t(m["templateSettings.editTemplate"])
+            : t(m["templateSettings.new"])
       }
       description={
-        confirmDiscard ? "Your template has unsaved changes." : undefined
+        confirmDiscard ? t(m["templateSettings.unsaved"]) : undefined
       }
-      closeLabel={confirmDiscard ? "Back to template" : "Close template"}
+      closeLabel={
+        confirmDiscard
+          ? t(m["templateSettings.back"])
+          : t(m["templateSettings.closeTemplate"])
+      }
       initialFocus={input}
       actions={
         confirmDiscard ? (
           <>
             <Button ref={keepEditing} onClick={() => setConfirmDiscard(false)}>
-              Keep editing
+              {t(m["common.keepEditing"])}
             </Button>
             <Button variant="destructive" onClick={onClose}>
-              Discard changes
+              {t(m["common.discardChanges"])}
             </Button>
           </>
         ) : (
@@ -223,7 +238,7 @@ function TemplateDialog({
                 variant="destructive"
                 onClick={() => act(() => channelTemplates.remove(template.id))}
               >
-                Delete
+                {t(m["common.delete"])}
               </Button>
             )}
             <Button
@@ -232,7 +247,7 @@ function TemplateDialog({
               form="channel-template-form"
               disabled={!name.trim()}
             >
-              Save template
+              {t(m["templateSettings.save"])}
             </Button>
           </>
         )
@@ -255,7 +270,7 @@ function TemplateDialog({
             );
           }}
         >
-          <Field label="Name">
+          <Field label={t(m["templateSettings.name"])}>
             <Input
               ref={input}
               value={name}
@@ -263,7 +278,9 @@ function TemplateDialog({
             />
           </Field>
           <fieldset className={styles.teams}>
-            <legend className="text-label-sm">Agents</legend>
+            <legend className="text-label-sm">
+              {t(m["templateSettings.agents"])}
+            </legend>
             {agents.length ? (
               agents.map((agent) => (
                 <Checkbox
@@ -280,11 +297,13 @@ function TemplateDialog({
                 />
               ))
             ) : (
-              <p className="m-0 text-body-sm text-secondary">No agents yet.</p>
+              <p className="m-0 text-body-sm text-secondary">
+                {t(m["templateSettings.noAgents"])}
+              </p>
             )}
           </fieldset>
           <fieldset className={styles.teams}>
-            <legend className="text-label-sm">Teams</legend>
+            <legend className="text-label-sm">{t(m["common.teams"])}</legend>
             {teams.length ? (
               teams.map((team) => (
                 <Checkbox
@@ -302,19 +321,19 @@ function TemplateDialog({
               ))
             ) : (
               <p className="m-0 text-body-sm text-secondary">
-                Make teams on the Agents page.
+                {t(m["templateSettings.makeTeams"])}
               </p>
             )}
           </fieldset>
           <Field
-            label="Starting Canvas"
-            description="Markdown, copied into each new channel made from this template."
+            label={t(m["templateSettings.startingCanvas"])}
+            description={t(m["templateSettings.canvasHelp"])}
           >
             <Textarea
               rows={8}
               value={canvas}
               onChange={(event) => setCanvas(event.target.value)}
-              placeholder={"# Goal\n\n# Scope\n\n# Success criteria"}
+              placeholder={t(m["templateSettings.canvasPlaceholder"])}
             />
           </Field>
           {error && (

@@ -48,6 +48,214 @@ import { saveSource } from "./save";
 import type { FileEntry, FilesWrite } from "./types";
 import { useUploads } from "./uploads";
 import styles from "./FilesView.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    failedGeneric: {
+      id: "channelFiles.view.failedGeneric",
+      defaultMessage: "That did not work. Try again.",
+    },
+    uploadedNew: {
+      id: "channelFiles.view.uploadedNew",
+      defaultMessage:
+        "{replaced, select, yes {Uploaded a new version of {name}} other {Uploaded {name}}}",
+    },
+    unavailable: {
+      id: "channelFiles.view.unavailable",
+      defaultMessage: "Files are unavailable",
+    },
+    noSupport: {
+      id: "channelFiles.view.noSupport",
+      defaultMessage: "This connection doesn’t support channel files.",
+    },
+    knowledgeOnly: {
+      id: "channelFiles.view.knowledgeOnly",
+      defaultMessage:
+        "Agents reach channel files only through knowledge search.",
+    },
+    loading: {
+      id: "channelFiles.view.loading",
+      defaultMessage: "Loading files…",
+    },
+    couldntLoad: {
+      id: "channelFiles.view.couldntLoad",
+      defaultMessage: "Couldn’t load files",
+    },
+    tryAgain: { id: "channelFiles.view.tryAgain", defaultMessage: "Try again" },
+    channelFiles: {
+      id: "channelFiles.view.channelFiles",
+      defaultMessage: "Channel files",
+    },
+    drop: {
+      id: "channelFiles.view.drop",
+      defaultMessage: "Drop files to upload to {where}",
+    },
+    rootName: { id: "channelFiles.view.rootName", defaultMessage: "Files" },
+    folder: { id: "channelFiles.view.folder", defaultMessage: "Folder" },
+    knowledgeActive: {
+      id: "channelFiles.view.knowledgeActive",
+      defaultMessage: "Knowledge active",
+    },
+    chooseFiles: {
+      id: "channelFiles.view.chooseFiles",
+      defaultMessage: "Choose files to upload",
+    },
+    upload: { id: "channelFiles.view.upload", defaultMessage: "Upload" },
+    newFolder: {
+      id: "channelFiles.view.newFolder",
+      defaultMessage: "New folder",
+    },
+    archived: {
+      id: "channelFiles.view.archived",
+      defaultMessage: "This channel is archived, so its files are read-only.",
+    },
+    guests: {
+      id: "channelFiles.view.guests",
+      defaultMessage: "Guests can view and download files.",
+    },
+    adminsOnly: {
+      id: "channelFiles.view.adminsOnly",
+      defaultMessage: "Only channel admins can change files in this channel.",
+    },
+    lastList: {
+      id: "channelFiles.view.lastList",
+      defaultMessage: "Showing the last list. {message}",
+    },
+    fileSettings: {
+      id: "channelFiles.view.fileSettings",
+      defaultMessage: "File settings",
+    },
+    knowledge: {
+      id: "channelFiles.view.knowledge",
+      defaultMessage: "Knowledge",
+    },
+    knowledgeOn: {
+      id: "channelFiles.view.knowledgeOn",
+      defaultMessage:
+        "Agents in this channel can search these files. Turning it off deletes the index; the files stay.",
+    },
+    knowledgeOff: {
+      id: "channelFiles.view.knowledgeOff",
+      defaultMessage:
+        "Turn on so agents in this channel can search these files.",
+    },
+    whoCanChange: {
+      id: "channelFiles.view.whoCanChange",
+      defaultMessage: "Who can change files",
+    },
+    membersAdmins: {
+      id: "channelFiles.view.membersAdmins",
+      defaultMessage: "Members and admins",
+    },
+    adminsOnlyOption: {
+      id: "channelFiles.view.adminsOnlyOption",
+      defaultMessage: "Admins only",
+    },
+    agentsSearch: {
+      id: "channelFiles.view.agentsSearch",
+      defaultMessage: "Agents in this channel can search these files.",
+    },
+    uploads: { id: "channelFiles.view.uploads", defaultMessage: "Uploads" },
+    dismissUpload: {
+      id: "channelFiles.view.dismissUpload",
+      defaultMessage: "Dismiss {name}",
+    },
+    dismiss: { id: "channelFiles.view.dismiss", defaultMessage: "Dismiss" },
+    waiting: { id: "channelFiles.view.waiting", defaultMessage: "Waiting" },
+    uploading: {
+      id: "channelFiles.view.uploading",
+      defaultMessage: "Uploading…",
+    },
+    uploadingPct: {
+      id: "channelFiles.view.uploadingPct",
+      defaultMessage: "Uploading {percent}%",
+    },
+    noFiles: {
+      id: "channelFiles.view.noFiles",
+      defaultMessage: "No files yet",
+    },
+    folderEmpty: {
+      id: "channelFiles.view.folderEmpty",
+      defaultMessage: "This folder is empty",
+    },
+    uploadOrDrop: {
+      id: "channelFiles.view.uploadOrDrop",
+      defaultMessage: "Upload files, or drop them here.",
+    },
+    appearHere: {
+      id: "channelFiles.view.appearHere",
+      defaultMessage: "Files added to this channel appear here.",
+    },
+    files: { id: "channelFiles.view.files", defaultMessage: "Files" },
+    renameMoveName: {
+      id: "channelFiles.view.renameMoveName",
+      defaultMessage: "Rename or move {name}",
+    },
+    renameMove: {
+      id: "channelFiles.view.renameMove",
+      defaultMessage: "Rename or move",
+    },
+    deleteName: {
+      id: "channelFiles.view.deleteName",
+      defaultMessage: "Delete {name}",
+    },
+    delete: { id: "channelFiles.view.delete", defaultMessage: "Delete" },
+    downloadName: {
+      id: "channelFiles.view.downloadName",
+      defaultMessage: "Download {name}",
+    },
+    download: { id: "channelFiles.view.download", defaultMessage: "Download" },
+    folderName: {
+      id: "channelFiles.view.folderName",
+      defaultMessage: "Folder name",
+    },
+    create: { id: "channelFiles.view.create", defaultMessage: "Create" },
+    folderCreated: {
+      id: "channelFiles.view.folderCreated",
+      defaultMessage: "Folder created",
+    },
+    newPath: { id: "channelFiles.view.newPath", defaultMessage: "New path" },
+    moveHelp: {
+      id: "channelFiles.view.moveHelp",
+      defaultMessage:
+        "Use a new name to rename, or a different folder to move. Folders move with everything inside.",
+    },
+    save: { id: "channelFiles.view.save", defaultMessage: "Save" },
+    differentPath: {
+      id: "channelFiles.view.differentPath",
+      defaultMessage: "Enter a different path.",
+    },
+    folderMoved: {
+      id: "channelFiles.view.folderMoved",
+      defaultMessage: "Folder moved",
+    },
+    fileMoved: {
+      id: "channelFiles.view.fileMoved",
+      defaultMessage: "File moved",
+    },
+    deleteTitle: {
+      id: "channelFiles.view.deleteTitle",
+      defaultMessage: "Delete {name}?",
+    },
+    deleteFolderBody: {
+      id: "channelFiles.view.deleteFolderBody",
+      defaultMessage:
+        "This deletes the folder and everything in it for everyone in the channel.",
+    },
+    deleteFileBody: {
+      id: "channelFiles.view.deleteFileBody",
+      defaultMessage: "This deletes the file for everyone in the channel.",
+    },
+    cancel: { id: "channelFiles.view.cancel", defaultMessage: "Cancel" },
+    deleted: {
+      id: "channelFiles.view.deleted",
+      defaultMessage: "Deleted {name}",
+    },
+  }),
+);
 
 type Target = Readonly<{ path: string; name: string; folder: boolean }>;
 type Choice =
@@ -56,7 +264,9 @@ type Choice =
   | Readonly<{ kind: "delete"; target: Target }>;
 
 const messageOf = (error: unknown) =>
-  error instanceof Error ? error.message : "That did not work. Try again.";
+  error instanceof Error
+    ? error.message
+    : activeIntl().formatMessage(uiText.failedGeneric);
 
 /** A channel's file area: folders, upload, rename, move, delete, download,
  * each file's knowledge state, and (for channel admins) the knowledge and
@@ -111,7 +321,10 @@ export function FilesView({
     channelId,
     (entry, replaced) => {
       notify(
-        `${replaced ? "Uploaded a new version of" : "Uploaded"} ${entry.name}`,
+        activeIntl().formatMessage(uiText.uploadedNew, {
+          replaced: replaced ? "yes" : "no",
+          name: entry.name,
+        }),
         "success",
       );
       reload();
@@ -160,38 +373,42 @@ export function FilesView({
     return (
       <EmptyState
         icon={<FolderSimpleIcon />}
-        title="Files are unavailable"
-        description="This connection doesn’t support channel files."
+        title={activeIntl().formatMessage(uiText.unavailable)}
+        description={activeIntl().formatMessage(uiText.noSupport)}
       />
     );
   if (role !== undefined && !permissions.read)
     return (
       <EmptyState
         icon={<FolderSimpleIcon />}
-        title="Files are unavailable"
-        description="Agents reach channel files only through knowledge search."
+        title={activeIntl().formatMessage(uiText.unavailable)}
+        description={activeIntl().formatMessage(uiText.knowledgeOnly)}
       />
     );
   if (list.status === "loading")
     return (
       <p role="status" className={styles.status}>
-        Loading files…
+        {activeIntl().formatMessage(uiText.loading)}
       </p>
     );
   if (!entries)
     return (
       <EmptyState
         icon={<FolderSimpleIcon />}
-        title="Couldn’t load files"
+        title={activeIntl().formatMessage(uiText.couldntLoad)}
         description={list.status === "error" ? list.message : undefined}
-        action={<Button onClick={reload}>Try again</Button>}
+        action={
+          <Button onClick={reload}>
+            {activeIntl().formatMessage(uiText.tryAgain)}
+          </Button>
+        }
       />
     );
 
   const knowledge = current?.knowledge === true;
   return (
     <section
-      aria-label="Channel files"
+      aria-label={activeIntl().formatMessage(uiText.channelFiles)}
       className={styles.view}
       data-dragging={dragging || undefined}
       onDragEnter={(event) => {
@@ -218,12 +435,20 @@ export function FilesView({
       {dragging && (
         <div className={styles.drop} role="status">
           <CloudUploadIcon size={16} aria-hidden="true" />
-          Drop files to upload to {directory === ROOT ? "Files" : directory}
+          {activeIntl().formatMessage(uiText.drop, {
+            where:
+              directory === ROOT
+                ? activeIntl().formatMessage(uiText.rootName)
+                : directory,
+          })}
         </div>
       )}
 
       <div className={styles.toolbar}>
-        <nav aria-label="Folder" className={styles.crumbs}>
+        <nav
+          aria-label={activeIntl().formatMessage(uiText.folder)}
+          className={styles.crumbs}
+        >
           {breadcrumbs(directory).map((step, index, all) => (
             <span key={step.path} className={styles.crumb}>
               {index > 0 && <span aria-hidden="true">/</span>}
@@ -241,7 +466,11 @@ export function FilesView({
             </span>
           ))}
         </nav>
-        {knowledge && <Badge tone="success">Knowledge active</Badge>}
+        {knowledge && (
+          <Badge tone="success">
+            {activeIntl().formatMessage(uiText.knowledgeActive)}
+          </Badge>
+        )}
         {permissions.write && (
           <>
             <input
@@ -249,7 +478,7 @@ export function FilesView({
               type="file"
               multiple
               hidden
-              aria-label="Choose files to upload"
+              aria-label={activeIntl().formatMessage(uiText.chooseFiles)}
               onChange={(event) => {
                 choose(event.currentTarget.files);
                 event.currentTarget.value = "";
@@ -257,11 +486,11 @@ export function FilesView({
             />
             <Button onClick={() => picker.current?.click()}>
               <CloudUploadIcon size={16} aria-hidden="true" />
-              Upload
+              {activeIntl().formatMessage(uiText.upload)}
             </Button>
             <Button onClick={() => setDialog({ kind: "folder" })}>
               <FolderPlusIcon size={16} aria-hidden="true" />
-              New folder
+              {activeIntl().formatMessage(uiText.newFolder)}
             </Button>
           </>
         )}
@@ -269,21 +498,23 @@ export function FilesView({
 
       {archived && (
         <p className={styles.note}>
-          This channel is archived, so its files are read-only.
+          {activeIntl().formatMessage(uiText.archived)}
         </p>
       )}
       {!archived && settings.status === "ready" && !permissions.write && (
         <p className={styles.note}>
           {role === "guest"
-            ? "Guests can view and download files."
-            : "Only channel admins can change files in this channel."}
+            ? activeIntl().formatMessage(uiText.guests)
+            : activeIntl().formatMessage(uiText.adminsOnly)}
         </p>
       )}
       {list.status === "error" && (
         <p role="alert" className={styles.note}>
-          Showing the last list. {list.message}{" "}
+          {activeIntl().formatMessage(uiText.lastList, {
+            message: list.message,
+          })}{" "}
           <Button size="inline" variant="subtle" onClick={reload}>
-            Try again
+            {activeIntl().formatMessage(uiText.tryAgain)}
           </Button>
         </p>
       )}
@@ -294,9 +525,12 @@ export function FilesView({
       )}
 
       {permissions.manage && current && (
-        <section aria-label="File settings" className={styles.settings}>
+        <section
+          aria-label={activeIntl().formatMessage(uiText.fileSettings)}
+          className={styles.settings}
+        >
           <Switch
-            label="Knowledge"
+            label={activeIntl().formatMessage(uiText.knowledge)}
             checked={current.knowledge}
             disabled={busy}
             onCheckedChange={(next) =>
@@ -310,19 +544,25 @@ export function FilesView({
           />
           <p className="text-body-sm text-subtle">
             {current.knowledge
-              ? "Agents in this channel can search these files. Turning it off deletes the index; the files stay."
-              : "Turn on so agents in this channel can search these files."}
+              ? activeIntl().formatMessage(uiText.knowledgeOn)
+              : activeIntl().formatMessage(uiText.knowledgeOff)}
           </p>
           <Select
-            label="Who can change files"
+            label={activeIntl().formatMessage(uiText.whoCanChange)}
             value={current.filesWrite}
             disabled={busy}
             groups={[
               {
-                label: "Who can change files",
+                label: activeIntl().formatMessage(uiText.whoCanChange),
                 options: [
-                  { value: "members", label: "Members and admins" },
-                  { value: "admins", label: "Admins only" },
+                  {
+                    value: "members",
+                    label: activeIntl().formatMessage(uiText.membersAdmins),
+                  },
+                  {
+                    value: "admins",
+                    label: activeIntl().formatMessage(uiText.adminsOnlyOption),
+                  },
                 ],
               },
             ]}
@@ -341,12 +581,15 @@ export function FilesView({
       )}
       {!permissions.manage && knowledge && (
         <p className={styles.note}>
-          Agents in this channel can search these files.
+          {activeIntl().formatMessage(uiText.agentsSearch)}
         </p>
       )}
 
       {uploads.uploads.length > 0 && (
-        <ul aria-label="Uploads" className={styles.uploads}>
+        <ul
+          aria-label={activeIntl().formatMessage(uiText.uploads)}
+          className={styles.uploads}
+        >
           {uploads.uploads.map((upload) => (
             <li key={upload.id} className={styles.upload}>
               <span className={styles.name}>{upload.name}</span>
@@ -357,8 +600,11 @@ export function FilesView({
                   </span>
                   <IconButton
                     size="sm"
-                    aria-label={`Dismiss ${upload.name}`}
-                    title="Dismiss"
+                    aria-label={activeIntl().formatMessage(
+                      uiText.dismissUpload,
+                      { name: upload.name },
+                    )}
+                    title={activeIntl().formatMessage(uiText.dismiss)}
                     icon={<XIcon size={14} aria-hidden="true" />}
                     onClick={() => uploads.dismiss(upload.id)}
                   />
@@ -366,10 +612,12 @@ export function FilesView({
               ) : (
                 <span className="text-body-sm text-subtle">
                   {upload.status === "waiting"
-                    ? "Waiting"
+                    ? activeIntl().formatMessage(uiText.waiting)
                     : upload.progress === undefined
-                      ? "Uploading…"
-                      : `Uploading ${Math.round(upload.progress * 100)}%`}
+                      ? activeIntl().formatMessage(uiText.uploading)
+                      : activeIntl().formatMessage(uiText.uploadingPct, {
+                          percent: Math.round(upload.progress * 100),
+                        })}
                 </span>
               )}
             </li>
@@ -380,15 +628,22 @@ export function FilesView({
       {shown.folders.length === 0 && shown.files.length === 0 ? (
         <EmptyState
           icon={<FolderSimpleIcon />}
-          title={directory === ROOT ? "No files yet" : "This folder is empty"}
+          title={
+            directory === ROOT
+              ? activeIntl().formatMessage(uiText.noFiles)
+              : activeIntl().formatMessage(uiText.folderEmpty)
+          }
           description={
             permissions.write
-              ? "Upload files, or drop them here."
-              : "Files added to this channel appear here."
+              ? activeIntl().formatMessage(uiText.uploadOrDrop)
+              : activeIntl().formatMessage(uiText.appearHere)
           }
         />
       ) : (
-        <ul aria-label="Files" className={styles.list}>
+        <ul
+          aria-label={activeIntl().formatMessage(uiText.files)}
+          className={styles.list}
+        >
           {directory !== ROOT && (
             <li className={styles.row}>
               <Button
@@ -416,8 +671,11 @@ export function FilesView({
                 {permissions.write && (
                   <IconButton
                     size="sm"
-                    aria-label={`Rename or move ${folder.name}`}
-                    title="Rename or move"
+                    aria-label={activeIntl().formatMessage(
+                      uiText.renameMoveName,
+                      { name: folder.name },
+                    )}
+                    title={activeIntl().formatMessage(uiText.renameMove)}
                     icon={<PencilSimpleIcon size={16} aria-hidden="true" />}
                     onClick={() =>
                       setDialog({
@@ -432,8 +690,10 @@ export function FilesView({
                 ) && (
                   <IconButton
                     size="sm"
-                    aria-label={`Delete ${folder.name}`}
-                    title="Delete"
+                    aria-label={activeIntl().formatMessage(uiText.deleteName, {
+                      name: folder.name,
+                    })}
+                    title={activeIntl().formatMessage(uiText.delete)}
                     icon={<TrashIcon size={16} aria-hidden="true" />}
                     onClick={() =>
                       setDialog({
@@ -461,16 +721,21 @@ export function FilesView({
               <span className={styles.actions}>
                 <IconButton
                   size="sm"
-                  aria-label={`Download ${file.name}`}
-                  title="Download"
+                  aria-label={activeIntl().formatMessage(uiText.downloadName, {
+                    name: file.name,
+                  })}
+                  title={activeIntl().formatMessage(uiText.download)}
                   icon={<DownloadIcon size={16} aria-hidden="true" />}
                   onClick={() => void download(file)}
                 />
                 {permissions.write && (
                   <IconButton
                     size="sm"
-                    aria-label={`Rename or move ${file.name}`}
-                    title="Rename or move"
+                    aria-label={activeIntl().formatMessage(
+                      uiText.renameMoveName,
+                      { name: file.name },
+                    )}
+                    title={activeIntl().formatMessage(uiText.renameMove)}
                     icon={<PencilSimpleIcon size={16} aria-hidden="true" />}
                     onClick={() =>
                       setDialog({
@@ -487,8 +752,10 @@ export function FilesView({
                 {permissions.remove([file]) && (
                   <IconButton
                     size="sm"
-                    aria-label={`Delete ${file.name}`}
-                    title="Delete"
+                    aria-label={activeIntl().formatMessage(uiText.deleteName, {
+                      name: file.name,
+                    })}
+                    title={activeIntl().formatMessage(uiText.delete)}
                     icon={<TrashIcon size={16} aria-hidden="true" />}
                     onClick={() =>
                       setDialog({
@@ -510,16 +777,16 @@ export function FilesView({
 
       {dialog?.kind === "folder" && (
         <PathDialog
-          title="New folder"
-          label="Folder name"
+          title={activeIntl().formatMessage(uiText.newFolder)}
+          label={activeIntl().formatMessage(uiText.folderName)}
           initial=""
-          submit="Create"
+          submit={activeIntl().formatMessage(uiText.create)}
           problem={(value) => nameProblem(value)}
           onCancel={() => setDialog(undefined)}
           onSubmit={async (value) => {
             const ok = await run(
               () => files.createFolder(channelId, joinPath(directory, value)),
-              "Folder created",
+              activeIntl().formatMessage(uiText.folderCreated),
             );
             if (ok) setDialog(undefined);
             return ok;
@@ -529,22 +796,26 @@ export function FilesView({
       )}
       {dialog?.kind === "move" && (
         <PathDialog
-          title={`Rename or move ${dialog.target.name}`}
-          label="New path"
-          description="Use a new name to rename, or a different folder to move. Folders move with everything inside."
+          title={activeIntl().formatMessage(uiText.renameMoveName, {
+            name: dialog.target.name,
+          })}
+          label={activeIntl().formatMessage(uiText.newPath)}
+          description={activeIntl().formatMessage(uiText.moveHelp)}
           initial={dialog.target.path}
-          submit="Save"
+          submit={activeIntl().formatMessage(uiText.save)}
           problem={(value) =>
             pathProblem(value) ??
             (value === dialog.target.path
-              ? "Enter a different path."
+              ? activeIntl().formatMessage(uiText.differentPath)
               : undefined)
           }
           onCancel={() => setDialog(undefined)}
           onSubmit={async (value) => {
             const ok = await run(
               () => files.move(channelId, dialog.target.path, value),
-              dialog.target.folder ? "Folder moved" : "File moved",
+              dialog.target.folder
+                ? activeIntl().formatMessage(uiText.folderMoved)
+                : activeIntl().formatMessage(uiText.fileMoved),
             );
             if (ok) setDialog(undefined);
             return ok;
@@ -554,28 +825,34 @@ export function FilesView({
       )}
       {dialog?.kind === "delete" && (
         <AlertDialog
-          title={`Delete ${dialog.target.name}?`}
+          title={activeIntl().formatMessage(uiText.deleteTitle, {
+            name: dialog.target.name,
+          })}
           description={
             dialog.target.folder
-              ? "This deletes the folder and everything in it for everyone in the channel."
-              : "This deletes the file for everyone in the channel."
+              ? activeIntl().formatMessage(uiText.deleteFolderBody)
+              : activeIntl().formatMessage(uiText.deleteFileBody)
           }
           pending={busy}
           onClose={() => setDialog(undefined)}
           actions={
             <>
-              <Button onClick={() => setDialog(undefined)}>Cancel</Button>
+              <Button onClick={() => setDialog(undefined)}>
+                {activeIntl().formatMessage(uiText.cancel)}
+              </Button>
               <Button
                 variant="destructive"
                 loading={busy}
                 onClick={() =>
                   void run(
                     () => files.remove(channelId, dialog.target.path),
-                    `Deleted ${baseName(dialog.target.path)}`,
+                    activeIntl().formatMessage(uiText.deleted, {
+                      name: baseName(dialog.target.path),
+                    }),
                   ).then((ok) => ok && setDialog(undefined))
                 }
               >
-                Delete
+                {activeIntl().formatMessage(uiText.delete)}
               </Button>
             </>
           }
@@ -619,7 +896,7 @@ function PathDialog({
       actions={
         <>
           <Button onClick={onCancel} disabled={pending}>
-            Cancel
+            {activeIntl().formatMessage(uiText.cancel)}
           </Button>
           <Button
             type="submit"

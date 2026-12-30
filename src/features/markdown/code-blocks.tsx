@@ -25,6 +25,15 @@ import {
   contributionKey,
 } from "../conversation/ContributionBoundary";
 import styles from "./Markdown.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    copy: { id: "markdown.codeBlocks.copy", defaultMessage: "Copy code block" },
+  }),
+);
 
 /** The frame and action classes a host gives its code blocks; messages pass
  * their own, which compose these. */
@@ -284,8 +293,8 @@ export function CodeActions({
       {children}
       <IconButton
         hint="familiar"
-        aria-label="Copy code block"
-        title="Copy code block"
+        aria-label={activeIntl().formatMessage(uiText.copy)}
+        title={activeIntl().formatMessage(uiText.copy)}
         disabled={copying}
         focusableWhenDisabled
         icon={copied ? <CheckIcon /> : <CopyIcon />}

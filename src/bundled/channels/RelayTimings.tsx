@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { Button } from "../../shared/design-system/ui/Button";
 import { useState } from "react";
 import type { RelayProfiler } from "../../features/relay/profiling";
@@ -9,7 +10,7 @@ export function RelayTimings({ profiling }: { profiling: RelayProfiler }) {
   );
   return (
     <details>
-      <summary>Relay timings</summary>
+      <summary>{t(m["timings.title"])}</summary>
       <Button type="button" onClick={() => setSamples(profiling.snapshot())}>
         Capture timings
       </Button>

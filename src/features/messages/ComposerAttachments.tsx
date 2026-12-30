@@ -27,6 +27,96 @@ import { XIcon } from "../../shared/design-system/icons";
 import type { DraftAttachment } from "./attachment-draft";
 import styles from "./ComposerAttachments.module.css";
 import { useMediaElementSource } from "./use-media-element-source";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    attachments: {
+      id: "messages.composerAttachments.attachments",
+      defaultMessage: "Attachments",
+    },
+    gif: { id: "messages.composerAttachments.gif", defaultMessage: "GIF" },
+    removeGif: {
+      id: "messages.composerAttachments.removeGif",
+      defaultMessage: "Remove {title}",
+    },
+    removeVoice: {
+      id: "messages.composerAttachments.removeVoice",
+      defaultMessage: "Remove voice note",
+    },
+    retryVoice: {
+      id: "messages.composerAttachments.retryVoice",
+      defaultMessage: "Retry voice note upload",
+    },
+    previewUnavailable: {
+      id: "messages.composerAttachments.previewUnavailable",
+      defaultMessage: "Preview unavailable",
+    },
+    retry: {
+      id: "messages.composerAttachments.retry",
+      defaultMessage: "Retry",
+    },
+    remove: {
+      id: "messages.composerAttachments.remove",
+      defaultMessage: "Remove",
+    },
+    statusQueued: {
+      id: "messages.composerAttachments.statusQueued",
+      defaultMessage: "Queued",
+    },
+    statusPreparing: {
+      id: "messages.composerAttachments.statusPreparing",
+      defaultMessage: "Preparing…",
+    },
+    statusUploading: {
+      id: "messages.composerAttachments.statusUploading",
+      defaultMessage: "Uploading…",
+    },
+    statusReady: {
+      id: "messages.composerAttachments.statusReady",
+      defaultMessage: "Ready",
+    },
+    statusError: {
+      id: "messages.composerAttachments.statusError",
+      defaultMessage: "Upload failed",
+    },
+    preview: {
+      id: "messages.composerAttachments.preview",
+      defaultMessage: "Preview {name}",
+    },
+    uploadFailedRetry: {
+      id: "messages.composerAttachments.uploadFailedRetry",
+      defaultMessage: "Upload failed. Retry or remove it to send.",
+    },
+    retryFile: {
+      id: "messages.composerAttachments.retryFile",
+      defaultMessage: "Retry {name}",
+    },
+    removeFile: {
+      id: "messages.composerAttachments.removeFile",
+      defaultMessage: "Remove {name}",
+    },
+    cancelUpload: {
+      id: "messages.composerAttachments.cancelUpload",
+      defaultMessage: "Cancel upload and remove attachment",
+    },
+    progressLabel: {
+      id: "messages.composerAttachments.progressLabel",
+      defaultMessage:
+        "{state, select, queued {Queued} other {Uploading}} {name}",
+    },
+    transferComplete: {
+      id: "messages.composerAttachments.transferComplete",
+      defaultMessage: "Transfer complete; waiting for server confirmation",
+    },
+    preparingUpload: {
+      id: "messages.composerAttachments.preparingUpload",
+      defaultMessage: "Preparing upload",
+    },
+  }),
+);
 
 /** Follows the relay's refusal of a file's type, which offers no Retry. */
 const UNSUPPORTED_GUIDANCE = " Remove it to send.";
@@ -86,7 +176,7 @@ export function ComposerAttachments({
         {shown && (
           <motion.section
             key="attachments"
-            aria-label="Attachments"
+            aria-label={activeIntl().formatMessage(uiText.attachments)}
             className={styles.attachments}
             initial={instant ? false : { height: 0, overflow: "hidden" }}
             animate={{
@@ -213,7 +303,9 @@ function GifItem({
       )}
       <div className={styles.details}>
         <span className={styles.name}>{gif.title}</span>
-        <span className={styles.hint}>GIF</span>
+        <span className={styles.hint}>
+          {activeIntl().formatMessage(uiText.gif)}
+        </span>
       </div>
       <div className={styles.actions} data-remove="">
         <IconButton
@@ -223,7 +315,9 @@ function GifItem({
           type="button"
           disabled={disabled}
           data-remove-action=""
-          aria-label={`Remove ${gif.title}`}
+          aria-label={activeIntl().formatMessage(uiText.removeGif, {
+            title: gif.title,
+          })}
           onClick={remove}
           icon={<XIcon size={16} />}
         />
@@ -278,11 +372,11 @@ function AttachmentItem({
       />
     ) : undefined;
   const status = {
-    queued: "Queued",
-    preparing: "Preparing…",
-    uploading: "Uploading…",
-    ready: "Ready",
-    error: "Upload failed",
+    queued: activeIntl().formatMessage(uiText.statusQueued),
+    preparing: activeIntl().formatMessage(uiText.statusPreparing),
+    uploading: activeIntl().formatMessage(uiText.statusUploading),
+    ready: activeIntl().formatMessage(uiText.statusReady),
+    error: activeIntl().formatMessage(uiText.statusError),
   }[item.status];
   // Preparation has no byte total; transfer progress comes from the host.
   const busy =
@@ -320,7 +414,7 @@ function AttachmentItem({
                   disabled={disabled}
                   onClick={() => remove(item.id)}
                 >
-                  Remove voice note
+                  {activeIntl().formatMessage(uiText.removeVoice)}
                 </button>
               </div>
             }
@@ -339,7 +433,7 @@ function AttachmentItem({
                   disabled={disabled}
                   onClick={() => retry(item.id)}
                 >
-                  Retry voice note upload
+                  {activeIntl().formatMessage(uiText.retryVoice)}
                 </button>
               )}
             </>
@@ -361,7 +455,9 @@ function AttachmentItem({
           data-draft-preview={item.id}
           className={styles.preview}
           type="button"
-          aria-label={`Preview ${item.file.name}`}
+          aria-label={activeIntl().formatMessage(uiText.preview, {
+            name: item.file.name,
+          })}
           onClick={(event) => {
             prepareReviewEntrance(event);
             preview(event.currentTarget);
@@ -420,7 +516,9 @@ function AttachmentItem({
             style={{ width: "100%", height: "100%", borderRadius: "inherit" }}
             ref={previewButton}
             data-draft-preview={item.id}
-            aria-label={`Preview ${item.file.name}`}
+            aria-label={activeIntl().formatMessage(uiText.preview, {
+              name: item.file.name,
+            })}
             onClick={(event) => preview(event.currentTarget)}
             icon={<FileTypeIcon name={item.file.name} mime={item.file.type} />}
           />
@@ -439,13 +537,17 @@ function AttachmentItem({
           <span className="sr-only">{item.file.name}: </span>
           {uploadFailed ? size : `${size} · ${status}`}
         </span>
-        {failed && <span className="sr-only">Preview unavailable</span>}
+        {failed && (
+          <span className="sr-only">
+            {activeIntl().formatMessage(uiText.previewUnavailable)}
+          </span>
+        )}
       </div>
       {encoderInstall ??
         (uploadFailed && (
           <p className={styles.error} role="alert">
             <span className="sr-only">{item.file.name}: </span>
-            {item.error || "Upload failed. Retry or remove it to send."}
+            {item.error || activeIntl().formatMessage(uiText.uploadFailedRetry)}
             {item.unsupported && UNSUPPORTED_GUIDANCE}
           </p>
         ))}
@@ -460,7 +562,9 @@ function AttachmentItem({
               <Button
                 size="sm"
                 disabled={disabled}
-                aria-label={`Retry ${item.file.name}`}
+                aria-label={activeIntl().formatMessage(uiText.retryFile, {
+                  name: item.file.name,
+                })}
                 onClick={(event) => {
                   // Retry replaces this control. Hand off only focus that it owns.
                   if (document.activeElement === event.currentTarget)
@@ -468,17 +572,19 @@ function AttachmentItem({
                   retry(item.id);
                 }}
               >
-                Retry
+                {activeIntl().formatMessage(uiText.retry)}
               </Button>
             )}
             <Button
               size="sm"
               variant="ghost"
               disabled={disabled}
-              aria-label={`Remove ${item.file.name}`}
+              aria-label={activeIntl().formatMessage(uiText.removeFile, {
+                name: item.file.name,
+              })}
               onClick={() => remove(item.id)}
             >
-              Remove
+              {activeIntl().formatMessage(uiText.remove)}
             </Button>
           </>
         ) : (
@@ -489,8 +595,12 @@ function AttachmentItem({
             type="button"
             disabled={disabled}
             data-remove-action={!busy ? "" : undefined}
-            aria-label={`Remove ${item.file.name}`}
-            title={busy ? "Cancel upload and remove attachment" : undefined}
+            aria-label={activeIntl().formatMessage(uiText.removeFile, {
+              name: item.file.name,
+            })}
+            title={
+              busy ? activeIntl().formatMessage(uiText.cancelUpload) : undefined
+            }
             onClick={() => remove(item.id)}
             icon={
               busy ? (
@@ -498,7 +608,14 @@ function AttachmentItem({
                   <span
                     className={styles.progress}
                     role="progressbar"
-                    aria-label={`${item.status === "queued" ? "Queued" : "Uploading"} ${item.file.name}`}
+                    aria-label={activeIntl().formatMessage(
+                      uiText.progressLabel,
+                      {
+                        state:
+                          item.status === "queued" ? "queued" : "uploading",
+                        name: item.file.name,
+                      },
+                    )}
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={
@@ -511,11 +628,11 @@ function AttachmentItem({
                     aria-valuetext={
                       item.transfer
                         ? item.transfer.sent === item.transfer.total
-                          ? "Transfer complete; waiting for server confirmation"
+                          ? activeIntl().formatMessage(uiText.transferComplete)
                           : undefined
                         : item.status === "queued"
-                          ? "Queued"
-                          : "Preparing upload"
+                          ? activeIntl().formatMessage(uiText.statusQueued)
+                          : activeIntl().formatMessage(uiText.preparingUpload)
                     }
                   >
                     <svg

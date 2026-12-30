@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import {
   type FocusEvent,
   useEffect,
@@ -80,13 +81,13 @@ export function LiveStatus({
     actionable.some((route) => route.status === "limited") ||
     incompleteRoster;
   const reason = error?.includes("rate-limited: quota exceeded")
-    ? "A relay request was rate-limited; recovery needs attention."
+    ? t(m["live.rateLimited"])
     : (error ??
       (incompleteRoster
-        ? "Some channels are missing from the current roster."
+        ? t(m["live.rosterMissing"])
         : ["error", "deferred"].includes(snapshot.roster.state)
-          ? "Channel list needs refreshing."
-          : "Live updates are unavailable."));
+          ? t(m["live.refreshList"])
+          : t(m["live.unavailable"])));
   const settled = liveRecoveryStatus(snapshot) === "settled";
   // Startup, bounded automatic quota recovery and recovery before its notice
   // delay do not need user attention.
@@ -160,10 +161,10 @@ export function LiveStatus({
           {issue
             ? reason
             : recovering.length
-              ? "recovering automatically after rate limiting; awaiting confirmation"
+              ? t(m["live.recovering"])
               : connecting
-                ? "connecting"
-                : "stream established"}
+                ? t(m["live.connecting"])
+                : t(m["live.established"])}
         </p>
         {(error || recovering[0]?.error) && (
           <p>Last rejection: {error ?? recovering[0]?.error}</p>
@@ -175,15 +176,16 @@ export function LiveStatus({
   return (
     <section
       role="status"
-      aria-label="Live updates limited"
+      aria-label={t(m["live.limited"])}
       className={styles.recovery}
       {...track}
     >
       <div className={styles.message}>
-        <p className="text-label-sm text-warning">Live updates limited</p>
+        <p className="text-label-sm text-warning">{t(m["live.limited"])}</p>
         <p className="text-body-sm text-subtle">
-          {issue ? reason : held?.reason} Only currently accessible messages
-          remain readable.
+          {t(m["live.limitedNote"], {
+            reason: String((issue ? reason : held?.reason) ?? ""),
+          })}
         </p>
       </div>
       {manual && (
@@ -193,7 +195,7 @@ export function LiveStatus({
           // The notice and this control stay until the attempt succeeds.
           onClick={() => live.retry()}
         >
-          Retry live updates
+          {t(m["live.retry"])}
         </Button>
       )}
     </section>

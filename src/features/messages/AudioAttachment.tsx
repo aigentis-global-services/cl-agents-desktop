@@ -27,6 +27,46 @@ import {
   useBorrowedMedia,
   useLiveMediaOwner,
 } from "./live-media";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    unavailable: {
+      id: "messages.audioAttachment.unavailable",
+      defaultMessage: "Audio unavailable",
+    },
+    play: {
+      id: "messages.audioAttachment.play",
+      defaultMessage: "Play {name}",
+    },
+    playAudio: {
+      id: "messages.audioAttachment.playAudio",
+      defaultMessage: "Play audio",
+    },
+    pause: {
+      id: "messages.audioAttachment.pause",
+      defaultMessage: "Pause {name}",
+    },
+    pauseAudio: {
+      id: "messages.audioAttachment.pauseAudio",
+      defaultMessage: "Pause audio",
+    },
+    seek: {
+      id: "messages.audioAttachment.seek",
+      defaultMessage: "Seek {name}",
+    },
+    seekAudio: {
+      id: "messages.audioAttachment.seekAudio",
+      defaultMessage: "Seek audio",
+    },
+    playback: {
+      id: "messages.audioAttachment.playback",
+      defaultMessage: "Audio playback",
+    },
+  }),
+);
 
 const ENDED_DURATION_CORRECTION_MIN_SECONDS = 0.05;
 // The classic app voice notes include a 1 fps 16x16 video track, so container
@@ -108,11 +148,15 @@ export function AudioAttachment({
     };
   }, [borrowed]);
   const player = () => borrowed ?? audio.current;
-  const playLabel = attachment.name ? `Play ${attachment.name}` : "Play audio";
+  const playLabel = attachment.name
+    ? activeIntl().formatMessage(uiText.play, { name: attachment.name })
+    : activeIntl().formatMessage(uiText.playAudio);
   const pauseLabel = attachment.name
-    ? `Pause ${attachment.name}`
-    : "Pause audio";
-  const seekLabel = attachment.name ? `Seek ${attachment.name}` : "Seek audio";
+    ? activeIntl().formatMessage(uiText.pause, { name: attachment.name })
+    : activeIntl().formatMessage(uiText.pauseAudio);
+  const seekLabel = attachment.name
+    ? activeIntl().formatMessage(uiText.seek, { name: attachment.name })
+    : activeIntl().formatMessage(uiText.seekAudio);
   const valueText =
     duration !== undefined
       ? `${formatMediaTime(currentTime)} of ${formatMediaTime(duration)}`
@@ -142,7 +186,7 @@ export function AudioAttachment({
         className={`${styles.attachmentUnavailable} ${styles.audioUnavailable}`}
         role="status"
       >
-        Audio unavailable
+        {activeIntl().formatMessage(uiText.unavailable)}
       </span>
     );
 
@@ -163,7 +207,9 @@ export function AudioAttachment({
   return (
     <fieldset
       className={`${styles.audioAttachment} ${mediaStyles.controls}`}
-      aria-label={attachment.name || "Audio playback"}
+      aria-label={
+        attachment.name || activeIntl().formatMessage(uiText.playback)
+      }
     >
       {!borrowed && (
         // biome-ignore lint/a11y/useMediaCaption: signed attachment metadata has no caption track URL.

@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { activeIntl } from "../../i18n/intl";
 import { createPortal } from "react-dom";
 import {
   CaretDownIcon,
@@ -18,6 +19,19 @@ import { FIND_LIMIT, findRanges } from "../../features/search/find-in-page";
 import type { ShortcutsService } from "../../features/shortcuts/service";
 import { HOST_SHORTCUT_ORDER } from "../shortcuts";
 import styles from "./FindInPage.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+
+const copy = plain(
+  defineMessages({
+    title: { id: "shell.find.title", defaultMessage: "Find on screen" },
+    of: { id: "shell.find.position", defaultMessage: "{active} of {total}" },
+    none: { id: "shell.find.none", defaultMessage: "No results" },
+    prev: { id: "shell.find.previous", defaultMessage: "Previous match" },
+    next: { id: "shell.find.next", defaultMessage: "Next match" },
+    close: { id: "shell.find.close", defaultMessage: "Close find on screen" },
+  }),
+);
 
 const MATCHES = "colmenis-find";
 const ACTIVE = "colmenis-find-active";
@@ -196,7 +210,7 @@ export function FindInPage({
     () =>
       shortcuts?.registerHost({
         id: "find-in-page",
-        title: "Find on screen",
+        title: activeIntl().formatMessage(copy.title),
         binding: { key: "f", mod: true, shift: true },
         order: HOST_SHORTCUT_ORDER.search + 2,
         allowInEditable: true,
@@ -272,13 +286,16 @@ export function FindInPage({
     !query.trim() || !count.query
       ? ""
       : count.total
-        ? `${count.active + 1} of ${total}`
-        : "No results";
+        ? activeIntl().formatMessage(copy.of, {
+            active: count.active + 1,
+            total,
+          })
+        : activeIntl().formatMessage(copy.none);
   const step = (by: number) => show(active.current + by, true);
   return createPortal(
     <search
       ref={bar}
-      aria-label="Find on screen"
+      aria-label={activeIntl().formatMessage(copy.title)}
       className={styles.bar}
       popover={POPOVER}
       onKeyDown={(event) => {
@@ -301,8 +318,8 @@ export function FindInPage({
       <div className={styles.field}>
         <SearchField
           variant="capsule"
-          label="Find on screen"
-          placeholder="Find on screen"
+          label={activeIntl().formatMessage(copy.title)}
+          placeholder={activeIntl().formatMessage(copy.title)}
           value={query}
           onValueChange={setQuery}
           inputRef={input}
@@ -314,19 +331,19 @@ export function FindInPage({
         />
       </div>
       <IconButton
-        aria-label="Previous match"
+        aria-label={activeIntl().formatMessage(copy.prev)}
         icon={<CaretUpIcon size={16} aria-hidden="true" />}
         disabled={!count.total}
         onClick={() => step(-1)}
       />
       <IconButton
-        aria-label="Next match"
+        aria-label={activeIntl().formatMessage(copy.next)}
         icon={<CaretDownIcon size={16} aria-hidden="true" />}
         disabled={!count.total}
         onClick={() => step(1)}
       />
       <IconButton
-        aria-label="Close find on screen"
+        aria-label={activeIntl().formatMessage(copy.close)}
         icon={<XIcon size={16} aria-hidden="true" />}
         onClick={close}
       />

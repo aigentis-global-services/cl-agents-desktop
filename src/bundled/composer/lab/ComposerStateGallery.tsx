@@ -2,6 +2,53 @@ import type { ReactNode } from "react";
 import { MessageComposer } from "../../../features/messages/MessageComposer";
 import { ComposerCopyPreview } from "./ComposerCopyPreview";
 import { useComposerFixture } from "./fixture";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../../i18n/intl";
+import { plain } from "../../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    playground: {
+      id: "composerLab.playground",
+      defaultMessage: "Composer playground",
+    },
+    states: { id: "composerLab.states", defaultMessage: "States" },
+    statesHint: {
+      id: "composerLab.statesHint",
+      defaultMessage: "Hard-to-reach states of the same production composer.",
+    },
+    unavailable: {
+      id: "composerLab.unavailable",
+      defaultMessage: "Unavailable",
+    },
+    unavailableHint: {
+      id: "composerLab.unavailableHint",
+      defaultMessage: "Writing and sending are disabled in this conversation.",
+    },
+    readOnly: { id: "composerLab.readOnly", defaultMessage: "Read only" },
+    readOnlyHint: {
+      id: "composerLab.readOnlyHint",
+      defaultMessage: "This connection can read but cannot send messages.",
+    },
+    validation: {
+      id: "composerLab.validation",
+      defaultMessage: "Validation and recovery",
+    },
+    validationHint: {
+      id: "composerLab.validationHint",
+      defaultMessage:
+        "A rejected send leaves the draft intact so the person can retry.",
+    },
+    deliveryFailed: {
+      id: "composerLab.deliveryFailed",
+      defaultMessage: "Example delivery failed. Your message is still here.",
+    },
+    retryDraft: {
+      id: "composerLab.retryDraft",
+      defaultMessage: "Retry this message",
+    },
+  }),
+);
 
 function Example({
   title,
@@ -35,13 +82,15 @@ function ReadOnly() {
   return <MessageComposer {...props} session={session} />;
 }
 function ValidationError() {
-  const props = useComposerFixture({ initialDraft: "Retry this message" });
+  const props = useComposerFixture({
+    initialDraft: activeIntl().formatMessage(messages.retryDraft),
+  });
   const session = {
     ...props.session,
     messages: {
       ...props.session.messages,
       send: () => {
-        throw new Error("Example delivery failed. Your message is still here.");
+        throw new Error(activeIntl().formatMessage(messages.deliveryFailed));
       },
     },
   } as typeof props.session;
@@ -50,32 +99,40 @@ function ValidationError() {
 export function ComposerStateGallery() {
   return (
     <>
-      <section className="product-section" aria-label="Composer playground">
+      <section
+        className="product-section"
+        aria-label={activeIntl().formatMessage(messages.playground)}
+      >
         <ComposerCopyPreview />
       </section>
-      <section className="product-section" aria-label="States">
+      <section
+        className="product-section"
+        aria-label={activeIntl().formatMessage(messages.states)}
+      >
         <div className="product-section-heading">
-          <h2 className="text-heading text-standard">States</h2>
+          <h2 className="text-heading text-standard">
+            {activeIntl().formatMessage(messages.states)}
+          </h2>
           <p className="text-body text-subtle">
-            Hard-to-reach states of the same production composer.
+            {activeIntl().formatMessage(messages.statesHint)}
           </p>
         </div>
         <div className="product-specimens">
           <Example
-            title="Unavailable"
-            description="Writing and sending are disabled in this conversation."
+            title={activeIntl().formatMessage(messages.unavailable)}
+            description={activeIntl().formatMessage(messages.unavailableHint)}
           >
             <Unavailable />
           </Example>
           <Example
-            title="Read only"
-            description="This connection can read but cannot send messages."
+            title={activeIntl().formatMessage(messages.readOnly)}
+            description={activeIntl().formatMessage(messages.readOnlyHint)}
           >
             <ReadOnly />
           </Example>
           <Example
-            title="Validation and recovery"
-            description="A rejected send leaves the draft intact so the person can retry."
+            title={activeIntl().formatMessage(messages.validation)}
+            description={activeIntl().formatMessage(messages.validationHint)}
           >
             <ValidationError />
           </Example>

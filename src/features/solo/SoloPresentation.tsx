@@ -11,6 +11,19 @@ import type {
   SoloRegionSource,
 } from "../channel-navigation/solo-navigation-contract";
 import styles from "./Solo.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    newChat: { id: "solo.presentation.newChat", defaultMessage: "New chat" },
+    locationUnavailable: {
+      id: "solo.presentation.locationUnavailable",
+      defaultMessage: "This plugin’s draft location is unavailable.",
+    },
+  }),
+);
 
 export function SoloDraftView({
   children,
@@ -25,10 +38,12 @@ export function SoloDraftView({
     <section
       className={styles.work}
       data-attachment-drop-zone=""
-      aria-label="New chat"
+      aria-label={activeIntl().formatMessage(copy.newChat)}
     >
       {header ?? (
-        <SoloTitle channel={{ name: "New chat" }}>{actions}</SoloTitle>
+        <SoloTitle channel={{ name: activeIntl().formatMessage(copy.newChat) }}>
+          {actions}
+        </SoloTitle>
       )}
       <div className={styles.start}>
         <div className={styles.startContent}>{children}</div>
@@ -65,7 +80,11 @@ export function readSoloDraftHeader(
   } catch {
     failed = true;
   }
-  return { title: location ?? "New chat", location, failed };
+  return {
+    title: location ?? activeIntl().formatMessage(copy.newChat),
+    location,
+    failed,
+  };
 }
 
 /** A broken optional title must not take away the standard composer or settings. */
@@ -80,7 +99,9 @@ export function SoloDraftHeader({
     <>
       <SoloTitle channel={{ name: header.title }}>{actions}</SoloTitle>
       {header.failed && (
-        <p role="alert">This plugin’s draft location is unavailable.</p>
+        <p role="alert">
+          {activeIntl().formatMessage(copy.locationUnavailable)}
+        </p>
       )}
     </>
   );

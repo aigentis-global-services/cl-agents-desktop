@@ -18,9 +18,45 @@ import { parsePatch } from "../diffs/parse";
 import type { ChangedFile } from "./git";
 import { parseTarget } from "./target";
 import type { Turns } from "./turns";
-import { Counts, plural, totals } from "./Counts";
+import { ChangedSummary, totals } from "./Counts";
 import styles from "./Changesets.module.css";
 import { useLoaded } from "./useLoaded";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    other: {
+      id: "changesets.otherColmenis",
+      defaultMessage: "This changeset was recorded in another Colmenis.",
+    },
+    reading: {
+      id: "changesets.readingChanges",
+      defaultMessage: "Reading the changes…",
+    },
+    couldnt: {
+      id: "changesets.couldntRead",
+      defaultMessage: "Couldn't read this changeset. {error}",
+    },
+    retry: { id: "changesets.tryAgain", defaultMessage: "Try again" },
+    file: { id: "changesets.file", defaultMessage: "File" },
+    changedFiles: {
+      id: "changesets.changedFiles",
+      defaultMessage: "Changed files",
+    },
+    prev: { id: "changesets.previousFile", defaultMessage: "Previous file" },
+    next: { id: "changesets.nextFile", defaultMessage: "Next file" },
+    binary: {
+      id: "changesets.binaryFile",
+      defaultMessage: "Binary file: no text diff to show.",
+    },
+    readingFile: {
+      id: "changesets.readingFile",
+      defaultMessage: "Reading {path}…",
+    },
+  }),
+);
 
 /** A recorded turn's checkout: its files, one diff at a time. */
 export function ChangesetPanel({
@@ -57,16 +93,14 @@ export function ChangesetPanel({
   if (!link || !found)
     return (
       <p className={panelHeading ? "m-0 px-4" : undefined} role="alert">
-        This changeset was recorded in another Colmenis.
+        {activeIntl().formatMessage(messages.other)}
       </p>
     );
   const pending = listed.error === undefined && !files;
   const step = (by: number) => files && setChosen(files[index + by]?.path);
   const title = found.checkout.label;
   const summary = files ? (
-    <>
-      {plural(files.length, "file")} changed <Counts {...totals(files)} />
-    </>
+    <ChangedSummary count={files.length} {...totals(files)} />
   ) : undefined;
   return (
     <div
@@ -89,15 +123,19 @@ export function ChangesetPanel({
       )}
       <LoadingRegion
         pending={pending}
-        label="Reading the changes…"
+        label={activeIntl().formatMessage(messages.reading)}
         statusVisibility="screen-reader"
         feedback={
           listed.error !== undefined ? (
             <div role="alert">
-              <p>Couldn't read this changeset. {listed.error}</p>
+              <p>
+                {activeIntl().formatMessage(messages.couldnt, {
+                  error: listed.error,
+                })}
+              </p>
               {listed.retry && (
                 <Button size="sm" variant="ghost" onClick={listed.retry}>
-                  Try again
+                  {activeIntl().formatMessage(messages.retry)}
                 </Button>
               )}
             </div>
@@ -109,13 +147,13 @@ export function ChangesetPanel({
             {files.length > 1 && (
               <div className={styles.picker}>
                 <Select
-                  label="File"
+                  label={activeIntl().formatMessage(messages.file)}
                   variant="compact"
                   value={file.path}
                   onValueChange={setChosen}
                   groups={[
                     {
-                      label: "Changed files",
+                      label: activeIntl().formatMessage(messages.changedFiles),
                       options: files.map((each) => ({
                         value: each.path,
                         label: each.path,
@@ -124,13 +162,13 @@ export function ChangesetPanel({
                   ]}
                 />
                 <IconButton
-                  aria-label="Previous file"
+                  aria-label={activeIntl().formatMessage(messages.prev)}
                   icon={<CaretLeftIcon size={16} aria-hidden="true" />}
                   disabled={index === 0}
                   onClick={() => step(-1)}
                 />
                 <IconButton
-                  aria-label="Next file"
+                  aria-label={activeIntl().formatMessage(messages.next)}
                   icon={<CaretRightIcon size={16} aria-hidden="true" />}
                   disabled={index === files.length - 1}
                   onClick={() => step(1)}
@@ -159,20 +197,28 @@ function FileDiff({
   parsed: ReturnType<typeof parsePatch>;
 }) {
   if (file.binary)
-    return <p className="text-body-sm">Binary file: no text diff to show.</p>;
+    return (
+      <p className="text-body-sm">
+        {activeIntl().formatMessage(messages.binary)}
+      </p>
+    );
   if (patch.error !== undefined)
     return (
       <div role="alert">
         <p className="text-body-sm">{patch.error}</p>
         {patch.retry && (
           <Button size="sm" variant="ghost" onClick={patch.retry}>
-            Try again
+            {activeIntl().formatMessage(messages.retry)}
           </Button>
         )}
       </div>
     );
   if (patch.value === undefined)
-    return <p className="text-body-sm">Reading {file.path}…</p>;
+    return (
+      <p className="text-body-sm">
+        {activeIntl().formatMessage(messages.readingFile, { path: file.path })}
+      </p>
+    );
   return (
     <DiffViewer content={patch.value} files={parsed} filePath={file.path} />
   );

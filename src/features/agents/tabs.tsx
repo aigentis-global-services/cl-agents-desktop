@@ -26,6 +26,22 @@ import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
 import { incompatibleSettings } from "./agent-config-history";
 import { AgentExecutionNote } from "./AgentExecutionNote";
 import { agentExecution } from "./execution-location";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t, rich } from "./text";
+
+const txt = plain(
+  defineMessages({
+    settings: { id: "agents.tabs.settings", defaultMessage: "Settings" },
+    access: { id: "agents.tabs.access", defaultMessage: "Access" },
+    memory: { id: "agents.tabs.memory", defaultMessage: "Memory" },
+    versionHistory: {
+      id: "agents.tabs.versionHistory",
+      defaultMessage:
+        ". Use a Colmenis version that supports them, or open <link>Previous Versions</link> to look for a compatible revision.",
+    },
+  }),
+);
 
 export type AgentSection = Readonly<{
   /** `agent:<type tab id>`, `agent:settings`, `agent:activity`,
@@ -169,7 +185,7 @@ export function agentSections({
   )
     tabs.unshift({
       value: "agent:settings",
-      label: "Settings",
+      label: t(txt.settings),
       render: () => (
         <div className="grid gap-4">
           {execution === "remote" && (
@@ -196,7 +212,7 @@ export function agentSections({
   if (agent.place === "here")
     tabs.push({
       value: "agent:access",
-      label: "Access",
+      label: t(txt.access),
       render: () => (
         <AgentAccessSettings
           agents={agents}
@@ -210,7 +226,7 @@ export function agentSections({
     ...tabs,
     {
       value: "agent:memory",
-      label: "Memory",
+      label: t(txt.memory),
       render: () => (
         <MemoryPanel
           agents={agents}
@@ -309,20 +325,19 @@ function EditorBase({
         <p role="alert" className="colmenis-field-error">
           {agent.configProblem}
           {recoveryProblem && <>. {recoveryProblem}</>}
-          {openVersionHistory && (
-            <>
-              {". Use a Colmenis version that supports them, or open "}
-              <Button
-                variant="link"
-                size="text"
-                disabled={versionHistoryDisabled}
-                onClick={openVersionHistory}
-              >
-                Previous Versions
-              </Button>
-              {" to look for a compatible revision."}
-            </>
-          )}
+          {openVersionHistory &&
+            rich(txt.versionHistory, {
+              link: (chunks) => (
+                <Button
+                  variant="link"
+                  size="text"
+                  disabled={versionHistoryDisabled}
+                  onClick={openVersionHistory}
+                >
+                  {chunks}
+                </Button>
+              ),
+            })}
         </p>
       )}
       {editor}

@@ -6,6 +6,20 @@ import { useVoiceNoteRecorder } from "./useVoiceNoteRecorder";
 import { VoiceNoteRecorder } from "./VoiceNoteRecorder";
 import { VOICE_NOTE_MAX_DURATION_SECONDS } from "./audio";
 import styles from "./VoiceNotes.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    attachFailed: {
+      id: "voiceNotes.attachFailed",
+      defaultMessage: "Could not attach this voice note. Close and try again.",
+    },
+    close: { id: "voiceNotes.close", defaultMessage: "Close" },
+    stop: { id: "voiceNotes.stopRecording", defaultMessage: "Stop recording" },
+  }),
+);
 
 export function VoiceCapture({ accept, cancel }: ComposerCaptureProps) {
   const recorder = useVoiceNoteRecorder();
@@ -51,11 +65,10 @@ export function VoiceCapture({ accept, cancel }: ComposerCaptureProps) {
     return (
       <div className={styles.recorder}>
         <span role="alert" className={styles.error}>
-          {recorder.error ??
-            "Could not attach this voice note. Close and try again."}
+          {recorder.error ?? activeIntl().formatMessage(messages.attachFailed)}
         </span>
         <button ref={close} type="button" onClick={cancel}>
-          Close
+          {activeIntl().formatMessage(messages.close)}
         </button>
       </div>
     );
@@ -77,8 +90,8 @@ export function VoiceCapture({ accept, cancel }: ComposerCaptureProps) {
         variant="subtle"
         size="sm"
         disabled={!recording}
-        aria-label="Stop recording"
-        title="Stop recording"
+        aria-label={activeIntl().formatMessage(messages.stop)}
+        title={activeIntl().formatMessage(messages.stop)}
         onClick={() => void finish()}
         icon={<Square size={16} fill="currentColor" aria-hidden="true" />}
       />

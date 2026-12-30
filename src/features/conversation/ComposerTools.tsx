@@ -15,6 +15,22 @@ import type {
 } from "./contracts";
 import { ContributionBoundary, contributionKey } from "./ContributionBoundary";
 import { useTargetOpener } from "./opener";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    unavailable: {
+      id: "conversation.tools.unavailable",
+      defaultMessage: "{title} unavailable",
+    },
+    cannotEdit: {
+      id: "conversation.tools.cannotEdit",
+      defaultMessage: "The message can't be edited right now",
+    },
+  }),
+);
 
 type HostToolProps = Omit<ComposerToolProps, keyof TargetOpener>;
 
@@ -42,7 +58,13 @@ export function ComposerTools({
   const render = (tool: Contribution<ComposerTool>) => (
     <ContributionBoundary
       key={contributionKey(tool)}
-      fallback={<span role="status">{tool.title} unavailable</span>}
+      fallback={
+        <span role="status">
+          {activeIntl().formatMessage(uiText.unavailable, {
+            title: tool.title,
+          })}
+        </span>
+      }
     >
       <OwnedTool tool={tool} registry={registry} {...props} />
     </ContributionBoundary>
@@ -118,7 +140,7 @@ const OwnedTool = memo(function OwnedTool({
       insertResource: (resource) =>
         active()
           ? current.current.insertResource(resource)
-          : "The message can't be edited right now",
+          : activeIntl().formatMessage(uiText.cannotEdit),
       focus: () => {
         if (active()) current.current.focus();
       },

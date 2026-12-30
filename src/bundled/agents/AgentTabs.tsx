@@ -29,6 +29,21 @@ import {
   useAgentSaveReports,
   useAgentSaveState,
 } from "../../features/agents/AgentSaveButton";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "../../features/agents/text";
+
+const txt = plain(
+  defineMessages({
+    identity: { id: "agents.tabs.identity", defaultMessage: "Identity" },
+    settings: { id: "agents.tabs.settings", defaultMessage: "Settings" },
+    sections: { id: "agents.tabs.sections", defaultMessage: "{name} sections" },
+    discard: {
+      id: "agents.tabs.discard",
+      defaultMessage: "Your unsaved changes will be lost if you switch tabs.",
+    },
+  }),
+);
 
 /** An agent's sections as tabs, opening on the first. */
 export function AgentTabs(props: {
@@ -68,7 +83,7 @@ export function AgentTabs(props: {
     (section) => section.value === "agent:settings",
   );
   const sections = [
-    ...(identity ? [{ ...identity, label: "Identity" }] : []),
+    ...(identity ? [{ ...identity, label: t(txt.identity) }] : []),
     ...supplied.filter((section) => section.value.startsWith("agent:type:")),
     ...supplied.filter((section) => section.value === "agent:memory"),
     ...supplied.filter((section) => section.value === "agent:access"),
@@ -76,7 +91,7 @@ export function AgentTabs(props: {
     ...supplied.filter((section) => section.value.startsWith("agent:added:")),
     {
       value: "agent:management",
-      label: "Settings",
+      label: t(txt.settings),
       render: () => props.settingsContent,
     },
   ];
@@ -165,7 +180,7 @@ export function AgentTabs(props: {
           panelId: panelId(value),
           disabled: draft.saving && value !== selected?.value,
         }))}
-        label={`${props.agent.name} sections`}
+        label={t(txt.sections, { name: props.agent.name })}
         variant="panel"
       />
       {settings && settingsSelected && (
@@ -204,7 +219,7 @@ export function AgentTabs(props: {
         ))}
       {pendingTab && (
         <DiscardChanges
-          description="Your unsaved changes will be lost if you switch tabs."
+          description={t(txt.discard)}
           onKeep={() => setPendingTab(undefined)}
           onDiscard={() => {
             props.onDiscard?.();

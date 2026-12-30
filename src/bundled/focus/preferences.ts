@@ -1,3 +1,20 @@
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    m30: { id: "focus.length30", defaultMessage: "30 minutes" },
+    h1: { id: "focus.length60", defaultMessage: "1 hour" },
+    h2: { id: "focus.length120", defaultMessage: "2 hours" },
+    today: { id: "focus.lengthToday", defaultMessage: "Rest of today" },
+    saveFailed: {
+      id: "focus.settingsSaveFailed",
+      defaultMessage: "Focus settings could not be saved on this device.",
+    },
+  }),
+);
+
 /** A preset length: seconds, or the rest of today. */
 export type FocusLength = "1800" | "3600" | "7200" | "today";
 export const focusLengths: readonly (readonly [FocusLength, string])[] = [
@@ -6,6 +23,23 @@ export const focusLengths: readonly (readonly [FocusLength, string])[] = [
   ["7200", "2 hours"],
   ["today", "Rest of today"],
 ];
+
+/** The presets with their text in the UI language. */
+export const focusLengthOptions = (): readonly (readonly [
+  FocusLength,
+  string,
+])[] =>
+  focusLengths.map(([value]) => [
+    value,
+    activeIntl().formatMessage(
+      {
+        "1800": messages.m30,
+        "3600": messages.h1,
+        "7200": messages.h2,
+        today: messages.today,
+      }[value],
+    ),
+  ]);
 
 export type FocusPreferences = Readonly<{
   /** The length the dialog starts with and the shortcut focuses for. */
@@ -75,7 +109,7 @@ export function createPreferences(
           JSON.stringify(current),
         );
       } catch {
-        error = "Focus settings could not be saved on this device.";
+        error = activeIntl().formatMessage(messages.saveFailed);
       }
       notify();
     },

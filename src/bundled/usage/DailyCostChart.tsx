@@ -6,6 +6,22 @@ import { Tooltip } from "../../shared/design-system/ui/Tooltip";
 import styles from "./Usage.module.css";
 import { costText } from "./format";
 import { type Day, sum, type Total } from "./stats";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+import { formatDate, formatNumber } from "../../i18n/format";
+
+const messages = plain(
+  defineMessages({
+    harnesses: { id: "usage.chartHarnesses", defaultMessage: "Harnesses" },
+    daily: { id: "usage.dailyCost", defaultMessage: "Daily cost" },
+    day: { id: "usage.chartDay", defaultMessage: "Day" },
+    total: { id: "usage.chartTotal", defaultMessage: "Total" },
+    cost: { id: "usage.chartCost", defaultMessage: "Cost" },
+    hide: { id: "usage.hideFigures", defaultMessage: "Hide daily figures" },
+    show: { id: "usage.showFigures", defaultMessage: "Show daily figures" },
+  }),
+);
 
 /** One stacked series: a harness, or Other for several. */
 export type Series = Readonly<{
@@ -22,10 +38,7 @@ const BAR = 24;
 const GAP = 2;
 const RADIUS = 4;
 const day = (start: number) =>
-  new Date(start).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-  });
+  formatDate(start, { month: "short", day: "numeric" });
 
 const text = (total: Total | undefined) =>
   costText(total ?? { value: 0, partial: false });
@@ -101,7 +114,10 @@ export function DailyCostChart({
   return (
     <div className={styles.chart}>
       {stacked && (
-        <ul className={styles.legend} aria-label="Harnesses">
+        <ul
+          className={styles.legend}
+          aria-label={activeIntl().formatMessage(messages.harnesses)}
+        >
           {series.map((line) => (
             <li key={line.key}>
               <span
@@ -115,7 +131,12 @@ export function DailyCostChart({
       )}
       <div ref={frame} className={styles.plot} style={{ blockSize: HEIGHT }}>
         {width > 0 && (
-          <svg width={width} height={HEIGHT} role="img" aria-label="Daily cost">
+          <svg
+            width={width}
+            height={HEIGHT}
+            role="img"
+            aria-label={activeIntl().formatMessage(messages.daily)}
+          >
             {y.ticks(4).map((tick) => (
               <g key={tick}>
                 <line
@@ -132,7 +153,9 @@ export function DailyCostChart({
                   textAnchor="end"
                   className={styles.tick}
                 >
-                  {tick === 0 ? "$0" : `$${y.tickFormat(4)(tick)}`}
+                  {tick === 0
+                    ? "$0"
+                    : `$${formatNumber(tick, { useGrouping: false, maximumFractionDigits: 2 })}`}
                 </text>
               </g>
             ))}
@@ -212,7 +235,9 @@ export function DailyCostChart({
                       </span>
                     ))}
                   <span className={styles.tipRow}>
-                    {stacked ? "Total" : "Cost"}
+                    {stacked
+                      ? activeIntl().formatMessage(messages.total)
+                      : activeIntl().formatMessage(messages.cost)}
                     <span>{text(dayTotals[index])}</span>
                   </span>
                 </span>
@@ -240,23 +265,31 @@ export function DailyCostChart({
           aria-controls={table}
           onClick={() => setFigures((shown) => !shown)}
         >
-          {figures ? "Hide daily figures" : "Show daily figures"}
+          {figures
+            ? activeIntl().formatMessage(messages.hide)
+            : activeIntl().formatMessage(messages.show)}
           <CaretDownIcon aria-hidden="true" />
         </Button>
       </div>
       {/* Screen readers have the table either way. */}
       <table id={table} className={figures ? styles.figures : "sr-only"}>
-        <caption className="sr-only">Daily cost</caption>
+        <caption className="sr-only">
+          {activeIntl().formatMessage(messages.daily)}
+        </caption>
         <thead>
           <tr>
-            <th scope="col">Day</th>
+            <th scope="col">{activeIntl().formatMessage(messages.day)}</th>
             {stacked &&
               series.map((line) => (
                 <th key={line.key} scope="col">
                   {line.label}
                 </th>
               ))}
-            <th scope="col">{stacked ? "Total" : "Cost"}</th>
+            <th scope="col">
+              {stacked
+                ? activeIntl().formatMessage(messages.total)
+                : activeIntl().formatMessage(messages.cost)}
+            </th>
           </tr>
         </thead>
         <tbody>

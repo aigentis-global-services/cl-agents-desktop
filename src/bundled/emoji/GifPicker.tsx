@@ -5,6 +5,23 @@ import { fetchKlipyGifs, type KlipyGif } from "../../features/relay/gifs";
 import { searchable, useDebounced } from "../../shared/search-debounce";
 import "../../shared/design-system/styles/scrollbars.css";
 import styles from "./Emoji.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    search: { id: "emoji.searchGifs", defaultMessage: "Search GIFs" },
+    retryAvail: {
+      id: "emoji.retryGifAvailability",
+      defaultMessage: "Retry GIF availability",
+    },
+    loading: { id: "emoji.loadingGifs", defaultMessage: "Loading GIFs" },
+    tryAgain: { id: "emoji.tryAgain", defaultMessage: "Try again" },
+    choose: { id: "emoji.chooseGif", defaultMessage: "Choose {title}" },
+    none: { id: "emoji.noGifs", defaultMessage: "No GIFs found." },
+  }),
+);
 
 const LOADING_TILES = [
   "tall-a",
@@ -72,8 +89,8 @@ export function GifPicker({
           variant="capsule"
           inputRef={input}
           aria-describedby={unavailable ? unavailableId : undefined}
-          label="Search GIFs"
-          placeholder="Search GIFs"
+          label={activeIntl().formatMessage(messages.search)}
+          placeholder={activeIntl().formatMessage(messages.search)}
           spellCheck={false}
           autoCorrect="off"
           autoCapitalize="off"
@@ -102,7 +119,7 @@ export function GifPicker({
                   retryDiscovery();
                 }}
               >
-                Retry GIF availability
+                {activeIntl().formatMessage(messages.retryAvail)}
               </Button>
             )}
           </div>
@@ -110,7 +127,7 @@ export function GifPicker({
           <div
             className={styles.gifLoading}
             role="status"
-            aria-label="Loading GIFs"
+            aria-label={activeIntl().formatMessage(messages.loading)}
           >
             {LOADING_TILES.map((tile) => (
               <span key={tile} />
@@ -126,7 +143,7 @@ export function GifPicker({
                 retry(attempt + 1);
               }}
             >
-              Try again
+              {activeIntl().formatMessage(messages.tryAgain)}
             </Button>
           </div>
         ) : gifs?.length ? (
@@ -135,7 +152,9 @@ export function GifPicker({
               <button
                 key={`${gif.id}-${gif.slug}`}
                 type="button"
-                aria-label={`Choose ${gif.title}`}
+                aria-label={activeIntl().formatMessage(messages.choose, {
+                  title: gif.title,
+                })}
                 title={gif.title}
                 onClick={() => select(gif)}
               >
@@ -150,7 +169,9 @@ export function GifPicker({
             ))}
           </div>
         ) : (
-          <div className={styles.gifEmpty}>No GIFs found.</div>
+          <div className={styles.gifEmpty}>
+            {activeIntl().formatMessage(messages.none)}
+          </div>
         )}
       </div>
       <div className={styles.gifAttribution}>Powered by KLIPY</div>

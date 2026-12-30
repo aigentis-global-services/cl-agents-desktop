@@ -4,6 +4,31 @@ import { PencilSimpleIcon } from "../../shared/design-system/icons/index";
 import type { Profile } from "../relay/contracts";
 import styles from "./Messages.module.css";
 import { avatarMedia } from "../../shared/avatar-source";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    replies: {
+      id: "messages.replySummary.replies",
+      defaultMessage: "{count, plural, one {# reply} other {# replies}}",
+    },
+    viewThread: {
+      id: "messages.replySummary.viewThread",
+      defaultMessage: "View thread",
+    },
+    unreadNew: {
+      id: "messages.replySummary.unreadNew",
+      defaultMessage: "({count} new)",
+    },
+    draft: { id: "messages.replySummary.draft", defaultMessage: "Draft" },
+    draftReply: {
+      id: "messages.replySummary.draftReply",
+      defaultMessage: "Draft reply",
+    },
+  }),
+);
 
 /** The stack's width, counting an overflow count as one slot. */
 const PARTICIPANT_SLOTS = 4;
@@ -73,12 +98,14 @@ export function ReplySummary({
       {(count > 0 || !(hideEmptyLabel || draft)) && (
         <span>
           {count > 0
-            ? `${count} ${count === 1 ? "reply" : "replies"}`
-            : "View thread"}
+            ? activeIntl().formatMessage(uiText.replies, { count })
+            : activeIntl().formatMessage(uiText.viewThread)}
         </span>
       )}
       {unreadCount ? (
-        <span>({unreadCount} new)</span>
+        <span>
+          {activeIntl().formatMessage(uiText.unreadNew, { count: unreadCount })}
+        </span>
       ) : unreadLabel ? (
         <span
           className={styles.threadUnread}
@@ -90,7 +117,9 @@ export function ReplySummary({
         <span className={styles.threadDraft} data-thread-draft="">
           {replied && <span aria-hidden="true">·</span>}
           <PencilSimpleIcon size={14} aria-hidden="true" />
-          {replied ? "Draft" : "Draft reply"}
+          {replied
+            ? activeIntl().formatMessage(uiText.draft)
+            : activeIntl().formatMessage(uiText.draftReply)}
         </span>
       )}
     </>

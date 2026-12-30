@@ -24,6 +24,101 @@ import {
   hasName,
 } from "./agent-env";
 import styles from "./AgentEnvironment.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t, rich } from "../../features/agents/text";
+
+const txt = plain(
+  defineMessages({
+    agentRestart: {
+      id: "agents.environment.agentRestart",
+      defaultMessage: "Restart agent",
+    },
+    agentSaved: {
+      id: "agents.environment.agentSaved",
+      defaultMessage: "Changes saved. Restart the agent to apply them.",
+    },
+    agentConfirm: {
+      id: "agents.environment.agentConfirm",
+      defaultMessage: "Restart this agent?",
+    },
+    agentConsequence: {
+      id: "agents.environment.agentConsequence",
+      defaultMessage:
+        "Its processes stop, and its next message starts them with the saved environment variables. Other agents keep running.",
+    },
+    deviceRestart: {
+      id: "agents.environment.deviceRestart",
+      defaultMessage: "Restart agents",
+    },
+    deviceSaved: {
+      id: "agents.environment.deviceSaved",
+      defaultMessage: "Changes saved. Restart agents to apply them.",
+    },
+    deviceConfirm: {
+      id: "agents.environment.deviceConfirm",
+      defaultMessage: "Restart agents?",
+    },
+    deviceConsequence: {
+      id: "agents.environment.deviceConsequence",
+      defaultMessage:
+        "Colmenis reloads, which ends calls and turns in progress. Each agent's next message starts it with the saved environment variables.",
+    },
+    title: {
+      id: "agents.environment.title",
+      defaultMessage: "Environment variables",
+    },
+    retry: { id: "agents.environment.retry", defaultMessage: "Retry" },
+    saveFailed: {
+      id: "agents.environment.saveFailed",
+      defaultMessage: "Couldn't save environment variables",
+    },
+    saved: { id: "agents.environment.saved", defaultMessage: "Saved" },
+    removed: { id: "agents.environment.removed", defaultMessage: "Removed" },
+    variableName: {
+      id: "agents.environment.variableName",
+      defaultMessage: "Variable name",
+    },
+    valueOf: {
+      id: "agents.environment.valueOf",
+      defaultMessage: "Value of {name}",
+    },
+    newVariable: {
+      id: "agents.environment.newVariable",
+      defaultMessage: "new variable",
+    },
+    newValue: {
+      id: "agents.environment.newValue",
+      defaultMessage: "New value",
+    },
+    value: { id: "agents.environment.value", defaultMessage: "Value" },
+    cancel: { id: "agents.environment.cancel", defaultMessage: "Cancel" },
+    save: { id: "agents.environment.save", defaultMessage: "Save" },
+    agentSubtitle: {
+      id: "agents.environment.agentSubtitle",
+      defaultMessage:
+        "Variables this agent starts with. They override the <link>device-wide variables</link> with the same name.",
+    },
+    deviceSubtitle: {
+      id: "agents.environment.deviceSubtitle",
+      defaultMessage: "Variables every local agent on this device starts with.",
+    },
+    add: { id: "agents.environment.add", defaultMessage: "Add variable" },
+    none: { id: "agents.environment.none", defaultMessage: "No variables yet" },
+    variable: { id: "agents.environment.variable", defaultMessage: "Variable" },
+    overrides: {
+      id: "agents.environment.overrides",
+      defaultMessage: "Overrides the device-wide value",
+    },
+    actions: {
+      id: "agents.environment.actions",
+      defaultMessage: "{name} actions",
+    },
+    replace: { id: "agents.environment.replace", defaultMessage: "Replace" },
+    remove: { id: "agents.environment.remove", defaultMessage: "Remove" },
+    restart: { id: "agents.environment.restart", defaultMessage: "Restart" },
+  }),
+);
 
 type Status = { names: string[]; saved?: boolean };
 /** The one row open for editing: a saved name to replace, or a new one. */
@@ -44,20 +139,18 @@ type Props =
     }
   | { agent?: undefined; restartAgent?: undefined; openSettings?: undefined };
 
-const AGENT_WORDS = {
-  restart: "Restart agent",
-  saved: "Changes saved. Restart the agent to apply them.",
-  confirm: "Restart this agent?",
-  consequence:
-    "Its processes stop, and its next message starts them with the saved environment variables. Other agents keep running.",
-};
-const DEVICE_WORDS = {
-  restart: "Restart agents",
-  saved: "Changes saved. Restart agents to apply them.",
-  confirm: "Restart agents?",
-  consequence:
-    "Colmenis reloads, which ends calls and turns in progress. Each agent's next message starts it with the saved environment variables.",
-};
+const agentWords = () => ({
+  restart: t(txt.agentRestart),
+  saved: t(txt.agentSaved),
+  confirm: t(txt.agentConfirm),
+  consequence: t(txt.agentConsequence),
+});
+const deviceWords = () => ({
+  restart: t(txt.deviceRestart),
+  saved: t(txt.deviceSaved),
+  confirm: t(txt.deviceConfirm),
+  consequence: t(txt.deviceConsequence),
+});
 
 /** Variables one local agent starts with, or without `agent` every local
  * agent on this device, held natively in the OS credential store. Values are
@@ -65,7 +158,7 @@ const DEVICE_WORDS = {
 export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
   // Every local agent restarts with the page, which ends its processes.
   const run = restartAgent ?? (async () => window.location.reload());
-  const words = agent ? AGENT_WORDS : DEVICE_WORDS;
+  const words = agent ? agentWords() : deviceWords();
   // Names also on the device list, which this agent's values override.
   const [device, setDevice] = useState<readonly string[]>([]);
   const [names, setNames] = useState<string[] | undefined>();
@@ -113,12 +206,12 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
   if (!names)
     return error ? (
       <div className="mt-section-gap">
-        <InlineHeader title="Environment variables" />
+        <InlineHeader title={t(txt.title)} />
         <p role="alert" className="m-0 mb-2 text-body-sm">
           {error}
         </p>
         <Button size="sm" onClick={fetch}>
-          Retry
+          {t(txt.retry)}
         </Button>
       </div>
     ) : null;
@@ -145,7 +238,7 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
       setError(String(reason));
       // Outlives this editor, so a save that fails after Settings closes is
       // still said; fixed text, never a name or value.
-      notify("Couldn't save environment variables", "error");
+      notify(t(txt.saveFailed), "error");
     } finally {
       setPending(false);
     }
@@ -158,7 +251,7 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
     }));
     void write(
       open.replacing ? rows : [...rows, { name, value: open.value }],
-      "Saved",
+      t(txt.saved),
     );
   };
   const remove = (name: string) =>
@@ -166,7 +259,7 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
       names
         .filter((other) => other !== name)
         .map((other) => ({ name: other, value: null })),
-      "Removed",
+      t(txt.removed),
     );
   const editor = (open: Draft) => (
     <form
@@ -186,7 +279,7 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
         </span>
       ) : (
         <Input
-          aria-label="Variable name"
+          aria-label={t(txt.variableName)}
           controlSize="sm"
           placeholder="NAME"
           value={open.name}
@@ -199,10 +292,12 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
       )}
       <span className="col-span-2">
         <Input
-          aria-label={`Value of ${open.replacing ?? (open.name.trim() || "new variable")}`}
+          aria-label={t(txt.valueOf, {
+            name: open.replacing ?? (open.name.trim() || t(txt.newVariable)),
+          })}
           controlSize="sm"
           type="password"
-          placeholder={open.replacing ? "New value" : "Value"}
+          placeholder={open.replacing ? t(txt.newValue) : t(txt.value)}
           value={open.value}
           disabled={locked}
           autoFocus={!!open.replacing}
@@ -221,7 +316,7 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
             setError(undefined);
           }}
         >
-          Cancel
+          {t(txt.cancel)}
         </Button>
         <Button
           type="submit"
@@ -230,7 +325,7 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
           disabled={open.replacing ? !open.value : !open.name.trim()}
           loading={pending}
         >
-          Save
+          {t(txt.save)}
         </Button>
       </span>
     </form>
@@ -238,19 +333,21 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
   return (
     <div className="mt-section-gap">
       <InlineHeader
-        title="Environment variables"
+        title={t(txt.title)}
         subtitle={
           agent ? (
             // One inline run, so the link wraps with the sentence.
             <span>
-              Variables this agent starts with. They override the{" "}
-              <SettingsSectionLink section="agents" open={openSettings}>
-                device-wide variables
-              </SettingsSectionLink>{" "}
-              with the same name.
+              {rich(txt.agentSubtitle, {
+                link: (chunks) => (
+                  <SettingsSectionLink section="agents" open={openSettings}>
+                    {chunks}
+                  </SettingsSectionLink>
+                ),
+              })}
             </span>
           ) : (
-            "Variables every local agent on this device starts with."
+            t(txt.deviceSubtitle)
           )
         }
         actions={
@@ -260,22 +357,22 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
             onClick={() => setDraft({ name: "", value: "" })}
           >
             <PlusIcon size={17} aria-hidden="true" />
-            Add variable
+            {t(txt.add)}
           </Button>
         }
       />
       <SettingsGroup>
         {names.length === 0 && !draft ? (
           <p className="m-0 px-3 py-4 text-center text-body-sm text-subtle">
-            No variables yet
+            {t(txt.none)}
           </p>
         ) : (
           <div
             className={`${ROW} ${styles.headings} text-caption text-subtle`}
             aria-hidden="true"
           >
-            <span>Variable</span>
-            <span>Value</span>
+            <span>{t(txt.variable)}</span>
+            <span>{t(txt.value)}</span>
             <span />
           </div>
         )}
@@ -290,13 +387,14 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
                 </span>
                 {hasName(device, name) && (
                   <span className="truncate text-caption text-subtle">
-                    Overrides the device-wide value
+                    {t(txt.overrides)}
                   </span>
                 )}
               </span>
               <span>
                 <Badge>
-                  <span aria-hidden="true">•••••• </span>Saved
+                  <span aria-hidden="true">•••••• </span>
+                  {t(txt.saved)}
                 </Badge>
               </span>
               <span className="flex justify-end">
@@ -304,8 +402,8 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
                   <MenuTrigger
                     render={
                       <IconButton
-                        aria-label={`${name} actions`}
-                        title={`${name} actions`}
+                        aria-label={t(txt.actions, { name })}
+                        title={t(txt.actions, { name })}
                         icon={<DotsThreeIcon size={16} aria-hidden="true" />}
                         disabled={locked || !!draft}
                       />
@@ -317,10 +415,10 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
                         setDraft({ replacing: name, name, value: "" })
                       }
                     >
-                      Replace
+                      {t(txt.replace)}
                     </MenuItem>
                     <MenuItem tone="danger" onClick={() => remove(name)}>
-                      Remove
+                      {t(txt.remove)}
                     </MenuItem>
                   </MenuPopup>
                 </MenuRoot>
@@ -365,7 +463,7 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
           onClose={() => setConfirm(false)}
           actions={
             <>
-              <Button onClick={() => setConfirm(false)}>Cancel</Button>
+              <Button onClick={() => setConfirm(false)}>{t(txt.cancel)}</Button>
               <Button
                 variant="prominent"
                 onClick={() => {
@@ -387,7 +485,7 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
                     .finally(() => setRestarting(false));
                 }}
               >
-                Restart
+                {t(txt.restart)}
               </Button>
             </>
           }

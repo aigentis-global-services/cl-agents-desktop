@@ -46,6 +46,68 @@ import { recipientView, type Recipient } from "./usePeople";
 import { usePassThroughUntilDrafted } from "../messages/draft-visit";
 import type { PageNavigation } from "../navigation/service";
 import styles from "./NewMessage.module.css";
+import { defineMessages } from "react-intl";
+import { formatList } from "../../i18n/format";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    restoreFailed: {
+      id: "directMessages.new.restoreFailed",
+      defaultMessage: "Could not restore the message.",
+    },
+    retryEarlier: {
+      id: "directMessages.new.retryEarlier",
+      defaultMessage:
+        "Retry the earlier message to confirm its delivery before editing.",
+    },
+    sendFailed: {
+      id: "directMessages.new.sendFailed",
+      defaultMessage: "Could not send your message. Try again.",
+    },
+    label: { id: "directMessages.new.label", defaultMessage: "New message" },
+    newName: {
+      id: "directMessages.new.newName",
+      defaultMessage: "new message",
+    },
+    messageTo: {
+      id: "directMessages.new.messageTo",
+      defaultMessage: "Message {names}",
+    },
+    joining: {
+      id: "directMessages.new.joining",
+      defaultMessage:
+        "Sending adds {names} to this DM. {count, plural, one {It} other {They}} can read its earlier messages.",
+    },
+    uploading: {
+      id: "directMessages.new.uploading",
+      defaultMessage: "Uploading files…",
+    },
+    sending: {
+      id: "directMessages.new.sending",
+      defaultMessage: "Sending message…",
+    },
+    uploadFailed: {
+      id: "directMessages.new.uploadFailed",
+      defaultMessage:
+        "A file couldn’t upload. Follow the guidance on each file that shows an error, then send again.",
+    },
+    unavailable: {
+      id: "directMessages.new.unavailable",
+      defaultMessage:
+        "Starting direct messages is unavailable on this connection.",
+    },
+    retrySend: {
+      id: "directMessages.new.retrySend",
+      defaultMessage: "Retry send",
+    },
+    retryMessages: {
+      id: "directMessages.new.retryMessages",
+      defaultMessage: "Retry messages",
+    },
+  }),
+);
 
 const draftKey = "direct-message:new-draft";
 const recoveryKey = "direct-message:new";
@@ -306,7 +368,7 @@ export function NewMessage({
           setError(
             reason instanceof Error
               ? reason.message
-              : "Could not restore the message.",
+              : activeIntl().formatMessage(uiText.restoreFailed),
           );
       }
     })();
@@ -422,9 +484,7 @@ export function NewMessage({
               JSON.stringify(attachments)))
       ) {
         if (session.directMessages.delivery(current.id) !== "failed")
-          throw new Error(
-            "Retry the earlier message to confirm its delivery before editing.",
-          );
+          throw new Error(activeIntl().formatMessage(uiText.retryEarlier));
         validateAgents();
         await outbox?.dismiss(current.id);
         controller.signal.throwIfAborted();
@@ -508,7 +568,7 @@ export function NewMessage({
         setError(
           reason instanceof Error
             ? reason.message
-            : "Could not send your message. Try again.",
+            : activeIntl().formatMessage(uiText.sendFailed),
         );
     } finally {
       if (!controller.signal.aborted) setBusy(undefined);
@@ -561,7 +621,7 @@ export function NewMessage({
   return (
     <section
       className={styles.page}
-      aria-label="New message"
+      aria-label={activeIntl().formatMessage(uiText.label)}
       data-attachment-drop-zone
     >
       <RecipientPicker
@@ -608,38 +668,33 @@ export function NewMessage({
       <div className={styles.feedback}>
         {joining.length > 0 && (
           <p role="status">
-            Sending adds{" "}
-            {new Intl.ListFormat(undefined, { type: "conjunction" }).format(
-              joining.map((person) => person.name),
-            )}{" "}
-            to this DM. {joining.length === 1 ? "It" : "They"} can read its
-            earlier messages.
+            {activeIntl().formatMessage(uiText.joining, {
+              names: formatList(joining.map((person) => person.name)),
+              count: joining.length,
+            })}
           </p>
         )}
         {busy && (
           <p role="status">
-            {busy === "uploading" ? "Uploading files…" : "Sending message…"}
+            {busy === "uploading"
+              ? activeIntl().formatMessage(uiText.uploading)
+              : activeIntl().formatMessage(uiText.sending)}
           </p>
         )}
         {uploadFailed && (
           // A failed send also pauses the files queued behind the one that
           // failed, and each chip names its own way out.
-          <p role="status">
-            A file couldn’t upload. Follow the guidance on each file that shows
-            an error, then send again.
-          </p>
+          <p role="status">{activeIntl().formatMessage(uiText.uploadFailed)}</p>
         )}
         {!session.directMessages.available && (
-          <p role="status">
-            Starting direct messages is unavailable on this connection.
-          </p>
+          <p role="status">{activeIntl().formatMessage(uiText.unavailable)}</p>
         )}
         {pending && !failed && !busy && !error && (
           <Button
             type="button"
             onClick={() => pending && void send(pending.draft)}
           >
-            Retry send
+            {activeIntl().formatMessage(uiText.retrySend)}
           </Button>
         )}
         {error && (
@@ -651,7 +706,7 @@ export function NewMessage({
                 disabled={!!busy}
                 onClick={() => pending && void send(pending.draft)}
               >
-                Retry send
+                {activeIntl().formatMessage(uiText.retrySend)}
               </Button>
             )}
           </div>
@@ -666,8 +721,16 @@ export function NewMessage({
           extensions={extensions}
           channelId={draftChannel}
           focusRequest={composerFocus}
-          channelName={recipientNames || "new message"}
-          label={recipientNames ? `Message ${recipientNames}` : "New message"}
+          channelName={
+            recipientNames || activeIntl().formatMessage(uiText.newName)
+          }
+          label={
+            recipientNames
+              ? activeIntl().formatMessage(uiText.messageTo, {
+                  names: recipientNames,
+                })
+              : activeIntl().formatMessage(uiText.label)
+          }
           placeholder={recipientNames ? undefined : ""}
           disabled={!recipients.length}
           submission={{
@@ -747,7 +810,7 @@ function ExistingDiscussion({
               session.channels.ensure(channel.id);
             }}
           >
-            Retry messages
+            {activeIntl().formatMessage(uiText.retryMessages)}
           </Button>
         )}
       </div>

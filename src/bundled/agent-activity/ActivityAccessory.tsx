@@ -68,6 +68,99 @@ import { avatarMedia } from "../../shared/avatar-source";
 import { AgentResponsePreview } from "../../features/messages/AgentResponsePreview";
 import { RemoteAgentHint } from "../../features/messages/RemoteAgentHint";
 import { remoteWorkDetail } from "../../features/agents/execution-location";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "../../features/agents/text";
+
+const txt = plain(
+  defineMessages({
+    agent: { id: "agentActivity.accessory.agent", defaultMessage: "Agent" },
+    onMessage: {
+      id: "agentActivity.accessory.onMessage",
+      defaultMessage: "Agent activity on this message",
+    },
+    retryFailed: {
+      id: "agentActivity.accessory.retryFailed",
+      defaultMessage: "Couldn’t retry {name}. {reason}",
+    },
+    failed: { id: "agentActivity.accessory.failed", defaultMessage: "failed" },
+    stopped: {
+      id: "agentActivity.accessory.stopped",
+      defaultMessage: "Stopped",
+    },
+    working: {
+      id: "agentActivity.accessory.working",
+      defaultMessage: "working",
+    },
+    statusUnknown: {
+      id: "agentActivity.accessory.statusUnknown",
+      defaultMessage: "status unknown",
+    },
+    couldntFinish: {
+      id: "agentActivity.accessory.couldntFinish",
+      defaultMessage: "Couldn’t finish",
+    },
+    failedCount: {
+      id: "agentActivity.accessory.failedCount",
+      defaultMessage: "{count} failed",
+    },
+    stopAria: {
+      id: "agentActivity.accessory.stopAria",
+      defaultMessage: "Stop {name}",
+    },
+    stop: { id: "agentActivity.accessory.stop", defaultMessage: "Stop" },
+    stopping: {
+      id: "agentActivity.accessory.stopping",
+      defaultMessage: "Stopping…",
+    },
+    viewAgentActivity: {
+      id: "agentActivity.accessory.viewAgentActivity",
+      defaultMessage: "View agent activity: {list}",
+    },
+    entryStatus: {
+      id: "agentActivity.accessory.entryStatus",
+      defaultMessage: "{name}, {status}",
+    },
+    entryStatusRemote: {
+      id: "agentActivity.accessory.entryStatusRemote",
+      defaultMessage: "{name}, remote, {status}",
+    },
+    viewActivityFor: {
+      id: "agentActivity.accessory.viewActivityFor",
+      defaultMessage: "View activity for {name}",
+    },
+    viewActivity: {
+      id: "agentActivity.accessory.viewActivity",
+      defaultMessage: "View activity",
+    },
+    interrupted: {
+      id: "agentActivity.accessory.interrupted",
+      defaultMessage: "Activity interrupted or out of date",
+    },
+    waitingDetails: {
+      id: "agentActivity.accessory.waitingDetails",
+      defaultMessage: "Waiting for activity details",
+    },
+    retryAria: {
+      id: "agentActivity.accessory.retryAria",
+      defaultMessage: "Retry {name}",
+    },
+    retry: { id: "agentActivity.accessory.retry", defaultMessage: "Retry" },
+    dismissError: {
+      id: "agentActivity.accessory.dismissError",
+      defaultMessage: "Dismiss error from {name}",
+    },
+    history: {
+      id: "agentActivity.accessory.history",
+      defaultMessage:
+        "{expanded, select, true {Collapse} other {Show}} activity history: {list}",
+    },
+    popup: {
+      id: "agentActivity.accessory.popup",
+      defaultMessage: "Agent activity",
+    },
+  }),
+);
 
 const noSubscribe = () => () => {};
 const noSnapshot = () => undefined;
@@ -206,11 +299,11 @@ function MessageWork(
       profiles.get(key)?.name ??
         choices.identities.find((row) => row.pubkey === key)?.name ??
         suffixes.get(key) ??
-        "Agent",
+        t(txt.agent),
     ),
   );
   const named = (agent: string) => {
-    const name = names[keys.indexOf(agent)] ?? "Agent";
+    const name = names[keys.indexOf(agent)] ?? t(txt.agent);
     return names.filter((value) => value === name).length > 1
       ? `${name} · ${suffixes.get(agent)}`
       : name;
@@ -356,7 +449,7 @@ function MessageWork(
       data-arrive="grow"
       data-leaving={shown.length ? undefined : ""}
       data-colmenis-ui=""
-      aria-label="Agent activity on this message"
+      aria-label={t(txt.onMessage)}
       aria-hidden={shown.length ? undefined : true}
     >
       <AgentResponsePreview
@@ -467,7 +560,10 @@ function ActivityBubble({
       queueMicrotask(onRetried);
     } catch (error) {
       notify(
-        `Couldn’t retry ${entry.name}. ${error instanceof Error ? error.message : String(error)}`,
+        t(txt.retryFailed, {
+          name: entry.name,
+          reason: error instanceof Error ? error.message : String(error),
+        }),
         "error",
       );
     }
@@ -563,12 +659,12 @@ function ActivityBubble({
           ...(entry.notice ? { notice: entry.notice } : {}),
         })
       : entry.state === "error"
-        ? "failed"
+        ? t(txt.failed)
         : entry.state === "stopped"
-          ? "Stopped"
+          ? t(txt.stopped)
           : entry.working
-            ? "working"
-            : "status unknown";
+            ? t(txt.working)
+            : t(txt.statusUnknown);
   const failedEntries = entries.filter((entry) => entry.state === "error");
   const otherEntries = entries.filter(
     (entry) => !failedEntries.includes(entry),
@@ -632,7 +728,9 @@ function ActivityBubble({
           )}
           <WarningCircleIcon size={12} aria-hidden="true" />
           <span>
-            {failedCount === 1 ? "Couldn’t finish" : `${failedCount} failed`}
+            {failedCount === 1
+              ? t(txt.couldntFinish)
+              : t(txt.failedCount, { count: failedCount })}
           </span>
         </span>
       )}
@@ -647,7 +745,7 @@ function ActivityBubble({
       <Button
         size="sm"
         variant="plain"
-        aria-label={`Stop ${entry.name}`}
+        aria-label={t(txt.stopAria, { name: entry.name })}
         loading={stopping}
         tabIndex={interactive ? undefined : -1}
         onClick={(event) => {
@@ -662,18 +760,23 @@ function ActivityBubble({
         }}
       >
         <OctagonIcon className={styles.stopIcon} aria-hidden="true" />
-        <span>Stop</span>
+        <span>{t(txt.stop)}</span>
       </Button>
     );
   };
-  const activityLabel = `View agent activity: ${entries
-    .map((entry) => {
-      const control = controls.get(entry.agent);
-      const status =
-        control && stops.has(control.key) ? "Stopping…" : label(entry);
-      return `${entry.name}, ${entry.remoteStatus ? "remote, " : ""}${status}`;
-    })
-    .join("; ")}`;
+  const activityLabel = t(txt.viewAgentActivity, {
+    list: entries
+      .map((entry) => {
+        const control = controls.get(entry.agent);
+        const status =
+          control && stops.has(control.key) ? t(txt.stopping) : label(entry);
+        return t(entry.remoteStatus ? txt.entryStatusRemote : txt.entryStatus, {
+          name: entry.name,
+          status,
+        });
+      })
+      .join("; "),
+  });
   const single = entries.length === 1 ? entries[0] : undefined;
   const singleControl = single && controls.get(single.agent);
   const singleStopping = !!singleControl && stops.has(singleControl.key);
@@ -705,7 +808,7 @@ function ActivityBubble({
             <NavigationCard>
               <NavigationItem
                 variant="option"
-                aria-label={`View activity for ${entry.name}`}
+                aria-label={t(txt.viewActivityFor, { name: entry.name })}
                 disabled={!target || !props.canOpen(target)}
                 onClick={() => {
                   if (
@@ -732,16 +835,16 @@ function ActivityBubble({
                     <ShimmerText
                       active={stopping || entry.working || starting(entry)}
                     >
-                      {(stopping ? "Stopping…" : undefined) ??
+                      {(stopping ? t(txt.stopping) : undefined) ??
                         (compact
-                          ? "View activity"
+                          ? t(txt.viewActivity)
                           : entry.lifecycle || entry.state === "error"
                             ? label(entry)
                             : !entry.working
-                              ? "Activity interrupted or out of date"
+                              ? t(txt.interrupted)
                               : (preview?.title ??
                                 entry.remoteStatus ??
-                                "Waiting for activity details"))}
+                                t(txt.waitingDetails)))}
                     </ShimmerText>
                     {preview?.detail && (
                       <span className={styles.detail}>
@@ -759,19 +862,19 @@ function ActivityBubble({
                     <Button
                       size="sm"
                       variant="subtle"
-                      aria-label={`Retry ${entry.name}`}
+                      aria-label={t(txt.retryAria, { name: entry.name })}
                       onClick={(event) => {
                         event.stopPropagation();
                         retry(entry);
                       }}
                     >
-                      Retry
+                      {t(txt.retry)}
                     </Button>
                   )}
                   <IconButton
                     size="sm"
                     variant="ghost"
-                    aria-label={`Dismiss error from ${entry.name}`}
+                    aria-label={t(txt.dismissError, { name: entry.name })}
                     icon={<XIcon />}
                     onClick={(event) => {
                       event.stopPropagation();
@@ -803,7 +906,14 @@ function ActivityBubble({
         trigger={trigger}
         container={popup}
         interactive={interactive}
-        label={`${expanded ? "Collapse" : "Show"} activity history: ${entries.map((entry) => `${entry.name}, ${label(entry)}`).join("; ")}`}
+        label={t(txt.history, {
+          expanded: String(expanded),
+          list: entries
+            .map((entry) =>
+              t(txt.entryStatus, { name: entry.name, status: label(entry) }),
+            )
+            .join("; "),
+        })}
         summary={content}
         expandedSummary={content}
       >
@@ -853,7 +963,7 @@ function ActivityBubble({
               {singleControl ? (
                 <span className={styles.overlayContent}>
                   {singleStopping ? (
-                    <ShimmerText active>Stopping…</ShimmerText>
+                    <ShimmerText active>{t(txt.stopping)}</ShimmerText>
                   ) : (
                     content
                   )}
@@ -881,7 +991,7 @@ function ActivityBubble({
         }
         side="top"
         padding="list"
-        aria-label="Agent activity"
+        aria-label={t(txt.popup)}
       >
         {expanded && details}
       </PopoverPopup>

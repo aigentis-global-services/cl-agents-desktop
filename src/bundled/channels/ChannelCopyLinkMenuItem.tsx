@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { LinkIcon } from "../../shared/design-system/icons";
 import { MenuIcon, MenuItem } from "../../shared/design-system/ui/Menu";
 import { useToastNotification } from "../../shared/design-system/ui/Toast";
@@ -12,15 +13,15 @@ export function ChannelCopyLinkMenuItem({ channelId }: { channelId: string }) {
         writeClipboardText(
           `colmenis://channel/${encodeURIComponent(channelId)}`,
         ).then(
-          () => notify("Link copied.", "success"),
-          () => notify("Couldn’t copy the link.", "error"),
+          () => notify(t(m["copyLink.copied"]), "success"),
+          () => notify(t(m["copyLink.failed"]), "error"),
         )
       }
     >
       <MenuIcon>
         <LinkIcon size={14} />
       </MenuIcon>
-      Copy link
+      {t(m["common.copyLink"])}
     </MenuItem>
   );
 }

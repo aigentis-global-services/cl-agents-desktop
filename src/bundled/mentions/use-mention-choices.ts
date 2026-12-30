@@ -43,6 +43,26 @@ import {
   rankMentions,
   type MentionChoice,
 } from "./mention-ranking";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    changed: {
+      id: "mentions.membershipChanged",
+      defaultMessage:
+        "Channel membership changed. Reopen to review adding this recipient.",
+    },
+    archived: { id: "mentions.archived", defaultMessage: "Archived" },
+    gone: {
+      id: "mentions.noLongerAvailable",
+      defaultMessage:
+        "No longer available. Change your search to refresh choices.",
+    },
+  }),
+);
+
 type Person = VerifiedPerson<
   ReturnType<typeof useMentionDirectory>["people"][number]
 >;
@@ -587,11 +607,11 @@ export function useMentionChoices(
       const now = live.get(row.recipient.pubkey);
       const reason = now
         ? row.member && !now.member
-          ? "Channel membership changed. Reopen to review adding this recipient."
+          ? activeIntl().formatMessage(messages.changed)
           : undefined
         : archivedMention(session, row.recipient.pubkey)
-          ? "Archived"
-          : "No longer available. Change your search to refresh choices.";
+          ? activeIntl().formatMessage(messages.archived)
+          : activeIntl().formatMessage(messages.gone);
       return {
         ...(now ?? row),
         disabled: reason,

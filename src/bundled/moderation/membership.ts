@@ -6,6 +6,26 @@ import {
   type Member,
   type Role,
 } from "./api";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    choose: {
+      id: "moderation.chooseConnected",
+      defaultMessage: "Choose a connected community",
+    },
+    authority: {
+      id: "moderation.authorityUnavailable",
+      defaultMessage: "Community authority unavailable",
+    },
+    loadFailed: {
+      id: "moderation.loadMembersFailed",
+      defaultMessage: "Could not load members: {reason}",
+    },
+  }),
+);
 
 export type MembershipSnapshot = Readonly<{
   status: "idle" | "loading" | "ready" | "error";
@@ -92,9 +112,11 @@ export function createCommunityMembership(relay: RelayData) {
     });
     try {
       const community = communityFromScope(connection.scope);
-      if (!community) throw new Error("Choose a connected community");
+      if (!community)
+        throw new Error(activeIntl().formatMessage(messages.choose));
       const author = connection.session.relayAuthor;
-      if (!author) throw new Error("Community authority unavailable");
+      if (!author)
+        throw new Error(activeIntl().formatMessage(messages.authority));
       const events = await connection.session.read(
         [{ kinds: [MEMBERSHIP_KIND], authors: [author], limit: 1 }],
         { fresh: true, signal: owner.signal },
@@ -129,7 +151,9 @@ export function createCommunityMembership(relay: RelayData) {
         members: retained,
         ...(value.role ? { role: value.role } : {}),
         refreshing: false,
-        error: `Could not load members: ${message(reason)}`,
+        error: activeIntl().formatMessage(messages.loadFailed, {
+          reason: message(reason),
+        }),
       });
     }
   };

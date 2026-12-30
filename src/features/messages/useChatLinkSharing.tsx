@@ -5,9 +5,52 @@ import type {
   ChannelDetailsDraft,
 } from "../relay/channel-details-protocol";
 import { chatShareDestination, shareSoloChatAccess } from "../solo/share";
-import { ownSolo, soloShareDisclosure } from "../solo/labels";
+import { soloShareDisclosure } from "../solo/disclosure";
+import { ownSolo } from "../solo/labels";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
 import { Button } from "../../shared/design-system/ui/Button";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    title: {
+      id: "messages.chatLinkSharing.title",
+      defaultMessage:
+        "{count, plural, one {Share this chat?} other {Share these chats?}}",
+    },
+    allPrivate: {
+      id: "messages.chatLinkSharing.allPrivate",
+      defaultMessage:
+        "This changes {count, plural, one {the chat} other {these chats}} from Private to View only and sends your message and chat {count, plural, one {link} other {links}} to {destination}.",
+    },
+    someViewOnly: {
+      id: "messages.chatLinkSharing.someViewOnly",
+      defaultMessage:
+        "{state, select, private {Private chats will change to View only; the other chats will stay View only.} many {These chats are already View only.} other {This chat is already View only.}} Your message and chat {count, plural, one {link} other {links}} will be sent to {destination}.",
+    },
+    applies: {
+      id: "messages.chatLinkSharing.applies",
+      defaultMessage: "This applies to: {names}.",
+    },
+    cancel: { id: "messages.chatLinkSharing.cancel", defaultMessage: "Cancel" },
+    check: {
+      id: "messages.chatLinkSharing.check",
+      defaultMessage: "Check access and send",
+    },
+    retry: {
+      id: "messages.chatLinkSharing.retry",
+      defaultMessage: "Retry share and send",
+    },
+    share: { id: "messages.chatLinkSharing.share", defaultMessage: "Share" },
+    errorKept: {
+      id: "messages.chatLinkSharing.errorKept",
+      defaultMessage:
+        "{error} Your message has not been sent. Any access change already saved is kept.",
+    },
+  }),
+);
 
 type Pending = {
   sources: readonly [ChannelDetails, ...ChannelDetails[]];
@@ -174,18 +217,29 @@ export function useChatLinkSharing(
     dialog: pending && (
       <AlertDialog
         key={pending.sources.map((base) => base.version).join(":")}
-        title={
-          pending.sources.length > 1 ? "Share these chats?" : "Share this chat?"
-        }
+        title={activeIntl().formatMessage(uiText.title, {
+          count: pending.sources.length,
+        })}
         description={
           <>
             {privateCount === pending.sources.length
-              ? `This changes ${pending.sources.length > 1 ? "these chats" : "the chat"} from Private to View only and sends your message and chat ${pending.sources.length > 1 ? "links" : "link"} to ${pending.destination}. `
-              : `${privateCount ? "Private chats will change to View only; the other chats will stay View only." : pending.sources.length > 1 ? "These chats are already View only." : "This chat is already View only."} Your message and chat ${pending.sources.length > 1 ? "links" : "link"} will be sent to ${pending.destination}. `}
+              ? activeIntl().formatMessage(uiText.allPrivate, {
+                  count: pending.sources.length,
+                  destination: pending.destination,
+                })
+              : activeIntl().formatMessage(uiText.someViewOnly, {
+                  count: pending.sources.length,
+                  destination: pending.destination,
+                  state: privateCount
+                    ? "private"
+                    : pending.sources.length > 1
+                      ? "many"
+                      : "one",
+                })}{" "}
             <span className="mt-3 block">
               {soloShareDisclosure(pending.sources.length > 1)}
               {pending.sources.length > 1
-                ? ` This applies to: ${pending.sources.map((base) => base.name).join(", ")}.`
+                ? ` ${activeIntl().formatMessage(uiText.applies, { names: pending.sources.map((base) => base.name).join(", ") })}`
                 : ""}
             </span>
           </>
@@ -203,7 +257,7 @@ export function useChatLinkSharing(
               disabled={pending.busy}
               onClick={() => pending.finish(false)}
             >
-              Cancel
+              {activeIntl().formatMessage(uiText.cancel)}
             </Button>
             <Button
               ref={proceed}
@@ -212,18 +266,19 @@ export function useChatLinkSharing(
               onClick={() => void share()}
             >
               {pending.checkRequired
-                ? "Check access and send"
+                ? activeIntl().formatMessage(uiText.check)
                 : pending.error
-                  ? "Retry share and send"
-                  : "Share"}
+                  ? activeIntl().formatMessage(uiText.retry)
+                  : activeIntl().formatMessage(uiText.share)}
             </Button>
           </>
         }
       >
         {pending.error && (
           <p role="alert">
-            {pending.error} Your message has not been sent. Any access change
-            already saved is kept.
+            {activeIntl().formatMessage(uiText.errorKept, {
+              error: pending.error,
+            })}
           </p>
         )}
       </AlertDialog>

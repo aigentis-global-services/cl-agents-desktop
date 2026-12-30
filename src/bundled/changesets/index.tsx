@@ -5,6 +5,19 @@ import { ChangesetPanel } from "./Panel";
 import { TurnCards } from "./Card";
 import { parseTarget } from "./target";
 import { createTurns } from "./turns";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    changedFiles: {
+      id: "changesets.changedFiles",
+      defaultMessage: "Changed files",
+    },
+    changes: { id: "changesets.panelTitle", defaultMessage: "Changes" },
+  }),
+);
 
 export const inject = ["panels", "host", "conversation", "relay"];
 export const apply: PluginModule["apply"] = (ctx) => {
@@ -33,13 +46,13 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.conversation.registerAccessory({
     id: "changes",
-    title: "Changed files",
+    title: activeIntl().formatMessage(messages.changedFiles),
     placement: "message",
     component: (props) => <TurnCards {...props} turns={turns} />,
   });
   ctx.panels.register({
     id: "changes",
-    title: "Changes",
+    title: activeIntl().formatMessage(messages.changes),
     matches: (url) => !!parseTarget(url),
     component: ({ target }) => <ChangesetPanel target={target} turns={turns} />,
   });

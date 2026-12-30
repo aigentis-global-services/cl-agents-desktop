@@ -1,5 +1,32 @@
 import type { InboxItem } from "../../features/relay/inbox";
 import { replaceView, viewRevision } from "../../shared/view-state";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    full: {
+      id: "inbox.archiveFull",
+      defaultMessage:
+        "Inbox archive storage is full. Restore some archived conversations first.",
+    },
+    changed: {
+      id: "inbox.archiveChanged",
+      defaultMessage: "Inbox archive changed in another window. Try again.",
+    },
+    saveFailed: {
+      id: "inbox.archiveSaveFailed",
+      defaultMessage:
+        "Could not save the Inbox archive on this device. Try again.",
+    },
+    reopenFailed: {
+      id: "inbox.reopenSaveFailed",
+      defaultMessage:
+        "Could not save the reopened Inbox conversation on this device. Try again.",
+    },
+  }),
+);
 
 export const archiveKey = "inbox:archives";
 type Archive = Readonly<{
@@ -131,15 +158,13 @@ export function updateArchive(
       messageIds: [...item.messageIds],
     });
   if (archives.length > 1000 || JSON.stringify(archives).length > maxBytes)
-    throw new Error(
-      "Inbox archive storage is full. Restore some archived conversations first.",
-    );
+    throw new Error(activeIntl().formatMessage(messages.full));
   const result = replaceView(scope, archiveKey, revision, archives);
   if (result !== "saved")
     throw new Error(
       result === "changed"
-        ? "Inbox archive changed in another window. Try again."
-        : "Could not save the Inbox archive on this device. Try again.",
+        ? activeIntl().formatMessage(messages.changed)
+        : activeIntl().formatMessage(messages.saveFailed),
     );
 }
 
@@ -182,7 +207,5 @@ export function reopenArchives(
     return;
   // A newer revision is reconciled by the view subscription, not this stale effect.
   if (replaceView(scope, archiveKey, revision, retained) === "failed")
-    throw new Error(
-      "Could not save the reopened Inbox conversation on this device. Try again.",
-    );
+    throw new Error(activeIntl().formatMessage(messages.reopenFailed));
 }

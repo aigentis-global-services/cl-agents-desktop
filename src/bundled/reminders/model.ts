@@ -1,5 +1,42 @@
 import type { Reminder, RemindersState } from "../../features/relay/reminders";
 import { relativeTimestamp } from "../../shared/relative-timestamp";
+import type { MessageDescriptor } from "react-intl";
+import { formatDate } from "../../i18n/format";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    overdueG: { id: "reminders.groupOverdue", defaultMessage: "Overdue" },
+    todayG: { id: "reminders.groupToday", defaultMessage: "Today" },
+    upcomingG: { id: "reminders.groupUpcoming", defaultMessage: "Upcoming" },
+    doneG: { id: "reminders.groupDone", defaultMessage: "Done" },
+    in30: { id: "reminders.presetIn30", defaultMessage: "In 30 minutes" },
+    in1h: { id: "reminders.presetIn1h", defaultMessage: "In 1 hour" },
+    in3h: { id: "reminders.presetIn3h", defaultMessage: "In 3 hours" },
+    tomorrow9: {
+      id: "reminders.presetTomorrow",
+      defaultMessage: "Tomorrow at 9am",
+    },
+    monday9: {
+      id: "reminders.presetMonday",
+      defaultMessage: "Next Monday at 9am",
+    },
+    overdue: { id: "reminders.overdueAgo", defaultMessage: "Overdue · {time}" },
+    dueAt: {
+      id: "reminders.dueAt",
+      defaultMessage:
+        "{kind, select, today {Today at {time}} tomorrow {Tomorrow at {time}} yesterday {Yesterday at {time}} other {{day} at {time}}}",
+    },
+    dueShort: {
+      id: "reminders.dueShort",
+      defaultMessage:
+        "Due {kind, select, today {at {time}} tomorrow {tomorrow at {time}} yesterday {yesterday at {time}} other {{day} at {time}}}",
+    },
+    presetHint: { id: "reminders.presetHint", defaultMessage: "{day} {time}" },
+  }),
+);
 
 export const nowSeconds = () => Math.floor(Date.now() / 1000);
 
@@ -104,14 +141,47 @@ function nextDayAt9am(dayOffset: number) {
   return Math.floor(target.getTime() / 1000);
 }
 
-export type TimePreset = Readonly<{ label: string; at(): number }>;
+/** The text of a group's English `label`, which stays its key. */
+export const groupTitle = (label: string) => {
+  const message = {
+    Overdue: messages.overdueG,
+    Today: messages.todayG,
+    Upcoming: messages.upcomingG,
+    Done: messages.doneG,
+  }[label as "Overdue" | "Today" | "Upcoming" | "Done"];
+  return message ? activeIntl().formatMessage(message) : label;
+};
+
+/** `label` is the preset's stable English key; `message` is what people read. */
+export type TimePreset = Readonly<{
+  label: string;
+  message: MessageDescriptor;
+  at(): number;
+}>;
 export const TIME_PRESETS: readonly TimePreset[] = [
-  { label: "In 30 minutes", at: () => nowSeconds() + 30 * 60 },
-  { label: "In 1 hour", at: () => nowSeconds() + 60 * 60 },
-  { label: "In 3 hours", at: () => nowSeconds() + 3 * 60 * 60 },
-  { label: "Tomorrow at 9am", at: () => nextDayAt9am(1) },
+  {
+    label: "In 30 minutes",
+    message: messages.in30,
+    at: () => nowSeconds() + 30 * 60,
+  },
+  {
+    label: "In 1 hour",
+    message: messages.in1h,
+    at: () => nowSeconds() + 60 * 60,
+  },
+  {
+    label: "In 3 hours",
+    message: messages.in3h,
+    at: () => nowSeconds() + 3 * 60 * 60,
+  },
+  {
+    label: "Tomorrow at 9am",
+    message: messages.tomorrow9,
+    at: () => nextDayAt9am(1),
+  },
   {
     label: "Next Monday at 9am",
+    message: messages.monday9,
     at: () => nextDayAt9am((8 - new Date().getDay()) % 7 || 7),
   },
 ];
@@ -138,10 +208,7 @@ export const isDisplayable = (at: number) =>
   !Number.isNaN(new Date(at * 1000).getTime());
 
 export const formatDue = (at: number) =>
-  new Date(at * 1000).toLocaleString([], {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  formatDate(at * 1000, { dateStyle: "medium", timeStyle: "short" });
 
 /** Beta may store empty target fields; those reminders cannot open a message. */
 export const navigableTarget = (reminder: Reminder) =>
@@ -150,16 +217,28 @@ export const navigableTarget = (reminder: Reminder) =>
     : undefined;
 
 const timeOf = (date: Date) =>
-  date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  formatDate(date, { hour: "numeric", minute: "2-digit" });
 
 /** Slack-style due copy: relative when overdue, otherwise the day and time. */
 export function dueLabel(at: number, now: number) {
-  if (at <= now) return `Overdue · ${relativeTimestamp(at, now)}`;
+  if (at <= now)
+    return activeIntl().formatMessage(messages.overdue, {
+      time: relativeTimestamp(at, now),
+    });
   return dueDateLabel(at, now);
 }
 
 /** Original scheduled day and time, including dates that are already overdue. */
 export function dueDateLabel(at: number, now: number) {
+  return activeIntl().formatMessage(messages.dueAt, dueParts(at, now));
+}
+
+/** The same day and time as a short "Due …" caption. */
+export function dueShortLabel(at: number, now: number) {
+  return activeIntl().formatMessage(messages.dueShort, dueParts(at, now));
+}
+
+function dueParts(at: number, now: number) {
   const due = new Date(at * 1000);
   const today = new Date(now * 1000);
   const days = Math.round(
@@ -167,23 +246,25 @@ export function dueDateLabel(at: number, now: number) {
       new Date(today).setHours(0, 0, 0, 0)) /
       86_400_000,
   );
-  const day =
+  const kind =
     days === 0
-      ? "Today"
+      ? "today"
       : days === 1
-        ? "Tomorrow"
+        ? "tomorrow"
         : days === -1
-          ? "Yesterday"
-          : days > 1 && days < 7
-            ? due.toLocaleDateString([], { weekday: "long" })
-            : due.toLocaleDateString([], {
-                month: "short",
-                day: "numeric",
-                ...(due.getFullYear() !== today.getFullYear()
-                  ? { year: "numeric" }
-                  : {}),
-              });
-  return `${day} at ${timeOf(due)}`;
+          ? "yesterday"
+          : "date";
+  const day =
+    days > 1 && days < 7
+      ? formatDate(due, { weekday: "long" })
+      : formatDate(due, {
+          month: "short",
+          day: "numeric",
+          ...(due.getFullYear() !== today.getFullYear()
+            ? { year: "numeric" }
+            : {}),
+        });
+  return { kind, day, time: timeOf(due) };
 }
 
 /** Where a snooze preset lands: its time, with a short weekday unless today. */
@@ -191,5 +272,8 @@ export function presetHint(at: number, now: number) {
   const due = new Date(at * 1000);
   return due.toDateString() === new Date(now * 1000).toDateString()
     ? timeOf(due)
-    : `${due.toLocaleDateString([], { weekday: "short" })} ${timeOf(due)}`;
+    : activeIntl().formatMessage(messages.presetHint, {
+        day: formatDate(due, { weekday: "short" }),
+        time: timeOf(due),
+      });
 }

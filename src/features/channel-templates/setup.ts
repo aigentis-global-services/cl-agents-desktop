@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import type { Outbox, LocalEvents } from "../relay/outbox";
 import { isDefinitiveCanvasConflict } from "./canvas-conflict";
 export type ChannelSetup = {
@@ -120,8 +121,7 @@ export function createChannelSetup({
     signal.throwIfAborted();
     let count = 1,
       bytes = encoder.encode(raw).byteLength;
-    if (bytes > 64 * 1024)
-      throw new Error("Channel setup exceeds its local receipt budget");
+    if (bytes > 64 * 1024) throw new Error(t(m["setup.receiptBudget"]));
     for (let index = 0; index < localStorage.length; index++) {
       const key = localStorage.key(index);
       if (!key?.startsWith(prefix) || key === prefix + p.id) continue;
@@ -129,9 +129,7 @@ export function createChannelSetup({
       bytes += encoder.encode(localStorage.getItem(key) ?? "").byteLength;
     }
     if (count > 256 || bytes > 2 * 1024 * 1024)
-      throw new Error(
-        "Too many unfinished channel setups on this device. No new setup write was sent.",
-      );
+      throw new Error(t(m["setup.tooMany"]));
     // setItem is atomic on failure. Never remove/overwrite the last receipt
     // as a fallback, and never continue remote writes after a failed save.
     localStorage.setItem(prefix + p.id, raw);
@@ -142,7 +140,7 @@ export function createChannelSetup({
     for (const id of Object.values(p.operations)) {
       await outbox.dismiss(id);
       if (outbox.snapshot().some((item) => item.event.id === id))
-        throw new Error("Channel setup delivery evidence could not be retired");
+        throw new Error(t(m["setup.evidence"]));
     }
     signal.throwIfAborted();
     localStorage.removeItem(prefix + p.id);
@@ -167,9 +165,7 @@ export function createChannelSetup({
           // Queued work never abandons an unconfirmed attempt; only a request
           // its owner makes may.
           if (pending && requested(pending.input) !== requested(input))
-            throw new Error(
-              "Another channel's creation is unconfirmed; try again shortly",
-            );
+            throw new Error(t(m["setup.otherUnconfirmed"]));
           return run(input, viewer);
         });
       return {
@@ -192,18 +188,12 @@ export function createChannelSetup({
       rejected = reject;
     });
     const completion = (async () => {
-      if (!navigator.locks)
-        throw new Error(
-          "This browser cannot safely coordinate channel setup; use a current browser",
-        );
+      if (!navigator.locks) throw new Error(t(m["setup.browser"]));
       if (checking) {
         // Explicit recovery may retry only the saved Create, never a new UUID
         // or the remaining template writes. Renew its revoked admission gate.
         const operation = checking.operations.create;
-        if (!operation)
-          throw new Error(
-            "Channel creation was not saved. Reconnect before checking it.",
-          );
+        if (!operation) throw new Error(t(m["setup.notSaved"]));
         let retrying = true;
         try {
           await delivered(operation, () => retrying && !signal.aborted);
@@ -228,9 +218,7 @@ export function createChannelSetup({
         opened(checking.id);
         await save(checking);
         if (setupWork(checking.input.setup))
-          throw new Error(
-            "Channel confirmed. Template setup was not continued; check its sidebar placement, Canvas and members before finishing them manually.",
-          );
+          throw new Error(t(m["setup.confirmedNotContinued"]));
         await retire(checking);
         return;
       }
@@ -344,9 +332,7 @@ export function createChannelSetup({
             if (setup?.canvas && !p.canvasDone) {
               const head = await canvasHead(p.id);
               if (head && head !== p.operations.canvas)
-                throw new Error(
-                  "Canvas has a different saved document; no agents were added by this attempt.",
-                );
+                throw new Error(t(m["setup.canvasDifferent"]));
               const canvas = await operation("canvas", 40100, setup.canvas, [
                 ["h", p.id],
                 ["expected-revision", "none"],
@@ -360,16 +346,12 @@ export function createChannelSetup({
                 if (isDefinitiveCanvasConflict(failed)) {
                   // A refused seed must not fence a later manual Canvas save.
                   await outbox.dismiss(canvas);
-                  throw new Error(
-                    "Canvas changed before the seed was saved; no agents were added by this attempt.",
-                  );
+                  throw new Error(t(m["setup.canvasChangedBefore"]));
                 }
                 throw error;
               }
               if ((await canvasHead(p.id)) !== canvas)
-                throw new Error(
-                  "The seed Canvas is not the selected document; no agents were added by this attempt.",
-                );
+                throw new Error(t(m["setup.seedNotSelected"]));
               p.canvasDone = true;
               await persist();
             }
@@ -377,9 +359,7 @@ export function createChannelSetup({
               setup?.canvas &&
               (await canvasHead(p.id)) !== p.operations.canvas
             )
-              throw new Error(
-                "Canvas changed after seeding; no more agents were added by this attempt.",
-              );
+              throw new Error(t(m["setup.canvasChangedAfter"]));
             for (const agent of setup?.agents ?? []) {
               if (agent === viewer || p.added.includes(agent)) continue;
               const member = await operation(`member:${agent}`, 9000, "", [

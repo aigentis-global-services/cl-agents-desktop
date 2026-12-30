@@ -10,6 +10,56 @@ import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
 import { usePanelTabHost } from "../panels/PanelWorkspace";
 import { type ChannelLabel, channelIcon } from "../channels/channel-icon";
 import type { AgentConversation } from "./service";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    communitySession: {
+      id: "agents.openedConversation.communitySession",
+      defaultMessage: "Community session",
+    },
+    thisPlace: {
+      id: "agents.openedConversation.thisPlace",
+      defaultMessage:
+        "This {place, select, community {community} thread {thread} other {channel}}",
+    },
+    lastActive: {
+      id: "agents.openedConversation.lastActive",
+      defaultMessage: "Last active {when}",
+    },
+    harnessSession: {
+      id: "agents.openedConversation.harnessSession",
+      defaultMessage: "{harness} session",
+    },
+    viewTranscriptName: {
+      id: "agents.openedConversation.viewTranscriptName",
+      defaultMessage: "View transcript: {name}",
+    },
+    viewTranscript: {
+      id: "agents.openedConversation.viewTranscript",
+      defaultMessage: "View transcript",
+    },
+    looking: {
+      id: "agents.openedConversation.looking",
+      defaultMessage: "Looking for a {harness} session…",
+    },
+    lookFailed: {
+      id: "agents.openedConversation.lookFailed",
+      defaultMessage: "Could not look for a {harness} session: {error}",
+    },
+    none: {
+      id: "agents.openedConversation.none",
+      defaultMessage: "No {harness} session here yet",
+    },
+    startsWhen: {
+      id: "agents.openedConversation.startsWhen",
+      defaultMessage:
+        "One starts when you mention the agent in this {place, select, community {community} thread {thread} other {channel}}.",
+    },
+  }),
+);
 
 type Saved = Readonly<
   Partial<ChannelLabel> & {
@@ -224,7 +274,7 @@ export function ConversationName({
       {Icon && <Icon size={16} className="shrink-0" aria-hidden="true" />}
       <span className="truncate">
         {session.community
-          ? "Community session"
+          ? t(txt.communitySession)
           : session.name || session.channelId.slice(0, 8)}
       </span>
     </span>
@@ -264,7 +314,7 @@ export function OpenedConversation({
       : "channel";
   return (
     <section aria-labelledby={id} className={styles.section}>
-      <InlineHeader id={id} title={`This ${place}`} />
+      <InlineHeader id={id} title={t(txt.thisPlace, { place })} />
       <SettingsGroup layout="form">
         {/* The detail sits with its row, as in a type's own session lists. */}
         <div className="grid gap-2">
@@ -280,36 +330,40 @@ export function OpenedConversation({
                     {[
                       status,
                       session.at &&
-                        `Last active ${formatItemTimestamp(session.at / 1000, { withTime: true })}`,
+                        t(txt.lastActive, {
+                          when: formatItemTimestamp(session.at / 1000, {
+                            withTime: true,
+                          }),
+                        }),
                     ]
                       .filter(Boolean)
-                      .join(" · ") || `${harness} session`}
+                      .join(" · ") || t(txt.harnessSession, { harness })}
                   </span>
                 </span>
                 <Button
                   variant="subtle"
                   size="sm"
-                  aria-label={`View transcript: ${session.name || session.channelId.slice(0, 8)}`}
+                  aria-label={t(txt.viewTranscriptName, {
+                    name: session.name || session.channelId.slice(0, 8),
+                  })}
                   onClick={onView}
                 >
-                  View transcript
+                  {t(txt.viewTranscript)}
                 </Button>
               </>
             ) : searching ? (
               <span role="status" className="text-body-sm text-subtle">
-                Looking for a {harness} session…
+                {t(txt.looking, { harness })}
               </span>
             ) : error ? (
               <span role="alert" className="text-body-sm">
-                Could not look for a {harness} session: {error}
+                {t(txt.lookFailed, { harness, error })}
               </span>
             ) : (
               <span className="grid gap-1">
-                <span className="text-label">
-                  No {harness} session here yet
-                </span>
+                <span className="text-label">{t(txt.none, { harness })}</span>
                 <span className="text-body-sm text-subtle">
-                  One starts when you mention the agent in this {place}.
+                  {t(txt.startsWhen, { place })}
                 </span>
               </span>
             )}

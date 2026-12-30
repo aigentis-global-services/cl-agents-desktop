@@ -6,6 +6,55 @@ import { nativeMediaUrl } from "../relay/native";
 import { connectCommunityTransport } from "../communities/connection";
 import { communityDestination } from "../communities/destination";
 import { avatarSource, legacyEmojiPicture } from "../../shared/avatar-source";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    httpsOnly: {
+      id: "profiles.avatar.error.https",
+      defaultMessage:
+        "Use an HTTPS image URL without credentials (up to 2,048 characters), or remove the avatar.",
+    },
+    formats: {
+      id: "profiles.avatar.error.format",
+      defaultMessage: "Choose a PNG, JPEG, GIF, WebP or HEIC image.",
+    },
+    tooLarge: {
+      id: "profiles.avatar.error.size",
+      defaultMessage: "Choose an image smaller than 50 MiB.",
+    },
+    noUploads: {
+      id: "profiles.avatar.error.noUploads",
+      defaultMessage: "Image uploads are unavailable on this connection.",
+    },
+    noImage: {
+      id: "profiles.avatar.error.noImage",
+      defaultMessage: "The server did not return an avatar image.",
+    },
+    noEmoji: {
+      id: "profiles.avatar.error.noEmojiImages",
+      defaultMessage: "Emoji images are unavailable in this browser.",
+    },
+    chooseEmoji: {
+      id: "profiles.avatar.error.chooseEmoji",
+      defaultMessage: "Choose an emoji and a background color.",
+    },
+    prepareEmoji: {
+      id: "profiles.avatar.error.prepareEmoji",
+      defaultMessage: "Could not prepare the emoji image.",
+    },
+    noCrop: {
+      id: "profiles.avatar.error.noCrop",
+      defaultMessage: "Image cropping is unavailable in this browser.",
+    },
+    cropFailed: {
+      id: "profiles.avatar.error.cropFailed",
+      defaultMessage: "Could not crop the image.",
+    },
+  }),
+);
 
 /** Shared save policy; display-only inherited artwork may still fail validation. */
 export function avatarPictureError(value: string): string | undefined {
@@ -14,7 +63,7 @@ export function avatarPictureError(value: string): string | undefined {
     (value.length <= 2048 && avatarSource(value)?.startsWith("https://"))
   )
     return undefined;
-  return "Use an HTTPS image URL without credentials (up to 2,048 characters), or remove the avatar.";
+  return activeIntl().formatMessage(copy.httpsOnly);
 }
 
 /** A personal profile also saves the classic app's emoji SVG as-is: Colmenis mobile still
@@ -50,20 +99,20 @@ export async function uploadAvatar(
   progress?: UploadProgress,
 ): Promise<string> {
   if (!/^image\/(png|jpeg|gif|webp|heic|heif)$/.test(file.type))
-    throw new Error("Choose a PNG, JPEG, GIF, WebP or HEIC image.");
+    throw new Error(activeIntl().formatMessage(copy.formats));
   if (!file.size || file.size > 50 * 1024 * 1024)
-    throw new Error("Choose an image smaller than 50 MiB.");
+    throw new Error(activeIntl().formatMessage(copy.tooLarge));
   const transport = await connectCommunityTransport(
     communityDestination(community).id,
     signal,
   );
   if (!transport.uploadAttachment)
-    throw new Error("Image uploads are unavailable on this connection.");
+    throw new Error(activeIntl().formatMessage(copy.noUploads));
   const prepared = await prepareAttachment(file, signal, true);
   const result = await transport.uploadAttachment(prepared, signal, progress);
   signal.throwIfAborted();
   if (!result.type.startsWith("image/") || !avatarSource(result.url))
-    throw new Error("The server did not return an avatar image.");
+    throw new Error(activeIntl().formatMessage(copy.noImage));
   return result.url;
 }
 
@@ -87,7 +136,7 @@ export function paintEmojiAvatar(
     willReadFrequently: true,
   });
   if (!context || !probe)
-    throw new Error("Emoji images are unavailable in this browser.");
+    throw new Error(activeIntl().formatMessage(copy.noEmoji));
   // Measure the artwork once, then paint it at the font size that fits, so
   // even a zoomed emoji is drawn at full resolution.
   const paint = (
@@ -147,7 +196,7 @@ export async function emojiAvatar(
     emoji.length > 64 ||
     (color !== "transparent" && !/^#[0-9a-f]{6}$/i.test(color))
   )
-    throw new Error("Choose an emoji and a background color.");
+    throw new Error(activeIntl().formatMessage(copy.chooseEmoji));
   const canvas = document.createElement("canvas");
   paintEmojiAvatar(canvas, emoji, color, scale, offset, x);
   const blob = await new Promise<Blob>((resolve, reject) =>
@@ -155,7 +204,7 @@ export async function emojiAvatar(
       (value) =>
         value
           ? resolve(value)
-          : reject(new Error("Could not prepare the emoji image.")),
+          : reject(new Error(activeIntl().formatMessage(copy.prepareEmoji))),
       "image/png",
     ),
   );
@@ -197,14 +246,15 @@ export async function croppedAvatar(
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 512;
   const context = canvas.getContext("2d");
-  if (!context)
-    throw new Error("Image cropping is unavailable in this browser.");
+  if (!context) throw new Error(activeIntl().formatMessage(copy.noCrop));
   context.imageSmoothingQuality = "high";
   context.drawImage(image, left * 512, top * 512, width * 512, height * 512);
   const blob = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(
       (value) =>
-        value ? resolve(value) : reject(new Error("Could not crop the image.")),
+        value
+          ? resolve(value)
+          : reject(new Error(activeIntl().formatMessage(copy.cropFailed))),
       "image/png",
     ),
   );

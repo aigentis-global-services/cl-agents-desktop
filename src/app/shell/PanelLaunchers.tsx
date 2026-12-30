@@ -1,7 +1,19 @@
 import { IconButton } from "../../shared/design-system/ui/IconButton";
+import { activeIntl } from "../../i18n/intl";
 import { Component, useState, type ReactNode } from "react";
 import { SidebarIcon } from "../../shared/design-system/icons/index";
 import type { RegisteredPanel } from "../../features/panels/service";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+
+const copy = plain(
+  defineMessages({
+    unavailable: {
+      id: "shell.panel.unavailable",
+      defaultMessage: "{title} controls unavailable",
+    },
+  }),
+);
 
 export function PanelLaunchers({
   panels,
@@ -66,7 +78,9 @@ class ToolbarBoundary extends Component<
   render() {
     return this.state.failed ? (
       <span role="status" className="text-caption text-secondary">
-        {this.props.title} controls unavailable
+        {activeIntl().formatMessage(copy.unavailable, {
+          title: this.props.title,
+        })}
       </span>
     ) : (
       this.props.children

@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import {
   createContext,
   useCallback,
@@ -271,8 +272,8 @@ export function RegionChannelGroup(props: SoloChannelGroupProps) {
     <IconButton
       size="compact"
       data-solo-channel-new-task=""
-      aria-label={`New task in ${channel.name}`}
-      title="New task"
+      aria-label={t(m["region.newTaskIn"], { name: channel.name })}
+      title={t(m["common.newTask"])}
       icon={<PlusIcon size={15} strokeWidth={2.5} />}
       onClick={newTask}
     />
@@ -367,7 +368,7 @@ export function RegionChannelGroup(props: SoloChannelGroupProps) {
                 session={session}
                 trigger={trigger}
                 size="compact"
-                label={`Actions for ${channel.name}`}
+                label={t(m["common.actionsFor"], { name: channel.name })}
                 openDetails={() => void openDetails()}
                 leadingAction={
                   leading && (
@@ -377,7 +378,11 @@ export function RegionChannelGroup(props: SoloChannelGroupProps) {
                   )
                 }
                 startChat={
-                  newTask && <MenuItem onClick={newTask}>New task</MenuItem>
+                  newTask && (
+                    <MenuItem onClick={newTask}>
+                      {t(m["common.newTask"])}
+                    </MenuItem>
+                  )
                 }
                 afterDetails={(close) =>
                   props.headerMenuActions?.map((action) => {

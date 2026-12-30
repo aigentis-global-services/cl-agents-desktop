@@ -98,6 +98,79 @@ import { conversationOpener } from "../agents/routes";
 import { colmenisLinkTarget } from "../../features/navigation/colmenis-links";
 import type { NavigationScope } from "../../features/navigation/targets";
 import { avatarMedia } from "../../shared/avatar-source";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+import { formatDate } from "../../i18n/format";
+import { richMessage } from "../../shared/rich-message";
+
+const messages = plain(
+  defineMessages({
+    unsupported: {
+      id: "profilePanel.unsupported",
+      defaultMessage: "Unsupported profile.",
+    },
+    connect: {
+      id: "profilePanel.connect",
+      defaultMessage: "Connect to a community to view this profile.",
+    },
+    unsaved: {
+      id: "profilePanel.unsavedChanges",
+      defaultMessage: "Your unsaved changes to {name} will be lost.",
+    },
+    unknownAgent: {
+      id: "profilePanel.unknownAgent",
+      defaultMessage: "Unknown agent",
+    },
+    details: { id: "profilePanel.details", defaultMessage: "Profile details" },
+    avatar: { id: "profilePanel.avatarAlt", defaultMessage: "{name} avatar" },
+    verifiedBy: {
+      id: "profilePanel.verifiedBy",
+      defaultMessage: "Name verified by {issuer}",
+    },
+    cachedFrom: {
+      id: "profilePanel.cachedVerification",
+      defaultMessage: "Cached verification from {issuer}",
+    },
+    online: { id: "profilePanel.online", defaultMessage: "Online" },
+    away: { id: "profilePanel.away", defaultMessage: "Away" },
+    offline: { id: "profilePanel.offline", defaultMessage: "Offline" },
+    updateStatus: {
+      id: "profilePanel.updateStatus",
+      defaultMessage: "Update status",
+    },
+    setStatus: { id: "profilePanel.setStatus", defaultMessage: "Set a status" },
+    message: { id: "profilePanel.message", defaultMessage: "Message" },
+    edit: { id: "profilePanel.editProfile", defaultMessage: "Edit profile" },
+    info: { id: "profilePanel.info", defaultMessage: "Info" },
+    channels: { id: "profilePanel.channels", defaultMessage: "Channels" },
+    sections: {
+      id: "profilePanel.sections",
+      defaultMessage: "Profile sections",
+    },
+    lastVerified: {
+      id: "profilePanel.lastVerified",
+      defaultMessage:
+        "Last verified <time>{date}</time>. {cached, select, yes {Cached evidence; reconnect to check for updates. } other {}}This verifies the name and public key at that time, and does not confirm current account access or current issuer endorsement.",
+    },
+    unixTime: {
+      id: "profilePanel.unixTime",
+      defaultMessage: "Unix time {time}",
+    },
+    publicKey: { id: "profilePanel.publicKey", defaultMessage: "Public key" },
+    copyNpub: { id: "profilePanel.copyNpub", defaultMessage: "Copy npub" },
+    loading: { id: "profilePanel.loading", defaultMessage: "Loading profile…" },
+    loadFailed: {
+      id: "profilePanel.loadFailed",
+      defaultMessage: "Could not load this profile.",
+    },
+    ownerUnconfirmed: {
+      id: "profilePanel.ownerUnconfirmed",
+      defaultMessage: "Could not confirm who manages this agent.",
+    },
+    retry: { id: "profilePanel.retry", defaultMessage: "Retry profile" },
+  }),
+);
 
 const noSubscribe = () => () => {};
 const emptyAgentTypes = Object.freeze([]);
@@ -209,9 +282,9 @@ export function ProfilePanel({
   const pubkey = profilePanelKey(target) ?? activityKey;
   const owned = useAgent(agents, pubkey ?? "");
   const pane = useContext(PanelPane);
-  if (!pubkey) return <p>Unsupported profile.</p>;
+  if (!pubkey) return <p>{activeIntl().formatMessage(messages.unsupported)}</p>;
   if (connection.status !== "ready")
-    return <p>Connect to a community to view this profile.</p>;
+    return <p>{activeIntl().formatMessage(messages.connect)}</p>;
   // An agent's activity opens a turn's conversation in this community, as a
   // link in this panel does: beside it when it sits in a pane.
   const openConversation = conversationOpener(
@@ -382,7 +455,9 @@ function OwnedAgentProfile({
       />
       {leaving && (
         <DiscardChanges
-          description={`Your unsaved changes to ${owned.agent.name} will be lost.`}
+          description={activeIntl().formatMessage(messages.unsaved, {
+            name: owned.agent.name,
+          })}
           onKeep={() => setLeaving(undefined)}
           onDiscard={() => {
             setLeaving(undefined);
@@ -600,7 +675,9 @@ function ProfileDetails({
   const name = identityName(
     pubkey,
     profile?.name ??
-      (displayAgent ? "Unknown agent" : (formatPublicKey(pubkey) ?? pubkey)),
+      (displayAgent
+        ? activeIntl().formatMessage(messages.unknownAgent)
+        : (formatPublicKey(pubkey) ?? pubkey)),
   );
   // The verification line carries the check, so it keeps the handle when the
   // name already is it.
@@ -663,7 +740,7 @@ function ProfileDetails({
     <section
       ref={region}
       data-colmenis-ui=""
-      aria-label="Profile details"
+      aria-label={activeIntl().formatMessage(messages.details)}
       tabIndex={-1}
       className={styles.root}
       // Over a conversation, it draws to its sheet's edges, under the header.
@@ -678,7 +755,7 @@ function ProfileDetails({
               agentPubkey={pubkey}
               channelId={context?.channelId}
               src={picture}
-              alt={`${name} avatar`}
+              alt={activeIntl().formatMessage(messages.avatar, { name })}
               fallback={name}
               size="fill"
               shape={displayAgent ? "squircle" : "circle"}
@@ -706,8 +783,12 @@ function ProfileDetails({
             {profile?.verified && (
               <p className="text-body-sm text-secondary">
                 {profile.verified.status === "checked"
-                  ? `Name verified by ${profile.verified.issuerLabel}`
-                  : `Cached verification from ${profile.verified.issuerLabel}`}{" "}
+                  ? activeIntl().formatMessage(messages.verifiedBy, {
+                      issuer: profile.verified.issuerLabel,
+                    })
+                  : activeIntl().formatMessage(messages.cachedFrom, {
+                      issuer: profile.verified.issuerLabel,
+                    })}{" "}
                 {otherName !== `@${profile.verified.username}` &&
                   `· @${profile.verified.username}`}
               </p>
@@ -715,9 +796,11 @@ function ProfileDetails({
             {presence !== "unknown" && (
               <p className="text-body-sm text-primary">
                 {
-                  { online: "Online", away: "Away", offline: "Offline" }[
-                    presence
-                  ]
+                  {
+                    online: activeIntl().formatMessage(messages.online),
+                    away: activeIntl().formatMessage(messages.away),
+                    offline: activeIntl().formatMessage(messages.offline),
+                  }[presence]
                 }
               </p>
             )}
@@ -737,7 +820,9 @@ function ProfileDetails({
                   aria-haspopup="dialog"
                   onClick={() => statusEditor.open()}
                 >
-                  {userStatus ? "Update status" : "Set a status"}
+                  {userStatus
+                    ? activeIntl().formatMessage(messages.updateStatus)
+                    : activeIntl().formatMessage(messages.setStatus)}
                 </Button>
               )}
               {canMessage && (
@@ -747,7 +832,7 @@ function ProfileDetails({
                   loading={openingMessage}
                   onClick={() => void openMessage()}
                 >
-                  Message
+                  {activeIntl().formatMessage(messages.message)}
                 </Button>
               )}
               {canEdit && (
@@ -756,7 +841,7 @@ function ProfileDetails({
                   variant={picture ? "glass" : "subtle"}
                   onClick={editProfile}
                 >
-                  Edit profile
+                  {activeIntl().formatMessage(messages.edit)}
                 </Button>
               )}
             </div>
@@ -771,11 +856,14 @@ function ProfileDetails({
           value={selectedTab}
           onValueChange={setTab}
           items={[
-            { value: "info", label: "Info" },
+            { value: "info", label: activeIntl().formatMessage(messages.info) },
             ...sections.map(({ value, label }) => ({ value, label })),
-            { value: "channels", label: "Channels" },
+            {
+              value: "channels",
+              label: activeIntl().formatMessage(messages.channels),
+            },
           ]}
-          label="Profile sections"
+          label={activeIntl().formatMessage(messages.sections)}
           variant="panel"
           renderPanel={(selected) => (
             <div
@@ -792,24 +880,33 @@ function ProfileDetails({
                     {profile?.verified && (
                       <SettingsGroup>
                         <PreferenceRow
-                          title={`Name verified by ${profile.verified.issuerLabel}`}
-                          subtitle={
-                            <>
-                              Last verified{" "}
-                              <time dateTime={verificationIso}>
-                                {verificationIso
-                                  ? verificationDate?.toLocaleString()
-                                  : `Unix time ${profile.verified.verifiedAt}`}
-                              </time>
-                              .{" "}
-                              {profile.verified.status === "cached"
-                                ? "Cached evidence; reconnect to check for updates. "
-                                : ""}
-                              This verifies the name and public key at that
-                              time, and does not confirm current account access
-                              or current issuer endorsement.
-                            </>
-                          }
+                          title={activeIntl().formatMessage(
+                            messages.verifiedBy,
+                            { issuer: profile.verified.issuerLabel },
+                          )}
+                          subtitle={richMessage(messages.lastVerified, {
+                            time: (chunks) => (
+                              <time dateTime={verificationIso}>{chunks}</time>
+                            ),
+                            date:
+                              verificationIso && verificationDate
+                                ? formatDate(verificationDate, {
+                                    year: "numeric",
+                                    month: "numeric",
+                                    day: "numeric",
+                                    hour: "numeric",
+                                    minute: "numeric",
+                                    second: "numeric",
+                                  })
+                                : activeIntl().formatMessage(
+                                    messages.unixTime,
+                                    { time: profile.verified.verifiedAt },
+                                  ),
+                            cached:
+                              profile.verified.status === "cached"
+                                ? "yes"
+                                : "no",
+                          })}
                         />
                       </SettingsGroup>
                     )}
@@ -828,9 +925,9 @@ function ProfileDetails({
                       </div>
                     )}
                     <ProfileCopyField
-                      label="Public key"
+                      label={activeIntl().formatMessage(messages.publicKey)}
                       value={npub}
-                      copyLabel="Copy npub"
+                      copyLabel={activeIntl().formatMessage(messages.copyNpub)}
                     >
                       <code className={styles.keyValue}>{npub}</code>
                     </ProfileCopyField>
@@ -845,14 +942,18 @@ function ProfileDetails({
                     <ProfilePublicMetadata nip05={profile?.nip05} />
                     {status === "loading"
                       ? (!profile || (profile.verified && retrying)) && (
-                          <p role="status">Loading profile…</p>
+                          <p role="status">
+                            {activeIntl().formatMessage(messages.loading)}
+                          </p>
                         )
                       : readFailed && (
-                          <p role="alert">Could not load this profile.</p>
+                          <p role="alert">
+                            {activeIntl().formatMessage(messages.loadFailed)}
+                          </p>
                         )}
                     {ownerUnconfirmed && (
                       <p role="alert">
-                        Could not confirm who manages this agent.
+                        {activeIntl().formatMessage(messages.ownerUnconfirmed)}
                       </p>
                     )}
                     {offerRetry && (
@@ -867,7 +968,7 @@ function ProfileDetails({
                           retry((value) => value + 1);
                         }}
                       >
-                        Retry profile
+                        {activeIntl().formatMessage(messages.retry)}
                       </Button>
                     )}
                   </>,

@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import type { Conversation } from "../../features/conversation/service";
 import { prepareSoloMove } from "../../features/channel-navigation/solo-navigation";
 import { useSoloNavigation } from "../../features/channel-navigation/solo-navigation-react";
@@ -138,18 +139,18 @@ export function SoloToolbar({
           shape="capsule"
           onClick={() => soloNavigationFor(session)?.reveal(channel.id)}
         >
-          In {region.title}
+          {t(m["soloHeading.in"], { title: region.title })}
         </Button>
       )}
       {channel.archived ? (
-        <span>Archived</span>
+        <span>{t(m["common.archived"])}</span>
       ) : (
         <>
           {!membershipInHeader && (
             <ChannelMembersButton
               session={session}
               channelId={channel.id}
-              label="Share access"
+              label={t(m["common.shareAccess"])}
               owner={owner}
               navigator={navigator}
               signal={signal}
@@ -167,20 +168,20 @@ export function SoloToolbar({
                 hint="familiar"
                 ref={actionsTrigger}
                 size="toolbar"
-                aria-label="Chat actions"
-                title="Chat actions"
+                aria-label={t(m["soloHeading.chatActions"])}
+                title={t(m["soloHeading.chatActions"])}
                 icon={<DotsThreeIcon size="1rem" aria-hidden="true" />}
               />
             }
           />
-          <MenuPopup aria-label="Chat actions" align="end">
+          <MenuPopup aria-label={t(m["soloHeading.chatActions"])} align="end">
             {onOpen && (
               <>
                 <MenuItem onClick={onOpen}>
                   <MenuIcon>
                     <ArrowSquareOutIcon size={14} />
                   </MenuIcon>
-                  Open in main view
+                  {t(m["soloHeading.openMain"])}
                 </MenuItem>
                 <MenuSeparator />
               </>
@@ -240,7 +241,7 @@ export function SoloToolbar({
           close={() => setCreatingWorkspace(false)}
           create={(section) => {
             if (!preferences.writable || prepareSoloMove(session, channel.id))
-              throw new Error("Workspaces are unavailable. Try again.");
+              throw new Error(t(m["soloHeading.workspacesUnavailable"]));
             const moving = preferences.createAndAssign(channel.id, section);
             onMove(moving);
             return moving;
@@ -250,7 +251,7 @@ export function SoloToolbar({
       )}
       {readError && (
         <ToastNotice
-          title="Read state couldn’t be saved"
+          title={t(m["soloHeading.readFailed"])}
           description={readError}
           onDismiss={() => setReadError(undefined)}
         />
@@ -314,7 +315,7 @@ export function useSoloMoveRecovery(session: RelaySession) {
       tracked.has(channelId) && (
         <ToastNotice
           key={`${id}:${error}`}
-          title="Chat wasn’t moved"
+          title={t(m["soloHeading.notMoved"])}
           description={error}
           onDismiss={() => {
             preferences.dismissMoveError(channelId);
@@ -329,7 +330,7 @@ export function useSoloMoveRecovery(session: RelaySession) {
               track(channelId, preferences.retryMove(channelId))
             }
           >
-            Retry move
+            {t(m["common.retryMove"])}
           </Button>
         </ToastNotice>
       ),

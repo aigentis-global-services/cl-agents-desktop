@@ -1,4 +1,29 @@
 import type { NotificationCategory } from "./preferences";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    direct: {
+      id: "notifications.category.direct",
+      defaultMessage: "Direct messages",
+    },
+    mention: { id: "notifications.sound.mention", defaultMessage: "@Mentions" },
+    thread: {
+      id: "notifications.category.thread",
+      defaultMessage: "Thread replies",
+    },
+    agent: {
+      id: "notifications.category.agent",
+      defaultMessage: "Solo chat completions",
+    },
+    failed: {
+      id: "notifications.sound.loadFailed",
+      defaultMessage: "Could not load notification sound",
+    },
+  }),
+);
 
 /** Bundled alert sounds under public/sounds, shared with the reference client. */
 export const SOUND_NAMES = [
@@ -37,10 +62,18 @@ export const DEFAULT_CATEGORY_SOUNDS: CategorySounds = Object.freeze({
 
 /** Row copy and recommendations reuse the reference client's event rows. */
 export const CATEGORY_SOUND_LABELS: Record<NotificationCategory, string> = {
-  direct: "Direct messages",
-  mention: "@Mentions",
-  thread: "Thread replies",
-  agent: "Solo chat completions",
+  get direct() {
+    return activeIntl().formatMessage(copy.direct);
+  },
+  get mention() {
+    return activeIntl().formatMessage(copy.mention);
+  },
+  get thread() {
+    return activeIntl().formatMessage(copy.thread);
+  },
+  get agent() {
+    return activeIntl().formatMessage(copy.agent);
+  },
 };
 export const RECOMMENDED_SOUND_BY_CATEGORY: Record<
   NotificationCategory,
@@ -120,7 +153,7 @@ export function createNotificationSoundPlayback(
       context.resume().then(() => clearTimeout(startupTimeout)),
       fetch(`/sounds/${name}.mp3`, { signal: controller.signal }),
     ]);
-    if (!response.ok) throw new Error("Could not load notification sound");
+    if (!response.ok) throw new Error(activeIntl().formatMessage(copy.failed));
     const buffer = await context.decodeAudioData(await response.arrayBuffer());
     if (controller.signal.aborted) return;
     source = context.createBufferSource();

@@ -4,6 +4,15 @@ import { CaretDownIcon, CircleNotchIcon, CheckIcon } from "../icons";
 import { Field } from "./Field";
 import { InputGroup } from "./InputGroup";
 import { IconButton } from "./IconButton";
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    search: { id: "common.combobox.search", defaultMessage: "Search" },
+  }),
+);
 
 /** Shared presentation; callers retain filtering, custom values and async work. */
 function Control({
@@ -129,8 +138,8 @@ function Search() {
   return (
     <div className="p-2">
       <BaseCombobox.Input
-        aria-label="Search"
-        placeholder="Search"
+        aria-label={activeIntl().formatMessage(copy.search)}
+        placeholder={activeIntl().formatMessage(copy.search)}
         data-colmenis-ui=""
         className="colmenis-input"
         autoCorrect="off"

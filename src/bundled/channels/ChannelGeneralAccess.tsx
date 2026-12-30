@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import {
   useCallback,
   useEffect,
@@ -27,10 +28,10 @@ import {
 import styles from "./ChannelMembersDialog.module.css";
 import { privacyConsequence } from "./ChannelPrivacyConfirmation";
 import {
-  SOLO_ACCESS_DISCLOSURE,
-  soloLabels,
+  soloAccessDisclosure,
   soloRetainedAccessWarning,
-} from "../../features/solo/labels";
+} from "../../features/solo/disclosure";
+import { soloLabels } from "../../features/solo/labels";
 import {
   generalAccessOptions,
   generalAccessPolicy,
@@ -77,9 +78,12 @@ export function ChannelGeneralAccess({
   // calling the membership/write-gated channel-details capability.
   if (channel?.readOnly)
     return (
-      <section aria-label="General access" className={styles.generalAccess}>
+      <section
+        aria-label={t(m["access.general"])}
+        className={styles.generalAccess}
+      >
         <h3 className={`${styles.groupHeading} pb-2 text-caption text-subtle`}>
-          General
+          {t(m["access.generalHeading"])}
         </h3>
         <div className={styles.accessRow}>
           <span className={styles.accessIcon} aria-hidden="true">
@@ -93,17 +97,19 @@ export function ChannelGeneralAccess({
           <div className={styles.accessAudience}>
             <p className="text-body-sm">
               {channel.visibility === "public"
-                ? "Anyone in the community can read."
+                ? t(m["access.readCommunity"])
                 : channel.visibility === "private"
-                  ? `Only ${place} members can read.`
-                  : "Reading access could not be confirmed."}
+                  ? t(m["access.readPrivate"], { place })
+                  : t(m["access.readUnconfirmed"])}
             </p>
             <p className="text-caption text-subtle">
               {channel.viewerRole === "guest" || channel.joinRole === "guest"
-                ? "Viewing only. Ask an owner or admin to participate."
+                ? t(m["access.viewingOnly"])
                 : channel.joinRole === "member"
-                  ? `New people can participate. People already in the ${policy?.subject ?? "channel"} keep their access.`
-                  : "New people’s access could not be confirmed."}
+                  ? t(m["access.newCanParticipate"], {
+                      place: policy?.subject ?? "channel",
+                    })
+                  : t(m["access.newUnconfirmed"])}
             </p>
           </div>
         </div>
@@ -258,7 +264,9 @@ function ChannelGeneralAccessEditor({
     if (check) section.current?.focus();
     busy.current = true;
     setPending(true);
-    setStatus(check ? "Checking save status…" : "Saving access…");
+    setStatus(
+      check ? t(m["access.checkingStatus"]) : t(m["access.savingAccess"]),
+    );
     setError("");
     // The choices lock while saving; keep keyboard focus in the access region.
     origin.current = section.current;
@@ -268,7 +276,7 @@ function ChannelGeneralAccessEditor({
       else if (base && choice)
         await capability.save(base, choice, controller.signal);
       if (!controller.signal.aborted) {
-        setStatus("Access updated");
+        setStatus(t(m["access.updated"]));
         await load(controller.signal);
       }
     } catch (reason) {
@@ -287,12 +295,12 @@ function ChannelGeneralAccessEditor({
     <>
       <section
         ref={section}
-        aria-label="General access"
+        aria-label={t(m["access.general"])}
         tabIndex={-1}
         className={styles.generalAccess}
       >
         <h3 className={`${styles.groupHeading} pb-2 text-caption text-subtle`}>
-          General
+          {t(m["access.generalHeading"])}
         </h3>
         <div className={styles.accessControl}>
           <div className={styles.accessIdentity}>
@@ -316,21 +324,21 @@ function ChannelGeneralAccessEditor({
             <div className={styles.accessSummary}>
               <p className="text-body-sm">
                 {access === "private"
-                  ? "Only people you add"
+                  ? t(m["access.onlyAdded"])
                   : access
-                    ? "Anyone in the community"
-                    : "General access"}
+                    ? t(m["access.anyoneCommunity"])
+                    : t(m["access.general"])}
               </p>
               <p className="text-caption text-subtle">
                 {access === "public"
-                  ? "New people can participate."
+                  ? t(m["access.newCanParticipateShort"])
                   : access === "view-only"
-                    ? "New people can only view."
+                    ? t(m["access.newCanView"])
                     : access === "private"
-                      ? "Existing members keep their access."
+                      ? t(m["access.existingKeep"])
                       : loading
-                        ? "Checking current access…"
-                        : "Current access could not be confirmed."}
+                        ? t(m["access.checkingCurrent"])
+                        : t(m["access.currentUnconfirmed"])}
               </p>
             </div>
           </div>
@@ -339,12 +347,16 @@ function ChannelGeneralAccessEditor({
               variant="compact"
               align="end"
               size="sm"
-              label="General access"
+              label={t(m["access.general"])}
               value={access}
               valueLabel={
-                restrictPublic && access === "public" ? "Public" : undefined
+                restrictPublic && access === "public"
+                  ? t(m["access.public"])
+                  : undefined
               }
-              placeholder={loading ? "Loading access…" : "Access unavailable"}
+              placeholder={
+                loading ? t(m["access.loading"]) : t(m["access.unavailable"])
+              }
               disabled={locked}
               groups={[
                 {
@@ -379,15 +391,15 @@ function ChannelGeneralAccessEditor({
         </div>
         {choice && base && (
           <AlertDialog
-            title="Change general access?"
+            title={t(m["access.changeTitle"])}
             description={[
               solo && choice.visibility === "public"
-                ? SOLO_ACCESS_DISCLOSURE
+                ? soloAccessDisclosure()
                 : choice.visibility !== base.visibility
                   ? policy
                     ? policy.visibilityDescription(choice.visibility)
                     : solo
-                      ? "Only chat members will have access."
+                      ? t(m["access.chatMembersOnly"])
                       : privacyConsequence(choice.visibility)
                   : "",
               (solo || policy) && choice.visibility === "private"
@@ -401,17 +413,20 @@ function ChannelGeneralAccessEditor({
               access === "public" &&
               choice.visibility === "public" &&
               choice.joinRole === "guest"
-                ? "People already in the chat keep their access."
+                ? t(m["access.chatKeepAccess"])
                 : "",
               restrictPublic && access === "public"
-                ? "You won’t be able to switch back to Public here."
+                ? t(m["access.noSwitchBack"])
                 : "",
               // The relay keeps the flag but refuses changing it on a private channel.
               choice.visibility === "private" && autoJoin
-                ? "It’s a starter channel, so new members will be added to it again if it’s made public. To stop that, turn off Starter channel for new members in Settings first."
+                ? t(m["access.starterWarning"])
                 : "",
               !solo && choice.visibility === "public"
-                ? `New people will ${choice.joinRole === "guest" ? "only be able to view" : "be able to participate"}. People already in the ${place} keep their access.`
+                ? t(m["access.newWillBe"], {
+                    mode: choice.joinRole === "guest" ? "view" : "participate",
+                    place,
+                  })
                 : "",
             ]
               .filter(Boolean)
@@ -422,14 +437,14 @@ function ChannelGeneralAccessEditor({
             actions={
               <>
                 <Button ref={cancel} onClick={() => setChoice(undefined)}>
-                  Cancel
+                  {t(m["common.cancel"])}
                 </Button>
                 <Button
                   variant="prominent"
                   disabled={locked || !policyAllowsChoice}
                   onClick={() => void apply()}
                 >
-                  Change access
+                  {t(m["access.change"])}
                 </Button>
               </>
             }
@@ -441,7 +456,7 @@ function ChannelGeneralAccessEditor({
       </section>
       {(error || attempt?.status === "unconfirmed") && (
         <fieldset
-          aria-label="General access recovery"
+          aria-label={t(m["access.recovery"])}
           className={styles.accessFeedback}
         >
           {error && (
@@ -452,14 +467,13 @@ function ChannelGeneralAccessEditor({
           {attempt?.status === "unconfirmed" ? (
             <>
               <p role="status" className="text-body-sm">
-                The change may have been saved. Check its status before trying
-                again. Checking never resends it.
+                {t(m["access.unconfirmed"])}
               </p>
               <Button
                 disabled={loading || pending}
                 onClick={() => void apply(true)}
               >
-                Check save status
+                {t(m["common.checkSaveStatus"])}
               </Button>
             </>
           ) : (
@@ -471,7 +485,7 @@ function ChannelGeneralAccessEditor({
                   if (lifetime.current) void load(lifetime.current.signal);
                 }}
               >
-                Reload access
+                {t(m["access.reload"])}
               </Button>
             )
           )}

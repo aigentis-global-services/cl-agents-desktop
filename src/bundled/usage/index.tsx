@@ -5,13 +5,22 @@ import type { Navigation } from "../../features/navigation/controller";
 import type { RelayData } from "../../features/relay/service";
 import { ChartBarIcon } from "../../shared/design-system/icons";
 import { UsagePage } from "./UsagePage";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    title: { id: "usage.title", defaultMessage: "Usage" },
+  }),
+);
 
 export const inject = ["settingsCards", "agents", "navigation", "relay"];
 export const apply: PluginModule["apply"] = (ctx) => {
   const { agents, navigation, relay } = ctx;
   ctx.settingsCards.register({
     id: "usage",
-    title: "Usage",
+    title: activeIntl().formatMessage(messages.title),
     icon: ChartBarIcon,
     group: "Plugins",
     component: () => (

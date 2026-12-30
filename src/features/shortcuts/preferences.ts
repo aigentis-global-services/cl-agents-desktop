@@ -1,5 +1,23 @@
 /** Host-owned, device-local shortcut rebinds. Never depends on plugin/relay readiness. */
 import { isKeyBinding, type KeyBinding } from "./bindings";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    restore: {
+      id: "shortcuts.error.restore",
+      defaultMessage:
+        "Custom shortcuts could not be restored. Defaults are active; change a shortcut to try saving again.",
+    },
+    save: {
+      id: "shortcuts.error.save",
+      defaultMessage:
+        "Your shortcuts are active, but could not be saved on this device. Try again.",
+    },
+  }),
+);
 
 export const SHORTCUT_BINDINGS_KEY = "colmenis-shortcut-bindings.v1";
 export type ShortcutOverrides = Readonly<Record<string, KeyBinding>>;
@@ -8,10 +26,8 @@ export interface ShortcutBindingsSnapshot {
   readonly error: string | null;
 }
 
-const RESTORE_ERROR =
-  "Custom shortcuts could not be restored. Defaults are active; change a shortcut to try saving again.";
-const SAVE_ERROR =
-  "Your shortcuts are active, but could not be saved on this device. Try again.";
+const restoreError = () => activeIntl().formatMessage(copy.restore);
+const saveError = () => activeIntl().formatMessage(copy.save);
 
 const freezeBinding = ({
   key,
@@ -83,7 +99,7 @@ export function createShortcutBindings(
         error: null,
       });
     } catch {
-      publish({ overrides: NO_OVERRIDES, error: RESTORE_ERROR });
+      publish({ overrides: NO_OVERRIDES, error: restoreError() });
     }
   };
   // The change applies in memory even when the save fails; the page offers a retry.
@@ -98,7 +114,7 @@ export function createShortcutBindings(
         );
       else host.localStorage.removeItem(SHORTCUT_BINDINGS_KEY);
     } catch {
-      error = SAVE_ERROR;
+      error = saveError();
     }
     publish({ overrides, error });
   };

@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { useLayoutEffect, useState, type ReactNode } from "react";
 import {
   readView,
@@ -110,7 +111,7 @@ export function ResizableSidebar({
         min={SIDEBAR_MIN_WIDTH}
         max={SIDEBAR_MAX_WIDTH}
         reset={() => resize(SIDEBAR_DEFAULT_WIDTH)}
-        label="Resize sidebar"
+        label={t(m["sidebar.resize"])}
         className={styles.handle}
       />
     </>

@@ -21,6 +21,35 @@ import { useTargetOpener } from "../conversation/opener";
 import { Button } from "../../shared/design-system/ui/Button";
 import { combineStatuses, linkPreviewStatus } from "./link-preview-status";
 import styles from "./LinkPreviews.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    setupTitle: {
+      id: "messages.linkPreviews.setupTitle",
+      defaultMessage: "Set up {title} for previews",
+    },
+    openSettings: {
+      id: "messages.linkPreviews.openSettings",
+      defaultMessage: "{host} · Open Settings",
+    },
+    label: {
+      id: "messages.linkPreviews.label",
+      defaultMessage: "Link previews",
+    },
+    fewer: {
+      id: "messages.linkPreviews.fewer",
+      defaultMessage: "Show fewer previews",
+    },
+    more: {
+      id: "messages.linkPreviews.more",
+      defaultMessage:
+        "Show {count} more {count, plural, one {preview} other {previews}}",
+    },
+  }),
+);
 
 /** A message shows this many cards before the rest fold behind one button. */
 export const FOLD_AFTER = 3;
@@ -92,8 +121,12 @@ function LinkPreviewSetup({
       onClick={onOpenSettings}
       data-link-preview-setup
     >
-      <span className={styles.setupTitle}>Set up {title} for previews</span>{" "}
-      <span className={styles.setupDetail}>{host} · Open Settings</span>
+      <span className={styles.setupTitle}>
+        {activeIntl().formatMessage(uiText.setupTitle, { title })}
+      </span>{" "}
+      <span className={styles.setupDetail}>
+        {activeIntl().formatMessage(uiText.openSettings, { host })}
+      </span>
     </button>
   );
 }
@@ -225,7 +258,7 @@ export function LinkPreviews({
       ref={container}
       className={styles.previews}
       role="group"
-      aria-label="Link previews"
+      aria-label={activeIntl().formatMessage(uiText.label)}
       tabIndex={-1}
       data-link-previews={cards.length ? "" : undefined}
     >
@@ -279,8 +312,8 @@ export function LinkPreviews({
           onClick={() => setOpen((value) => !value)}
         >
           {open
-            ? "Show fewer previews"
-            : `Show ${hidden} more ${hidden === 1 ? "preview" : "previews"}`}
+            ? activeIntl().formatMessage(uiText.fewer)
+            : activeIntl().formatMessage(uiText.more, { count: hidden })}
         </Button>
       )}
     </div>

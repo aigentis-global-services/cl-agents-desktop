@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { workspaceSectionOrder } from "../../features/relay/sidebar-preferences";
 import { FadingLabel } from "./FadingLabel";
 import { ChannelSidebarRows } from "../../features/channel-navigation/ChannelSidebarRows";
@@ -330,7 +331,7 @@ export function SoloWorkspaces({
     })),
     {
       id: "",
-      name: "Chats",
+      name: t(m["soloMenu.chats"]),
       rows: chats.filter((item) => !ids.has(assignmentFor(item) ?? "")),
     },
   ].filter(
@@ -623,7 +624,7 @@ export function SoloWorkspaces({
               <MenuIcon>
                 <ArrowUpIcon size={14} />
               </MenuIcon>
-              Move up
+              {t(m["common.moveUp"])}
             </MenuItem>
             <MenuItem
               disabled={!orderWritable || groupIndex >= lastIndex}
@@ -632,10 +633,10 @@ export function SoloWorkspaces({
               <MenuIcon>
                 <ArrowDownIcon size={14} />
               </MenuIcon>
-              Move down
+              {t(m["common.moveDown"])}
             </MenuItem>
             <MenuItem onClick={() => setSettingsFor(project)}>
-              Workspace settings
+              {t(m["workspaces.settings"])}
             </MenuItem>
             <MenuItem
               tone="danger"
@@ -654,13 +655,13 @@ export function SoloWorkspaces({
                     setProjectError(
                       error instanceof Error
                         ? error.message
-                        : "Workspace could not be deleted. Try again.",
+                        : t(m["workspaces.deleteFailed"]),
                     );
                   })
                   .finally(() => setDeleting(undefined));
               }}
             >
-              Delete workspace
+              {t(m["workspaces.deleteWorkspace"])}
             </MenuItem>
           </>
         )}
@@ -702,8 +703,10 @@ export function SoloWorkspaces({
                         (!compose || !project.id) && (
                           <IconButton
                             size="compact"
-                            aria-label={`New chat in ${project.name}`}
-                            title="New chat"
+                            aria-label={t(m["workspaces.newChatIn"], {
+                              name: project.name,
+                            })}
+                            title={t(m["common.newChat"])}
                             icon={<PlusIcon size={15} strokeWidth={2.5} />}
                             onClick={() => onNew(project.id || undefined)}
                           />
@@ -743,7 +746,7 @@ export function SoloWorkspaces({
             <ChatActionsMenu
               key={draft.id}
               id={`new-chat-draft:${draft.id}`}
-              title="New chat"
+              title={t(m["common.newChat"])}
               className={styles.organizedRow}
               content={null}
               enabled={false}
@@ -808,8 +811,10 @@ export function SoloWorkspaces({
               <NavigationItem
                 variant="text"
                 data-solo-show-more-expand=""
-                label="Show more"
-                aria-label={`Show more chats in ${project.name}`}
+                label={t(m["common.showMore"])}
+                aria-label={t(m["workspaces.showMoreIn"], {
+                  name: project.name,
+                })}
                 icon={
                   <span className={styles.conversationIcon} aria-hidden="true">
                     <CaretDownIcon size={16} />
@@ -824,8 +829,10 @@ export function SoloWorkspaces({
               <NavigationItem
                 variant="text"
                 data-solo-show-more-fold=""
-                label="Show fewer"
-                aria-label={`Show fewer chats in ${project.name}`}
+                label={t(m["common.showFewer"])}
+                aria-label={t(m["workspaces.showFewerIn"], {
+                  name: project.name,
+                })}
                 onClick={() => expand(project.id, 0)}
               />
             )}
@@ -837,9 +844,9 @@ export function SoloWorkspaces({
           (onNew ? (
             <NavigationItem
               variant="row"
-              label="New chat"
-              aria-label={`New chat in ${project.name}`}
-              title={`New chat in ${project.name}`}
+              label={t(m["common.newChat"])}
+              aria-label={t(m["workspaces.newChatIn"], { name: project.name })}
+              title={t(m["workspaces.newChatIn"], { name: project.name })}
               icon={
                 <span className={styles.conversationIcon}>
                   <PlusIcon size={16} strokeWidth={2.5} />
@@ -848,7 +855,7 @@ export function SoloWorkspaces({
               onClick={() => onNew(project.id)}
             />
           ) : (
-            <p className={styles.listMessage}>No chats in this workspace.</p>
+            <p className={styles.listMessage}>{t(m["workspaces.noChats"])}</p>
           ))}
       </>
     );
@@ -925,14 +932,14 @@ export function SoloWorkspaces({
     <>
       {(snapshot.status === "idle" || snapshot.status === "loading") && (
         <p role="status" className={styles.listMessage}>
-          Loading workspaces…
+          {t(m["workspaces.loading"])}
         </p>
       )}
       {snapshot.status === "error" && (
         <div role="alert" className={styles.listMessage}>
-          <p>{snapshot.error ?? "Workspaces couldn’t load."}</p>
+          <p>{snapshot.error ?? t(m["workspaces.loadFailed"])}</p>
           <Button onClick={() => void preferences.refresh()}>
-            Retry workspaces
+            {t(m["workspaces.retry"])}
           </Button>
         </div>
       )}
@@ -987,20 +994,15 @@ export function SoloWorkspaces({
       {snapshot.orderError && (
         <div role="alert" className={styles.listMessage}>
           <p>
-            Couldn’t save the move for{" "}
-            {groups.find(({ id }) => id === snapshot.orderError?.sectionId)
-              ?.name ?? "this workspace"}
-            . {snapshot.orderError.error}
+            {t(m["workspaces.moveFailed"], {
+              name:
+                groups.find(({ id }) => id === snapshot.orderError?.sectionId)
+                  ?.name ?? t(m["workspaces.thisWorkspace"]),
+              error: snapshot.orderError.error,
+            })}
           </p>
-          <p>
-            The previous order is shown. A partial save may already exist on the
-            relay.
-          </p>
-          {!orderWritable && (
-            <p>
-              Refresh saved workspace preferences before retrying this move.
-            </p>
-          )}
+          <p>{t(m["workspaces.previousOrder"])}</p>
+          {!orderWritable && <p>{t(m["workspaces.refreshBeforeRetry"])}</p>}
           <Button
             disabled={!orderWritable}
             onClick={() => {
@@ -1013,7 +1015,7 @@ export function SoloWorkspaces({
               }
             }}
           >
-            Retry move
+            {t(m["common.retryMove"])}
           </Button>
           <Button
             onClick={() => {
@@ -1021,7 +1023,7 @@ export function SoloWorkspaces({
               preferences.dismissOrderError();
             }}
           >
-            Dismiss
+            {t(m["common.dismiss"])}
           </Button>
         </div>
       )}
@@ -1082,7 +1084,7 @@ export function SoloWorkspaces({
       )}
       {moves.some((move) => move.pending) && (
         <p role="status" className={styles.listMessage}>
-          Saving workspace…
+          {t(m["workspaces.saving"])}
         </p>
       )}
       {moves
@@ -1097,12 +1099,12 @@ export function SoloWorkspaces({
                 void preferences.retryMove(move.channelId).catch(() => {})
               }
             >
-              Retry move
+              {t(m["common.retryMove"])}
             </Button>
             <Button
               onClick={() => preferences.dismissMoveError(move.channelId)}
             >
-              Dismiss
+              {t(m["common.dismiss"])}
             </Button>
           </div>
         ))}
@@ -1126,7 +1128,7 @@ export function SoloWorkspaces({
               !preferences.writable ||
               prepareSoloMove(session, creatingFor.id)
             )
-              throw new Error("Workspaces are unavailable. Try again.");
+              throw new Error(t(m["workspaces.unavailable"]));
             return preferences.createAndAssign(creatingFor.id, section);
           }}
         />
@@ -1451,13 +1453,13 @@ function ChatActionsMenu({
             }
             variant="bare"
             size="compact"
-            aria-label={`Actions for ${title}`}
+            aria-label={t(m["workspaces.actionsFor"], { title })}
             icon={<DotsThreeIcon size={15} strokeWidth={2.5} />}
           />
         )}
       />
       <MenuPopup
-        aria-label={`Actions for ${title}`}
+        aria-label={t(m["workspaces.actionsFor"], { title })}
         align="end"
         finalFocus={restoreFocus}
       >
@@ -1507,7 +1509,7 @@ function ChatActionsMenu({
         )}
       </ContextMenuTrigger>
       <MenuPopup
-        aria-label={`Actions for ${title}`}
+        aria-label={t(m["workspaces.actionsFor"], { title })}
         anchor={anchor}
         finalFocus={restoreFocus}
       >

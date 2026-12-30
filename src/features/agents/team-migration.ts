@@ -7,6 +7,48 @@
 // there.
 import type { AgentStore } from "./store";
 import type { TeamSent } from "./team-ops";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    communities: {
+      id: "agents.teamMigration.communities",
+      defaultMessage: "Its agents are in different communities.",
+    },
+    teamUnsupported: {
+      id: "agents.teamMigration.teamUnsupported",
+      defaultMessage: "This community's relay doesn't sync teams.",
+    },
+    teamFailed: {
+      id: "agents.teamMigration.teamFailed",
+      defaultMessage:
+        "Moving it to the community failed; Colmenis will try again.",
+    },
+    agentUnsupported: {
+      id: "agents.teamMigration.agentUnsupported",
+      defaultMessage: "This community's relay doesn't sync agent settings.",
+    },
+    agentFailed: {
+      id: "agents.teamMigration.agentFailed",
+      defaultMessage:
+        "Copying it to the community failed; Colmenis will try again.",
+    },
+    synced: {
+      id: "agents.teamMigration.synced",
+      defaultMessage: "Synced in {host}",
+    },
+    conflict: {
+      id: "agents.teamMigration.conflict",
+      defaultMessage: "A different copy of this team is already in {host}.",
+    },
+    local: {
+      id: "agents.teamMigration.local",
+      defaultMessage: "Only on this Mac",
+    },
+  }),
+);
 
 export const TEAM_MOVES_KEY = "colmenis.agents.teams.migration.v1";
 
@@ -106,20 +148,21 @@ const withMove = (
   return move ? { ...rest, [id]: move } : rest;
 };
 
-const REASONS = {
-  team: {
-    communities: "Its agents are in different communities.",
-    unsupported: "This community's relay doesn't sync teams.",
-    failed: "Moving it to the community failed; Colmenis will try again.",
-  },
-  agent: {
-    unsupported: "This community's relay doesn't sync agent settings.",
-    failed: "Copying it to the community failed; Colmenis will try again.",
-  },
-} satisfies {
-  team: Record<LocalReason, string>;
-  agent: Record<Exclude<LocalReason, "communities">, string>;
-};
+const reasons = () =>
+  ({
+    team: {
+      communities: t(txt.communities),
+      unsupported: t(txt.teamUnsupported),
+      failed: t(txt.teamFailed),
+    },
+    agent: {
+      unsupported: t(txt.agentUnsupported),
+      failed: t(txt.agentFailed),
+    },
+  }) satisfies {
+    team: Record<LocalReason, string>;
+    agent: Record<Exclude<LocalReason, "communities">, string>;
+  };
 
 /** A sync status line: where it lives, and why it is only here. */
 export function syncText(
@@ -128,12 +171,13 @@ export function syncText(
 ): SyncLine | undefined {
   if (!state) return undefined;
   const host = (relay: string) => relay.replace(/^\w+:\/\//, "");
-  if ("synced" in state) return { title: `Synced in ${host(state.synced)}` };
+  if ("synced" in state)
+    return { title: t(txt.synced, { host: host(state.synced) }) };
   const reason =
     "conflict" in state
-      ? `A different copy of this team is already in ${host(state.conflict)}.`
+      ? t(txt.conflict, { host: host(state.conflict) })
       : state.local &&
-        (REASONS[of] as Partial<Record<LocalReason, string>>)[state.local];
-  return { title: "Only on this Mac", ...(reason && { reason }) };
+        (reasons()[of] as Partial<Record<LocalReason, string>>)[state.local];
+  return { title: t(txt.local), ...(reason && { reason }) };
 }
 export type SyncLine = Readonly<{ title: string; reason?: string }>;

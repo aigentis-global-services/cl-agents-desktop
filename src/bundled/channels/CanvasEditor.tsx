@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import {
   useCallback,
   useEffect,
@@ -161,9 +162,7 @@ export function CanvasEditor({
           setBase(event?.id ?? null);
           if (discard) retire(stored);
         } else if ((event?.id ?? null) !== base)
-          setError(
-            "Canvas changed since this draft began. Your draft is kept. Copy any edits you want to keep before reloading the saved Canvas.",
-          );
+          setError(t(m["editor.changedSince"]));
       } catch (reason) {
         if (generation === operation.current) {
           // Focus stays on the renewed recovery button.
@@ -221,9 +220,7 @@ export function CanvasEditor({
       if (generation !== operation.current) return;
       setHead(event);
       if (dirty) {
-        setError(
-          "Canvas was restored. Your unsaved draft is kept. Copy any edits you want to keep before reloading the saved Canvas.",
-        );
+        setError(t(m["editor.wasRestored"]));
       } else {
         setDraft(event.content);
         setAdopted(event.content);
@@ -292,7 +289,7 @@ export function CanvasEditor({
               else setConfirmReload(true);
             }}
           >
-            {loaded ? "Reload saved Canvas" : "Retry loading"}
+            {loaded ? t(m["editor.reloadSaved"]) : t(m["editor.retryLoading"])}
           </Button>
         )}
         <Button
@@ -306,17 +303,17 @@ export function CanvasEditor({
           }
           onClick={() => void save()}
         >
-          Save Canvas
+          {t(m["editor.save"])}
         </Button>
       </>
     ) : undefined;
   const body = (
     <>
       <div className={`${styles.stack} ${panelStyles.views}`}>
-        {readOnly && <p role="status">Canvas is read-only.</p>}
+        {readOnly && <p role="status">{t(m["editor.readOnly"])}</p>}
         <Tabs
           variant="panel"
-          label="Canvas views"
+          label={t(m["editor.views"])}
           value={tab}
           onValueChange={(next) => {
             // History stays mounted while a read or write it started settles.
@@ -324,11 +321,19 @@ export function CanvasEditor({
               setTab(next);
           }}
           items={[
-            { value: "view", label: "View", panelId: `${panelId}-view` },
-            { value: "edit", label: "Edit", panelId: `${panelId}-edit` },
+            {
+              value: "view",
+              label: t(m["editor.view"]),
+              panelId: `${panelId}-view`,
+            },
+            {
+              value: "edit",
+              label: t(m["editor.edit"]),
+              panelId: `${panelId}-edit`,
+            },
             {
               value: "history",
-              label: "History",
+              label: t(m["editor.history"]),
               panelId: `${panelId}-history`,
             },
           ]}
@@ -360,21 +365,15 @@ export function CanvasEditor({
           aria-labelledby={`${panelId}-edit-tab`}
         >
           <div className={styles.stack}>
-            <p className="text-secondary">
-              Shared Markdown for this channel. Saves and restores check the
-              loaded revision on supporting relays.
-            </p>
+            <p className="text-secondary">{t(m["editor.shared"])}</p>
             {readOnly && loaded && dirty && (
-              <p role="status">
-                Showing your unsaved local draft. Open History to view saved
-                versions.
-              </p>
+              <p role="status">{t(m["editor.localDraft"])}</p>
             )}
             <Textarea
               ref={editor}
               data-tab-focus
               readOnly={readOnly || busy}
-              aria-label="Canvas Markdown"
+              aria-label={t(m["editor.markdown"])}
               variant="code"
               rows={16}
               value={draft}
@@ -428,11 +427,11 @@ export function CanvasEditor({
         initialFocus={cancelReload}
         // A reload that lands before this closes has removed its button.
         finalFocus={() => recovery.current ?? editor.current}
-        title="Reload saved Canvas?"
+        title={t(m["editor.reloadTitle"])}
         actions={
           <>
             <Button ref={cancelReload} onClick={() => setConfirmReload(false)}>
-              Cancel
+              {t(m["common.cancel"])}
             </Button>
             <Button
               variant="destructive"
@@ -441,19 +440,19 @@ export function CanvasEditor({
                 recover(true);
               }}
             >
-              Discard and reload
+              {t(m["editor.discardReload"])}
             </Button>
           </>
         }
       >
-        Discard your draft and reload the saved Canvas?
+        {t(m["editor.discardQuestion"])}
       </Dialog>
     </>
   );
   return (
     <section
       className={panelStyles.panel}
-      aria-label="Channel Canvas"
+      aria-label={t(m["editor.channelCanvas"])}
       aria-busy={busy}
       onKeyDown={(event) => {
         if (event.key === "Escape" && busy) event.stopPropagation();

@@ -4,6 +4,49 @@ import { canAddMembers } from "../channel-members/members";
 import type { MentionRecipient } from "./mention-draft";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
 import { Button } from "../../shared/design-system/ui/Button";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    title: {
+      id: "messages.nonmemberMentions.title",
+      defaultMessage: "Mention people outside this channel?",
+    },
+    doNothing: {
+      id: "messages.nonmemberMentions.doNothing",
+      defaultMessage: "Do nothing",
+    },
+    sendAnyway: {
+      id: "messages.nonmemberMentions.sendAnyway",
+      defaultMessage: "Send anyway",
+    },
+    inviting: {
+      id: "messages.nonmemberMentions.inviting",
+      defaultMessage: "Inviting…",
+    },
+    invite: {
+      id: "messages.nonmemberMentions.invite",
+      defaultMessage: "Invite",
+    },
+    errorKept: {
+      id: "messages.nonmemberMentions.errorKept",
+      defaultMessage:
+        "{error} Your draft is kept. Some people may already have been added.",
+    },
+    describeAdd: {
+      id: "messages.nonmemberMentions.describeAdd",
+      defaultMessage:
+        "{count, plural, one {{names} is} other {{names} are}} not in this channel. Invite them to the channel, or send without inviting them.",
+    },
+    describeNoAdd: {
+      id: "messages.nonmemberMentions.describeNoAdd",
+      defaultMessage:
+        "{count, plural, one {{names} is} other {{names} are}} not in this channel. You cannot add people to this channel. You can still send without inviting them.",
+    },
+  }),
+);
 
 type Pending = {
   people: readonly MentionRecipient[];
@@ -88,7 +131,7 @@ export function useNonmemberMentions(
         onOpenChange={(open) => {
           if (!open) pending?.finish(null);
         }}
-        title="Mention people outside this channel?"
+        title={activeIntl().formatMessage(uiText.title)}
         description={pending && describe(pending.people, canAdd)}
         preventClose={!!pending?.busy}
         initialFocus={canAdd ? inviteAction : undefined}
@@ -105,7 +148,9 @@ export function useNonmemberMentions(
                 pending?.finish(pending.people.map((person) => person.pubkey))
               }
             >
-              {canAdd ? "Do nothing" : "Send anyway"}
+              {canAdd
+                ? activeIntl().formatMessage(uiText.doNothing)
+                : activeIntl().formatMessage(uiText.sendAnyway)}
             </Button>
             {canAdd && (
               <Button
@@ -115,7 +160,9 @@ export function useNonmemberMentions(
                 disabled={pending?.busy}
                 onClick={() => void add()}
               >
-                {pending?.busy ? "Inviting…" : "Invite"}
+                {pending?.busy
+                  ? activeIntl().formatMessage(uiText.inviting)
+                  : activeIntl().formatMessage(uiText.invite)}
               </Button>
             )}
           </>
@@ -123,8 +170,9 @@ export function useNonmemberMentions(
       >
         {pending?.error ? (
           <p role="alert">
-            {pending.error} Your draft is kept. Some people may already have
-            been added.
+            {activeIntl().formatMessage(uiText.errorKept, {
+              error: pending.error,
+            })}
           </p>
         ) : null}
       </Dialog>
@@ -135,10 +183,8 @@ export function useNonmemberMentions(
 /** Match aigentis-global-services/cl-agents-core desktop: name the people, then the available outcome. */
 function describe(people: readonly MentionRecipient[], canAdd: boolean) {
   const names = people.map((person) => person.name).join(", ");
-  const verb = people.length === 1 ? "is" : "are";
-  return `${names} ${verb} not in this channel. ${
-    canAdd
-      ? "Invite them to the channel, or send without inviting them."
-      : "You cannot add people to this channel. You can still send without inviting them."
-  }`;
+  const values = { names, count: people.length };
+  return canAdd
+    ? activeIntl().formatMessage(uiText.describeAdd, values)
+    : activeIntl().formatMessage(uiText.describeNoAdd, values);
 }

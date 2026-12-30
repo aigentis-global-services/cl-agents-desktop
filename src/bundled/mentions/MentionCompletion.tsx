@@ -34,6 +34,47 @@ import {
   PROFILE_CACHE_BASE,
   profileRosterRoom,
 } from "../../features/relay/budget";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    addsChannel: {
+      id: "mentions.addsToChannel",
+      defaultMessage: "Adds to channel",
+    },
+    addsChat: { id: "mentions.addsToChat", defaultMessage: "Adds to chat" },
+    loadingRecipients: {
+      id: "mentions.loadingRecipients",
+      defaultMessage: "Loading recipients…",
+    },
+    archiveUnavailable: {
+      id: "mentions.archiveUnavailable",
+      defaultMessage: "Archive information unavailable. Retry to refresh.",
+    },
+    agentsFailed: {
+      id: "mentions.agentsLoadFailed",
+      defaultMessage: "Could not load agents. Retry to refresh.",
+    },
+    memUnavail: {
+      id: "mentions.membershipUnavailable",
+      defaultMessage: "Channel membership unavailable.",
+    },
+    memRefresh: {
+      id: "mentions.membershipRefreshFailed",
+      defaultMessage: "Could not refresh channel membership.",
+    },
+    namesFailed: {
+      id: "mentions.namesLoadFailed",
+      defaultMessage: "Could not load some names. Retry to refresh.",
+    },
+    searching: {
+      id: "mentions.searchingCommunity",
+      defaultMessage: "Searching community…",
+    },
+  }),
+);
 
 // Demand bookkeeping only, not another profile cache. Missing names do not issue
 // the same network request on every query keystroke; explicit retry remains available.
@@ -243,8 +284,8 @@ export function MentionCompletion({
                       recipient.pubkey,
                     )
                   ? parentAdmission
-                    ? "Adds to channel"
-                    : "Adds to chat"
+                    ? activeIntl().formatMessage(messages.addsChannel)
+                    : activeIntl().formatMessage(messages.addsChat)
                   : outsideMentionDetail(channel, elsewhere),
             ]
               .filter(Boolean)
@@ -371,28 +412,39 @@ export function MentionCompletion({
         : {}),
       items: next.flatMap((id) => byId.get(id) ?? []),
       ...(model.pending
-        ? { status: "Loading recipients…" }
+        ? { status: activeIntl().formatMessage(messages.loadingRecipients) }
         : model.directory.error
           ? { status: model.directory.error }
           : !admitted
             ? {}
             : model.archives.status === "error"
-              ? { status: "Archive information unavailable. Retry to refresh." }
+              ? {
+                  status: activeIntl().formatMessage(
+                    messages.archiveUnavailable,
+                  ),
+                }
               : agents.status === "error" || agents.error
-                ? { status: "Could not load agents. Retry to refresh." }
+                ? { status: activeIntl().formatMessage(messages.agentsFailed) }
                 : admitted && membershipMissing
-                  ? { status: "Channel membership unavailable." }
+                  ? { status: activeIntl().formatMessage(messages.memUnavail) }
                   : admitted && membershipError
-                    ? { status: "Could not refresh channel membership." }
+                    ? {
+                        status: activeIntl().formatMessage(messages.memRefresh),
+                      }
                     : // Only a failed read: a member who never set a name is
                       // a complete answer, not an error.
                       error
                       ? {
-                          status:
-                            "Could not load some names. Retry to refresh.",
+                          status: activeIntl().formatMessage(
+                            messages.namesFailed,
+                          ),
                         }
                       : model.directory.loading
-                        ? { status: "Searching community…" }
+                        ? {
+                            status: activeIntl().formatMessage(
+                              messages.searching,
+                            ),
+                          }
                         : teams.status
                           ? { status: teams.status }
                           : {}),

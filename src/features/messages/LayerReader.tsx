@@ -10,6 +10,15 @@ import { DetailsReader } from "./DetailsReader";
 import { ComposerSheet } from "./ComposerSheet";
 import styles from "./Messages.module.css";
 import { LayerAddressContext, type OpenLayer, layerInView } from "./view-layer";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    message: { id: "messages.layerReader.message", defaultMessage: "Message" },
+  }),
+);
 
 /** The layer of the view it is mounted in, when the address names one: a
  * details message, read from its id so it opens whether or not its row is on
@@ -80,7 +89,7 @@ function Layer({ open }: { open: OpenLayer }) {
               <section
                 ref={scroll}
                 className={styles.detailsDialogScroll}
-                aria-label="Message"
+                aria-label={activeIntl().formatMessage(uiText.message)}
                 // biome-ignore lint/a11y/noNoninteractiveTabindex: The scroll owner must support keyboard scrolling.
                 tabIndex={0}
               >

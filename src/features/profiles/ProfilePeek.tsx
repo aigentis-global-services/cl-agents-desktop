@@ -29,6 +29,29 @@ import {
   useNamePreference,
   verifiedLabel,
 } from "./name-preference";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    openFailed: {
+      id: "profiles.peek.openFailed",
+      defaultMessage: "Could not open the conversation. Try again.",
+    },
+    agent: { id: "profiles.peek.agent", defaultMessage: "Agent" },
+    viewProfile: {
+      id: "profiles.peek.viewProfile",
+      defaultMessage: "View profile",
+    },
+    profile: { id: "profiles.peek.profile", defaultMessage: "Profile" },
+    message: { id: "profiles.peek.message", defaultMessage: "Message" },
+    preview: {
+      id: "profiles.peek.preview",
+      defaultMessage: "{name} profile preview",
+    },
+  }),
+);
 
 type ProfilePeekProps = {
   trigger: ReactElement;
@@ -163,7 +186,7 @@ export function ProfilePeek({
     enabled: open,
     onOpened(link) {
       if (!onOpen(link))
-        throw new Error("Could not open the conversation. Try again.");
+        throw new Error(activeIntl().formatMessage(copy.openFailed));
       setOpen(false);
     },
   });
@@ -246,7 +269,7 @@ export function ProfilePeek({
       className={[styles.card, handedOff && styles.handedOff]
         .filter(Boolean)
         .join(" ")}
-      aria-label={`${name} profile preview`}
+      aria-label={activeIntl().formatMessage(copy.preview, { name })}
       actionRef={profileButton}
     >
       <div className={styles.content} {...focusRegion}>
@@ -271,7 +294,12 @@ export function ProfilePeek({
           </div>
           <div className={styles.identity}>
             <div className={`${styles.name} text-label-sm`}>
-              {agent && <RobotIcon aria-label="Agent" size={14} />}
+              {agent && (
+                <RobotIcon
+                  aria-label={activeIntl().formatMessage(copy.agent)}
+                  size={14}
+                />
+              )}
               {name}
             </div>
             {session && <OtherName session={session} pubkey={pubkey} />}
@@ -299,13 +327,13 @@ export function ProfilePeek({
             size="sm"
             shape="round"
             variant="subtle"
-            aria-label="View profile"
+            aria-label={activeIntl().formatMessage(copy.viewProfile)}
             onClick={openProfile}
             icon={
               <span className={styles.actionContent}>
                 {agent ? <RobotIcon size={16} /> : <UserIcon size={16} />}
                 <span className={styles.actionText} aria-hidden="true">
-                  Profile
+                  {activeIntl().formatMessage(copy.profile)}
                 </span>
               </span>
             }
@@ -319,14 +347,14 @@ export function ProfilePeek({
               onPointerEnter={(event) => {
                 if (event.pointerType !== "touch") setHoveredAction("message");
               }}
-              aria-label="Message"
+              aria-label={activeIntl().formatMessage(copy.message)}
               loading={message.opening}
               onClick={() => void message.open()}
               icon={
                 <span className={styles.actionContent}>
                   <ChatCircleIcon size={16} />
                   <span className={styles.actionText} aria-hidden="true">
-                    Message
+                    {activeIntl().formatMessage(copy.message)}
                   </span>
                 </span>
               }

@@ -3,17 +3,26 @@ import {
   ContributionBoundary,
   contributionKey,
 } from "../features/conversation/ContributionBoundary";
+import { defineMessages } from "react-intl";
+import { plain } from "../i18n/descriptors";
+import { activeIntl } from "../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    unavailable: {
+      id: "plugins.owned.unavailable",
+      defaultMessage:
+        "This optional control is unavailable. Other settings and channel recovery remain available.",
+    },
+  }),
+);
+
 // Object identity fences disable/re-enable even when the revision stays "bundled".
 export function OwnedContribution<T extends object>({
   entry,
   registry,
   children,
-  fallback = (
-    <p role="alert">
-      This optional control is unavailable. Other settings and channel recovery
-      remain available.
-    </p>
-  ),
+  fallback = <p role="alert">{activeIntl().formatMessage(copy.unavailable)}</p>,
   resetIdentity,
 }: {
   entry: T;

@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { SidebarActiveDialog, activeWindowLabel } from "./SidebarActiveDialog";
 import { FadingLabel } from "./FadingLabel";
 import {
@@ -194,22 +195,25 @@ export function SidebarSection({
                     <IconButton
                       {...props}
                       size="compact"
-                      aria-label={`More actions for ${title}`}
+                      aria-label={t(m["section.moreActions"], { title })}
                       icon={<DotsThreeIcon strokeWidth={2.5} size={15} />}
                     />
                   )}
                 />
-                <MenuPopup align="end" aria-label={`More actions for ${title}`}>
+                <MenuPopup
+                  align="end"
+                  aria-label={t(m["section.moreActions"], { title })}
+                >
                   {filter && (
                     <MenuSubmenu>
                       <MenuSubmenuTrigger>
                         <MenuIcon>
                           <Filter2Icon size={14} />
                         </MenuIcon>
-                        Filter
+                        {t(m["section.filter"])}
                       </MenuSubmenuTrigger>
                       <MenuSubmenuPopup
-                        aria-label={`Filter ${title}`}
+                        aria-label={t(m["section.filterTitle"], { title })}
                         finalFocus={false}
                       >
                         <MenuRadioGroup
@@ -230,7 +234,7 @@ export function SidebarSection({
                             <MenuIcon>
                               <ChatsCircleIcon size={14} />
                             </MenuIcon>
-                            All
+                            {t(m["section.all"])}
                           </MenuRadioItem>
                           <MenuRadioItem
                             disabled={filter.disabled}
@@ -240,7 +244,7 @@ export function SidebarSection({
                             <MenuIcon>
                               <ChatUnreadIcon size={14} />
                             </MenuIcon>
-                            Unreads
+                            {t(m["section.unreads"])}
                           </MenuRadioItem>
                           <MenuRadioItem
                             disabled={filter.disabled}
@@ -254,7 +258,7 @@ export function SidebarSection({
                             <MenuIcon>
                               <TimerIcon size={14} />
                             </MenuIcon>
-                            Active
+                            {t(m["section.active"])}
                             {filter.value === "active" && (
                               <MenuTrailing>
                                 {activeWindowLabel(filter.activeWindowSeconds)}
@@ -270,8 +274,12 @@ export function SidebarSection({
                               <MenuGroup>
                                 <MenuGroupLabel emphasis="quiet">
                                   {filter.value === "unreads"
-                                    ? "No unread messages"
-                                    : `No activity in the last ${activeWindowLabel(filter.activeWindowSeconds)}`}
+                                    ? t(m["section.noUnread"])
+                                    : t(m["section.noActivity"], {
+                                        window: activeWindowLabel(
+                                          filter.activeWindowSeconds,
+                                        ),
+                                      })}
                                 </MenuGroupLabel>
                                 {channels.rows.map((channel) => {
                                   const select = () => {
@@ -316,10 +324,10 @@ export function SidebarSection({
                         <MenuIcon>
                           <ArrowsDownUpIcon size={14} />
                         </MenuIcon>
-                        Sort
+                        {t(m["section.sort"])}
                       </MenuSubmenuTrigger>
                       <MenuSubmenuPopup
-                        aria-label={`Sort ${title}`}
+                        aria-label={t(m["section.sortTitle"], { title })}
                         finalFocus={false}
                       >
                         <MenuRadioGroup
@@ -333,13 +341,13 @@ export function SidebarSection({
                             <MenuIcon>
                               <TimerIcon size={14} />
                             </MenuIcon>
-                            Recent
+                            {t(m["section.recent"])}
                           </MenuRadioItem>
                           <MenuRadioItem closeOnClick={false} value="alpha">
                             <MenuIcon>
                               <TextAaIcon size={14} />
                             </MenuIcon>
-                            A–Z
+                            {t(m["section.alphabetical"])}
                           </MenuRadioItem>
                           {sort.modes?.map((mode) => (
                             <MenuRadioItem
@@ -369,7 +377,7 @@ export function SidebarSection({
                         <MenuIcon>
                           <PlusIcon size={14} />
                         </MenuIcon>
-                        Create workspace
+                        {t(m["section.createWorkspace"])}
                       </MenuItem>
                     </>
                   )}
@@ -385,7 +393,7 @@ export function SidebarSection({
                         <MenuIcon>
                           <ArrowUpIcon size={14} />
                         </MenuIcon>
-                        Move up
+                        {t(m["common.moveUp"])}
                       </MenuItem>
                       <MenuItem
                         disabled={!move.down}
@@ -397,7 +405,7 @@ export function SidebarSection({
                         <MenuIcon>
                           <ArrowDownIcon size={14} />
                         </MenuIcon>
-                        Move down
+                        {t(m["common.moveDown"])}
                       </MenuItem>
                     </>
                   )}
@@ -417,7 +425,7 @@ export function SidebarSection({
                         <MenuIcon>
                           <TrashIcon size={14} />
                         </MenuIcon>
-                        Remove workspace
+                        {t(m["section.removeWorkspace"])}
                       </MenuItem>
                     </>
                   )}
@@ -429,8 +437,8 @@ export function SidebarSection({
               <IconButton
                 hint="familiar"
                 size="compact"
-                aria-label="New message"
-                title="New message"
+                aria-label={t(m["common.newMessage"])}
+                title={t(m["common.newMessage"])}
                 onClick={newMessage}
                 icon={<PlusIcon strokeWidth={2.5} size={15} />}
               />
@@ -459,8 +467,11 @@ export function SidebarSection({
                     ? actionsTrigger.current
                     : (removalFocus?.() ?? false)
                 }
-                title={`Remove ${title}?`}
-                description={`${channelCount === undefined ? "Assigned conversations" : `${channelCount} ${channelCount === 1 ? "conversation" : "conversations"}`} will return to their default sections.`}
+                title={t(m["section.removeTitle"], { title })}
+                description={t(m["section.removeDescription"], {
+                  known: channelCount === undefined ? "no" : "yes",
+                  count: channelCount ?? 0,
+                })}
                 actions={
                   <>
                     <Button
@@ -469,7 +480,7 @@ export function SidebarSection({
                       disabled={removing}
                       onClick={() => setRemoveOpen(false)}
                     >
-                      Cancel
+                      {t(m["common.cancel"])}
                     </Button>
                     <Button
                       type="button"
@@ -477,7 +488,7 @@ export function SidebarSection({
                       loading={removing}
                       onClick={() => void remove()}
                     >
-                      Remove workspace
+                      {t(m["section.removeWorkspace"])}
                     </Button>
                   </>
                 }
@@ -485,7 +496,7 @@ export function SidebarSection({
                 {removeError && <p role="alert">{removeError}</p>}
                 {removing && (
                   <p role="status" className="sr-only">
-                    Removing section and waiting for confirmation…
+                    {t(m["section.removing"])}
                   </p>
                 )}
               </Dialog>
@@ -493,11 +504,11 @@ export function SidebarSection({
             {createChannel && (
               <IconButton
                 size="compact"
-                aria-label="Create channel"
+                aria-label={t(m["common.createChannel"])}
                 title={
                   createChannel.available
-                    ? "Create channel"
-                    : "Channel creation unavailable"
+                    ? t(m["common.createChannel"])
+                    : t(m["section.createUnavailable"])
                 }
                 disabled={!createChannel.available}
                 onClick={(event) => createChannel.open(event.currentTarget)}

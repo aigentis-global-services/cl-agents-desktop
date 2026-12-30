@@ -5,9 +5,43 @@ import { InlineHeader } from "../../shared/design-system/ui/Header";
 import { NavigationItem } from "../../shared/design-system/ui/NavigationItem";
 import { targetFor } from "./target";
 import type { Turn, TurnCheckout, Turns } from "./turns";
-import { Counts, plural, totals } from "./Counts";
+import { ChangedSummary, Counts, fileCount, totals } from "./Counts";
 import styles from "./Changesets.module.css";
 import { useLoaded } from "./useLoaded";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    aria: { id: "changesets.cardLabel", defaultMessage: "Changeset: {label}" },
+    late: {
+      id: "changesets.recordingLate",
+      defaultMessage:
+        "Recording began a moment after the agent started, so its first edits may be missing.",
+    },
+    shared: {
+      id: "changesets.sharedCheckout",
+      defaultMessage:
+        "Another agent was working here too, so some of this may not be this turn's.",
+    },
+    couldnt: {
+      id: "changesets.couldntRead",
+      defaultMessage: "Couldn't read this changeset. {error}",
+    },
+    retry: { id: "changesets.tryAgain", defaultMessage: "Try again" },
+    changedFiles: {
+      id: "changesets.changedFiles",
+      defaultMessage: "Changed files",
+    },
+    binary: { id: "changesets.binary", defaultMessage: "binary" },
+    showFewer: { id: "changesets.showFewer", defaultMessage: "Show fewer" },
+    showAll: {
+      id: "changesets.showAll",
+      defaultMessage: "Show all {count} files",
+    },
+  }),
+);
 
 const FIRST = 8;
 
@@ -73,45 +107,46 @@ function ChangesetCard({
   return (
     <section
       className={styles.card}
-      aria-label={`Changeset: ${checkout.label}`}
+      aria-label={activeIntl().formatMessage(messages.aria, {
+        label: checkout.label,
+      })}
     >
       <InlineHeader
         level={4}
         title={checkout.label}
         subtitle={
           files && sum ? (
-            <>
-              {plural(files.length, "file")} changed <Counts {...sum} />
-            </>
+            <ChangedSummary count={files.length} {...sum} />
           ) : (
-            plural(checkout.files ?? 0, "file")
+            fileCount(checkout.files ?? 0)
           )
         }
       />
       {checkout.late && (
         <p className={styles.note}>
-          Recording began a moment after the agent started, so its first edits
-          may be missing.
+          {activeIntl().formatMessage(messages.late)}
         </p>
       )}
       {checkout.shared && (
         <p className={styles.note}>
-          Another agent was working here too, so some of this may not be this
-          turn's.
+          {activeIntl().formatMessage(messages.shared)}
         </p>
       )}
       {error && (
         <div role="alert" className={styles.note}>
-          <p>Couldn't read this changeset. {error}</p>
+          <p>{activeIntl().formatMessage(messages.couldnt, { error })}</p>
           {retry && (
             <Button size="sm" variant="ghost" onClick={retry}>
-              Try again
+              {activeIntl().formatMessage(messages.retry)}
             </Button>
           )}
         </div>
       )}
       {shown && (
-        <ul className={styles.files} aria-label="Changed files">
+        <ul
+          className={styles.files}
+          aria-label={activeIntl().formatMessage(messages.changedFiles)}
+        >
           {shown.map((file) => (
             <li key={file.path}>
               <NavigationItem
@@ -120,7 +155,13 @@ function ChangesetCard({
                 title={file.from ? `${file.from} → ${file.path}` : file.path}
                 disabled={!opens}
                 onClick={() => open(targetFor(turn.id, index, file.path))}
-                trailing={file.binary ? "binary" : <Counts {...file} />}
+                trailing={
+                  file.binary ? (
+                    activeIntl().formatMessage(messages.binary)
+                  ) : (
+                    <Counts {...file} />
+                  )
+                }
               />
             </li>
           ))}
@@ -128,7 +169,11 @@ function ChangesetCard({
       )}
       {files && files.length > FIRST && (
         <Button size="sm" variant="ghost" onClick={() => setAll(!all)}>
-          {all ? "Show fewer" : `Show all ${files.length} files`}
+          {all
+            ? activeIntl().formatMessage(messages.showFewer)
+            : activeIntl().formatMessage(messages.showAll, {
+                count: files.length,
+              })}
         </Button>
       )}
     </section>

@@ -1,4 +1,20 @@
 import type { StatusInput } from "../../features/relay/user-status";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    saveFailed: {
+      id: "focus.saveFailed",
+      defaultMessage: "Focus could not be saved on this device.",
+    },
+    future: {
+      id: "focus.chooseFuture",
+      defaultMessage: "Choose a time in the future.",
+    },
+  }),
+);
 
 /** Device-local and app-wide: Focus survives restarts and community switches. */
 export const FOCUS_KEY = "colmenis-focus.v1";
@@ -93,7 +109,10 @@ export function createFocus(
         host?.localStorage.removeItem(FOCUS_KEY);
       else host?.localStorage.setItem(FOCUS_KEY, JSON.stringify(next));
     } catch {
-      state = { ...state, error: "Focus could not be saved on this device." };
+      state = {
+        ...state,
+        error: activeIntl().formatMessage(messages.saveFailed),
+      };
     }
     arm();
     for (const listener of listeners) listener();
@@ -131,7 +150,7 @@ export function createFocus(
     /** Starts Focus; the deadline must be in the future. */
     start(until: number) {
       if (!Number.isSafeInteger(until) || until <= seconds())
-        throw new Error("Choose a time in the future.");
+        throw new Error(activeIntl().formatMessage(messages.future));
       set({ until, status: state.status });
     },
     end,

@@ -49,6 +49,28 @@ import {
 import type { CompletionEditor } from "./useCompletionEditor";
 import styles from "./Completions.module.css";
 import { Tooltip } from "../../shared/design-system/ui/Tooltip";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    unavailable: {
+      id: "conversation.completions.unavailable",
+      defaultMessage: "{title} suggestions unavailable",
+    },
+    agent: { id: "conversation.completions.agent", defaultMessage: "Agent" },
+    enter: { id: "conversation.completions.enter", defaultMessage: "Enter" },
+    retry: {
+      id: "conversation.completions.retry",
+      defaultMessage: "Retry suggestions",
+    },
+    retryProvider: {
+      id: "conversation.completions.retryProvider",
+      defaultMessage: "Retry {title} suggestions",
+    },
+  }),
+);
 
 /** The editor retains focus, so keyboard selection must open its own hint. */
 function EmojiCompletionName({
@@ -280,7 +302,9 @@ export function ComposerCompletions({
       ])}
       fallback={
         <span role="status">
-          {match.provider.title} suggestions unavailable
+          {activeIntl().formatMessage(uiText.unavailable, {
+            title: match.provider.title,
+          })}
         </span>
       }
     >
@@ -805,7 +829,10 @@ function OwnedCompletion({
                             </span>
                           )}
                           {item.agent && (
-                            <span className="sr-only"> Agent</span>
+                            <span className="sr-only">
+                              {" "}
+                              {activeIntl().formatMessage(uiText.agent)}
+                            </span>
                           )}
                         </span>
                       ) : (
@@ -820,13 +847,15 @@ function OwnedCompletion({
                   )}
                   {channel && item && i === selectedIndex && (
                     <span aria-hidden="true" className={styles.acceptKey}>
-                      Enter
+                      {activeIntl().formatMessage(uiText.enter)}
                     </span>
                   )}
                   {!item &&
                     (source.provider === provider
-                      ? "Retry suggestions"
-                      : `Retry ${source.provider.title} suggestions`)}
+                      ? activeIntl().formatMessage(uiText.retry)
+                      : activeIntl().formatMessage(uiText.retryProvider, {
+                          title: source.provider.title,
+                        }))}
                 </div>,
               ])}
             </div>

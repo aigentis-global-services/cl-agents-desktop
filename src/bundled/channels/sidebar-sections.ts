@@ -1,3 +1,5 @@
+import { m, t } from "./messages";
+import type { MessageDescriptor } from "react-intl";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import {
   SIDEBAR_PAGES_SECTION,
@@ -87,11 +89,16 @@ export function compareRecent(a: ChannelSummary, b: ChannelSummary) {
   return compareName(a, b);
 }
 
-const titles: Record<string, string> = {
-  starred: "Starred",
-  solo: "Solo",
-  channels: "Team",
-  dms: "Direct messages",
+const titles: Record<string, MessageDescriptor> = {
+  starred: m["sections.starred"],
+  solo: m["sections.solo"],
+  channels: m["sections.team"],
+  dms: m["sections.dms"],
+};
+
+const sectionTitle = (key: string) => {
+  const descriptor = titles[key];
+  return descriptor ? t(descriptor) : key;
 };
 
 /** Preferences only arrange the supplied authorized roster; they never add channels. */
@@ -147,7 +154,7 @@ export function sidebarSections<T extends ChannelSummary>(
     return [
       {
         key,
-        title: group?.name ?? titles[key] ?? key,
+        title: group?.name ?? sectionTitle(key),
         icon: group?.icon,
         rows,
       },

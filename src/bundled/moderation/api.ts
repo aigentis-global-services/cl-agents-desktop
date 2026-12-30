@@ -7,6 +7,26 @@ import {
   pastedInviteError,
 } from "../../features/communities/invite-link";
 import type { Member, Role } from "../../features/communities/roster";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    paste: {
+      id: "moderation.pasteInviteLink",
+      defaultMessage: "Paste an invite link.",
+    },
+    different: {
+      id: "moderation.inviteOtherCommunity",
+      defaultMessage: "This invite link is for a different community.",
+    },
+    notAccepted: {
+      id: "moderation.relayNotAccepted",
+      defaultMessage: "The relay did not accept the change",
+    },
+  }),
+);
 
 export {
   MEMBERSHIP_KIND,
@@ -82,9 +102,14 @@ export function pastedInviteCode(
 ): { code: string } | { error: string } {
   const link = parsePastedInvite(input);
   if (!link?.code)
-    return { error: pastedInviteError(input.trim(), "Paste an invite link.") };
+    return {
+      error: pastedInviteError(
+        input.trim(),
+        activeIntl().formatMessage(messages.paste),
+      ),
+    };
   if (link.community !== communityDestination(community).url)
-    return { error: "This invite link is for a different community." };
+    return { error: activeIntl().formatMessage(messages.different) };
   return { code: link.code };
 }
 
@@ -94,5 +119,7 @@ export async function changeMember(community: string, change: MemberChange) {
     message?: string;
   }>(community, "member", change);
   if (!receipt.accepted)
-    throw new Error(receipt.message || "The relay did not accept the change");
+    throw new Error(
+      receipt.message || activeIntl().formatMessage(messages.notAccepted),
+    );
 }

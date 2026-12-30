@@ -9,6 +9,16 @@ import { ProfileBackdrop } from "../../features/profiles/ProfileBackdrop";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import styles from "./AgentCard.module.css";
 import { PackedAgentAvatar } from "./PackedAgentAvatar";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "../../features/agents/text";
+
+const txt = plain(
+  defineMessages({
+    bestie: { id: "agents.card.bestie", defaultMessage: "Bestie" },
+    noMembers: { id: "agents.card.noMembers", defaultMessage: "No members" },
+  }),
+);
 
 type Portrayed = Readonly<{ name: string; picture?: string | undefined }>;
 
@@ -153,7 +163,7 @@ export function AgentCard({
                 </>
               )}
             </span>
-            Bestie
+            {t(txt.bestie)}
           </span>
         </span>
       )}
@@ -198,7 +208,7 @@ export function TeamCard({
       <span className={`${styles.name} text-label`}>{name}</span>
       <span className={styles.detail}>
         <span className={styles.detailText}>
-          {members.map((member) => member.name).join(", ") || "No members"}
+          {members.map((member) => member.name).join(", ") || t(txt.noMembers)}
         </span>
       </span>
     </SurfaceButton>

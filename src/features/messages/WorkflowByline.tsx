@@ -10,6 +10,39 @@ import {
 } from "../../shared/design-system/ui/Popover";
 import { profileTarget } from "../profiles/target";
 import styles from "./Messages.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    workflow: {
+      id: "messages.workflowByline.workflow",
+      defaultMessage: "Workflow",
+    },
+    ownedBy: {
+      id: "messages.workflowByline.ownedBy",
+      defaultMessage: "owned by",
+    },
+    viewOwner: {
+      id: "messages.workflowByline.viewOwner",
+      defaultMessage: "View workflow owner {name} profile",
+    },
+    details: {
+      id: "messages.workflowByline.details",
+      defaultMessage: "Workflow message details",
+    },
+    title: {
+      id: "messages.workflowByline.title",
+      defaultMessage: "Workflow message",
+    },
+    description: {
+      id: "messages.workflowByline.description",
+      defaultMessage:
+        "Sent automatically by a workflow. Its owner set it up but didn’t send this message personally.",
+    },
+  }),
+);
 
 export function WorkflowByline({
   ownerId,
@@ -25,14 +58,19 @@ export function WorkflowByline({
   const target = profileTarget(ownerId);
   return (
     <span className={styles.workflowAttribution}>
-      <strong className={styles.author}>Workflow</strong>
+      <strong className={styles.author}>
+        {activeIntl().formatMessage(uiText.workflow)}
+      </strong>
       <span className={styles.workflowOwner}>
-        <span aria-hidden="true">· </span>owned by{" "}
+        <span aria-hidden="true">· </span>
+        {activeIntl().formatMessage(uiText.ownedBy)}{" "}
         {target && canOpenLink?.(target) ? (
           <Button
             variant="link"
             size="inline"
-            aria-label={`View workflow owner ${ownerName} profile`}
+            aria-label={activeIntl().formatMessage(uiText.viewOwner, {
+              name: ownerName,
+            })}
             onClick={() => onOpenLink(target)}
           >
             {ownerName}
@@ -48,16 +86,17 @@ export function WorkflowByline({
             <IconButton
               size="xs"
               variant="ghost"
-              aria-label="Workflow message details"
+              aria-label={activeIntl().formatMessage(uiText.details)}
               icon={<InfoIcon />}
             />
           }
         />
         <PopoverPopup size="compact">
-          <PopoverTitle>Workflow message</PopoverTitle>
+          <PopoverTitle>
+            {activeIntl().formatMessage(uiText.title)}
+          </PopoverTitle>
           <PopoverDescription>
-            Sent automatically by a workflow. Its owner set it up but didn’t
-            send this message personally.
+            {activeIntl().formatMessage(uiText.description)}
           </PopoverDescription>
         </PopoverPopup>
       </PopoverRoot>

@@ -11,6 +11,18 @@ import type { PanelProps, RegisteredPanel } from "./service";
 import { PanelSubviewHost } from "./PanelSubview";
 import { PanelView } from "./PanelView";
 import styles from "./Panels.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    close: {
+      id: "navigation.panel.close",
+      defaultMessage: "Close {title} panel",
+    },
+  }),
+);
 
 // Ordinary shared UI: the caller still owns placement and selection.
 export function PanelCard({
@@ -55,7 +67,9 @@ export function PanelCard({
                 actions={
                   <IconButton
                     size="toolbar"
-                    aria-label={`Close ${panel.title} panel`}
+                    aria-label={activeIntl().formatMessage(copy.close, {
+                      title: panel.title,
+                    })}
                     onClick={props.close}
                     icon={<XIcon size={18} aria-hidden="true" />}
                   />

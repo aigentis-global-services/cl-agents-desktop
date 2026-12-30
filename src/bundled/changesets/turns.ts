@@ -14,6 +14,18 @@ import {
   startingTree,
 } from "./git";
 import { projectFolders } from "./paths";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    other: {
+      id: "changesets.otherColmenis",
+      defaultMessage: "This changeset was recorded in another Colmenis.",
+    },
+  }),
+);
 
 export type TurnCheckout = Checkout & {
   before: string;
@@ -141,7 +153,7 @@ export function createTurns(git: Git, storage: Storage = localStorage) {
   const recorded = (id: string, index: number) => {
     const found = find(id, index);
     if (!found)
-      throw new Unreadable("This changeset was recorded in another Colmenis.");
+      throw new Unreadable(activeIntl().formatMessage(messages.other));
     return found;
   };
   const remember = (key: string, files: Promise<ChangedFile[]>) => {

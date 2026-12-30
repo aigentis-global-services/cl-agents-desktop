@@ -8,6 +8,81 @@ import type { ConfigChannel, ConfigChannels } from "./config-channels";
 import { teamSubject } from "./config-channels";
 import type { ConfigWriter, WriteSide } from "./config-writes";
 import { teamArtifact, teamBody } from "./team-config";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    busy: {
+      id: "agents.teamOps.busy",
+      defaultMessage: "This team is already being changed",
+    },
+    notOwned: {
+      id: "agents.teamOps.notOwned",
+      defaultMessage: "Not an agent you own",
+    },
+    ownerUnchecked: {
+      id: "agents.teamOps.ownerUnchecked",
+      defaultMessage: "Its owner couldn't be checked",
+    },
+    deletedImport: {
+      id: "agents.teamOps.deletedImport",
+      defaultMessage: "This team was deleted, so it can't be imported again",
+    },
+    deleted: {
+      id: "agents.teamOps.deleted",
+      defaultMessage: "This team was deleted",
+    },
+    membersUnread: {
+      id: "agents.teamOps.membersUnread",
+      defaultMessage: "The team's members couldn't be read",
+    },
+    membersChanged: {
+      id: "agents.teamOps.membersChanged",
+      defaultMessage:
+        "The team's members changed since it was opened; reopen it",
+    },
+    removedHere: {
+      id: "agents.teamOps.removedHere",
+      defaultMessage:
+        "This team already has members you've removed here; reopen it to edit them",
+    },
+    uncertain: {
+      id: "agents.teamOps.uncertain",
+      defaultMessage:
+        "The name and instructions may or may not have saved; reopen the team to check",
+    },
+    teamChanged: {
+      id: "agents.teamOps.teamChanged",
+      defaultMessage: "The team changed since it was opened; reopen it",
+    },
+    differentCopy: {
+      id: "agents.teamOps.differentCopy",
+      defaultMessage: "A different copy of this team is already there",
+    },
+    noAnswer: {
+      id: "agents.teamOps.noAnswer",
+      defaultMessage: "No answer from the community",
+    },
+    unconfirmed: {
+      id: "agents.teamOps.unconfirmed",
+      defaultMessage: "The team's members couldn't be confirmed; reopen it",
+    },
+    deletionUnconfirmed: {
+      id: "agents.teamOps.deletionUnconfirmed",
+      defaultMessage: "The team's deletion couldn't be confirmed",
+    },
+    noChannel: {
+      id: "agents.teamOps.noChannel",
+      defaultMessage: "This team's config channel can't be found",
+    },
+    offline: {
+      id: "agents.teamOps.offline",
+      defaultMessage: "Connect to the team's community to change it",
+    },
+  }),
+);
 
 /** What a team's first save sends: its name and instructions, with the
  * members its members are then added from. */
@@ -96,10 +171,10 @@ export type TeamDeps = Readonly<{
 /** A strong find saw no config channel for the team. */
 export class NoTeamChannel extends Error {
   constructor() {
-    super("This team's config channel can't be found");
+    super(t(txt.noChannel));
   }
 }
-const OFFLINE = "Connect to the team's community to change it";
+const offline = () => t(txt.offline);
 
 const others = (channel: ConfigChannel, owner: string) =>
   channel.members?.filter((pubkey) => pubkey !== owner);
@@ -110,8 +185,8 @@ export function teamOps(deps: TeamDeps) {
   const busy = new Set<string>();
 
   async function exclusive<T>(id: string, run: () => Promise<T>) {
-    if (busy.has(id)) throw new Error("This team is already being changed");
-    if (!deps.online()) throw new Error(OFFLINE);
+    if (busy.has(id)) throw new Error(t(txt.busy));
+    if (!deps.online()) throw new Error(offline());
     busy.add(id);
     try {
       return await run();
@@ -138,10 +213,7 @@ export function teamOps(deps: TeamDeps) {
       ? channels.removeMember(channel, pubkey)
       : {
           status: "failed" as const,
-          error:
-            owned === false
-              ? "Not an agent you own"
-              : "Its owner couldn't be checked",
+          error: owned === false ? t(txt.notOwned) : t(txt.ownerUnchecked),
         };
   }
 
@@ -153,13 +225,9 @@ export function teamOps(deps: TeamDeps) {
       : await channels.ensure("team-config", subject, edit.name, signal);
     if (!channel) throw new NoTeamChannel();
     if (channel.archived)
-      throw new Error(
-        edit.adopt
-          ? "This team was deleted, so it can't be imported again"
-          : "This team was deleted",
-      );
+      throw new Error(edit.adopt ? t(txt.deletedImport) : t(txt.deleted));
     const present = others(channel, owner);
-    if (!present) throw new Error("The team's members couldn't be read");
+    if (!present) throw new Error(t(txt.membersUnread));
     // A change since the editor opened, here or elsewhere, is never
     // overwritten.
     if (
@@ -168,9 +236,7 @@ export function teamOps(deps: TeamDeps) {
         (pubkey) => base.members.includes(pubkey) !== present.includes(pubkey),
       )
     )
-      throw new Error(
-        "The team's members changed since it was opened; reopen it",
-      );
+      throw new Error(t(txt.membersChanged));
     // A retried Create only adds; dropping a member an earlier try added is
     // an Edit. Import only adds too.
     if (
@@ -178,9 +244,7 @@ export function teamOps(deps: TeamDeps) {
       !edit.adopt &&
       present.some((pubkey) => !edit.members.includes(pubkey))
     )
-      throw new Error(
-        "This team already has members you've removed here; reopen it to edit them",
-      );
+      throw new Error(t(txt.removedHere));
     let created = false;
     const fail = (
       error: string,
@@ -226,14 +290,10 @@ export function teamOps(deps: TeamDeps) {
         (edit.adopt ||
           (body.name === sent.name && body.instructions === sent.instructions));
       if (saved.status === "unknown" || saved.status === "accepted-unavailable")
-        return fail(
-          "The name and instructions may or may not have saved; reopen the team to check",
-          { uncertain: true },
-        );
+        return fail(t(txt.uncertain), { uncertain: true });
       if (saved.status === "refused")
         return fail(saved.message, { ...(!base && { refused: true }) });
-      if (saved.status !== "saved" && !adopted)
-        return fail("The team changed since it was opened; reopen it");
+      if (saved.status !== "saved" && !adopted) return fail(t(txt.teamChanged));
       created = !base && saved.status === "saved";
       const partial =
         body?.name === sent.name &&
@@ -247,7 +307,7 @@ export function teamOps(deps: TeamDeps) {
         !created &&
         !(partial && present.length === edit.members.length)
       )
-        return fail("A different copy of this team is already there", {
+        return fail(t(txt.differentCopy), {
           conflict: true,
         });
     }
@@ -274,12 +334,12 @@ export function teamOps(deps: TeamDeps) {
     for (const [index, [pubkey, joining]] of steps.entries()) {
       const left = steps.slice(index).map(([p]) => p);
       if (!deps.online())
-        return fail(OFFLINE, { added, removed, skipped: left });
+        return fail(offline(), { added, removed, skipped: left });
       const result = joining
         ? await channels.addMember(channel.id, pubkey, signal)
         : await removeOwned(channel.id, pubkey);
       if (result.status !== "confirmed")
-        return fail(result.error ?? "No answer from the community", {
+        return fail(result.error ?? t(txt.noAnswer), {
           added,
           removed,
           skipped: left.slice(1),
@@ -300,7 +360,7 @@ export function teamOps(deps: TeamDeps) {
       edit.members.some((pubkey) => !now.includes(pubkey)) ||
       remove.some((pubkey) => now.includes(pubkey));
     return missing
-      ? fail("The team's members couldn't be confirmed; reopen it", {
+      ? fail(t(txt.unconfirmed), {
           added,
           removed,
         })
@@ -332,7 +392,7 @@ export function teamOps(deps: TeamDeps) {
         if (!channel) throw new NoTeamChannel();
         if (!channel.archived) await channels.archive(channel.id, signal);
         if (!(await channels.archived(channel.id, signal)))
-          throw new Error("The team's deletion couldn't be confirmed");
+          throw new Error(t(txt.deletionUnconfirmed));
         return channel.id;
       }),
   };

@@ -11,6 +11,29 @@ import {
   MenuRadioItem,
 } from "../../shared/design-system/ui/Menu";
 import { CaretDownIcon } from "../../shared/design-system/icons";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+import type { MessageDescriptor } from "react-intl";
+
+const messages = plain(
+  defineMessages({
+    all: { id: "inbox.filterAll", defaultMessage: "All" },
+    threads: { id: "inbox.filterThreads", defaultMessage: "Threads" },
+    mentions: { id: "inbox.filterMentions", defaultMessage: "Mentions" },
+    dms: { id: "inbox.filterDms", defaultMessage: "DMs" },
+    reactions: { id: "inbox.filterReactions", defaultMessage: "Reactions" },
+    anyone: { id: "inbox.senderAnyone", defaultMessage: "Anyone" },
+    people: { id: "inbox.senderPeople", defaultMessage: "People" },
+    agents: { id: "inbox.senderAgents", defaultMessage: "Agents" },
+    fromAnyone: { id: "inbox.fromAnyone", defaultMessage: "From anyone" },
+    fromPeople: { id: "inbox.fromPeople", defaultMessage: "From people" },
+    fromAgents: { id: "inbox.fromAgents", defaultMessage: "From agents" },
+    type: { id: "inbox.activityType", defaultMessage: "Activity type" },
+    from: { id: "inbox.from", defaultMessage: "From" },
+    unread: { id: "inbox.unread", defaultMessage: "Unread" },
+  }),
+);
 
 export type ActivityFilter =
   | "all"
@@ -20,17 +43,19 @@ export type ActivityFilter =
   | "reactions";
 export type SenderFilter = "everyone" | "humans" | "agents";
 const views = [
-  { value: "all", label: "All" },
-  { value: "threads", label: "Threads" },
-  { value: "mentions", label: "Mentions" },
-  { value: "dms", label: "DMs" },
-  { value: "reactions", label: "Reactions" },
+  { value: "all", label: messages.all },
+  { value: "threads", label: messages.threads },
+  { value: "mentions", label: messages.mentions },
+  { value: "dms", label: messages.dms },
+  { value: "reactions", label: messages.reactions },
 ] as const;
 const senders = [
-  { value: "everyone", label: "Anyone" },
-  { value: "humans", label: "People" },
-  { value: "agents", label: "Agents" },
-] as const satisfies readonly { value: SenderFilter; label: string }[];
+  { value: "everyone", label: messages.anyone, from: messages.fromAnyone },
+  { value: "humans", label: messages.people, from: messages.fromPeople },
+  { value: "agents", label: messages.agents, from: messages.fromAgents },
+] as const;
+const text = (descriptor: MessageDescriptor) =>
+  activeIntl().formatMessage(descriptor);
 
 /**
  * Type tabs, From and Unread as one left-aligned group, like Slack's Activity,
@@ -59,16 +84,19 @@ export function InboxFilters({
   status?: ReactNode;
 }) {
   const from = senders.find((entry) => entry.value === sender) ?? senders[0];
-  const fromLabel = `From ${from.label.toLowerCase()}`;
+  const fromLabel = text(from.from);
   return (
     <div className={styles.filters}>
       <div className={styles.typeTabs}>
         <Tabs
-          label="Activity type"
+          label={text(messages.type)}
           variant="panel"
           size="sm"
           value={view}
-          items={views}
+          items={views.map(({ value, label }) => ({
+            value,
+            label: text(label),
+          }))}
           onValueChange={onViewChange}
         />
       </div>
@@ -82,13 +110,13 @@ export function InboxFilters({
               aria-label={fromLabel}
               title={fromLabel}
             >
-              From
+              {text(messages.from)}
               <CaretDownIcon size="1rem" />
             </Button>
           }
         />
         <MenuPopup
-          aria-label="From"
+          aria-label={text(messages.from)}
           style={{ maxHeight: "var(--available-height)" }}
         >
           <MenuRadioGroup
@@ -97,14 +125,14 @@ export function InboxFilters({
           >
             {senders.map(({ value, label }) => (
               <MenuRadioItem key={value} value={value} closeOnClick>
-                {label}
+                {text(label)}
               </MenuRadioItem>
             ))}
           </MenuRadioGroup>
         </MenuPopup>
       </MenuRoot>
       <Switch
-        label="Unread"
+        label={text(messages.unread)}
         checked={unreadOnly}
         onCheckedChange={onUnreadChange}
       />

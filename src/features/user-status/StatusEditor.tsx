@@ -26,13 +26,63 @@ import type { RelaySession } from "../relay/session";
 import { STATUS_TEXT_LIMIT, type UserStatus } from "../relay/user-status";
 import { StatusEmoji, useEmojiName } from "./StatusEmoji";
 import styles from "./Status.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    meeting: { id: "status.quick.meeting", defaultMessage: "In a meeting" },
+    commuting: { id: "status.quick.commuting", defaultMessage: "Commuting" },
+    sick: { id: "status.quick.sick", defaultMessage: "Out sick" },
+    vacation: { id: "status.quick.vacation", defaultMessage: "Vacationing" },
+    remote: { id: "status.quick.remote", defaultMessage: "Working remotely" },
+    customDate: {
+      id: "status.editor.customDate",
+      defaultMessage: "Custom date and time",
+    },
+    future: {
+      id: "status.editor.future",
+      defaultMessage: "Choose a date and time in the future.",
+    },
+    title: { id: "status.editor.title", defaultMessage: "Set a status" },
+    close: { id: "status.editor.close", defaultMessage: "Close status editor" },
+    clear: { id: "status.editor.clear", defaultMessage: "Clear status" },
+    save: { id: "status.editor.save", defaultMessage: "Save status" },
+    chooseEmoji: {
+      id: "status.editor.chooseEmoji",
+      defaultMessage: "Choose a status emoji",
+    },
+    message: { id: "status.editor.message", defaultMessage: "Status message" },
+    placeholder: {
+      id: "status.editor.placeholder",
+      defaultMessage: "What's your status?",
+    },
+    duration: { id: "status.editor.duration", defaultMessage: "Duration" },
+    durationNamed: {
+      id: "status.editor.durationNamed",
+      defaultMessage: "Duration: {duration}",
+    },
+    quick: { id: "status.editor.quick", defaultMessage: "Quick statuses" },
+    checking: {
+      id: "status.editor.checking",
+      defaultMessage: "Checking your current status…",
+    },
+    checkFailed: {
+      id: "status.editor.checkFailed",
+      defaultMessage:
+        "Couldn’t check your latest status. Your draft is unchanged.",
+    },
+    retry: { id: "status.editor.retry", defaultMessage: "Retry" },
+  }),
+);
 
 const choices = [
-  ["🗣️", "In a meeting"],
-  ["🚌", "Commuting"],
-  ["🤒", "Out sick"],
-  ["🏖️", "Vacationing"],
-  ["🏠", "Working remotely"],
+  ["🗣️", copy.meeting],
+  ["🚌", copy.commuting],
+  ["🤒", copy.sick],
+  ["🏖️", copy.vacation],
+  ["🏠", copy.remote],
 ] as const;
 function draftFrom(status: UserStatus | undefined) {
   return {
@@ -134,8 +184,8 @@ export function StatusEditor({
   }
   const durationLabel =
     duration === "custom"
-      ? "Custom date and time"
-      : statusDurations.find(([value]) => value === duration)?.[1];
+      ? activeIntl().formatMessage(copy.customDate)
+      : statusDurations().find(([value]) => value === duration)?.[1];
   async function submit(clear = false) {
     if (working.current) return;
     const expiresAt =
@@ -154,7 +204,7 @@ export function StatusEditor({
       expiresAt !== undefined &&
       (!Number.isFinite(expiresAt) || expiresAt <= Date.now() / 1000)
     ) {
-      setError("Choose a date and time in the future.");
+      setError(activeIntl().formatMessage(copy.future));
       return;
     }
     markEdited();
@@ -181,9 +231,9 @@ export function StatusEditor({
     <Dialog
       size="compact"
       open
-      title="Set a status"
+      title={activeIntl().formatMessage(copy.title)}
       dismissOnOutsideClick={false}
-      closeLabel="Close status editor"
+      closeLabel={activeIntl().formatMessage(copy.close)}
       onOpenChange={(open) => {
         if (!open) close();
       }}
@@ -198,7 +248,9 @@ export function StatusEditor({
               disabled={busy}
               onClick={() => void submit(true)}
             >
-              <span className="text-danger">Clear status</span>
+              <span className="text-danger">
+                {activeIntl().formatMessage(copy.clear)}
+              </span>
             </Button>
           ) : (
             <span />
@@ -210,7 +262,7 @@ export function StatusEditor({
             loading={busy}
             disabled={busy || (!text.trim() && !emoji)}
           >
-            Save status
+            {activeIntl().formatMessage(copy.save)}
           </Button>
         </div>
       }
@@ -236,7 +288,7 @@ export function StatusEditor({
                 <IconButton
                   ref={emojiTrigger}
                   size="sm"
-                  aria-label="Choose a status emoji"
+                  aria-label={activeIntl().formatMessage(copy.chooseEmoji)}
                   aria-expanded={pickerOpen}
                   aria-haspopup="dialog"
                   aria-controls={pickerOpen ? pickerId : undefined}
@@ -266,10 +318,10 @@ export function StatusEditor({
           >
             <Input
               ref={message}
-              aria-label="Status message"
+              aria-label={activeIntl().formatMessage(copy.message)}
               autoComplete="off"
               maxLength={STATUS_TEXT_LIMIT}
-              placeholder="What's your status?"
+              placeholder={activeIntl().formatMessage(copy.placeholder)}
               value={text}
               onChange={(event) => {
                 markEdited();
@@ -278,11 +330,15 @@ export function StatusEditor({
             />
           </InputGroup>
           <div className={styles.section}>
-            <span className="text-label-sm text-subtle">Duration</span>
+            <span className="text-label-sm text-subtle">
+              {activeIntl().formatMessage(copy.duration)}
+            </span>
             <MenuRoot>
               <MenuTrigger
                 disabled={busy}
-                aria-label={`Duration: ${durationLabel}`}
+                aria-label={activeIntl().formatMessage(copy.durationNamed, {
+                  duration: durationLabel,
+                })}
                 render={<FieldButton />}
               >
                 {durationLabel}
@@ -295,9 +351,9 @@ export function StatusEditor({
                     setDuration(value);
                     setDurationChanged(true);
                   }}
-                  aria-label="Duration"
+                  aria-label={activeIntl().formatMessage(copy.duration)}
                 >
-                  {statusDurations.map(([value, label]) => (
+                  {statusDurations().map(([value, label]) => (
                     <MenuRadioItem key={value} value={value} closeOnClick>
                       {label}
                     </MenuRadioItem>
@@ -320,27 +376,32 @@ export function StatusEditor({
           </div>
           {!current && (
             <div className={styles.section}>
-              <span className="text-label-sm text-subtle">Quick statuses</span>
+              <span className="text-label-sm text-subtle">
+                {activeIntl().formatMessage(copy.quick)}
+              </span>
               <div className={styles.choices}>
-                {choices.map(([icon, label]) => (
-                  <NavigationItem
-                    variant="option"
-                    key={label}
-                    type="button"
-                    onClick={() => {
-                      markEdited();
-                      setEmoji(icon);
-                      setText(label);
-                      message.current?.focus();
-                    }}
-                    icon={
-                      <span aria-hidden="true" className="text-body-lg">
-                        {icon}
-                      </span>
-                    }
-                    label={label}
-                  />
-                ))}
+                {choices.map(([icon, descriptor]) => {
+                  const label = activeIntl().formatMessage(descriptor);
+                  return (
+                    <NavigationItem
+                      variant="option"
+                      key={descriptor.id}
+                      type="button"
+                      onClick={() => {
+                        markEdited();
+                        setEmoji(icon);
+                        setText(label);
+                        message.current?.focus();
+                      }}
+                      icon={
+                        <span aria-hidden="true" className="text-body-lg">
+                          {icon}
+                        </span>
+                      }
+                      label={label}
+                    />
+                  );
+                })}
               </div>
             </div>
           )}
@@ -365,12 +426,12 @@ export function StatusEditor({
         )}
         {checking && (
           <p role="status" className="text-body-sm text-muted">
-            Checking your current status…
+            {activeIntl().formatMessage(copy.checking)}
           </p>
         )}
         {checkError && (
           <div role="alert" className="text-body-sm text-muted">
-            Couldn’t check your latest status. Your draft is unchanged.
+            {activeIntl().formatMessage(copy.checkFailed)}
             <Button
               variant="link"
               size="sm"
@@ -379,7 +440,7 @@ export function StatusEditor({
                 setCheckAttempt((value) => value + 1);
               }}
             >
-              Retry
+              {activeIntl().formatMessage(copy.retry)}
             </Button>
           </div>
         )}

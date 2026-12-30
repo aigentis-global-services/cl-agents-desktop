@@ -13,6 +13,30 @@ import {
 } from "../../features/huddle/discussion";
 import { HuddleDiscussionView } from "./HuddleDiscussionView";
 import { parseHuddleTarget } from "./HuddleCard";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    everyone: {
+      id: "huddles.everyone",
+      defaultMessage: "Everyone in this Huddle",
+    },
+    message: {
+      id: "huddles.messageThis",
+      defaultMessage: "Message this Huddle",
+    },
+    loading: {
+      id: "huddles.loadingConversation",
+      defaultMessage: "Loading conversation…",
+    },
+    unavailable: {
+      id: "huddles.conversationUnavailable",
+      defaultMessage: "This Huddle conversation is unavailable.",
+    },
+  }),
+);
 
 export function HuddlePanel({
   target,
@@ -72,9 +96,9 @@ export function HuddlePanel({
           scope={connection.scope ?? ""}
           channelId={room}
           channelName="Huddle"
-          forwardAudience="Everyone in this Huddle"
-          label="Message this Huddle"
-          placeholder="Message this Huddle"
+          forwardAudience={activeIntl().formatMessage(messages.everyone)}
+          label={activeIntl().formatMessage(messages.message)}
+          placeholder={activeIntl().formatMessage(messages.message)}
           disabled={!discussion.writable}
         />
       }
@@ -85,8 +109,8 @@ export function HuddlePanel({
   ) : (
     <p className="p-4 text-secondary">
       {valid
-        ? "Loading conversation…"
-        : "This Huddle conversation is unavailable."}
+        ? activeIntl().formatMessage(messages.loading)
+        : activeIntl().formatMessage(messages.unavailable)}
     </p>
   );
 }

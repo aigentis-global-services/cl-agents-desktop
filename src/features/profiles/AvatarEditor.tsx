@@ -30,6 +30,97 @@ import {
 import { useAvatarPreview } from "./use-avatar-preview";
 import { AvatarCustomColor } from "./AvatarCustomColor";
 import type { EmojiSearchSelection } from "../../bundled/emoji/emoji-mart";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    add: { id: "profiles.avatar.add", defaultMessage: "Add avatar" },
+    edit: { id: "profiles.avatar.edit", defaultMessage: "Edit avatar" },
+    preview: {
+      id: "profiles.avatar.preview",
+      defaultMessage: "Avatar preview",
+    },
+    avatar: { id: "profiles.avatar.label", defaultMessage: "Avatar" },
+    emojiPosition: {
+      id: "profiles.avatar.emojiPosition",
+      defaultMessage: "Emoji position",
+    },
+    emojiValue: {
+      id: "profiles.avatar.emojiValue",
+      defaultMessage: "{percent}% {direction, select, down {down} other {up}}",
+    },
+    centered: { id: "profiles.avatar.centered", defaultMessage: "Centered" },
+    uploadFailed: {
+      id: "profiles.avatar.uploadFailed",
+      defaultMessage: "Image upload failed. Try again.",
+    },
+    done: { id: "profiles.avatar.done", defaultMessage: "Done" },
+    emojiSize: {
+      id: "profiles.avatar.emojiSize",
+      defaultMessage: "Emoji size",
+    },
+    uploading: {
+      id: "profiles.avatar.dropzone.uploading",
+      defaultMessage: "Uploading…",
+    },
+    dropHere: {
+      id: "profiles.avatar.dropzone.drop",
+      defaultMessage: "Drop image here",
+    },
+    dropBrowse: {
+      id: "profiles.avatar.dropzone.browse",
+      defaultMessage: "Drop or browse",
+    },
+    uploadImage: {
+      id: "profiles.avatar.uploadImage",
+      defaultMessage: "Upload an image",
+    },
+    pictureUrl: {
+      id: "profiles.avatar.pictureUrl",
+      defaultMessage: "Picture URL (optional)",
+    },
+    pasteUrl: {
+      id: "profiles.avatar.pasteUrl",
+      defaultMessage: "Paste an image URL",
+    },
+    background: {
+      id: "profiles.avatar.background",
+      defaultMessage: "Avatar background",
+    },
+    useBackground: {
+      id: "profiles.avatar.useBackground",
+      defaultMessage: "Use {color} background",
+    },
+    customBackground: {
+      id: "profiles.avatar.customBackground",
+      defaultMessage: "Custom background color",
+    },
+    picker: { id: "profiles.avatar.picker", defaultMessage: "Avatar picker" },
+    source: { id: "profiles.avatar.source", defaultMessage: "Avatar source" },
+    image: { id: "profiles.avatar.source.image", defaultMessage: "Image" },
+    emoji: { id: "profiles.avatar.source.emoji", defaultMessage: "Emoji" },
+    backgroundSource: {
+      id: "profiles.avatar.source.background",
+      defaultMessage: "Background",
+    },
+    uploadingAvatar: {
+      id: "profiles.avatar.uploadingAvatar",
+      defaultMessage: "Uploading avatar…",
+    },
+    selectCommunity: {
+      id: "profiles.avatar.selectCommunity",
+      defaultMessage:
+        "Select a community to upload an image or emoji. Your local default can use a public HTTPS image URL.",
+    },
+    remove: { id: "profiles.avatar.remove", defaultMessage: "Remove avatar" },
+    emojiPickerFailed: {
+      id: "profiles.avatar.emojiPickerFailed",
+      defaultMessage: "Could not load the emoji picker. Reopen it to retry.",
+    },
+  }),
+);
 
 type Props = {
   triggerStyle?: "dotted-squircle";
@@ -203,7 +294,7 @@ export function AvatarEditor(props: Props) {
                 <button
                   type="button"
                   className={`${styles.dottedTrigger} ${styles.emptyCircle}`}
-                  aria-label="Add avatar"
+                  aria-label={activeIntl().formatMessage(copy.add)}
                   disabled={props.disabled}
                 />
               }
@@ -233,7 +324,7 @@ export function AvatarEditor(props: Props) {
                 <button
                   type="button"
                   className={styles.dottedTrigger}
-                  aria-label="Edit avatar"
+                  aria-label={activeIntl().formatMessage(copy.edit)}
                   disabled={props.disabled}
                 />
               }
@@ -248,7 +339,7 @@ export function AvatarEditor(props: Props) {
               {draftPreview?.emoji ? null : preview ? (
                 <img
                   src={preview}
-                  alt="Avatar preview"
+                  alt={activeIntl().formatMessage(copy.preview)}
                   data-avatar-shape="squircle"
                 />
               ) : (
@@ -294,7 +385,11 @@ export function AvatarEditor(props: Props) {
               >
                 <Avatar
                   src={preview}
-                  alt={open ? "Avatar preview" : "Avatar"}
+                  alt={
+                    open
+                      ? activeIntl().formatMessage(copy.preview)
+                      : activeIntl().formatMessage(copy.avatar)
+                  }
                   fallback={props.name}
                   size="fill"
                   loading="eager"
@@ -316,7 +411,7 @@ export function AvatarEditor(props: Props) {
                       minWidth: 0,
                       minHeight: 0,
                     }}
-                    aria-label="Edit avatar"
+                    aria-label={activeIntl().formatMessage(copy.edit)}
                     aria-describedby={pictureError ? errorId : undefined}
                     icon={
                       (draftPreview?.picture ?? props.value) ||
@@ -362,7 +457,9 @@ export function AvatarEditor(props: Props) {
                 data-colmenis-ui=""
                 className={`popover-surface ${styles.popup}`}
               >
-                <Popover.Title className="sr-only">Edit avatar</Popover.Title>
+                <Popover.Title className="sr-only">
+                  {activeIntl().formatMessage(copy.edit)}
+                </Popover.Title>
                 {draft}
               </Popover.Popup>
             </Popover.Positioner>
@@ -414,7 +511,7 @@ function EmojiPreview({
     <div
       role="slider"
       tabIndex={move ? 0 : -1}
-      aria-label="Emoji position"
+      aria-label={activeIntl().formatMessage(copy.emojiPosition)}
       aria-orientation="vertical"
       aria-disabled={!move || undefined}
       // Up is positive, matching the arrow keys.
@@ -423,8 +520,11 @@ function EmojiPreview({
       aria-valuenow={Math.round(-offset * 100)}
       aria-valuetext={
         offset
-          ? `${Math.round(Math.abs(offset) * 100)}% ${offset > 0 ? "down" : "up"}`
-          : "Centered"
+          ? activeIntl().formatMessage(copy.emojiValue, {
+              percent: Math.round(Math.abs(offset) * 100),
+              direction: offset > 0 ? "down" : "up",
+            })
+          : activeIntl().formatMessage(copy.centered)
       }
       data-emoji-position=""
       className={styles.emojiPreview}
@@ -626,7 +726,7 @@ function AvatarDraft({
             ? { file, retry: () => void upload(makeFile, apply) }
             : reason instanceof Error
               ? reason.message
-              : "Image upload failed. Try again.",
+              : activeIntl().formatMessage(copy.uploadFailed),
         );
     } finally {
       if (!request.signal.aborted) {
@@ -659,13 +759,15 @@ function AvatarDraft({
         else applyPicture();
       }}
     >
-      Done
+      {activeIntl().formatMessage(copy.done)}
     </Button>
   );
 
   const sizeSlider = (
     <label className={styles.emojiScale}>
-      <span className="text-label-sm">Emoji size</span>
+      <span className="text-label-sm">
+        {activeIntl().formatMessage(copy.emojiSize)}
+      </span>
       <input
         type="range"
         min={1}
@@ -694,10 +796,10 @@ function AvatarDraft({
           <CloudUploadIcon size={24} aria-hidden="true" />
           <span>
             {busy
-              ? "Uploading…"
+              ? activeIntl().formatMessage(copy.uploading)
               : dragging
-                ? "Drop image here"
-                : "Drop or browse"}
+                ? activeIntl().formatMessage(copy.dropHere)
+                : activeIntl().formatMessage(copy.dropBrowse)}
           </span>
         </button>
         <input
@@ -705,7 +807,7 @@ function AvatarDraft({
           type="file"
           className="sr-only"
           tabIndex={-1}
-          aria-label="Upload an image"
+          aria-label={activeIntl().formatMessage(copy.uploadImage)}
           accept="image/png,image/jpeg,image/gif,image/webp,image/heic,image/heif"
           disabled={disabled || busy || !community}
           onChange={(event) => {
@@ -715,7 +817,7 @@ function AvatarDraft({
           }}
         />
         <Field
-          label="Picture URL (optional)"
+          label={activeIntl().formatMessage(copy.pictureUrl)}
           labelVisibility="hidden"
           error={checkPicture ? pictureError : undefined}
         >
@@ -726,7 +828,7 @@ function AvatarDraft({
             <Input
               ref={urlInput}
               type="url"
-              placeholder="Paste an image URL"
+              placeholder={activeIntl().formatMessage(copy.pasteUrl)}
               maxLength={2048}
               disabled={disabled || busy}
               value={picture}
@@ -766,13 +868,18 @@ function AvatarDraft({
             onClose={() => setCustomColorOpen(false)}
           />
         ) : (
-          <fieldset className={styles.swatches} aria-label="Avatar background">
+          <fieldset
+            className={styles.swatches}
+            aria-label={activeIntl().formatMessage(copy.background)}
+          >
             {colors.map((swatch) => (
               <button
                 key={swatch}
                 type="button"
                 className={styles.swatch}
-                aria-label={`Use ${swatch} background`}
+                aria-label={activeIntl().formatMessage(copy.useBackground, {
+                  color: swatch,
+                })}
                 aria-pressed={color.toUpperCase() === swatch}
                 disabled={disabled || busy}
                 style={{ backgroundColor: swatch }}
@@ -783,7 +890,7 @@ function AvatarDraft({
               ref={customColorTrigger}
               type="button"
               className={styles.customColor}
-              aria-label="Custom background color"
+              aria-label={activeIntl().formatMessage(copy.customBackground)}
               aria-pressed={!colors.includes(color.toUpperCase())}
               disabled={disabled || busy}
               onClick={() => setCustomColorOpen(true)}
@@ -798,7 +905,7 @@ function AvatarDraft({
       {sizeTarget && mode !== "image" && createPortal(sizeSlider, sizeTarget)}
       <fieldset
         ref={panels}
-        aria-label="Avatar picker"
+        aria-label={activeIntl().formatMessage(copy.picker)}
         className={styles.picker}
         data-dragging={dragging || undefined}
         onDragEnter={(event) => {
@@ -831,12 +938,15 @@ function AvatarDraft({
       >
         <Tabs
           value={mode}
-          label="Avatar source"
+          label={activeIntl().formatMessage(copy.source)}
           variant="panel"
           items={[
-            { value: "image", label: "Image" },
-            { value: "emoji", label: "Emoji" },
-            { value: "background", label: "Background" },
+            { value: "image", label: activeIntl().formatMessage(copy.image) },
+            { value: "emoji", label: activeIntl().formatMessage(copy.emoji) },
+            {
+              value: "background",
+              label: activeIntl().formatMessage(copy.backgroundSource),
+            },
           ]}
           onValueChange={(next) => {
             if (!busy && !disabled) {
@@ -849,7 +959,7 @@ function AvatarDraft({
         />
         {busy && (
           <p role="status" className="text-body-sm">
-            Uploading avatar…
+            {activeIntl().formatMessage(copy.uploadingAvatar)}
           </p>
         )}
         {typeof error !== "string" ? (
@@ -867,8 +977,7 @@ function AvatarDraft({
         )}
         {!community && (
           <p className="text-body-sm text-subtle">
-            Select a community to upload an image or emoji. Your local default
-            can use a public HTTPS image URL.
+            {activeIntl().formatMessage(copy.selectCommunity)}
           </p>
         )}
         {!(mode === "background" && customColorOpen) && (
@@ -882,7 +991,7 @@ function AvatarDraft({
                   disabled={(!value && !picture) || disabled || busy}
                   onClick={() => done("")}
                 >
-                  Remove avatar
+                  {activeIntl().formatMessage(copy.remove)}
                 </Button>
               )}
               {actionTarget
@@ -1003,7 +1112,7 @@ export function AvatarEmojiPicker({
   if (error)
     return (
       <p role="alert" className={emojiStyles.emojiStatus}>
-        Could not load the emoji picker. Reopen it to retry.
+        {activeIntl().formatMessage(copy.emojiPickerFailed)}
       </p>
     );
   return (

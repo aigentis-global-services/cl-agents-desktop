@@ -1,4 +1,5 @@
 import { ACTIVITY_PAGE } from "./activity-context";
+import { activeIntl } from "../../i18n/intl";
 import { ActivityNavigationIcon } from "./ActivityNavigation";
 import {
   cloneElement,
@@ -30,6 +31,14 @@ import {
   PopoverTrigger,
 } from "../../shared/design-system/ui/Popover";
 import { EmptyBestieAvatar } from "../../bundled/bestie/EmptyBestieAvatar";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+
+const copy = plain(
+  defineMessages({
+    apps: { id: "shell.pages.apps", defaultMessage: "Apps" },
+  }),
+);
 
 export function PageNavigation({
   pages,
@@ -56,7 +65,7 @@ export function PageNavigation({
   if (placement === "dock") {
     return (
       <Tabs
-        label="Apps"
+        label={activeIntl().formatMessage(copy.apps)}
         variant="dock"
         orientation="vertical"
         value={pages.some((page) => page.key === selected) ? selected : null}

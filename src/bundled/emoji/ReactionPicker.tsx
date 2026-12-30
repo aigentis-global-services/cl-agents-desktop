@@ -4,6 +4,15 @@ import { IconButton } from "../../shared/design-system/ui/IconButton";
 import { SmileyPlusIcon } from "../../shared/design-system/icons";
 import { EmojiPicker } from "./EmojiPicker";
 import type { AddEmoji } from "./add-emoji";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    add: { id: "emoji.addReaction", defaultMessage: "Add reaction" },
+  }),
+);
 
 /** Plugin-owned coordination; inactive rows keep only their accessible trigger. */
 export function createReactionPicker(addEmoji?: AddEmoji) {
@@ -42,8 +51,8 @@ export function createReactionPicker(addEmoji?: AddEmoji) {
           size="toolbar"
           shape="round"
           type="button"
-          aria-label="Add reaction"
-          title="Add reaction"
+          aria-label={activeIntl().formatMessage(messages.add)}
+          title={activeIntl().formatMessage(messages.add)}
           aria-haspopup="dialog"
           aria-expanded={open && !disabled}
           aria-controls={open && !disabled ? id : undefined}

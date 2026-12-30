@@ -17,6 +17,26 @@ import {
 } from "./agent-config-artifacts";
 import type { ConfigHistory } from "./service";
 import { AGENT_SETTINGS_TYPE } from "../../shared/wire-format";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    noSchema: {
+      id: "agents.configHistoryRules.noSchema",
+      defaultMessage: "No settings schema to check against",
+    },
+    deletedRevision: {
+      id: "agents.configHistoryRules.deletedRevision",
+      defaultMessage: "A deleted revision can't be reverted to",
+    },
+    invalid: {
+      id: "agents.configHistoryRules.invalid",
+      defaultMessage: "That revision isn't valid: {problem}",
+    },
+  }),
+);
 
 /** Revisions per page: well under the relay's 1,000 so each "Load older"
  * stays a short list. The offset ceiling is the relay's (`colmenis-core`
@@ -301,7 +321,7 @@ export function revisionProblem(
     artifactOp(event) === "delete"
   )
     return problem;
-  if (!settings) return "No settings schema to check against";
+  if (!settings) return t(txt.noSchema);
   const checked = syncedSettings(
     event.content,
     settings.agentType,
@@ -335,8 +355,7 @@ export function revertTemplate(
   target: RelayEvent,
   settings?: SettingsCheck,
 ) {
-  if (artifactOp(target) === "delete")
-    throw new Error("A deleted revision can't be reverted to");
+  if (artifactOp(target) === "delete") throw new Error(t(txt.deletedRevision));
   const restore = artifactOp(head) === "delete";
   const base =
     restore || revisionProblem(expected, head, settings) ? target : head;
@@ -371,6 +390,6 @@ export function revertTemplate(
     { ...template, id: "", pubkey: "" },
     settings,
   );
-  if (problem) throw new Error(`That revision isn't valid: ${problem}`);
+  if (problem) throw new Error(t(txt.invalid, { problem }));
   return template;
 }

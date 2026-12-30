@@ -31,6 +31,104 @@ import type {
 } from "../../features/search/fuzzy/corpus.ts";
 import { useFinderAll, useFinderChannel, useFinderHeld } from "./search.ts";
 import { type FinderSync, lost } from "./sync";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+import { formatDate, formatNumber } from "../../i18n/format";
+
+const messages = plain(
+  defineMessages({
+    title: { id: "finder.title", defaultMessage: "Find in your conversations" },
+    thisConversation: {
+      id: "finder.thisConversation",
+      defaultMessage: "this conversation",
+    },
+    searchingOlder: {
+      id: "finder.searchingOlder",
+      defaultMessage: "Searching older messages…",
+    },
+    olderFailed: {
+      id: "finder.olderFailed",
+      defaultMessage: "Older messages could not load. Retrying…",
+    },
+    join: {
+      id: "finder.joinToSearch",
+      defaultMessage: "Join this conversation to search its history.",
+    },
+    searchedAll: {
+      id: "finder.searchedAll",
+      defaultMessage: "Searched all of {where}",
+    },
+    searchedBack: {
+      id: "finder.searchedBack",
+      defaultMessage: "Searched back to {date}",
+    },
+    olderRead: {
+      id: "finder.olderRead",
+      defaultMessage: "Older messages are read when fewer than 20 match.",
+    },
+    keepGoing: { id: "finder.keepGoing", defaultMessage: "Keep going" },
+    matches: { id: "finder.matches", defaultMessage: "Matches" },
+    recent: { id: "finder.recent", defaultMessage: "Recent" },
+    noneChannel: {
+      id: "finder.noneInChannel",
+      defaultMessage:
+        "No messages in this channel match. Try fewer letters, or drop a word.",
+    },
+    noneSoFar: {
+      id: "finder.noneSoFar",
+      defaultMessage: "No matches in the messages searched so far.",
+    },
+    moreAll: {
+      id: "finder.moreFromAll",
+      defaultMessage: "More from all of Colmenis",
+    },
+    addWord: {
+      id: "finder.addWord",
+      defaultMessage: "Add a word to search the rest of Colmenis.",
+    },
+    ambiguous: {
+      id: "finder.ambiguousName",
+      defaultMessage:
+        "More than one person has that name. Try a different search.",
+    },
+    nothingMore: {
+      id: "finder.nothingMore",
+      defaultMessage: "Nothing more in Colmenis.",
+    },
+    searchingColmenis: {
+      id: "finder.searchingColmenis",
+      defaultMessage: "Searching Colmenis…",
+    },
+    loadFailed: {
+      id: "finder.loadFailed",
+      defaultMessage: "Messages could not load. Try again.",
+    },
+    retry: { id: "finder.retry", defaultMessage: "Retry" },
+    moreMessages: {
+      id: "finder.moreMessages",
+      defaultMessage: "More messages",
+    },
+    attachment: { id: "finder.attachment", defaultMessage: "Attachment" },
+    you: { id: "finder.you", defaultMessage: "You" },
+    ofTotal: { id: "finder.ofTotal", defaultMessage: "{shown} of {total}" },
+    nothingMatches: {
+      id: "finder.nothingMatches",
+      defaultMessage: "Nothing matches. Try fewer letters, or drop a word.",
+    },
+    notIndexed: {
+      id: "finder.notIndexed",
+      defaultMessage: "No messages indexed yet.",
+    },
+    searchIn: { id: "finder.searchIn", defaultMessage: "Search in" },
+    thisChannel: { id: "finder.thisChannel", defaultMessage: "This channel" },
+    allColmenis: {
+      id: "finder.allOfColmenis",
+      defaultMessage: "All of Colmenis",
+    },
+    conversation: { id: "finder.conversation", defaultMessage: "Conversation" },
+  }),
+);
 
 export type FinderScope = "channel" | "colmenis";
 
@@ -98,7 +196,7 @@ export function FinderDialog(props: Props) {
     <Dialog
       open={props.open}
       onOpenChange={props.onOpenChange}
-      title="Find in your conversations"
+      title={activeIntl().formatMessage(messages.title)}
       footerGap="none"
       motion="default"
       dismissOnOutsideClick
@@ -150,14 +248,14 @@ function LocalResults(props: Contents) {
     ? channel.channelType === "stream" || channel.channelType === "forum"
       ? `#${channel.name}`
       : channel.name
-    : "this conversation";
+    : activeIntl().formatMessage(messages.thisConversation);
   const footer = channelId ? (
     <LoadingRegion
       pending={!!progress?.loading}
-      label="Searching older messages…"
+      label={activeIntl().formatMessage(messages.searchingOlder)}
       feedback={
         progress?.error && progress.loading ? (
-          <p role="alert">Older messages could not load. Retrying…</p>
+          <p role="alert">{activeIntl().formatMessage(messages.olderFailed)}</p>
         ) : undefined
       }
     >
@@ -166,12 +264,18 @@ function LocalResults(props: Contents) {
         aria-live="polite"
       >
         {progress && !progress.available
-          ? "Join this conversation to search its history."
+          ? activeIntl().formatMessage(messages.join)
           : progress?.complete
-            ? `Searched all of ${where}`
+            ? activeIntl().formatMessage(messages.searchedAll, { where })
             : progress?.oldest
-              ? `Searched back to ${new Date(progress.oldest * 1000).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}`
-              : "Older messages are read when fewer than 20 match."}
+              ? activeIntl().formatMessage(messages.searchedBack, {
+                  date: formatDate(progress.oldest * 1000, {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
+                  }),
+                })
+              : activeIntl().formatMessage(messages.olderRead)}
         {progress?.capped && !progress.complete && (
           <Button
             size="sm"
@@ -181,7 +285,7 @@ function LocalResults(props: Contents) {
               keepGoing();
             }}
           >
-            Keep going
+            {activeIntl().formatMessage(messages.keepGoing)}
           </Button>
         )}
       </div>
@@ -194,12 +298,14 @@ function LocalResults(props: Contents) {
       {...props}
       sections={[
         {
-          label: query.trim() ? "Matches" : "Recent",
+          label: query.trim()
+            ? activeIntl().formatMessage(messages.matches)
+            : activeIntl().formatMessage(messages.recent),
           results,
           empty: channelId
             ? progress?.complete
-              ? "No messages in this channel match. Try fewer letters, or drop a word."
-              : "No matches in the messages searched so far."
+              ? activeIntl().formatMessage(messages.noneChannel)
+              : activeIntl().formatMessage(messages.noneSoFar)
             : undefined,
         },
       ]}
@@ -227,19 +333,24 @@ function AllResults(props: Contents & { session: RelaySession }) {
     <Choices
       {...props}
       sections={[
-        { label: query.trim() ? "Matches" : "Recent", results: local },
+        {
+          label: query.trim()
+            ? activeIntl().formatMessage(messages.matches)
+            : activeIntl().formatMessage(messages.recent),
+          results: local,
+        },
         ...(asked
           ? [
               {
-                label: "More from all of Colmenis",
+                label: activeIntl().formatMessage(messages.moreAll),
                 results: relay,
                 empty: search.onlyExclusions
-                  ? "Add a word to search the rest of Colmenis."
+                  ? activeIntl().formatMessage(messages.addWord)
                   : search.ambiguousAuthor
-                    ? "More than one person has that name. Try a different search."
+                    ? activeIntl().formatMessage(messages.ambiguous)
                     : search.loading || error
                       ? ""
-                      : "Nothing more in Colmenis.",
+                      : activeIntl().formatMessage(messages.nothingMore),
               },
             ]
           : []),
@@ -249,14 +360,14 @@ function AllResults(props: Contents & { session: RelaySession }) {
         asked ? (
           <LoadingRegion
             pending={search.loading || search.loadingMore}
-            label="Searching Colmenis…"
+            label={activeIntl().formatMessage(messages.searchingColmenis)}
             feedback={
               error ? (
                 <div
                   role="alert"
                   className="flex flex-wrap items-center gap-2 px-3 text-body-sm text-subtle"
                 >
-                  <span>Messages could not load. Try again.</span>
+                  <span>{activeIntl().formatMessage(messages.loadFailed)}</span>
                   <Button
                     size="sm"
                     variant="ghost"
@@ -265,7 +376,7 @@ function AllResults(props: Contents & { session: RelaySession }) {
                       retry();
                     }}
                   >
-                    Retry
+                    {activeIntl().formatMessage(messages.retry)}
                   </Button>
                 </div>
               ) : undefined
@@ -281,7 +392,7 @@ function AllResults(props: Contents & { session: RelaySession }) {
                   search.loadMore();
                 }}
               >
-                More messages
+                {activeIntl().formatMessage(messages.moreMessages)}
               </Button>
             ) : (
               props.status
@@ -332,9 +443,9 @@ function Choices({
     const shown = excerpt(doc.text, positions);
     return {
       key: doc.id,
-      label: shown.text || "Attachment",
+      label: shown.text || activeIntl().formatMessage(messages.attachment),
       ...(shown.matches.length ? { matches: shown.matches } : {}),
-      detail: `${doc.place} · ${doc.authorId === session?.viewer ? "You" : (profiles.get(doc.authorId)?.name ?? doc.author)} · ${formatItemTimestamp(doc.createdAt)}`,
+      detail: `${doc.place} · ${doc.authorId === session?.viewer ? activeIntl().formatMessage(messages.you) : (profiles.get(doc.authorId)?.name ?? doc.author)} · ${formatItemTimestamp(doc.createdAt)}`,
       icon: ChatCircleIcon,
       avatar: {
         src: avatarMedia(profiles.get(doc.authorId)?.picture, session?.media),
@@ -366,19 +477,22 @@ function Choices({
       total: rows.length,
       count:
         results.total > rows.length
-          ? `${rows.length} of ${results.total.toLocaleString()}`
+          ? activeIntl().formatMessage(messages.ofTotal, {
+              shown: formatNumber(rows.length),
+              total: formatNumber(results.total),
+            })
           : undefined,
       empty:
         empty ??
         (corpus.size
-          ? "Nothing matches. Try fewer letters, or drop a word."
-          : "No messages indexed yet."),
+          ? activeIntl().formatMessage(messages.nothingMatches)
+          : activeIntl().formatMessage(messages.notIndexed)),
     };
   });
   const terms = wordsOf(query);
   return (
     <SearchChoices
-      label="Find in your conversations"
+      label={activeIntl().formatMessage(messages.title)}
       query={query}
       onQueryChange={setQuery}
       input={input}
@@ -390,17 +504,20 @@ function Choices({
         ranked: false,
         hints: (
           <Tabs
-            label="Search in"
+            label={activeIntl().formatMessage(messages.searchIn)}
             variant="segmented"
             size="sm"
             value={scope}
             items={[
               {
                 value: "channel",
-                label: "This channel",
+                label: activeIntl().formatMessage(messages.thisChannel),
                 disabled: !currentChannelId,
               },
-              { value: "colmenis", label: "All of Colmenis" },
+              {
+                value: "colmenis",
+                label: activeIntl().formatMessage(messages.allColmenis),
+              },
             ]}
             onValueChange={(next) => {
               onScopeChange(next);
@@ -425,7 +542,7 @@ function Choices({
                 }
                 whereOf={(channelId) =>
                   hits.find((hit) => hit.doc.channelId === channelId)?.doc
-                    .place ?? "Conversation"
+                    .place ?? activeIntl().formatMessage(messages.conversation)
                 }
               />
             )

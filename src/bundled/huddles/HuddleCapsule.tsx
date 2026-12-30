@@ -16,6 +16,97 @@ import {
   MicrophoneSlashIcon,
 } from "../../shared/design-system/icons";
 import styles from "./Huddles.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    audioUnavailable: {
+      id: "huddles.audioUnavailableTitle",
+      defaultMessage: "Huddle audio unavailable",
+    },
+    connectFailed: {
+      id: "huddles.connectFailedTitle",
+      defaultMessage: "Couldn’t connect to Huddle",
+    },
+    audioUnavailableBody: {
+      id: "huddles.audioUnavailableBody",
+      defaultMessage:
+        "Huddle audio isn’t available on this server. A relay administrator needs to check its configuration.",
+    },
+    connectFailedBody: {
+      id: "huddles.connectFailedBody",
+      defaultMessage: "{error} Try the headphone button again.",
+    },
+    connectionFailed: {
+      id: "huddles.connectionFailed",
+      defaultMessage: "The connection failed.",
+    },
+    dismissError: {
+      id: "huddles.dismissError",
+      defaultMessage: "Dismiss Huddle error",
+    },
+    someone: { id: "huddles.someone", defaultMessage: "Someone" },
+    request: { id: "huddles.request", defaultMessage: "Huddle request" },
+    openRequest: {
+      id: "huddles.openRequest",
+      defaultMessage: "Open Huddle request",
+    },
+    calling: {
+      id: "huddles.callerCalling",
+      defaultMessage: "{caller} calling",
+    },
+    join: { id: "huddles.join", defaultMessage: "Join" },
+    cancel: { id: "huddles.cancel", defaultMessage: "Cancel" },
+    decline: { id: "huddles.decline", defaultMessage: "Decline" },
+    connectingLabel: {
+      id: "huddles.connectingAria",
+      defaultMessage: "Connecting to Huddle",
+    },
+    connecting: {
+      id: "huddles.connecting",
+      defaultMessage: "Connecting to Huddle…",
+    },
+    voiceStopped: {
+      id: "huddles.agentVoiceStopped",
+      defaultMessage: "Agent voice stopped",
+    },
+    dismissVoice: {
+      id: "huddles.dismissVoiceError",
+      defaultMessage: "Dismiss agent voice error",
+    },
+    updateFailed: {
+      id: "huddles.updateFailedTitle",
+      defaultMessage: "Couldn’t update Huddle",
+    },
+    dismissWindow: {
+      id: "huddles.dismissWindowError",
+      defaultMessage: "Dismiss Huddle window error",
+    },
+    active: { id: "huddles.active", defaultMessage: "Active Huddle" },
+    openWindowFor: {
+      id: "huddles.openWindowFor",
+      defaultMessage: "Open Huddle window for {name}",
+    },
+    conversation: {
+      id: "huddles.conversationFallback",
+      defaultMessage: "conversation",
+    },
+    openWindow: {
+      id: "huddles.openWindow",
+      defaultMessage: "Open Huddle window",
+    },
+    mute: { id: "huddles.mute", defaultMessage: "Mute" },
+    unmute: { id: "huddles.unmute", defaultMessage: "Unmute" },
+    leave: { id: "huddles.leave", defaultMessage: "Leave huddle" },
+    leaveShort: { id: "huddles.leaveShort", defaultMessage: "Leave" },
+    openWindowFailed: {
+      id: "huddles.openWindowFailed",
+      defaultMessage: "Couldn’t open Huddle window. Try again.",
+    },
+  }),
+);
 
 export function HuddleWaveform({
   level = 0,
@@ -77,15 +168,19 @@ function HuddleCapsuleContent({
       <ToastNotice
         title={
           audioUnavailable
-            ? "Huddle audio unavailable"
-            : "Couldn’t connect to Huddle"
+            ? activeIntl().formatMessage(messages.audioUnavailable)
+            : activeIntl().formatMessage(messages.connectFailed)
         }
         description={
           audioUnavailable
-            ? "Huddle audio isn’t available on this server. A relay administrator needs to check its configuration."
-            : `${call.error || "The connection failed."} Try the headphone button again.`
+            ? activeIntl().formatMessage(messages.audioUnavailableBody)
+            : activeIntl().formatMessage(messages.connectFailedBody, {
+                error:
+                  call.error ||
+                  activeIntl().formatMessage(messages.connectionFailed),
+              })
         }
-        closeLabel="Dismiss Huddle error"
+        closeLabel={activeIntl().formatMessage(messages.dismissError)}
         onDismiss={() => void huddles.leave()}
       />
     );
@@ -99,19 +194,19 @@ function HuddleCapsuleContent({
     const caller =
       profiles.get(call.requester ?? "")?.name ||
       formatPublicKey(call.requester ?? "") ||
-      "Someone";
+      activeIntl().formatMessage(messages.someone);
     return (
       <fieldset
         id="huddle-capsule"
         tabIndex={-1}
         className={`${styles.capsule} glass-primary`}
         ref={focus.requestRef}
-        aria-label="Huddle request"
+        aria-label={activeIntl().formatMessage(messages.request)}
       >
         <Button
           size="sm"
           variant="ghost"
-          aria-label="Open Huddle request"
+          aria-label={activeIntl().formatMessage(messages.openRequest)}
           style={{ padding: "var(--space-1)" }}
           onClick={() => {
             void companion.open().catch(() => {});
@@ -126,7 +221,9 @@ function HuddleCapsuleContent({
               transition
             />
             <span className={styles.callerName}>
-              {Array.from(caller).slice(0, 80).join("")} calling
+              {activeIntl().formatMessage(messages.calling, {
+                caller: Array.from(caller).slice(0, 80).join(""),
+              })}
             </span>
           </span>
         </Button>
@@ -146,7 +243,7 @@ function HuddleCapsuleContent({
               void huddles.join(destination, room);
             }}
           >
-            Join
+            {activeIntl().formatMessage(messages.join)}
           </Button>
           <Button
             size="sm"
@@ -156,7 +253,9 @@ function HuddleCapsuleContent({
               void huddles.leave();
             }}
           >
-            {call.phase === "connecting" ? "Cancel" : "Decline"}
+            {call.phase === "connecting"
+              ? activeIntl().formatMessage(messages.cancel)
+              : activeIntl().formatMessage(messages.decline)}
           </Button>
         </span>
       </fieldset>
@@ -169,16 +268,18 @@ function HuddleCapsuleContent({
         tabIndex={-1}
         className={`${styles.capsule} glass-primary`}
         ref={focus.requestRef}
-        aria-label="Connecting to Huddle"
+        aria-label={activeIntl().formatMessage(messages.connectingLabel)}
       >
-        <span className={styles.callerName}>Connecting to Huddle…</span>
+        <span className={styles.callerName}>
+          {activeIntl().formatMessage(messages.connecting)}
+        </span>
         <Button
           size="sm"
           variant="destructive"
           ref={focus.cancel}
           onClick={() => void huddles.leave()}
         >
-          Cancel
+          {activeIntl().formatMessage(messages.cancel)}
         </Button>
       </fieldset>
     );
@@ -187,9 +288,9 @@ function HuddleCapsuleContent({
     <div className={styles.capsuleWrap}>
       {call.error && (
         <ToastNotice
-          title="Agent voice stopped"
+          title={activeIntl().formatMessage(messages.voiceStopped)}
           description={call.error}
-          closeLabel="Dismiss agent voice error"
+          closeLabel={activeIntl().formatMessage(messages.dismissVoice)}
           onDismiss={() => {
             if (call.id) huddles.voiceError(call.id);
           }}
@@ -197,9 +298,9 @@ function HuddleCapsuleContent({
       )}
       {presentation.error && (
         <ToastNotice
-          title="Couldn’t update Huddle"
+          title={activeIntl().formatMessage(messages.updateFailed)}
           description={presentation.error}
-          closeLabel="Dismiss Huddle window error"
+          closeLabel={activeIntl().formatMessage(messages.dismissWindow)}
           onDismiss={companion.dismissError}
         />
       )}
@@ -207,14 +308,18 @@ function HuddleCapsuleContent({
         id="huddle-capsule"
         tabIndex={-1}
         className={`${styles.capsule} glass-primary`}
-        aria-label="Active Huddle"
+        aria-label={activeIntl().formatMessage(messages.active)}
       >
         <Button
           variant="ghost"
           size="sm"
           style={{ padding: "var(--space-1)", paddingLeft: "var(--space-2)" }}
-          aria-label={`Open Huddle window for ${call.destination?.channelName ?? "conversation"}`}
-          title="Open Huddle window"
+          aria-label={activeIntl().formatMessage(messages.openWindowFor, {
+            name:
+              call.destination?.channelName ??
+              activeIntl().formatMessage(messages.conversation),
+          })}
+          title={activeIntl().formatMessage(messages.openWindow)}
           onClick={() => {
             setError(undefined);
             void companion.open().catch((e) => setError(String(e)));
@@ -236,8 +341,16 @@ function HuddleCapsuleContent({
           size="toolbar"
           variant="ghost"
           ref={focus.mute}
-          aria-label={call.muted ? "Unmute" : "Mute"}
-          title={call.muted ? "Unmute" : "Mute"}
+          aria-label={
+            call.muted
+              ? activeIntl().formatMessage(messages.unmute)
+              : activeIntl().formatMessage(messages.mute)
+          }
+          title={
+            call.muted
+              ? activeIntl().formatMessage(messages.unmute)
+              : activeIntl().formatMessage(messages.mute)
+          }
           aria-pressed={call.muted}
           onClick={() => huddles.mute()}
           icon={
@@ -260,15 +373,15 @@ function HuddleCapsuleContent({
           variant="destructive"
           data-huddle-leave=""
           style={{ alignSelf: "stretch" }}
-          aria-label="Leave huddle"
+          aria-label={activeIntl().formatMessage(messages.leave)}
           onClick={() => void huddles.leave()}
         >
-          Leave
+          {activeIntl().formatMessage(messages.leaveShort)}
         </Button>
       </fieldset>
       {(error || presentation.failed) && (
         <span role="alert" className={styles.capsuleError}>
-          Couldn’t open Huddle window. Try again.
+          {activeIntl().formatMessage(messages.openWindowFailed)}
         </span>
       )}
     </div>

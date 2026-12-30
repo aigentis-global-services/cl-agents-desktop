@@ -43,6 +43,155 @@ import {
   type ShareTarget,
   targetName,
 } from "./AgentShareRecipients";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "../../features/agents/text";
+
+const txt = plain(
+  defineMessages({
+    listAnd: {
+      id: "agents.share.listAnd",
+      defaultMessage: "{rest} and {last}",
+    },
+    tryAgainSentence: {
+      id: "agents.share.tryAgainSentence",
+      defaultMessage: "Try again.",
+    },
+    published: {
+      id: "agents.share.published",
+      defaultMessage: "Published {name} to the Marketplace.",
+    },
+    removed: {
+      id: "agents.share.removed",
+      defaultMessage: "Removed {name} from the Marketplace.",
+    },
+    view: { id: "agents.share.view", defaultMessage: "View" },
+    listFailed: {
+      id: "agents.share.listFailed",
+      defaultMessage:
+        "Couldn’t {action, select, publish {publish} other {remove}} {name}. {reason}",
+    },
+    savedCard: {
+      id: "agents.share.savedCard",
+      defaultMessage:
+        "{kind, select, png {Saved an agent card for {name}} other {Saved {name}}}{hasPath, select, true { to {path}} other {}}.",
+    },
+    exportFailed: {
+      id: "agents.share.exportFailed",
+      defaultMessage: "Couldn’t export {name}. {reason}",
+    },
+    noSending: {
+      id: "agents.share.noSending",
+      defaultMessage: "This community can’t send agents in messages.",
+    },
+    noDirect: {
+      id: "agents.share.noDirect",
+      defaultMessage: "Direct messages aren’t available here.",
+    },
+    sent: {
+      id: "agents.share.sent",
+      defaultMessage: "Sent {name} to {targets}.",
+    },
+    sendFailed: {
+      id: "agents.share.sendFailed",
+      defaultMessage: "Couldn’t send to {targets}. {reason}",
+    },
+    exportTitle: {
+      id: "agents.share.exportTitle",
+      defaultMessage: "Export {name}",
+    },
+    shareTitle: {
+      id: "agents.share.shareTitle",
+      defaultMessage: "Share {name}",
+    },
+    cardNote: {
+      id: "agents.share.cardNote",
+      defaultMessage:
+        "Anyone with this card can add {name}, instructions and settings included. Memories and chats stay with you.",
+    },
+    copyNote: {
+      id: "agents.share.copyNote",
+      defaultMessage: "Everyone gets their own copy. Later changes won’t sync.",
+    },
+    exportAs: {
+      id: "agents.share.exportAs",
+      defaultMessage:
+        "Export {name} as {format, select, png {an agent card} other {a JSON file}}",
+    },
+    chooseFormat: {
+      id: "agents.share.chooseFormat",
+      defaultMessage: "Choose an export format",
+    },
+    cardExplain: {
+      id: "agents.share.cardExplain",
+      defaultMessage:
+        "An agent card is an image that holds the agent’s setup, so anyone can add it to Colmenis.",
+    },
+    agentCard: { id: "agents.share.agentCard", defaultMessage: "Agent card" },
+    jsonFile: { id: "agents.share.jsonFile", defaultMessage: "JSON file" },
+    exportCard: {
+      id: "agents.share.exportCard",
+      defaultMessage: "Export agent card",
+    },
+    exportJson: {
+      id: "agents.share.exportJson",
+      defaultMessage: "Export JSON",
+    },
+    back: { id: "agents.share.back", defaultMessage: "Back" },
+    saveCard: { id: "agents.share.saveCard", defaultMessage: "Save card" },
+    send: { id: "agents.share.send", defaultMessage: "Send" },
+    done: { id: "agents.share.done", defaultMessage: "Done" },
+    drawing: {
+      id: "agents.share.drawing",
+      defaultMessage: "Drawing the card…",
+    },
+    cantShare: {
+      id: "agents.share.cantShare",
+      defaultMessage: "{name} can’t be shared. {reason}",
+    },
+    drawFailed: {
+      id: "agents.share.drawFailed",
+      defaultMessage:
+        "Couldn’t draw the card. Saving still keeps the agent’s setup.",
+    },
+    tryAgain: { id: "agents.share.tryAgain", defaultMessage: "Try again" },
+    cardAlt: {
+      id: "agents.share.cardAlt",
+      defaultMessage: "{name}’s agent card",
+    },
+    publishedLabel: {
+      id: "agents.share.publishedLabel",
+      defaultMessage: "Published to Marketplace",
+    },
+    publishLabel: {
+      id: "agents.share.publishLabel",
+      defaultMessage: "Publish to Marketplace",
+    },
+    unreadMarketplace: {
+      id: "agents.share.unreadMarketplace",
+      defaultMessage: "Couldn’t check the Marketplace.",
+    },
+    checkingMarketplace: {
+      id: "agents.share.checkingMarketplace",
+      defaultMessage: "Checking the Marketplace…",
+    },
+    publishing: {
+      id: "agents.share.publishing",
+      defaultMessage: "Publishing…",
+    },
+    removing: { id: "agents.share.removing", defaultMessage: "Removing…" },
+    stale: {
+      id: "agents.share.stale",
+      defaultMessage: "Your latest changes aren’t in the Marketplace yet.",
+    },
+    anyone: {
+      id: "agents.share.anyone",
+      defaultMessage:
+        "Anyone in this community can add a copy, instructions included. Memories and chats stay with you.",
+    },
+    update: { id: "agents.share.update", defaultMessage: "Update Marketplace" },
+  }),
+);
 
 const message = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
@@ -193,7 +342,7 @@ async function shareRecovery(agent: Agent, target: ShareTarget, copy: string) {
 const names = (targets: readonly ShareTarget[]) => {
   const all = targets.map(targetName);
   const last = all.pop() ?? "";
-  return all.length ? `${all.join(", ")} and ${last}` : last;
+  return all.length ? t(txt.listAnd, { rest: all.join(", "), last }) : last;
 };
 
 export function AgentShareDialog({
@@ -268,7 +417,7 @@ export function AgentShareDialog({
     setPending(via);
     setListing(shared);
     setFailure("");
-    let reason = "Try again.";
+    let reason = t(txt.tryAgainSentence);
     let content: string | undefined;
     try {
       // Removing keeps what was shared, so it never depends on the agent
@@ -300,18 +449,22 @@ export function AgentShareDialog({
       const listed = shared ? sharedAgents(next ? [next] : [])[0] : undefined;
       notify(
         shared
-          ? `Published ${agent.name} to the Marketplace.`
-          : `Removed ${agent.name} from the Marketplace.`,
+          ? t(txt.published, { name: agent.name })
+          : t(txt.removed, { name: agent.name }),
         "success",
         listed && onViewListing
-          ? { label: "View", onClick: () => onViewListing(listed) }
+          ? { label: t(txt.view), onClick: () => onViewListing(listed) }
           : undefined,
       );
       return true;
     }
     // The switch keeps what was asked for, so Done tries again.
     setFailure(
-      `Couldn’t ${shared ? "publish" : "remove"} ${agent.name}. ${reason}`,
+      t(txt.listFailed, {
+        action: shared ? "publish" : "remove",
+        name: agent.name,
+        reason,
+      }),
     );
     return false;
   };
@@ -380,12 +533,19 @@ export function AgentShareDialog({
       if (!snapshot) return;
       const path = await saveFile(snapshot, fileName(agent.name, as));
       notify(
-        `${as === "png" ? "Saved an agent card for" : "Saved"} ${agent.name}${path ? ` to ${path}` : ""}.`,
+        t(txt.savedCard, {
+          kind: as,
+          name: agent.name,
+          hasPath: String(!!path),
+          path: path ?? "",
+        }),
         "success",
       );
       if (as === "png") preview(false);
     } catch (reason) {
-      setError(`Couldn’t export ${agent.name}. ${message(reason)}`);
+      setError(
+        t(txt.exportFailed, { name: agent.name, reason: message(reason) }),
+      );
     } finally {
       setPending(undefined);
     }
@@ -401,7 +561,7 @@ export function AgentShareDialog({
     const uploads = session.attachments;
     const outbox = session.outbox;
     if (!uploads || !outbox) {
-      setError("This community can’t send agents in messages.");
+      setError(t(txt.noSending));
       return;
     }
     const controller = new AbortController();
@@ -427,7 +587,7 @@ export function AgentShareDialog({
         };
         if (!message) {
           if (target.kind === "person" && !session.directMessages.available)
-            throw new Error("Direct messages aren’t available here.");
+            throw new Error(t(txt.noDirect));
           // A person gets it in a direct message; a channel, in the channel.
           const channel =
             target.kind === "channel"
@@ -477,12 +637,19 @@ export function AgentShareDialog({
     setPending(undefined);
     const delivered = targets.filter((target) => !failed.includes(target));
     if (delivered.length)
-      notify(`Sent ${agent.name} to ${names(delivered)}.`, "success");
+      notify(
+        t(txt.sent, { name: agent.name, targets: names(delivered) }),
+        "success",
+      );
     // What it couldn't reach stays chosen, to try again.
     setTargets(failed);
     if (failed.length)
       setError(
-        `Couldn’t send to ${names(failed)}. ${reasons.size === 1 ? [...reasons][0] : "Try again."}`,
+        t(txt.sendFailed, {
+          targets: names(failed),
+          reason:
+            reasons.size === 1 ? [...reasons][0] : t(txt.tryAgainSentence),
+        }),
       );
     // Send gives way to Done once everyone is reached; focus follows it.
     requestAnimationFrame(() => primary.current?.focus());
@@ -492,11 +659,13 @@ export function AgentShareDialog({
     <Dialog
       open
       footerGap="compact"
-      title={previewing ? `Export ${agent.name}` : `Share ${agent.name}`}
-      description={
+      title={
         previewing
-          ? `Anyone with this card can add ${agent.name}, instructions and settings included. Memories and chats stay with you.`
-          : "Everyone gets their own copy. Later changes won’t sync."
+          ? t(txt.exportTitle, { name: agent.name })
+          : t(txt.shareTitle, { name: agent.name })
+      }
+      description={
+        previewing ? t(txt.cardNote, { name: agent.name }) : t(txt.copyNote)
       }
       // Keep the same frame across steps so entering and leaving the card
       // does not resize the dialog during its crossfade.
@@ -515,8 +684,8 @@ export function AgentShareDialog({
       leadingActions={
         !previewing && (
           <SplitButton
-            aria-label={`Export ${agent.name} as ${format === "png" ? "an agent card" : "a JSON file"}`}
-            menuLabel="Choose an export format"
+            aria-label={t(txt.exportAs, { name: agent.name, format })}
+            menuLabel={t(txt.chooseFormat)}
             loading={pending === "export"}
             disabled={busy || !definition}
             onClick={() =>
@@ -524,10 +693,7 @@ export function AgentShareDialog({
             }
             menu={
               <>
-                <MenuNote>
-                  An agent card is an image that holds the agent’s setup, so
-                  anyone can add it to Colmenis.
-                </MenuNote>
+                <MenuNote>{t(txt.cardExplain)}</MenuNote>
                 <MenuRadioGroup
                   value={format}
                   onValueChange={(value: string) =>
@@ -535,16 +701,16 @@ export function AgentShareDialog({
                   }
                 >
                   <MenuRadioItem value="png" closeOnClick>
-                    Agent card
+                    {t(txt.agentCard)}
                   </MenuRadioItem>
                   <MenuRadioItem value="json" closeOnClick>
-                    JSON file
+                    {t(txt.jsonFile)}
                   </MenuRadioItem>
                 </MenuRadioGroup>
               </>
             }
           >
-            {format === "png" ? "Export agent card" : "Export JSON"}
+            {format === "png" ? t(txt.exportCard) : t(txt.exportJson)}
           </SplitButton>
         )
       }
@@ -556,7 +722,7 @@ export function AgentShareDialog({
               disabled={busy}
               onClick={() => preview(false)}
             >
-              Back
+              {t(txt.back)}
             </Button>
             <Button
               ref={saveButton}
@@ -565,7 +731,7 @@ export function AgentShareDialog({
               disabled={busy || !card || !definition}
               onClick={() => void save("png")}
             >
-              Save card
+              {t(txt.saveCard)}
             </Button>
           </>
         ) : targets.length ? (
@@ -576,7 +742,7 @@ export function AgentShareDialog({
             disabled={busy || !definition}
             onClick={() => void send()}
           >
-            Send
+            {t(txt.send)}
           </Button>
         ) : (
           <Button
@@ -586,7 +752,7 @@ export function AgentShareDialog({
             disabled={busy}
             onClick={() => void finish()}
           >
-            Done
+            {t(txt.done)}
           </Button>
         )
       }
@@ -595,7 +761,7 @@ export function AgentShareDialog({
         <div className={styles.preview}>
           <LoadingRegion
             pending={!card}
-            label="Drawing the card…"
+            label={t(txt.drawing)}
             feedback={
               // A save can still fail after a card couldn’t be drawn, and an
               // agent can stop being shareable while previewed; say each.
@@ -603,13 +769,12 @@ export function AgentShareDialog({
                 <div className="grid gap-1">
                   {refused && (
                     <p role="alert" className="m-0 text-body-sm text-danger">
-                      {agent.name} can’t be shared. {refused}
+                      {t(txt.cantShare, { name: agent.name, reason: refused })}
                     </p>
                   )}
                   {card === "failed" && (
                     <p role="alert" className="m-0 text-body-sm text-danger">
-                      Couldn’t draw the card. Saving still keeps the agent’s
-                      setup.{" "}
+                      {t(txt.drawFailed)}{" "}
                       <Button
                         size="sm"
                         onClick={() => {
@@ -618,7 +783,7 @@ export function AgentShareDialog({
                           setCard(undefined);
                         }}
                       >
-                        Try again
+                        {t(txt.tryAgain)}
                       </Button>
                     </p>
                   )}
@@ -635,7 +800,7 @@ export function AgentShareDialog({
               portrait={ready ? card.portrait : undefined}
               accentColor={ready ? card.accentColor : undefined}
               src={ready ? card.url : undefined}
-              alt={`${agent.name}’s agent card`}
+              alt={t(txt.cardAlt, { name: agent.name })}
             />
           </LoadingRegion>
         </div>
@@ -643,7 +808,7 @@ export function AgentShareDialog({
         <div className={styles.layout}>
           {refused && (
             <p role="alert" className="m-0 text-body-sm text-danger">
-              {agent.name} can’t be shared. {refused}
+              {t(txt.cantShare, { name: agent.name, reason: refused })}
             </p>
           )}
           <AgentShareRecipients
@@ -666,21 +831,19 @@ export function AgentShareDialog({
           <div className="grid gap-2">
             <SettingsGroup>
               <SwitchPreferenceRow
-                label={
-                  listed ? "Published to Marketplace" : "Publish to Marketplace"
-                }
+                label={listed ? t(txt.publishedLabel) : t(txt.publishLabel)}
                 description={
                   unread
-                    ? "Couldn’t check the Marketplace."
+                    ? t(txt.unreadMarketplace)
                     : head === null
-                      ? "Checking the Marketplace…"
+                      ? t(txt.checkingMarketplace)
                       : listing !== undefined
                         ? listing
-                          ? "Publishing…"
-                          : "Removing…"
+                          ? t(txt.publishing)
+                          : t(txt.removing)
                         : stale
-                          ? "Your latest changes aren’t in the Marketplace yet."
-                          : "Anyone in this community can add a copy, instructions included. Memories and chats stay with you."
+                          ? t(txt.stale)
+                          : t(txt.anyone)
                 }
                 checked={listing ?? wanted ?? listed}
                 disabled={
@@ -699,7 +862,7 @@ export function AgentShareDialog({
             )}
             {unread && (
               <Button size="sm" onClick={() => setUnread(false)}>
-                Try again
+                {t(txt.tryAgain)}
               </Button>
             )}
             {stale && (wanted ?? listed) && (
@@ -709,7 +872,7 @@ export function AgentShareDialog({
                 disabled={busy || !definition}
                 onClick={() => void share(true, "update")}
               >
-                Update Marketplace
+                {t(txt.update)}
               </Button>
             )}
           </div>

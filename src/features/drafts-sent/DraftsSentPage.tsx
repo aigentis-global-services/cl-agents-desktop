@@ -67,6 +67,176 @@ import { SENT_LIMIT, matches, preview, sentEntries, type Entry } from "./model";
 import { listed, scopeOf } from "./scope";
 import { useActivity, useDeletions, useSent } from "./views";
 import styles from "./DraftsSent.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    attachment: {
+      id: "draftsSent.page.attachment",
+      defaultMessage: "Attachment",
+    },
+    title: { id: "draftsSent.page.title", defaultMessage: "Drafts & sent" },
+    chooseCommunity: {
+      id: "draftsSent.page.chooseCommunity",
+      defaultMessage: "Choose a community",
+    },
+    chooseCommunityBody: {
+      id: "draftsSent.page.chooseCommunityBody",
+      defaultMessage:
+        "Your drafts and sent messages appear once a community is selected.",
+    },
+    you: { id: "draftsSent.page.you", defaultMessage: "You" },
+    unknownPerson: {
+      id: "draftsSent.page.unknownPerson",
+      defaultMessage: "Unknown person",
+    },
+    unavailableConversation: {
+      id: "draftsSent.page.unavailableConversation",
+      defaultMessage: "Unavailable conversation",
+    },
+    notesToSelf: {
+      id: "draftsSent.page.notesToSelf",
+      defaultMessage: "Notes to self",
+    },
+    emptyDraft: {
+      id: "draftsSent.page.emptyDraft",
+      defaultMessage: "Empty draft",
+    },
+    latestFrom: {
+      id: "draftsSent.page.latestFrom",
+      defaultMessage: "latest from {name}, {time}",
+    },
+    repliesComplete: {
+      id: "draftsSent.page.repliesComplete",
+      defaultMessage: "{count, plural, one {# reply} other {# replies}}",
+    },
+    repliesMin: {
+      id: "draftsSent.page.repliesMin",
+      defaultMessage: "{count}+ replies",
+    },
+    labelFrom: {
+      id: "draftsSent.page.labelFrom",
+      defaultMessage: "{label}, {from}",
+    },
+    youreLast: {
+      id: "draftsSent.page.youreLast",
+      defaultMessage: "You’re last",
+    },
+    noneAfter: {
+      id: "draftsSent.page.noneAfter",
+      defaultMessage:
+        "No {shape, select, thread {replies} other {messages}} after yours",
+    },
+    afterYou: {
+      id: "draftsSent.page.afterYou",
+      defaultMessage: "{shown} after you",
+    },
+    afterDetail: {
+      id: "draftsSent.page.afterDetail",
+      defaultMessage:
+        "{complete, select, yes {{count}} other {At least {count}}} {shape, select, thread {{n, plural, one {reply} other {replies}}} other {{n, plural, one {message} other {messages}}}} after yours, {from}",
+    },
+    cantOpen: {
+      id: "draftsSent.page.cantOpen",
+      defaultMessage:
+        "This conversation could not be opened. It may have been removed, or your access may have changed.",
+    },
+    cantOpenRetry: {
+      id: "draftsSent.page.cantOpenRetry",
+      defaultMessage: "This conversation could not be opened. Try again.",
+    },
+    sentTo: {
+      id: "draftsSent.page.sentTo",
+      defaultMessage: "Sent to {title}.",
+    },
+    cantClear: {
+      id: "draftsSent.page.cantClear",
+      defaultMessage: "This draft could not be cleared. Try again.",
+    },
+    thread: { id: "draftsSent.page.thread", defaultMessage: "{title}, thread" },
+    continueDraft: {
+      id: "draftsSent.page.continueDraft",
+      defaultMessage:
+        "{draft, select, yes {Continue draft} other {View message}} in {where}: {line}",
+    },
+    notAvailable: {
+      id: "draftsSent.page.notAvailable",
+      defaultMessage: "This conversation is not available right now",
+    },
+    clearDraftAria: {
+      id: "draftsSent.page.clearDraftAria",
+      defaultMessage: "Clear draft in {where}: {line}",
+    },
+    clearDraft: {
+      id: "draftsSent.page.clearDraft",
+      defaultMessage: "Clear draft",
+    },
+    searchLabel: {
+      id: "draftsSent.page.searchLabel",
+      defaultMessage: "Search drafts and sent messages",
+    },
+    refresh: { id: "draftsSent.page.refresh", defaultMessage: "Refresh" },
+    tabsLabel: {
+      id: "draftsSent.page.tabsLabel",
+      defaultMessage: "Drafts and sent",
+    },
+    drafts: { id: "draftsSent.page.drafts", defaultMessage: "Drafts" },
+    sent: { id: "draftsSent.page.sent", defaultMessage: "Sent" },
+    unreadDrafts: {
+      id: "draftsSent.page.unreadDrafts",
+      defaultMessage:
+        "Some saved drafts could not be read. They are unchanged.",
+    },
+    noDraftsMatch: {
+      id: "draftsSent.page.noDraftsMatch",
+      defaultMessage: "No drafts match “{query}”.",
+    },
+    noDrafts: { id: "draftsSent.page.noDrafts", defaultMessage: "No drafts" },
+    waitHere: {
+      id: "draftsSent.page.waitHere",
+      defaultMessage: "Messages you start and don’t send wait here.",
+    },
+    clearSearch: {
+      id: "draftsSent.page.clearSearch",
+      defaultMessage: "Clear search",
+    },
+    showing500: {
+      id: "draftsSent.page.showing500",
+      defaultMessage: "Showing 500 drafts.",
+    },
+    sentFailed: {
+      id: "draftsSent.page.sentFailed",
+      defaultMessage: "Sent messages could not be loaded.",
+    },
+    retry: { id: "draftsSent.page.retry", defaultMessage: "Retry" },
+    loadingSent: {
+      id: "draftsSent.page.loadingSent",
+      defaultMessage: "Loading sent messages…",
+    },
+    noSentMatch: {
+      id: "draftsSent.page.noSentMatch",
+      defaultMessage: "No sent messages match “{query}”",
+    },
+    searchCovers: {
+      id: "draftsSent.page.searchCovers",
+      defaultMessage: "Search covers your latest {limit} messages.",
+    },
+    nothingSent: {
+      id: "draftsSent.page.nothingSent",
+      defaultMessage: "Nothing sent yet",
+    },
+    nothingSentBody: {
+      id: "draftsSent.page.nothingSentBody",
+      defaultMessage: "Messages you send in this community show up here.",
+    },
+    latest: {
+      id: "draftsSent.page.latest",
+      defaultMessage: "Showing your latest {limit} messages.",
+    },
+  }),
+);
 
 /** Labels change by the minute, so half a minute keeps them current. */
 const TICK_MS = 30_000;
@@ -104,13 +274,11 @@ const lines = new WeakMap<Entry, string>();
 function lineOf(entry: Entry) {
   let line = lines.get(entry);
   if (line === undefined) {
-    line = preview(entry.text, "Attachment");
+    line = preview(entry.text, activeIntl().formatMessage(uiText.attachment));
     lines.set(entry, line);
   }
   return line;
 }
-const plural = (count: number, word: string) =>
-  `${count} ${word}${count === 1 ? "" : "s"}`;
 
 function useNow() {
   const [now, setNow] = useState(() => Date.now());
@@ -143,7 +311,7 @@ export function DraftsSentPage({
   }, [navigation]);
   return (
     <PanelFrame scope={connection.scope} companion={companion}>
-      <FullPageSurface aria-label="Drafts & sent">
+      <FullPageSurface aria-label={activeIntl().formatMessage(uiText.title)}>
         {connection.status === "ready" && scope ? (
           <ScopedPage
             key={`${connection.generation}:${connection.scope}`}
@@ -160,8 +328,10 @@ export function DraftsSentPage({
             <div className={styles.sections}>
               <EmptyState
                 icon={<SendIcon size={24} />}
-                title="Choose a community"
-                description="Your drafts and sent messages appear once a community is selected."
+                title={activeIntl().formatMessage(uiText.chooseCommunity)}
+                description={activeIntl().formatMessage(
+                  uiText.chooseCommunityBody,
+                )}
               />
             </div>
           </div>
@@ -176,7 +346,7 @@ function Header({ actions }: { actions?: React.ReactNode }) {
     <PanelHeader
       title={
         <PanelHeaderLabel
-          title="Drafts & sent"
+          title={activeIntl().formatMessage(uiText.title)}
           icon={<SendIcon size="1rem" />}
         />
       }
@@ -264,10 +434,11 @@ function ScopedPage({
     ["dm", "solo"].includes(byId.get(id)?.channelType ?? "");
   const nameOf = (key: string, candidates?: readonly string[]) =>
     key === viewer
-      ? "You"
+      ? activeIntl().formatMessage(uiText.you)
       : resolveName(
           key,
-          profiles.get(key)?.name || "Unknown person",
+          profiles.get(key)?.name ||
+            activeIntl().formatMessage(uiText.unknownPerson),
           candidates,
         );
 
@@ -275,7 +446,7 @@ function ScopedPage({
     const channel = byId.get(channelId);
     if (!channel)
       return {
-        title: "Unavailable conversation",
+        title: activeIntl().formatMessage(uiText.unavailableConversation),
         kind: "unknown",
         members: [],
         available: false,
@@ -287,7 +458,7 @@ function ScopedPage({
     if (channel.channelType === "dm") {
       if (!members.length)
         return {
-          title: "Notes to self",
+          title: activeIntl().formatMessage(uiText.notesToSelf),
           kind: "dm",
           members,
           available,
@@ -325,7 +496,7 @@ function ScopedPage({
   if (selected?.draft && currentIndex < 0)
     entries.splice(selectedIndex.current, 0, {
       ...selected.entry,
-      text: "Empty draft",
+      text: activeIntl().formatMessage(uiText.emptyDraft),
       placeholder: true,
     });
   const shownDrafts = entries.filter((entry) =>
@@ -397,40 +568,55 @@ function ScopedPage({
     const complete = entry.createdAt !== undefined && entry.createdAt > floor;
     const latest = activity.after[activity.after.length - 1];
     const from = latest
-      ? `latest from ${nameOf(latest.author)}, ${relativeTimestamp(latest.created_at, now / 1000)}`
+      ? activeIntl().formatMessage(uiText.latestFrom, {
+          name: nameOf(latest.author),
+          time: relativeTimestamp(latest.created_at, now / 1000),
+        })
       : "";
     if (shape === "post") {
       if (!activity.replies) return undefined;
       const label = complete
-        ? plural(activity.replies, "reply").replace("replys", "replies")
-        : `${activity.replies}+ replies`;
+        ? activeIntl().formatMessage(uiText.repliesComplete, {
+            count: activity.replies,
+          })
+        : activeIntl().formatMessage(uiText.repliesMin, {
+            count: activity.replies,
+          });
       // The count stays, but your newer reply in its thread settles whether it's waiting on you.
       return {
         tone: newest && activity.after.length ? "new" : "quiet",
         icon: "reply",
         label,
-        detail: from ? `${label}, ${from}` : label,
+        detail: from
+          ? activeIntl().formatMessage(uiText.labelFrom, { label, from })
+          : label,
       };
     }
     // Older messages in a conversation you posted in again are settled by the newer one.
     if (!newest) return undefined;
-    const word = shape === "thread" ? "reply" : "message";
-    const words = shape === "thread" ? "replies" : "messages";
     const count = activity.after.length;
     if (!count)
       return complete
         ? {
             tone: "last",
             icon: "check",
-            label: "You’re last",
-            detail: `No ${words} after yours`,
+            label: activeIntl().formatMessage(uiText.youreLast),
+            detail: activeIntl().formatMessage(uiText.noneAfter, {
+              shape: shape === "thread" ? "thread" : "message",
+            }),
           }
         : undefined;
     const shown = count > 99 ? "99+" : complete ? String(count) : `${count}+`;
     return {
       tone: "new",
-      label: `${shown} after you`,
-      detail: `${complete ? count : `At least ${count}`} ${count === 1 && complete ? word : words} after yours, ${from}`,
+      label: activeIntl().formatMessage(uiText.afterYou, { shown }),
+      detail: activeIntl().formatMessage(uiText.afterDetail, {
+        complete: complete ? "yes" : "no",
+        count,
+        n: count === 1 && complete ? 1 : 2,
+        shape: shape === "thread" ? "thread" : "message",
+        from,
+      }),
     };
   }
 
@@ -509,11 +695,9 @@ function ScopedPage({
           : { messageId: entry.id }),
       });
       if (result.status === "failed")
-        setNotice(
-          "This conversation could not be opened. It may have been removed, or your access may have changed.",
-        );
+        setNotice(activeIntl().formatMessage(uiText.cantOpen));
     } catch {
-      setNotice("This conversation could not be opened. Try again.");
+      setNotice(activeIntl().formatMessage(uiText.cantOpenRetry));
     }
   }
 
@@ -532,7 +716,11 @@ function ScopedPage({
     visit.current = undefined;
     setSelected(undefined);
     if (sent)
-      setAnnouncement(`Sent to ${place(current.entry.channelId).title}.`);
+      setAnnouncement(
+        activeIntl().formatMessage(uiText.sentTo, {
+          title: place(current.entry.channelId).title,
+        }),
+      );
   }
 
   /** Clears one draft and keeps keyboard focus in the list: the next row's clear
@@ -546,7 +734,7 @@ function ScopedPage({
     try {
       clearDraft(session, entry.id);
     } catch {
-      setNotice("This draft could not be cleared. Try again.");
+      setNotice(activeIntl().formatMessage(uiText.cantClear));
       return;
     }
     if (visit.current?.entry.id === entry.id) {
@@ -570,9 +758,15 @@ function ScopedPage({
         ? relativeTimestamp(entry.createdAt, now / 1000)
         : formatTime(entry.createdAt)
       : "";
-    const where = `${place.title}${entry.threadRootId ? ", thread" : ""}`;
+    const where = entry.threadRootId
+      ? activeIntl().formatMessage(uiText.thread, { title: place.title })
+      : place.title;
     const label = [
-      `${draft ? "Continue draft" : "View message"} in ${where}: ${line}`,
+      activeIntl().formatMessage(uiText.continueDraft, {
+        draft: draft ? "yes" : "no",
+        where,
+        line,
+      }),
       status?.detail,
     ]
       .filter(Boolean)
@@ -587,7 +781,7 @@ function ScopedPage({
         title={
           draft || place.available
             ? undefined
-            : "This conversation is not available right now"
+            : activeIntl().formatMessage(uiText.notAvailable)
         }
         onClick={(event) => {
           if (visit.current?.entry.id === entry.id) return;
@@ -664,8 +858,11 @@ function ScopedPage({
               <IconButton
                 variant="bare"
                 icon={<TrashIcon size={16} aria-hidden="true" />}
-                aria-label={`Clear draft in ${where}: ${line}`}
-                title="Clear draft"
+                aria-label={activeIntl().formatMessage(uiText.clearDraftAria, {
+                  where,
+                  line,
+                })}
+                title={activeIntl().formatMessage(uiText.clearDraft)}
                 data-clear-draft=""
                 onClick={(event) => clear(entry, event.currentTarget)}
               />
@@ -720,8 +917,8 @@ function ScopedPage({
         variant="default"
         value={search}
         onValueChange={setSearch}
-        label="Search drafts and sent messages"
-        placeholder="Search drafts and sent messages"
+        label={activeIntl().formatMessage(uiText.searchLabel)}
+        placeholder={activeIntl().formatMessage(uiText.searchLabel)}
         inputRef={searchInput}
       />
     </div>
@@ -733,8 +930,8 @@ function ScopedPage({
         actions={
           <IconButton
             icon={<ArrowsClockwiseIcon size={16} />}
-            aria-label="Refresh"
-            title="Refresh"
+            aria-label={activeIntl().formatMessage(uiText.refresh)}
+            title={activeIntl().formatMessage(uiText.refresh)}
             disabled={sent.status === "loading"}
             onClick={refresh}
           />
@@ -743,14 +940,14 @@ function ScopedPage({
       <div className={styles.tabsToolbar}>
         <div className={styles.typeTabs}>
           <Tabs
-            label="Drafts and sent"
+            label={activeIntl().formatMessage(uiText.tabsLabel)}
             variant="panel"
             size="sm"
             value={view}
             items={[
               {
                 value: "drafts",
-                label: "Drafts",
+                label: activeIntl().formatMessage(uiText.drafts),
                 panelId: "drafts-view",
                 trailing: shownDrafts.length ? (
                   <span className="text-caption text-subtle">
@@ -758,7 +955,11 @@ function ScopedPage({
                   </span>
                 ) : undefined,
               },
-              { value: "sent", label: "Sent", panelId: "sent-view" },
+              {
+                value: "sent",
+                label: activeIntl().formatMessage(uiText.sent),
+                panelId: "sent-view",
+              },
             ]}
             onValueChange={(next) => {
               visit.current = undefined;
@@ -794,23 +995,30 @@ function ScopedPage({
                   role="alert"
                   className={`text-body-sm text-subtle ${styles.sectionCopy}`}
                 >
-                  Some saved drafts could not be read. They are unchanged.
+                  {activeIntl().formatMessage(uiText.unreadDrafts)}
                 </p>
               )}
               {visibleDrafts.length ? (
-                <ul className={styles.list} aria-label="Drafts">
+                <ul
+                  className={styles.list}
+                  aria-label={activeIntl().formatMessage(uiText.drafts)}
+                >
                   {visibleDrafts.map((item) => row(item, true))}
                 </ul>
               ) : (
                 <EmptyState
                   icon={<SendIcon size={24} />}
                   title={
-                    search ? `No drafts match “${search.trim()}”.` : "No drafts"
+                    search
+                      ? activeIntl().formatMessage(uiText.noDraftsMatch, {
+                          query: search.trim(),
+                        })
+                      : activeIntl().formatMessage(uiText.noDrafts)
                   }
                   description={
                     search
                       ? undefined
-                      : "Messages you start and don’t send wait here."
+                      : activeIntl().formatMessage(uiText.waitHere)
                   }
                   action={
                     search ? (
@@ -821,7 +1029,7 @@ function ScopedPage({
                           searchInput.current?.focus();
                         }}
                       >
-                        Clear search
+                        {activeIntl().formatMessage(uiText.clearSearch)}
                       </Button>
                     ) : undefined
                   }
@@ -829,7 +1037,7 @@ function ScopedPage({
               )}
               {drafts.limited && (
                 <p className={`text-caption text-subtle ${styles.sectionCopy}`}>
-                  Showing 500 drafts.
+                  {activeIntl().formatMessage(uiText.showing500)}
                 </p>
               )}
             </div>
@@ -852,15 +1060,15 @@ function ScopedPage({
                   role="alert"
                   className={`${styles.notice} ${styles.sectionCopy}`}
                 >
-                  <p>Sent messages could not be loaded.</p>
+                  <p>{activeIntl().formatMessage(uiText.sentFailed)}</p>
                   <Button size="sm" onClick={() => refreshSent.current()}>
-                    Retry
+                    {activeIntl().formatMessage(uiText.retry)}
                   </Button>
                 </div>
               )}
               <LoadingRegion
                 pending={sentLoading}
-                label="Loading sent messages…"
+                label={activeIntl().formatMessage(uiText.loadingSent)}
                 statusVisibility={
                   sentLoading && !groups.length ? "visible" : "screen-reader"
                 }
@@ -883,8 +1091,13 @@ function ScopedPage({
                 ) : sentLoading || sent.status === "error" ? null : search ? (
                   <EmptyState
                     icon={<SendIcon size={24} />}
-                    title={`No sent messages match “${search.trim()}”`}
-                    description={`Search covers your latest ${SENT_LIMIT} messages.`}
+                    title={activeIntl().formatMessage(uiText.noSentMatch, {
+                      query: search.trim(),
+                    })}
+                    description={activeIntl().formatMessage(
+                      uiText.searchCovers,
+                      { limit: SENT_LIMIT },
+                    )}
                     action={
                       <Button
                         size="sm"
@@ -893,21 +1106,25 @@ function ScopedPage({
                           searchInput.current?.focus();
                         }}
                       >
-                        Clear search
+                        {activeIntl().formatMessage(uiText.clearSearch)}
                       </Button>
                     }
                   />
                 ) : (
                   <EmptyState
                     icon={<SendIcon size={24} />}
-                    title="Nothing sent yet"
-                    description="Messages you send in this community show up here."
+                    title={activeIntl().formatMessage(uiText.nothingSent)}
+                    description={activeIntl().formatMessage(
+                      uiText.nothingSentBody,
+                    )}
                   />
                 )}
               </LoadingRegion>
               {sentRows.length >= SENT_LIMIT && (
                 <p className={`text-caption text-subtle ${styles.sectionCopy}`}>
-                  Showing your latest {SENT_LIMIT} messages.
+                  {activeIntl().formatMessage(uiText.latest, {
+                    limit: SENT_LIMIT,
+                  })}
                 </p>
               )}
             </div>

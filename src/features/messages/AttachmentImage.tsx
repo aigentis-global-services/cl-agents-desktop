@@ -23,6 +23,30 @@ import {
   takeDecodedImage,
 } from "../relay/media";
 import styles from "./Messages.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    open: {
+      id: "messages.attachmentImage.open",
+      defaultMessage: "Open image attachment",
+    },
+    unavailable: {
+      id: "messages.attachmentImage.unavailable",
+      defaultMessage: "Image unavailable",
+    },
+    attachment: {
+      id: "messages.attachmentImage.attachment",
+      defaultMessage: "Image attachment",
+    },
+    preview: {
+      id: "messages.attachmentImage.preview",
+      defaultMessage: "Attachment preview",
+    },
+  }),
+);
 
 export function AttachmentImage({
   attachment,
@@ -35,7 +59,7 @@ export function AttachmentImage({
   onOpenReview,
   onOpenLink,
   keepMounted,
-  label = "Open image attachment",
+  label = activeIntl().formatMessage(uiText.open),
 }: {
   label?: string;
   attachment: Attachment;
@@ -132,7 +156,7 @@ export function AttachmentImage({
         style={style}
         role="status"
       >
-        <span>Image unavailable</span>
+        <span>{activeIntl().formatMessage(uiText.unavailable)}</span>
       </span>
     );
   return (
@@ -195,7 +219,7 @@ export function AttachmentImage({
         viewerOpen &&
         createPortal(
           <MediaViewer
-            title="Image attachment"
+            title={activeIntl().formatMessage(uiText.attachment)}
             close={() => setViewerOpen(false)}
           >
             <MediaContextMenu
@@ -207,7 +231,7 @@ export function AttachmentImage({
               <img
                 className={styles.mediaViewerImage}
                 src={source}
-                alt="Attachment preview"
+                alt={activeIntl().formatMessage(uiText.preview)}
               />
             </MediaContextMenu>
           </MediaViewer>,

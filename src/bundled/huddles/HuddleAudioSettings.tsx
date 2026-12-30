@@ -8,6 +8,34 @@ import {
   PopoverPopup,
   PopoverTitle,
 } from "../../shared/design-system/ui/Popover";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    audio: { id: "huddles.audioSettings", defaultMessage: "Audio settings" },
+    mic: { id: "huddles.microphone", defaultMessage: "Microphone" },
+    speakers: { id: "huddles.speakers", defaultMessage: "Speakers" },
+    systemSpeakers: {
+      id: "huddles.systemSpeakers",
+      defaultMessage: "Uses your system’s selected speakers.",
+    },
+    default: { id: "huddles.systemDefault", defaultMessage: "System default" },
+    unavailable: {
+      id: "huddles.unavailableDevice",
+      defaultMessage: "Unavailable device",
+    },
+    switching: {
+      id: "huddles.switchingDevice",
+      defaultMessage: "Switching device…",
+    },
+    notAvailable: {
+      id: "huddles.audioNotAvailable",
+      defaultMessage: "Audio settings aren’t available for this call.",
+    },
+  }),
+);
 
 export function HuddleAudioSettings({
   state,
@@ -34,8 +62,8 @@ export function HuddleAudioSettings({
             size={compact ? "toolbar" : "large"}
             shape={compact ? "control" : "round"}
             variant={compact || quiet ? "ghost" : "subtle"}
-            aria-label="Audio settings"
-            title="Audio settings"
+            aria-label={activeIntl().formatMessage(messages.audio)}
+            title={activeIntl().formatMessage(messages.audio)}
             icon={
               <GearIcon
                 size={compact ? 16 : 22}
@@ -47,7 +75,9 @@ export function HuddleAudioSettings({
       />
       <PopoverPopup align="start" size="compact">
         <div className="flex flex-col gap-3">
-          <PopoverTitle>Audio settings</PopoverTitle>
+          <PopoverTitle>
+            {activeIntl().formatMessage(messages.audio)}
+          </PopoverTitle>
           {state ? (
             <>
               {(["input", "output"] as const).map((kind) => {
@@ -58,21 +88,28 @@ export function HuddleAudioSettings({
                 return (
                   <Select
                     key={kind}
-                    label={kind === "input" ? "Microphone" : "Speakers"}
+                    label={
+                      kind === "input"
+                        ? activeIntl().formatMessage(messages.mic)
+                        : activeIntl().formatMessage(messages.speakers)
+                    }
                     variant="field"
                     value={selected}
                     readOnly={state.busy}
                     disabled={kind === "output" && !state.outputSupported}
                     description={
                       kind === "output" && !state.outputSupported
-                        ? "Uses your system’s selected speakers."
+                        ? activeIntl().formatMessage(messages.systemSpeakers)
                         : undefined
                     }
                     groups={[
                       {
                         label: "",
                         options: [
-                          { value: "", label: "System default" },
+                          {
+                            value: "",
+                            label: activeIntl().formatMessage(messages.default),
+                          },
                           ...devices.map((device) => ({
                             value: device.id,
                             label: device.label,
@@ -81,7 +118,9 @@ export function HuddleAudioSettings({
                             ? [
                                 {
                                   value: selected,
-                                  label: "Unavailable device",
+                                  label: activeIntl().formatMessage(
+                                    messages.unavailable,
+                                  ),
                                   disabled: true,
                                 },
                               ]
@@ -95,7 +134,7 @@ export function HuddleAudioSettings({
               })}
               {state.busy && (
                 <p role="status" className="text-caption text-secondary">
-                  Switching device…
+                  {activeIntl().formatMessage(messages.switching)}
                 </p>
               )}
               {state.error && (
@@ -106,7 +145,7 @@ export function HuddleAudioSettings({
             </>
           ) : (
             <p role="status" className="text-body-sm text-secondary">
-              Audio settings aren’t available for this call.
+              {activeIntl().formatMessage(messages.notAvailable)}
             </p>
           )}
         </div>

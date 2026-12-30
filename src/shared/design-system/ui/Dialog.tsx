@@ -11,6 +11,15 @@ import { useModalWindowDrag } from "./ModalWindowDrag";
 import { IconButton } from "./IconButton";
 import { ScrollEdgeMaterial } from "./ScrollEdgeMaterial";
 import { useFinalFocusUnlessMoved } from "./finalFocus";
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    close: { id: "common.close", defaultMessage: "Close" },
+  }),
+);
 
 type PopupProps = ComponentProps<typeof BaseDialog.Popup>;
 export type DialogProps = {
@@ -86,7 +95,7 @@ export function Dialog({
   onEscape,
   placement = "center",
   dismissOnOutsideClick = true,
-  closeLabel = "Close",
+  closeLabel = activeIntl().formatMessage(copy.close),
   size = "default",
   visit = false,
   preventClose = false,

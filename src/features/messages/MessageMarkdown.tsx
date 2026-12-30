@@ -61,6 +61,20 @@ import {
   recentResults,
   type PreparedMarkdown,
 } from "./markdown-preparation";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    edited: { id: "messages.markdown.edited", defaultMessage: "(edited)" },
+    hide: { id: "messages.markdown.hide", defaultMessage: "Hide spoiler" },
+    reveal: {
+      id: "messages.markdown.reveal",
+      defaultMessage: "Reveal spoiler",
+    },
+  }),
+);
 
 type MarkdownNode = {
   type: string;
@@ -575,7 +589,11 @@ export function MessageMarkdown({
 
 /** Metadata, not prose: selection copy omits it like the byline's clock. */
 export function EditedMarker() {
-  return <span className={`${styles.edited} select-none`}> (edited)</span>;
+  return (
+    <span className={`${styles.edited} select-none`}>
+      {` ${activeIntl().formatMessage(uiText.edited)}`}
+    </span>
+  );
 }
 
 function PreparedMessageMarkdown({
@@ -862,7 +880,11 @@ function MessageSpoiler({
         <button
           type="button"
           className={styles.spoilerMask}
-          aria-label={revealed ? "Hide spoiler" : "Reveal spoiler"}
+          aria-label={
+            revealed
+              ? activeIntl().formatMessage(uiText.hide)
+              : activeIntl().formatMessage(uiText.reveal)
+          }
           aria-expanded={revealed}
           onClick={(event) => {
             event.stopPropagation();

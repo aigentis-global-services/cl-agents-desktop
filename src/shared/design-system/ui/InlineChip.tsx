@@ -9,6 +9,32 @@ import {
 } from "../chips/faceResolver";
 
 import { PreviewCard } from "./PreviewCard";
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    resolving: {
+      id: "common.chip.resolving",
+      defaultMessage: "Resolving mention {label}",
+    },
+    resolved: {
+      id: "common.chip.resolved",
+      defaultMessage:
+        "{kind} {label}{hasQualifier, select, true {, {qualifier}} other {}}",
+    },
+    unresolved: {
+      id: "common.chip.unresolved",
+      defaultMessage: "Unresolved {kindLower}",
+    },
+    channel: { id: "common.chip.channel", defaultMessage: "Channel" },
+    agent: { id: "common.chip.agent", defaultMessage: "Agent" },
+    message: { id: "common.chip.message", defaultMessage: "Message" },
+    link: { id: "common.chip.link", defaultMessage: "Link" },
+    person: { id: "common.chip.person", defaultMessage: "Person" },
+  }),
+);
 
 /**
  * A reference to a person, agent, channel, message, or link, shown inline in a
@@ -92,10 +118,18 @@ export function InlineChip({
   );
 
   const accessibleName = face.loading
-    ? `Resolving mention ${face.label}`
+    ? activeIntl().formatMessage(copy.resolving, { label: face.label })
     : face.resolved
-      ? `${kind} ${face.label}${qualifier ? `, ${qualifier.accessibleLabel}` : ""}`
-      : `Unresolved ${kind.toLowerCase()}`;
+      ? activeIntl().formatMessage(copy.resolved, {
+          kind,
+          label: face.label,
+          hasQualifier: String(!!qualifier),
+          qualifier: qualifier?.accessibleLabel ?? "",
+        })
+      : activeIntl().formatMessage(copy.unresolved, {
+          kind,
+          kindLower: kind.toLowerCase(),
+        });
   const state = face.loading
     ? "loading"
     : face.resolved
@@ -151,9 +185,9 @@ export function InlineChip({
 }
 
 function accessibleKind(kind: ChipKind): string {
-  if (kind === "channel") return "Channel";
-  if (kind === "agent") return "Agent";
-  if (kind === "message") return "Message";
-  if (kind === "link") return "Link";
-  return "Person";
+  if (kind === "channel") return activeIntl().formatMessage(copy.channel);
+  if (kind === "agent") return activeIntl().formatMessage(copy.agent);
+  if (kind === "message") return activeIntl().formatMessage(copy.message);
+  if (kind === "link") return activeIntl().formatMessage(copy.link);
+  return activeIntl().formatMessage(copy.person);
 }

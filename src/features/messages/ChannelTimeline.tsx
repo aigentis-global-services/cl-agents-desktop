@@ -85,6 +85,50 @@ import {
 } from "./history-prefetch";
 import { useMessageSelection } from "./use-message-selection";
 import { useMessageVisit } from "./MessageManagement";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    history: {
+      id: "messages.timeline.history",
+      defaultMessage: "Channel message history",
+    },
+    limit: {
+      id: "messages.timeline.limit",
+      defaultMessage: "History window limit reached",
+    },
+    reconnect: {
+      id: "messages.timeline.reconnect",
+      defaultMessage: "You can load older messages once Colmenis reconnects.",
+    },
+    loadingOlder: {
+      id: "messages.timeline.loadingOlder",
+      defaultMessage: "Loading older…",
+    },
+    retryOlder: {
+      id: "messages.timeline.retryOlder",
+      defaultMessage: "Retry older messages",
+    },
+    loadOlder: {
+      id: "messages.timeline.loadOlder",
+      defaultMessage: "Load older messages",
+    },
+    newMessages: {
+      id: "messages.timeline.newMessages",
+      defaultMessage: "New messages",
+    },
+    empty: {
+      id: "messages.timeline.empty",
+      defaultMessage: "No messages yet.",
+    },
+    start: {
+      id: "messages.timeline.start",
+      defaultMessage: "Start the conversation below.",
+    },
+  }),
+);
 
 // Native upward scrolling can start on a focused message link or button.
 // Inner scrollports own the key while they can move. At their top boundary,
@@ -2623,7 +2667,7 @@ function Timeline({
         }
       }}
       tabIndex={0}
-      aria-label="Channel message history"
+      aria-label={activeIntl().formatMessage(uiText.history)}
       onScroll={(event) => {
         // React may receive this event before Virtua updates its handle metrics.
         const element = event.currentTarget;
@@ -2655,9 +2699,9 @@ function Timeline({
         {shownIntro}
         {edgeError && <span role="alert">{edgeError}</span>}
         {window.historyLimited ? (
-          <span>History window limit reached</span>
+          <span>{activeIntl().formatMessage(uiText.limit)}</span>
         ) : window.hasMore && queries.channels.cachedOnly ? (
-          <span>You can load older messages once Colmenis reconnects.</span>
+          <span>{activeIntl().formatMessage(uiText.reconnect)}</span>
         ) : window.hasMore && (historyControl === "button" || window.error) ? (
           <Button
             type="button"
@@ -2670,13 +2714,15 @@ function Timeline({
             }}
           >
             {window.loadingOlder
-              ? "Loading older…"
+              ? activeIntl().formatMessage(uiText.loadingOlder)
               : window.error
-                ? "Retry older messages"
-                : "Load older messages"}
+                ? activeIntl().formatMessage(uiText.retryOlder)
+                : activeIntl().formatMessage(uiText.loadOlder)}
           </Button>
         ) : window.loadingOlder ? (
-          <span role="status">Loading older…</span>
+          <span role="status">
+            {activeIntl().formatMessage(uiText.loadingOlder)}
+          </span>
         ) : null}
       </div>
       <JumpToLatestButton
@@ -2810,9 +2856,12 @@ function Timeline({
             };
             const newMessages = row.id === newMessageBoundaryId && (
               <div className={styles.newMessages} data-new-messages-boundary>
-                <hr className="sr-only select-none" aria-label="New messages" />
+                <hr
+                  className="sr-only select-none"
+                  aria-label={activeIntl().formatMessage(uiText.newMessages)}
+                />
                 <span className="select-none" aria-hidden="true">
-                  New messages
+                  {activeIntl().formatMessage(uiText.newMessages)}
                 </span>
               </div>
             );
@@ -2912,9 +2961,11 @@ function Timeline({
           <div className={styles.emptyConversation}>
             <EmptyState
               icon={<ChatCircleIcon />}
-              title="No messages yet."
+              title={activeIntl().formatMessage(uiText.empty)}
               description={
-                composerless ? undefined : "Start the conversation below."
+                composerless
+                  ? undefined
+                  : activeIntl().formatMessage(uiText.start)
               }
             />
           </div>

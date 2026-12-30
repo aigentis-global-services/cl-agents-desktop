@@ -5,6 +5,58 @@ import { Button } from "../../shared/design-system/ui/Button";
 import { NavigationItem } from "../../shared/design-system/ui/NavigationItem";
 import { channelIcon } from "../../features/channels/channel-icon";
 import styles from "./Profiles.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    channels: { id: "profilePanel.channels", defaultMessage: "Channels" },
+    loading: {
+      id: "profilePanel.loadingChannels",
+      defaultMessage: "Loading channels…",
+    },
+    unavailable: {
+      id: "profilePanel.membershipUnavailable",
+      defaultMessage: "Channel membership is unavailable.",
+    },
+    failed: {
+      id: "profilePanel.channelsFailed",
+      defaultMessage: "Could not finish loading channels.",
+    },
+    retry: {
+      id: "profilePanel.retryChannels",
+      defaultMessage: "Retry channels",
+    },
+    unclassified: {
+      id: "profilePanel.unclassified",
+      defaultMessage:
+        "Some memberships for this identity are unclassified and omitted.",
+    },
+    noneUnclassified: {
+      id: "profilePanel.noneUnclassified",
+      defaultMessage:
+        "No matching channels with a known visible type; other memberships could not be classified.{partial, select, yes { More channels may exist outside the loaded list.} other {}}",
+    },
+    nonePartial: {
+      id: "profilePanel.nonePartial",
+      defaultMessage:
+        "No matching channels in the loaded list; more channels may exist.",
+    },
+    none: {
+      id: "profilePanel.noChannels",
+      defaultMessage: "No channels found.",
+    },
+    more: {
+      id: "profilePanel.moreChannels",
+      defaultMessage: "More channels may exist outside the loaded list.",
+    },
+    nav: {
+      id: "profilePanel.navUnavailable",
+      defaultMessage: "Channel navigation is unavailable here.",
+    },
+  }),
+);
 
 /** Only the viewer's listed channels with an exact roster match are evidence. */
 export function ProfileChannels({
@@ -43,26 +95,29 @@ export function ProfileChannels({
         channel.members?.includes(pubkey),
     );
   return (
-    <section aria-label="Channels" className="flex flex-col gap-2">
+    <section
+      aria-label={activeIntl().formatMessage(messages.channels)}
+      className="flex flex-col gap-2"
+    >
       <div className={styles.channelList}>
         {(list.status === "idle" || list.status === "loading") && (
           <p className={styles.channelNote} role="status">
-            Loading channels…
+            {activeIntl().formatMessage(messages.loading)}
           </p>
         )}
         {list.status === "unavailable" && (
           <p className={styles.channelNote}>
-            Channel membership is unavailable.
+            {activeIntl().formatMessage(messages.unavailable)}
           </p>
         )}
         {list.status === "error" && (
           <div className={styles.channelNote}>
-            <p role="alert">Could not finish loading channels.</p>
+            <p role="alert">{activeIntl().formatMessage(messages.failed)}</p>
             <Button
               size="compact"
               onClick={() => session.channels.refreshList?.()}
             >
-              Retry channels
+              {activeIntl().formatMessage(messages.retry)}
             </Button>
           </div>
         )}
@@ -70,16 +125,18 @@ export function ProfileChannels({
           <p
             className={`${styles.channelNote} m-0 text-body-sm text-secondary`}
           >
-            Some memberships for this identity are unclassified and omitted.
+            {activeIntl().formatMessage(messages.unclassified)}
           </p>
         )}
         {list.status === "ready" && !channels.length && (
           <p className={styles.channelNote}>
             {unclassifiedMembership
-              ? `No matching channels with a known visible type; other memberships could not be classified.${list.coverage === "partial" ? " More channels may exist outside the loaded list." : ""}`
+              ? activeIntl().formatMessage(messages.noneUnclassified, {
+                  partial: list.coverage === "partial" ? "yes" : "no",
+                })
               : list.coverage === "partial"
-                ? "No matching channels in the loaded list; more channels may exist."
-                : "No channels found."}
+                ? activeIntl().formatMessage(messages.nonePartial)
+                : activeIntl().formatMessage(messages.none)}
           </p>
         )}
         {!!channels.length && (
@@ -112,12 +169,12 @@ export function ProfileChannels({
       </div>
       {list.coverage === "partial" && !!channels.length && (
         <p className="text-body-sm text-secondary">
-          More channels may exist outside the loaded list.
+          {activeIntl().formatMessage(messages.more)}
         </p>
       )}
       {channels.length > 0 && (!communityOrigin || !navigation) && (
         <p className="text-body-sm text-secondary">
-          Channel navigation is unavailable here.
+          {activeIntl().formatMessage(messages.nav)}
         </p>
       )}
     </section>

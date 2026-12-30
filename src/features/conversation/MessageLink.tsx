@@ -61,6 +61,58 @@ import { messageViewKey } from "../messages/view-key";
 import { linkedSoloChatName } from "../solo/labels";
 import styles from "./LinkPreview.module.css";
 import { writeClipboardText } from "../../shared/clipboard";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    private: {
+      id: "conversation.messageLink.private",
+      defaultMessage: "Private channel",
+    },
+    copied: {
+      id: "conversation.messageLink.copied",
+      defaultMessage: "Link copied",
+    },
+    copyFailed: {
+      id: "conversation.messageLink.copyFailed",
+      defaultMessage: "Couldn’t copy the link. Try again from the link menu.",
+    },
+    openFailed: {
+      id: "conversation.messageLink.openFailed",
+      defaultMessage: "Couldn’t open the link in your browser.",
+    },
+    messagePreview: {
+      id: "conversation.messageLink.messagePreview",
+      defaultMessage: "Message preview",
+    },
+    channelPreview: {
+      id: "conversation.messageLink.channelPreview",
+      defaultMessage: "Channel preview",
+    },
+    linkPreview: {
+      id: "conversation.messageLink.linkPreview",
+      defaultMessage: "Link preview",
+    },
+    openLink: {
+      id: "conversation.messageLink.openLink",
+      defaultMessage: "Open link",
+    },
+    openBrowser: {
+      id: "conversation.messageLink.openBrowser",
+      defaultMessage: "Open in browser",
+    },
+    copyLink: {
+      id: "conversation.messageLink.copyLink",
+      defaultMessage: "Copy link",
+    },
+    couldntOpen: {
+      id: "conversation.messageLink.couldntOpen",
+      defaultMessage: "This Colmenis link couldn’t be opened here.",
+    },
+  }),
+);
 
 const empty: readonly Contribution<LinkRenderer>[] = [];
 const snapshot = () => empty;
@@ -221,7 +273,7 @@ export function MessageLink({
   // A raw destination has no name to show.
   const shown =
     withheldChannel && label === undefined
-      ? "Private channel"
+      ? activeIntl().formatMessage(uiText.private)
       : (current ?? children);
   // A raw message destination names its author once read; a draft never reads.
   const byline = useLinkedMessageByline(
@@ -235,7 +287,7 @@ export function MessageLink({
     current ??
     label ??
     (withheldChannel
-      ? "Private channel"
+      ? activeIntl().formatMessage(uiText.private)
       : (byline ?? (chatName || undefined) ?? channelName));
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState<HTMLAnchorElement>();
@@ -262,10 +314,13 @@ export function MessageLink({
     setNotice(undefined);
     try {
       await writeClipboardText(url);
-      setNotice({ text: "Link copied", error: false });
+      setNotice({
+        text: activeIntl().formatMessage(uiText.copied),
+        error: false,
+      });
     } catch {
       setNotice({
-        text: "Couldn’t copy the link. Try again from the link menu.",
+        text: activeIntl().formatMessage(uiText.copyFailed),
         error: true,
       });
     } finally {
@@ -304,7 +359,7 @@ export function MessageLink({
         setNotice(undefined);
         void invoke("plugin:opener|open_url", { url }).catch(() => {
           setNotice({
-            text: "Couldn’t open the link in your browser.",
+            text: activeIntl().formatMessage(uiText.openFailed),
             error: true,
           });
         });
@@ -391,7 +446,7 @@ export function MessageLink({
         ? undefined
         : preview
           ? {
-              label: "Message preview",
+              label: activeIntl().formatMessage(uiText.messagePreview),
               body: previewOpen && (
                 <ColmenisLinkPreview
                   key={messageViewKey(host, scope, url)}
@@ -403,7 +458,7 @@ export function MessageLink({
             }
           : named
             ? {
-                label: "Channel preview",
+                label: activeIntl().formatMessage(uiText.channelPreview),
                 body: <ChannelLinkPreview channel={named} />,
               }
             : offered
@@ -430,9 +485,15 @@ export function MessageLink({
     const root =
       card ??
       (active && interactive && session && referenced
-        ? { label: "Channel preview", body: null }
+        ? {
+            label: activeIntl().formatMessage(uiText.channelPreview),
+            body: null,
+          }
         : active && interactive && host && entry
-          ? { label: "Link preview", body: null }
+          ? {
+              label: activeIntl().formatMessage(uiText.linkPreview),
+              body: null,
+            }
           : undefined);
     // A card with its own controls is not itself the link's destination.
     const controls = !!card && "controls" in card;
@@ -509,7 +570,7 @@ export function MessageLink({
               <MenuIcon>
                 <ThreadIcon size={16} />
               </MenuIcon>
-              Open link
+              {activeIntl().formatMessage(uiText.openLink)}
             </MenuItem>
           ) : (
             <MenuLinkItem
@@ -521,14 +582,14 @@ export function MessageLink({
               <MenuIcon>
                 <BrowserIcon size={16} />
               </MenuIcon>
-              Open in browser
+              {activeIntl().formatMessage(uiText.openBrowser)}
             </MenuLinkItem>
           )}
           <MenuItem disabled={copying} onClick={() => void copy()}>
             <MenuIcon>
               <CopyIcon size={16} />
             </MenuIcon>
-            Copy link
+            {activeIntl().formatMessage(uiText.copyLink)}
           </MenuItem>
         </MenuPopup>
       </ContextMenuRoot>
@@ -556,7 +617,10 @@ export function MessageLink({
         />
       )}
       {unavailable && (
-        <span role="status"> This Colmenis link couldn’t be opened here.</span>
+        <span role="status">
+          {" "}
+          {activeIntl().formatMessage(uiText.couldntOpen)}
+        </span>
       )}
     </>
   );

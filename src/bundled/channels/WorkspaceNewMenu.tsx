@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { type RefObject, useRef, useState } from "react";
 import {
   ChatCircleIcon,
@@ -10,9 +11,9 @@ import { SplitButton } from "../../shared/design-system/ui/SplitButton";
 import { readView, writeView } from "../../shared/view-state";
 
 const labels = {
-  chat: "New chat",
-  channel: "New channel",
-  dm: "New DM",
+  chat: m["newMenu.chat"],
+  channel: m["newMenu.channel"],
+  dm: m["newMenu.dm"],
 } as const;
 
 export type WorkspaceNewAction = keyof typeof labels;
@@ -57,14 +58,14 @@ export function WorkspaceNewMenu({
         choose(choice, trigger);
       }}
     >
-      {labels[choice]}
+      {t(labels[choice])}
     </MenuItem>
   ));
   if (menuAnchor) return <>{items}</>;
   // An unavailable remembered action falls back to New chat, always enabled.
   const shown = enabled(action) ? action : "chat";
   const Icon = icons[shown];
-  const label = `${labels[shown]} in ${name}`;
+  const label = t(m["newMenu.in"], { action: shown, name });
   const primaryProps = {
     ref: primary,
     "aria-label": label,
@@ -78,7 +79,7 @@ export function WorkspaceNewMenu({
       variant="ghost"
       size="sm"
       icon
-      menuLabel={`New options in ${name}`}
+      menuLabel={t(m["newMenu.options"], { name })}
       menu={items}
     />
   );

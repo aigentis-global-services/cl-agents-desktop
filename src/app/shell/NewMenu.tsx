@@ -1,4 +1,5 @@
 import { createPortal } from "react-dom";
+import { activeIntl } from "../../i18n/intl";
 import { useRef, useState } from "react";
 import type { Agents } from "../../features/agents/service";
 import { CreateChannelDialog } from "../../bundled/channels/CreateChannelDialog";
@@ -35,6 +36,18 @@ import {
   PlusIcon,
   UserCircleIcon,
 } from "../../shared/design-system/icons";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+
+const copy = plain(
+  defineMessages({
+    chat: { id: "shell.new.chat", defaultMessage: "New chat" },
+    channel: { id: "shell.new.channel", defaultMessage: "New channel" },
+    dm: { id: "shell.new.dm", defaultMessage: "New DM" },
+    options: { id: "shell.new.options", defaultMessage: "New options" },
+    workspace: { id: "shell.new.workspace", defaultMessage: "New workspace" },
+  }),
+);
 
 type Props = {
   relay: RelayData;
@@ -46,9 +59,9 @@ type Props = {
 };
 
 const actions = {
-  chat: { label: "New chat", icon: ChatCircleIcon },
-  channel: { label: "New channel", icon: HashIcon },
-  dm: { label: "New DM", icon: UserCircleIcon },
+  chat: { label: copy.chat, icon: ChatCircleIcon },
+  channel: { label: copy.channel, icon: HashIcon },
+  dm: { label: copy.dm, icon: UserCircleIcon },
 } as const;
 type Action = keyof typeof actions;
 
@@ -120,8 +133,8 @@ function ReadyNewMenu({
         <IconButton
           ref={caret}
           disabled={!available}
-          aria-label="New options"
-          title="New options"
+          aria-label={activeIntl().formatMessage(copy.options)}
+          title={activeIntl().formatMessage(copy.options)}
           shape="round"
           size="md"
           icon={<PlusIcon strokeWidth={2.5} size={18} />}
@@ -161,7 +174,7 @@ function ReadyNewMenu({
                 <MenuIcon>
                   <Icon size={16} />
                 </MenuIcon>
-                {label}
+                {activeIntl().formatMessage(label)}
               </MenuItem>
             );
           })}
@@ -177,7 +190,7 @@ function ReadyNewMenu({
             <MenuIcon>
               <FolderSimpleIcon size={16} />
             </MenuIcon>
-            New workspace
+            {activeIntl().formatMessage(copy.workspace)}
           </MenuItem>
         </MenuPopup>
       </MenuRoot>

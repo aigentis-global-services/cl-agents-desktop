@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import {
@@ -21,46 +22,51 @@ export const lifecycleNoun = (
 
 const details = {
   channel: {
-    archive:
-      "Archive this channel for everyone and remove it from the sidebar. Messages are kept. Find it in search to unarchive it later.",
-    unarchive:
-      "Unarchive this channel for everyone and return it to the sidebar. Members can send messages again.",
-    delete: "This deletes the channel for everyone. You can’t undo this.",
-    leave:
-      "Leave this channel and remove it from your sidebar. You may need an invitation to rejoin a private channel.",
+    archive: m["lifecycle.detail.channel.archive"],
+    unarchive: m["lifecycle.detail.channel.unarchive"],
+    delete: m["lifecycle.detail.channel.delete"],
+    leave: m["lifecycle.detail.channel.leave"],
   },
   chat: {
-    archive:
-      "Archive this chat for everyone in it and remove it from the sidebar. Messages are kept. Find it in search to unarchive it later.",
-    unarchive:
-      "Unarchive this chat and return it to the sidebar. Messages can be sent again.",
-    delete: "This deletes the chat for everyone in it. You can’t undo this.",
-    leave:
-      "Leave this chat and remove it from your sidebar. You may need an invitation to rejoin.",
+    archive: m["lifecycle.detail.chat.archive"],
+    unarchive: m["lifecycle.detail.chat.unarchive"],
+    delete: m["lifecycle.detail.chat.delete"],
+    leave: m["lifecycle.detail.chat.leave"],
   },
+} as const;
+
+const titles = {
+  archive: m["lifecycle.title.archive"],
+  unarchive: m["lifecycle.title.unarchive"],
+  delete: m["lifecycle.title.delete"],
+  leave: m["lifecycle.title.leave"],
+} as const;
+const pendings = {
+  archive: m["lifecycle.pending.archive"],
+  unarchive: m["lifecycle.pending.unarchive"],
+  delete: m["lifecycle.pending.delete"],
+  leave: m["lifecycle.pending.leave"],
+} as const;
+const dones = {
+  archive: m["lifecycle.done.archive"],
+  unarchive: m["lifecycle.done.unarchive"],
+  delete: m["lifecycle.done.delete"],
+  leave: m["lifecycle.done.leave"],
 } as const;
 
 function copyFor(action: ChannelLifecycleAction, noun: LifecycleNoun) {
   if (action === "hide")
     return {
-      pending: "Hiding conversation…",
-      done: "Conversation hidden",
-      title: "Hide conversation",
-      detail:
-        "Hide this conversation from your sidebar only. Messages and membership are kept; other participants are not removed.",
+      pending: t(m["lifecycle.pending.hide"]),
+      done: t(m["lifecycle.done.hide"]),
+      title: t(m["lifecycle.title.hide"]),
+      detail: t(m["lifecycle.detail.hide"]),
     };
-  const Noun = noun === "chat" ? "Chat" : "Channel";
-  const verb = {
-    archive: ["Archive", "Archiving", "archived"],
-    unarchive: ["Unarchive", "Unarchiving", "unarchived"],
-    delete: ["Delete", "Deleting", "deleted"],
-    leave: ["Leave", "Leaving", "left"],
-  }[action];
   return {
-    pending: `${verb[1]} ${noun}…`,
-    done: `${Noun} ${verb[2]}`,
-    title: `${verb[0]} ${noun}`,
-    detail: details[noun][action],
+    pending: t(pendings[action], { noun }),
+    done: t(dones[action], { noun }),
+    title: t(titles[action], { noun }),
+    detail: t(details[noun][action]),
   };
 }
 
@@ -70,9 +76,8 @@ const reversible = new Set<ChannelLifecycleAction>(["unarchive", "hide"]);
 
 function wait(milliseconds: number) {
   const seconds = Math.ceil(milliseconds / 1000);
-  if (seconds < 60) return seconds === 1 ? "1 second" : `${seconds} seconds`;
-  const minutes = Math.ceil(seconds / 60);
-  return minutes === 1 ? "1 minute" : `${minutes} minutes`;
+  if (seconds < 60) return t(m["lifecycle.waitSeconds"], { count: seconds });
+  return t(m["lifecycle.waitMinutes"], { count: Math.ceil(seconds / 60) });
 }
 
 export function ChannelLifecycleDialog({
@@ -120,7 +125,7 @@ export function ChannelLifecycleDialog({
   // The switch is hidden while archived, and Unarchive applies the flag again.
   const description =
     action === "archive" && autoJoin
-      ? `${copy.detail} It’s a starter channel, so new members will be added to it again once it’s unarchived. To stop that, turn off Starter channel for new members in Settings first.`
+      ? t(m["lifecycle.starterDetail"], { detail: copy.detail })
       : copy.detail;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -179,10 +184,13 @@ export function ChannelLifecycleDialog({
       await lifecycle.run(action, channelId, controller.signal);
       if (!controller.signal.aborted) {
         notify(
-          `${copy.done}: ${channelName}`,
+          t(m["lifecycle.titleWithName"], {
+            title: copy.done,
+            name: channelName,
+          }),
           "success",
           immediate && action === "archive" && undo
-            ? { label: "Undo", onClick: undo, timeout: 3000 }
+            ? { label: t(m["common.undo"]), onClick: undo, timeout: 3000 }
             : undefined,
         );
         callbacks.current.completed();
@@ -203,7 +211,7 @@ export function ChannelLifecycleDialog({
         const message = error instanceof Error ? error.message : String(error);
         if (callbacks.current.failed)
           callbacks.current.failed(
-            `${copy.title} failed`,
+            t(m["lifecycle.failedTitle"], { title: copy.title }),
             message,
             error instanceof ChannelLifecycleUnconfirmed,
           );
@@ -220,7 +228,11 @@ export function ChannelLifecycleDialog({
     <>
       {((busy && slow) || error) && (
         <ToastNotice
-          title={busy ? copy.pending : `${copy.title} failed`}
+          title={
+            busy
+              ? copy.pending
+              : t(m["lifecycle.failedTitle"], { title: copy.title })
+          }
           description={busy ? channelName : error}
           tone={busy ? "info" : "error"}
           {...(!busy && { onDismiss: close })}
@@ -238,22 +250,25 @@ export function ChannelLifecycleDialog({
         }}
         title={
           action === "delete"
-            ? `Delete ${channelName}?`
-            : `${copy.title}: ${channelName}`
+            ? t(m["lifecycle.deleteTitle"], { name: channelName })
+            : t(m["lifecycle.titleWithName"], {
+                title: copy.title,
+                name: channelName,
+              })
         }
         description={
           pausedUntil === undefined
             ? description
-            : `${description} Relay requests ${
-                cooldown
-                  ? `are paused, so nothing was deleted. You can retry in ${wait(cooldown)}.`
-                  : "were paused, so nothing was deleted. You can retry now."
-              }`
+            : t(m["lifecycle.paused"], {
+                description,
+                cooldown: cooldown ? "active" : "over",
+                wait: wait(cooldown),
+              })
         }
         actions={
           <>
             <Button ref={cancel} type="button" onClick={close}>
-              Cancel
+              {t(m["common.cancel"])}
             </Button>
             <Button
               type="button"
@@ -269,7 +284,7 @@ export function ChannelLifecycleDialog({
               focusableWhenDisabled
               onClick={() => void submit()}
             >
-              {pausedUntil === undefined ? copy.title : "Retry"}
+              {pausedUntil === undefined ? copy.title : t(m["common.retry"])}
             </Button>
           </>
         }

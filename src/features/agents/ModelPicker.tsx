@@ -27,6 +27,58 @@ import { ModelFamilyMenu } from "./ModelFamilyMenu";
 import { formatModelChoices } from "./formatModelDisplayName";
 import { Select } from "../../shared/design-system/ui/Select";
 import { routeModel, routeOf, useModelRoutes } from "./model-routes";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    customModel: {
+      id: "agents.modelPicker.customModel",
+      defaultMessage: "Custom model",
+    },
+    enterId: {
+      id: "agents.modelPicker.enterId",
+      defaultMessage: "Enter a model ID",
+    },
+    cancel: { id: "agents.modelPicker.cancel", defaultMessage: "Cancel" },
+    useModel: {
+      id: "agents.modelPicker.useModel",
+      defaultMessage: "Use model",
+    },
+    modelId: { id: "agents.modelPicker.modelId", defaultMessage: "Model ID" },
+    model: { id: "agents.modelPicker.model", defaultMessage: "Model" },
+    default: { id: "agents.modelPicker.default", defaultMessage: "Default" },
+    unavailableRoute: {
+      id: "agents.modelPicker.unavailableRoute",
+      defaultMessage: "Unavailable route",
+    },
+    routeFallback: {
+      id: "agents.modelPicker.routeFallback",
+      defaultMessage: "Runs on the default model",
+    },
+    unavailableModel: {
+      id: "agents.modelPicker.unavailableModel",
+      defaultMessage: "Unavailable model",
+    },
+    currently: {
+      id: "agents.modelPicker.currently",
+      defaultMessage: "Currently {model}",
+    },
+    defaultSuffix: {
+      id: "agents.modelPicker.defaultSuffix",
+      defaultMessage: " · Default",
+    },
+    loading: {
+      id: "agents.modelPicker.loading",
+      defaultMessage: "Loading models…",
+    },
+    thinkingEffort: {
+      id: "agents.modelPicker.thinkingEffort",
+      defaultMessage: "Thinking effort",
+    },
+  }),
+);
 
 export type ModelChoice = Readonly<{
   /** The model ID saved in the type's config. */
@@ -47,11 +99,11 @@ export type ModelChoice = Readonly<{
   route?: boolean;
 }>;
 
-const CUSTOM_MODEL_ACTION: ModelChoice = {
+const customModelAction = (): ModelChoice => ({
   id: "\0custom-model",
-  label: "Custom model",
-  description: "Enter a model ID",
-};
+  label: t(txt.customModel),
+  description: t(txt.enterId),
+});
 
 /** Resolve artwork before passing an optional leading slot to a control. */
 export function modelLogo(model: string, className?: string) {
@@ -115,19 +167,19 @@ export function CustomModelDialog({
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      title="Custom model"
+      title={t(txt.customModel)}
       initialFocus={input}
       finalFocus={finalFocus}
       actions={
         <>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t(txt.cancel)}</Button>
           <Button
             form={form}
             type="submit"
             variant="prominent"
             disabled={!model.trim()}
           >
-            Use model
+            {t(txt.useModel)}
           </Button>
         </>
       }
@@ -141,11 +193,11 @@ export function CustomModelDialog({
           if (value) onSubmit(value);
         }}
       >
-        <Field label="Model ID" labelVisibility="hidden">
+        <Field label={t(txt.modelId)} labelVisibility="hidden">
           <Input
             ref={input}
             value={model}
-            placeholder="Enter a model ID"
+            placeholder={t(txt.enterId)}
             required
             autoCorrect="off"
             autoCapitalize="none"
@@ -160,7 +212,7 @@ export function CustomModelDialog({
 
 /** `value` is a model ID, or "" to follow the type's default. */
 export function ModelPicker({
-  label = "Model",
+  label = t(txt.model),
   groupByFamily = false,
   leading,
   onConfigure,
@@ -243,7 +295,9 @@ export function ModelPicker({
   )?.efforts;
   const fallback: ModelChoice = {
     id: "",
-    label: defaultModel ? (defaultChoice?.label ?? defaultLabel) : "Default",
+    label: defaultModel
+      ? (defaultChoice?.label ?? defaultLabel)
+      : t(txt.default),
   };
   // A named model is always a pin, even when it currently matches Default.
   const listed: ModelChoice[] = [...models];
@@ -252,8 +306,8 @@ export function ModelPicker({
       routeOf(value)
         ? {
             id: value,
-            label: "Unavailable route",
-            description: "Runs on the default model",
+            label: t(txt.unavailableRoute),
+            description: t(txt.routeFallback),
             unlisted: true,
             route: true,
           }
@@ -261,8 +315,8 @@ export function ModelPicker({
             id: value,
             label: value,
             description: allowCustomModel
-              ? "Custom model"
-              : "Unavailable model",
+              ? t(txt.customModel)
+              : t(txt.unavailableModel),
             unlisted: true,
           },
     );
@@ -275,16 +329,19 @@ export function ModelPicker({
     ...formattedDefault,
     description:
       defaultDescription ??
-      (defaultModel ? `Currently ${formattedDefault.label}` : undefined),
+      (defaultModel
+        ? t(txt.currently, { model: formattedDefault.label })
+        : undefined),
   };
   const shown = includeDefault ? [shownDefault, ...shownListed] : shownListed;
   const selected = shown.find((model) => model.id === value) ?? shownDefault;
   const inherited = value === "";
-  const valueSuffix = inherited && defaultModel ? " · Default" : undefined;
+  const valueSuffix =
+    inherited && defaultModel ? t(txt.defaultSuffix) : undefined;
   const selectedLabel = `${selected.label}${valueSuffix ?? (inherited && selected.description ? ` · ${selected.description}` : "")}`;
   const discovering = loading && !pending;
   const choices =
-    allowCustomModel && !compact ? [...shown, CUSTOM_MODEL_ACTION] : shown;
+    allowCustomModel && !compact ? [...shown, customModelAction()] : shown;
   const optionLogos = choices.map(choiceLogo);
   const hasOptionLogos = optionLogos.some(Boolean);
   const openCustomDialog = () => {
@@ -317,7 +374,7 @@ export function ModelPicker({
             onConfigure={onConfigure}
             models={shown.filter((model) => model.id !== "")}
             selected={
-              discovering ? { ...selected, label: "Loading models…" } : selected
+              discovering ? { ...selected, label: t(txt.loading) } : selected
             }
             defaultChoice={includeDefault ? shownDefault : undefined}
             disabled={disabled}
@@ -330,9 +387,9 @@ export function ModelPicker({
           <Select
             label={label}
             value={selected.id}
-            valueLabel={discovering ? "Loading models…" : selected.label}
+            valueLabel={discovering ? t(txt.loading) : selected.label}
             valueSuffix={discovering ? undefined : valueSuffix}
-            valueTitle={discovering ? "Loading models…" : selectedLabel}
+            valueTitle={discovering ? t(txt.loading) : selectedLabel}
             leading={choiceLogo(selected)}
             variant={compact ? "compact" : "preference"}
             appearance={appearance}
@@ -344,7 +401,9 @@ export function ModelPicker({
                 options: choices.map((model, index) => ({
                   value: model.id,
                   label:
-                    includeDefault && model.id === "" ? "Default" : model.label,
+                    includeDefault && model.id === ""
+                      ? t(txt.default)
+                      : model.label,
                   description: model.description,
                   // The empty fragment reserves Select's icon column only in mixed lists.
                   leading: hasOptionLogos
@@ -356,14 +415,14 @@ export function ModelPicker({
             disabled={disabled || loading || pending}
             description={description}
             onValueChange={(model) => {
-              if (model === CUSTOM_MODEL_ACTION.id) openCustomDialog();
+              if (model === customModelAction().id) openCustomDialog();
               else onChange(model);
             }}
           />
         )}
         {!groupByFamily && onEffortChange && efforts && efforts.length > 1 && (
           <Select
-            label="Thinking effort"
+            label={t(txt.thinkingEffort)}
             value={effort ?? ""}
             valueLabel={effortLabel}
             variant={compact ? "compact" : "preference"}

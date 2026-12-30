@@ -4,6 +4,19 @@ import { NavigationItem } from "../../shared/design-system/ui/NavigationItem";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import { ListBulletsIcon } from "../../shared/design-system/icons";
 import styles from "./ActivityRows.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    viewNamed: {
+      id: "agents.activityRow.viewNamed",
+      defaultMessage: "View {name} activity",
+    },
+    view: { id: "agents.activityRow.view", defaultMessage: "View activity" },
+  }),
+);
 
 /** Shared working row: conversation navigation and activity are separate actions. */
 export function AgentActivityRow({
@@ -76,8 +89,8 @@ export function AgentActivityRow({
           <IconButton
             size="toolbar"
             icon={<ListBulletsIcon />}
-            aria-label={`View ${name} activity`}
-            title="View activity"
+            aria-label={t(txt.viewNamed, { name })}
+            title={t(txt.view)}
             onClick={onOpenActivity}
           />
         </span>

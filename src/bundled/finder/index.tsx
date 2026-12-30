@@ -13,6 +13,42 @@ import {
   type FinderSyncStatus,
   startFinderSync,
 } from "./sync";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+import { formatNumber } from "../../i18n/format";
+
+const messages = plain(
+  defineMessages({
+    findHere: {
+      id: "finder.findInChannel",
+      defaultMessage: "Find in this channel",
+    },
+    findAll: {
+      id: "finder.findInAll",
+      defaultMessage: "Find in all of Colmenis",
+    },
+    connect: {
+      id: "finder.connect",
+      defaultMessage: "Connect to a community to search your conversations.",
+    },
+    stopped: {
+      id: "finder.indexingStopped",
+      defaultMessage:
+        "Indexing stopped: {error}. {count, plural, one {{formatted} messages searchable.} other {{formatted} messages searchable.}}",
+    },
+    indexing: {
+      id: "finder.indexing",
+      defaultMessage:
+        "Indexing your last 90 days… {count, plural, one {{formatted} messages so far.} other {{formatted} messages so far.}}",
+    },
+    indexed: {
+      id: "finder.indexed",
+      defaultMessage:
+        "{count, plural, one {{formatted} messages indexed. Channels you open add theirs.} other {{formatted} messages indexed. Channels you open add theirs.}}",
+    },
+  }),
+);
 
 // Loaded on first open, so the plugin list doesn't pull the dialog and its
 // styles into every page that imports it.
@@ -181,7 +217,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   };
   ctx.shortcuts.register({
     id: "open",
-    title: "Find in this channel",
+    title: activeIntl().formatMessage(messages.findHere),
     binding: { key: "p", mod: true },
     order: 10,
     allowInEditable: true,
@@ -194,7 +230,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   // composer's Spoiler), so it's left to them.
   ctx.shortcuts.register({
     id: "all",
-    title: "Find in all of Colmenis",
+    title: activeIntl().formatMessage(messages.findAll),
     binding: { key: "p", mod: true, shift: true },
     order: 11,
     allowInEditable: true,
@@ -217,7 +253,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
       const opened = useRef(false);
       if (open) opened.current = true;
       if (!opened.current) return null;
-      const count = corpus.size.toLocaleString();
+      const formatted = formatNumber(corpus.size);
+      const total = corpus.size;
       return (
         <Suspense fallback={null}>
           <FinderDialog
@@ -235,19 +272,29 @@ export const apply: PluginModule["apply"] = (ctx) => {
             status={
               !session ? (
                 <p className="px-3 text-body-sm text-subtle">
-                  Connect to a community to search your conversations.
+                  {activeIntl().formatMessage(messages.connect)}
                 </p>
               ) : status?.phase === "error" ? (
                 <p className="px-3 text-body-sm text-subtle" role="alert">
-                  Indexing stopped: {status.error}. {count} messages searchable.
+                  {activeIntl().formatMessage(messages.stopped, {
+                    error: status.error,
+                    count: total,
+                    formatted,
+                  })}
                 </p>
               ) : status?.phase !== "ready" ? (
                 <p className="px-3 text-body-sm text-subtle" aria-live="polite">
-                  Indexing your last 90 days… {count} messages so far.
+                  {activeIntl().formatMessage(messages.indexing, {
+                    count: total,
+                    formatted,
+                  })}
                 </p>
               ) : (
                 <p className="px-3 text-body-sm text-subtle">
-                  {count} messages indexed. Channels you open add theirs.
+                  {activeIntl().formatMessage(messages.indexed, {
+                    count: total,
+                    formatted,
+                  })}
                 </p>
               )
             }

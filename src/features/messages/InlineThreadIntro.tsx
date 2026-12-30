@@ -14,6 +14,42 @@ import {
   setThreadPlacementPreference,
   useThreadPlacementPreference,
 } from "./thread-preferences";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    step: {
+      id: "messages.inlineThreadIntro.step",
+      defaultMessage: "{step} of 2",
+    },
+    title1: {
+      id: "messages.inlineThreadIntro.title1",
+      defaultMessage: "Threads now open inline",
+    },
+    desc1: {
+      id: "messages.inlineThreadIntro.desc1",
+      defaultMessage:
+        "Read the replies here, then write yours in the composer below.",
+    },
+    next: { id: "messages.inlineThreadIntro.next", defaultMessage: "Next" },
+    title2: {
+      id: "messages.inlineThreadIntro.title2",
+      defaultMessage: "Move it to a tab anytime",
+    },
+    desc2: {
+      id: "messages.inlineThreadIntro.desc2",
+      defaultMessage:
+        "Use this button to move the thread into a tab in the side panel. To open threads in tabs again, turn off the toggle below, or change it later in Settings.",
+    },
+    inline: {
+      id: "messages.inlineThreadIntro.inline",
+      defaultMessage: "Open threads inline",
+    },
+    gotIt: { id: "messages.inlineThreadIntro.gotIt", defaultMessage: "Got it" },
+  }),
+);
 
 /** The viewer's Seen mark for this intro. */
 export const INLINE_THREAD_INTRO = "colmenis.channels/inline-thread-intro";
@@ -102,12 +138,16 @@ export function InlineThreadIntro({
               ?.focus({ preventScroll: true });
           }}
         >
-          <p className={`text-label-sm ${styles.step}`}>{step} of 2</p>
+          <p className={`text-label-sm ${styles.step}`}>
+            {activeIntl().formatMessage(uiText.step, { step })}
+          </p>
           {step === 1 ? (
             <>
-              <PopoverTitle>Threads now open inline</PopoverTitle>
+              <PopoverTitle>
+                {activeIntl().formatMessage(uiText.title1)}
+              </PopoverTitle>
               <PopoverDescription>
-                Read the replies here, then write yours in the composer below.
+                {activeIntl().formatMessage(uiText.desc1)}
               </PopoverDescription>
               <div className={styles.next}>
                 <Button
@@ -119,22 +159,22 @@ export function InlineThreadIntro({
                     onNext();
                   }}
                 >
-                  Next
+                  {activeIntl().formatMessage(uiText.next)}
                   <ArrowRightIcon size={16} aria-hidden="true" />
                 </Button>
               </div>
             </>
           ) : (
             <>
-              <PopoverTitle>Move it to a tab anytime</PopoverTitle>
+              <PopoverTitle>
+                {activeIntl().formatMessage(uiText.title2)}
+              </PopoverTitle>
               <PopoverDescription>
-                Use this button to move the thread into a tab in the side panel.
-                To open threads in tabs again, turn off the toggle below, or
-                change it later in Settings.
+                {activeIntl().formatMessage(uiText.desc2)}
               </PopoverDescription>
               <div className={styles.actions}>
                 <Switch
-                  label="Open threads inline"
+                  label={activeIntl().formatMessage(uiText.inline)}
                   checked={placement === "inline"}
                   onCheckedChange={(inline) => {
                     // Off restores the earlier default; this sheet stays open.
@@ -143,7 +183,7 @@ export function InlineThreadIntro({
                   }}
                 />
                 <Button type="button" size="sm" onClick={done}>
-                  Got it
+                  {activeIntl().formatMessage(uiText.gotIt)}
                 </Button>
               </div>
             </>

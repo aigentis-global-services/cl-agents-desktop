@@ -8,6 +8,24 @@ import type { RelaySession } from "../../features/relay/session";
 import { Button } from "../../shared/design-system/ui/Button";
 import { formatPublicKey } from "../../shared/identity/public-key";
 import styles from "./Profiles.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    identity: {
+      id: "profilePanel.agentIdentity",
+      defaultMessage: "Agent identity",
+    },
+    managed: { id: "profilePanel.managedBy", defaultMessage: "Managed by" },
+    you: { id: "profilePanel.nameYou", defaultMessage: "{name} (you)" },
+    open: {
+      id: "profilePanel.openOwnerProfile",
+      defaultMessage: "Open owner profile: {name}",
+    },
+  }),
+);
 
 export function ProfileAgentIdentity({
   session,
@@ -21,8 +39,13 @@ export function ProfileAgentIdentity({
   context: PanelProps["context"];
 }) {
   return (
-    <section aria-label="Agent identity" className={styles.agentIdentity}>
-      <h3 className="text-body">Managed by</h3>
+    <section
+      aria-label={activeIntl().formatMessage(messages.identity)}
+      className={styles.agentIdentity}
+    >
+      <h3 className="text-body">
+        {activeIntl().formatMessage(messages.managed)}
+      </h3>
       <OwnerLink
         session={session}
         owner={owner}
@@ -63,7 +86,9 @@ function OwnerLink({
     owner,
     profiles.get(owner)?.name ?? formatPublicKey(owner) ?? owner,
   );
-  const name = self ? `${shown} (you)` : shown;
+  const name = self
+    ? activeIntl().formatMessage(messages.you, { name: shown })
+    : shown;
   const target = profileTarget(owner);
   return (
     <div>
@@ -71,7 +96,7 @@ function OwnerLink({
         <Button
           size="compact"
           variant="ghost"
-          aria-label={`Open owner profile: ${name}`}
+          aria-label={activeIntl().formatMessage(messages.open, { name })}
           onClick={() => (context.push ?? context.open)(target)}
         >
           {name}

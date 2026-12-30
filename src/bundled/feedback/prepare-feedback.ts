@@ -3,6 +3,22 @@ import { getVersion } from "@tauri-apps/api/app";
 import { imageType } from "../../features/relay/attachment-limits";
 import { prepareAttachment } from "../../features/messages/prepare-attachment";
 import { cleanPng } from "../../features/messages/image-metadata";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    size: {
+      id: "feedback.imageTooLarge",
+      defaultMessage: "Feedback image exceeds the supported size.",
+    },
+    type: {
+      id: "feedback.imageType",
+      defaultMessage: "Choose a PNG, JPEG, GIF, or WebP image.",
+    },
+  }),
+);
 
 /** Only upload supported still images. Relay metadata checks reject unsafe containers. */
 export async function feedbackImage(
@@ -10,14 +26,14 @@ export async function feedbackImage(
   signal: AbortSignal,
 ): Promise<File> {
   if (!file.size || file.size > 50 * 1024 * 1024)
-    throw new Error("Feedback image exceeds the supported size.");
+    throw new Error(activeIntl().formatMessage(messages.size));
   const kind = imageType(new Uint8Array(await file.slice(0, 12).arrayBuffer()));
   if (
     !kind ||
     kind !== file.type ||
     (kind === "image/gif" && file.size > 10 * 1024 * 1024)
   )
-    throw new Error("Choose a PNG, JPEG, GIF, or WebP image.");
+    throw new Error(activeIntl().formatMessage(messages.type));
   // The message preparation pipeline preserves Colmenis snapshot manifests. Feedback
   // must not carry that private editor state into the operator inbox.
   const prepared = await prepareAttachment(file, signal);

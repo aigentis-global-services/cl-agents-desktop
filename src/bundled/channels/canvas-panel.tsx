@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { viewerMember } from "../../features/relay/membership";
 import { useContext, useSyncExternalStore } from "react";
 import type { Context } from "@deepseek-ai/cordis";
@@ -25,7 +26,7 @@ const tabIcon = <FileTextIcon size="1rem" />;
 
 export function registerCanvas(ctx: Context) {
   function Panel({ channelContext }: PanelProps) {
-    usePanelTabTitle("Canvas", tabIcon);
+    usePanelTabTitle(t(m["common.canvas"]), tabIcon);
     const pane = useContext(PanelPane);
     const state = useSyncExternalStore(ctx.relay.subscribe, ctx.relay.snapshot);
     const readOnly = useListedChannel(
@@ -38,11 +39,7 @@ export function registerCanvas(ctx: Context) {
       state.status !== "ready" ||
       state.scope !== channelContext.scope
     )
-      return (
-        <p role="status">
-          Canvas is unavailable while the connection recovers.
-        </p>
-      );
+      return <p role="status">{t(m["canvasPanel.unavailable"])}</p>;
     const { origin, viewer } = state;
     const openLink = (url: string) => {
       const target =
@@ -68,11 +65,11 @@ export function registerCanvas(ctx: Context) {
   }
   ctx.panels.register({
     id: "canvas",
-    title: "Canvas",
+    title: t(m["common.canvas"]),
     // A live editor: it stays a tab until it survives a dialog closing.
     inline: false,
     matches: () => false,
-    channelMenu: { label: "View canvas", eligible },
+    channelMenu: { label: t(m["canvasPanel.view"]), eligible },
     component: Panel,
   });
 }

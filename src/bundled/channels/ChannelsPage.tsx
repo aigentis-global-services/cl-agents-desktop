@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { viewerMember } from "../../features/relay/membership";
 import { useChannelHistoryFocus } from "./useChannelHistoryFocus";
 import type { Conversation } from "../../features/conversation/service";
@@ -291,7 +292,7 @@ export function ChannelsPage({
     session.denied,
   ]);
   return (
-    <section className={styles.root} aria-label="Channels">
+    <section className={styles.root} aria-label={t(m["common.channels"])}>
       {session.status !== "ready" && !session.cached ? (
         <PanelFrame scope={session.scope} companion={companion}>
           {session.status === "disconnected" ? (
@@ -299,14 +300,11 @@ export function ChannelsPage({
               <div className={styles.connectIcon}>
                 <PlugIcon size={30} />
               </div>
-              <h1>Your channels, one conversation.</h1>
-              <p>
-                Choose a community to see its channels, or join one. Your
-                profile and settings work without a community.
-              </p>
+              <h1>{t(m["page.heading"])}</h1>
+              <p>{t(m["page.chooseIntro"])}</p>
               {openSwitcher && (
                 <Button type="button" variant="primary" onClick={openSwitcher}>
-                  Choose a community
+                  {t(m["page.chooseCommunity"])}
                 </Button>
               )}
             </div>
@@ -326,11 +324,11 @@ export function ChannelsPage({
             <div role="alert" className={styles.failed}>
               <EmptyState
                 icon={<CloudOffIcon />}
-                title="Can’t connect"
+                title={t(m["page.cantConnect"])}
                 description={
                   session.retrying
-                    ? "Check your connection. We’ll keep trying."
-                    : "Check your connection, then try again."
+                    ? t(m["page.keepTrying"])
+                    : t(m["page.checkThenRetry"])
                 }
                 action={
                   <Button
@@ -338,7 +336,7 @@ export function ChannelsPage({
                     variant="primary"
                     onClick={() => relay.tryAgain()}
                   >
-                    Try again
+                    {t(m["common.tryAgain"])}
                   </Button>
                 }
               />
@@ -351,7 +349,7 @@ export function ChannelsPage({
                 label={
                   <span className={styles.connecting}>
                     <TypingDots />
-                    Connecting…
+                    {t(m["page.connecting"])}
                   </span>
                 }
               >
@@ -1028,16 +1026,21 @@ function ChannelWorkspace({
   // owns failure recovery.
   const toggleMute = (channel: ChannelSummary) => {
     if (!mute || !queries.sidebarPreferences.muteWritable || channel.cached)
-      throw new Error("You can’t mute this conversation here.");
-    if (!preferences.data)
-      throw new Error("Mute settings aren’t loaded yet. Try /mute again.");
+      throw new Error(t(m["page.cantMute"]));
+    if (!preferences.data) throw new Error(t(m["page.muteNotLoaded"]));
     const intent = mute.intents.get(channel.id);
     const muted = intent?.pending
       ? intent.muted
       : preferences.data.muted.includes(channel.id);
     // Confirmed only once saved; a failed save shows the failure notice alone.
     mute.change(channel.id, channel.name, !muted, () =>
-      notify(`${muted ? "Unmuted" : "Muted"} ${channel.name}`, "success"),
+      notify(
+        t(m["page.muteToggled"], {
+          muted: muted ? "yes" : "no",
+          name: channel.name,
+        }),
+        "success",
+      ),
     );
     return true;
   };
@@ -1053,10 +1056,7 @@ function ChannelWorkspace({
       );
       signal.throwIfAborted();
       if (!permissions.canLeave)
-        throw new Error(
-          permissions.leaveReason ??
-            "You can’t leave this channel with your current permissions.",
-        );
+        throw new Error(permissions.leaveReason ?? t(m["page.cantLeave"]));
       const trigger =
         document.activeElement instanceof HTMLElement
           ? document.activeElement
@@ -1146,7 +1146,7 @@ function ChannelWorkspace({
         try {
           await queries.unread.markChannelRead(readableId);
         } catch {
-          notifyLatest.current("Couldn’t mark as read.", "error");
+          notifyLatest.current(t(m["page.markReadFailed"]), "error");
         }
       },
     };
@@ -2729,6 +2729,8 @@ function ChannelWorkspace({
             diagnostics
           />
           <p>
+            {/* Diagnostics only: English, and kept out of the catalog so a
+                release bundle carries none of it. */}
             {list.coverage === "partial" ? "Partial roster" : "Roster"} ·{" "}
             {channels.length} channels
           </p>
@@ -2736,7 +2738,7 @@ function ChannelWorkspace({
             type="button"
             onClick={() => queries.channels.refreshList?.()}
           >
-            Refresh channels
+            {t(m["page.refreshChannels"])}
           </Button>
           {preferences.error && (
             <p>Saved groups and stars: {preferences.error}</p>
@@ -2792,7 +2794,7 @@ function ChannelWorkspace({
   // Neutral: an admin's removal, Leave on another device and someone else's
   // Delete all drop the channel from the roster alike.
   const removedTitle =
-    removed && `You’re no longer a member of ${removed.label}`;
+    removed && t(m["page.noLongerMember"], { label: removed.label });
   const stateNotice = removedTitle ? (
     <ChannelStateNotice title={removedTitle}>
       <Button
@@ -2801,7 +2803,7 @@ function ChannelWorkspace({
         size="sm"
         onClick={() => backToChannels(removed.id)}
       >
-        Back to channels
+        {t(m["page.backToChannels"])}
       </Button>
     </ChannelStateNotice>
   ) : undefined;
@@ -2899,8 +2901,8 @@ function ChannelWorkspace({
         (!current.cached || current.viewerRole === "guest")));
   const archivedMessage =
     current?.readOnly && !current.cached && current.viewerRole !== "guest"
-      ? "This channel is archived and read-only."
-      : "This channel is archived. It's read-only and hidden from your sidebar.";
+      ? t(m["page.archivedReadOnly"])
+      : t(m["page.archivedHidden"]);
   useChannelHistoryFocus(
     historyContainer,
     navigation,
@@ -2924,7 +2926,9 @@ function ChannelWorkspace({
       <section
         data-channel-history
         aria-label={
-          solo && current ? `Chat ${current.name}` : "Channel history"
+          solo && current
+            ? t(m["page.chatName"], { name: current.name })
+            : t(m["page.channelHistory"])
         }
         tabIndex={-1}
         ref={historyContainer}
@@ -2969,8 +2973,8 @@ function ChannelWorkspace({
             }
           >
             {resolving
-              ? "Checking conversation access…"
-              : "Select a channel to read it."}
+              ? t(m["page.checkingAccess"])
+              : t(m["page.selectChannel"])}
           </div>
         )}
         {current && channelNotice && (
@@ -3148,7 +3152,7 @@ function ChannelWorkspace({
       <Panel
         as="article"
         ref={conversation}
-        aria-label="Conversation"
+        aria-label={t(m["page.conversation"])}
         data-overlay-boundary=""
         data-solo-focus-pane={solo ? "" : undefined}
         inert={covered}
@@ -3197,8 +3201,8 @@ function ChannelWorkspace({
           ) : draft?.linked && !linkedSource ? (
             <EmptyState
               icon={<ChatCircleIcon />}
-              title="Draft unavailable"
-              description="This linked chat draft is unavailable. Start again from its source."
+              title={t(m["page.draftUnavailableTitle"])}
+              description={t(m["page.draftUnavailable"])}
             />
           ) : draft ? (
             <SoloDraft
@@ -3241,7 +3245,7 @@ function ChannelWorkspace({
                   "error",
                   retry
                     ? {
-                        label: "Retry restoring message",
+                        label: t(m["page.retryRestoring"]),
                         onClick: () => void retry(),
                         timeout: Infinity,
                       }
@@ -3290,8 +3294,8 @@ function ChannelWorkspace({
                           ref={splitTrigger}
                           data-tab-pane-toggle=""
                           size="toolbar"
-                          aria-label="Toggle tab pane"
-                          title="Open tab pane"
+                          aria-label={t(m["common.toggleTabPane"])}
+                          title={t(m["tabs.openPane"])}
                           aria-expanded={false}
                           icon={<SidebarRightIcon size="1rem" />}
                           onClick={() => tabState.setPaneOpen(true)}
@@ -3311,7 +3315,7 @@ function ChannelWorkspace({
                     main
                     tabMenu={tabMenu}
                     drag={secondary.drag.main}
-                    label="Channel tabs"
+                    label={t(m["page.channelTabs"])}
                     identity={
                       current && (
                         <ChannelHeaderIdentity
@@ -3415,11 +3419,11 @@ function ChannelWorkspace({
                               ref={splitTrigger}
                               data-tab-pane-toggle=""
                               size="toolbar"
-                              aria-label="Toggle tab pane"
+                              aria-label={t(m["common.toggleTabPane"])}
                               title={
                                 showingChannelPanel
-                                  ? "Close tab pane"
-                                  : "Open tab pane"
+                                  ? t(m["tabs.closePane"])
+                                  : t(m["tabs.openPane"])
                               }
                               aria-expanded={!!showingChannelPanel}
                               onClick={() =>
@@ -3439,7 +3443,7 @@ function ChannelWorkspace({
                     items={[
                       {
                         id: "conversation",
-                        label: current?.name ?? "Channels",
+                        label: current?.name ?? t(m["common.channels"]),
                         icon: <CurrentChannelIcon size="1rem" />,
                         content: (
                           <div
@@ -3511,8 +3515,8 @@ function ChannelWorkspace({
                       data-highlight-expanded="false"
                       variant="subtle"
                       size="toolbar"
-                      aria-label="Toggle tab pane"
-                      title="Close tab pane"
+                      aria-label={t(m["common.toggleTabPane"])}
+                      title={t(m["tabs.closePane"])}
                       aria-expanded={true}
                       onClick={secondary.closePane}
                       icon={<SidebarRightIcon size="1rem" aria-hidden="true" />}
@@ -3530,7 +3534,7 @@ function ChannelWorkspace({
                       ? [
                           {
                             id: "settings",
-                            label: "Channel settings",
+                            label: t(m["settings.channel"]),
                             icon: <GearIcon size="1rem" />,
                             close: closeSettings,
                             content: settingsContent,

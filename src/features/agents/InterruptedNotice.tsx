@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Accordion } from "../../shared/design-system/ui/Accordion";
 import { Button } from "../../shared/design-system/ui/Button";
+import { formatList } from "../../i18n/format";
 import { ToastNotice } from "../../shared/design-system/ui/Toast";
 import { messagePreview } from "../notifications/content";
 import type { RelayEvent } from "../relay/events";
@@ -8,23 +9,77 @@ import { threadReference } from "../relay/thread-reference";
 import styles from "./InterruptedNotice.module.css";
 import { useAgentsSnapshot } from "./react";
 import type { Agent, Agents } from "./service";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    titleOne: {
+      id: "agents.interrupted.titleOne",
+      defaultMessage: "Resume interrupted agent?",
+    },
+    titleMany: {
+      id: "agents.interrupted.titleMany",
+      defaultMessage: "Resume interrupted agents?",
+    },
+    description: {
+      id: "agents.interrupted.description",
+      defaultMessage:
+        "{names} {count, plural, one {was} other {were}} working when Colmenis closed or reloaded.",
+    },
+    resume: { id: "agents.interrupted.resume", defaultMessage: "Resume" },
+    dontResume: {
+      id: "agents.interrupted.dontResume",
+      defaultMessage: "Don’t resume",
+    },
+    mentions: {
+      id: "agents.interrupted.mentions",
+      defaultMessage: "{count, plural, one {# mention} other {# mentions}}",
+    },
+    conversations: {
+      id: "agents.interrupted.conversations",
+      defaultMessage: "Interrupted conversations",
+    },
+    unknownChannel: {
+      id: "agents.interrupted.unknownChannel",
+      defaultMessage: "Unknown channel",
+    },
+    checking: {
+      id: "agents.interrupted.checking",
+      defaultMessage: "Checking…",
+    },
+    loadFailed: {
+      id: "agents.interrupted.loadFailed",
+      defaultMessage: "Couldn’t load details",
+    },
+    unavailable: {
+      id: "agents.interrupted.unavailable",
+      defaultMessage: "Details unavailable",
+    },
+    where: {
+      id: "agents.interrupted.where",
+      defaultMessage:
+        "{reply, select, true {Thread} other {In channel}} · “{preview}”",
+    },
+    withCount: {
+      id: "agents.interrupted.withCount",
+      defaultMessage:
+        "{detail} · {count, plural, one {# mention} other {# mentions}}",
+    },
+  }),
+);
 
 /** Asks the owner whether agents that were working when the app last closed
  * or reloaded carry on; nothing resumes until they choose. */
 export function InterruptedNotice({ agents }: { agents: Agents }) {
   const interrupted = useAgentsSnapshot(agents)?.interrupted ?? [];
   if (!interrupted.length) return null;
-  const names = new Intl.ListFormat(undefined, { type: "conjunction" }).format(
-    interrupted.map((agent) => agent.name),
-  );
+  const names = formatList(interrupted.map((agent) => agent.name));
   return (
     <ToastNotice
-      title={
-        interrupted.length === 1
-          ? "Resume interrupted agent?"
-          : "Resume interrupted agents?"
-      }
-      description={`${names} ${interrupted.length === 1 ? "was" : "were"} working when Colmenis closed or reloaded.`}
+      title={interrupted.length === 1 ? t(txt.titleOne) : t(txt.titleMany)}
+      description={t(txt.description, { names, count: interrupted.length })}
       details={<InterruptedDetails agents={agents} interrupted={interrupted} />}
       tone="info"
     >
@@ -34,10 +89,10 @@ export function InterruptedNotice({ agents }: { agents: Agents }) {
         variant="prominent"
         onClick={agents.resumeInterrupted}
       >
-        Resume
+        {t(txt.resume)}
       </Button>
       <Button type="button" size="sm" onClick={agents.dismissInterrupted}>
-        Don’t resume
+        {t(txt.dontResume)}
       </Button>
     </ToastNotice>
   );
@@ -101,10 +156,10 @@ function InterruptedDetails({
       items={[
         {
           value: "details",
-          title: `${count} ${count === 1 ? "mention" : "mentions"}`,
+          title: t(txt.mentions, { count }),
           content: (
             <section
-              aria-label="Interrupted conversations"
+              aria-label={t(txt.conversations)}
               // biome-ignore lint/a11y/noNoninteractiveTabindex: Scroll owner supports keyboard access to the overflowing list.
               tabIndex={0}
               className={`grid max-h-48 gap-3 overflow-y-auto ${styles.conversations}`}
@@ -149,7 +204,7 @@ function conversations(
     { key: string; channel: string; detail: string; count: number }
   >();
   for (const turn of turns) {
-    const channel = turn.channel?.name ?? "Unknown channel";
+    const channel = turn.channel?.name ?? t(txt.unknownChannel);
     const event =
       events === "failed"
         ? undefined
@@ -157,10 +212,10 @@ function conversations(
     if (!event) {
       const detail =
         events === undefined
-          ? "Checking…"
+          ? t(txt.checking)
           : events === "failed"
-            ? "Couldn’t load details"
-            : "Details unavailable";
+            ? t(txt.loadFailed)
+            : t(txt.unavailable);
       rows.set(turn.id, { key: turn.id, channel, detail, count: 1 });
       continue;
     }
@@ -172,13 +227,16 @@ function conversations(
       rows.set(key, {
         key,
         channel,
-        detail: `${reply ? "Thread" : "In channel"} · “${messagePreview(event.content)}”`,
+        detail: t(txt.where, {
+          reply: String(!!reply),
+          preview: messagePreview(event.content),
+        }),
         count: 1,
       });
   }
   return [...rows.values()].map(({ key, channel, detail, count }) => ({
     key,
     channel,
-    place: count > 1 ? `${detail} · ${count} mentions` : detail,
+    place: count > 1 ? t(txt.withCount, { detail, count }) : detail,
   }));
 }

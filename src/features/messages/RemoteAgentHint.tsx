@@ -5,6 +5,15 @@ import type { ComposerSession } from "./composer-session";
 import { CloudIcon } from "../../shared/design-system/icons";
 import iconStyles from "./RemoteAgentHint.module.css";
 import styles from "./Messages.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    remote: { id: "messages.remoteAgent.remote", defaultMessage: "Remote" },
+  }),
+);
 
 const noSubscribe = () => () => {};
 
@@ -54,7 +63,7 @@ export function RemoteAgentHint(props: RemoteAgentProps) {
         tabIndex={0}
       >
         <span aria-hidden="true">· </span>
-        Remote
+        {activeIntl().formatMessage(uiText.remote)}
       </span>
     </Tooltip>
   ) : null;

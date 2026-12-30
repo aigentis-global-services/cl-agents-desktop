@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import {
   type ReactNode,
   useCallback,
@@ -73,8 +74,8 @@ function Launcher({
     <IconButton
       size="toolbar"
       icon={<PinIcon size={16} aria-hidden="true" />}
-      aria-label="Pinned messages"
-      title="Pinned messages"
+      aria-label={t(m["pins.title"])}
+      title={t(m["pins.title"])}
       aria-expanded={pressed}
       onClick={(event) => {
         event.currentTarget.focus();
@@ -125,7 +126,7 @@ function PinBody({ children }: { children: ReactNode }) {
           aria-controls={contentId}
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? "Show less" : "Show full message"}
+          {expanded ? t(m["pins.showLess"]) : t(m["pins.showFull"])}
         </Button>
       </span>
     </>
@@ -175,8 +176,8 @@ function PinnedList({
     return (
       <EmptyState
         icon={<PinIcon />}
-        title="Couldn’t load pinned messages"
-        action={<Button onClick={retry}>Try again</Button>}
+        title={t(m["pins.loadFailed"])}
+        action={<Button onClick={retry}>{t(m["common.tryAgain"])}</Button>}
       />
     );
   if (
@@ -185,16 +186,16 @@ function PinnedList({
   )
     return (
       <p role="status" className={styles.status}>
-        Loading pinned messages…
+        {t(m["pins.loading"])}
       </p>
     );
   if (!pinned.rows.length)
     return (
       <EmptyState
         icon={<PinIcon />}
-        title="No pinned messages"
+        title={t(m["pins.none"])}
         {...(pinnable && {
-          description: "Pin a message from its More menu to keep it here.",
+          description: t(m["pins.hint"]),
         })}
       />
     );
@@ -206,7 +207,7 @@ function PinnedList({
           {error}
         </p>
       )}
-      <ul className={styles.list} aria-label="Pinned messages">
+      <ul className={styles.list} aria-label={t(m["pins.title"])}>
         {pinned.rows.map((row) => {
           const profile = profiles.get(row.authorId);
           const name = resolveName(
@@ -231,8 +232,8 @@ function PinnedList({
                 <IconButton
                   size="sm"
                   hint="helpful"
-                  aria-label={`Go to message from ${name}`}
-                  title="Go to message"
+                  aria-label={t(m["pins.goToFrom"], { name })}
+                  title={t(m["pins.goTo"])}
                   icon={<ArrowRightIcon />}
                   onClick={() => open(row)}
                 />
@@ -240,8 +241,10 @@ function PinnedList({
                   <IconButton
                     size="sm"
                     hint="helpful"
-                    aria-label={`Unpin message from ${name}`}
-                    title={dm ? "Unpin from DM" : "Unpin from channel"}
+                    aria-label={t(m["pins.unpinFrom"], { name })}
+                    title={
+                      dm ? t(m["pins.unpinDm"]) : t(m["pins.unpinChannel"])
+                    }
                     icon={<PinOffIcon />}
                     onClick={() => {
                       setError(undefined);
@@ -251,7 +254,7 @@ function PinnedList({
                         setError(
                           cause instanceof Error
                             ? cause.message
-                            : "Could not unpin. Try again.",
+                            : t(m["pins.unpinFailed"]),
                         );
                       }
                     }}
@@ -274,9 +277,7 @@ function PinnedList({
                 )}
                 {attachments > 0 && (
                   <p className="text-body-sm text-subtle">
-                    {attachments === 1
-                      ? "1 attachment"
-                      : `${attachments} attachments`}
+                    {t(m["pins.attachments"], { count: attachments })}
                   </p>
                 )}
               </PinBody>
@@ -299,11 +300,11 @@ export function registerPins(ctx: Context) {
     return (
       <div className={styles.panel}>
         <PanelHeader
-          title="Pinned"
+          title={t(m["pins.pinned"])}
           actions={
             <IconButton
               size="toolbar"
-              aria-label="Close pinned messages"
+              aria-label={t(m["pins.close"])}
               onClick={close}
               icon={<XIcon size={18} aria-hidden="true" />}
             />
@@ -350,7 +351,7 @@ export function registerPins(ctx: Context) {
             />
           ) : (
             <p role="status" className={styles.status}>
-              Pinned messages are unavailable while the connection recovers.
+              {t(m["pins.unavailable"])}
             </p>
           )}
         </div>
@@ -359,7 +360,7 @@ export function registerPins(ctx: Context) {
   }
   ctx.panels.register({
     id: "pins",
-    title: "Pinned",
+    title: t(m["pins.pinned"]),
     matches: () => false,
     channelLauncher: (props) => <Launcher {...props} relay={ctx.relay} />,
     channelPlacement: "side",

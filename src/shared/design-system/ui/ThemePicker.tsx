@@ -1,5 +1,17 @@
 import { Radio, RadioGroup } from "./RadioGroup";
 import { Field } from "./Field";
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    colorMode: { id: "common.theme.colorMode", defaultMessage: "Color mode" },
+    system: { id: "common.theme.system", defaultMessage: "System" },
+    light: { id: "common.theme.light", defaultMessage: "Light" },
+    dark: { id: "common.theme.dark", defaultMessage: "Dark" },
+  }),
+);
 
 export type ThemeMode = "system" | "light" | "dark";
 
@@ -72,9 +84,13 @@ export function ThemePicker({
 }) {
   return (
     <div data-colmenis-ui="" className="colmenis-theme-picker">
-      <Field label="Color mode" labelVisibility="hidden" nativeLabel={false}>
+      <Field
+        label={activeIntl().formatMessage(copy.colorMode)}
+        labelVisibility="hidden"
+        nativeLabel={false}
+      >
         <RadioGroup
-          aria-label="Color mode"
+          aria-label={activeIntl().formatMessage(copy.colorMode)}
           value={value}
           onValueChange={onValueChange}
         >
@@ -94,10 +110,10 @@ export function ThemePicker({
                   </span>
                   <span className="sr-only">
                     {mode === "system"
-                      ? "System"
+                      ? activeIntl().formatMessage(copy.system)
                       : mode === "light"
-                        ? "Light"
-                        : "Dark"}
+                        ? activeIntl().formatMessage(copy.light)
+                        : activeIntl().formatMessage(copy.dark)}
                   </span>
                 </span>
               }

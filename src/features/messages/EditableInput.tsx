@@ -150,6 +150,46 @@ import { updatePlainLinks, type PlainLink } from "./composer-link-edit";
 import { InlineChip } from "../../shared/design-system/ui/InlineChip";
 import "prosemirror-view/style/prosemirror.css";
 import styles from "./EditableInput.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    resource: {
+      id: "messages.editableInput.resource",
+      defaultMessage: "Resource:",
+    },
+    cannotEdit: {
+      id: "messages.editableInput.cannotEdit",
+      defaultMessage: "The message can't be edited right now",
+    },
+    linkCannotAdd: {
+      id: "messages.editableInput.linkCannotAdd",
+      defaultMessage: "This link can't be added",
+    },
+    inCode: {
+      id: "messages.editableInput.inCode",
+      defaultMessage: "Links can't be added inside code",
+    },
+    inLink: {
+      id: "messages.editableInput.inLink",
+      defaultMessage: "Links can't be added inside another link",
+    },
+    tooMany: {
+      id: "messages.editableInput.tooMany",
+      defaultMessage: "Add at most 32 links to one message",
+    },
+    tooLong: {
+      id: "messages.editableInput.tooLong",
+      defaultMessage: "Message is too long to add this link",
+    },
+    inMarkdown: {
+      id: "messages.editableInput.inMarkdown",
+      defaultMessage: "Links can't be added inside code or other Markdown here",
+    },
+  }),
+);
 
 export type EditorDecoration = {
   start: number;
@@ -1581,9 +1621,9 @@ export function EditableInput({
     /** True, or the reason shown by the host. The link must survive its context. */
     const insertResource = (value: ComposerResource): true | string => {
       if (!editable() || composing.current || editor.composing)
-        return "The message can't be edited right now";
+        return activeIntl().formatMessage(uiText.cannotEdit);
       const resource = composerResource(value);
-      if (!resource) return "This link can't be added";
+      if (!resource) return activeIntl().formatMessage(uiText.linkCannotAdd);
       const { from, to, $from } = editor.state.selection;
       const stored = editor.state.storedMarks ?? $from.marks();
       const { code } = composerSchema.marks;
@@ -1592,7 +1632,7 @@ export function EditableInput({
         code.isInSet(stored) ||
         editor.state.doc.rangeHasMark(from, to, code)
       )
-        return "Links can't be added inside code";
+        return activeIntl().formatMessage(uiText.inCode);
       const marks = $from.parent.type
         .allowedMarks(stored)
         .filter((mark) => !resourceBlockingMarks().includes(mark.type));
@@ -1615,7 +1655,7 @@ export function EditableInput({
           },
         )
       )
-        return "Links can't be added inside another link";
+        return activeIntl().formatMessage(uiText.inLink);
       // A preceding `!` would make an image; `\` would escape the bracket.
       const gap = /[!\\]$/.test(source.draft.text.slice(0, start));
       const tr = closeHistory(editor.state.tr).replaceWith(
@@ -1636,14 +1676,14 @@ export function EditableInput({
       );
       const next = projectComposerDocument(tr.doc);
       if (next.tokens.filter((token) => token.node.attrs.resource).length > 32)
-        return "Add at most 32 links to one message";
+        return activeIntl().formatMessage(uiText.tooMany);
       if (
         current.current.serializeDraft(next.draft).length >
         current.current.maxLength
       )
-        return "Message is too long to add this link";
+        return activeIntl().formatMessage(uiText.tooLong);
       if (brokenResources(tr.doc, next).length)
-        return "Links can't be added inside code or other Markdown here";
+        return activeIntl().formatMessage(uiText.inMarkdown);
       editor.dispatch(tr.scrollIntoView());
       editor.focus();
       return true;
@@ -3505,7 +3545,9 @@ export function EditableInput({
             />
           ) : host.resource ? (
             <>
-              <span className="sr-only">Resource: </span>
+              <span className="sr-only">
+                {activeIntl().formatMessage(uiText.resource)}{" "}
+              </span>
               <span className={styles.resource}>{host.resource.label}</span>
             </>
           ) : (

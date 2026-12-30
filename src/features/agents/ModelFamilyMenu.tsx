@@ -24,14 +24,53 @@ import {
   MenuSubmenuTrigger,
   MenuSubmenuPopup,
 } from "../../shared/design-system/ui/Menu";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    fast: { id: "agents.modelMenu.fast", defaultMessage: "Fast" },
+    fastSuffix: {
+      id: "agents.modelMenu.fastSuffix",
+      defaultMessage: " · Fast",
+    },
+    default: { id: "agents.modelMenu.default", defaultMessage: "Default" },
+    familyModels: {
+      id: "agents.modelMenu.familyModels",
+      defaultMessage: "{family} models",
+    },
+    editConfiguration: {
+      id: "agents.modelMenu.editConfiguration",
+      defaultMessage: "Edit configuration",
+    },
+    customModel: {
+      id: "agents.modelMenu.customModel",
+      defaultMessage: "Custom model",
+    },
+    effortOf: {
+      id: "agents.modelMenu.effortOf",
+      defaultMessage: "{model} thinking effort",
+    },
+    loadingLevels: {
+      id: "agents.modelMenu.loadingLevels",
+      defaultMessage: "Loading thinking levels…",
+    },
+    levelsFailed: {
+      id: "agents.modelMenu.levelsFailed",
+      defaultMessage: "Could not load thinking levels",
+    },
+    useModel: { id: "agents.modelMenu.useModel", defaultMessage: "Use model" },
+  }),
+);
 
 /** A bolt after the name marks a low-latency model; its text stays for
  * screen readers and the trigger's accessible name. */
 function FastMark() {
   return (
-    <span className={styles.fast} title="Fast">
+    <span className={styles.fast} title={t(txt.fast)}>
       <LightningIcon size={14} aria-hidden="true" />
-      <span className="sr-only">Fast</span>
+      <span className="sr-only">{t(txt.fast)}</span>
     </span>
   );
 }
@@ -138,7 +177,7 @@ export function ModelFamilyMenu({
   const fastModels = models.filter((model) => model.fast && !model.route);
   const fastSection =
     fastModels.length > 0 && fastModels.length < models.length - routes.length;
-  const selectedLabel = `${selected.label}${selected.fast ? " · Fast" : ""}${valueSuffix ?? (inherited && selected.description ? ` · ${selected.description}` : "")}`;
+  const selectedLabel = `${selected.label}${selected.fast ? t(txt.fastSuffix) : ""}${valueSuffix ?? (inherited && selected.description ? ` · ${selected.description}` : "")}`;
   const choiceRow = (model: ModelChoice, inFastSection: boolean) => {
     const leading = inFastSection && hasFamilyLogos && (
       <span className="colmenis-select-leading" aria-hidden="true">
@@ -228,7 +267,7 @@ export function ModelFamilyMenu({
           >
             <MenuRadioItem
               value=""
-              aria-label="Default"
+              aria-label={t(txt.default)}
               aria-description={defaultChoice.description}
               closeOnClick
             >
@@ -236,7 +275,7 @@ export function ModelFamilyMenu({
                 <span className="colmenis-select-leading" aria-hidden="true" />
               )}
               <ChoiceRow
-                label="Default"
+                label={t(txt.default)}
                 description={defaultChoice.description}
               />
             </MenuRadioItem>
@@ -276,7 +315,7 @@ export function ModelFamilyMenu({
               <MenuGroupLabel emphasis="quiet">
                 <span className={styles.name}>
                   <LightningIcon size={14} aria-hidden="true" />
-                  Fast
+                  {t(txt.fast)}
                 </span>
               </MenuGroupLabel>
               <MenuRadioGroup
@@ -303,7 +342,7 @@ export function ModelFamilyMenu({
                 )}
                 {family}
               </MenuSubmenuTrigger>
-              <MenuSubmenuPopup aria-label={`${family} models`}>
+              <MenuSubmenuPopup aria-label={t(txt.familyModels, { family })}>
                 <MenuRadioGroup
                   value={selected.id}
                   onValueChange={(id) => onChange(id)}
@@ -317,9 +356,11 @@ export function ModelFamilyMenu({
           <MenuItem onClick={() => onChange("")}>{resetLabel}</MenuItem>
         )}
         {onConfigure && (
-          <MenuItem onClick={onConfigure}>Edit configuration</MenuItem>
+          <MenuItem onClick={onConfigure}>{t(txt.editConfiguration)}</MenuItem>
         )}
-        {onCustom && <MenuItem onClick={onCustom}>Custom model</MenuItem>}
+        {onCustom && (
+          <MenuItem onClick={onCustom}>{t(txt.customModel)}</MenuItem>
+        )}
       </MenuPopup>
     </MenuRoot>
   );
@@ -372,11 +413,13 @@ function EffortMenu({
         <ModelName model={model} label={model.label} mark={mark} />
         {selected && <CheckIcon size={16} aria-hidden="true" />}
       </MenuSubmenuTrigger>
-      <MenuSubmenuPopup aria-label={`${model.label} thinking effort`}>
-        {loading && <MenuItem disabled>Loading thinking levels…</MenuItem>}
-        {error && <MenuItem disabled>Could not load thinking levels</MenuItem>}
+      <MenuSubmenuPopup aria-label={t(txt.effortOf, { model: model.label })}>
+        {loading && <MenuItem disabled>{t(txt.loadingLevels)}</MenuItem>}
+        {error && <MenuItem disabled>{t(txt.levelsFailed)}</MenuItem>}
         {(!levels?.length || error) && (
-          <MenuItem onClick={() => onChange(model.id, "")}>Use model</MenuItem>
+          <MenuItem onClick={() => onChange(model.id, "")}>
+            {t(txt.useModel)}
+          </MenuItem>
         )}
         <MenuRadioGroup
           value={selected ? effort : null}

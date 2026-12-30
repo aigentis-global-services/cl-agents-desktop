@@ -8,6 +8,80 @@ import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
 import { PreferenceRow } from "../../shared/design-system/ui/PreferenceRow";
 import { Button } from "../../shared/design-system/ui/Button";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "../../features/agents/text";
+
+const txt = plain(
+  defineMessages({
+    title: {
+      id: "agents.externalConnection.title",
+      defaultMessage: "External apps",
+    },
+    subtitle: {
+      id: "agents.externalConnection.subtitle",
+      defaultMessage:
+        "Apps you authorize can use Colmenis through this copy of the app.",
+    },
+    howTo: {
+      id: "agents.externalConnection.howTo",
+      defaultMessage:
+        "Start setup in the external app. Colmenis asks you to select an agent and authorize access. Apps can renew valid approval for another 30 days. Approval expires after 30 days without renewal. Apps can restore valid access after a restart. Keys stay in Colmenis. Keep Colmenis open.",
+    },
+    older: {
+      id: "agents.externalConnection.older",
+      defaultMessage:
+        "This older approval gives limited access, which no longer works. Update the app and start setup again to approve full agent access.",
+    },
+    connected: {
+      id: "agents.externalConnection.connected",
+      defaultMessage: "Connected",
+    },
+    waiting: {
+      id: "agents.externalConnection.waiting",
+      defaultMessage: "Authorized. Waiting for the app to connect.",
+    },
+    starting: {
+      id: "agents.externalConnection.starting",
+      defaultMessage: "Authorizing…",
+    },
+    approved: {
+      id: "agents.externalConnection.approved",
+      defaultMessage: "Approved. The app can restore this connection.",
+    },
+    ended: {
+      id: "agents.externalConnection.ended",
+      defaultMessage:
+        "Connection ended. Start setup again in the external app.",
+    },
+    revoke: {
+      id: "agents.externalConnection.revoke",
+      defaultMessage: "Revoke access",
+    },
+    none: {
+      id: "agents.externalConnection.none",
+      defaultMessage: "No external app has access.",
+    },
+    revokeTitle: {
+      id: "agents.externalConnection.revokeTitle",
+      defaultMessage: "Revoke access for {client}?",
+    },
+    revokeLive: {
+      id: "agents.externalConnection.revokeLive",
+      defaultMessage:
+        "This ends the connection now. The app must ask for access again before it can use Colmenis.",
+    },
+    revokeSaved: {
+      id: "agents.externalConnection.revokeSaved",
+      defaultMessage:
+        "This removes the saved approval. The app must ask for access again before it can use Colmenis.",
+    },
+    cancel: {
+      id: "agents.externalConnection.cancel",
+      defaultMessage: "Cancel",
+    },
+  }),
+);
 
 /** The grant an open confirmation names, as it was when the dialog opened. */
 type Confirming = Readonly<{ id: number; client: string; live: boolean }>;
@@ -61,32 +135,26 @@ export function ExternalConnectionSettings({
     <section ref={section} tabIndex={-1} aria-labelledby="external-apps-title">
       <Header
         id="external-apps-title"
-        title="External apps"
-        subtitle="Apps you authorize can use Colmenis through this copy of the app."
+        title={t(txt.title)}
+        subtitle={t(txt.subtitle)}
       />
       <SettingsGroup layout="form">
-        <p className="m-0 text-body-sm text-secondary">
-          Start setup in the external app. Colmenis asks you to select an agent
-          and authorize access. Apps can renew valid approval for another 30
-          days. Approval expires after 30 days without renewal. Apps can restore
-          valid access after a restart. Keys stay in Colmenis. Keep Colmenis
-          open.
-        </p>
+        <p className="m-0 text-body-sm text-secondary">{t(txt.howTo)}</p>
         {grant ? (
           <PreferenceRow
             title={grant.client}
             subtitle={
               state.pairing && !fullAgentAccess(state.pairing.approval.scopes)
-                ? "This older approval gives limited access, which no longer works. Update the app and start setup again to approve full agent access."
+                ? t(txt.older)
                 : grant.phase === "connected"
-                  ? "Connected"
+                  ? t(txt.connected)
                   : grant.phase === "waiting"
-                    ? "Authorized. Waiting for the app to connect."
+                    ? t(txt.waiting)
                     : grant.phase === "starting"
-                      ? "Authorizing…"
+                      ? t(txt.starting)
                       : state.pairing
-                        ? "Approved. The app can restore this connection."
-                        : "Connection ended. Start setup again in the external app."
+                        ? t(txt.approved)
+                        : t(txt.ended)
             }
             trailing={
               state.pairing || grant.phase !== "ended" ? (
@@ -103,7 +171,7 @@ export function ExternalConnectionSettings({
                     });
                   }}
                 >
-                  Revoke access
+                  {t(txt.revoke)}
                 </Button>
               ) : undefined
             }
@@ -116,19 +184,15 @@ export function ExternalConnectionSettings({
             role="status"
             className="m-0 text-body-sm text-secondary"
           >
-            No external app has access.
+            {t(txt.none)}
           </p>
         )}
         {!confirming && error}
       </SettingsGroup>
       {confirming && (
         <AlertDialog
-          title={`Revoke access for ${confirming.client}?`}
-          description={
-            confirming.live
-              ? "This ends the connection now. The app must ask for access again before it can use Colmenis."
-              : "This removes the saved approval. The app must ask for access again before it can use Colmenis."
-          }
+          title={t(txt.revokeTitle, { client: confirming.client })}
+          description={confirming.live ? t(txt.revokeLive) : t(txt.revokeSaved)}
           pending={revoking}
           initialFocus={cancel}
           finalFocus={() =>
@@ -144,14 +208,14 @@ export function ExternalConnectionSettings({
                 disabled={revoking}
                 onClick={() => setConfirming(undefined)}
               >
-                Cancel
+                {t(txt.cancel)}
               </Button>
               <Button
                 variant="destructive"
                 loading={revoking}
                 onClick={() => void revoke()}
               >
-                Revoke access
+                {t(txt.revoke)}
               </Button>
             </>
           }

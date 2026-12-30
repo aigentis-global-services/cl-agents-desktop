@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import {
   createContext,
   useContext,
@@ -41,14 +42,14 @@ import styles from "./ChannelMembersDialog.module.css";
 
 export function memberAccessLabel(role: MemberChange["expectedRole"]) {
   return {
-    owner: "Owner",
-    admin: "Admin",
-    member: "Participating",
-    bot: "Participating",
-    guest: "Viewing only",
-    unknown: "Unconfirmed access",
-    none: "No access",
-    absent: "No access",
+    owner: t(m["members.access.owner"]),
+    admin: t(m["members.access.admin"]),
+    member: t(m["members.access.participating"]),
+    bot: t(m["members.access.participating"]),
+    guest: t(m["members.access.viewing"]),
+    unknown: t(m["members.access.unconfirmed"]),
+    none: t(m["members.access.none"]),
+    absent: t(m["members.access.none"]),
   }[role];
 }
 
@@ -363,7 +364,7 @@ export function MemberRow({
           openingProfile.current = onViewProfile?.() ?? false;
         }}
       >
-        View profile
+        {t(m["members.viewProfile"])}
       </MenuItem>
       {onViewOwnerProfile && (
         <MenuItem
@@ -371,12 +372,12 @@ export function MemberRow({
             openingProfile.current = onViewOwnerProfile();
           }}
         >
-          View owner profile
+          {t(m["members.viewOwnerProfile"])}
         </MenuItem>
       )}
       {onSendMessage && (
         <MenuItem disabled={messagePending} onClick={onSendMessage}>
-          Send message
+          {t(m["members.sendMessage"])}
         </MenuItem>
       )}
       {(canEdit || canTransfer || canRemove) && !locked && (
@@ -414,7 +415,7 @@ export function MemberRow({
                 aria-describedby={profiled ? undefined : transferReason}
                 onClick={() => choose("owner")}
               >
-                Transfer ownership
+                {t(m["members.transferOwnership"])}
               </MenuItem>
               {!profiled && (
                 <MenuNote id={transferReason}>{transferRefusal}</MenuNote>
@@ -424,14 +425,14 @@ export function MemberRow({
           )}
           {canRemove && (
             <MenuItem tone="danger" onClick={() => choose("remove")}>
-              Remove from {place}
+              {t(m["members.removeFromPlace"], { place })}
             </MenuItem>
           )}
         </>
       )}
     </>
   );
-  const label = `Actions for ${name}`;
+  const label = t(m["inventory.actionsFor"], { name });
   const menu: RowMenu = {
     label,
     items: menuItems,

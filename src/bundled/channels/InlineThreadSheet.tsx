@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { startTransition, useEffect, useState } from "react";
 import { ConfirmedChannel } from "../../features/conversation/ConfirmedChannel";
 import { ConversationThread } from "../../features/conversation/Conversation";
@@ -28,7 +29,7 @@ function guessPlaceholder(rootId: string) {
     `[data-message-id="${CSS.escape(rootId)}"]`,
   );
   const author = row?.querySelector("strong")?.textContent?.trim();
-  return author ? `Reply in thread to ${author}` : "Reply in thread";
+  return author ? t(m["thread.replyTo"], { author }) : t(m["thread.reply"]);
 }
 
 /** The conversation's inline thread: a dialog drawn over the conversation's
@@ -99,7 +100,7 @@ export function InlineThreadSheet({
           if (!next) close();
         }}
         host={host}
-        title="Thread"
+        title={t(m["thread.title"])}
         containsComposer
         tall={tall}
         quick={{ placeholder, onReveal: () => setFocusRequest(1) }}

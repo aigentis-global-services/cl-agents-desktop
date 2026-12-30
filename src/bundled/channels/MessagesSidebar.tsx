@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { teamSidebarSlotsReady, teamSidebarSource } from "./TeamSidebarSource";
 import { soloSidebarSource } from "./SoloSidebarSource";
 import { SidebarSectionSlotView } from "../../features/channel-navigation/SidebarSectionSources";
@@ -264,7 +265,7 @@ function ScopedSidebar({
                       <props.Frame
                         scope={scope}
                         resizable
-                        label="Sidebar"
+                        label={t(m["common.sidebar"])}
                         header={header}
                         footer={footer}
                         {...frame}
@@ -321,7 +322,7 @@ function ScopedSidebar({
         />
       ) : (
         <props.Frame
-          label="Sidebar"
+          label={t(m["common.sidebar"])}
           header={header}
           footer={footer}
           launchPending={
@@ -347,10 +348,10 @@ function ScopedSidebar({
               <div className={styles.connectionStatus}>
                 <p>
                   {connection.status === "connecting" || connection.retrying
-                    ? "Connecting…"
+                    ? t(m["sidebar.connecting"])
                     : connection.status === "error"
-                      ? "Couldn’t load channels."
-                      : "Choose a community to see channels."}
+                      ? t(m["sidebar.loadFailed"])
+                      : t(m["sidebar.chooseCommunity"])}
                 </p>
                 {connection.status === "error" && !connection.retrying && (
                   <>
@@ -365,7 +366,9 @@ function ScopedSidebar({
                       memberships={props.memberships}
                       asksAgain
                     />
-                    <Button onClick={props.relay.tryAgain}>Try again</Button>
+                    <Button onClick={props.relay.tryAgain}>
+                      {t(m["common.tryAgain"])}
+                    </Button>
                   </>
                 )}
               </div>
@@ -419,7 +422,9 @@ function LiveSignIn({
         memberships={memberships}
         asksAgain={asksAgain}
       />
-      {asksAgain && <Button onClick={tryAgain}>Try again</Button>}
+      {asksAgain && (
+        <Button onClick={tryAgain}>{t(m["common.tryAgain"])}</Button>
+      )}
     </>
   );
 }

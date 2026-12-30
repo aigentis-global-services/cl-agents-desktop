@@ -22,6 +22,23 @@ import {
   ChatSettingsDialog,
   instructionsCanvas,
 } from "./ChatSettingsDialog";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    nameTooLong: {
+      id: "solo.draft.nameTooLong",
+      defaultMessage: "Use a chat name of at most 120 characters.",
+    },
+    location: { id: "solo.draft.location", defaultMessage: "Draft location" },
+    chatName: { id: "solo.draft.chatName", defaultMessage: "Chat name" },
+    loading: { id: "solo.draft.loading", defaultMessage: "Loading settings…" },
+    lifetime: { id: "solo.draft.lifetime", defaultMessage: "Lifetime" },
+    retry: { id: "solo.draft.retry", defaultMessage: "Retry settings" },
+  }),
+);
 
 /** Edits only the local draft; first-send owns remote setup and its retry receipt. */
 export function DraftSettings({
@@ -55,7 +72,7 @@ export function DraftSettings({
         description: "",
         visibility: "private",
       }).name
-      ? "Use a chat name of at most 120 characters."
+      ? activeIntl().formatMessage(copy.nameTooLong)
       : undefined
     : undefined;
   const [ttl, setTtl] = useState(ttlSeconds);
@@ -145,13 +162,17 @@ export function DraftSettings({
       {location && (
         <Header
           level={3}
-          title="Draft location"
+          title={activeIntl().formatMessage(copy.location)}
           subtitle={
             <span style={{ overflowWrap: "anywhere" }}>{location}</span>
           }
         />
       )}
-      <Field label="Chat name" optional error={nameError}>
+      <Field
+        label={activeIntl().formatMessage(copy.chatName)}
+        optional
+        error={nameError}
+      >
         <Input
           value={value}
           disabled={!loaded}
@@ -166,10 +187,12 @@ export function DraftSettings({
           onRawChange={setRaw}
         />
       ) : (
-        !error && <p role="status">Loading settings…</p>
+        !error && (
+          <p role="status">{activeIntl().formatMessage(copy.loading)}</p>
+        )
       )}
       <ChannelDurationField
-        label="Lifetime"
+        label={activeIntl().formatMessage(copy.lifetime)}
         temporary={ttl !== undefined}
         ttlSeconds={temporaryTtl}
         disabled={!loaded}
@@ -182,7 +205,7 @@ export function DraftSettings({
       {error && <p role="alert">{error}</p>}
       {!loaded && error && (
         <Button onClick={() => setAttempt((value) => value + 1)}>
-          Retry settings
+          {activeIntl().formatMessage(copy.retry)}
         </Button>
       )}
     </ChatSettingsDialog>

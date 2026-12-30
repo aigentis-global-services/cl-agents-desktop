@@ -47,6 +47,84 @@ import {
 } from "../../shared/clipboard";
 import { useCopyFeedback } from "../../shared/CopyFeedback";
 import { captureSelectedQuote, quoteSelection } from "./selection-quote";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    actions: {
+      id: "messages.actionBar.actions",
+      defaultMessage: "Message actions",
+    },
+    copyFailed: {
+      id: "messages.actionBar.copyFailed",
+      defaultMessage: "Couldn’t copy. Try again from the message menu.",
+    },
+    copied: {
+      id: "messages.actionBar.copied",
+      defaultMessage:
+        "{what, select, text {Text} linkUrl {Link URL} message {Message} other {Link}} copied",
+    },
+    copyHighlight: {
+      id: "messages.actionBar.copyHighlight",
+      defaultMessage: "Copy highlight",
+    },
+    quoteFailed: {
+      id: "messages.actionBar.quoteFailed",
+      defaultMessage: "Couldn’t quote. Select the text and try again.",
+    },
+    quoteHighlight: {
+      id: "messages.actionBar.quoteHighlight",
+      defaultMessage: "Quote highlight",
+    },
+    copyLinkUrl: {
+      id: "messages.actionBar.copyLinkUrl",
+      defaultMessage: "Copy link URL",
+    },
+    copyMessage: {
+      id: "messages.actionBar.copyMessage",
+      defaultMessage: "Copy message",
+    },
+    sending: {
+      id: "messages.actionBar.sending",
+      defaultMessage: "Sending to channel",
+    },
+    sendFailed: {
+      id: "messages.actionBar.sendFailed",
+      defaultMessage: "Couldn’t send to channel",
+    },
+    sendToChannel: {
+      id: "messages.actionBar.sendToChannel",
+      defaultMessage: "Send to channel",
+    },
+    reply: { id: "messages.actionBar.reply", defaultMessage: "Reply" },
+    copyMessageLink: {
+      id: "messages.actionBar.copyMessageLink",
+      defaultMessage: "Copy message link",
+    },
+    copyLink: {
+      id: "messages.actionBar.copyLink",
+      defaultMessage: "Copy link",
+    },
+    linkUnavailable: {
+      id: "messages.actionBar.linkUnavailable",
+      defaultMessage: "Message link unavailable",
+    },
+    forward: {
+      id: "messages.actionBar.forward",
+      defaultMessage: "Forward message",
+    },
+    replyUnavailable: {
+      id: "messages.actionBar.replyUnavailable",
+      defaultMessage: "Reply unavailable for this message",
+    },
+    more: {
+      id: "messages.actionBar.more",
+      defaultMessage: "More message actions",
+    },
+  }),
+);
 
 const AfterMenuClose = createContext<
   ((action: () => void) => void) | undefined
@@ -182,7 +260,7 @@ function ActiveMessageActionBar(props: Props) {
       <div
         className={styles.messageActions}
         role="group"
-        aria-label="Message actions"
+        aria-label={activeIntl().formatMessage(uiText.actions)}
       />
     </div>
   );
@@ -285,7 +363,7 @@ function MessageActionBarControls({
     setNotice(undefined);
     const refused = () =>
       setNotice({
-        text: "Couldn’t copy. Try again from the message menu.",
+        text: activeIntl().formatMessage(uiText.copyFailed),
         error: true,
       });
     if (label)
@@ -295,7 +373,10 @@ function MessageActionBarControls({
           : writeClipboardRichText(text(), html, {
               fallbackToPlainText: true,
             }));
-        setNotice({ text: `${label} copied`, error: false });
+        setNotice({
+          text: activeIntl().formatMessage(uiText.copied, { what: label }),
+          error: false,
+        });
       } catch {
         refused();
       }
@@ -334,13 +415,13 @@ function MessageActionBarControls({
             <MenuItem
               disabled={copying}
               onClick={() =>
-                void copy(() => selection.text, "Text", selection.html)
+                void copy(() => selection.text, "text", selection.html)
               }
             >
               <MenuIcon>
                 <CopyIcon />
               </MenuIcon>
-              Copy highlight
+              {activeIntl().formatMessage(uiText.copyHighlight)}
             </MenuItem>
             <MenuItem
               onClick={() => {
@@ -351,7 +432,7 @@ function MessageActionBarControls({
                     if (target?.isConnected)
                       target.focus({ preventScroll: true });
                     setNotice({
-                      text: "Couldn’t quote. Select the text and try again.",
+                      text: activeIntl().formatMessage(uiText.quoteFailed),
                       error: true,
                     });
                   }
@@ -361,17 +442,17 @@ function MessageActionBarControls({
               <MenuIcon>
                 <QuotesIcon />
               </MenuIcon>
-              Quote highlight
+              {activeIntl().formatMessage(uiText.quoteHighlight)}
             </MenuItem>
             {contextLink && (
               <MenuItem
                 disabled={copying}
-                onClick={() => void copy(() => contextLink, "Link URL")}
+                onClick={() => void copy(() => contextLink, "linkUrl")}
               >
                 <MenuIcon>
                   <LinkIcon />
                 </MenuIcon>
-                Copy link URL
+                {activeIntl().formatMessage(uiText.copyLinkUrl)}
               </MenuItem>
             )}
             <MenuSeparator />
@@ -380,25 +461,28 @@ function MessageActionBarControls({
         {leadingItems}
         <MenuItem
           disabled={copying}
-          onClick={() => void copy(copyText, "Message")}
+          onClick={() => void copy(copyText, "message")}
         >
           <MenuIcon>
             <CopyIcon />
           </MenuIcon>
-          Copy message
+          {activeIntl().formatMessage(uiText.copyMessage)}
         </MenuItem>
         {onSendToChannel && (
           <MenuItem
             onClick={() => {
               try {
                 onSendToChannel();
-                setNotice({ text: "Sending to channel", error: false });
+                setNotice({
+                  text: activeIntl().formatMessage(uiText.sending),
+                  error: false,
+                });
               } catch (error) {
                 setNotice({
                   text:
                     error instanceof Error
                       ? error.message
-                      : "Couldn’t send to channel",
+                      : activeIntl().formatMessage(uiText.sendFailed),
                   error: true,
                 });
               }
@@ -407,7 +491,7 @@ function MessageActionBarControls({
             <MenuIcon>
               <HashArrowInIcon />
             </MenuIcon>
-            Send to channel
+            {activeIntl().formatMessage(uiText.sendToChannel)}
           </MenuItem>
         )}
         {children && onReply && (
@@ -421,24 +505,30 @@ function MessageActionBarControls({
             <MenuIcon>
               <ThreadIcon />
             </MenuIcon>
-            Reply
+            {activeIntl().formatMessage(uiText.reply)}
           </MenuItem>
         )}
         <MenuItem
           disabled={!link || copying}
           onClick={() => {
-            if (link) void copy(() => link, "Link");
+            if (link) void copy(() => link, "link");
           }}
         >
           <MenuIcon>
             <LinkIcon />
           </MenuIcon>
-          {contextLink ? "Copy message link" : "Copy link"}
+          {contextLink
+            ? activeIntl().formatMessage(uiText.copyMessageLink)
+            : activeIntl().formatMessage(uiText.copyLink)}
         </MenuItem>
         {onForward && (
           <MenuItem
             disabled={!link}
-            title={!link ? "Message link unavailable" : undefined}
+            title={
+              !link
+                ? activeIntl().formatMessage(uiText.linkUnavailable)
+                : undefined
+            }
             onClick={() => {
               setHandingOffFocus(true);
               // Forward returns focus to what is focused when it opens. So
@@ -455,7 +545,7 @@ function MessageActionBarControls({
             <MenuIcon>
               <ForwardIcon />
             </MenuIcon>
-            Forward message
+            {activeIntl().formatMessage(uiText.forward)}
           </MenuItem>
         )}
         {overflowItems}
@@ -622,16 +712,18 @@ function MessageActionBarControls({
             ref={barRef}
             popover={floating ? "manual" : undefined}
             role="group"
-            aria-label="Message actions"
+            aria-label={activeIntl().formatMessage(uiText.actions)}
           >
             {quickControls}
             {toolbarItems}
             {onReply && (
               <IconButton
                 hint={replyDisabled ? "helpful" : "familiar"}
-                aria-label="Reply"
+                aria-label={activeIntl().formatMessage(uiText.reply)}
                 title={
-                  replyDisabled ? "Reply unavailable for this message" : "Reply"
+                  replyDisabled
+                    ? activeIntl().formatMessage(uiText.replyUnavailable)
+                    : activeIntl().formatMessage(uiText.reply)
                 }
                 size="sm"
                 disabled={replyDisabled}
@@ -644,8 +736,8 @@ function MessageActionBarControls({
             )}
             <IconButton
               hint="familiar"
-              aria-label="Copy link"
-              title="Copy link"
+              aria-label={activeIntl().formatMessage(uiText.copyLink)}
+              title={activeIntl().formatMessage(uiText.copyLink)}
               size="sm"
               disabled={!link || copying}
               // Disabling it natively mid-copy would drop keyboard focus to
@@ -704,8 +796,8 @@ function MessageActionBarControls({
                   <IconButton
                     hint="familiar"
                     ref={trigger}
-                    aria-label="More message actions"
-                    title="More message actions"
+                    aria-label={activeIntl().formatMessage(uiText.more)}
+                    title={activeIntl().formatMessage(uiText.more)}
                     size="sm"
                     icon={<DotsThreeIcon />}
                   />

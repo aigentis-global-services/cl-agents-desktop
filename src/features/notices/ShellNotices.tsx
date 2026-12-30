@@ -3,6 +3,15 @@ import type { PluginManager } from "../../plugins/manager";
 import { Button } from "../../shared/design-system/ui/Button";
 import { ToastNotice } from "../../shared/design-system/ui/Toast";
 import type { NoticesService } from "./service";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    from: { id: "navigation.notice.from", defaultMessage: "From {name}" },
+  }),
+);
 
 /** Plugins' notices, one toast each, in the order they were shown, each
  * saying which plugin shows it. The person can always dismiss one; an action
@@ -33,7 +42,7 @@ export function ShellNotices({
       {...(notice.description ? { description: notice.description } : {})}
       details={
         <div className="text-caption text-subtle">
-          From {name(notice.plugin)}
+          {activeIntl().formatMessage(copy.from, { name: name(notice.plugin) })}
         </div>
       }
       tone="info"

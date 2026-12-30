@@ -1,5 +1,22 @@
 import { Component, useEffect, type ReactNode } from "react";
 import type { PageProps, RegisteredPage } from "./service";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    title: {
+      id: "navigation.page.failed",
+      defaultMessage: "This page couldn’t open",
+    },
+    hint: {
+      id: "navigation.page.failedHint",
+      defaultMessage:
+        "Open Settings to disable, delete, or roll back this plugin.",
+    },
+  }),
+);
 
 type BoundaryProps = {
   children: ReactNode;
@@ -49,9 +66,9 @@ class PageBoundary extends Component<
 function Failure({ message }: { message: string }) {
   return (
     <div role="alert" className="notice">
-      <h2>This page couldn’t open</h2>
+      <h2>{activeIntl().formatMessage(copy.title)}</h2>
       <p>{message}</p>
-      <p>Open Settings to disable, delete, or roll back this plugin.</p>
+      <p>{activeIntl().formatMessage(copy.hint)}</p>
     </div>
   );
 }

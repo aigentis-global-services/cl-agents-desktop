@@ -3,6 +3,22 @@ import { ToastNotice } from "../../shared/design-system/ui/Toast";
 import { isSignInRefusal, type RelayRecovery } from "./recovery";
 import type { RelaySession } from "./session";
 import { headReadPending } from "./live-recovery";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    title: {
+      id: "navigation.relay.recoveryTitle",
+      defaultMessage: "Colmenis is having trouble connecting",
+    },
+    retrying: {
+      id: "navigation.relay.retrying",
+      defaultMessage: "Retrying automatically.",
+    },
+  }),
+);
 
 const NONE = Object.freeze({
   recovering: false,
@@ -101,7 +117,7 @@ export function useHeadReadPending(
   return useSyncExternalStore(live?.subscribe ?? subscribeNone, read, read);
 }
 
-export const RECOVERY_TITLE = "Colmenis is having trouble connecting";
+export const recoveryTitle = () => activeIntl().formatMessage(copy.title);
 
 /** The one relay recovery notice, on every page. Recovery retries on its own,
  * so it offers no button. */
@@ -114,8 +130,8 @@ export function RecoveryNotice({
   if (!shown) return null;
   return (
     <ToastNotice
-      title={RECOVERY_TITLE}
-      description="Retrying automatically."
+      title={recoveryTitle()}
+      description={activeIntl().formatMessage(copy.retrying)}
       tone="info"
     />
   );

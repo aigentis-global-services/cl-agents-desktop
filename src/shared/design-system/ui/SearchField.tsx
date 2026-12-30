@@ -5,12 +5,22 @@ import { Input } from "@base-ui/react/input";
 import { MagnifyingGlassIcon, XIcon } from "../icons/index";
 import { useRef, type ComponentProps, type Ref, type ReactNode } from "react";
 import { IconButton } from "./IconButton";
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    search: { id: "common.search.label", defaultMessage: "Search" },
+    clear: { id: "common.search.clear", defaultMessage: "Clear {label}" },
+  }),
+);
 
 export function SearchField({
   value,
   onValueChange,
-  label = "Search",
-  placeholder = "Search",
+  label = activeIntl().formatMessage(copy.search),
+  placeholder = activeIntl().formatMessage(copy.search),
   inputRef,
   variant = "default",
   description,
@@ -42,7 +52,9 @@ export function SearchField({
         data-empty={!value ? "" : undefined}
         tabIndex={!value ? -1 : 0}
         aria-hidden={!value || undefined}
-        aria-label={`Clear ${label.toLowerCase()}`}
+        aria-label={activeIntl().formatMessage(copy.clear, {
+          label: label.toLowerCase(),
+        })}
         icon={<XIcon size={16} aria-hidden="true" />}
         size="sm"
         disabled={inputProps.disabled || inputProps.readOnly}

@@ -5,6 +5,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { activeIntl } from "../../i18n/intl";
 import type { RelaySession } from "../../features/relay/session";
 import type { ReadFilter } from "../../features/relay/events";
 import { MatchedLabel } from "../../features/search/MatchedLabel";
@@ -20,6 +21,29 @@ import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { MessageRow } from "../../features/messages/MessageRow";
 import type { SearchDestination, SearchTone } from "./SearchChoices";
 import { SEARCH_KINDS, eventMentions, searchText } from "./useSearchMessages";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+
+const copy = plain(
+  defineMessages({
+    attachment: {
+      id: "shell.search.preview.attachment",
+      defaultMessage: "Attachment",
+    },
+    nothing: {
+      id: "shell.search.preview.nothing",
+      defaultMessage: "Nothing highlighted",
+    },
+    failed: {
+      id: "shell.search.preview.failed",
+      defaultMessage: "Couldn’t load a preview.",
+    },
+    none: {
+      id: "shell.search.preview.none",
+      defaultMessage: "No recent messages.",
+    },
+  }),
+);
 
 /** What the preview beside a highlighted row reads to show it. */
 export type PeekTarget =
@@ -93,7 +117,7 @@ function linesOf(events: readonly { [key: string]: unknown }[]): Line[] {
         channelId,
         authorId: event.pubkey,
         createdAt: event.created_at,
-        text: searchText(event) || "Attachment",
+        text: searchText(event) || activeIntl().formatMessage(copy.attachment),
         mentioned: eventMentions(event),
       },
     ];
@@ -281,7 +305,12 @@ export function SearchPreview({
     if (past > 0)
       view.scrollTop = Math.min(past, rect.top - box.top - edge - sliver);
   }, [target && keyOf(target), read.lines, failed]);
-  if (!row) return <p className="search-peek-empty">Nothing highlighted</p>;
+  if (!row)
+    return (
+      <p className="search-peek-empty">
+        {activeIntl().formatMessage(copy.nothing)}
+      </p>
+    );
   const message = target?.kind === "message" ? target : undefined;
   const Icon = (message ? row.detailIcon : undefined) ?? row.icon;
   // The hit stands in while its neighbours load, below room held for the two
@@ -428,9 +457,15 @@ export function SearchPreview({
           })}
         </ol>
       )}
-      {failed && <p className="search-peek-empty">Couldn’t load a preview.</p>}
+      {failed && (
+        <p className="search-peek-empty">
+          {activeIntl().formatMessage(copy.failed)}
+        </p>
+      )}
       {target && !message && lines?.length === 0 && (
-        <p className="search-peek-empty">No recent messages.</p>
+        <p className="search-peek-empty">
+          {activeIntl().formatMessage(copy.none)}
+        </p>
       )}
     </div>
   );

@@ -37,6 +37,50 @@ import styles from "./VideoPlayer.module.css";
 import { useMediaElementSource } from "./use-media-element-source";
 import { MediaDownloadAction } from "./MediaDownloadAction";
 import { MediaContextMenu } from "./MediaContextMenu";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    paused: {
+      id: "messages.videoPlayer.paused",
+      defaultMessage: "Playback paused. Press play to try again.",
+    },
+    pause: { id: "messages.videoPlayer.pause", defaultMessage: "Pause video" },
+    play: { id: "messages.videoPlayer.play", defaultMessage: "Play video" },
+    volume: {
+      id: "messages.videoPlayer.volume",
+      defaultMessage: "Video volume",
+    },
+    volumeControls: {
+      id: "messages.videoPlayer.volumeControls",
+      defaultMessage: "Video volume controls",
+    },
+    unmute: {
+      id: "messages.videoPlayer.unmute",
+      defaultMessage: "Unmute video",
+    },
+    mute: { id: "messages.videoPlayer.mute", defaultMessage: "Mute video" },
+    progress: {
+      id: "messages.videoPlayer.progress",
+      defaultMessage: "Video progress",
+    },
+    timeline: {
+      id: "messages.videoPlayer.timeline",
+      defaultMessage: "Video timeline",
+    },
+    seekTo: {
+      id: "messages.videoPlayer.seekTo",
+      defaultMessage: "Seek to {label}, {author}",
+    },
+    speed: {
+      id: "messages.videoPlayer.speed",
+      defaultMessage: "Playback speed: {rate}x",
+    },
+    rate: { id: "messages.videoPlayer.rate", defaultMessage: "{rate}x" },
+  }),
+);
 
 export type VideoMarker = {
   id: string;
@@ -184,7 +228,7 @@ export function VideoControls({
     else
       void video
         .play()
-        .catch(() => setNotice("Playback paused. Press play to try again."));
+        .catch(() => setNotice(activeIntl().formatMessage(uiText.paused)));
   };
   const seek = (seconds: number) => {
     if (!videoRef.current || !duration) return;
@@ -198,7 +242,11 @@ export function VideoControls({
       <IconButton
         size={inline ? "md" : "sm"}
         variant={inline ? "media" : "ghost"}
-        aria-label={playing ? "Pause video" : "Play video"}
+        aria-label={
+          playing
+            ? activeIntl().formatMessage(uiText.pause)
+            : activeIntl().formatMessage(uiText.play)
+        }
         onClick={toggle}
         icon={playing ? <PauseFilledIcon /> : <PlayFilledIcon />}
       />
@@ -227,7 +275,7 @@ export function VideoControls({
             render={
               <IconButton
                 size="sm"
-                aria-label="Video volume"
+                aria-label={activeIntl().formatMessage(uiText.volume)}
                 icon={
                   muted || volume === 0 ? (
                     <SpeakerSlashIcon />
@@ -239,7 +287,7 @@ export function VideoControls({
             }
           />
           <PopoverPopup
-            aria-label="Video volume controls"
+            aria-label={activeIntl().formatMessage(uiText.volumeControls)}
             collisionAvoidance={{ side: "none", align: "shift" }}
             side="top"
             align="center"
@@ -267,7 +315,7 @@ export function VideoControls({
               <input
                 type="range"
                 tabIndex={0}
-                aria-label="Video volume"
+                aria-label={activeIntl().formatMessage(uiText.volume)}
                 aria-orientation="vertical"
                 min={0}
                 max={1}
@@ -286,7 +334,11 @@ export function VideoControls({
             </div>
             <IconButton
               size="sm"
-              aria-label={muted || volume === 0 ? "Unmute video" : "Mute video"}
+              aria-label={
+                muted || volume === 0
+                  ? activeIntl().formatMessage(uiText.unmute)
+                  : activeIntl().formatMessage(uiText.mute)
+              }
               onClick={(event) => {
                 const video = videoRef.current;
                 if (!video) return;
@@ -327,7 +379,11 @@ export function VideoControls({
             type="range"
             tabIndex={0}
             ref={progress}
-            aria-label={inline ? "Video progress" : "Video timeline"}
+            aria-label={
+              inline
+                ? activeIntl().formatMessage(uiText.progress)
+                : activeIntl().formatMessage(uiText.timeline)
+            }
             aria-valuetext={`${videoTime(time)} / ${videoTime(duration)}`}
             min={0}
             max={duration || 1}
@@ -360,7 +416,10 @@ export function VideoControls({
                   <IconButton
                     size="sm"
                     variant="avatar"
-                    aria-label={`Seek to ${marker.label}, ${marker.author}`}
+                    aria-label={activeIntl().formatMessage(uiText.seekTo, {
+                      label: marker.label,
+                      author: marker.author,
+                    })}
                     title={`${marker.label} · ${marker.author}: ${marker.text}`}
                     onClick={() => {
                       seek(marker.seconds);
@@ -387,12 +446,12 @@ export function VideoControls({
               openOnHover="control"
               render={
                 <Button variant="ghost" size="sm">
-                  {rate}x
+                  {activeIntl().formatMessage(uiText.rate, { rate })}
                 </Button>
               }
-              aria-label={`Playback speed: ${rate}x`}
+              aria-label={activeIntl().formatMessage(uiText.speed, { rate })}
             >
-              {rate}x
+              {activeIntl().formatMessage(uiText.rate, { rate })}
             </MenuTrigger>
             <MenuPopup
               side="top"
@@ -424,7 +483,7 @@ export function VideoControls({
               >
                 {speeds.map((speed) => (
                   <MenuRadioItem key={speed} value={String(speed)} closeOnClick>
-                    {speed}x
+                    {activeIntl().formatMessage(uiText.rate, { rate: speed })}
                   </MenuRadioItem>
                 ))}
               </MenuRadioGroup>

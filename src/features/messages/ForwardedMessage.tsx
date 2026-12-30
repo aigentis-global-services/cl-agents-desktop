@@ -16,6 +16,40 @@ import { LockIcon, RobotIcon } from "../../shared/design-system/icons";
 import { avatarMedia } from "../../shared/avatar-source";
 import { useForwardSource } from "./use-forward-source";
 import styles from "./ForwardedMessage.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+import { formatDate } from "../../i18n/format";
+
+const uiText = plain(
+  defineMessages({
+    dm: { id: "messages.forwarded.dm", defaultMessage: "Direct message" },
+    solo: { id: "messages.forwarded.solo", defaultMessage: "Solo chat" },
+    private: {
+      id: "messages.forwarded.private",
+      defaultMessage: "Private conversation",
+    },
+    from: {
+      id: "messages.forwarded.from",
+      defaultMessage: "Forwarded message from {author}, {time}",
+    },
+    label: { id: "messages.forwarded.label", defaultMessage: "Forwarded" },
+    agent: { id: "messages.forwarded.agent", defaultMessage: "Agent" },
+    less: { id: "messages.forwarded.less", defaultMessage: "Show less" },
+    full: {
+      id: "messages.forwarded.full",
+      defaultMessage: "Show full message",
+    },
+    viewOriginal: {
+      id: "messages.forwarded.viewOriginal",
+      defaultMessage: "View original",
+    },
+    originalUnavailable: {
+      id: "messages.forwarded.originalUnavailable",
+      defaultMessage: "Original unavailable",
+    },
+  }),
+);
 
 const noop = () => () => {};
 const noProfile = () => undefined;
@@ -55,7 +89,7 @@ export function ForwardedMessage({
     ? workflowLabel(snapshot.authorName)
     : snapshot.authorName;
   const date = new Date(snapshot.createdAt * 1000);
-  const time = date.toLocaleString(undefined, {
+  const time = formatDate(date, {
     dateStyle: "medium",
     timeStyle: "short",
   });
@@ -63,11 +97,11 @@ export function ForwardedMessage({
   const known = reference.state === "found" && reference.readable !== false;
   const sourceName = known
     ? reference.channelType === "dm"
-      ? "Direct message"
+      ? activeIntl().formatMessage(uiText.dm)
       : reference.channelType === "solo"
-        ? "Solo chat"
+        ? activeIntl().formatMessage(uiText.solo)
         : `#${reference.name}`
-    : "Private conversation";
+    : activeIntl().formatMessage(uiText.private);
   // Collapse by rendered height so wrapped prose and code follow the same limit.
   const [overflows, setOverflows] = useState(false);
   const measureBody = useCallback((node: HTMLDivElement | null) => {
@@ -85,10 +119,14 @@ export function ForwardedMessage({
       role="group"
       className={styles.card}
       data-fill={fill || undefined}
-      aria-label={`Forwarded message from ${authorLabel}, ${time}`}
+      aria-label={activeIntl().formatMessage(uiText.from, {
+        author: authorLabel,
+        time,
+      })}
     >
       <span className="text-label-sm">
-        <span aria-hidden="true">↪ </span>Forwarded
+        <span aria-hidden="true">↪ </span>
+        {activeIntl().formatMessage(uiText.label)}
       </span>
       <div className={styles.byline}>
         <Avatar
@@ -103,7 +141,12 @@ export function ForwardedMessage({
           shape={profile?.isAgent ? "squircle" : "circle"}
         />
         <span className={`${styles.byline} text-label-sm`}>
-          {profile?.isAgent && <RobotIcon size={14} aria-label="Agent" />}{" "}
+          {profile?.isAgent && (
+            <RobotIcon
+              size={14}
+              aria-label={activeIntl().formatMessage(uiText.agent)}
+            />
+          )}{" "}
           {authorLabel}
         </span>
         <time
@@ -135,7 +178,9 @@ export function ForwardedMessage({
           aria-controls={contentId}
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? "Show less" : "Show full message"}
+          {expanded
+            ? activeIntl().formatMessage(uiText.less)
+            : activeIntl().formatMessage(uiText.full)}
         </Button>
       )}
       {attachments}
@@ -150,12 +195,14 @@ export function ForwardedMessage({
               )
             }
           >
-            View original
+            {activeIntl().formatMessage(uiText.viewOriginal)}
           </button>
         </span>
       )}
       {reference.state === "found" && source.unavailable && (
-        <span className="text-body-sm text-subtle">Original unavailable</span>
+        <span className="text-body-sm text-subtle">
+          {activeIntl().formatMessage(uiText.originalUnavailable)}
+        </span>
       )}
     </section>
   );

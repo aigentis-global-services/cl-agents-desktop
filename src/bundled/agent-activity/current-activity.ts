@@ -4,6 +4,34 @@ import {
   type TranscriptItem,
 } from "../../features/agents/activity-transcript";
 import { activityPresentation } from "./activity-presentation";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "../../features/agents/text";
+
+const txt = plain(
+  defineMessages({
+    thinking: {
+      id: "agentActivity.current.thinking",
+      defaultMessage: "Thinking",
+    },
+    plan: { id: "agentActivity.current.plan", defaultMessage: "Plan" },
+    response: {
+      id: "agentActivity.current.response",
+      defaultMessage: "Response",
+    },
+    failed: { id: "agentActivity.current.failed", defaultMessage: "Failed" },
+    completed: {
+      id: "agentActivity.current.completed",
+      defaultMessage: "Completed",
+    },
+    pending: { id: "agentActivity.current.pending", defaultMessage: "Pending" },
+    running: { id: "agentActivity.current.running", defaultMessage: "Running" },
+    titleStatus: {
+      id: "agentActivity.current.titleStatus",
+      defaultMessage: "{title} · {status}",
+    },
+  }),
+);
 
 /** Compact preview of an agent's current turn from its activity records. */
 export function currentActivity(
@@ -29,25 +57,25 @@ export function currentActivity(
   const title =
     presentation?.title ??
     (latest.type === "thought"
-      ? "Thinking"
+      ? t(txt.thinking)
       : latest.type === "plan"
-        ? "Plan"
-        : "Response");
+        ? t(txt.plan)
+        : t(txt.response));
   const status =
     latest.type === "tool"
       ? presentation?.shellOutput?.failed || latest.status === "failed"
-        ? " · Failed"
+        ? t(txt.failed)
         : latest.status === "completed"
-          ? " · Completed"
+          ? t(txt.completed)
           : latest.status === "pending"
-            ? " · Pending"
+            ? t(txt.pending)
             : latest.status === "in_progress"
-              ? " · Running"
+              ? t(txt.running)
               : ""
       : "";
   const detail = presentation?.target ?? text(latest);
   return {
-    title: `${title}${status}`,
+    title: status ? t(txt.titleStatus, { title, status }) : title,
     detail: detail.length > 240 ? `${detail.slice(0, 240)}…` : detail,
   };
 }

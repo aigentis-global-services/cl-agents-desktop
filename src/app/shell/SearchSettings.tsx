@@ -1,4 +1,5 @@
 import { pluginCategoryDefinitions } from "../plugin-categories";
+import { activeIntl } from "../../i18n/intl";
 import { GearIcon, SquaresFourIcon } from "../../shared/design-system/icons";
 import { useEffect, useSyncExternalStore } from "react";
 import type { AppServices } from "../services";
@@ -10,27 +11,87 @@ import { SwitchPreferenceRow } from "../../shared/design-system/ui/SwitchPrefere
 import { Switch } from "../../shared/design-system/ui/Switch";
 import { Select } from "../../shared/design-system/ui/Select";
 import { Button } from "../../shared/design-system/ui/Button";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
 
-const entries = [
-  {
-    id: "mode",
-    label: "Color mode",
-    section: "Appearance",
-    keywords: "theme light dark system",
-  },
-  {
-    id: "sound",
-    label: "Sound",
-    section: "Notifications",
-    keywords: "audio mute alerts",
-  },
-  {
-    id: "viewing",
-    label: "Notify while viewing",
-    section: "Notifications",
-    keywords: "direct messages conversation alerts",
-  },
-] as const;
+const copy = plain(
+  defineMessages({
+    colorMode: {
+      id: "shell.settingsSearch.colorMode",
+      defaultMessage: "Color mode",
+    },
+    appearance: {
+      id: "shell.settingsSearch.appearance",
+      defaultMessage: "Appearance",
+    },
+    sound: { id: "shell.settingsSearch.sound", defaultMessage: "Sound" },
+    notifications: {
+      id: "shell.settingsSearch.notifications",
+      defaultMessage: "Notifications",
+    },
+    notifyViewing: {
+      id: "shell.settingsSearch.notifyViewing",
+      defaultMessage: "Notify while viewing",
+    },
+    other: { id: "shell.settingsSearch.other", defaultMessage: "Other" },
+    required: {
+      id: "shell.settingsSearch.required",
+      defaultMessage: "Required",
+    },
+    enable: {
+      id: "shell.settingsSearch.enable",
+      defaultMessage: "Enable {name}",
+    },
+    settings: {
+      id: "shell.settingsSearch.group.settings",
+      defaultMessage: "Settings",
+    },
+    plugins: {
+      id: "shell.settingsSearch.group.plugins",
+      defaultMessage: "Plugins",
+    },
+    safeMode: {
+      id: "shell.settingsSearch.safeMode",
+      defaultMessage: "External plugins are paused in safe mode.",
+    },
+    system: {
+      id: "shell.settingsSearch.mode.system",
+      defaultMessage: "System",
+    },
+    light: { id: "shell.settingsSearch.mode.light", defaultMessage: "Light" },
+    dark: { id: "shell.settingsSearch.mode.dark", defaultMessage: "Dark" },
+    retry: {
+      id: "shell.settingsSearch.retrySaving",
+      defaultMessage: "Retry saving",
+    },
+    paused: {
+      id: "shell.settingsSearch.paused",
+      defaultMessage: "{section} · Paused in this development build",
+    },
+  }),
+);
+
+const settingEntries = () =>
+  [
+    {
+      id: "mode",
+      label: activeIntl().formatMessage(copy.colorMode),
+      section: activeIntl().formatMessage(copy.appearance),
+      keywords: "theme light dark system",
+    },
+    {
+      id: "sound",
+      label: activeIntl().formatMessage(copy.sound),
+      section: activeIntl().formatMessage(copy.notifications),
+      keywords: "audio mute alerts",
+    },
+    {
+      id: "viewing",
+      label: activeIntl().formatMessage(copy.notifyViewing),
+      section: activeIntl().formatMessage(copy.notifications),
+      keywords: "direct messages conversation alerts",
+    },
+  ] as const;
 
 const noSubscribe = () => () => {};
 const noSnapshot = () => null;
@@ -150,7 +211,7 @@ export function useSearchSettings({
         }),
       )
     : [];
-  const controls = entries.flatMap((entry) => {
+  const controls = settingEntries().flatMap((entry) => {
     if (!(entry.id === "mode" ? appearance : notifications)) return [];
     const rank = Math.min(
       matchRank(entry.label, needle) ?? Infinity,
@@ -220,7 +281,7 @@ export function useSearchSettings({
             const category =
               pluginCategoryDefinitions.find(
                 (item) => item.id === plugin.manifest.discovery?.category,
-              )?.label ?? "Other";
+              )?.label ?? activeIntl().formatMessage(copy.other);
             const rank = Math.min(
               matchRank(plugin.manifest.name, needle) ?? Infinity,
               (matchRank(category, needle) ?? Infinity) + 1,
@@ -260,7 +321,7 @@ export function useSearchSettings({
                       subtitle={category}
                       trailing={
                         <span className="text-body-sm text-subtle">
-                          Required
+                          {activeIntl().formatMessage(copy.required)}
                         </span>
                       }
                     />
@@ -270,7 +331,9 @@ export function useSearchSettings({
                       icon={<SquaresFourIcon size={21} />}
                       label={plugin.manifest.name}
                       description={category}
-                      aria-label={`Enable ${plugin.manifest.name}`}
+                      aria-label={activeIntl().formatMessage(copy.enable, {
+                        name: plugin.manifest.name,
+                      })}
                       checked={plugin.enabled}
                       readOnly={blocked}
                       aria-disabled={blocked}
@@ -305,13 +368,13 @@ export function useSearchSettings({
   // generic: "plugins" leads with Manage plugins, not the Plugins switches.
   return [
     {
-      label: "Settings",
+      label: activeIntl().formatMessage(copy.settings),
       tone: "page",
       rank: settings[0]?.rank ?? Infinity,
       destinations: settings,
     },
     {
-      label: "Plugins",
+      label: activeIntl().formatMessage(copy.plugins),
       tone: "plugin",
       rank: pluginRows[0]?.rank ?? Infinity,
       destinations: pluginRows,
@@ -325,7 +388,7 @@ export function useSearchSettings({
           {pluginState?.configuration.status === "ready" &&
             pluginState.configuration.externalPluginsPaused && (
               <p className="text-body-sm text-subtle">
-                External plugins are paused in safe mode.
+                {activeIntl().formatMessage(copy.safeMode)}
               </p>
             )}
         </>
@@ -341,20 +404,29 @@ function ColorMode({ appearance }: { appearance: AppServices["appearance"] }) {
       <PreferenceRow
         variant="search"
         icon={<GearIcon size={21} />}
-        title="Color mode"
-        subtitle="Appearance"
+        title={activeIntl().formatMessage(copy.colorMode)}
+        subtitle={activeIntl().formatMessage(copy.appearance)}
         trailing={
           <Select
-            label="Color mode"
+            label={activeIntl().formatMessage(copy.colorMode)}
             variant="compact"
             value={state.preference}
             groups={[
               {
                 label: "",
                 options: [
-                  { value: "system", label: "System" },
-                  { value: "light", label: "Light" },
-                  { value: "dark", label: "Dark" },
+                  {
+                    value: "system",
+                    label: activeIntl().formatMessage(copy.system),
+                  },
+                  {
+                    value: "light",
+                    label: activeIntl().formatMessage(copy.light),
+                  },
+                  {
+                    value: "dark",
+                    label: activeIntl().formatMessage(copy.dark),
+                  },
                 ],
               },
             ]}
@@ -372,7 +444,7 @@ function ColorMode({ appearance }: { appearance: AppServices["appearance"] }) {
             size="sm"
             onClick={() => appearance.setMode(state.preference)}
           >
-            Retry saving
+            {activeIntl().formatMessage(copy.retry)}
           </Button>
         </p>
       )}
@@ -385,7 +457,10 @@ function NotificationPreference({
   entry,
 }: {
   notifications: AppServices["notifications"];
-  entry: (typeof entries)[1] | (typeof entries)[2];
+  entry: Extract<
+    ReturnType<typeof settingEntries>[number],
+    { id: "sound" | "viewing" }
+  >;
 }) {
   const state = useSyncExternalStore(
     notifications.subscribe,
@@ -402,7 +477,9 @@ function NotificationPreference({
         title={entry.label}
         subtitle={
           state.developmentPaused
-            ? entry.section + " · Paused in this development build"
+            ? activeIntl().formatMessage(copy.paused, {
+                section: entry.section,
+              })
             : entry.section
         }
         trailing={(labelProps) => (
@@ -421,7 +498,7 @@ function NotificationPreference({
         <p role="alert" className="text-body-sm text-subtle">
           {state.preferencesError}{" "}
           <Button size="sm" onClick={() => notifications.updatePreferences({})}>
-            Retry saving
+            {activeIntl().formatMessage(copy.retry)}
           </Button>
         </p>
       )}

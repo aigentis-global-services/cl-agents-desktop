@@ -10,6 +10,22 @@ import type {
 import { AddressedAgentsContext } from "../../features/messages/selected-mention-context";
 import { BookIcon } from "../../shared/design-system/icons";
 import { useHeldListing } from "./held-listing";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    skillsFor: {
+      id: "mentions.skillsFor",
+      defaultMessage: "Skills for {name}",
+    },
+    mentionOne: {
+      id: "mentions.mentionOneAgent",
+      defaultMessage: "Mention one agent to choose a skill.",
+    },
+  }),
+);
 
 const noSubscribe = () => () => {};
 /** The chip keeps a short description for its details. */
@@ -83,11 +99,18 @@ export function SkillCompletion({
   );
   const several = agents.length > 1;
   const target = folders && agent?.pubkey;
-  const group = agent && `Skills for ${agent.managedName ?? agent.name}`;
+  const group =
+    agent &&
+    activeIntl().formatMessage(messages.skillsFor, {
+      name: agent.managedName ?? agent.name,
+    });
   useLayoutEffect(() => {
     let result: HostCompletionResult | undefined;
     if (several)
-      result = { items: [], status: "Mention one agent to choose a skill." };
+      result = {
+        items: [],
+        status: activeIntl().formatMessage(messages.mentionOne),
+      };
     else if (target && skills) {
       const needle = query.query.toLowerCase();
       const items = skills.rows

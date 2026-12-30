@@ -1,4 +1,9 @@
 import { workflowLabel } from "../../features/relay/workflow-attribution";
+import { activeIntl } from "../../i18n/intl";
+import type { MessageDescriptor } from "react-intl";
+import { formatList } from "../../i18n/format";
+import { richMessage } from "../../shared/rich-message";
+import { searchWord } from "./search-text";
 import {
   useIdentityNames,
   useNamesRevision,
@@ -176,6 +181,382 @@ import {
   directMessageWith,
   messagePerson,
 } from "../../features/direct-messages/message-person";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+
+const copy = plain(
+  defineMessages({
+    notes: { id: "shell.search.notesToSelf", defaultMessage: "Notes to self" },
+    searching: {
+      id: "shell.search.searching",
+      defaultMessage: "Searching {names}…",
+    },
+    srcChannels: {
+      id: "shell.search.source.channels",
+      defaultMessage: "channels",
+    },
+    srcPeople: { id: "shell.search.source.people", defaultMessage: "people" },
+    srcMessages: {
+      id: "shell.search.source.messages",
+      defaultMessage: "messages",
+    },
+    removeAuthorMe: {
+      id: "shell.search.remove.authorMe",
+      defaultMessage: "Remove author me",
+    },
+    removeConversationWith: {
+      id: "shell.search.remove.conversationWith",
+      defaultMessage: "Remove conversation with {name}",
+    },
+    removeAuthor: {
+      id: "shell.search.remove.author",
+      defaultMessage: "Remove author {name}",
+    },
+    removeChannel: {
+      id: "shell.search.remove.channel",
+      defaultMessage: "Remove channel {name}",
+    },
+    removeDate: {
+      id: "shell.search.remove.date",
+      defaultMessage: "Remove date {date}",
+    },
+    past7: { id: "shell.search.date.past7", defaultMessage: "Past 7 days" },
+    past30: { id: "shell.search.date.past30", defaultMessage: "Past 30 days" },
+    past3m: { id: "shell.search.date.past3m", defaultMessage: "Past 3 months" },
+    past12m: {
+      id: "shell.search.date.past12m",
+      defaultMessage: "Past 12 months",
+    },
+    today: { id: "shell.search.date.today", defaultMessage: "Today" },
+    yesterday: {
+      id: "shell.search.date.yesterday",
+      defaultMessage: "Yesterday",
+    },
+    thisWeek: { id: "shell.search.date.thisWeek", defaultMessage: "This week" },
+    lastWeek: { id: "shell.search.date.lastWeek", defaultMessage: "Last week" },
+    thisMonth: {
+      id: "shell.search.date.thisMonth",
+      defaultMessage: "This month",
+    },
+    thisYear: { id: "shell.search.date.thisYear", defaultMessage: "This year" },
+    archivedChannel: {
+      id: "shell.search.detail.archivedChannel",
+      defaultMessage: "Archived channel",
+    },
+    channel: { id: "shell.search.detail.channel", defaultMessage: "Channel" },
+    mostRecent: {
+      id: "shell.search.sort.recent",
+      defaultMessage: "Most recent",
+    },
+    mostRelevant: {
+      id: "shell.search.sort.relevant",
+      defaultMessage: "Most relevant",
+    },
+    chatWith: {
+      id: "shell.search.detail.chatWith",
+      defaultMessage: "Chat with {name}",
+    },
+    chat: { id: "shell.search.detail.chat", defaultMessage: "Chat" },
+    unreadBadge: { id: "shell.search.unreadBadge", defaultMessage: "Unread" },
+    lastMessage: {
+      id: "shell.search.detail.lastMessage",
+      defaultMessage: "Last message {time}",
+    },
+    directMessage: {
+      id: "shell.search.detail.directMessage",
+      defaultMessage: "Direct message",
+    },
+    archivedChat: {
+      id: "shell.search.detail.archivedChat",
+      defaultMessage: "Archived chat",
+    },
+    viewOnlyChat: {
+      id: "shell.search.detail.viewOnlyChat",
+      defaultMessage: "View-only chat",
+    },
+    publicChat: {
+      id: "shell.search.detail.publicChat",
+      defaultMessage: "Public chat · not joined",
+    },
+    publicChannel: {
+      id: "shell.search.detail.publicChannel",
+      defaultMessage: "Public channel · not joined",
+    },
+    conversation: {
+      id: "shell.search.detail.conversation",
+      defaultMessage: "Conversation",
+    },
+    identityArchived: {
+      id: "shell.search.error.identityArchived",
+      defaultMessage:
+        "This identity is archived or being deleted in this community.",
+    },
+    agentNotReady: {
+      id: "shell.search.error.agentNotReady",
+      defaultMessage: "This agent is not ready to message in this community.",
+    },
+    openFailed: {
+      id: "shell.search.error.openFailed",
+      defaultMessage: "Could not open the conversation. Try again.",
+    },
+    newChat: { id: "shell.search.status.newChat", defaultMessage: "New chat" },
+    startDm: {
+      id: "shell.search.status.startDm",
+      defaultMessage: "Start a direct message",
+    },
+    threadReply: {
+      id: "shell.search.detail.threadReply",
+      defaultMessage: "Thread reply",
+    },
+    repliedInThread: {
+      id: "shell.search.detail.repliedInThread",
+      defaultMessage: "{name} replied in a thread",
+    },
+    mentioned: {
+      id: "shell.search.tag.mentioned",
+      defaultMessage: "Mentioned",
+    },
+    thread: { id: "shell.search.tag.thread", defaultMessage: "Thread" },
+    mention: { id: "shell.search.detail.mention", defaultMessage: "Mention" },
+    mentionedYou: {
+      id: "shell.search.detail.mentionedYou",
+      defaultMessage: "{name} mentioned you",
+    },
+    dmTag: { id: "shell.search.tag.dm", defaultMessage: "DM" },
+    dmWhere: {
+      id: "shell.search.where.dm",
+      defaultMessage: "Direct message: {where}",
+    },
+    attachment: { id: "shell.search.attachment", defaultMessage: "Attachment" },
+    loadingMore: {
+      id: "shell.search.loadingMore",
+      defaultMessage: "Loading more messages…",
+    },
+    showMore: {
+      id: "shell.search.showMore",
+      defaultMessage: "Show more messages",
+    },
+    askDetail: {
+      id: "shell.search.ask.detail",
+      defaultMessage: "Search Colmenis to answer: {text}",
+    },
+    startChat: {
+      id: "shell.search.ask.startChat",
+      defaultMessage: "Start chat",
+    },
+    guideWhy: {
+      id: "shell.search.guide.why",
+      defaultMessage: "Type one, or press ↵ to add it",
+    },
+    removeAsk: {
+      id: "shell.search.ask.remove",
+      defaultMessage: "Remove Ask {agent}",
+    },
+    yourAgent: {
+      id: "shell.search.ask.yourAgent",
+      defaultMessage: "your agent",
+    },
+    askAgent: {
+      id: "shell.search.ask.askAgent",
+      defaultMessage: "Ask {agent}",
+    },
+    askNote: {
+      id: "shell.search.ask.note",
+      defaultMessage: "{agent} searches Colmenis for you in a new chat",
+    },
+    ambiguous: {
+      id: "shell.search.empty.ambiguousChannel",
+      defaultMessage:
+        "More than one conversation is named “{name}”. Search in that conversation instead.",
+    },
+    noConversation: {
+      id: "shell.search.empty.noConversation",
+      defaultMessage: "No conversation named “{name}”.",
+    },
+    unavailable: {
+      id: "shell.search.empty.unavailable",
+      defaultMessage: "Message search is unavailable.",
+    },
+    tooShort: {
+      id: "shell.search.empty.tooShort",
+      defaultMessage:
+        "Type at least {count, plural, one {# character} other {# characters}}{lastWord, select, true { in the last word} other {}} to search messages.",
+    },
+    onlyExclusions: {
+      id: "shell.search.empty.onlyExclusions",
+      defaultMessage:
+        "Add a word or “phrase” to search for alongside -exclusions.",
+    },
+    noMessages: {
+      id: "shell.search.empty.noMessages",
+      defaultMessage: "No matching messages in accessible conversations.",
+    },
+    typeConversation: {
+      id: "shell.search.empty.typeConversation",
+      defaultMessage: "Type to search messages in this conversation.",
+    },
+    typeCommunity: {
+      id: "shell.search.empty.typeCommunity",
+      defaultMessage: "Type to search messages in this community.",
+    },
+    searchingEllipsis: {
+      id: "shell.search.status.searching",
+      defaultMessage: "Searching…",
+    },
+    open: { id: "shell.search.page.open", defaultMessage: "Open {label}" },
+    exactName: {
+      id: "shell.search.why.exactName",
+      defaultMessage: "Exact name",
+    },
+    youPicked: {
+      id: "shell.search.why.picked",
+      defaultMessage: "You picked this before",
+    },
+    namePrefix: {
+      id: "shell.search.why.prefix",
+      defaultMessage: "Name starts with it",
+    },
+    nameWords: {
+      id: "shell.search.why.words",
+      defaultMessage: "Words in the name",
+    },
+    namePart: { id: "shell.search.why.part", defaultMessage: "Part of a name" },
+    readsTopic: {
+      id: "shell.search.why.topic",
+      defaultMessage: "Reads like a topic",
+    },
+    mentionIt: {
+      id: "shell.search.why.mentionIt",
+      defaultMessage: "{count} mention it",
+    },
+    stillSearching: {
+      id: "shell.search.empty.stillSearching",
+      defaultMessage: "Still searching messages…",
+    },
+    searchingPeople: {
+      id: "shell.search.empty.searchingPeople",
+      defaultMessage: "Searching people…",
+    },
+    connectPeople: {
+      id: "shell.search.empty.connectPeople",
+      defaultMessage: "Connect to this community to search people.",
+    },
+    peopleUnavailable: {
+      id: "shell.search.empty.peopleUnavailable",
+      defaultMessage: "People search is unavailable. Try a longer name.",
+    },
+    peopleTooShort: {
+      id: "shell.search.empty.peopleTooShort",
+      defaultMessage: "Type at least {count} characters to search people.",
+    },
+    noPeople: {
+      id: "shell.search.empty.noPeople",
+      defaultMessage: "No matching people. Try a different name.",
+    },
+    typePeople: {
+      id: "shell.search.empty.typePeople",
+      defaultMessage: "Type a name to search people.",
+    },
+    noChannels: {
+      id: "shell.search.empty.noChannels",
+      defaultMessage: "No matching channels.",
+    },
+    newChatWith: {
+      id: "shell.search.ask.newChatWith",
+      defaultMessage: "New chat with {agent}",
+    },
+    noAgentAsk: {
+      id: "shell.search.ask.noAgent",
+      defaultMessage: "No agent is set up to ask yet. Add one in Agents.",
+    },
+    typeQuestion: {
+      id: "shell.search.ask.typeQuestion",
+      defaultMessage: "Type a question for {agent}.",
+    },
+    removeAskNote: {
+      id: "shell.search.ask.removeNote",
+      defaultMessage: "Remove {code} to search messages yourself.",
+    },
+    filtersApply: {
+      id: "shell.search.filtersApply",
+      defaultMessage: "Filters apply to messages",
+    },
+    searchAgain: {
+      id: "shell.search.recent.searchAgain",
+      defaultMessage: "Search again",
+    },
+    loadingRecents: {
+      id: "shell.search.recent.loading",
+      defaultMessage: "Loading recent conversations…",
+    },
+    noRecents: {
+      id: "shell.search.recent.none",
+      defaultMessage: "No recent activity yet.",
+    },
+    searchThisConversation: {
+      id: "shell.search.label.conversation",
+      defaultMessage: "Search this conversation",
+    },
+    sortAria: {
+      id: "shell.search.sort.aria",
+      defaultMessage: "Sort messages: {order}",
+    },
+    sortTitle: {
+      id: "shell.search.sort.title",
+      defaultMessage: "Sort messages",
+    },
+    filtersTitle: {
+      id: "shell.search.filters.title",
+      defaultMessage: "Filters (type ?)",
+    },
+    chooseDay: { id: "shell.search.chooseDay", defaultMessage: "Choose a day" },
+    loadingJoined: {
+      id: "shell.search.joined.loading",
+      defaultMessage: "Loading joined conversations…",
+    },
+    joinedFailed: {
+      id: "shell.search.joined.failed",
+      defaultMessage: "Couldn’t load all joined conversations.",
+    },
+    retryConversations: {
+      id: "shell.search.retry.conversations",
+      defaultMessage: "Retry conversations",
+    },
+    partialNames: {
+      id: "shell.search.joined.partial",
+      defaultMessage:
+        "Conversation names include only loaded joined conversations.",
+    },
+    newestChannels: {
+      id: "shell.search.channels.partial",
+      defaultMessage: "Only the newest open channels were searched.",
+    },
+    retryChannels: {
+      id: "shell.search.retry.channels",
+      defaultMessage: "Retry channels",
+    },
+    openingPerson: {
+      id: "shell.search.opening",
+      defaultMessage: "Opening your conversation with {name}…",
+    },
+    peopleFailed: {
+      id: "shell.search.people.failed",
+      defaultMessage: "Couldn’t search community people.",
+    },
+    retryPeople: {
+      id: "shell.search.retry.people",
+      defaultMessage: "Retry people",
+    },
+    yourAgentCap: {
+      id: "shell.search.why.yourAgent",
+      defaultMessage: "Your agent",
+    },
+    retryMessages: {
+      id: "shell.search.retry.messages",
+      defaultMessage: "Retry messages",
+    },
+  }),
+);
 
 function conversationName(
   channel: ChannelSummary,
@@ -193,11 +574,30 @@ function conversationName(
           channel.participants,
         ),
       ),
-    ).join(", ") || "Notes to self"
+    ).join(", ") || activeIntl().formatMessage(copy.notes)
   );
 }
 
+/** The operator a person types, which stays as typed in every language. */
+const ASK_OPERATOR = "ask:";
+
 const noMutes: readonly string[] = [];
+
+const DATE_PRESET_TEXT: Record<string, MessageDescriptor> = {
+  "Past 7 days": copy.past7,
+  "Past 30 days": copy.past30,
+  "Past 3 months": copy.past3m,
+  "Past 12 months": copy.past12m,
+  Today: copy.today,
+  Yesterday: copy.yesterday,
+  "This week": copy.thisWeek,
+  "Last week": copy.lastWeek,
+  "This month": copy.thisMonth,
+  "This year": copy.thisYear,
+};
+const datePresetText = (label: string) =>
+  activeIntl().formatMessage(DATE_PRESET_TEXT[label] as MessageDescriptor);
+
 /** Confirmed mutes only: optimistic menu intents do not quiet unread. */
 const confirmedMutes = (
   snapshot: ReturnType<RelaySession["sidebarPreferences"]["snapshot"]>,
@@ -244,17 +644,18 @@ function useSearchAnnouncement(
   const [announcement, setAnnouncement] = useState("");
   useEffect(() => {
     const sources = [
-      channels && "channels",
-      people && "people",
-      messages && "messages",
-    ].filter(Boolean);
+      channels && activeIntl().formatMessage(copy.srcChannels),
+      people && activeIntl().formatMessage(copy.srcPeople),
+      messages && activeIntl().formatMessage(copy.srcMessages),
+    ].filter((source): source is string => !!source);
     setAnnouncement((previous) => {
       if (!sources.length) return "";
-      const names =
-        sources.length === 3
-          ? `${sources.slice(0, 2).join(", ")}, and ${sources[2]}`
-          : sources.join(" and ");
-      return previous || `Searching ${names}…`;
+      return (
+        previous ||
+        activeIntl().formatMessage(copy.searching, {
+          names: formatList(sources),
+        })
+      );
     });
   }, [channels, people, messages]);
   return announcement;
@@ -357,7 +758,7 @@ export function SearchResults({
           operand,
           text: operand,
           edit: operand,
-          label: "Remove author me",
+          label: activeIntl().formatMessage(copy.removeAuthorMe),
         });
       else if (person) {
         const name = resolveName(
@@ -368,7 +769,12 @@ export function SearchResults({
           operand,
           text: `${kind}:@${name}`,
           edit: `${kind}:@${name.split(/\s/)[0]}`,
-          label: `Remove ${kind === "in" ? "conversation with" : "author"} ${name}`,
+          label:
+            kind === "in"
+              ? activeIntl().formatMessage(copy.removeConversationWith, {
+                  name,
+                })
+              : activeIntl().formatMessage(copy.removeAuthor, { name }),
           title: npubEncode(pubkey),
         });
       } else if (channel)
@@ -376,7 +782,9 @@ export function SearchResults({
           operand,
           text: `in:#${channel.name}`,
           edit: `in:#${channel.name}`,
-          label: `Remove channel ${channel.name}`,
+          label: activeIntl().formatMessage(copy.removeChannel, {
+            name: channel.name,
+          }),
           title: channel.id,
         });
       // Only a date the parser reads; anything else is literal text.
@@ -388,7 +796,7 @@ export function SearchResults({
           operand,
           text: operand,
           edit: operand,
-          label: `Remove date ${operand}`,
+          label: activeIntl().formatMessage(copy.removeDate, { date: operand }),
         });
       else break;
       end = token.lastIndex;
@@ -555,7 +963,7 @@ export function SearchResults({
         operand,
         text: operand,
         edit: operand,
-        label: `Remove date ${operand}`,
+        label: activeIntl().formatMessage(copy.removeDate, { date: operand }),
       },
     );
   const localDate = (day: Date) =>
@@ -615,7 +1023,7 @@ export function SearchResults({
               : `during:${date}`;
     return {
       key: `date:${label}`,
-      label,
+      label: datePresetText(label),
       detail: operand.slice(operand.indexOf(":") + 1),
       icon: CalendarIcon,
       run: () => completeDate(operand),
@@ -734,7 +1142,9 @@ export function SearchResults({
           .map((channel) => ({
             key: `in:${channel.id}`,
             label: channel.name,
-            detail: channel.archived ? "Archived channel" : "Channel",
+            detail: channel.archived
+              ? activeIntl().formatMessage(copy.archivedChannel)
+              : activeIntl().formatMessage(copy.channel),
             icon: ChatCircleIcon,
             // The id keeps the choice exact past any namesake; the chip shows
             // its name.
@@ -747,7 +1157,9 @@ export function SearchResults({
                   operand: `in:${channel.id}`,
                   text: `in:#${channel.name}`,
                   edit: `in:#${channel.name}`,
-                  label: `Remove channel ${channel.name}`,
+                  label: activeIntl().formatMessage(copy.removeChannel, {
+                    name: channel.name,
+                  }),
                   title: channel.id,
                 },
               ),
@@ -805,7 +1217,9 @@ export function SearchResults({
     !!effectiveChannelId &&
     session.searchSort &&
     !!parsed.text;
-  const order = search.newestFirst ? "Most recent" : "Most relevant";
+  const order = search.newestFirst
+    ? activeIntl().formatMessage(copy.mostRecent)
+    : activeIntl().formatMessage(copy.mostRelevant);
   // The search whose results the person has started moving through: a
   // rerank that lands after that is dropped. Moving through one
   // conversation's hits doesn't hold the next search's.
@@ -1171,7 +1585,14 @@ export function SearchResults({
                     text: `${operator}:@${label}`,
                     // Its first word reopens the picker on this person.
                     edit: `${operator}:@${label.split(/\s/)[0]}`,
-                    label: `Remove ${conversation ? "conversation with" : "author"} ${label}`,
+                    label: conversation
+                      ? activeIntl().formatMessage(
+                          copy.removeConversationWith,
+                          { name: label },
+                        )
+                      : activeIntl().formatMessage(copy.removeAuthor, {
+                          name: label,
+                        }),
                     title: npubEncode(pubkey),
                   },
                 );
@@ -1555,8 +1976,8 @@ export function SearchResults({
   const soloDetail = (channel: ChannelSummary) => {
     const agent = newChatAmong(channel.members);
     return agent && !matchingAll.includes(channel)
-      ? `Chat with ${agent.label}`
-      : "Chat";
+      ? activeIntl().formatMessage(copy.chatWith, { name: agent.label })
+      : activeIntl().formatMessage(copy.chat);
   };
   // A DM's or chat's own newest unread message, as the Inbox shows it.
   const inbox = useSyncExternalStore(
@@ -1610,7 +2031,13 @@ export function SearchResults({
     !muted.includes(channel.id);
   const unreadBadge = (channel: ChannelSummary | undefined) =>
     channel && unreadDm(channel)
-      ? { trailing: <Badge size="xs">Unread</Badge> }
+      ? {
+          trailing: (
+            <Badge size="xs">
+              {activeIntl().formatMessage(copy.unreadBadge)}
+            </Badge>
+          ),
+        }
       : {};
   // A conversation with someone says when it was last active, or its newest
   // message while unread; only a group conversation names who wrote it.
@@ -1621,8 +2048,10 @@ export function SearchResults({
         ? `${authorName(latest, channel)}: ${latest.preview}`
         : latest.preview;
     return channel.lastActivityAt
-      ? `Last message ${relativeTimestamp(channel.lastActivityAt)}`
-      : "Direct message";
+      ? activeIntl().formatMessage(copy.lastMessage, {
+          time: relativeTimestamp(channel.lastActivityAt),
+        })
+      : activeIntl().formatMessage(copy.directMessage);
   };
   // A DM shows who it is with, as person rows do: their avatar for one
   // person (squircle for an agent), the people icon for a group.
@@ -1665,19 +2094,19 @@ export function SearchResults({
       ...(matches ? { matches } : {}),
       detail: channel.archived
         ? channel.channelType === "solo"
-          ? "Archived chat"
-          : "Archived channel"
+          ? activeIntl().formatMessage(copy.archivedChat)
+          : activeIntl().formatMessage(copy.archivedChannel)
         : channel.readOnly && !channel.cached && channel.viewerRole !== "guest"
           ? channel.channelType === "solo"
             ? channel.joinRole === "guest"
-              ? "View-only chat"
-              : "Public chat · not joined"
-            : "Public channel · not joined"
+              ? activeIntl().formatMessage(copy.viewOnlyChat)
+              : activeIntl().formatMessage(copy.publicChat)
+            : activeIntl().formatMessage(copy.publicChannel)
           : channel.channelType === "dm"
             ? lastMessage(channel)
             : channel.channelType === "solo"
               ? soloDetail(channel)
-              : "Conversation",
+              : activeIntl().formatMessage(copy.conversation),
       ...dmFace(channel),
       kind:
         channel.channelType === "dm"
@@ -1762,8 +2191,8 @@ export function SearchResults({
       setPersonOpen({
         name,
         error: agentUnavailable(session, pubkey)
-          ? "This identity is archived or being deleted in this community."
-          : "This agent is not ready to message in this community.",
+          ? activeIntl().formatMessage(copy.identityArchived)
+          : activeIntl().formatMessage(copy.agentNotReady),
       });
       return;
     }
@@ -1787,7 +2216,7 @@ export function SearchResults({
           error:
             reason instanceof Error
               ? reason.message
-              : "Could not open the conversation. Try again.",
+              : activeIntl().formatMessage(copy.openFailed),
         });
     } finally {
       if (personAttempt.current?.controller === controller)
@@ -1809,10 +2238,10 @@ export function SearchResults({
     const newSession = !!openAgentSession && sessionAgents.has(person.pubkey);
     const dm = liveDms.get(person.pubkey);
     const status = newSession
-      ? "New chat"
+      ? activeIntl().formatMessage(copy.newChat)
       : dm
         ? lastMessage(dm)
-        : "Start a direct message";
+        : activeIntl().formatMessage(copy.startDm);
     return {
       key,
       label: person.label,
@@ -2024,10 +2453,10 @@ export function SearchResults({
     return {
       ...destination,
       detailIcon: ThreadIcon,
-      detailIconLabel: "Thread reply",
+      detailIconLabel: activeIntl().formatMessage(copy.threadReply),
       detail: thread.preview.trim()
         ? `${name}: ${thread.preview}`
-        : `${name} replied in a thread`,
+        : activeIntl().formatMessage(copy.repliedInThread, { name }),
       run: choose(destination.key, () =>
         openConversation(channel.id, thread.rootId, thread.rootId),
       ),
@@ -2057,11 +2486,11 @@ export function SearchResults({
         : latest.preview);
     const tag =
       channel.channelType === "dm"
-        ? "DM"
+        ? activeIntl().formatMessage(copy.dmTag)
         : mention
-          ? "Mentioned"
+          ? activeIntl().formatMessage(copy.mentioned)
           : reason?.thread
-            ? "Thread"
+            ? activeIntl().formatMessage(copy.thread)
             : undefined;
     return {
       ...row,
@@ -2071,17 +2500,21 @@ export function SearchResults({
       ...(shown && { detail: shown }),
       ...(thread && {
         detailIcon: ThreadIcon,
-        detailIconLabel: "Thread reply",
+        detailIconLabel: activeIntl().formatMessage(copy.threadReply),
         detail: thread.preview.trim()
           ? `${authorName(thread, channel)}: ${thread.preview}`
-          : `${authorName(thread, channel)} replied in a thread`,
+          : activeIntl().formatMessage(copy.repliedInThread, {
+              name: authorName(thread, channel),
+            }),
       }),
       ...(mention && {
         detailIcon: AtIcon,
-        detailIconLabel: "Mention",
+        detailIconLabel: activeIntl().formatMessage(copy.mention),
         detail: mention.preview.trim()
           ? `${authorName(mention, channel)}: ${mention.preview}`
-          : `${authorName(mention, channel)} mentioned you`,
+          : activeIntl().formatMessage(copy.mentionedYou, {
+              name: authorName(mention, channel),
+            }),
       }),
       ...(tag && { trailing: <Badge size="xs">{tag}</Badge> }),
     };
@@ -2098,7 +2531,10 @@ export function SearchResults({
     );
   const whereOf = (channelId: string) => {
     const channel = session.channels.get?.(channelId);
-    const name = names.get(channelId) ?? channel?.name ?? "Conversation";
+    const name =
+      names.get(channelId) ??
+      channel?.name ??
+      activeIntl().formatMessage(copy.conversation);
     return channel?.channelType === "stream" || channel?.channelType === "forum"
       ? `#${name}`
       : name;
@@ -2116,7 +2552,9 @@ export function SearchResults({
       return {
         where:
           channel?.channelType === "dm"
-            ? `Direct message: ${whereOf(message.channelId)}`
+            ? activeIntl().formatMessage(copy.dmWhere, {
+                where: whereOf(message.channelId),
+              })
             : whereOf(message.channelId),
         // As the row shows it: a workflow's output isn't its owner's own.
         author: message.workflowOwnerId
@@ -2174,7 +2612,7 @@ export function SearchResults({
     const shown = snippet(text, terms);
     return {
       key: message.id,
-      label: shown.text || "Attachment",
+      label: shown.text || activeIntl().formatMessage(copy.attachment),
       ...(shown.matches.length ? { matches: shown.matches } : {}),
       labelContent: shown.text ? (
         <PreviewText
@@ -2196,7 +2634,7 @@ export function SearchResults({
         text,
         mentioned: message.mentioned,
       },
-      detail: `${names.get(message.channelId) ?? channel?.name ?? "Conversation"} · ${message.workflowOwnerId ? workflowLabel(name) : name} · ${formatItemTimestamp(message.createdAt)}`,
+      detail: `${names.get(message.channelId) ?? channel?.name ?? activeIntl().formatMessage(copy.conversation)} · ${message.workflowOwnerId ? workflowLabel(name) : name} · ${formatItemTimestamp(message.createdAt)}`,
       detailIcon: channel && channelIcon(channel),
       detailIconLabel: channel && channelIconLabel(channel),
       icon: ChatCircleIcon,
@@ -2220,8 +2658,8 @@ export function SearchResults({
         {
           key: "more-messages",
           label: search.loadingMore
-            ? "Loading more messages…"
-            : "Show more messages",
+            ? activeIntl().formatMessage(copy.loadingMore)
+            : activeIntl().formatMessage(copy.showMore),
           icon: ChatCircleIcon,
           run: () => {
             cancelPersonOpen();
@@ -2235,11 +2673,11 @@ export function SearchResults({
       ? (text: string): SearchDestination => ({
           key: "ask",
           label: askAgent.name,
-          detail: `Search Colmenis to answer: ${text}`,
+          detail: activeIntl().formatMessage(copy.askDetail, { text }),
           icon: RobotIcon,
           trailing: (
             <span className="search-peek-start text-body-sm text-subtle">
-              Start chat{" "}
+              {activeIntl().formatMessage(copy.startChat)}{" "}
               <span aria-hidden="true">
                 <kbd>↵</kbd>
               </span>
@@ -2282,8 +2720,8 @@ export function SearchResults({
       })
     : [];
   const guideGroup: SearchGroup = {
-    label: "Filters",
-    why: "Type one, or press ↵ to add it",
+    label: searchWord("filters"),
+    why: activeIntl().formatMessage(copy.guideWhy),
     destinations: filters.map((filter) => ({
       key: `guide:${filter.key}`,
       label: filter.label,
@@ -2309,7 +2747,9 @@ export function SearchResults({
           operand: `in:${found.id}`,
           text: `in:#${found.name}`,
           edit: `in:#${found.name}`,
-          label: `Remove channel ${found.name}`,
+          label: activeIntl().formatMessage(copy.removeChannel, {
+            name: found.name,
+          }),
           title: found.id,
         }
       : undefined;
@@ -2334,7 +2774,9 @@ export function SearchResults({
         variant="outline-subtle"
         size="xs"
         tabIndex={-1}
-        aria-label={`Remove Ask ${askAgent?.name ?? "your agent"}`}
+        aria-label={activeIntl().formatMessage(copy.removeAsk, {
+          agent: askAgent?.name ?? activeIntl().formatMessage(copy.yourAgent),
+        })}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => {
           setChipQuery(chips, askText);
@@ -2347,11 +2789,16 @@ export function SearchResults({
           className="search-peek-filter-icon"
           data-operator="ask"
         />
-        Ask {askAgent?.name ?? "your agent"}
+        {activeIntl().formatMessage(copy.askAgent, {
+          agent: askAgent?.name ?? activeIntl().formatMessage(copy.yourAgent),
+        })}
         <XIcon size={12} aria-hidden="true" />
       </Button>
       <span className="text-body-sm text-subtle">
-        {askAgent?.name ?? "Your agent"} searches Colmenis for you in a new chat
+        {activeIntl().formatMessage(copy.askNote, {
+          agent:
+            askAgent?.name ?? activeIntl().formatMessage(copy.yourAgentCap),
+        })}
       </span>
     </div>
   ) : undefined;
@@ -2378,13 +2825,15 @@ export function SearchResults({
     list.status === "loading"
       ? undefined
       : operatorChannelAmbiguous
-        ? `More than one conversation is named “${operatorChannel}”. Search in that conversation instead.`
-        : `No conversation named “${operatorChannel}”.`;
+        ? activeIntl().formatMessage(copy.ambiguous, { name: operatorChannel })
+        : activeIntl().formatMessage(copy.noConversation, {
+            name: operatorChannel,
+          });
   const messageEmpty =
     offline || operatorLookupPending || search.loading
       ? undefined
       : operatorLookupError || search.error
-        ? "Message search is unavailable."
+        ? activeIntl().formatMessage(copy.unavailable)
         : operatorChannelProblem
           ? operatorChannelProblem
           : query.trim()
@@ -2393,13 +2842,16 @@ export function SearchResults({
               : search.tooShort
                 ? // Only the last word is matched as a prefix, so name it
                   // once earlier words make the whole query long enough.
-                  `Type at least ${MESSAGE_SEARCH_MIN_CHARS} characters${/\s/.test(parsed.text.trim()) ? " in the last word" : ""} to search messages.`
+                  activeIntl().formatMessage(copy.tooShort, {
+                    count: MESSAGE_SEARCH_MIN_CHARS,
+                    lastWord: String(/\s/.test(parsed.text.trim())),
+                  })
                 : search.onlyExclusions
-                  ? "Add a word or “phrase” to search for alongside -exclusions."
-                  : "No matching messages in accessible conversations."
+                  ? activeIntl().formatMessage(copy.onlyExclusions)
+                  : activeIntl().formatMessage(copy.noMessages)
             : scopedChannelId
-              ? "Type to search messages in this conversation."
-              : "Type to search messages in this community.";
+              ? activeIntl().formatMessage(copy.typeConversation)
+              : activeIntl().formatMessage(copy.typeCommunity);
   // A retry removes its own focused button. Return focus to the combobox,
   // which owns keyboard navigation, before the retry starts.
   const retryFromInput = (retry: () => unknown) => () => {
@@ -2417,14 +2869,14 @@ export function SearchResults({
   // against only weak name matches, puts them ahead.
   const namedGroups = [
     {
-      label: "Agents",
+      label: searchWord("agents"),
       tone: "agent" as const,
       icon: RobotIcon,
       destinations: agentResults,
       best: Math.min(...agentResults.map(({ score }) => score)),
     },
     {
-      label: "Chats",
+      label: searchWord("chats"),
       tone: "chat" as const,
       icon: ChatsCircleIcon,
       destinations: chatResults.map(({ channel }) =>
@@ -2434,24 +2886,28 @@ export function SearchResults({
       exactName: chatResults.some(({ exactName }) => exactName),
     },
     {
-      label: "Channels",
+      label: searchWord("channels"),
       tone: "channel" as const,
       icon: HashIcon,
       destinations: channelResults.map(channelDestination),
       best: Math.min(...channelResults.map(channelRank)),
-      headingStatus: slowChannels ? "Searching…" : undefined,
+      headingStatus: slowChannels
+        ? activeIntl().formatMessage(copy.searchingEllipsis)
+        : undefined,
     },
     {
-      label: "People",
+      label: searchWord("people"),
       tone: "person" as const,
       icon: UserIcon,
       destinations: personResults,
-      headingStatus: slowPeople ? "Searching…" : undefined,
+      headingStatus: slowPeople
+        ? activeIntl().formatMessage(copy.searchingEllipsis)
+        : undefined,
       best: Math.min(...personResults.map(({ score }) => score)),
       nameTier: peopleTier,
     },
     {
-      label: "Pages",
+      label: searchWord("pages"),
       tone: "page" as const,
       icon: GearIcon,
       // PageSearch already ranked these by text and underlined them; here
@@ -2459,7 +2915,7 @@ export function SearchResults({
       destinations: byMatch(pages, (page) => rankOf(page.label, page.key)).map(
         (page) => ({
           ...page,
-          action: `Open ${page.label}`,
+          action: activeIntl().formatMessage(copy.open, { label: page.label }),
           run: choose(page.key, page.run),
         }),
       ),
@@ -2474,7 +2930,8 @@ export function SearchResults({
         lead:
           named ||
           (newChats.size > 0 &&
-            (group.label === "Agents" || group.label === "Chats")),
+            (group.label === searchWord("agents") ||
+              group.label === searchWord("chats"))),
       };
     })
     .sort(
@@ -2489,16 +2946,16 @@ export function SearchResults({
       const remembered =
         !!top && (top.key === picked || top.key === pickedPerson);
       const why = named
-        ? "Exact name"
+        ? activeIntl().formatMessage(copy.exactName)
         : lead
-          ? "Your agent"
+          ? activeIntl().formatMessage(copy.yourAgentCap)
           : remembered
-            ? "You picked this before"
+            ? activeIntl().formatMessage(copy.youPicked)
             : tier === MatchRank.prefix
-              ? "Name starts with it"
+              ? activeIntl().formatMessage(copy.namePrefix)
               : tier === MatchRank.wordStart
-                ? "Words in the name"
-                : "Part of a name";
+                ? activeIntl().formatMessage(copy.nameWords)
+                : activeIntl().formatMessage(copy.namePart);
       const strength =
         named || lead || remembered
           ? 100
@@ -2539,14 +2996,16 @@ export function SearchResults({
     (group) => group.destinations.length && group.strength < messageStrength,
   );
   const messageGroup: SearchGroup = {
-    label: "Messages",
+    label: searchWord("messages"),
     icon: ChatCircleIcon,
     tone: "message",
     rank: messageLead === 0 ? -Infinity : Infinity,
     why: hits
       ? words >= 3
-        ? "Reads like a topic"
-        : `${messageCount ?? hits} mention it`
+        ? activeIntl().formatMessage(copy.readsTopic)
+        : activeIntl().formatMessage(copy.mentionIt, {
+            count: messageCount ?? hits,
+          })
       : undefined,
     reranked: rerank.reranked,
     count: messageCount,
@@ -2557,7 +3016,7 @@ export function SearchResults({
     empty: hits
       ? undefined
       : slowMessages
-        ? "Still searching messages…"
+        ? activeIntl().formatMessage(copy.stillSearching)
         : directMessageResults.length ||
             chatResults.length ||
             channelResults.length ||
@@ -2585,53 +3044,65 @@ export function SearchResults({
     pickerPrompt || showAmbiguousPicker
       ? [
           {
-            label: "People",
+            label: searchWord("people"),
             destinations: authorChoices.filter((choice) => !choice.isAgent),
             empty: authorChoices.length
               ? undefined
               : !authorAnswer
-                ? "Searching people…"
+                ? activeIntl().formatMessage(copy.searchingPeople)
                 : authorAnswer.savedOnly
-                  ? "Connect to this community to search people."
+                  ? activeIntl().formatMessage(copy.connectPeople)
                   : authorAnswer.lookupFailed
-                    ? "People search is unavailable. Try a longer name."
+                    ? activeIntl().formatMessage(copy.peopleUnavailable)
                     : authorNeedle && !searchable(authorNeedle)
-                      ? `Type at least ${SEARCH_MIN_CHARS} characters to search people.`
+                      ? activeIntl().formatMessage(copy.peopleTooShort, {
+                          count: SEARCH_MIN_CHARS,
+                        })
                       : authorNeedle
-                        ? "No matching people. Try a different name."
-                        : "Type a name to search people.",
+                        ? activeIntl().formatMessage(copy.noPeople)
+                        : activeIntl().formatMessage(copy.typePeople),
           },
           {
-            label: "Agents",
+            label: searchWord("agents"),
             destinations: authorChoices.filter((choice) => choice.isAgent),
           },
         ]
       : showDateChoices || showChannelPicker
         ? [
             showDateChoices
-              ? { label: "Dates", destinations: dateChoices }
+              ? { label: searchWord("dates"), destinations: dateChoices }
               : {
-                  label: "Channels",
+                  label: searchWord("channels"),
                   destinations: channelChoices,
-                  empty: "No matching channels.",
+                  empty: activeIntl().formatMessage(copy.noChannels),
                 },
           ]
         : asking
           ? [
               {
-                label: `New chat with ${askAgent?.name ?? "your agent"}`,
+                label: activeIntl().formatMessage(copy.newChatWith, {
+                  agent:
+                    askAgent?.name ??
+                    activeIntl().formatMessage(copy.yourAgent),
+                }),
                 icon: RobotIcon,
                 tone: "agent",
                 multiline: true,
                 destinations: question && askRow ? [askRow(question)] : [],
                 empty: !askRow
-                  ? "No agent is set up to ask yet. Add one in Agents."
-                  : `Type a question for ${askAgent?.name ?? "your agent"}.`,
+                  ? activeIntl().formatMessage(copy.noAgentAsk)
+                  : activeIntl().formatMessage(copy.typeQuestion, {
+                      agent:
+                        askAgent?.name ??
+                        activeIntl().formatMessage(copy.yourAgent),
+                    }),
                 notice: (
                   <p className="search-peek-note text-body-sm text-subtle">
                     <InfoIcon size={14} aria-hidden="true" />
                     <span>
-                      Remove <code>ask:</code> to search messages yourself.
+                      {richMessage(copy.removeAskNote, {
+                        code: <code>{ASK_OPERATOR}</code>,
+                      })}
                     </span>
                   </p>
                 ),
@@ -2640,31 +3111,33 @@ export function SearchResults({
           : scopedChannelId || hasOperator
             ? [
                 {
-                  label: "Messages",
+                  label: searchWord("messages"),
                   rank: Infinity,
                   icon: ChatCircleIcon,
                   why: sortable
                     ? order
                     : hasOperator
-                      ? "Filters apply to messages"
+                      ? activeIntl().formatMessage(copy.filtersApply)
                       : undefined,
                   reranked: rerank.reranked,
                   destinations: messageRows,
-                  headingStatus: slowMessages ? "Searching…" : undefined,
+                  headingStatus: slowMessages
+                    ? activeIntl().formatMessage(copy.searchingEllipsis)
+                    : undefined,
                   empty: messageEmpty,
                 },
               ]
             : !query.trim()
               ? [
                   ...(unread.length
-                    ? [{ label: "Unread", destinations: unread }]
+                    ? [{ label: searchWord("unread"), destinations: unread }]
                     : []),
                   // Conversations first, then searches: searches keep no
                   // time to interleave by.
                   ...(recent.length || recentSearches.length || !unread.length
                     ? [
                         {
-                          label: "Recents",
+                          label: searchWord("recents"),
                           destinations: [
                             ...recent,
                             ...recentSearches.map((text): SearchDestination => {
@@ -2679,7 +3152,9 @@ export function SearchResults({
                                   .join(" "),
                                 icon: ClockIcon,
                                 kind: "page",
-                                action: "Search again",
+                                action: activeIntl().formatMessage(
+                                  copy.searchAgain,
+                                ),
                                 run: () =>
                                   setChipQuery(
                                     restored.chips,
@@ -2690,17 +3165,17 @@ export function SearchResults({
                           ],
                           empty:
                             list.status === "loading"
-                              ? "Loading recent conversations…"
-                              : "No recent activity yet.",
+                              ? activeIntl().formatMessage(copy.loadingRecents)
+                              : activeIntl().formatMessage(copy.noRecents),
                         },
                       ]
                     : []),
                   // Everything joined, by kind, from the list already held.
                   ...(
                     [
-                      ["Channels", "channel", HashIcon],
-                      ["Direct messages", "person", UsersIcon],
-                      ["Chats", "chat", ChatsCircleIcon],
+                      [searchWord("channels"), "channel", HashIcon],
+                      [searchWord("directMessages"), "person", UsersIcon],
+                      [searchWord("chats"), "chat", ChatsCircleIcon],
                     ] as const
                   ).flatMap(([label, tone, icon]) => {
                     const rows = suggestions
@@ -2734,7 +3209,11 @@ export function SearchResults({
                   ...(offerAsk && askRow
                     ? [
                         {
-                          label: `Ask ${askAgent?.name ?? "your agent"}`,
+                          label: activeIntl().formatMessage(copy.askAgent, {
+                            agent:
+                              askAgent?.name ??
+                              activeIntl().formatMessage(copy.yourAgent),
+                          }),
                           icon: RobotIcon,
                           tone: "agent" as const,
                           destinations: [askRow(parsed.text)],
@@ -2782,7 +3261,11 @@ export function SearchResults({
         displayQuery={displayQuery}
         onDisplayQueryChange={updateDisplayQuery}
         input={input}
-        label={scopedChannelId ? "Search this conversation" : "Search Colmenis"}
+        label={
+          scopedChannelId
+            ? activeIntl().formatMessage(copy.searchThisConversation)
+            : searchWord("searchColmenis")
+        }
         onBack={guideOpen ? () => setGuideQuery(undefined) : undefined}
         fieldAction={
           <>
@@ -2794,8 +3277,10 @@ export function SearchResults({
                       {...props}
                       variant="ghost"
                       // The heading's order is visual only; name it here.
-                      aria-label={`Sort messages: ${order}`}
-                      title="Sort messages"
+                      aria-label={activeIntl().formatMessage(copy.sortAria, {
+                        order,
+                      })}
+                      title={activeIntl().formatMessage(copy.sortTitle)}
                       icon={<ArrowsDownUpIcon size={16} aria-hidden="true" />}
                     />
                   )}
@@ -2803,7 +3288,7 @@ export function SearchResults({
                 <MenuPopup
                   align="end"
                   size="compact"
-                  aria-label="Sort messages"
+                  aria-label={activeIntl().formatMessage(copy.sortTitle)}
                   finalFocus={input}
                 >
                   <MenuRadioGroup
@@ -2813,10 +3298,10 @@ export function SearchResults({
                     }
                   >
                     <MenuRadioItem value="relevance" closeOnClick>
-                      Most relevant
+                      {activeIntl().formatMessage(copy.mostRelevant)}
                     </MenuRadioItem>
                     <MenuRadioItem value="newest" closeOnClick>
-                      Most recent
+                      {activeIntl().formatMessage(copy.mostRecent)}
                     </MenuRadioItem>
                   </MenuRadioGroup>
                 </MenuPopup>
@@ -2826,11 +3311,11 @@ export function SearchResults({
               <IconButton
                 variant={guideOpen ? "subtle" : "ghost"}
                 size="sm"
-                aria-label="Filters"
+                aria-label={searchWord("filters")}
                 aria-pressed={guideOpen}
                 aria-keyshortcuts="?"
                 data-search-filters=""
-                title="Filters (type ?)"
+                title={activeIntl().formatMessage(copy.filtersTitle)}
                 // The field keeps focus, so typing goes on from the guide.
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => {
@@ -2849,7 +3334,7 @@ export function SearchResults({
                 label:
                   names.get(scopedChannelId) ??
                   session.channels.get?.(scopedChannelId)?.name ??
-                  "Conversation",
+                  activeIntl().formatMessage(copy.conversation),
                 onRemove: () => onScopeChange(),
               }
             : undefined
@@ -2936,7 +3421,7 @@ export function SearchResults({
         {dateOperator === "on" && !guideOpen && (
           <Calendar
             mode="single"
-            aria-label="Choose a day"
+            aria-label={activeIntl().formatMessage(copy.chooseDay)}
             onSelect={(day) => {
               if (day) completeDate(`on:${localDate(day)}`);
               input.current?.focus();
@@ -2951,10 +3436,12 @@ export function SearchResults({
         >
           {list.status === "loading" &&
             query.trim() &&
-            !list.channels.length && <p>Loading joined conversations…</p>}
+            !list.channels.length && (
+              <p>{activeIntl().formatMessage(copy.loadingJoined)}</p>
+            )}
           {list.status === "error" && (
             <div>
-              <p>Couldn’t load all joined conversations.</p>
+              <p>{activeIntl().formatMessage(copy.joinedFailed)}</p>
               <Button
                 size="sm"
                 variant="ghost"
@@ -2964,17 +3451,17 @@ export function SearchResults({
                     : session.channels.ensureList(),
                 )}
               >
-                Retry conversations
+                {activeIntl().formatMessage(copy.retryConversations)}
               </Button>
             </div>
           )}
           {list.coverage === "partial" && (
-            <p>Conversation names include only loaded joined conversations.</p>
+            <p>{activeIntl().formatMessage(copy.partialNames)}</p>
           )}
           {query.trim() &&
             !scopedChannelId &&
             (publicChannels.partial || operatorPublicChannels.partial) && (
-              <p>Only the newest open channels were searched.</p>
+              <p>{activeIntl().formatMessage(copy.newestChannels)}</p>
             )}
           {!scopedChannelId && publicChannels.error && (
             <div>
@@ -2984,7 +3471,7 @@ export function SearchResults({
                 variant="ghost"
                 onClick={retryFromInput(publicChannels.retry)}
               >
-                Retry channels
+                {activeIntl().formatMessage(copy.retryChannels)}
               </Button>
             </div>
           )}
@@ -2996,25 +3483,27 @@ export function SearchResults({
                 variant="ghost"
                 onClick={retryFromInput(operatorPublicChannels.retry)}
               >
-                Retry channels
+                {activeIntl().formatMessage(copy.retryChannels)}
               </Button>
             </div>
           )}
           {personOpen && (
             <p role={personOpen.error ? "alert" : undefined}>
               {personOpen.error ??
-                `Opening your conversation with ${personOpen.name}…`}
+                activeIntl().formatMessage(copy.openingPerson, {
+                  name: personOpen.name,
+                })}
             </p>
           )}
           {peopleActive && personDirectory.error && (
             <div>
-              <p>Couldn’t search community people.</p>
+              <p>{activeIntl().formatMessage(copy.peopleFailed)}</p>
               <Button
                 size="sm"
                 variant="ghost"
                 onClick={retryFromInput(personDirectory.retry)}
               >
-                Retry people
+                {activeIntl().formatMessage(copy.retryPeople)}
               </Button>
             </div>
           )}
@@ -3027,7 +3516,7 @@ export function SearchResults({
                 variant="ghost"
                 onClick={retryFromInput(search.retry)}
               >
-                Retry messages
+                {activeIntl().formatMessage(copy.retryMessages)}
               </Button>
             </div>
           )}

@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { useEffect, useRef, useState } from "react";
 import type { RelaySession } from "../../features/relay/session";
 import {
@@ -54,9 +55,7 @@ export function useMemberSearch(
               ...old,
               loading: false,
               error:
-                error instanceof Error
-                  ? error.message
-                  : "Search could not load. Try again.",
+                error instanceof Error ? error.message : t(m["search.failed"]),
             }));
         },
       );

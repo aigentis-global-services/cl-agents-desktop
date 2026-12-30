@@ -5,6 +5,61 @@ import type { MentionRecipient } from "./mention-draft";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Select } from "../../shared/design-system/ui/Select";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    importedOne: {
+      id: "messages.oldAgentMentions.importedOne",
+      defaultMessage: "{name} was imported",
+    },
+    importedMany: {
+      id: "messages.oldAgentMentions.importedMany",
+      defaultMessage: "These agents were imported",
+    },
+    importOne: {
+      id: "messages.oldAgentMentions.importOne",
+      defaultMessage: "Import {name}?",
+    },
+    importMany: {
+      id: "messages.oldAgentMentions.importMany",
+      defaultMessage: "Import these agents?",
+    },
+    sendWhenReady: {
+      id: "messages.oldAgentMentions.sendWhenReady",
+      defaultMessage: "Send when you're ready. Closing this keeps your draft.",
+    },
+    justSend: {
+      id: "messages.oldAgentMentions.justSend",
+      defaultMessage: "Just send",
+    },
+    send: { id: "messages.oldAgentMentions.send", defaultMessage: "Send" },
+    importAndSend: {
+      id: "messages.oldAgentMentions.importAndSend",
+      defaultMessage: "Import and send",
+    },
+    importAs: {
+      id: "messages.oldAgentMentions.importAs",
+      defaultMessage: "Import as",
+    },
+    agentTypes: {
+      id: "messages.oldAgentMentions.agentTypes",
+      defaultMessage: "Agent types",
+    },
+    errorKept: {
+      id: "messages.oldAgentMentions.errorKept",
+      defaultMessage:
+        "{error} Your draft is kept. Agents already imported stay imported.",
+    },
+    describe: {
+      id: "messages.oldAgentMentions.describe",
+      defaultMessage:
+        "{names} {count, plural, one {is} other {are}} set up in the preview version of Colmenis. Are you ready to import {count, plural, one {it} other {them}} to Colmenis 1.0? This will keep {count, plural, one {its} other {their}} {adopts, select, yes {{count, plural, one {name, avatar, and instructions} other {names, avatars, and instructions}}} other {{count, plural, one {name and avatar} other {names and avatars}}}} and start running {count, plural, one {it} other {them}} in this app.",
+    },
+  }),
+);
 
 type Pending = {
   found: readonly PortableAgent[];
@@ -136,16 +191,20 @@ export function useOldAgentMentions(
         title={
           imported
             ? pending.found.length === 1
-              ? `${pending.found[0]?.name} was imported`
-              : "These agents were imported"
+              ? activeIntl().formatMessage(uiText.importedOne, {
+                  name: pending.found[0]?.name ?? "",
+                })
+              : activeIntl().formatMessage(uiText.importedMany)
             : pending?.found.length === 1
-              ? `Import ${pending.found[0]?.name}?`
-              : "Import these agents?"
+              ? activeIntl().formatMessage(uiText.importOne, {
+                  name: pending.found[0]?.name ?? "",
+                })
+              : activeIntl().formatMessage(uiText.importMany)
         }
         description={
           pending &&
           (imported
-            ? "Send when you're ready. Closing this keeps your draft."
+            ? activeIntl().formatMessage(uiText.sendWhenReady)
             : describe(pending.found, !!chosen?.adopt))
         }
         preventClose={!!pending?.busy}
@@ -164,7 +223,7 @@ export function useOldAgentMentions(
                   pending?.finish(pending.found.map((agent) => agent.pubkey))
                 }
               >
-                Just send
+                {activeIntl().formatMessage(uiText.justSend)}
               </Button>
             )}
             <Button
@@ -174,7 +233,9 @@ export function useOldAgentMentions(
               disabled={!imported && !chosen}
               onClick={() => (imported ? pending.finish([]) : void port())}
             >
-              {imported ? "Send" : "Import and send"}
+              {imported
+                ? activeIntl().formatMessage(uiText.send)
+                : activeIntl().formatMessage(uiText.importAndSend)}
             </Button>
           </>
         }
@@ -182,12 +243,12 @@ export function useOldAgentMentions(
         {types.length > 1 && !imported && (
           <div className="flex">
             <Select
-              label="Import as"
+              label={activeIntl().formatMessage(uiText.importAs)}
               value={chosen?.key ?? ""}
               disabled={!!pending?.busy}
               groups={[
                 {
-                  label: "Agent types",
+                  label: activeIntl().formatMessage(uiText.agentTypes),
                   options: types.map((item) => ({
                     value: item.key,
                     label: item.title,
@@ -203,8 +264,9 @@ export function useOldAgentMentions(
         ))}
         {pending?.error ? (
           <p role="alert">
-            {pending.error} Your draft is kept. Agents already imported stay
-            imported.
+            {activeIntl().formatMessage(uiText.errorKept, {
+              error: pending.error,
+            })}
           </p>
         ) : null}
       </Dialog>
@@ -213,18 +275,10 @@ export function useOldAgentMentions(
 }
 
 function describe(found: readonly PortableAgent[], adopts: boolean) {
-  const one = found.length === 1;
   const names = found.map((agent) => agent.name).join(", ");
-  const kept = one
-    ? adopts
-      ? "name, avatar, and instructions"
-      : "name and avatar"
-    : adopts
-      ? "names, avatars, and instructions"
-      : "names and avatars";
-  return `${names} ${one ? "is" : "are"} set up in the preview version of Colmenis. Are you ready to import ${
-    one ? "it" : "them"
-  } to Colmenis 1.0? This will keep ${one ? "its" : "their"} ${kept} and start running ${
-    one ? "it" : "them"
-  } in this app.`;
+  return activeIntl().formatMessage(uiText.describe, {
+    names,
+    count: found.length,
+    adopts: adopts ? "yes" : "no",
+  });
 }

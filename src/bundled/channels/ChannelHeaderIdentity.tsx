@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import type { ComponentProps } from "react";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { RelaySession } from "../../features/relay/session";
@@ -12,20 +13,28 @@ type AccessChannel = Pick<
 >;
 
 const soloReadOnlyAccess = Object.freeze({
-  title: "Chat access",
-  label: (name: string) => `Chat access for ${name}`,
+  get title() {
+    return t(m["access.chat"]);
+  },
+  label: (name: string) => t(m["access.chatFor"], { name }),
 });
 const soloAccess = Object.freeze({
-  title: "Share access",
-  label: (name: string) => `Share access to ${name}`,
+  get title() {
+    return t(m["access.share"]);
+  },
+  label: (name: string) => t(m["access.shareTo"], { name }),
 });
 const readOnlyAccess = Object.freeze({
-  title: "Channel access",
-  label: (name: string) => `Channel access for ${name}`,
+  get title() {
+    return t(m["access.channel"]);
+  },
+  label: (name: string) => t(m["access.channelFor"], { name }),
 });
 const manageAccess = Object.freeze({
-  title: "Manage members",
-  label: (name: string) => `Manage members of ${name}`,
+  get title() {
+    return t(m["access.manage"]);
+  },
+  label: (name: string) => t(m["access.manageOf"], { name }),
 });
 
 /** What the viewer can do in a conversation's access dialog: its title, and

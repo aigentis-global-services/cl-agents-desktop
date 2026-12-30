@@ -18,6 +18,16 @@ import { RemindDialog } from "./RemindDialog";
 import { RemindersPage } from "./RemindersPage";
 import styles from "./Reminders.module.css";
 import { noState, noSubscribe, scopeOf, useReminders } from "./react";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    set: { id: "reminders.reminderSet", defaultMessage: "Reminder set" },
+    remind: { id: "reminders.remindMe", defaultMessage: "Remind me" },
+  }),
+);
 
 export const inject = [
   "pages",
@@ -269,8 +279,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
       <span
         className={styles.marker}
         role="img"
-        title="Reminder set"
-        aria-label="Reminder set"
+        title={activeIntl().formatMessage(messages.set)}
+        aria-label={activeIntl().formatMessage(messages.set)}
       >
         <AlarmIcon size={14} aria-hidden="true" />
       </span>
@@ -279,7 +289,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
 
   ctx.conversation.registerMessageAction({
     id: "remind-me",
-    title: "Remind me",
+    title: activeIntl().formatMessage(messages.remind),
     icon: () => <AlarmIcon size={16} aria-hidden="true" />,
     matches: (_message, session) => !!session.reminders,
     component: RemindDialog,

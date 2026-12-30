@@ -19,6 +19,99 @@ import { Dialog } from "../../shared/design-system/ui/Dialog";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Select } from "../../shared/design-system/ui/Select";
 import { ToastNotice } from "../../shared/design-system/ui/Toast";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    selectConnected: {
+      id: "agents.externalAuth.selectConnected",
+      defaultMessage: "Select a connected community to authorize this app.",
+    },
+    notEnabledSelect: {
+      id: "agents.externalAuth.notEnabledSelect",
+      defaultMessage:
+        "External apps are not enabled for this community. Select an enabled community.",
+    },
+    failed: {
+      id: "agents.externalAuth.failed",
+      defaultMessage: "External app authorization failed",
+    },
+    deny: { id: "agents.externalAuth.deny", defaultMessage: "Deny" },
+    authorizeApp: {
+      id: "agents.externalAuth.authorizeApp",
+      defaultMessage: "Authorize app",
+    },
+    requests: {
+      id: "agents.externalAuth.requests",
+      defaultMessage: "{client} requests access.",
+    },
+    nameNote: {
+      id: "agents.externalAuth.nameNote",
+      defaultMessage:
+        "The requesting app supplies its name. Authorize it only if you started setup in that app.",
+    },
+    replaces: {
+      id: "agents.externalAuth.replaces",
+      defaultMessage:
+        "Authorization replaces access for {client}. Switching communities ends that access immediately, even if you then select Deny.",
+    },
+    community: {
+      id: "agents.externalAuth.community",
+      defaultMessage: "Community",
+    },
+    selectCommunity: {
+      id: "agents.externalAuth.selectCommunity",
+      defaultMessage: "Select a community",
+    },
+    yourCommunities: {
+      id: "agents.externalAuth.yourCommunities",
+      defaultMessage: "Your communities",
+    },
+    notEnabledHere: {
+      id: "agents.externalAuth.notEnabledHere",
+      defaultMessage: "External apps are not enabled here.",
+    },
+    fullAccess: {
+      id: "agents.externalAuth.fullAccess",
+      defaultMessage:
+        "Full access as the selected agent: the app can use every Colmenis tool the agent has, including tools plugins add later. It reads, posts and manages channels where the agent can, uses its memory, attention and Git access to its community's repositories, wakes the agent in its conversations, runs worker tasks the agent has access to, and can change Colmenis settings on this device. It can post any file the agent can read on this device, including outside its workspace. It can disable plugins; installing, updating, enabling or removing one needs your confirmation. Keys stay in Colmenis.{renewable, select, true { The app can renew valid approval for another 30 days. Approval expires after 30 days without renewal. The app can restore this access after either app restarts. You can revoke it in External apps.} other {}}",
+    },
+    enableAgents: {
+      id: "agents.externalAuth.enableAgents",
+      defaultMessage:
+        "Enable Agents in Colmenis desktop to authorize external apps.",
+    },
+    authorize: {
+      id: "agents.externalAuth.authorize",
+      defaultMessage: "Authorize",
+    },
+    agent: { id: "agents.externalAuth.agent", defaultMessage: "Agent" },
+    selectAgent: {
+      id: "agents.externalAuth.selectAgent",
+      defaultMessage: "Select an agent",
+    },
+    agentsHere: {
+      id: "agents.externalAuth.agentsHere",
+      defaultMessage: "Agents on this device",
+    },
+    unavailableCopy: {
+      id: "agents.externalAuth.unavailableCopy",
+      defaultMessage: "Unavailable in this copy of Colmenis.",
+    },
+    enableRuntime: {
+      id: "agents.externalAuth.enableRuntime",
+      defaultMessage:
+        "Enable its runtime plugin, or use the Colmenis copy that runs this agent. You can deny this request and start setup there.",
+    },
+    noEligible: {
+      id: "agents.externalAuth.noEligible",
+      defaultMessage:
+        "No eligible agent runs here. Start an agent in this community. Protected agents cannot use external connections.",
+    },
+  }),
+);
 
 type ConsentProps = { connection: ExternalApps; communities: Communities };
 export function ExternalAuthorizationDialog({
@@ -44,7 +137,7 @@ export function ExternalAuthorizationDialog({
         (!fullAgentAccess(pending.request.scope) ? (
           <ConsentDialog connection={connection} communities={communities}>
             <p role="status" className="m-0 text-body-sm text-secondary">
-              {legacyRequest}
+              {legacyRequest()}
             </p>
           </ConsentDialog>
         ) : transport.status === "ready" &&
@@ -61,14 +154,14 @@ export function ExternalAuthorizationDialog({
           <ConsentDialog connection={connection} communities={communities}>
             <p role="status" className="m-0 text-body-sm text-secondary">
               {externalMcpEnabled(client.selected)
-                ? "Select a connected community to authorize this app."
-                : "External apps are not enabled for this community. Select an enabled community."}
+                ? t(txt.selectConnected)
+                : t(txt.notEnabledSelect)}
             </p>
           </ConsentDialog>
         ))}
       {state.error && (
         <ToastNotice
-          title="External app authorization failed"
+          title={t(txt.failed)}
           description={state.error}
           onDismiss={connection.clearError}
         />
@@ -93,14 +186,16 @@ function ConsentDialog({
       variant="outline"
       onClick={() => void connection.deny().catch(() => {})}
     >
-      Deny
+      {t(txt.deny)}
     </Button>
   );
   return (
     <Dialog
       open={!!request}
-      title="Authorize app"
-      description={request ? `${request.client} requests access.` : undefined}
+      title={t(txt.authorizeApp)}
+      description={
+        request ? t(txt.requests, { client: request.client }) : undefined
+      }
       size="compact"
       actions={actions ?? deny}
       onOpenChange={(open) => {
@@ -109,32 +204,27 @@ function ConsentDialog({
     >
       {request && (
         <div className="grid gap-4">
-          <p className="m-0 text-body-sm text-secondary">
-            The requesting app supplies its name. Authorize it only if you
-            started setup in that app.
-          </p>
+          <p className="m-0 text-body-sm text-secondary">{t(txt.nameNote)}</p>
           {state.grant && state.grant.phase !== "ended" && (
             <p className="m-0 text-body-sm text-secondary">
-              Authorization replaces access for {state.grant.client}. Switching
-              communities ends that access immediately, even if you then select
-              Deny.
+              {t(txt.replaces, { client: state.grant.client })}
             </p>
           )}
           <Select
-            label="Community"
+            label={t(txt.community)}
             variant="field"
             value={client.selected ?? ""}
-            placeholder="Select a community"
+            placeholder={t(txt.selectCommunity)}
             groups={[
               {
-                label: "Your communities",
+                label: t(txt.yourCommunities),
                 options: client.memberships.map((membership) => ({
                   value: membership.id,
                   label: membership.name,
                   disabled: !externalMcpEnabled(membership.id),
                   description: externalMcpEnabled(membership.id)
                     ? undefined
-                    : "External apps are not enabled here.",
+                    : t(txt.notEnabledHere),
                 })),
               },
             ]}
@@ -142,24 +232,13 @@ function ConsentDialog({
           />
           {fullAgentAccess(request.scope) && (
             <p className="m-0 text-body-sm text-secondary">
-              Full access as the selected agent: the app can use every Colmenis
-              tool the agent has, including tools plugins add later. It reads,
-              posts and manages channels where the agent can, uses its memory,
-              attention and Git access to its community's repositories, wakes
-              the agent in its conversations, runs worker tasks the agent has
-              access to, and can change Colmenis settings on this device. It can
-              post any file the agent can read on this device, including outside
-              its workspace. It can disable plugins; installing, updating,
-              enabling or removing one needs your confirmation. Keys stay in
-              Colmenis.
-              {request.version === 2 &&
-                " The app can renew valid approval for another 30 days. Approval expires after 30 days without renewal. The app can restore this access after either app restarts. You can revoke it in External apps."}
+              {t(txt.fullAccess, { renewable: String(request.version === 2) })}
             </p>
           )}
           {children}
           {!state.available && (
             <p role="alert" className="m-0 text-body-sm text-danger">
-              Enable Agents in Colmenis desktop to authorize external apps.
+              {t(txt.enableAgents)}
             </p>
           )}
         </div>
@@ -209,7 +288,7 @@ function ReadyConsent({
             variant="outline"
             onClick={() => void connection.deny().catch(() => {})}
           >
-            Deny
+            {t(txt.deny)}
           </Button>
           <Button
             disabled={!chosen || !state.available}
@@ -218,26 +297,26 @@ function ReadyConsent({
                 void connection.approve(chosen.key);
             }}
           >
-            Authorize
+            {t(txt.authorize)}
           </Button>
         </>
       }
     >
       <Select
-        label="Agent"
+        label={t(txt.agent)}
         variant="field"
-        placeholder="Select an agent"
+        placeholder={t(txt.selectAgent)}
         value={chosen?.key ?? ""}
         groups={[
           {
-            label: "Agents on this device",
+            label: t(txt.agentsHere),
             options: eligible.map((agent) => ({
               value: agent.key,
               label: agent.name,
               disabled: !available.has(agent.key),
               description: available.has(agent.key)
                 ? undefined
-                : "Unavailable in this copy of Colmenis.",
+                : t(txt.unavailableCopy),
             })),
           },
         ]}
@@ -245,15 +324,11 @@ function ReadyConsent({
       />
       {usable.length < eligible.length && (
         <p className="m-0 text-body-sm text-secondary">
-          Enable its runtime plugin, or use the Colmenis copy that runs this
-          agent. You can deny this request and start setup there.
+          {t(txt.enableRuntime)}
         </p>
       )}
       {!eligible.length && (
-        <p className="m-0 text-body-sm text-secondary">
-          No eligible agent runs here. Start an agent in this community.
-          Protected agents cannot use external connections.
-        </p>
+        <p className="m-0 text-body-sm text-secondary">{t(txt.noEligible)}</p>
       )}
     </ConsentDialog>
   );

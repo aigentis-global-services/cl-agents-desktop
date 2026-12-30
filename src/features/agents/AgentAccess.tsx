@@ -34,6 +34,173 @@ import {
 } from "./access-policy";
 import { AgentSaveButton } from "./AgentSaveButton";
 import type { Agent, Agents } from "./service";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    ownerOnlyType: {
+      id: "agents.access.ownerOnlyType",
+      defaultMessage: "This agent type only takes instructions from its owner.",
+    },
+    serverNoOthers: {
+      id: "agents.access.serverNoOthers",
+      defaultMessage:
+        "This agent's server doesn't let other people send it instructions.",
+    },
+    whoCan: {
+      id: "agents.access.whoCan",
+      defaultMessage: "Who can send instructions",
+    },
+    onlyMe: { id: "agents.access.onlyMe", defaultMessage: "Only me" },
+    maxChannels: {
+      id: "agents.access.maxChannels",
+      defaultMessage: "You can choose at most {limit} channels.",
+    },
+    addYourself: {
+      id: "agents.access.addYourself",
+      defaultMessage:
+        "You can always send instructions; no need to add yourself.",
+    },
+    ownList: {
+      id: "agents.access.ownList",
+      defaultMessage: "An agent can't be added to its own list.",
+    },
+    maxPeople: {
+      id: "agents.access.maxPeople",
+      defaultMessage: "You can add at most {limit} people.",
+    },
+    notKey: {
+      id: "agents.access.notKey",
+      defaultMessage:
+        "Not a Nostr public key. Paste a full npub or hex key, or choose someone from the results.",
+    },
+    peopleOrChannels: {
+      id: "agents.access.peopleOrChannels",
+      defaultMessage: "Me and people or channels I choose",
+    },
+    people: {
+      id: "agents.access.people",
+      defaultMessage: "Me and people I choose",
+    },
+    channelMembers: {
+      id: "agents.access.channelMembers",
+      defaultMessage: "Members of channels I choose",
+    },
+    channelMembersHint: {
+      id: "agents.access.channelMembersHint",
+      defaultMessage:
+        "Members of a chosen channel can ask the agent for work only inside that channel.",
+    },
+    peopleHosted: {
+      id: "agents.access.peopleHosted",
+      defaultMessage:
+        "People you add can do everything this agent can: run commands, read and change the files in its workspace, use its credentials and model budget, and search its knowledge bases. Only add people you trust with all of that.",
+    },
+    peopleLocal: {
+      id: "agents.access.peopleLocal",
+      defaultMessage:
+        "People you add can make this agent act with its tools and access, such as files, terminal and connected accounts. Its tool permissions and approvals still apply. Only add people you trust.",
+    },
+    addLabel: {
+      id: "agents.access.addLabel",
+      defaultMessage: "Add people by name or public key",
+    },
+    searchOrPaste: {
+      id: "agents.access.searchOrPaste",
+      defaultMessage: "Search people or paste an npub",
+    },
+    paste: { id: "agents.access.paste", defaultMessage: "Paste an npub" },
+    add: { id: "agents.access.add", defaultMessage: "Add" },
+    allowedList: {
+      id: "agents.access.allowedList",
+      defaultMessage: "People who can send instructions",
+    },
+    removeName: {
+      id: "agents.access.removeName",
+      defaultMessage: "Remove {name}",
+    },
+    remove: { id: "agents.access.remove", defaultMessage: "Remove" },
+    noOneHosted: {
+      id: "agents.access.noOneHosted",
+      defaultMessage: "No one added yet.",
+    },
+    noOne: {
+      id: "agents.access.noOne",
+      defaultMessage: "No one added yet: only you can send instructions.",
+    },
+    channelMembersHosted: {
+      id: "agents.access.channelMembersHosted",
+      defaultMessage:
+        "Every member of a channel you choose, including people added to it later, can do everything this agent can: run commands, read and change its files, use its credentials and model budget, and search its knowledge bases. They can do it only inside that channel, by mentioning the agent. Whoever can add people to the channel can give that access. People who leave the channel lose it within seconds, without a restart.",
+    },
+    nobodyChosen: {
+      id: "agents.access.nobodyChosen",
+      defaultMessage: "Nobody is chosen yet: only you can send instructions.",
+    },
+    answerDms: {
+      id: "agents.access.answerDms",
+      defaultMessage: "Answer DMs from anyone",
+    },
+    dmWarning: {
+      id: "agents.access.dmWarning",
+      defaultMessage:
+        "Anyone who can send this agent a direct message can ask it for work.",
+    },
+    hostedNote: {
+      id: "agents.access.hostedNote",
+      defaultMessage:
+        "They ask by mentioning it in a channel it belongs to, and share its conversation there with you: a message of theirs can redirect what it is doing for you. It ignores their DMs, and only you can use its stop and reset commands or change its settings. Your other agents can always instruct it.",
+    },
+    restartNote: {
+      id: "agents.access.restartNote",
+      defaultMessage:
+        "Saving restarts the agent, which can interrupt its current task. People and channels you remove keep their access until it has restarted.",
+    },
+    visibleNote: {
+      id: "agents.access.visibleNote",
+      defaultMessage:
+        "The agent's instructions are visible to the people you authorize. Don't put secrets, internal paths or customer data in the instructions. When someone you authorize asks for something, the agent can only read and reply in the channel or DM where they asked; it can't run commands, read files, use its memory or change its settings for them.",
+    },
+    savedRestart: {
+      id: "agents.access.savedRestart",
+      defaultMessage: "Saved. The agent restarts to apply it.",
+    },
+    saved: { id: "agents.access.saved", defaultMessage: "Saved" },
+    cancel: { id: "agents.access.cancel", defaultMessage: "Cancel" },
+    notFound: {
+      id: "agents.access.notFound",
+      defaultMessage: "Can't be found, so it gives nobody access.",
+    },
+    dmNoAccess: {
+      id: "agents.access.dmNoAccess",
+      defaultMessage: "A direct message gives nobody access.",
+    },
+    notInChannel: {
+      id: "agents.access.notInChannel",
+      defaultMessage:
+        "The agent isn't in this channel, so it gives nobody access.",
+    },
+    channels: { id: "agents.access.channels", defaultMessage: "Channels" },
+    noChannels: {
+      id: "agents.access.noChannels",
+      defaultMessage:
+        "This agent isn't in any channels yet. Add it to a channel first.",
+    },
+    connectFirst: {
+      id: "agents.access.connectFirst",
+      defaultMessage: "Connect to the community to choose channels.",
+    },
+    noChannelChosen: {
+      id: "agents.access.noChannelChosen",
+      defaultMessage: "No channel chosen yet: only you can send instructions.",
+    },
+    searching: { id: "agents.access.searching", defaultMessage: "Searching…" },
+    results: { id: "agents.access.results", defaultMessage: "Search results" },
+    addName: { id: "agents.access.addName", defaultMessage: "Add {name}" },
+  }),
+);
 
 const noProfiles: ReadonlyMap<string, Profile> = new Map();
 const noSubscribe = () => () => {};
@@ -113,9 +280,7 @@ export function AgentAccessSettings({
   return guestTurns ? (
     <AccessEditor {...props} />
   ) : (
-    <OwnerOnlyAccess>
-      This agent type only takes instructions from its owner.
-    </OwnerOnlyAccess>
+    <OwnerOnlyAccess>{t(txt.ownerOnlyType)}</OwnerOnlyAccess>
   );
 }
 
@@ -178,11 +343,7 @@ export function HostedAgentAccess({
     [allowed, channels, offersChannels, save],
   );
   if (!allowed)
-    return (
-      <OwnerOnlyAccess>
-        This agent's server doesn't let other people send it instructions.
-      </OwnerOnlyAccess>
-    );
+    return <OwnerOnlyAccess>{t(txt.serverNoOthers)}</OwnerOnlyAccess>;
   return (
     <AccessEditor
       hosted
@@ -197,18 +358,10 @@ export function HostedAgentAccess({
 function OwnerOnlyAccess({ children }: { children: ReactNode }) {
   return (
     <div className="grid gap-4">
-      <InlineHeader title="Who can send instructions" />
-      <Field
-        label="Who can send instructions"
-        labelVisibility="hidden"
-        nativeLabel={false}
-      >
-        <RadioGroup
-          aria-label="Who can send instructions"
-          value="owner_only"
-          disabled
-        >
-          <Radio value="owner_only" variant="card" label="Only me" />
+      <InlineHeader title={t(txt.whoCan)} />
+      <Field label={t(txt.whoCan)} labelVisibility="hidden" nativeLabel={false}>
+        <RadioGroup aria-label={t(txt.whoCan)} value="owner_only" disabled>
+          <Radio value="owner_only" variant="card" label={t(txt.onlyMe)} />
         </RadioGroup>
       </Field>
       <p role="note" className="text-body-sm text-subtle">
@@ -290,7 +443,7 @@ function AccessEditor({
     if (draft.channels.includes(id)) return;
     const limit = hosted ? MAX_HOSTED_CHANNELS : MAX_ALLOWED;
     if (draft.channels.length >= limit) {
-      setChannelError(`You can choose at most ${limit} channels.`);
+      setChannelError(t(txt.maxChannels, { limit }));
       return;
     }
     edit({ ...draft, channels: [...draft.channels, id] });
@@ -298,18 +451,16 @@ function AccessEditor({
   const add = (key: string, profile?: Profile) => {
     setInputError("");
     if (key === agent.owner.toLowerCase()) {
-      setInputError(
-        "You can always send instructions; no need to add yourself.",
-      );
+      setInputError(t(txt.addYourself));
       return;
     }
     if (key === agent.pubkey) {
-      setInputError("An agent can't be added to its own list.");
+      setInputError(t(txt.ownList));
       return;
     }
     if (!draft.allowed.includes(key)) {
       if (draft.allowed.length >= MAX_ALLOWED) {
-        setInputError(`You can add at most ${MAX_ALLOWED} people.`);
+        setInputError(t(txt.maxPeople, { limit: MAX_ALLOWED }));
         return;
       }
       edit({ ...draft, allowed: [...draft.allowed, key] });
@@ -320,9 +471,7 @@ function AccessEditor({
   const addTyped = () => {
     const key = normalizePubkey(query);
     if (key) return add(key);
-    setInputError(
-      "Not a Nostr public key. Paste a full npub or hex key, or choose someone from the results.",
-    );
+    setInputError(t(txt.notKey));
   };
   const save = async () => {
     setSaving(true);
@@ -348,36 +497,30 @@ function AccessEditor({
         if (dirty && !saving) void save();
       }}
     >
-      <InlineHeader title="Who can send instructions" />
-      <Field
-        label="Who can send instructions"
-        labelVisibility="hidden"
-        nativeLabel={false}
-      >
+      <InlineHeader title={t(txt.whoCan)} />
+      <Field label={t(txt.whoCan)} labelVisibility="hidden" nativeLabel={false}>
         <RadioGroup
-          aria-label="Who can send instructions"
+          aria-label={t(txt.whoCan)}
           value={draft.mode}
           disabled={saving}
           onValueChange={(value) =>
             edit({ ...draft, mode: value as AgentAccessMode })
           }
         >
-          <Radio value="owner_only" variant="card" label="Only me" />
+          <Radio value="owner_only" variant="card" label={t(txt.onlyMe)} />
           <Radio
             value="allowlist"
             variant="card"
             label={
-              hosted && hostedChannels
-                ? "Me and people or channels I choose"
-                : "Me and people I choose"
+              hosted && hostedChannels ? t(txt.peopleOrChannels) : t(txt.people)
             }
           />
           {!hosted && (
             <Radio
               value="channels"
               variant="card"
-              label="Members of channels I choose"
-              description="Members of a chosen channel can ask the agent for work only inside that channel."
+              label={t(txt.channelMembers)}
+              description={t(txt.channelMembersHint)}
             />
           )}
         </RadioGroup>
@@ -385,17 +528,13 @@ function AccessEditor({
       {draft.mode === "allowlist" && (
         <>
           <p className="text-body-sm text-subtle">
-            {hosted
-              ? "People you add can do everything this agent can: run commands, read and change the files in its workspace, use its credentials and model budget, and search its knowledge bases. Only add people you trust with all of that."
-              : "People you add can make this agent act with its tools and access, such as files, terminal and connected accounts. Its tool permissions and approvals still apply. Only add people you trust."}
+            {hosted ? t(txt.peopleHosted) : t(txt.peopleLocal)}
           </p>
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1">
               <SearchField
-                label="Add people by name or public key"
-                placeholder={
-                  session ? "Search people or paste an npub" : "Paste an npub"
-                }
+                label={t(txt.addLabel)}
+                placeholder={session ? t(txt.searchOrPaste) : t(txt.paste)}
                 value={query}
                 disabled={saving}
                 error={inputError || undefined}
@@ -415,7 +554,7 @@ function AccessEditor({
               disabled={saving || !query.trim()}
               onClick={addTyped}
             >
-              Add
+              {t(txt.add)}
             </Button>
           </div>
           {session && (
@@ -427,10 +566,7 @@ function AccessEditor({
             />
           )}
           {draft.allowed.length ? (
-            <ul
-              aria-label="People who can send instructions"
-              className="grid gap-2"
-            >
+            <ul aria-label={t(txt.allowedList)} className="grid gap-2">
               {draft.allowed.map((key) => (
                 <PersonRow
                   key={key}
@@ -439,8 +575,8 @@ function AccessEditor({
                   picture={(profiles.get(key) ?? picked.get(key))?.picture}
                   action={
                     <IconButton
-                      aria-label={`Remove ${nameOf(key)}`}
-                      title="Remove"
+                      aria-label={t(txt.removeName, { name: nameOf(key) })}
+                      title={t(txt.remove)}
                       icon={<XIcon size={16} aria-hidden="true" />}
                       disabled={saving}
                       onClick={() =>
@@ -456,21 +592,13 @@ function AccessEditor({
             </ul>
           ) : (
             <p role="status" className="text-body-sm text-subtle">
-              {hosted
-                ? "No one added yet."
-                : "No one added yet: only you can send instructions."}
+              {hosted ? t(txt.noOneHosted) : t(txt.noOne)}
             </p>
           )}
           {hosted && hostedChannels && (
             <>
               <p className="text-body-sm text-subtle">
-                Every member of a channel you choose, including people added to
-                it later, can do everything this agent can: run commands, read
-                and change its files, use its credentials and model budget, and
-                search its knowledge bases. They can do it only inside that
-                channel, by mentioning the agent. Whoever can add people to the
-                channel can give that access. People who leave the channel lose
-                it within seconds, without a restart.
+                {t(txt.channelMembersHosted)}
               </p>
               <ChannelPicker
                 session={session}
@@ -485,7 +613,7 @@ function AccessEditor({
           )}
           {hosted && !next.allowed.length && !next.channels.length && (
             <p role="status" className="text-body-sm text-subtle">
-              Nobody is chosen yet: only you can send instructions.
+              {t(txt.nobodyChosen)}
             </p>
           )}
         </>
@@ -502,7 +630,7 @@ function AccessEditor({
       )}
       {!hosted && (
         <Switch
-          label="Answer DMs from anyone"
+          label={t(txt.answerDms)}
           checked={draft.dmFromAnyone}
           disabled={saving}
           onCheckedChange={(checked) =>
@@ -512,33 +640,22 @@ function AccessEditor({
       )}
       {draft.dmFromAnyone && (
         <p role="note" className="text-body-sm text-danger">
-          Anyone who can send this agent a direct message can ask it for work.
+          {t(txt.dmWarning)}
         </p>
       )}
       {hosted && draft.mode === "allowlist" && (
         <p role="note" className="text-body-sm text-subtle">
-          They ask by mentioning it in a channel it belongs to, and share its
-          conversation there with you: a message of theirs can redirect what it
-          is doing for you. It ignores their DMs, and only you can use its stop
-          and reset commands or change its settings. Your other agents can
-          always instruct it.
+          {t(txt.hostedNote)}
         </p>
       )}
       {hosted && dirty && (
         <p role="note" className="text-body-sm text-subtle">
-          Saving restarts the agent, which can interrupt its current task.
-          People and channels you remove keep their access until it has
-          restarted.
+          {t(txt.restartNote)}
         </p>
       )}
       {!hosted && (draft.mode !== "owner_only" || draft.dmFromAnyone) && (
         <p role="note" className="text-body-sm text-subtle">
-          The agent's instructions are visible to the people you authorize.
-          Don't put secrets, internal paths or customer data in the
-          instructions. When someone you authorize asks for something, the agent
-          can only read and reply in the channel or DM where they asked; it
-          can't run commands, read files, use its memory or change its settings
-          for them.
+          {t(txt.visibleNote)}
         </p>
       )}
       {saveError && (
@@ -548,7 +665,7 @@ function AccessEditor({
       )}
       {done && !dirty && (
         <p role="status" className="text-body-sm text-subtle">
-          {hosted ? "Saved. The agent restarts to apply it." : "Saved"}
+          {hosted ? t(txt.savedRestart) : t(txt.saved)}
         </p>
       )}
       <div className="flex items-center gap-2">
@@ -564,7 +681,7 @@ function AccessEditor({
               setSaveError("");
             }}
           >
-            Cancel
+            {t(txt.cancel)}
           </Button>
         )}
         <AgentSaveButton
@@ -627,10 +744,10 @@ function ChannelPicker({
           !hosted || list.status !== "ready"
             ? undefined
             : !item
-              ? "Can't be found, so it gives nobody access."
+              ? t(txt.notFound)
               : item.channelType === "dm" || item.channelType === "solo"
-                ? "A direct message gives nobody access."
-                : "The agent isn't in this channel, so it gives nobody access.";
+                ? t(txt.dmNoAccess)
+                : t(txt.notInChannel);
         return { id, name: names.get(id) ?? id, problem };
       });
     const all: { id: string; name: string; problem?: string | undefined }[] = [
@@ -642,7 +759,7 @@ function ChannelPicker({
   return (
     <>
       {options.length ? (
-        <ul aria-label="Channels" className="grid gap-2">
+        <ul aria-label={t(txt.channels)} className="grid gap-2">
           {options.map(({ id, name, problem }) => (
             <li key={id}>
               <Checkbox
@@ -659,9 +776,7 @@ function ChannelPicker({
         </ul>
       ) : (
         <p role="status" className="text-body-sm text-subtle">
-          {session
-            ? "This agent isn't in any channels yet. Add it to a channel first."
-            : "Connect to the community to choose channels."}
+          {session ? t(txt.noChannels) : t(txt.connectFirst)}
         </p>
       )}
       {error && (
@@ -671,7 +786,7 @@ function ChannelPicker({
       )}
       {!hosted && !chosen.length && options.length > 0 && (
         <p role="status" className="text-body-sm text-subtle">
-          No channel chosen yet: only you can send instructions.
+          {t(txt.noChannelChosen)}
         </p>
       )}
     </>
@@ -702,12 +817,12 @@ function SearchResults({
   if (search.loading)
     return (
       <p role="status" className="text-body-sm text-subtle">
-        Searching…
+        {t(txt.searching)}
       </p>
     );
   if (!people.length) return null;
   return (
-    <ul aria-label="Search results" className="grid gap-2">
+    <ul aria-label={t(txt.results)} className="grid gap-2">
       {people.map(({ pubkey, ...profile }) => (
         <PersonRow
           key={pubkey}
@@ -718,10 +833,10 @@ function SearchResults({
             <Button
               type="button"
               size="xs"
-              aria-label={`Add ${profile.name}`}
+              aria-label={t(txt.addName, { name: profile.name })}
               onClick={() => onAdd(pubkey, profile)}
             >
-              Add
+              {t(txt.add)}
             </Button>
           }
         />

@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { workflowLabel } from "../../features/relay/workflow-attribution";
 import { useChannelActivitySubscription } from "../../features/agents/use-channel-agent-activity";
 import { useIsPresent } from "motion/react";
@@ -41,10 +42,15 @@ import { shortRelativeTimestamp } from "../../shared/relative-timestamp";
 
 const workingDuration = (startedAt: number, now: number) => {
   const seconds = Math.max(0, Math.floor((now - startedAt) / 1000));
-  if (seconds < 60) return `${seconds}s`;
+  if (seconds < 60) return t(m["activity.sec"], { s: seconds });
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ${seconds % 60}s`;
-  return `${Math.floor(minutes / 60)}h ${minutes % 60}m ${seconds % 60}s`;
+  if (minutes < 60)
+    return t(m["activity.minSec"], { m: minutes, s: seconds % 60 });
+  return t(m["activity.hourMinSec"], {
+    h: Math.floor(minutes / 60),
+    m: minutes % 60,
+    s: seconds % 60,
+  });
 };
 const noSubscribe = () => () => {};
 
@@ -119,13 +125,13 @@ function ActivityRow({
       >
         <NavigationItem
           type="button"
-          aria-label={`Open unread ${noun} from ${name}: ${preview}`}
+          aria-label={t(m["activity.openUnread"], { noun, name, preview })}
           onClick={onOpen}
           icon={
             item.workflowOwnerId ? (
               <WorkflowAvatar
-                alt="Workflow"
-                fallback="Workflow"
+                alt={t(m["activity.workflow"])}
+                fallback={t(m["activity.workflow"])}
                 fallbackContent={<LightningIcon size={20} />}
                 shape="squircle"
               />
@@ -161,8 +167,8 @@ function ActivityRow({
           <IconButton
             size="toolbar"
             icon={<EnvelopeOpenIcon />}
-            aria-label={`Mark ${noun} from ${name} as read`}
-            title="Mark as read"
+            aria-label={t(m["activity.markNounRead"], { noun, name })}
+            title={t(m["activity.markRead"])}
             loading={pending}
             onClick={() => void markRead()}
           />
@@ -170,7 +176,7 @@ function ActivityRow({
       </div>
       {error && (
         <p className={styles.activityReadError} role="alert">
-          Could not mark this {noun} as read. Try again.
+          {t(m["activity.markFailed"], { noun })}
         </p>
       )}
     </>
@@ -348,35 +354,42 @@ export function ChannelActivityPopover({
         sideOffset={6}
         size="wide"
         padding="list"
-        aria-label={`Activity in ${channelName}`}
+        aria-label={t(m["activity.in"], { channelName })}
         finalFocus={() => !handoff.current}
       >
         {open && (
           <div className={activityStyles.activityList}>
             {stale && (
-              <p className={styles.activityStale}>May be out of date</p>
+              <p className={styles.activityStale}>{t(m["activity.stale"])}</p>
             )}
             {activeAgents.length > 0 && (
-              <section aria-label="Agents working now">
+              <section aria-label={t(m["activity.agentsWorking"])}>
                 <h2 className={activityStyles.activitySectionLabel}>
-                  Working now
+                  {t(m["activity.workingNow"])}
                 </h2>
                 {activeAgents.map((agent, index) => {
                   const profile = agentProfiles?.get(agent);
-                  const name = profile?.name ?? keyLabels.get(agent) ?? "Agent";
+                  const name =
+                    profile?.name ??
+                    keyLabels.get(agent) ??
+                    t(m["activity.agent"]);
                   const { messageId, startedAt, label } = details[index] ?? {};
                   return (
                     <AgentActivityRow
                       key={agent}
                       name={name}
                       picture={avatarMedia(profile?.picture, session.media)}
-                      status={label ?? "Working"}
+                      status={label ?? t(m["activity.working"])}
                       meta={
                         startedAt === undefined
                           ? "—"
                           : workingDuration(startedAt, now)
                       }
-                      openLabel={`Open ${messageId ? "thread" : "conversation"} for ${name} in ${channelName}`}
+                      openLabel={t(m["activity.openFor"], {
+                        kind: messageId ? "thread" : "conversation",
+                        name,
+                        channelName,
+                      })}
                       onOpen={() => {
                         close();
                         onOpenWorkingAgent?.(channelId, agent, messageId);
@@ -395,9 +408,9 @@ export function ChannelActivityPopover({
               </section>
             )}
             {mentions.length > 0 && (
-              <section aria-label="Mentions">
+              <section aria-label={t(m["activity.mentions"])}>
                 <h2 className={activityStyles.activitySectionLabel}>
-                  Mentions
+                  {t(m["activity.mentions"])}
                 </h2>
                 {mentions.map((mention) => (
                   <ActivityRow
@@ -427,9 +440,9 @@ export function ChannelActivityPopover({
               </section>
             )}
             {items.length > 0 && (
-              <section aria-label="Unread threads">
+              <section aria-label={t(m["activity.unreadThreads"])}>
                 <h2 className={activityStyles.activitySectionLabel}>
-                  Unread threads
+                  {t(m["activity.unreadThreads"])}
                 </h2>
                 {items.map((item) => (
                   <ActivityRow

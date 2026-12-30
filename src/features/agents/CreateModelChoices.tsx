@@ -1,5 +1,17 @@
 import { Button } from "../../shared/design-system/ui/Button";
 import { ModelPicker, type ModelChoice } from "./ModelPicker";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    tryAgain: {
+      id: "agents.createModelChoices.tryAgain",
+      defaultMessage: "Try again",
+    },
+  }),
+);
 
 /** Compact model field; catalogs and config changes stay with the type. */
 export function CreateModelChoices({
@@ -57,7 +69,7 @@ export function CreateModelChoices({
         />
         {error && retry && (
           <Button size="sm" disabled={loading || disabled} onClick={retry}>
-            Try again
+            {t(txt.tryAgain)}
           </Button>
         )}
       </div>

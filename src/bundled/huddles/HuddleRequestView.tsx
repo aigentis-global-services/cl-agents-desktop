@@ -7,6 +7,27 @@ import type { HuddleAction, HuddleView } from "../../features/huddle/window";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import styles from "./Huddles.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    incoming: {
+      id: "huddles.incomingRequest",
+      defaultMessage: "Incoming Huddle request",
+    },
+    minimize: {
+      id: "huddles.minimizeRequest",
+      defaultMessage: "Minimize Huddle request",
+    },
+    cancel: { id: "huddles.cancel", defaultMessage: "Cancel" },
+    decline: { id: "huddles.decline", defaultMessage: "Decline" },
+    someone: { id: "huddles.someone", defaultMessage: "Someone" },
+    join: { id: "huddles.join", defaultMessage: "Join" },
+    calling: { id: "huddles.isCalling", defaultMessage: "is calling" },
+  }),
+);
 
 export function HuddleRequestView({
   view,
@@ -24,7 +45,7 @@ export function HuddleRequestView({
     <main
       ref={focus.requestRef}
       className={`${styles.window} ${styles.requestWindow}`}
-      aria-label="Incoming Huddle request"
+      aria-label={activeIntl().formatMessage(messages.incoming)}
     >
       <ProfileBackdrop src={caller?.picture} />
       <header className={styles.windowHeader}>
@@ -33,7 +54,7 @@ export function HuddleRequestView({
             size="large"
             shape="round"
             variant="ghost"
-            aria-label="Minimize Huddle request"
+            aria-label={activeIntl().formatMessage(messages.minimize)}
             onClick={() => act("minimize")}
             icon={<HuddleMinimizeIcon />}
           />
@@ -83,8 +104,16 @@ export function HuddleRequestView({
               size="large"
               shape="round"
               variant="glass"
-              aria-label={view.phase === "connecting" ? "Cancel" : "Decline"}
-              title={view.phase === "connecting" ? "Cancel" : "Decline"}
+              aria-label={
+                view.phase === "connecting"
+                  ? activeIntl().formatMessage(messages.cancel)
+                  : activeIntl().formatMessage(messages.decline)
+              }
+              title={
+                view.phase === "connecting"
+                  ? activeIntl().formatMessage(messages.cancel)
+                  : activeIntl().formatMessage(messages.decline)
+              }
               ref={focus.cancel}
               onClick={() => act("decline")}
               icon={<PhoneEndIcon className="text-call-leave" />}
@@ -93,19 +122,21 @@ export function HuddleRequestView({
           <p className={`${styles.requestTitle} text-body-strong text-primary`}>
             <span
               className={styles.requestName}
-              title={caller?.name ?? "Someone"}
+              title={
+                caller?.name ?? activeIntl().formatMessage(messages.someone)
+              }
             >
-              {caller?.name ?? "Someone"}
+              {caller?.name ?? activeIntl().formatMessage(messages.someone)}
             </span>{" "}
-            <span>is calling</span>
+            <span>{activeIntl().formatMessage(messages.calling)}</span>
           </p>
           <div className={styles.requestAction}>
             <IconButton
               size="large"
               shape="round"
               variant="glass"
-              aria-label="Join"
-              title="Join"
+              aria-label={activeIntl().formatMessage(messages.join)}
+              title={activeIntl().formatMessage(messages.join)}
               data-huddle-join=""
               disabled={view.phase === "connecting"}
               onClick={() => {

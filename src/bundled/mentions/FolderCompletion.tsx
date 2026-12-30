@@ -11,6 +11,18 @@ import type {
   ComposerCompletionProps,
 } from "../../features/conversation/contracts";
 import { useHeldListing } from "./held-listing";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    folder: {
+      id: "mentions.localFolder",
+      defaultMessage: "Local folder · {path}",
+    },
+  }),
+);
 
 /** `!` after a boundary, as `@` mentions are matched, once a query character
  * follows it. A bare `!` or one followed by a space is prose, and `![` starts
@@ -74,7 +86,9 @@ export function FolderCompletion({
       .map((folder) => ({
         id: `folder:${folder.path}`,
         label: folder.name,
-        detail: `Local folder · ${folder.displayPath}`,
+        detail: activeIntl().formatMessage(messages.folder, {
+          path: folder.displayPath,
+        }),
         edit: {
           token: {
             kind: "folder" as const,

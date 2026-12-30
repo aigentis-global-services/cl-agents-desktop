@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { useState } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import type { useTemplateAgents } from "./useTemplateAgents";
@@ -13,12 +14,12 @@ export function TemplateAgentsStatus({
   if (setup.checking && !retrying)
     return (
       <p role="status" className="text-secondary">
-        Checking this template’s agents…
+        {t(m["agentsStatus.checking"])}
       </p>
     );
   return (
     <div role="alert" className="flex items-center gap-2 text-secondary">
-      <span>This template’s agents couldn’t be checked.</span>
+      <span>{t(m["agentsStatus.failed"])}</span>
       <Button
         variant="ghost"
         loading={retrying}
@@ -27,7 +28,7 @@ export function TemplateAgentsStatus({
           void setup.retry().finally(() => setRetrying(false));
         }}
       >
-        Retry
+        {t(m["agentsStatus.retry"])}
       </Button>
     </div>
   );

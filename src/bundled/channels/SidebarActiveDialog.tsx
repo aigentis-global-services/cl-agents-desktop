@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { useState, useRef, type RefObject } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
@@ -10,7 +11,7 @@ const PRESET_DAYS = [1, 3, 7, 30, 90];
 
 export function activeWindowLabel(seconds = DEFAULT_ACTIVE_WINDOW_SECONDS) {
   const days = seconds / 86400;
-  return `${days} ${days === 1 ? "day" : "days"}`;
+  return t(m["activeWindow.days"], { days });
 }
 
 /** A draft stays local until Apply; a failed save keeps the entered values. */
@@ -50,7 +51,7 @@ export function SidebarActiveDialog({
     <Dialog
       size="compact"
       open
-      title="Active in the last"
+      title={t(m["activeDialog.title"])}
       footerGap="compact"
       onOpenChange={(open) => !open && close()}
       preventClose={pending}
@@ -63,25 +64,29 @@ export function SidebarActiveDialog({
       actions={
         <>
           <Button disabled={pending} onClick={close}>
-            Cancel
+            {t(m["common.cancel"])}
           </Button>
           <Button
             variant="prominent"
             loading={pending}
             onClick={() => void submit()}
           >
-            Apply
+            {t(m["common.apply"])}
           </Button>
         </>
       }
     >
       <div ref={form} className={styles.form}>
-        <Field label="Time frame" labelVisibility="hidden" nativeLabel={false}>
+        <Field
+          label={t(m["activeDialog.timeFrame"])}
+          labelVisibility="hidden"
+          nativeLabel={false}
+        >
           <RadioGroup
             value={preset}
             onValueChange={setPreset}
             disabled={pending}
-            aria-label="Time frame"
+            aria-label={t(m["activeDialog.timeFrame"])}
           >
             <div className={styles.presets}>
               {PRESET_DAYS.map((days) => (
@@ -102,7 +107,7 @@ export function SidebarActiveDialog({
         )}
         {pending && (
           <p role="status" className="sr-only">
-            Saving filter and waiting for confirmation…
+            {t(m["activeDialog.saving"])}
           </p>
         )}
       </div>

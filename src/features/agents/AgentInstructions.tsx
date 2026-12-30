@@ -1,7 +1,18 @@
 import { Field } from "../../shared/design-system/ui/Field";
 import { Textarea } from "../../shared/design-system/ui/Textarea";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
 
-const EXAMPLE = "Help me plan my week and prioritize tasks.";
+const txt = plain(
+  defineMessages({
+    example: {
+      id: "agents.instructions.example",
+      defaultMessage: "Help me plan my week and prioritize tasks.",
+    },
+    label: { id: "agents.instructions.label", defaultMessage: "Instructions" },
+  }),
+);
 
 export function AgentInstructions({
   value,
@@ -17,13 +28,13 @@ export function AgentInstructions({
   creation?: boolean;
 }) {
   return (
-    <Field label="Instructions" description={description} optional={creation}>
+    <Field label={t(txt.label)} description={description} optional={creation}>
       <Textarea
         appearance="outlined"
         rows={creation ? 4 : 8}
         value={value}
         disabled={disabled}
-        placeholder={EXAMPLE}
+        placeholder={t(txt.example)}
         onChange={(event) => onChange(event.target.value)}
       />
     </Field>

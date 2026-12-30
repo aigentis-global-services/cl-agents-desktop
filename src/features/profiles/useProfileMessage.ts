@@ -2,6 +2,18 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { canMessageAgent } from "../agents/choices";
 import { messagePersonLink } from "../direct-messages/message-person";
 import type { RelaySession } from "../relay/session";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    openFailed: {
+      id: "profiles.message.openFailed",
+      defaultMessage: "Could not open the conversation. Try again.",
+    },
+  }),
+);
 
 const noSubscribe = () => () => {};
 
@@ -69,7 +81,7 @@ export function useProfileMessage({
         setError(
           reason instanceof Error
             ? reason.message
-            : "Could not open the conversation. Try again.",
+            : activeIntl().formatMessage(copy.openFailed),
         );
     } finally {
       if (attempt.current === controller) attempt.current = null;

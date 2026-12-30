@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import { viewerMember } from "../../features/relay/membership";
 import { useContext, useLayoutEffect, useSyncExternalStore } from "react";
 import { channelIcon } from "../../features/channels/channel-icon";
@@ -158,8 +159,8 @@ export function ChannelCompletion({
           (char) => `%${char.charCodeAt(0).toString(16)}`,
         );
         const detail = [
-          channel.private ? "Private channel" : "",
-          member ? "" : "Not joined",
+          channel.private ? t(m["completion.private"]) : "",
+          member ? "" : t(m["completion.notJoined"]),
           duplicate ? channel.id : "",
         ]
           .filter(Boolean)
@@ -185,18 +186,18 @@ export function ChannelCompletion({
         };
       };
       const status = list.error
-        ? "Could not refresh channels."
+        ? t(m["completion.refreshFailed"])
         : !shown.length && settling
-          ? "Loading channels…"
+          ? t(m["completion.loading"])
           : searching
-            ? "Searching open channels…"
+            ? t(m["completion.searching"])
             : error
-              ? "Could not search open channels."
+              ? t(m["completion.searchFailed"])
               : mine.length + others.length > room
-                ? "Keep typing to narrow the list."
+                ? t(m["completion.narrow"])
                 : // Prose stays silent: the note joins rows already shown.
                   partial && shown.length && !others.length
-                  ? "Only the newest open channels were searched."
+                  ? t(m["completion.newest"])
                   : undefined;
       const retry = list.error
         ? session.channels.refreshList &&
@@ -210,7 +211,7 @@ export function ChannelCompletion({
             ({ section }): CompletionSuggestion => ({
               id: `workspace:${section.id}`,
               label: section.name,
-              detail: "Workspace",
+              detail: t(m["completion.workspace"]),
               preview: <Cube3dSphereIcon size={22} />,
               edit: workspaceEdit(section.id),
               canSelect: () =>

@@ -1,6 +1,155 @@
 import { toolTitle } from "../../colmenis-mcp/tool-titles";
 import type { AgentSessionAssociation } from "./session-admission";
 import type { MentionRefusal } from "./owner-attestation";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    cantRetry: {
+      id: "agents.localActivity.cantRetry",
+      defaultMessage: "This request can't be retried",
+    },
+    couldntFinish: {
+      id: "agents.localActivity.couldntFinish",
+      defaultMessage: "Could not finish this request",
+    },
+    continued: {
+      id: "agents.localActivity.continued",
+      defaultMessage: "Continued on a later message",
+    },
+    stopped: { id: "agents.localActivity.stopped", defaultMessage: "Stopped" },
+    waiting: {
+      id: "agents.localActivity.waiting",
+      defaultMessage: "Received · waiting to start",
+    },
+    starting: {
+      id: "agents.localActivity.starting",
+      defaultMessage: "Starting",
+    },
+    finished: {
+      id: "agents.localActivity.finished",
+      defaultMessage: "Finished",
+    },
+    verbRun: {
+      id: "agents.localActivity.verbRun",
+      defaultMessage: "Running a command",
+    },
+    verbRead: {
+      id: "agents.localActivity.verbRead",
+      defaultMessage: "Reading a file",
+    },
+    verbWrite: {
+      id: "agents.localActivity.verbWrite",
+      defaultMessage: "Writing a file",
+    },
+    verbEdit: {
+      id: "agents.localActivity.verbEdit",
+      defaultMessage: "Editing a file",
+    },
+    verbNotebook: {
+      id: "agents.localActivity.verbNotebook",
+      defaultMessage: "Editing a notebook",
+    },
+    verbGrep: {
+      id: "agents.localActivity.verbGrep",
+      defaultMessage: "Searching files",
+    },
+    verbGlob: {
+      id: "agents.localActivity.verbGlob",
+      defaultMessage: "Finding files",
+    },
+    verbFetch: {
+      id: "agents.localActivity.verbFetch",
+      defaultMessage: "Reading a web page",
+    },
+    verbSearch: {
+      id: "agents.localActivity.verbSearch",
+      defaultMessage: "Searching the web",
+    },
+    verbTask: {
+      id: "agents.localActivity.verbTask",
+      defaultMessage: "Running a subtask",
+    },
+    verbPlan: {
+      id: "agents.localActivity.verbPlan",
+      defaultMessage: "Updating its plan",
+    },
+    verbThink: {
+      id: "agents.localActivity.verbThink",
+      defaultMessage: "Thinking",
+    },
+    verbReply: {
+      id: "agents.localActivity.verbReply",
+      defaultMessage: "Writing a reply",
+    },
+    running: {
+      id: "agents.localActivity.running",
+      defaultMessage: "Running {target}",
+    },
+    reading: {
+      id: "agents.localActivity.reading",
+      defaultMessage: "Reading {target}",
+    },
+    writing: {
+      id: "agents.localActivity.writing",
+      defaultMessage: "Writing {target}",
+    },
+    editing: {
+      id: "agents.localActivity.editing",
+      defaultMessage: "Editing {target}",
+    },
+    searchingFor: {
+      id: "agents.localActivity.searchingFor",
+      defaultMessage: "Searching for {target}",
+    },
+    listing: {
+      id: "agents.localActivity.listing",
+      defaultMessage: "Listing files in {target}",
+    },
+    viewing: {
+      id: "agents.localActivity.viewing",
+      defaultMessage: "Viewing {target}",
+    },
+    finding: {
+      id: "agents.localActivity.finding",
+      defaultMessage: "Finding {target}",
+    },
+    searchingWeb: {
+      id: "agents.localActivity.searchingWeb",
+      defaultMessage: "Searching the web for {target}",
+    },
+    subagent: {
+      id: "agents.localActivity.subagent",
+      defaultMessage: "Subagent · {target}",
+    },
+    sending: {
+      id: "agents.localActivity.sending",
+      defaultMessage: "Sending a message",
+    },
+    readingConversation: {
+      id: "agents.localActivity.readingConversation",
+      defaultMessage: "Reading the conversation",
+    },
+    listingFiles: {
+      id: "agents.localActivity.listingFiles",
+      defaultMessage: "Listing files",
+    },
+    viewingImage: {
+      id: "agents.localActivity.viewingImage",
+      defaultMessage: "Viewing an image",
+    },
+    compacting: {
+      id: "agents.localActivity.compacting",
+      defaultMessage: "Compacting its context",
+    },
+    stepTarget: {
+      id: "agents.localActivity.stepTarget",
+      defaultMessage: "{name} · {target}",
+    },
+  }),
+);
 
 export const REPLY_CORRELATION_MS = 120_000;
 
@@ -220,7 +369,7 @@ export function createLocalAgentActivity() {
         )
           return retry();
       }
-      throw new Error("This request can't be retried");
+      throw new Error(t(txt.cantRetry));
     },
   };
   return {
@@ -664,9 +813,7 @@ export function createLocalAgentActivity() {
           if (accepted) capture("handoff");
           update(
             result.stopped ? "stopped" : result.ok ? "done" : "error",
-            result.ok
-              ? undefined
-              : result.error || "Could not finish this request",
+            result.ok ? undefined : result.error || t(txt.couldntFinish),
           );
         },
         /** Moves the work to where its turn was placed: the thread on `root`,
@@ -794,79 +941,79 @@ export function localActivity(
 export function localWorkLabel(
   row: Pick<LocalWork, "state" | "error" | "step" | "notice">,
 ) {
-  if (row.state === "superseded") return "Continued on a later message";
-  if (row.state === "stopped") return "Stopped";
+  if (row.state === "superseded") return t(txt.continued);
+  if (row.state === "stopped") return t(txt.stopped);
   return row.state === "waiting"
-    ? "Received · waiting to start"
+    ? t(txt.waiting)
     : row.state === "working"
       ? row.step
         ? stepText(row.step)
-        : "Starting"
+        : t(txt.starting)
       : row.state === "error"
         ? // A failure keeps how its turn ran, such as without its gateway.
-          [row.error || "Could not finish this request", row.notice]
+          [row.error || t(txt.couldntFinish), row.notice]
             .filter(Boolean)
             .join(" · ")
-        : "Finished";
+        : t(txt.finished);
 }
 
 /** Fallback phrases for steps without a target. No model rewrites harness text. */
-const verbs: Record<string, string> = {
-  Bash: "Running a command",
-  Shell: "Running a command",
-  Read: "Reading a file",
-  Write: "Writing a file",
-  Edit: "Editing a file",
-  MultiEdit: "Editing a file",
-  NotebookEdit: "Editing a notebook",
-  Grep: "Searching files",
-  Glob: "Finding files",
-  WebFetch: "Reading a web page",
-  WebSearch: "Searching the web",
-  Task: "Running a subtask",
-  Agent: "Running a subtask",
-  TodoWrite: "Updating its plan",
-  Thinking: "Thinking",
-  "Writing reply": "Writing a reply",
+const verbs: Record<string, () => string> = {
+  Bash: () => t(txt.verbRun),
+  Shell: () => t(txt.verbRun),
+  Read: () => t(txt.verbRead),
+  Write: () => t(txt.verbWrite),
+  Edit: () => t(txt.verbEdit),
+  MultiEdit: () => t(txt.verbEdit),
+  NotebookEdit: () => t(txt.verbNotebook),
+  Grep: () => t(txt.verbGrep),
+  Glob: () => t(txt.verbGlob),
+  WebFetch: () => t(txt.verbFetch),
+  WebSearch: () => t(txt.verbSearch),
+  Task: () => t(txt.verbTask),
+  Agent: () => t(txt.verbTask),
+  TodoWrite: () => t(txt.verbPlan),
+  Thinking: () => t(txt.verbThink),
+  "Writing reply": () => t(txt.verbReply),
 };
 /** Readable "doing what" wording. Fixed lookup over the harness's own tool
  * names and targets; Claude's command descriptions are already plain English. */
 const readable: Record<string, (target: string) => string> = {
-  Bash: (t) => t,
-  Shell: (t) => `Running ${t}`,
-  Read: (t) => `Reading ${t}`,
-  Write: (t) => `Writing ${t}`,
-  Edit: (t) => `Editing ${t}`,
-  MultiEdit: (t) => `Editing ${t}`,
-  NotebookEdit: (t) => `Editing ${t}`,
-  Grep: (t) => `Searching for ${t}`,
-  ListFiles: (t) => `Listing files in ${t}`,
-  ImageView: (t) => `Viewing ${t}`,
-  Glob: (t) => `Finding ${t}`,
-  WebFetch: (t) => `Reading ${t}`,
-  WebSearch: (t) => `Searching the web for ${t}`,
-  Task: (t) => `Subagent · ${t}`,
-  Agent: (t) => `Subagent · ${t}`,
+  Bash: (target) => target,
+  Shell: (target) => t(txt.running, { target }),
+  Read: (target) => t(txt.reading, { target }),
+  Write: (target) => t(txt.writing, { target }),
+  Edit: (target) => t(txt.editing, { target }),
+  MultiEdit: (target) => t(txt.editing, { target }),
+  NotebookEdit: (target) => t(txt.editing, { target }),
+  Grep: (target) => t(txt.searchingFor, { target }),
+  ListFiles: (target) => t(txt.listing, { target }),
+  ImageView: (target) => t(txt.viewing, { target }),
+  Glob: (target) => t(txt.finding, { target }),
+  WebFetch: (target) => t(txt.reading, { target }),
+  WebSearch: (target) => t(txt.searchingWeb, { target }),
+  Task: (target) => t(txt.subagent, { target }),
+  Agent: (target) => t(txt.subagent, { target }),
 };
-const untargeted: Record<string, string> = {
-  send: "Sending a message",
-  send_message: "Sending a message",
-  read: "Reading the conversation",
-  TodoWrite: "Updating its plan",
-  ListFiles: "Listing files",
-  ImageView: "Viewing an image",
-  Compacting: "Compacting its context",
+const untargeted: Record<string, () => string> = {
+  send: () => t(txt.sending),
+  send_message: () => t(txt.sending),
+  read: () => t(txt.readingConversation),
+  TodoWrite: () => t(txt.verbPlan),
+  ListFiles: () => t(txt.listingFiles),
+  ImageView: () => t(txt.viewingImage),
+  Compacting: () => t(txt.compacting),
 };
 export function stepText(step: WorkStep) {
   const phrase = step.target && readable[step.tool];
   if (phrase && step.target) return phrase(step.target);
   const known = untargeted[step.tool] ?? verbs[step.tool];
-  if (known) return known;
+  if (known) return known();
   // A Colmenis tool's bare name is the same string as another server's `search`
   // or a harness's own file `edit`, so only a step its harness identified as
   // Colmenis is titled. Any other shows the name as reported.
   const name =
     (step.origin === "colmenis" ? toolTitle(step.tool) : undefined) ??
     step.tool;
-  return step.target ? `${name} · ${step.target}` : name;
+  return step.target ? t(txt.stepTarget, { name, target: step.target }) : name;
 }

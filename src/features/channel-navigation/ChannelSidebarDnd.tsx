@@ -1,3 +1,4 @@
+import { m, t } from "./messages";
 import {
   DndContext,
   DragOverlay,
@@ -207,7 +208,7 @@ function CreateSectionDropTarget({ available }: { available: boolean }) {
           data-drop-target={isOver || undefined}
         >
           <PlusIcon size={24} />
-          <span>Add to new workspace</span>
+          <span>{t(m["dnd.addToNew"])}</span>
         </div>
       </motion.div>
     </div>

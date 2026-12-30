@@ -1,4 +1,40 @@
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    desktop: {
+      id: "notifications.platform.desktop",
+      defaultMessage: "Desktop notifications",
+    },
+    stopped: {
+      id: "notifications.platform.stopped",
+      defaultMessage: "Desktop notifications have stopped",
+    },
+    tooMany: {
+      id: "notifications.platform.tooMany",
+      defaultMessage: "Too many active desktop notifications (maximum 128)",
+    },
+    unavailable: {
+      id: "notifications.platform.unavailable",
+      defaultMessage: "Native notifications unavailable in this build",
+    },
+    browser: {
+      id: "notifications.platform.browser",
+      defaultMessage: "Browser notifications",
+    },
+    notGranted: {
+      id: "notifications.platform.notGranted",
+      defaultMessage: "Notification permission is not granted",
+    },
+    cannotDisplay: {
+      id: "notifications.platform.cannotDisplay",
+      defaultMessage: "The browser could not display a notification.",
+    },
+  }),
+);
 
 export type NotificationPermissionState =
   | NotificationPermission
@@ -42,7 +78,7 @@ export function createNotifications(): NotificationPlatform {
   };
   const macOS = /Mac/i.test(globalThis.navigator?.platform ?? "");
   return {
-    label: "Desktop notifications",
+    label: activeIntl().formatMessage(copy.desktop),
     systemManaged: !macOS,
     requestsAutomatically: macOS,
     // macOS uses Dock's UNUserNotificationCenter authorization source. Other
@@ -56,11 +92,11 @@ export function createNotifications(): NotificationPlatform {
         ? invoke<NotificationPermission>("request_notification_access")
         : Promise.resolve("unknown"),
     async show(item, activate, failed) {
-      if (disposed) throw new Error("Desktop notifications have stopped");
+      if (disposed) throw new Error(activeIntl().formatMessage(copy.stopped));
       // Native admission explicitly returns the ID it withdrew. Match that ID,
       // not local insertion order: a webview reload can leave older native cards.
       if (!macOS && active.size >= 128)
-        throw new Error("Too many active desktop notifications (maximum 128)");
+        throw new Error(activeIntl().formatMessage(copy.tooMany));
       const channel = new Channel<DesktopResponse>((response) => {
         if (disposed || response.id !== item.id || !active.has(item.id)) return;
         release(item.id, channel);
@@ -114,14 +150,14 @@ export function createBrowserNotifications(
   }
   return {
     label: isTauri()
-      ? "Native notifications unavailable in this build"
-      : "Browser notifications",
+      ? activeIntl().formatMessage(copy.unavailable)
+      : activeIntl().formatMessage(copy.browser),
     permission: async () => api?.permission ?? "unsupported",
     requestPermission: () =>
       api ? api.requestPermission() : Promise.resolve("unsupported"),
     async show(item, activate, failed) {
       if (api?.permission !== "granted")
-        throw new Error("Notification permission is not granted");
+        throw new Error(activeIntl().formatMessage(copy.notGranted));
       // Closing the oldest presentation also retires its callback; never strand
       // an open banner by independently evicting its only navigation target.
       if (active.size >= 128) {
@@ -144,7 +180,7 @@ export function createBrowserNotifications(
       notification.onclose = () => release(item.id, notification);
       notification.onerror = () => {
         retire(item.id, notification);
-        failed(new Error("The browser could not display a notification."));
+        failed(new Error(activeIntl().formatMessage(copy.cannotDisplay)));
       };
     },
     dispose() {

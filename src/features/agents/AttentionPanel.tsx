@@ -3,11 +3,27 @@ import { AtIcon, EyeIcon, TimerIcon } from "../../shared/design-system/icons";
 import {
   attentionOf,
   describeWatch,
-  plural,
   type ChannelChoice,
   type Watch,
 } from "./attention";
 import type { Agent } from "./service";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { t } from "./text";
+
+const txt = plain(
+  defineMessages({
+    mentions: {
+      id: "agents.attentionPanel.mentions",
+      defaultMessage: "Mentions",
+    },
+    paused: {
+      id: "agents.attentionPanel.paused",
+      defaultMessage:
+        "{count, plural, one {# paused watch} other {# paused watches}}",
+    },
+  }),
+);
 
 const watchIcon = (watch: Watch) =>
   watch.type === "timer" ? (
@@ -30,7 +46,7 @@ export function AttentionSummary({
   return (
     <ul className="m-0 grid list-none gap-1.5 p-0 text-body-sm">
       <li className="flex items-center gap-2">
-        <AtIcon size={14} aria-hidden="true" /> Mentions
+        <AtIcon size={14} aria-hidden="true" /> {t(txt.mentions)}
       </li>
       {on.map((object) => (
         <li key={object.slug} className="flex min-w-0 items-center gap-2">
@@ -41,7 +57,7 @@ export function AttentionSummary({
         </li>
       ))}
       {paused > 0 && (
-        <li className="text-secondary">{plural(paused, "paused watch")}</li>
+        <li className="text-secondary">{t(txt.paused, { count: paused })}</li>
       )}
     </ul>
   );

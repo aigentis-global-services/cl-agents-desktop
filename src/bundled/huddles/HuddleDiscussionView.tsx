@@ -10,6 +10,60 @@ import { EmptyState } from "../../shared/design-system/ui/EmptyState";
 import { ChatCircleIcon, FileTextIcon } from "../../shared/design-system/icons";
 
 import styles from "./HuddleDiscussion.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    conversation: {
+      id: "huddles.conversation",
+      defaultMessage: "Huddle conversation",
+    },
+    thread: { id: "huddles.tabThread", defaultMessage: "Thread" },
+    transcript: {
+      id: "huddles.tabTranscript",
+      defaultMessage: "Live transcript",
+    },
+    noTranscript: {
+      id: "huddles.noTranscript",
+      defaultMessage: "No live transcript",
+    },
+    messages: { id: "huddles.messages", defaultMessage: "Huddle messages" },
+    latest: {
+      id: "huddles.latest200",
+      defaultMessage: "Showing the latest 200 messages.",
+    },
+    earlier: {
+      id: "huddles.loadEarlier",
+      defaultMessage: "Load earlier messages",
+    },
+    loading: {
+      id: "huddles.loadingConversation",
+      defaultMessage: "Loading conversation…",
+    },
+    none: { id: "huddles.noMessages", defaultMessage: "No messages yet" },
+    unknownDelivery: {
+      id: "huddles.deliveryUnconfirmed",
+      defaultMessage:
+        "Delivery hasn’t been confirmed. Retry sends the same message.",
+    },
+    notDelivered: {
+      id: "huddles.notDelivered",
+      defaultMessage: "Message wasn’t delivered.",
+    },
+    retry: { id: "huddles.retry", defaultMessage: "Retry" },
+    discard: { id: "huddles.discard", defaultMessage: "Discard" },
+    readOnly: {
+      id: "huddles.readOnly",
+      defaultMessage: "This Huddle conversation is read-only.",
+    },
+    image: {
+      id: "huddles.imageAttachment",
+      defaultMessage: "Image attachment",
+    },
+  }),
+);
 
 export function HuddleDiscussionView({
   discussion,
@@ -54,15 +108,19 @@ export function HuddleDiscussionView({
     <div className={styles.discussion}>
       <div className={styles.tabs}>
         <Tabs
-          label="Huddle conversation"
+          label={activeIntl().formatMessage(messages.conversation)}
           variant="panel"
           value={tab}
           onValueChange={setTab}
           items={[
-            { value: "thread", label: "Thread", panelId: `${panelId}-thread` },
+            {
+              value: "thread",
+              label: activeIntl().formatMessage(messages.thread),
+              panelId: `${panelId}-thread`,
+            },
             {
               value: "transcript",
-              label: "Live transcript",
+              label: activeIntl().formatMessage(messages.transcript),
               panelId: `${panelId}-transcript`,
             },
           ]}
@@ -75,7 +133,10 @@ export function HuddleDiscussionView({
         hidden={tab !== "transcript"}
         className={styles.messages}
       >
-        <EmptyState icon={<FileTextIcon />} title="No live transcript" />
+        <EmptyState
+          icon={<FileTextIcon />}
+          title={activeIntl().formatMessage(messages.noTranscript)}
+        />
       </div>
       <div
         role="tabpanel"
@@ -89,7 +150,7 @@ export function HuddleDiscussionView({
           tabIndex={-1}
           className={styles.messages}
           role="log"
-          aria-label="Huddle messages"
+          aria-label={activeIntl().formatMessage(messages.messages)}
           onScroll={(e) => {
             const el = e.currentTarget;
             following.current =
@@ -97,20 +158,25 @@ export function HuddleDiscussionView({
           }}
         >
           {discussion.historyLimited && (
-            <p className={styles.notice}>Showing the latest 200 messages.</p>
+            <p className={styles.notice}>
+              {activeIntl().formatMessage(messages.latest)}
+            </p>
           )}
           {discussion.hasMore && (
             <Button size="sm" onClick={older}>
-              Load earlier messages
+              {activeIntl().formatMessage(messages.earlier)}
             </Button>
           )}
           {!discussion.rows.length &&
             (discussion.status === "loading" ? (
               <p className={styles.empty} role="status">
-                Loading conversation…
+                {activeIntl().formatMessage(messages.loading)}
               </p>
             ) : discussion.status === "ready" && !discussion.error ? (
-              <EmptyState icon={<ChatCircleIcon />} title="No messages yet" />
+              <EmptyState
+                icon={<ChatCircleIcon />}
+                title={activeIntl().formatMessage(messages.none)}
+              />
             ) : null)}
           {discussion.rows.map((row) => (
             <div key={row.id}>
@@ -175,8 +241,8 @@ export function HuddleDiscussionView({
               {["failed", "unknown"].includes(row.delivery) && (
                 <p role="status" className="text-secondary">
                   {row.delivery === "unknown"
-                    ? "Delivery hasn’t been confirmed. Retry sends the same message."
-                    : "Message wasn’t delivered."}{" "}
+                    ? activeIntl().formatMessage(messages.unknownDelivery)
+                    : activeIntl().formatMessage(messages.notDelivered)}{" "}
                   <Button
                     size="sm"
                     disabled={!discussion.writable}
@@ -185,7 +251,7 @@ export function HuddleDiscussionView({
                       recover(row.id);
                     }}
                   >
-                    Retry
+                    {activeIntl().formatMessage(messages.retry)}
                   </Button>{" "}
                   <Button
                     size="sm"
@@ -194,7 +260,7 @@ export function HuddleDiscussionView({
                       recover(row.id, true);
                     }}
                   >
-                    Discard
+                    {activeIntl().formatMessage(messages.discard)}
                   </Button>
                 </p>
               )}
@@ -212,7 +278,7 @@ export function HuddleDiscussionView({
                 retry();
               }}
             >
-              Retry
+              {activeIntl().formatMessage(messages.retry)}
             </Button>
           </div>
         )}
@@ -223,7 +289,7 @@ export function HuddleDiscussionView({
         ) : (
           discussion.status === "ready" && (
             <p className={styles.notice}>
-              This Huddle conversation is read-only.
+              {activeIntl().formatMessage(messages.readOnly)}
             </p>
           )
         )}
@@ -233,7 +299,9 @@ export function HuddleDiscussionView({
         onOpenChange={(open) => {
           if (!open) setImage(undefined);
         }}
-        title={selectedImage?.name ?? "Image attachment"}
+        title={
+          selectedImage?.name ?? activeIntl().formatMessage(messages.image)
+        }
         size="expanded"
         height="stable"
         bodyLayout="flex"

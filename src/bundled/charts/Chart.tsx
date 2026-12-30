@@ -12,6 +12,33 @@ import styles from "./Chart.module.css";
 import { chartHeight, chartOption, parseChart } from "./spec";
 import { chartTables, type Table } from "./tables";
 import { hostTheme } from "./theme";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    more: {
+      id: "charts.moreRows",
+      defaultMessage:
+        "{count, plural, one {# more rows not shown.} other {# more rows not shown.}}",
+    },
+    failed: {
+      id: "charts.failed",
+      defaultMessage: "This chart couldn't be drawn.",
+    },
+    truncated: {
+      id: "charts.sourceTruncated",
+      defaultMessage: "… (source truncated)",
+    },
+    aria: { id: "charts.ariaLabel", defaultMessage: "Chart: {title}" },
+    source: { id: "charts.source", defaultMessage: "Source:" },
+    view: {
+      id: "charts.viewRows",
+      defaultMessage: "View {count}{more} data rows",
+    },
+  }),
+);
 
 const SOURCE_PREVIEW = 2000;
 
@@ -44,7 +71,7 @@ function DataTable({ caption, columns, rows, omitted }: Table) {
       </table>
       {omitted > 0 && (
         <p className="text-body-sm text-subtle">
-          {omitted} more rows not shown.
+          {activeIntl().formatMessage(messages.more, { count: omitted })}
         </p>
       )}
     </div>
@@ -77,7 +104,11 @@ export function Chart({
     let stop = () => {};
     const fail = () => {
       stop();
-      if (live) setFailure({ code, message: "This chart couldn't be drawn." });
+      if (live)
+        setFailure({
+          code,
+          message: activeIntl().formatMessage(messages.failed),
+        });
     };
     void import("./echarts").then(({ echarts }) => {
       if (!live) return;
@@ -149,7 +180,7 @@ export function Chart({
         </div>
         <div className={styles.source}>
           {code.length > SOURCE_PREVIEW
-            ? `${code.slice(0, SOURCE_PREVIEW)}\n… (source truncated)`
+            ? `${code.slice(0, SOURCE_PREVIEW)}\n${activeIntl().formatMessage(messages.truncated)}`
             : code}
         </div>
       </>
@@ -169,12 +200,14 @@ export function Chart({
         ref={plot}
         className={styles.plot}
         role="img"
-        aria-label={`Chart: ${spec.title}`}
+        aria-label={activeIntl().formatMessage(messages.aria, {
+          title: spec.title,
+        })}
         style={{ "--chart-height": `${chartHeight(spec)}px` } as CSSProperties}
       />
       {spec.source && (
         <p className={styles.meta}>
-          Source:{" "}
+          {activeIntl().formatMessage(messages.source)}{" "}
           {url ? (
             <Button
               variant="link"
@@ -204,7 +237,10 @@ export function Chart({
           items={[
             {
               value: "rows",
-              title: `View ${rowCount}${more} data rows`,
+              title: activeIntl().formatMessage(messages.view, {
+                count: String(rowCount),
+                more,
+              }),
               content: tables.map((table, i) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: static snapshot
                 <DataTable key={i} {...table} />

@@ -19,6 +19,43 @@ import {
 } from "../../shared/design-system/icons";
 import { followUpQueue } from "./follow-up-queue";
 import styles from "./QueuedFollowUps.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    label: { id: "messages.queued.label", defaultMessage: "Queued follow-ups" },
+    forwarded: {
+      id: "messages.queued.forwarded",
+      defaultMessage: "Forwarded message",
+    },
+    attachment: {
+      id: "messages.queued.attachment",
+      defaultMessage: "Attachment",
+    },
+    sending: { id: "messages.queued.sending", defaultMessage: "Sending…" },
+    paused: {
+      id: "messages.queued.paused",
+      defaultMessage:
+        "Paused because an earlier message was handled in another window. Send when ready.",
+    },
+    saved: {
+      id: "messages.queued.saved",
+      defaultMessage: "Saved before restart. Send when ready.",
+    },
+    remove: {
+      id: "messages.queued.remove",
+      defaultMessage: "Remove queued message",
+    },
+    edit: { id: "messages.queued.edit", defaultMessage: "Edit queued message" },
+    waitCompaction: {
+      id: "messages.queued.waitCompaction",
+      defaultMessage: "Wait for compaction to finish, or interrupt it.",
+    },
+    send: { id: "messages.queued.send", defaultMessage: "Send" },
+  }),
+);
 
 export function QueuedFollowUps({
   session,
@@ -67,7 +104,7 @@ export function QueuedFollowUps({
     <section
       ref={section}
       className={styles.queue}
-      aria-label="Queued follow-ups"
+      aria-label={activeIntl().formatMessage(uiText.label)}
     >
       {storageError && (
         <p role="alert" className="text-body-sm text-danger">
@@ -81,20 +118,24 @@ export function QueuedFollowUps({
               <QueuePreview
                 text={
                   entry.text ||
-                  (entry.message?.forward ? "Forwarded message" : "Attachment")
+                  (entry.message?.forward
+                    ? activeIntl().formatMessage(uiText.forwarded)
+                    : activeIntl().formatMessage(uiText.attachment))
                 }
                 onFocus={() => {
                   focused.current = { id: entry.id, action: "preview" };
                 }}
               />
               {entry.sending && !entry.error && (
-                <p className="text-caption">Sending…</p>
+                <p className="text-caption">
+                  {activeIntl().formatMessage(uiText.sending)}
+                </p>
               )}
               {entry.restored && !entry.sending && !entry.error && (
                 <p className="text-caption">
                   {entry.predecessorRemoved
-                    ? "Paused because an earlier message was handled in another window. Send when ready."
-                    : "Saved before restart. Send when ready."}
+                    ? activeIntl().formatMessage(uiText.paused)
+                    : activeIntl().formatMessage(uiText.saved)}
                 </p>
               )}
               {entry.error && (
@@ -113,7 +154,7 @@ export function QueuedFollowUps({
                 variant="subtle"
                 shape="round"
                 size="xs"
-                aria-label="Remove queued message"
+                aria-label={activeIntl().formatMessage(uiText.remove)}
                 icon={<XIcon size={12} strokeWidth={2} />}
                 onClick={() => {
                   queue.remove(entry.id);
@@ -124,7 +165,7 @@ export function QueuedFollowUps({
                 onFocus={() => {
                   focused.current = { id: entry.id, action: "edit" };
                 }}
-                aria-label="Edit queued message"
+                aria-label={activeIntl().formatMessage(uiText.edit)}
                 variant="subtle"
                 size="xs"
                 shape="round"
@@ -253,7 +294,7 @@ function QueuedSend({
   const compacting = state === "compacting";
   return (
     <Tooltip
-      content="Wait for compaction to finish, or interrupt it."
+      content={activeIntl().formatMessage(uiText.waitCompaction)}
       {...(!compacting ? { open: false } : {})}
       disableHoverablePopup
     >
@@ -272,7 +313,7 @@ function QueuedSend({
               })
             )
               throw new Error(
-                "Wait for compaction to finish, or interrupt it.",
+                activeIntl().formatMessage(uiText.waitCompaction),
               );
           })
         }
@@ -280,7 +321,7 @@ function QueuedSend({
         size="xs"
         shape="round"
         style={accentButtonStyle}
-        aria-label="Send"
+        aria-label={activeIntl().formatMessage(uiText.send)}
         icon={<ArrowUpIcon size={12} strokeWidth={2.5} />}
         disabled={props.disabled || compacting}
         focusableWhenDisabled={compacting || undefined}

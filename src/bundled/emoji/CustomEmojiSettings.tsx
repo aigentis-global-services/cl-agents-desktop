@@ -30,6 +30,100 @@ import { Tabs } from "../../shared/design-system/ui/Tabs";
 import { ToastNotice } from "../../shared/design-system/ui/Toast";
 import { CustomEmoji } from "./CustomEmoji";
 import styles from "./Emoji.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+import { richMessage } from "../../shared/rich-message";
+
+const messages = plain(
+  defineMessages({
+    custom: { id: "emoji.customEmoji", defaultMessage: "Custom emoji" },
+    subtitle: {
+      id: "emoji.settingsSubtitle",
+      defaultMessage:
+        "Share custom emoji on this relay. Use <code>:name:</code> in messages and reactions.",
+    },
+    chooseImage: {
+      id: "emoji.chooseImageFile",
+      defaultMessage: "Choose an image file for custom emoji.",
+    },
+    uploadFailed: {
+      id: "emoji.uploadFailed",
+      defaultMessage: "Failed to upload emoji image.",
+    },
+    addFailed: {
+      id: "emoji.addFailed",
+      defaultMessage: "Failed to add emoji.",
+    },
+    removeFailed: {
+      id: "emoji.removeFailed",
+      defaultMessage: "Failed to remove emoji.",
+    },
+    uploading: { id: "emoji.uploading", defaultMessage: "Uploading…" },
+    different: {
+      id: "emoji.chooseDifferent",
+      defaultMessage: "Choose different image",
+    },
+    upload: { id: "emoji.uploadImage", defaultMessage: "Upload image" },
+    add: { id: "emoji.addEmoji", defaultMessage: "Add emoji" },
+    selected: { id: "emoji.selectedImage", defaultMessage: "Selected image" },
+    previewAlt: {
+      id: "emoji.previewAlt",
+      defaultMessage: "Selected custom emoji preview",
+    },
+    giveName: { id: "emoji.giveName", defaultMessage: "Give it a name" },
+    nameHint: {
+      id: "emoji.nameHint",
+      defaultMessage:
+        "Type this name between colons in messages and reactions.",
+    },
+    nameInvalid: {
+      id: "emoji.nameInvalid",
+      defaultMessage: "Use only letters, numbers, hyphen, or underscore.",
+    },
+    replace: {
+      id: "emoji.replacing",
+      defaultMessage:
+        "You already have :{name}: — saving will replace its image.",
+    },
+    clear: { id: "emoji.clear", defaultMessage: "Clear" },
+    saving: { id: "emoji.saving", defaultMessage: "Saving…" },
+    save: { id: "emoji.saveEmoji", defaultMessage: "Save emoji" },
+    uploadTitle: { id: "emoji.uploadTitle", defaultMessage: "Upload an image" },
+    uploadBody: {
+      id: "emoji.uploadBody",
+      defaultMessage:
+        "Upload a GIF, PNG, JPEG, or WebP. Square images work best.",
+    },
+    communityLabel: {
+      id: "emoji.communityLabel",
+      defaultMessage: "Community emoji",
+    },
+    mineLabel: { id: "emoji.myEmojis", defaultMessage: "My emojis" },
+    retry: { id: "emoji.retryEmoji", defaultMessage: "Retry emoji" },
+    loading: { id: "emoji.loading", defaultMessage: "Loading…" },
+    noResults: { id: "emoji.noResults", defaultMessage: "No results" },
+    noEmojis: { id: "emoji.noEmojis", defaultMessage: "No emojis yet" },
+    noEmojisBody: {
+      id: "emoji.noEmojisBody",
+      defaultMessage: "Add an image to use in messages and reactions.",
+    },
+    removeAria: {
+      id: "emoji.removeAria",
+      defaultMessage: "Remove :{shortcode}:",
+    },
+    mineCount: {
+      id: "emoji.myEmojisCount",
+      defaultMessage: "My emojis ({count})",
+    },
+    communityCount: {
+      id: "emoji.communityCount",
+      defaultMessage: "Community emoji ({count})",
+    },
+    added: { id: "emoji.added", defaultMessage: "Added :{shortcode}:" },
+    removed: { id: "emoji.removed", defaultMessage: "Removed :{shortcode}:" },
+  }),
+);
 
 const message = (reason: unknown, fallback: string) =>
   reason instanceof Error && reason.message ? reason.message : fallback;
@@ -47,13 +141,10 @@ export function CustomEmojiSettings({
     <section aria-labelledby="custom-emoji-settings-title">
       <Header
         id="custom-emoji-settings-title"
-        title="Custom emoji"
-        subtitle={
-          <>
-            Share custom emoji on this relay. Use <code>:name:</code> in
-            messages and reactions.
-          </>
-        }
+        title={activeIntl().formatMessage(messages.custom)}
+        subtitle={richMessage(messages.subtitle, {
+          code: (chunks) => <code>{chunks}</code>,
+        })}
       />
       {connection.status === "ready" && (
         <Editor
@@ -154,12 +245,12 @@ function Editor({
     setError("");
     try {
       if (!file.type.startsWith("image/"))
-        throw new Error("Choose an image file for custom emoji.");
+        throw new Error(activeIntl().formatMessage(messages.chooseImage));
       const prepared = await prepareAttachment(file, controller.signal);
       const result = await upload(prepared, controller.signal);
       if (!live()) return;
       if (!result.type.startsWith("image/"))
-        throw new Error("Choose an image file for custom emoji.");
+        throw new Error(activeIntl().formatMessage(messages.chooseImage));
       setImage({ url: result.url, filename: file.name });
       const suggested = suggestShortcode(file.name);
       if (suggested && !nameRef.current.trim()) setName(suggested);
@@ -168,7 +259,10 @@ function Editor({
         setError(
           reason instanceof UploadError && reason.code === "ffmpeg"
             ? file
-            : message(reason, "Failed to upload emoji image."),
+            : message(
+                reason,
+                activeIntl().formatMessage(messages.uploadFailed),
+              ),
         );
     } finally {
       if (uploadController.current === controller)
@@ -189,7 +283,10 @@ function Editor({
       setImage(undefined);
       setAdded(stored);
     } catch (reason) {
-      if (live()) setError(message(reason, "Failed to add emoji."));
+      if (live())
+        setError(
+          message(reason, activeIntl().formatMessage(messages.addFailed)),
+        );
     } finally {
       if (live()) setSaving(false);
     }
@@ -205,7 +302,10 @@ function Editor({
       await remove(shortcode);
       if (live()) setRemoved(shortcode);
     } catch (reason) {
-      if (live()) setRemoveError(message(reason, "Failed to remove emoji."));
+      if (live())
+        setRemoveError(
+          message(reason, activeIntl().formatMessage(messages.removeFailed)),
+        );
     } finally {
       if (live()) setRemoving(undefined);
     }
@@ -234,15 +334,15 @@ function Editor({
       onClick={() => input.current?.click()}
     >
       {uploading
-        ? "Uploading…"
+        ? activeIntl().formatMessage(messages.uploading)
         : image
-          ? "Choose different image"
-          : "Upload image"}
+          ? activeIntl().formatMessage(messages.different)
+          : activeIntl().formatMessage(messages.upload)}
     </Button>
   );
   const addPanel = canAuthor ? (
     <form
-      aria-label="Add emoji"
+      aria-label={activeIntl().formatMessage(messages.add)}
       className="grid gap-4"
       onSubmit={(event) => {
         event.preventDefault();
@@ -257,7 +357,7 @@ function Editor({
         type="file"
         className="sr-only"
         tabIndex={-1}
-        aria-label="Upload image"
+        aria-label={activeIntl().formatMessage(messages.upload)}
         accept="image/gif,image/png,image/jpeg,image/webp"
         disabled={uploading || saving}
         onChange={(event) => {
@@ -269,12 +369,14 @@ function Editor({
       {image ? (
         <SettingsGroup layout="form">
           <div className="grid gap-2">
-            <InlineHeader title="Selected image" />
+            <InlineHeader
+              title={activeIntl().formatMessage(messages.selected)}
+            />
             <div className="flex flex-wrap items-center gap-3">
               {preview && (
                 <span className={styles.emojiPreview}>
                   <img
-                    alt="Selected custom emoji preview"
+                    alt={activeIntl().formatMessage(messages.previewAlt)}
                     src={preview}
                     draggable={false}
                   />
@@ -287,11 +389,11 @@ function Editor({
             </div>
           </div>
           <Field
-            label="Give it a name"
-            description="Type this name between colons in messages and reactions."
+            label={activeIntl().formatMessage(messages.giveName)}
+            description={activeIntl().formatMessage(messages.nameHint)}
             error={
               nameInvalid
-                ? "Use only letters, numbers, hyphen, or underscore."
+                ? activeIntl().formatMessage(messages.nameInvalid)
                 : undefined
             }
           >
@@ -309,7 +411,9 @@ function Editor({
           </Field>
           {image && !nameInvalid && replacing && (
             <p className="text-body-sm text-muted">
-              You already have :{normalized}: — saving will replace its image.
+              {activeIntl().formatMessage(messages.replace, {
+                name: normalized,
+              })}
             </p>
           )}
           {uploadError}
@@ -326,7 +430,7 @@ function Editor({
                   setError("");
                 }}
               >
-                Clear
+                {activeIntl().formatMessage(messages.clear)}
               </Button>
               <Button
                 ref={saveButton}
@@ -335,7 +439,9 @@ function Editor({
                 loading={saving}
                 disabled={uploading || !!removing || !normalized}
               >
-                {saving ? "Saving…" : "Save emoji"}
+                {saving
+                  ? activeIntl().formatMessage(messages.saving)
+                  : activeIntl().formatMessage(messages.save)}
               </Button>
             </div>
           )}
@@ -343,8 +449,8 @@ function Editor({
       ) : (
         <EmptyState
           icon={<SmileyIcon />}
-          title="Upload an image"
-          description="Upload a GIF, PNG, JPEG, or WebP. Square images work best."
+          title={activeIntl().formatMessage(messages.uploadTitle)}
+          description={activeIntl().formatMessage(messages.uploadBody)}
           action={uploadAction}
         />
       )}
@@ -368,7 +474,11 @@ function Editor({
       <fieldset
         ref={showingCommunity ? undefined : browseRef}
         tabIndex={-1}
-        aria-label={showingCommunity ? "Community emoji" : "My emojis"}
+        aria-label={
+          showingCommunity
+            ? activeIntl().formatMessage(messages.communityLabel)
+            : activeIntl().formatMessage(messages.mineLabel)
+        }
         className="grid min-w-0 gap-2"
       >
         {showingCommunity && (
@@ -385,24 +495,26 @@ function Editor({
           <>
             <p role="alert">{catalog.error}</p>
             <Button onClick={() => void session.emoji.refresh()}>
-              Retry emoji
+              {activeIntl().formatMessage(messages.retry)}
             </Button>
           </>
         )}
         {catalog.status === "error" ? null : catalog.status !== "ready" ? (
-          <p className="text-body-sm text-muted">Loading…</p>
+          <p className="text-body-sm text-muted">
+            {activeIntl().formatMessage(messages.loading)}
+          </p>
         ) : !entries.length ? (
           showingCommunity ? (
             <EmptyState
               icon={<SmileyIcon />}
-              title="No results"
+              title={activeIntl().formatMessage(messages.noResults)}
               description={null}
             />
           ) : (
             <EmptyState
               icon={<SmileyIcon />}
-              title="No emojis yet"
-              description="Add an image to use in messages and reactions."
+              title={activeIntl().formatMessage(messages.noEmojis)}
+              description={activeIntl().formatMessage(messages.noEmojisBody)}
               action={
                 canAuthor && (
                   <Button
@@ -411,7 +523,7 @@ function Editor({
                       setTab("add");
                     }}
                   >
-                    Add emoji
+                    {activeIntl().formatMessage(messages.add)}
                   </Button>
                 )
               }
@@ -428,7 +540,10 @@ function Editor({
                   </span>
                   {!showingCommunity && remove && (
                     <IconButton
-                      aria-label={`Remove :${emoji.shortcode}:`}
+                      aria-label={activeIntl().formatMessage(
+                        messages.removeAria,
+                        { shortcode: emoji.shortcode },
+                      )}
                       icon={<TrashIcon aria-hidden="true" />}
                       loading={removing === emoji.shortcode}
                       disabled={!!removing || saving}
@@ -448,21 +563,32 @@ function Editor({
   return (
     <>
       <Tabs
-        label="Custom emoji"
+        label={activeIntl().formatMessage(messages.custom)}
         variant="panel"
         value={tab}
         onValueChange={setTab}
         items={[
-          ...(canAuthor ? [{ value: "add" as const, label: "Add emoji" }] : []),
+          ...(canAuthor
+            ? [
+                {
+                  value: "add" as const,
+                  label: activeIntl().formatMessage(messages.add),
+                },
+              ]
+            : []),
           {
             value: "mine",
             label: catalog.mine.length
-              ? `My emojis (${catalog.mine.length})`
-              : "My emojis",
+              ? activeIntl().formatMessage(messages.mineCount, {
+                  count: catalog.mine.length,
+                })
+              : activeIntl().formatMessage(messages.mineLabel),
           },
           {
             value: "community",
-            label: `Community emoji (${community.length})`,
+            label: activeIntl().formatMessage(messages.communityCount, {
+              count: community.length,
+            }),
           },
         ]}
         renderPanel={(value) =>
@@ -471,7 +597,9 @@ function Editor({
       />
       {added && (
         <ToastNotice
-          title={`Added :${added}:`}
+          title={activeIntl().formatMessage(messages.added, {
+            shortcode: added,
+          })}
           tone="success"
           timeout={5000}
           onDismiss={() => setAdded(undefined)}
@@ -479,7 +607,9 @@ function Editor({
       )}
       {removed && (
         <ToastNotice
-          title={`Removed :${removed}:`}
+          title={activeIntl().formatMessage(messages.removed, {
+            shortcode: removed,
+          })}
           tone="success"
           timeout={5000}
           onDismiss={() => setRemoved(undefined)}

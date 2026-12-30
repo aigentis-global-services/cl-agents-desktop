@@ -14,6 +14,29 @@ import {
   archivedMention,
   mentionAdmission,
 } from "../../features/messages/mention-admission";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    elsewhere: { id: "mentions.inElsewhere", defaultMessage: "In {place}" },
+    notInDm: {
+      id: "mentions.notInDm",
+      defaultMessage: "Not in DM · Will not be notified",
+    },
+    notInChat: {
+      id: "mentions.notInChat",
+      defaultMessage: "Not in chat · Will not be notified",
+    },
+    notInChannel: {
+      id: "mentions.notInChannel",
+      defaultMessage: "Not in channel",
+    },
+    managed: { id: "mentions.managedBy", defaultMessage: "Managed by {name}" },
+    remote: { id: "mentions.remote", defaultMessage: "Remote" },
+  }),
+);
 
 /** The viewer's agents offered outside a stream or forum when the viewer can
  * add members, and outside a DM when `dms` (a DM adds no one, so they are
@@ -42,12 +65,13 @@ export function outsideMentionDetail(
   channel: Pick<ChannelSummary, "channelType"> | undefined,
   elsewhere?: string,
 ) {
-  if (elsewhere) return `In ${elsewhere}`;
+  if (elsewhere)
+    return activeIntl().formatMessage(messages.elsewhere, { place: elsewhere });
   return channel?.channelType === "dm"
-    ? "Not in DM · Will not be notified"
+    ? activeIntl().formatMessage(messages.notInDm)
     : channel?.channelType === "solo"
-      ? "Not in chat · Will not be notified"
-      : "Not in channel";
+      ? activeIntl().formatMessage(messages.notInChat)
+      : activeIntl().formatMessage(messages.notInChannel);
 }
 
 /**
@@ -64,7 +88,9 @@ export function managedByDetail(
 ) {
   const profile = owner && owner !== viewer ? profiles.get(owner) : undefined;
   const name = profile && !profile.nameIsFallback && profile.name?.trim();
-  return name ? `Managed by ${name}` : undefined;
+  return name
+    ? activeIntl().formatMessage(messages.managed, { name })
+    : undefined;
 }
 
 type DirectoryPerson = MentionRecipient & {
@@ -101,7 +127,9 @@ export type MentionCandidate = ReturnType<typeof buildCandidates>[number];
 
 /** A compact location caption for confirmed remote agents in both @ menus. */
 export function remoteMentionDetail(execution: MentionCandidate["execution"]) {
-  return execution === "remote" ? "Remote" : undefined;
+  return execution === "remote"
+    ? activeIntl().formatMessage(messages.remote)
+    : undefined;
 }
 
 /** What the chooser offers. The host admits recipients itself (mention-admission). No reads or writes. */

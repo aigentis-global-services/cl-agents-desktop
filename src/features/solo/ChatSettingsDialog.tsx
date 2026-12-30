@@ -7,14 +7,41 @@ import { DiscardChanges } from "../agents/AgentSaveButton";
 import { workspaceCanvas, type Workspace } from "./workspace";
 import { WorkspaceFields } from "./WorkspaceFields";
 import styles from "./WorkspaceSettings.module.css";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const copy = plain(
+  defineMessages({
+    editChat: { id: "solo.settings.editChat", defaultMessage: "Edit chat" },
+    saveChanges: {
+      id: "solo.settings.saveChanges",
+      defaultMessage: "Save changes",
+    },
+    cancel: { id: "solo.settings.cancel", defaultMessage: "Cancel" },
+    unsaved: {
+      id: "solo.settings.unsaved",
+      defaultMessage: "Your settings have unsaved changes.",
+    },
+    instructions: {
+      id: "solo.settings.instructions",
+      defaultMessage: "Instructions",
+    },
+    customSetup: {
+      id: "solo.settings.customSetup",
+      defaultMessage:
+        "These instructions have custom workspace setup. Edit them directly to keep it.",
+    },
+  }),
+);
 
 /** One settings surface for drafts, chats and projects; callers own loading and saving. */
 export function ChatSettingsDialog({
-  title = "Edit chat",
+  title = activeIntl().formatMessage(copy.editChat),
   finalFocus,
   close,
   busy = false,
-  saveLabel = "Save changes",
+  saveLabel = activeIntl().formatMessage(copy.saveChanges),
   saveDisabled = false,
   saveLoading = false,
   dismissOnOutsideClick = true,
@@ -53,7 +80,7 @@ export function ChatSettingsDialog({
       actions={
         <>
           <Button disabled={busy} onClick={close}>
-            Cancel
+            {activeIntl().formatMessage(copy.cancel)}
           </Button>
           <Button
             variant="prominent"
@@ -71,7 +98,7 @@ export function ChatSettingsDialog({
       </div>
       {confirmDiscard && (
         <DiscardChanges
-          description="Your settings have unsaved changes."
+          description={activeIntl().formatMessage(copy.unsaved)}
           onKeep={() => setConfirmDiscard(false)}
           onDiscard={close}
         />
@@ -115,8 +142,8 @@ export function ChatInstructions({
     />
   ) : (
     <Field
-      label="Instructions"
-      description="These instructions have custom workspace setup. Edit them directly to keep it."
+      label={activeIntl().formatMessage(copy.instructions)}
+      description={activeIntl().formatMessage(copy.customSetup)}
     >
       <Textarea
         rows={12}

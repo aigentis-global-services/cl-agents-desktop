@@ -148,22 +148,407 @@ import { PendingChannelProposals } from "./PendingChannelProposals";
 import { writeClipboardText } from "../../shared/clipboard";
 import { colmenisLinkTarget } from "../../features/navigation/colmenis-links";
 import type { ConversationExtensions } from "../../features/conversation/contracts";
+import { defineMessages } from "react-intl";
+import { formatList } from "../../i18n/format";
+import { plain } from "../../i18n/descriptors";
+import { t, rich } from "../../features/agents/text";
+
+const txt = plain(
+  defineMessages({
+    otherDevice: {
+      id: "agents.page.otherDevice",
+      defaultMessage: "On another device",
+    },
+    harnessUnavailable: {
+      id: "agents.page.harnessUnavailable",
+      defaultMessage: "Harness unavailable",
+    },
+    setupUnfinished: {
+      id: "agents.page.setupUnfinished",
+      defaultMessage: "Setup unfinished",
+    },
+    typeUnavailable: {
+      id: "agents.page.typeUnavailable",
+      defaultMessage: "Type unavailable",
+    },
+    tabAgents: { id: "agents.page.tabAgents", defaultMessage: "Your agents" },
+    tabTeams: { id: "agents.page.tabTeams", defaultMessage: "Your teams" },
+    tabMarketplace: {
+      id: "agents.page.tabMarketplace",
+      defaultMessage: "Marketplace",
+    },
+    createAgent: {
+      id: "agents.page.createAgent",
+      defaultMessage: "Create a new agent",
+    },
+    importAgent: {
+      id: "agents.page.importAgent",
+      defaultMessage: "Import an agent",
+    },
+    haveOther: {
+      id: "agents.page.haveOther",
+      defaultMessage: "You have agents in your other communities.",
+    },
+    haveLegacy: {
+      id: "agents.page.haveLegacy",
+      defaultMessage: "You have agents in Colmenis (Legacy).",
+    },
+    checkOthers: {
+      id: "agents.page.checkOthers",
+      defaultMessage:
+        "Check other communities and Colmenis (Legacy) for agents.",
+    },
+    importNow: {
+      id: "agents.page.importNow",
+      defaultMessage: "Import them now",
+    },
+    checkToImport: {
+      id: "agents.page.checkToImport",
+      defaultMessage: "Check for agents to import",
+    },
+    createFirst: {
+      id: "agents.page.createFirst",
+      defaultMessage: "Create your first agent",
+    },
+    explore: {
+      id: "agents.page.explore",
+      defaultMessage: "Explore the marketplace",
+    },
+    importFile: {
+      id: "agents.page.importFile",
+      defaultMessage: "Import from a file",
+    },
+    newTeam: { id: "agents.page.newTeam", defaultMessage: "New team" },
+    createTeam: {
+      id: "agents.page.createTeam",
+      defaultMessage: "Create a new team",
+    },
+    importTeam: {
+      id: "agents.page.importTeam",
+      defaultMessage: "Import a team",
+    },
+    desktopOnly: {
+      id: "agents.page.desktopOnly",
+      defaultMessage: "Agents runs in the desktop app",
+    },
+    desktopKeys: {
+      id: "agents.page.desktopKeys",
+      defaultMessage: "Agent keys stay in the desktop app's native custody.",
+    },
+    couldNotLoad: {
+      id: "agents.page.couldNotLoad",
+      defaultMessage: "Agents could not load",
+    },
+    tryAgainSentence: {
+      id: "agents.page.tryAgainSentence",
+      defaultMessage: "Try again.",
+    },
+    agentTabs: { id: "agents.page.agentTabs", defaultMessage: "Agent tabs" },
+    agents: { id: "agents.page.agents", defaultMessage: "Agents" },
+    agentsHeader: {
+      id: "agents.page.agentsHeader",
+      defaultMessage: "Agents header",
+    },
+    sharedProfile: {
+      id: "agents.page.sharedProfile",
+      defaultMessage: "Shared agent profile",
+    },
+    profile: { id: "agents.page.profile", defaultMessage: "Agent profile" },
+    unsavedAgent: {
+      id: "agents.page.unsavedAgent",
+      defaultMessage: "Your unsaved changes to {name} will be lost.",
+    },
+    newTeamLost: {
+      id: "agents.page.newTeamLost",
+      defaultMessage: "Your new team will be lost.",
+    },
+    thisTeam: { id: "agents.page.thisTeam", defaultMessage: "this team" },
+    actionsFor: {
+      id: "agents.page.actionsFor",
+      defaultMessage: "Actions for {name}",
+    },
+    bestieName: {
+      id: "agents.page.bestieName",
+      defaultMessage: "{name}, Bestie",
+    },
+    makeBestie: {
+      id: "agents.page.makeBestie",
+      defaultMessage: "Make my bestie",
+    },
+    removeBestie: {
+      id: "agents.page.removeBestie",
+      defaultMessage: "Remove as bestie",
+    },
+    openSettings: {
+      id: "agents.page.openSettings",
+      defaultMessage: "Open settings",
+    },
+    share: { id: "agents.page.share", defaultMessage: "Share" },
+    copyKey: { id: "agents.page.copyKey", defaultMessage: "Copy public key" },
+    removeHere: {
+      id: "agents.page.removeHere",
+      defaultMessage: "Remove from this community",
+    },
+    deleteAgent: {
+      id: "agents.page.deleteAgent",
+      defaultMessage: "Delete agent",
+    },
+    automatic: {
+      id: "agents.page.automatic",
+      defaultMessage: "{model} (Automatic)",
+    },
+    close: { id: "agents.page.close", defaultMessage: "Close" },
+    keyElsewhere: {
+      id: "agents.page.keyElsewhere",
+      defaultMessage:
+        "Its key is on another of your devices, which runs it. Open Agents there to change or delete it.",
+    },
+    harnessMissing: {
+      id: "agents.page.harnessMissing",
+      defaultMessage:
+        "This agent’s harness is unavailable in this client. Check <link>Manage plugins</link> or use a build with this harness configured.",
+    },
+    unfinished: {
+      id: "agents.page.unfinished",
+      defaultMessage: "Its provider made it, but its setup did not finish.",
+    },
+    finishSetup: {
+      id: "agents.page.finishSetup",
+      defaultMessage: "Finish setup",
+    },
+    wakesOn: { id: "agents.page.wakesOn", defaultMessage: "Wakes on" },
+    saveTeamFailedCame: {
+      id: "agents.page.saveTeamFailedCame",
+      defaultMessage:
+        "Couldn't save team {name}. Imported {came}; add them in Teams.",
+    },
+    saveTeamFailed: {
+      id: "agents.page.saveTeamFailed",
+      defaultMessage: "Couldn't save team {name}. Add its members in Teams.",
+    },
+    importedTeam: {
+      id: "agents.page.importedTeam",
+      defaultMessage:
+        "Imported team {name}{hasCame, select, true { with {came}} other {}}.",
+    },
+    couldntImport: {
+      id: "agents.page.couldntImport",
+      defaultMessage: "Couldn't import {name}: {error}",
+    },
+    notAdded: {
+      id: "agents.page.notAdded",
+      defaultMessage:
+        "Not added: {names}, in your other communities. Use Import an agent to add them here, then import the team again.",
+    },
+    keptOut: {
+      id: "agents.page.keptOut",
+      defaultMessage:
+        "Kept out: {names}, which another account on this device has.",
+    },
+    wasntImported: {
+      id: "agents.page.wasntImported",
+      defaultMessage: "{name} wasn't imported.",
+    },
+    wasntImportedReason: {
+      id: "agents.page.wasntImportedReason",
+      defaultMessage: "{name} wasn't imported. {reason}",
+    },
+    legacyTitle: {
+      id: "agents.page.legacyTitle",
+      defaultMessage: "Colmenis (Legacy):",
+    },
+    legacyBody: {
+      id: "agents.page.legacyBody",
+      defaultMessage:
+        "Stop the old runtime before importing, or both may answer. Imports keep each agent’s key, name and picture. Instructions and workspace come over only if the chosen type supports them; choose provider, model and other settings afterward. An archived agent is unarchived here when possible.",
+    },
+    noneFound: {
+      id: "agents.page.noneFound",
+      defaultMessage:
+        "No {only, select, teams {teams} other {agents}} found in the sources we could read.",
+    },
+    noTeams: {
+      id: "agents.page.noTeams",
+      defaultMessage: "No teams to import.",
+    },
+    noAgents: {
+      id: "agents.page.noAgents",
+      defaultMessage: "No agents to import.",
+    },
+    teamsToImport: {
+      id: "agents.page.teamsToImport",
+      defaultMessage: "Teams to import",
+    },
+    importTeamName: {
+      id: "agents.page.importTeamName",
+      defaultMessage: "Import team {name}",
+    },
+    import: { id: "agents.page.import", defaultMessage: "Import" },
+    memberCount: {
+      id: "agents.page.memberCount",
+      defaultMessage: "{count, plural, one {# member} other {# members}}",
+    },
+    alreadyHere: {
+      id: "agents.page.alreadyHere",
+      defaultMessage: "{count} already here",
+    },
+    importAsTeam: {
+      id: "agents.page.importAsTeam",
+      defaultMessage: "Import as {type}, team {name}",
+    },
+    chooseTypeTeam: {
+      id: "agents.page.chooseTypeTeam",
+      defaultMessage: "Choose a type for team {name}",
+    },
+    agentsToImport: {
+      id: "agents.page.agentsToImport",
+      defaultMessage: "Agents to import",
+    },
+    importFrom: {
+      id: "agents.page.importFrom",
+      defaultMessage: "Import, {name} from {host}",
+    },
+    importAs: {
+      id: "agents.page.importAs",
+      defaultMessage: "Import as {type}, {name}",
+    },
+    chooseType: {
+      id: "agents.page.chooseType",
+      defaultMessage: "Choose a type for {name}",
+    },
+    looking: {
+      id: "agents.page.looking",
+      defaultMessage: "Looking for agents…",
+    },
+    importAsLabel: {
+      id: "agents.page.importAsLabel",
+      defaultMessage: "Import as {type}",
+    },
+    importName: {
+      id: "agents.page.importName",
+      defaultMessage: "Import {name}",
+    },
+    from: { id: "agents.page.from", defaultMessage: "From" },
+    to: { id: "agents.page.to", defaultMessage: "To" },
+    cancel: { id: "agents.page.cancel", defaultMessage: "Cancel" },
+    oneSetup: {
+      id: "agents.page.oneSetup",
+      defaultMessage: "One setup, everywhere",
+    },
+    memoriesStay: {
+      id: "agents.page.memoriesStay",
+      defaultMessage: "Memories stay in each community",
+    },
+    memoriesBody: {
+      id: "agents.page.memoriesBody",
+      defaultMessage:
+        "Pictures, attention, saved memories and conversations stay separate in each community.",
+    },
+    dontRemind: {
+      id: "agents.page.dontRemind",
+      defaultMessage: "Don’t remind me again",
+    },
+    thisCommunity: {
+      id: "agents.page.thisCommunity",
+      defaultMessage: "this community",
+    },
+    direction: {
+      id: "agents.page.direction",
+      defaultMessage:
+        "{direction, select, From {From} other {To}}: {name}{hasPlace, select, true { · {place}} other {}}",
+    },
+    directionLabel: {
+      id: "agents.page.directionLabel",
+      defaultMessage: "{direction, select, From {From} other {To}} {name}",
+    },
+    importedName: {
+      id: "agents.page.importedName",
+      defaultMessage: "{name} imported",
+    },
+    imported: { id: "agents.page.imported", defaultMessage: "Imported" },
+    snapshotFailed: {
+      id: "agents.page.snapshotFailed",
+      defaultMessage: "Failed to read agent snapshot file. {reason}",
+    },
+    snapshot: { id: "agents.page.snapshot", defaultMessage: "Import snapshot" },
+    snapshotNote: {
+      id: "agents.page.snapshotNote",
+      defaultMessage:
+        "A new agent will be created with a fresh keypair. The imported agent is independent of the source — identity never travels.",
+    },
+    chooseFile: { id: "agents.page.chooseFile", defaultMessage: "Choose file" },
+    teams: { id: "agents.page.teams", defaultMessage: "Teams" },
+    editTeamLabel: {
+      id: "agents.page.editTeamLabel",
+      defaultMessage: "Edit {name}",
+    },
+    editTeam: { id: "agents.page.editTeam", defaultMessage: "Edit team" },
+    name: { id: "agents.page.name", defaultMessage: "Name" },
+    instructions: {
+      id: "agents.page.instructions",
+      defaultMessage: "Instructions",
+    },
+    devicesFollow: {
+      id: "agents.page.devicesFollow",
+      defaultMessage:
+        "Agents on your devices follow these after their own instructions.",
+    },
+    memberFollows: {
+      id: "agents.page.memberFollows",
+      defaultMessage: "Every member follows these after its own instructions.",
+    },
+    providerNoTeam: {
+      id: "agents.page.providerNoTeam",
+      defaultMessage:
+        "Agents run by their provider ({names}) will not get these team instructions.",
+    },
+    members: { id: "agents.page.members", defaultMessage: "Members" },
+    noAgentsYet: {
+      id: "agents.page.noAgentsYet",
+      defaultMessage: "No agents yet.",
+    },
+    otherCommunities: {
+      id: "agents.page.otherCommunities",
+      defaultMessage:
+        "+{count} in your other communities, who stay on the team.",
+    },
+    save: { id: "agents.page.save", defaultMessage: "Save" },
+    createTeamButton: {
+      id: "agents.page.createTeamButton",
+      defaultMessage: "Create team",
+    },
+    deleteTeam: { id: "agents.page.deleteTeam", defaultMessage: "Delete team" },
+    deleteTeamTitle: {
+      id: "agents.page.deleteTeamTitle",
+      defaultMessage: "Delete {name}?",
+    },
+    deleteTeamBody: {
+      id: "agents.page.deleteTeamBody",
+      defaultMessage:
+        "{everywhere, select, true {It's deleted on all your devices. } other {}}Its agents aren't deleted, but they stop getting its instructions. It can't be undone.",
+    },
+    syncLine: {
+      id: "agents.page.syncLine",
+      defaultMessage: "{title}. {reason}",
+    },
+  }),
+);
 
 const message = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 const noSubscribe = () => () => {};
 const names = (agents: readonly Agent[]) =>
-  new Intl.ListFormat(undefined, { type: "conjunction" }).format(
-    agents.map((agent) => agent.name),
-  );
+  formatList(agents.map((agent) => agent.name));
 const importReminderKey = "agent-community-import:dismissed";
 
 /** The type's one-line summary of an agent; its title when it has none. */
 function summaryOf(agent: Agent, type: RegisteredAgentType | undefined) {
   if (agent.place === "elsewhere")
-    return type && !type.remote ? "On another device" : "Harness unavailable";
-  if (agent.unfinished) return "Setup unfinished";
-  if (!type) return "Type unavailable";
+    return type && !type.remote
+      ? t(txt.otherDevice)
+      : t(txt.harnessUnavailable);
+  if (agent.unfinished) return t(txt.setupUnfinished);
+  if (!type) return t(txt.typeUnavailable);
   try {
     return type.summary?.(agent).trim() || type.title;
   } catch {
@@ -184,11 +569,16 @@ const MARKETPLACE_ART = [
 ];
 
 type Tab = "yours" | "teams" | "marketplace";
-const TABS = [
-  { value: "yours", label: "Your agents", panelId: "agents-yours" },
-  { value: "teams", label: "Your teams", panelId: "agents-teams" },
-  { value: "marketplace", label: "Marketplace", panelId: "agents-marketplace" },
-] as const;
+const tabItems = () =>
+  [
+    { value: "yours", label: t(txt.tabAgents), panelId: "agents-yours" },
+    { value: "teams", label: t(txt.tabTeams), panelId: "agents-teams" },
+    {
+      value: "marketplace",
+      label: t(txt.tabMarketplace),
+      panelId: "agents-marketplace",
+    },
+  ] as const;
 
 export function AgentsPage({
   agents,
@@ -558,11 +948,11 @@ export function AgentsPage({
           disabled={snapshot.status !== "ready" || !types.length}
           onClick={() => setCreating(true)}
         >
-          <PlusIcon size={16} aria-hidden="true" /> Create a new agent
+          <PlusIcon size={16} aria-hidden="true" /> {t(txt.createAgent)}
         </MenuItem>
         {/* Even when discovery finds nothing, a file can be imported. */}
         <MenuItem onClick={openImport}>
-          <DownloadIcon size={16} aria-hidden="true" /> Import an agent
+          <DownloadIcon size={16} aria-hidden="true" /> {t(txt.importAgent)}
         </MenuItem>
       </MenuPopup>
     </MenuRoot>
@@ -580,34 +970,30 @@ export function AgentsPage({
           crew={agentImports}
           description={
             joinable.length
-              ? "You have agents in your other communities."
+              ? t(txt.haveOther)
               : agentImports.length
-                ? "You have agents in Colmenis (Legacy)."
-                : "Check other communities and Colmenis (Legacy) for agents."
+                ? t(txt.haveLegacy)
+                : t(txt.checkOthers)
           }
-          label={
-            agentImports.length
-              ? "Import them now"
-              : "Check for agents to import"
-          }
+          label={agentImports.length ? t(txt.importNow) : t(txt.checkToImport)}
           onClick={openImport}
         />
       )}
       <NewAgentTile
-        label="Create your first agent"
+        label={t(txt.createFirst)}
         secondary={canImport}
         disabled={snapshot.status !== "ready" || !types.length}
         onClick={() => setCreating(true)}
       />
       <NewAgentTile
-        label="Explore the marketplace"
+        label={t(txt.explore)}
         art={MARKETPLACE_ART}
         secondary={canImport}
         onClick={openMarketplace}
       />
       {firstAgent && !canImport && (
         <NewAgentTile
-          label="Import from a file"
+          label={t(txt.importFile)}
           secondary
           onClick={openImport}
         />
@@ -623,13 +1009,13 @@ export function AgentsPage({
             <NewAgentTile
               ref={newAgentButton}
               variant="button"
-              label="New team"
+              label={t(txt.newTeam)}
             />
           ) : (
             <NewAgentTile
               ref={newAgentButton}
               labelRef={newAgentLabel}
-              label="New team"
+              label={t(txt.newTeam)}
               fullWidth
             />
           )
@@ -643,11 +1029,11 @@ export function AgentsPage({
           disabled={snapshot.status !== "ready"}
           onClick={() => setEditingTeam("new")}
         >
-          <PlusIcon size={16} aria-hidden="true" /> Create a new team
+          <PlusIcon size={16} aria-hidden="true" /> {t(txt.createTeam)}
         </MenuItem>
         {canImportTeam && (
           <MenuItem onClick={() => setFlow("import-team")}>
-            <DownloadIcon size={16} aria-hidden="true" /> Import a team
+            <DownloadIcon size={16} aria-hidden="true" /> {t(txt.importTeam)}
           </MenuItem>
         )}
       </MenuPopup>
@@ -659,16 +1045,16 @@ export function AgentsPage({
       return (
         <EmptyState
           icon="✦"
-          title="Agents runs in the desktop app"
-          description="Agent keys stay in the desktop app's native custody."
+          title={t(txt.desktopOnly)}
+          description={t(txt.desktopKeys)}
         />
       );
     if (snapshot.status === "error")
       return (
         <EmptyState
           icon="!"
-          title="Agents could not load"
-          description={snapshot.error ?? "Try again."}
+          title={t(txt.couldNotLoad)}
+          description={snapshot.error ?? t(txt.tryAgainSentence)}
         />
       );
     const inventory = {
@@ -824,10 +1210,10 @@ export function AgentsPage({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Tabs
             variant="panel"
-            label="Agent tabs"
+            label={t(txt.agentTabs)}
             value={tab}
             onValueChange={changeTab}
-            items={TABS}
+            items={tabItems()}
           />
           {tab !== "marketplace" &&
             toolbarAction &&
@@ -903,20 +1289,20 @@ export function AgentsPage({
         }
       >
         <div className={styles.main}>
-          <Panel aria-label="Agents">
+          <Panel aria-label={t(txt.agents)}>
             <div className="flex h-full min-h-0 flex-col">
               <PanelHeader
                 title={
                   <Tabs
                     variant="navigation"
-                    label="Agents header"
+                    label={t(txt.agentsHeader)}
                     value="agents"
                     onValueChange={() => {}}
                     showSelection={false}
                     items={[
                       {
                         value: "agents",
-                        label: "Agents",
+                        label: t(txt.agents),
                         icon: <RobotIcon size="1rem" />,
                       },
                     ]}
@@ -930,7 +1316,7 @@ export function AgentsPage({
         {shared && tab === "marketplace" && (
           <aside className={styles.side}>
             {split.handle}
-            <Panel aria-label="Shared agent profile">
+            <Panel aria-label={t(txt.sharedProfile)}>
               <PanelWorkspace
                 value={shared.agent.id}
                 select={() => {}}
@@ -964,7 +1350,7 @@ export function AgentsPage({
             hidden={tab !== "yours"}
           >
             {split.handle}
-            <Panel aria-label="Agent profile">
+            <Panel aria-label={t(txt.profile)}>
               <PanelWorkspace
                 focusOnMount={false}
                 adoptSelection={selected.pubkey}
@@ -990,7 +1376,7 @@ export function AgentsPage({
       {flow && (
         <Dialog
           open
-          title={flow === "import" ? "Import an agent" : "Import a team"}
+          title={flow === "import" ? t(txt.importAgent) : t(txt.importTeam)}
           size="wide"
           height="stable-tall"
           preventClose={importing}
@@ -1026,7 +1412,7 @@ export function AgentsPage({
       )}
       {leaving && selected && (
         <DiscardChanges
-          description={`Your unsaved changes to ${selected.name} will be lost.`}
+          description={t(txt.unsavedAgent, { name: selected.name })}
           onKeep={() => setLeaving(undefined)}
           onDiscard={() => {
             setLeaving(undefined);
@@ -1039,10 +1425,12 @@ export function AgentsPage({
         <DiscardChanges
           description={
             editing === "new"
-              ? "Your new team will be lost."
-              : `Your unsaved changes to ${
-                  teams.find((team) => team.id === editing)?.name ?? "this team"
-                } will be lost.`
+              ? t(txt.newTeamLost)
+              : t(txt.unsavedAgent, {
+                  name:
+                    teams.find((team) => team.id === editing)?.name ??
+                    t(txt.thisTeam),
+                })
           }
           onKeep={() => setLeavingTeam(undefined)}
           onDiscard={() => {
@@ -1229,7 +1617,7 @@ function CardContextMenu({
           }
         }}
       />
-      <MenuPopup aria-label={`Actions for ${name}`} anchor={anchor}>
+      <MenuPopup aria-label={t(txt.actionsFor, { name })} anchor={anchor}>
         {children}
       </MenuPopup>
     </ContextMenuRoot>
@@ -1355,7 +1743,7 @@ function InventoryGrid({
         // biome-ignore lint/a11y/useSemanticElements: This is a wrapping layout grid of interactive cards, not tabular data.
         <div
           role="grid"
-          aria-label="Agents"
+          aria-label={t(txt.agents)}
           aria-busy={busy || undefined}
           className="contents"
           onKeyDown={onKeyDown}
@@ -1397,7 +1785,11 @@ function InventoryGrid({
                   onRemoved={() => onRemoved(agent.pubkey)}
                   role="gridcell"
                   data-agent={agent.pubkey}
-                  aria-label={isBestie ? `${agent.name}, Bestie` : agent.name}
+                  aria-label={
+                    isBestie
+                      ? t(txt.bestieName, { name: agent.name })
+                      : agent.name
+                  }
                   data-selected={active}
                   aria-selected={active}
                   tabIndex={active || (index < 0 && position === 0) ? 0 : -1}
@@ -1508,20 +1900,20 @@ function InventoryCard({
       {bestie && !bestie.selected && (
         <>
           <MenuItem disabled={!bestie.available} onClick={bestie.onMake}>
-            Make my bestie
+            {t(txt.makeBestie)}
           </MenuItem>
           <MenuSeparator />
         </>
       )}
       {bestie?.selected && bestie.onRemove && (
         <>
-          <MenuItem onClick={bestie.onRemove}>Remove as bestie</MenuItem>
+          <MenuItem onClick={bestie.onRemove}>{t(txt.removeBestie)}</MenuItem>
           <MenuSeparator />
         </>
       )}
-      {editable && <MenuItem onClick={onBuild}>Open settings</MenuItem>}
+      {editable && <MenuItem onClick={onBuild}>{t(txt.openSettings)}</MenuItem>}
       {editable && session && type?.exportShared && (
-        <MenuItem onClick={() => setSharing(true)}>Share</MenuItem>
+        <MenuItem onClick={() => setSharing(true)}>{t(txt.share)}</MenuItem>
       )}
       <MenuItem
         onClick={() => {
@@ -1530,16 +1922,16 @@ function InventoryCard({
           ).catch((reason) => setError(message(reason)));
         }}
       >
-        Copy public key
+        {t(txt.copyKey)}
       </MenuItem>
       {leave && (
         <MenuItem tone="danger" onClick={leave}>
-          Remove from this community
+          {t(txt.removeHere)}
         </MenuItem>
       )}
       {remove && (
         <MenuItem tone="danger" onClick={remove}>
-          Delete agent
+          {t(txt.deleteAgent)}
         </MenuItem>
       )}
     </>
@@ -1561,7 +1953,9 @@ function InventoryCard({
           }
           detail={
             automatic ? (
-              <span className="text-primary">{modelLabel} (Automatic)</span>
+              <span className="text-primary">
+                {t(txt.automatic, { model: modelLabel })}
+              </span>
             ) : Model ? undefined : (
               props.detail
             )
@@ -1571,7 +1965,7 @@ function InventoryCard({
               <MenuTrigger
                 render={
                   <IconButton
-                    aria-label={`Actions for ${agent.name}`}
+                    aria-label={t(txt.actionsFor, { name: agent.name })}
                     variant="glass-ghost"
                     size="sm"
                     icon={<DotsThreeIcon size={16} />}
@@ -1651,7 +2045,7 @@ function SideHeader({ title, onClose }: { title: ReactNode; onClose(): void }) {
     <div className="flex items-center justify-between gap-2">
       <div className="min-w-0">{title}</div>
       <IconButton
-        aria-label="Close"
+        aria-label={t(txt.close)}
         size="sm"
         icon={<XIcon size={16} aria-hidden="true" />}
         onClick={onClose}
@@ -1707,32 +2101,25 @@ function AgentPeek({
       />
       {agent.place === "elsewhere" ? (
         <p className="m-0 text-body-sm text-secondary">
-          {type && !type.remote ? (
-            <>
-              Its key is on another of your devices, which runs it. Open Agents
-              there to change or delete it.
-            </>
-          ) : (
-            <>
-              This agent’s harness is unavailable in this client. Check{" "}
-              <SettingsSectionLink section="plugins" open={openSettings}>
-                Manage plugins
-              </SettingsSectionLink>{" "}
-              or use a build with this harness configured.
-            </>
-          )}
+          {type && !type.remote
+            ? t(txt.keyElsewhere)
+            : rich(txt.harnessMissing, {
+                link: (chunks) => (
+                  <SettingsSectionLink section="plugins" open={openSettings}>
+                    {chunks}
+                  </SettingsSectionLink>
+                ),
+              })}
         </p>
       ) : (
         <>
-          <p className="m-0 text-body-sm text-secondary">
-            Its provider made it, but its setup did not finish.
-          </p>
+          <p className="m-0 text-body-sm text-secondary">{t(txt.unfinished)}</p>
           <Button
             variant="primary"
             loading={finishing}
             onClick={() => void finish()}
           >
-            Finish setup
+            {t(txt.finishSetup)}
           </Button>
           {error && (
             <p role="alert" className="m-0 text-body-sm text-danger">
@@ -1741,7 +2128,7 @@ function AgentPeek({
           )}
           <AgentDelete agents={agents} agent={agent} onRemoved={onRemoved} />
           {agent.place === "here" && (
-            <Section title="Wakes on">
+            <Section title={t(txt.wakesOn)}>
               <AttentionSummary agent={agent} channels={channels} />
             </Section>
           )}
@@ -1770,7 +2157,7 @@ function PeekIdentity({
         <p className="m-0 text-body-sm text-secondary">{detail}</p>
       </div>
       <IconButton
-        aria-label="Close"
+        aria-label={t(txt.close)}
         size="sm"
         icon={<XIcon size={16} aria-hidden="true" />}
         onClick={onClose}
@@ -1817,15 +2204,22 @@ function teamPortNote({
   const came = imported.map((agent) => agent.name).join(", ");
   return [
     teamError
-      ? `Couldn't save team ${teamError.name}. ${came ? `Imported ${came}; add them` : "Add its members"} in Teams.`
-      : team && `Imported team ${team.name}${came ? ` with ${came}` : ""}.`,
+      ? came
+        ? t(txt.saveTeamFailedCame, { name: teamError.name, came })
+        : t(txt.saveTeamFailed, { name: teamError.name })
+      : team &&
+        t(txt.importedTeam, {
+          name: team.name,
+          hasCame: String(!!came),
+          came,
+        }),
     ...failed.map((member) =>
-      sentence(`Couldn't import ${member.name}: ${member.error}`),
+      sentence(
+        t(txt.couldntImport, { name: member.name, error: member.error }),
+      ),
     ),
-    elsewhere.length &&
-      `Not added: ${elsewhere.join(", ")}, in your other communities. Use Import an agent to add them here, then import the team again.`,
-    foreign.length &&
-      `Kept out: ${foreign.join(", ")}, which another account on this device has.`,
+    elsewhere.length && t(txt.notAdded, { names: elsewhere.join(", ") }),
+    foreign.length && t(txt.keptOut, { names: foreign.join(", ") }),
     ...notes,
   ]
     .filter(Boolean)
@@ -1955,12 +2349,12 @@ function ImportAgents({
   const port = (agent: PortableAgent) => {
     const type = typeFor(agent.pubkey)?.key;
     if (!type) return;
-    queue(agent.pubkey, `${agent.name} wasn't imported.`, () =>
+    queue(agent.pubkey, t(txt.wasntImported, { name: agent.name }), () =>
       agents.port({ source: agent.source, pubkey: agent.pubkey, type }),
     );
   };
   const join = (agent: Agent) =>
-    queue(agent.pubkey, `${agent.name} wasn't imported.`, () =>
+    queue(agent.pubkey, t(txt.wasntImported, { name: agent.name }), () =>
       agents.join(agent.key),
     );
   /** Adds each of the team's members from the owner's other communities. */
@@ -1978,7 +2372,10 @@ function ImportAgents({
         notes.push(...(await agents.join(member.key)).notes);
       } catch (reason) {
         failures.push(
-          `${member.name} wasn't imported. ${sentence(message(reason))}`,
+          t(txt.wasntImportedReason, {
+            name: member.name,
+            reason: sentence(message(reason)),
+          }),
         );
       }
     }
@@ -2060,8 +2457,7 @@ function ImportAgents({
   const yours = new Set(found?.here);
   const failures = [...said.values()].filter((item) => item.failed);
   const notes = [...said.values()].filter((item) => !item.failed);
-  const members = (count: number) =>
-    `${count} ${count === 1 ? "member" : "members"}`;
+  const members = (count: number) => t(txt.memberCount, { count });
   /** The type menu that comes with the classic app's import for `id`. */
   const typeMenu = (id: string) => (
     <MenuRadioGroup
@@ -2099,23 +2495,19 @@ function ImportAgents({
       ))}
       {old.length > 0 && (
         <p className="m-0 text-body-sm text-secondary">
-          <strong>Colmenis (Legacy):</strong> Stop the old runtime before
-          importing, or both may answer. Imports keep each agent’s key, name and
-          picture. Instructions and workspace come over only if the chosen type
-          supports them; choose provider, model and other settings afterward. An
-          archived agent is unarchived here when possible.
+          <strong>{t(txt.legacyTitle)}</strong> {t(txt.legacyBody)}
         </p>
       )}
       {empty && !old.length ? (
         <p className="m-0 text-body-sm text-secondary">
           {found.warnings.length
-            ? `No ${only} found in the sources we could read.`
+            ? t(txt.noneFound, { only })
             : only === "teams"
-              ? "No teams to import."
-              : "No agents to import."}
+              ? t(txt.noTeams)
+              : t(txt.noAgents)}
         </p>
       ) : only === "teams" ? (
-        <section aria-label="Teams to import">
+        <section aria-label={t(txt.teamsToImport)}>
           <ul className={styles.portList}>
             {teamsElsewhere.map(({ team, members: joining }) => (
               <ImportRow
@@ -2126,7 +2518,7 @@ function ImportAgents({
                 <Button
                   size="compact"
                   variant="prominent"
-                  aria-label={`Import team ${team.name}`}
+                  aria-label={t(txt.importTeamName, { name: team.name })}
                   loading={pending === team.id}
                   disabled={!!pending && pending !== team.id}
                   onClick={(event) =>
@@ -2136,7 +2528,7 @@ function ImportAgents({
                     })
                   }
                 >
-                  Import
+                  {t(txt.import)}
                 </Button>
               </ImportRow>
             ))}
@@ -2150,7 +2542,7 @@ function ImportAgents({
                   name={team.name}
                   detail={[
                     members(team.members.length),
-                    here > 0 && `${here} already here`,
+                    here > 0 && t(txt.alreadyHere, { count: here }),
                     LEGACY,
                   ]
                     .filter(Boolean)
@@ -2159,8 +2551,11 @@ function ImportAgents({
                   <SplitButton
                     size="sm"
                     variant="prominent"
-                    aria-label={`Import as ${typeFor(team.id)?.title}, team ${team.name}`}
-                    menuLabel={`Choose a type for team ${team.name}`}
+                    aria-label={t(txt.importAsTeam, {
+                      type: typeFor(team.id)?.title,
+                      name: team.name,
+                    })}
+                    menuLabel={t(txt.chooseTypeTeam, { name: team.name })}
                     menu={typeMenu(team.id)}
                     loading={pending === team.id}
                     disabled={!!pending && pending !== team.id}
@@ -2175,7 +2570,7 @@ function ImportAgents({
         </section>
       ) : (
         <section
-          aria-label="Agents to import"
+          aria-label={t(txt.agentsToImport)}
           className={cardStyles.grid}
           data-import=""
         >
@@ -2197,13 +2592,16 @@ function ImportAgents({
                 <Button
                   size="compact"
                   variant="prominent"
-                  aria-label={`Import, ${agent.name} from ${host(agent.relay)}`}
+                  aria-label={t(txt.importFrom, {
+                    name: agent.name,
+                    host: host(agent.relay),
+                  })}
                   loading={ports.get(agent.pubkey) === "queued"}
                   onClick={(event) => {
                     requestShared(event.currentTarget, { agent });
                   }}
                 >
-                  Import
+                  {t(txt.import)}
                 </Button>
               )}
             </AgentCard>
@@ -2227,8 +2625,11 @@ function ImportAgents({
                 <SplitButton
                   size="sm"
                   variant="prominent"
-                  aria-label={`Import as ${typeFor(agent.pubkey)?.title}, ${agent.name}`}
-                  menuLabel={`Choose a type for ${agent.name}`}
+                  aria-label={t(txt.importAs, {
+                    type: typeFor(agent.pubkey)?.title,
+                    name: agent.name,
+                  })}
+                  menuLabel={t(txt.chooseType, { name: agent.name })}
                   menu={typeMenu(agent.pubkey)}
                   loading={ports.get(agent.pubkey) === "queued"}
                   onClick={() => port(agent)}
@@ -2242,7 +2643,7 @@ function ImportAgents({
       )}
       {!found && !error && (
         <p role="status" className="m-0 text-body-sm text-secondary">
-          Looking for agents…
+          {t(txt.looking)}
         </p>
       )}
       {confirming && (
@@ -2271,12 +2672,14 @@ function ImportAgents({
 function ImportType({ type }: { type: RegisteredAgentType | undefined }) {
   return (
     <>
-      Import as{" "}
-      {type?.icon && type.icon !== RobotIcon ? (
-        <TypeIcon type={type} />
-      ) : (
-        type?.title
-      )}
+      {rich(txt.importAsLabel, {
+        type:
+          type?.icon && type.icon !== RobotIcon ? (
+            <TypeIcon type={type} />
+          ) : (
+            type?.title
+          ),
+      })}
     </>
   );
 }
@@ -2329,7 +2732,7 @@ function CommunityImportDialog({
       open
       size="compact"
       footerGap="compact"
-      title={`Import ${name}`}
+      title={t(txt.importName, { name })}
       artwork={
         <div className="grid gap-3">
           {members.length > 1 && portrait}
@@ -2358,13 +2761,13 @@ function CommunityImportDialog({
       }}
       actions={
         <>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t(txt.cancel)}</Button>
           <Button
             ref={proceed}
             variant="prominent"
             onClick={() => onImport(remember)}
           >
-            Import
+            {t(txt.import)}
           </Button>
         </>
       }
@@ -2377,9 +2780,9 @@ function CommunityImportDialog({
             aria-hidden="true"
           />
           <div className="min-w-0">
-            <dt className="text-label-sm">One setup, everywhere</dt>
+            <dt className="text-label-sm">{t(txt.oneSetup)}</dt>
             <dd className="m-0 mt-1 text-body-sm text-secondary">
-              {sharedAgentSettings}
+              {sharedAgentSettings()}
             </dd>
           </div>
         </div>
@@ -2390,10 +2793,9 @@ function CommunityImportDialog({
             aria-hidden="true"
           />
           <div className="min-w-0">
-            <dt className="text-label-sm">Memories stay in each community</dt>
+            <dt className="text-label-sm">{t(txt.memoriesStay)}</dt>
             <dd className="m-0 mt-1 text-body-sm text-secondary">
-              Pictures, attention, saved memories and conversations stay
-              separate in each community.
+              {t(txt.memoriesBody)}
             </dd>
           </div>
         </div>
@@ -2401,7 +2803,7 @@ function CommunityImportDialog({
       {canRemember && (
         <div className="mt-3">
           <Checkbox
-            label="Don’t remind me again"
+            label={t(txt.dontRemind)}
             checked={remember}
             onCheckedChange={setRemember}
           />
@@ -2428,15 +2830,20 @@ function ImportCommunity({
     );
   const name = membership
     ? communityName(membership)
-    : (destination?.name ?? "this community");
+    : (destination?.name ?? t(txt.thisCommunity));
   return (
     <Tooltip
-      content={`${direction}: ${name}${destination && name !== destination.name ? ` · ${destination.name}` : ""}`}
+      content={t(txt.direction, {
+        direction,
+        name,
+        hasPlace: String(!!destination && name !== destination.name),
+        place: destination?.name ?? "",
+      })}
     >
       <figure
         // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users need access to the community name and address in the tooltip.
         tabIndex={0}
-        aria-label={`${direction} ${name}`}
+        aria-label={t(txt.directionLabel, { direction, name })}
         className={styles.importCommunity}
       >
         <div
@@ -2476,11 +2883,11 @@ function Imported({ name }: { name: string }) {
       ref={ref}
       size="compact"
       variant="outline"
-      aria-label={`${name} imported`}
+      aria-label={t(txt.importedName, { name })}
       disabled
       focusableWhenDisabled
     >
-      <CheckIcon size={16} aria-hidden="true" /> Imported
+      <CheckIcon size={16} aria-hidden="true" /> {t(txt.imported)}
     </Button>
   );
 }
@@ -2525,31 +2932,28 @@ function FileImport({
     try {
       setShared(await readSnapshot(file));
     } catch (reason) {
-      setError(`Failed to read agent snapshot file. ${message(reason)}`);
+      setError(t(txt.snapshotFailed, { reason: message(reason) }));
     }
   };
   return (
     <section
-      aria-label="Import snapshot"
+      aria-label={t(txt.snapshot)}
       className="flex flex-col items-start gap-2"
     >
-      <InlineHeader
-        title="Import snapshot"
-        subtitle="A new agent will be created with a fresh keypair. The imported agent is independent of the source — identity never travels."
-      />
+      <InlineHeader title={t(txt.snapshot)} subtitle={t(txt.snapshotNote)} />
       <Button
         ref={trigger}
         size="compact"
         variant="outline"
         onClick={() => input.current?.click()}
       >
-        Choose file
+        {t(txt.chooseFile)}
       </Button>
       <input
         ref={input}
         type="file"
         accept=".json,.png"
-        aria-label="Choose file"
+        aria-label={t(txt.chooseFile)}
         hidden
         onChange={(event) => {
           const file = event.target.files?.[0];
@@ -2634,7 +3038,7 @@ function Teams({
       <div className={cardStyles.grid}>
         {newTeam}
         {teams.length > 0 && (
-          <ul className="contents" aria-label="Teams">
+          <ul className="contents" aria-label={t(txt.teams)}>
             {teams.map((item) => (
               <li key={item.id} className="contents">
                 <TeamCard
@@ -2830,7 +3234,9 @@ function TeamEditor({
   return (
     <form
       className={styles.sideBody}
-      aria-label={team ? `Edit ${team.name}` : "New team"}
+      aria-label={
+        team ? t(txt.editTeamLabel, { name: team.name }) : t(txt.newTeam)
+      }
       onSubmit={(event) => {
         event.preventDefault();
         void save();
@@ -2851,13 +3257,13 @@ function TeamEditor({
       <SideHeader
         title={
           <h3 className="m-0 text-heading">
-            {team ? "Edit team" : "New team"}
+            {team ? t(txt.editTeam) : t(txt.newTeam)}
           </h3>
         }
         onClose={onDone}
       />
       {team && <TeamSyncLine agents={agents} id={team.id} />}
-      <Field label="Name">
+      <Field label={t(txt.name)}>
         <Input
           autoFocus
           value={name}
@@ -2866,18 +3272,16 @@ function TeamEditor({
         />
       </Field>
       <Field
-        label="Instructions"
+        label={t(txt.instructions)}
         description={
           <>
-            {remote.length > 0
-              ? "Agents on your devices follow these after their own instructions."
-              : "Every member follows these after its own instructions."}
+            {remote.length > 0 ? t(txt.devicesFollow) : t(txt.memberFollows)}
             {remote.length > 0 && (
               <>
                 {" "}
                 <span className="mt-1 flex items-start gap-1 text-warning">
                   <WarningCircleIcon className="mt-0.5 shrink-0" aria-hidden />
-                  {`Agents run by their provider (${names(remote)}) will not get these team instructions.`}
+                  {t(txt.providerNoTeam, { names: names(remote) })}
                 </span>
               </>
             )}
@@ -2897,7 +3301,7 @@ function TeamEditor({
           presentation={historyPresentation}
         />
       )}
-      <Section title="Members">
+      <Section title={t(txt.members)}>
         {choices.length ? (
           <div className="grid gap-2">
             {choices.map((agent) => (
@@ -2919,11 +3323,13 @@ function TeamEditor({
             ))}
           </div>
         ) : (
-          <p className="m-0 text-body-sm text-secondary">No agents yet.</p>
+          <p className="m-0 text-body-sm text-secondary">
+            {t(txt.noAgentsYet)}
+          </p>
         )}
         {away > 0 && (
           <p className="m-0 text-body-sm text-secondary">
-            {`+${away} in your other communities, who stay on the team.`}
+            {t(txt.otherCommunities, { count: away })}
           </p>
         )}
       </Section>
@@ -2939,7 +3345,7 @@ function TeamEditor({
           loading={pending}
           disabled={!name.trim()}
         >
-          {team ? "Save" : "Create team"}
+          {team ? t(txt.save) : t(txt.createTeamButton)}
         </Button>
         {team && (
           <Button
@@ -2948,14 +3354,16 @@ function TeamEditor({
             disabled={pending}
             onClick={() => askDelete(true)}
           >
-            Delete team
+            {t(txt.deleteTeam)}
           </Button>
         )}
       </div>
       {team && deleting && (
         <AlertDialog
-          title={`Delete ${team.name}?`}
-          description={`${team.revision ? "It's deleted on all your devices. " : ""}Its agents aren't deleted, but they stop getting its instructions. It can't be undone.`}
+          title={t(txt.deleteTeamTitle, { name: team.name })}
+          description={t(txt.deleteTeamBody, {
+            everywhere: String(!!team.revision),
+          })}
           pending={pending}
           // While pending, it closes only with the editor, once the delete
           // ends. The editor also goes if the team is deleted elsewhere, and
@@ -2970,14 +3378,14 @@ function TeamEditor({
           actions={
             <>
               <Button disabled={pending} onClick={() => askDelete(false)}>
-                Cancel
+                {t(txt.cancel)}
               </Button>
               <Button
                 variant="destructive"
                 loading={pending}
                 onClick={() => void act(() => onRemove(team))}
               >
-                Delete team
+                {t(txt.deleteTeam)}
               </Button>
             </>
           }
@@ -2999,7 +3407,9 @@ function TeamSyncLine({ agents, id }: { agents: Agents; id: string }) {
   if (!line) return null;
   return (
     <p className="m-0 text-body-sm text-secondary">
-      {line.reason ? `${line.title}. ${line.reason}` : line.title}
+      {line.reason
+        ? t(txt.syncLine, { title: line.title, reason: line.reason })
+        : line.title}
     </p>
   );
 }

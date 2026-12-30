@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { activeIntl } from "../../i18n/intl";
 import { channelHasUnread } from "../../bundled/channels/useSidebarFilters";
 import { inTerminal } from "../../bundled/channels/conversation-rows";
 import { communityDestination } from "../../features/communities/destination";
@@ -12,6 +13,27 @@ import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
 import { Button } from "../../shared/design-system/ui/Button";
 import { useToastNotification } from "../../shared/design-system/ui/Toast";
 import type { SearchServices } from "./PageSearch";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+
+const copy = plain(
+  defineMessages({
+    action: {
+      id: "shell.markAllRead.action",
+      defaultMessage: "Mark all as read",
+    },
+    title: {
+      id: "shell.markAllRead.title",
+      defaultMessage: "Mark everything as read?",
+    },
+    description: {
+      id: "shell.markAllRead.description",
+      defaultMessage:
+        "Every conversation in {name} will show as read. You can still mark a conversation unread afterward.",
+    },
+    cancel: { id: "shell.markAllRead.cancel", defaultMessage: "Cancel" },
+  }),
+);
 
 /**
  * Shift+Escape asks, then marks every conversation in the selected community
@@ -56,7 +78,7 @@ export function MarkAllReadShortcut({
     if (!session || !name) return;
     return shortcuts.registerHost({
       id: "mark-all-read",
-      title: "Mark all as read",
+      title: activeIntl().formatMessage(copy.action),
       binding: { key: "Escape", shift: true },
       order: 76,
       allowInEditable: true,
@@ -74,15 +96,17 @@ export function MarkAllReadShortcut({
   const close = () => setAsking(undefined);
   return (
     <AlertDialog
-      title="Mark everything as read?"
-      description={`Every conversation in ${asking.name} will show as read. You can still mark a conversation unread afterward.`}
+      title={activeIntl().formatMessage(copy.title)}
+      description={activeIntl().formatMessage(copy.description, {
+        name: asking.name,
+      })}
       pending={pending}
       initialFocus={proceed}
       onClose={close}
       actions={
         <>
           <Button disabled={pending} onClick={close}>
-            Cancel
+            {activeIntl().formatMessage(copy.cancel)}
           </Button>
           <Button
             ref={proceed}
@@ -96,7 +120,7 @@ export function MarkAllReadShortcut({
               });
             }}
           >
-            Mark all as read
+            {activeIntl().formatMessage(copy.action)}
           </Button>
         </>
       }

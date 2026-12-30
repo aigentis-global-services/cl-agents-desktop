@@ -1,3 +1,5 @@
+import { formatDate } from "../../i18n/format";
+import { m, t } from "./messages";
 import {
   type Ref,
   useCallback,
@@ -136,8 +138,8 @@ export function CanvasHistory({
           );
         setNotice(
           result.revisions.length
-            ? `${result.revisions.length} revisions loaded.`
-            : "No more revisions.",
+            ? t(m["history.loaded"], { count: result.revisions.length })
+            : t(m["history.noMore"]),
         );
       } catch (reason) {
         if (current === generation.current) setError(String(reason));
@@ -163,7 +165,7 @@ export function CanvasHistory({
     <>
       {note && <p>{note}</p>}
       <Textarea
-        aria-label="Revision Markdown"
+        aria-label={t(m["history.revisionMarkdown"])}
         variant="code"
         rows={10}
         readOnly
@@ -181,7 +183,7 @@ export function CanvasHistory({
     try {
       await restore(selected);
       if (current !== generation.current) return;
-      setNotice("Version restored as a new revision.");
+      setNotice(t(m["history.restored"]));
     } catch (reason) {
       if (current !== generation.current) return;
       setError(reason instanceof Error ? reason.message : String(reason));
@@ -203,7 +205,7 @@ export function CanvasHistory({
       if (current === generation.current)
         setError(
           (previous) =>
-            `${previous ? `${previous} ` : ""}History refresh failed: ${String(reason)}`,
+            `${previous ? `${previous} ` : ""}${t(m["history.refreshFailed"], { reason: String(reason) })}`,
         );
     } finally {
       if (current === generation.current) setLoading(false);
@@ -220,15 +222,15 @@ export function CanvasHistory({
             void load();
           }}
         >
-          Refresh history
+          {t(m["history.refresh"])}
         </Button>
-        <span role="status">{loading ? "Loading history…" : notice}</span>
+        <span role="status">{loading ? t(m["history.loading"]) : notice}</span>
       </div>
-      {page && !page.revisions.length && <p>No saved revisions.</p>}
+      {page && !page.revisions.length && <p>{t(m["history.none"])}</p>}
       {page && page.revisions.length > 0 && (
         <>
           <div ref={rows} className={styles.choices}>
-            <Field label="Saved revisions">
+            <Field label={t(m["history.saved"])}>
               <RadioGroup
                 value={selected?.id ?? ""}
                 disabled={busy}
@@ -248,9 +250,16 @@ export function CanvasHistory({
                             event.created_at * 1000,
                           ).toISOString()}
                         >
-                          {new Date(event.created_at * 1000).toLocaleString()}
+                          {formatDate(event.created_at * 1000, {
+                            year: "numeric",
+                            month: "numeric",
+                            day: "numeric",
+                            hour: "numeric",
+                            minute: "numeric",
+                            second: "numeric",
+                          })}
                         </time>
-                        {event.id === head?.id ? " · Current" : ""}
+                        {event.id === head?.id ? t(m["history.current"]) : ""}
                       </>
                     }
                     description={`${profiles.get(event.pubkey)?.name ?? labels.get(event.pubkey)} · ${event.id.slice(0, 8)}`}
@@ -265,7 +274,7 @@ export function CanvasHistory({
               loading={loading}
               onClick={() => void load(page.next)}
             >
-              Load older
+              {t(m["history.loadOlder"])}
             </Button>
           )}
         </>
@@ -278,7 +287,7 @@ export function CanvasHistory({
       {selected && (
         <>
           <Checkbox
-            label="Show full content"
+            label={t(m["history.showFull"])}
             checked={full}
             onCheckedChange={setFull}
           />
@@ -286,16 +295,13 @@ export function CanvasHistory({
             {!loaded ? (
               <LoadingRegion
                 pending={busy}
-                label="Reading the current Canvas…"
+                label={t(m["history.readingCurrent"])}
                 feedback={
                   headFailed ? (
                     <div className={styles.actions}>
-                      <p role="alert">
-                        The current Canvas could not be read, so this version
-                        cannot be compared with it.
-                      </p>
+                      <p role="alert">{t(m["history.currentUnreadable"])}</p>
                       <Button ref={retryRef} loading={busy} onClick={retryHead}>
-                        Retry
+                        {t(m["common.retry"])}
                       </Button>
                     </div>
                   ) : undefined
@@ -306,7 +312,7 @@ export function CanvasHistory({
             ) : full ? (
               fullContent()
             ) : selected.id === head?.id || selected.content === headContent ? (
-              <p>Same as current version.</p>
+              <p>{t(m["history.same"])}</p>
             ) : (
               <CanvasDiff
                 current={headContent}
@@ -315,12 +321,9 @@ export function CanvasHistory({
               />
             )}
           </div>
-          {!selected.content && <p>This version is empty.</p>}
+          {!selected.content && <p>{t(m["history.empty"])}</p>}
           {tooLarge && (
-            <p>
-              This version exceeds the {LIVE_CANVAS_LIMIT} Canvas limit and
-              cannot be restored here.
-            </p>
+            <p>{t(m["history.tooLarge"], { limit: LIVE_CANVAS_LIMIT })}</p>
           )}
           <div className={styles.actions}>
             <Button
@@ -341,7 +344,7 @@ export function CanvasHistory({
                 setConfirm(true);
               }}
             >
-              Restore this version
+              {t(m["history.restore"])}
             </Button>
           </div>
         </>
@@ -350,8 +353,8 @@ export function CanvasHistory({
         size="compact"
         open={confirm}
         onOpenChange={setConfirm}
-        title="Restore this version?"
-        description="This publishes the selected version as a new Canvas revision. Existing history is kept."
+        title={t(m["history.restoreTitle"])}
+        description={t(m["history.restoreDescription"])}
         initialFocus={proceed}
         finalFocus={() =>
           attempted.current ? refreshButton.current : restoreButton.current
@@ -361,7 +364,7 @@ export function CanvasHistory({
         actions={
           <>
             <Button disabled={busy} onClick={() => setConfirm(false)}>
-              Cancel
+              {t(m["common.cancel"])}
             </Button>
             <Button
               ref={proceed}
@@ -370,17 +373,12 @@ export function CanvasHistory({
               disabled={readOnly}
               onClick={() => void apply()}
             >
-              Restore version
+              {t(m["history.restoreVersion"])}
             </Button>
           </>
         }
       >
-        {dirty && (
-          <p>
-            Your unsaved draft will be kept separately. Copy any edits you want
-            to keep before reloading the restored Canvas.
-          </p>
-        )}
+        {dirty && <p>{t(m["history.draftKept"])}</p>}
       </Dialog>
     </div>
   );

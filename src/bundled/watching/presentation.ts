@@ -11,6 +11,29 @@ import {
   HashIcon,
 } from "../../shared/design-system/icons";
 import type { Watch } from "./model";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    hours: { id: "watching.intervalHours", defaultMessage: "{count}h" },
+    minutes: { id: "watching.intervalMinutes", defaultMessage: "{count}m" },
+    seconds: { id: "watching.intervalSeconds", defaultMessage: "{count}s" },
+    once: {
+      id: "watching.once",
+      defaultMessage:
+        "Once · {kind, select, overdue {overdue since {at}} at {{at}} expires {expires before it runs} other {date out of range}}",
+    },
+    every: {
+      id: "watching.every",
+      defaultMessage:
+        "Every {interval}{hasRuns, select, yes { · {runs} runs} other {}}{upcoming, select, overdue { · overdue since {at}} next { · next {at}} other {}}",
+    },
+    messages: { id: "watching.messages", defaultMessage: "Messages" },
+  }),
+);
+
 export const title = (id: string) =>
   id
     .replace(/^interest\//, "")
@@ -49,12 +72,16 @@ export function describe(
     const spent = timerSpent(watch, state, now);
     const interval =
       watch.interval_secs % 3600 === 0
-        ? `${watch.interval_secs / 3600}h`
+        ? activeIntl().formatMessage(messages.hours, {
+            count: watch.interval_secs / 3600,
+          })
         : watch.interval_secs % 60 === 0
-          ? `${watch.interval_secs / 60}m`
-          : `${watch.interval_secs}s`;
-    const runs =
-      watch.max_occurrences === null ? "" : ` · ${watch.max_occurrences} runs`;
+          ? activeIntl().formatMessage(messages.minutes, {
+              count: watch.interval_secs / 60,
+            })
+          : activeIntl().formatMessage(messages.seconds, {
+              count: watch.interval_secs,
+            });
     // `watch_rearm` accepts times past what Date can hold, which cannot be
     // formatted; such a run never comes.
     const when = (at: number) =>
@@ -68,20 +95,36 @@ export function describe(
     // its channel is not joined, so a past deadline reads as overdue.
     const nextAt = when(state.nextDue);
     const overdue = runnable && state.nextDue <= now;
-    const next = nextAt && (overdue ? `overdue since ${nextAt}` : nextAt);
     // A one-shot shows the runner's deadline until it runs, since an interval
     // edit keeps that deadline, then its configured time as a record.
-    const once = spent
+    const recorded = spent
       ? when(watch.armed_at + watch.interval_secs)
+      : undefined;
+    const onceKind = spent
+      ? recorded
+        ? "at"
+        : "none"
       : fires
-        ? next
-        : "expires before it runs";
+        ? nextAt
+          ? overdue
+            ? "overdue"
+            : "at"
+          : "none"
+        : "expires";
     const schedule =
       watch.max_occurrences === 1
-        ? `Once · ${once ?? "date out of range"}`
-        : `Every ${interval}${runs}${
-            runnable && next ? ` · ${overdue ? next : `next ${next}`}` : ""
-          }`;
+        ? activeIntl().formatMessage(messages.once, {
+            kind: onceKind,
+            at: spent ? recorded : nextAt,
+          })
+        : activeIntl().formatMessage(messages.every, {
+            interval,
+            hasRuns: watch.max_occurrences === null ? "no" : "yes",
+            runs: watch.max_occurrences ?? 0,
+            upcoming:
+              runnable && nextAt ? (overdue ? "overdue" : "next") : "none",
+            at: nextAt ?? "",
+          });
     return { title: schedule, spent };
   }
   if (watch.type === "source")
@@ -89,7 +132,7 @@ export function describe(
       title: watch.name || watch.provider,
     };
   return {
-    title: watch.name || "Messages",
+    title: watch.name || activeIntl().formatMessage(messages.messages),
   };
 }
 export type Channel = {

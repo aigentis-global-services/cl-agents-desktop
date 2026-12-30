@@ -44,6 +44,50 @@ import {
   useBorrowedMedia,
   useLiveMediaOwner,
 } from "./live-media";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
+
+const uiText = plain(
+  defineMessages({
+    preview: {
+      id: "messages.mediaAttachment.preview",
+      defaultMessage: "Attachment preview",
+    },
+    openVideo: {
+      id: "messages.mediaAttachment.openVideo",
+      defaultMessage: "Open video fullscreen",
+    },
+    videoUnavailable: {
+      id: "messages.mediaAttachment.videoUnavailable",
+      defaultMessage: "Video unavailable",
+    },
+    imageUnavailable: {
+      id: "messages.mediaAttachment.imageUnavailable",
+      defaultMessage: "Image unavailable",
+    },
+    openImage: {
+      id: "messages.mediaAttachment.openImage",
+      defaultMessage: "Open image fullscreen",
+    },
+    imageAttachment: {
+      id: "messages.mediaAttachment.imageAttachment",
+      defaultMessage: "Image attachment",
+    },
+    unavailable: {
+      id: "messages.mediaAttachment.unavailable",
+      defaultMessage: "Attachment unavailable",
+    },
+    videoAttachment: {
+      id: "messages.mediaAttachment.videoAttachment",
+      defaultMessage: "Video attachment",
+    },
+    close: {
+      id: "messages.mediaAttachment.close",
+      defaultMessage: "Close fullscreen viewer",
+    },
+  }),
+);
 
 export type MediaPlayback = Readonly<{
   attachmentUrl: string;
@@ -105,7 +149,7 @@ export function MediaAttachment({
   attachment,
   media,
   mode = "inline",
-  imageDescription = "Attachment preview",
+  imageDescription = activeIntl().formatMessage(uiText.preview),
   preload = "auto",
   seekTo,
   seekRequest,
@@ -113,7 +157,7 @@ export function MediaAttachment({
   onOpenReview,
   compact = false,
   overlayCount = 0,
-  label = "Open video fullscreen",
+  label = activeIntl().formatMessage(uiText.openVideo),
   handoff,
   onLent,
 }: MediaAttachmentProps) {
@@ -227,8 +271,8 @@ export function MediaAttachment({
     return (
       <span className={styles.attachmentUnavailable} role="status">
         {attachment.kind === "video"
-          ? "Video unavailable"
-          : "Image unavailable"}
+          ? activeIntl().formatMessage(uiText.videoUnavailable)
+          : activeIntl().formatMessage(uiText.imageUnavailable)}
       </span>
     );
 
@@ -236,8 +280,8 @@ export function MediaAttachment({
     return (
       <span className={styles.attachmentUnavailable} role="status">
         {attachment.kind === "video"
-          ? "Video unavailable"
-          : "Image unavailable"}
+          ? activeIntl().formatMessage(uiText.videoUnavailable)
+          : activeIntl().formatMessage(uiText.imageUnavailable)}
       </span>
     );
 
@@ -256,7 +300,7 @@ export function MediaAttachment({
             className={`${styles.mediaPreview} ${mode === "thread" ? styles.mediaPreviewThread : ""}`}
             style={previewStyle}
             type="button"
-            aria-label="Open image fullscreen"
+            aria-label={activeIntl().formatMessage(uiText.openImage)}
             data-image-preview=""
             data-media-preview=""
             onClick={(event) => {
@@ -291,7 +335,7 @@ export function MediaAttachment({
           viewerOpen &&
           createPortal(
             <MediaViewer
-              title="Image attachment"
+              title={activeIntl().formatMessage(uiText.imageAttachment)}
               close={() => setViewerOpen(false)}
             >
               <MediaContextMenu
@@ -315,7 +359,7 @@ export function MediaAttachment({
   if (attachment.kind !== "video")
     return (
       <span className={styles.attachmentUnavailable} role="status">
-        Attachment unavailable
+        {activeIntl().formatMessage(uiText.unavailable)}
       </span>
     );
 
@@ -551,7 +595,7 @@ export function MediaAttachment({
                 size="compact"
                 variant="media"
                 type="button"
-                aria-label="Open video fullscreen"
+                aria-label={activeIntl().formatMessage(uiText.openVideo)}
                 onClick={(event) => {
                   prepareReviewEntrance(event);
                   viewMedia(currentTime);
@@ -574,7 +618,7 @@ export function MediaAttachment({
         viewerOpen &&
         createPortal(
           <MediaViewer
-            title="Video attachment"
+            title={activeIntl().formatMessage(uiText.videoAttachment)}
             close={() => setViewerOpen(false)}
           >
             <VideoPlayer
@@ -669,7 +713,7 @@ export function MediaViewer({
                 size="compact"
                 ref={closeButton}
                 type="button"
-                aria-label="Close fullscreen viewer"
+                aria-label={activeIntl().formatMessage(uiText.close)}
                 onClick={close}
                 icon={<XIcon size={20} aria-hidden="true" />}
               />

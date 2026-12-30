@@ -75,6 +75,97 @@ import {
   viewRevision,
   writeView,
 } from "../../shared/view-state";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    activity: { id: "inbox.activity", defaultMessage: "Activity" },
+    retryConn: {
+      id: "inbox.retryConnection",
+      defaultMessage: "Retry connection",
+    },
+    connecting: {
+      id: "inbox.connecting",
+      defaultMessage: "Connecting to your activity…",
+    },
+    choose: {
+      id: "inbox.chooseCommunity",
+      defaultMessage: "Choose a community to see your activity.",
+    },
+    markAsRead: { id: "inbox.markAsRead", defaultMessage: "Mark as read" },
+    markRow: {
+      id: "inbox.markAsReadRow",
+      defaultMessage: "Mark as read {sender} in {context}",
+    },
+    retryActivity: {
+      id: "inbox.retryActivity",
+      defaultMessage: "Retry activity",
+    },
+    checking: {
+      id: "inbox.checkingRecent",
+      defaultMessage: "Checking recent activity…",
+    },
+    expired: {
+      id: "inbox.actionExpired",
+      defaultMessage: "This action expired. Close and reopen the conversation.",
+    },
+    failed: {
+      id: "inbox.actionFailed",
+      defaultMessage: "That action failed. Try again.",
+    },
+    markedRead: { id: "inbox.markedAsRead", defaultMessage: "Marked as read" },
+    undo: { id: "inbox.undo", defaultMessage: "Undo" },
+    markUnreadFailed: {
+      id: "inbox.markUnreadFailed",
+      defaultMessage: "Couldn't mark unread",
+    },
+    retained: {
+      id: "inbox.showingRetained",
+      defaultMessage: "Showing retained activity.",
+    },
+    refresh: { id: "inbox.refresh", defaultMessage: "Refresh" },
+    checkRecent: {
+      id: "inbox.checkRecent",
+      defaultMessage: "Check recent activity.",
+    },
+    noReactions: {
+      id: "inbox.noReactions",
+      defaultMessage: "No reactions yet.",
+    },
+    caughtUp: { id: "inbox.allCaughtUp", defaultMessage: "All caught up" },
+    noUnreadView: {
+      id: "inbox.noUnreadView",
+      defaultMessage: "No unread activity in this view",
+    },
+    noRecentView: {
+      id: "inbox.noRecentView",
+      defaultMessage: "No recent activity in this view",
+    },
+    reactsHere: {
+      id: "inbox.reactionsHere",
+      defaultMessage:
+        "When someone reacts to your messages, you’ll see it here.",
+    },
+    newHere: {
+      id: "inbox.newHere",
+      defaultMessage: "New replies, mentions and DMs show up here.",
+    },
+    emptyHere: {
+      id: "inbox.emptyHere",
+      defaultMessage:
+        "Mentions, direct messages, and replies in threads you participate in appear here.",
+    },
+    showAll: { id: "inbox.showAll", defaultMessage: "Show all" },
+    clearFilters: { id: "inbox.clearFilters", defaultMessage: "Clear filters" },
+    actionsFor: {
+      id: "inbox.actionsFor",
+      defaultMessage: "Actions for {sender} in {context}",
+    },
+    markUnread: { id: "inbox.markAsUnread", defaultMessage: "Mark as unread" },
+  }),
+);
 
 type AttentionFilter = "all" | "unread";
 // Saved values, defaults first.
@@ -207,7 +298,9 @@ export function InboxPage({
   const { viewer, scope } = connection;
   return (
     <div className="h-full min-h-0">
-      <FullPageSurface aria-label="Activity">
+      <FullPageSurface
+        aria-label={activeIntl().formatMessage(messages.activity)}
+      >
         {connection.status === "ready" &&
         viewer &&
         scope?.endsWith(`:${viewer}`) ? (
@@ -227,7 +320,7 @@ export function InboxPage({
             <PanelHeader
               title={
                 <PanelHeaderLabel
-                  title="Activity"
+                  title={activeIntl().formatMessage(messages.activity)}
                   icon={<BellIcon size="1rem" />}
                 />
               }
@@ -235,15 +328,17 @@ export function InboxPage({
             <div className={styles.notice} role="status">
               <p className="text-body text-subtle">
                 {connection.status === "connecting"
-                  ? "Connecting to your activity…"
+                  ? activeIntl().formatMessage(messages.connecting)
                   : connection.denied
                     ? // Its notice, on every page, offers what fixes it.
                       communityRefusalTitle(connection.refusal)
                     : (connection.error ??
-                      "Choose a community to see your activity.")}
+                      activeIntl().formatMessage(messages.choose))}
               </p>
               {connection.status === "error" && !connection.denied && (
-                <Button onClick={relay.tryAgain}>Retry connection</Button>
+                <Button onClick={relay.tryAgain}>
+                  {activeIntl().formatMessage(messages.retryConn)}
+                </Button>
               )}
             </div>
           </div>
@@ -277,7 +372,7 @@ export function InboxView({ tabs: Tabs, ...props }: InboxViewProps) {
       id="inbox"
       session={props.session}
       scope={props.session.scope}
-      label="Activity"
+      label={activeIntl().formatMessage(messages.activity)}
       icon={<BellIcon size="1rem" />}
       // Opening reveals a conversation; reading is earned as it is seen.
       visits={false}
@@ -753,9 +848,7 @@ function InboxList({
     let succeeded = false;
     try {
       if (valid && !valid())
-        throw new Error(
-          "This action expired. Close and reopen the conversation.",
-        );
+        throw new Error(activeIntl().formatMessage(messages.expired));
       await work();
       succeeded = true;
       if (active.current) setError(undefined);
@@ -765,7 +858,7 @@ function InboxList({
         setError(
           cause instanceof Error
             ? cause.message
-            : "That action failed. Try again.",
+            : activeIntl().formatMessage(messages.failed),
         );
         onFailure?.();
       }
@@ -842,8 +935,8 @@ function InboxList({
         if (held != null && listOwnsFocus())
           focusRow.current = leaves ? held : item.id;
         if (!leaves) return;
-        notify("Marked as read", "success", {
-          label: "Undo",
+        notify(activeIntl().formatMessage(messages.markedRead), "success", {
+          label: activeIntl().formatMessage(messages.undo),
           onClick: () => undoRead(item),
         });
       },
@@ -859,7 +952,7 @@ function InboxList({
       try {
         await session.unread.markUnreadLocal(item.target);
       } catch {
-        notify("Couldn't mark unread", "error");
+        notify(activeIntl().formatMessage(messages.markUnreadFailed), "error");
       }
     })();
   }
@@ -939,9 +1032,7 @@ function InboxList({
           // Its genuine storage/access rejection still propagates through run.
           if (intentRevision.current !== intent) return;
           if (!valid())
-            throw new Error(
-              "This action expired. Close and reopen the conversation.",
-            );
+            throw new Error(activeIntl().formatMessage(messages.expired));
           const save = readSteps[item.readThrough.length - remaining.length];
           if (!save) break;
           await save();
@@ -1020,7 +1111,7 @@ function InboxList({
                 className={`${styles.refreshStatus} text-caption text-subtle`}
                 role="status"
               >
-                Checking recent activity…
+                {activeIntl().formatMessage(messages.checking)}
               </span>
             )}
           </div>
@@ -1034,7 +1125,7 @@ function InboxList({
         <div className={styles.notice} role="alert">
           <p className="text-body">{failure}</p>
           <Button ref={retryButton} size="sm" loading={pending} onClick={retry}>
-            Retry activity
+            {activeIntl().formatMessage(messages.retryActivity)}
           </Button>
         </div>
       )}
@@ -1061,7 +1152,7 @@ function InboxList({
             {inbox.freshness === "stale" && !failure && (
               <div className={styles.notice} role="status">
                 <span className="text-body text-subtle">
-                  Showing retained activity.
+                  {activeIntl().formatMessage(messages.retained)}
                 </span>
                 <Button
                   size="sm"
@@ -1069,7 +1160,7 @@ function InboxList({
                   loading={pending}
                   onClick={() => refresh()}
                 >
-                  Refresh
+                  {activeIntl().formatMessage(messages.refresh)}
                 </Button>
               </div>
             )}
@@ -1078,7 +1169,7 @@ function InboxList({
               !failure && (
                 <div className={styles.notice} role="status">
                   <span className="text-body text-subtle">
-                    Check recent activity.
+                    {activeIntl().formatMessage(messages.checkRecent)}
                   </span>
                   <Button
                     size="sm"
@@ -1086,7 +1177,7 @@ function InboxList({
                     loading={pending}
                     onClick={() => refresh()}
                   >
-                    Refresh
+                    {activeIntl().formatMessage(messages.refresh)}
                   </Button>
                 </div>
               )}
@@ -1099,19 +1190,19 @@ function InboxList({
                     icon={caughtUp ? <CheckIcon /> : <BellIcon />}
                     title={
                       activity === "reactions" && senderFilter === "everyone"
-                        ? "No reactions yet."
+                        ? activeIntl().formatMessage(messages.noReactions)
                         : caughtUp
-                          ? "All caught up"
+                          ? activeIntl().formatMessage(messages.caughtUp)
                           : unreadOnly
-                            ? "No unread activity in this view"
-                            : "No recent activity in this view"
+                            ? activeIntl().formatMessage(messages.noUnreadView)
+                            : activeIntl().formatMessage(messages.noRecentView)
                     }
                     description={
                       activity === "reactions"
-                        ? "When someone reacts to your messages, you’ll see it here."
+                        ? activeIntl().formatMessage(messages.reactsHere)
                         : caughtUp
-                          ? "New replies, mentions and DMs show up here."
-                          : "Mentions, direct messages, and replies in threads you participate in appear here."
+                          ? activeIntl().formatMessage(messages.newHere)
+                          : activeIntl().formatMessage(messages.emptyHere)
                     }
                     action={
                       filtered ? (
@@ -1131,7 +1222,9 @@ function InboxList({
                             focusToolbar();
                           }}
                         >
-                          {caughtUp ? "Show all" : "Clear filters"}
+                          {caughtUp
+                            ? activeIntl().formatMessage(messages.showAll)
+                            : activeIntl().formatMessage(messages.clearFilters)}
                         </Button>
                       ) : undefined
                     }
@@ -1141,7 +1234,7 @@ function InboxList({
             <ul
               ref={listRef}
               className={styles.list}
-              aria-label="Activity"
+              aria-label={activeIntl().formatMessage(messages.activity)}
               aria-busy={pending}
             >
               {rows.map((row) => {
@@ -1314,8 +1407,13 @@ function InboxList({
                               size="sm"
                               variant="ghost"
                               disabled={pending}
-                              aria-label={`Mark as read ${sender} in ${context}`}
-                              title="Mark as read"
+                              aria-label={activeIntl().formatMessage(
+                                messages.markRow,
+                                { sender, context },
+                              )}
+                              title={activeIntl().formatMessage(
+                                messages.markAsRead,
+                              )}
                               onClick={() => markRead(item)}
                               icon={
                                 <EnvelopeOpenIcon
@@ -1329,7 +1427,10 @@ function InboxList({
                       </ContextMenuTrigger>
                       <MenuPopup
                         size="compact"
-                        aria-label={`Actions for ${sender} in ${context}`}
+                        aria-label={activeIntl().formatMessage(
+                          messages.actionsFor,
+                          { sender, context },
+                        )}
                         anchor={menu?.id === item.id ? menu.anchor : undefined}
                       >
                         {/* One action, for the row's read state when the menu
@@ -1352,7 +1453,9 @@ function InboxList({
                               <EnvelopeIcon size={14} />
                             )}
                           </MenuIcon>
-                          {menuUnread ? "Mark as read" : "Mark as unread"}
+                          {menuUnread
+                            ? activeIntl().formatMessage(messages.markAsRead)
+                            : activeIntl().formatMessage(messages.markUnread)}
                         </MenuItem>
                       </MenuPopup>
                     </ContextMenuRoot>
