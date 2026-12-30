@@ -11,7 +11,9 @@ import {
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
+import type { SessionSnapshot } from "../features/federated-identity/service";
 import { LocaleProvider } from "../i18n/LocaleProvider";
+import { setLocalePreference } from "../i18n/locale";
 import { ToastProvider } from "../shared/design-system/ui/Toast";
 import { createAppearance } from "../shared/theme/service";
 import { AppearanceSettings } from "./AppearanceSettings";
@@ -710,6 +712,51 @@ it("offers the language choice only in builds that turn it on", () => {
   try {
     render(preferencesPage(), { wrapper });
     expect(screen.getByRole("combobox", { name: "Language" })).toBeVisible();
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+it("saves an explicit language to the BuilderLab account it is given", async () => {
+  const request = vi
+    .fn()
+    .mockResolvedValue({ status: 200, headers: {}, body: "{}" });
+  const builderlabIdentity = {
+    request,
+    snapshot: () =>
+      ({
+        status: "signed-in",
+        authority: { apiBasePath: "/api/goose/" },
+      }) as SessionSnapshot,
+  };
+  vi.stubEnv("VITE_COLMENIS_LOCALIZATION", "1");
+  setLocalePreference("en");
+  const appearance = createAppearance();
+  preferenceAppearances.push(appearance);
+  const user = userEvent.setup();
+  try {
+    render(
+      <AppearanceSettings
+        appearance={appearance}
+        builderlabIdentity={builderlabIdentity}
+      />,
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <LocaleProvider>
+            <ToastProvider>{children}</ToastProvider>
+          </LocaleProvider>
+        ),
+      },
+    );
+    await user.click(screen.getByRole("combobox", { name: "Language" }));
+    await user.click(await screen.findByRole("option", { name: "Español" }));
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: "/api/goose/v1/auth/locale",
+        method: "POST",
+        body: JSON.stringify({ locale: "es" }),
+      }),
+    );
   } finally {
     vi.unstubAllEnvs();
   }
