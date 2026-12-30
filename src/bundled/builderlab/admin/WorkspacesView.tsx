@@ -11,6 +11,7 @@ import {
 } from "../../../shared/design-system/icons";
 import { ManagementRow } from "../ManagementRow";
 import type { AdminClient } from "./client";
+import { commonText } from "./common-text";
 import { date, harnessLabel, workspaceStatusLabel } from "./format";
 import { MembersView } from "./MembersView";
 import { ErrorLine, LoadFailure } from "./parts";
@@ -18,6 +19,83 @@ import type { Connection, Workspace } from "./schema";
 import { useLoad, usePagedList } from "./use-load";
 import { useSubmit } from "./use-submit";
 import { WorkspaceForm } from "./WorkspaceForm";
+
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const workspacesText = plain(
+  defineMessages({
+    back: {
+      id: "admin.workspaces.back",
+      defaultMessage: "Back to communities",
+    },
+    subtitle: {
+      id: "admin.workspaces.subtitle",
+      defaultMessage:
+        "Where agents run. Each has its own members, harnesses and model access.",
+    },
+    newCommunity: {
+      id: "admin.workspaces.newCommunity",
+      defaultMessage: "New community",
+    },
+    connectionsFailed: {
+      id: "admin.workspaces.connectionsFailed",
+      defaultMessage:
+        "Model connections couldn’t be loaded, so communities can’t be created or edited right now.",
+    },
+    loading: {
+      id: "admin.workspaces.loading",
+      defaultMessage: "Loading communities",
+    },
+    loadWhat: {
+      id: "admin.workspaces.loadWhat",
+      defaultMessage: "communities",
+    },
+    emptyTitle: {
+      id: "admin.workspaces.emptyTitle",
+      defaultMessage: "No communities yet",
+    },
+    emptyDescription: {
+      id: "admin.workspaces.emptyDescription",
+      defaultMessage:
+        "Create a community so people can run agents on the server.",
+    },
+    removedAfter: {
+      id: "admin.workspaces.removedAfter",
+      defaultMessage: "{status}, removed after {date}",
+    },
+    membersAria: {
+      id: "admin.workspaces.membersAria",
+      defaultMessage: "Members of {name}",
+    },
+    restoreAria: {
+      id: "admin.workspaces.restoreAria",
+      defaultMessage: "Restore {name}",
+    },
+    editAria: {
+      id: "admin.workspaces.editAria",
+      defaultMessage: "Edit {name}",
+    },
+    deleteAria: {
+      id: "admin.workspaces.deleteAria",
+      defaultMessage: "Delete {name}",
+    },
+    deleteTitle: {
+      id: "admin.workspaces.deleteTitle",
+      defaultMessage: "Delete {name}?",
+    },
+    deleteDescription: {
+      id: "admin.workspaces.deleteDescription",
+      defaultMessage:
+        "Its files are kept for 30 days and then removed for good. Until then you can restore it. Its members stay listed but can’t use it.",
+    },
+    deleteConfirm: {
+      id: "admin.workspaces.deleteConfirm",
+      defaultMessage: "Delete community",
+    },
+  }),
+);
 
 type Dialogs =
   | { kind: "create" }
@@ -32,6 +110,7 @@ export function WorkspacesView({
   client: AdminClient;
   orgId: string;
 }) {
+  const intl = activeIntl();
   const list = usePagedList(
     (cursor, signal) => client.listWorkspaces(orgId, { cursor }, signal),
     orgId,
@@ -80,7 +159,8 @@ export function WorkspacesView({
       <div className="grid gap-4">
         <div>
           <Button variant="ghost" onClick={() => setMembersOf(undefined)}>
-            <CaretLeftIcon size={16} aria-hidden="true" /> Back to communities
+            <CaretLeftIcon size={16} aria-hidden="true" />{" "}
+            {intl.formatMessage(workspacesText.back)}
           </Button>
         </div>
         <MembersView
@@ -97,40 +177,43 @@ export function WorkspacesView({
   return (
     <div className="grid gap-4">
       <InlineHeader
-        title="Communities"
-        subtitle="Where agents run. Each has its own members, harnesses and model access."
+        title={intl.formatMessage(commonText.communities)}
+        subtitle={intl.formatMessage(workspacesText.subtitle)}
         actions={
           <Button
             variant="prominent"
             disabled={!canCreate}
             onClick={() => setDialog({ kind: "create" })}
           >
-            <PlusIcon size={16} aria-hidden="true" /> New community
+            <PlusIcon size={16} aria-hidden="true" />{" "}
+            {intl.formatMessage(workspacesText.newCommunity)}
           </Button>
         }
       />
       {failure !== undefined && <ErrorLine error={failure} />}
       {connections.state.kind === "failed" && (
         <p className="m-0 text-body-sm text-subtle">
-          Model connections couldn’t be loaded, so communities can’t be created
-          or edited right now.
+          {intl.formatMessage(workspacesText.connectionsFailed)}
         </p>
       )}
       {list.state.kind === "loading" ? (
-        <LoadingRegion pending label="Loading communities">
+        <LoadingRegion
+          pending
+          label={intl.formatMessage(workspacesText.loading)}
+        >
           <div className="min-h-24" />
         </LoadingRegion>
       ) : list.state.kind === "failed" ? (
         <LoadFailure
           error={list.state.error}
           onRetry={list.reload}
-          what="communities"
+          what={intl.formatMessage(workspacesText.loadWhat)}
         />
       ) : list.items.length === 0 ? (
         <EmptyState
           icon={<FolderSimpleIcon size={24} aria-hidden="true" />}
-          title="No communities yet"
-          description="Create a community so people can run agents on the server."
+          title={intl.formatMessage(workspacesText.emptyTitle)}
+          description={intl.formatMessage(workspacesText.emptyDescription)}
         />
       ) : (
         <ul className="m-0 grid list-none gap-2 p-0">
@@ -145,18 +228,23 @@ export function WorkspacesView({
                   detail={[
                     workspace.allowedHarnesses.map(harnessLabel).join(", "),
                     model,
-                    `${workspace.agentCount} ${workspace.agentCount === 1 ? "agent" : "agents"}`,
-                    `${workspace.memberCount} ${workspace.memberCount === 1 ? "member" : "members"}`,
+                    intl.formatMessage(commonText.countAgents, {
+                      count: workspace.agentCount,
+                    }),
+                    intl.formatMessage(commonText.countMembers, {
+                      count: workspace.memberCount,
+                    }),
                   ]
                     .filter(Boolean)
                     .join(" · ")}
                   status={
                     deleting
-                      ? `${workspaceStatusLabel(workspace.status)}${
-                          workspace.purgeAfter
-                            ? `, removed after ${date(workspace.purgeAfter)}`
-                            : ""
-                        }`
+                      ? workspace.purgeAfter
+                        ? intl.formatMessage(workspacesText.removedAfter, {
+                            status: workspaceStatusLabel(workspace.status),
+                            date: date(workspace.purgeAfter),
+                          })
+                        : workspaceStatusLabel(workspace.status)
                       : workspace.status === "unknown"
                         ? workspaceStatusLabel("unknown")
                         : undefined
@@ -165,41 +253,61 @@ export function WorkspacesView({
                     <>
                       <Button
                         size="sm"
-                        aria-label={`Members of ${workspace.name}`}
+                        aria-label={intl.formatMessage(
+                          workspacesText.membersAria,
+                          {
+                            name: workspace.name,
+                          },
+                        )}
                         onClick={() => setMembersOf(workspace.workspaceId)}
                       >
-                        Members
+                        {intl.formatMessage(commonText.members)}
                       </Button>
                       {deleting ? (
                         <Button
                           size="sm"
-                          aria-label={`Restore ${workspace.name}`}
+                          aria-label={intl.formatMessage(
+                            workspacesText.restoreAria,
+                            {
+                              name: workspace.name,
+                            },
+                          )}
                           loading={busy === workspace.workspaceId}
                           onClick={() => void restore(workspace)}
                         >
-                          Restore
+                          {intl.formatMessage(commonText.restore)}
                         </Button>
                       ) : (
                         <>
                           <Button
                             size="sm"
-                            aria-label={`Edit ${workspace.name}`}
+                            aria-label={intl.formatMessage(
+                              workspacesText.editAria,
+                              {
+                                name: workspace.name,
+                              },
+                            )}
                             disabled={!canCreate}
                             onClick={() =>
                               setDialog({ kind: "edit", workspace })
                             }
                           >
-                            Edit
+                            {intl.formatMessage(commonText.edit)}
                           </Button>
                           <Button
                             size="sm"
                             variant="destructive"
-                            aria-label={`Delete ${workspace.name}`}
+                            aria-label={intl.formatMessage(
+                              workspacesText.deleteAria,
+                              {
+                                name: workspace.name,
+                              },
+                            )}
                             onClick={() =>
                               setDialog({ kind: "delete", workspace })
                             }
                           >
-                            Delete
+                            {intl.formatMessage(commonText.delete)}
                           </Button>
                         </>
                       )}
@@ -217,7 +325,7 @@ export function WorkspacesView({
             loading={list.loadingMore}
             onClick={() => void list.loadMore()}
           >
-            Show more
+            {intl.formatMessage(commonText.showMore)}
           </Button>
         </div>
       )}
@@ -246,8 +354,7 @@ export function WorkspacesView({
               setDialog({
                 kind: "edit",
                 workspace: latest,
-                notice:
-                  "This is the latest version. Your earlier changes weren’t saved; make them again if you still want them.",
+                notice: intl.formatMessage(commonText.latestNotice),
               });
             }}
           />
@@ -281,17 +388,20 @@ function DeleteWorkspace({
   onClose(): void;
   onDeleted(): void;
 }) {
+  const intl = activeIntl();
   const { pending, error, run } = useSubmit();
   return (
     <AlertDialog
-      title={`Delete ${workspace.name}?`}
-      description="Its files are kept for 30 days and then removed for good. Until then you can restore it. Its members stay listed but can’t use it."
+      title={intl.formatMessage(workspacesText.deleteTitle, {
+        name: workspace.name,
+      })}
+      description={intl.formatMessage(workspacesText.deleteDescription)}
       pending={pending}
       onClose={onClose}
       actions={
         <>
           <Button disabled={pending} onClick={onClose}>
-            Cancel
+            {intl.formatMessage(commonText.cancel)}
           </Button>
           <Button
             variant="destructive"
@@ -306,7 +416,7 @@ function DeleteWorkspace({
               }).then((done) => done && onDeleted())
             }
           >
-            Delete community
+            {intl.formatMessage(workspacesText.deleteConfirm)}
           </Button>
         </>
       }

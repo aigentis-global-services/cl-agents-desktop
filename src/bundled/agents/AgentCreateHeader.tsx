@@ -12,6 +12,8 @@ import {
   type Ref,
 } from "react";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
 import { useAvatarPreview } from "../../features/profiles/use-avatar-preview";
 import { AvatarEditor } from "../../features/profiles/AvatarEditor";
 import { agentAvatars, avatarPacks } from "../../features/agents/avatar-packs";
@@ -21,6 +23,23 @@ import { PlusIcon } from "../../shared/design-system/icons";
 import { PackedAgentAvatar } from "./PackedAgentAvatar";
 import styles from "./AgentCreate.module.css";
 import { useShake } from "./useNamePrompt";
+
+const messages = defineMessages({
+  avatar: { id: "agentCreation.header.avatar", defaultMessage: "Agent avatar" },
+  choose: {
+    id: "agentCreation.header.chooseAvatar",
+    defaultMessage: "Choose avatar",
+  },
+  custom: {
+    id: "agentCreation.header.useCustom",
+    defaultMessage: "Use custom",
+  },
+  name: { id: "agentCreation.header.name", defaultMessage: "Name" },
+  namePlaceholder: {
+    id: "agentCreation.header.namePlaceholder",
+    defaultMessage: "Name your agent",
+  },
+});
 
 export function AgentCreateHeader({
   name,
@@ -133,6 +152,7 @@ export function AgentCreateHeader({
       largestTile = size;
     }
   }
+  const intl = activeIntl();
   const selected = agentAvatars.find((avatar) => avatar.url === picture);
   const transition = {
     duration: reducedMotion || keyboard ? 0 : 0.3,
@@ -153,7 +173,7 @@ export function AgentCreateHeader({
     <LayoutGroup>
       <fieldset
         ref={root}
-        aria-label="Agent avatar"
+        aria-label={intl.formatMessage(messages.avatar)}
         data-avatar-active={view !== "selected" || undefined}
         className={styles.identity}
         data-editing={editing || undefined}
@@ -187,7 +207,10 @@ export function AgentCreateHeader({
                     className={`${styles.artwork} ${styles.uploaded}`}
                     data-avatar-shape="squircle"
                   >
-                    <img src={preview} alt="Agent avatar" />
+                    <img
+                      src={preview}
+                      alt={intl.formatMessage(messages.avatar)}
+                    />
                   </motion.div>
                 ) : (
                   <span className="text-heading">
@@ -203,7 +226,7 @@ export function AgentCreateHeader({
                       setView("collections");
                     }}
                   >
-                    Choose avatar
+                    {intl.formatMessage(messages.choose)}
                   </Button>
                 </div>
               </motion.div>
@@ -240,7 +263,7 @@ export function AgentCreateHeader({
                   >
                     <PlusIcon size={48} />
                   </span>
-                  <span>Use custom</span>
+                  <span>{intl.formatMessage(messages.custom)}</span>
                 </SurfaceButton>
               </div>
             ) : view === "custom" ? (
@@ -309,7 +332,7 @@ export function AgentCreateHeader({
           aria-hidden={view !== "selected" || (editing && !name.trim())}
         >
           <Field
-            label="Name"
+            label={intl.formatMessage(messages.name)}
             labelVisibility="hidden"
             error={nameError?.message}
           >
@@ -318,7 +341,7 @@ export function AgentCreateHeader({
                 ref={nameRef}
                 appearance="title"
                 disabled={disabled}
-                placeholder="Name your agent"
+                placeholder={intl.formatMessage(messages.namePlaceholder)}
                 value={name}
                 onChange={(event) => onChange({ name: event.target.value })}
               />

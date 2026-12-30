@@ -109,12 +109,27 @@ export function createFakeAdmin(
     communityAdmin?: string[];
     /** Agent requests (`agent-drafts/*`, D97), as wire drafts; none by default. */
     agentDrafts?: Json[];
+    /** What Builderlab's `organizations/get` and `organizations/update` say of the
+     * caller and the organization's default language. Absent: the
+     * organization sync is off and both routes answer 404 `not_found`. */
+    organizationLanguage?: {
+      role: string;
+      /** Omitted from the reply while absent. */
+      locale?: "es" | "en";
+    };
   } = {},
 ) {
   const state = {
     served: options.served ?? true,
     directory: options.directory ?? true,
     orgs: options.orgs ?? [{ org_id: ORG_ID, alias: "acme" }],
+    language: options.organizationLanguage
+      ? { ...options.organizationLanguage }
+      : undefined,
+    /** Calls to Builderlab's organization routes, by route name. */
+    languageCalls: [] as { route: string; body: Json }[],
+    /** A one-shot refusal of `organizations/update`. */
+    languageFailure: undefined as HostResponse | undefined,
     communityAdmin: options.communityAdmin
       ? new Set(options.communityAdmin)
       : undefined,
@@ -1590,10 +1605,43 @@ export function createFakeAdmin(
     return apiError(404, "not_found");
   }
 
+  function handleLanguage(route: string, body: Json): HostResponse {
+    const language = state.language;
+    if (!language || body.org_id !== ORG_ID)
+      return apiError(404, language ? "organization_not_found" : "not_found");
+    const resource = () => ({
+      organization: {
+        id: ORG_ID,
+        role: language.role,
+        ...(language.locale ? { default_locale: language.locale } : {}),
+      },
+      correlation_id: "corr-fixture",
+    });
+    if (route === "get") return json(resource());
+    if (route === "update") {
+      const refused = state.languageFailure;
+      if (refused) {
+        state.languageFailure = undefined;
+        return refused;
+      }
+      if (body.default_locale !== "es" && body.default_locale !== "en")
+        return apiError(400, "invalid_request");
+      language.locale = body.default_locale;
+      return json(resource());
+    }
+    return apiError(404, "not_found");
+  }
+
   return {
     state,
     /** Plays the host: the URL is the Builderlab API root plus the route. */
     async request(input: HostRequest): Promise<HostResponse> {
+      const own = input.url.split("/v1/colmenis/organizations/")[1];
+      if (own !== undefined) {
+        const body = input.body ? (JSON.parse(input.body) as Json) : {};
+        state.languageCalls.push({ route: own, body });
+        return handleLanguage(own, body);
+      }
       const route = input.url.split("/v1/colmenis/admin/")[1] ?? "";
       const body = input.body ? (JSON.parse(input.body) as Json) : {};
       state.calls.push({ route, body });

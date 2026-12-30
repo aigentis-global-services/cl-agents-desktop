@@ -1,3 +1,6 @@
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
 import { MAX_HOSTED_CHANNELS } from "../../../features/agents/access-policy";
 import { transientStatus } from "../../../features/relay/errors";
 import { terminalOutcome } from "../../../features/agents/observer";
@@ -29,6 +32,184 @@ import {
   registrationIntent,
   type RegistrationIntent,
 } from "./registration";
+
+const messages = plain(
+  defineMessages({
+    unavailableAccount: {
+      id: "builderlabAgents.client.unavailableAccount",
+      defaultMessage:
+        "Builderlab remote agents are unavailable for this account.",
+    },
+    unreachable: {
+      id: "builderlabAgents.client.unreachable",
+      defaultMessage: "Could not reach Builderlab. Try again.",
+    },
+    communityUnavailable: {
+      id: "builderlabAgents.client.communityUnavailable",
+      defaultMessage: "This community is not available to your account.",
+    },
+    organizationSuspended: {
+      id: "builderlabAgents.client.organizationSuspended",
+      defaultMessage: "This community's organization is suspended.",
+    },
+    guestsCannot: {
+      id: "builderlabAgents.client.guestsCannot",
+      defaultMessage:
+        "Guests cannot create agents in this community, and your account may lack remote agent access.",
+    },
+    cannotManage: {
+      id: "builderlabAgents.client.cannotManage",
+      defaultMessage: "This Builderlab account cannot manage remote agents.",
+    },
+    invalidResponse: {
+      id: "builderlabAgents.client.invalidResponse",
+      defaultMessage: "Builderlab returned an invalid response.",
+    },
+    setUpIdentity: {
+      id: "builderlabAgents.client.setUpIdentity",
+      defaultMessage: "Set up your Colmenis identity before creating an agent.",
+    },
+    challengeOtherSite: {
+      id: "builderlabAgents.client.challengeOtherSite",
+      defaultMessage: "Builderlab returned a challenge for another site.",
+    },
+    linkNotConfirmed: {
+      id: "builderlabAgents.client.linkNotConfirmed",
+      defaultMessage: "Builderlab did not confirm your Colmenis identity link.",
+    },
+    invalidTurnStatus: {
+      id: "builderlabAgents.client.invalidTurnStatus",
+      defaultMessage: "Builderlab returned invalid turn status.",
+    },
+    invalidSessionList: {
+      id: "builderlabAgents.client.invalidSessionList",
+      defaultMessage: "Builderlab returned an invalid session list.",
+    },
+    invalidDraftList: {
+      id: "builderlabAgents.client.invalidDraftList",
+      defaultMessage: "Builderlab returned an invalid agent draft list.",
+    },
+    invalidCatalog: {
+      id: "builderlabAgents.client.invalidCatalog",
+      defaultMessage: "Builderlab returned an invalid model catalog.",
+    },
+    chooseModelEffort: {
+      id: "builderlabAgents.client.chooseModelEffort",
+      defaultMessage: "Choose a model and reasoning effort.",
+    },
+    chooseModelEffortInstructions: {
+      id: "builderlabAgents.client.chooseModelEffortInstructions",
+      defaultMessage:
+        "Choose a model and reasoning effort and check the instructions.",
+    },
+    activeModelOnly: {
+      id: "builderlabAgents.client.activeModelOnly",
+      defaultMessage: "Only Active agents can have their model edited.",
+    },
+    activeInstructionsOnly: {
+      id: "builderlabAgents.client.activeInstructionsOnly",
+      defaultMessage: "Only Active agents can have their instructions edited.",
+    },
+    activeAccessOnly: {
+      id: "builderlabAgents.client.activeAccessOnly",
+      defaultMessage: "Only Active agents can have their access edited.",
+    },
+    nothingToChange: {
+      id: "builderlabAgents.client.nothingToChange",
+      defaultMessage: "Nothing to change in who can instruct this agent.",
+    },
+    idUnavailable: {
+      id: "builderlabAgents.client.idUnavailable",
+      defaultMessage: "Agent ID is unavailable.",
+    },
+    deletionDisabled: {
+      id: "builderlabAgents.client.deletionDisabled",
+      defaultMessage: "Agent deletion is disabled on this server.",
+    },
+    deletionNotConfirmed: {
+      id: "builderlabAgents.client.deletionNotConfirmed",
+      defaultMessage: "Agent deletion was not confirmed. Retry Delete.",
+    },
+    notStopped: {
+      id: "builderlabAgents.client.notStopped",
+      defaultMessage: "Builderlab did not stop the agent. Try again.",
+    },
+    creationDisabled: {
+      id: "builderlabAgents.client.creationDisabled",
+      defaultMessage: "Agent creation is disabled on this server.",
+    },
+    finishSetupFirst: {
+      id: "builderlabAgents.client.finishSetupFirst",
+      defaultMessage:
+        "Finish setup for an existing agent before creating another.",
+    },
+    limitReached: {
+      id: "builderlabAgents.client.limitReached",
+      defaultMessage: "Your remote agent limit has been reached.",
+    },
+    nameConflict: {
+      id: "builderlabAgents.client.nameConflict",
+      defaultMessage:
+        "This creation request conflicts with another agent name.",
+    },
+    creationNotConfirmed: {
+      id: "builderlabAgents.client.creationNotConfirmed",
+      defaultMessage:
+        "Creation was not confirmed. Retry the same name to recover the original request.",
+    },
+    noAgentList: {
+      id: "builderlabAgents.client.noAgentList",
+      defaultMessage: "Builderlab did not return an agent list.",
+    },
+    invalidAgentList: {
+      id: "builderlabAgents.client.invalidAgentList",
+      defaultMessage: "Builderlab returned an invalid agent list.",
+    },
+    invalidName: {
+      id: "builderlabAgents.client.invalidName",
+      defaultMessage:
+        "Use 1–64 letters, numbers, spaces, dots, hyphens or underscores for the agent name.",
+    },
+    identityAlreadyBound: {
+      id: "builderlabAgents.client.identityAlreadyBound",
+      defaultMessage:
+        "This Builderlab account is linked to a different Colmenis identity.",
+    },
+    pubkeyAlreadyBound: {
+      id: "builderlabAgents.client.pubkeyAlreadyBound",
+      defaultMessage:
+        "This Colmenis identity is linked to a different Builderlab account.",
+    },
+    requestFailed: {
+      id: "builderlabAgents.client.requestFailed",
+      defaultMessage: "Builderlab request failed (HTTP {status}).",
+    },
+    linkFailed: {
+      id: "builderlabAgents.client.linkFailed",
+      defaultMessage:
+        "Could not link your Colmenis identity to Builderlab ({detail}).",
+    },
+    setupNotConfirmed: {
+      id: "builderlabAgents.client.setupNotConfirmed",
+      defaultMessage:
+        "Agent setup was not confirmed ({status}). Retry setup in Agents.",
+    },
+    retrySame: {
+      id: "builderlabAgents.client.retrySame",
+      defaultMessage:
+        "{message} Retry the same name to recover the original request.",
+    },
+    instructionsLimit: {
+      id: "builderlabAgents.client.instructionsLimit",
+      defaultMessage:
+        "Instructions must be empty or contain up to {max} characters of nonblank text.",
+    },
+    channelsLimit: {
+      id: "builderlabAgents.client.channelsLimit",
+      defaultMessage: "Choose at most {max} valid channels.",
+    },
+  }),
+);
 
 export type RemoteAgent = Readonly<{
   id: string;
@@ -119,8 +300,7 @@ const validChannels = (value: unknown): value is readonly string[] =>
   value.length <= MAX_HOSTED_CHANNELS &&
   value.every((id) => typeof id === "string" && CHANNEL_ID.test(id));
 const AGENT_NAME = /^[\w .-]{1,64}$/;
-const INVALID_NAME =
-  "Use 1–64 letters, numbers, spaces, dots, hyphens or underscores for the agent name.";
+const invalidName = () => activeIntl().formatMessage(messages.invalidName);
 
 export function validInstructions(value: unknown): value is string {
   return (
@@ -226,11 +406,13 @@ function wireChanges(changes: DraftChanges) {
   };
 }
 
-const LINK_ERRORS: Record<string, string> = {
-  identity_already_bound:
-    "This Builderlab account is linked to a different Colmenis identity.",
-  pubkey_already_bound:
-    "This Colmenis identity is linked to a different Builderlab account.",
+const linkError = (code: string): string | undefined => {
+  const intl = activeIntl();
+  if (code === "identity_already_bound")
+    return intl.formatMessage(messages.identityAlreadyBound);
+  if (code === "pubkey_already_bound")
+    return intl.formatMessage(messages.pubkeyAlreadyBound);
+  return undefined;
 };
 
 // Sign-in and the activation guard can overlap, also through different clients
@@ -250,9 +432,7 @@ export function createAgentClient(
       ? session.credential()
       : await session.freshCredential(signal);
     if (!credential.account.canUseRemoteAgents)
-      throw new Error(
-        "Builderlab remote agents are unavailable for this account.",
-      );
+      throw new Error(activeIntl().formatMessage(messages.unavailableAccount));
     return credential;
   }
   function check(credential: Credential, signal: AbortSignal) {
@@ -341,7 +521,9 @@ export function createAgentClient(
       });
     } catch {
       check(credential, signal);
-      throw new BuilderlabUnavailable("Could not reach Builderlab. Try again.");
+      throw new BuilderlabUnavailable(
+        activeIntl().formatMessage(messages.unreachable),
+      );
     }
     check(credential, signal);
     refuseUnauthorized(response);
@@ -354,19 +536,21 @@ export function createAgentClient(
       if (path === "register-agent" && hasCommunity(body)) {
         if (response.status === 404)
           throw Object.assign(
-            new Error("This community is not available to your account."),
+            new Error(
+              activeIntl().formatMessage(messages.communityUnavailable),
+            ),
             { status: 404, code },
           );
         if (code === "organization_suspended")
           throw Object.assign(
-            new Error("This community's organization is suspended."),
+            new Error(
+              activeIntl().formatMessage(messages.organizationSuspended),
+            ),
             { status: 403, code },
           );
         if (code === "authorization_denied")
           throw Object.assign(
-            new Error(
-              "Guests cannot create agents in this community, and your account may lack remote agent access.",
-            ),
+            new Error(activeIntl().formatMessage(messages.guestsCannot)),
             { status: 403, code },
           );
       }
@@ -384,7 +568,7 @@ export function createAgentClient(
         });
       if (response.status === 403)
         throw Object.assign(
-          new Error("This Builderlab account cannot manage remote agents."),
+          new Error(activeIntl().formatMessage(messages.cannotManage)),
           { status: 403, ...(code ? { code } : {}) },
         );
     }
@@ -400,7 +584,11 @@ export function createAgentClient(
     }
     if (response.status < 200 || response.status >= 300)
       throw Object.assign(
-        new Error(`Builderlab request failed (HTTP ${response.status}).`),
+        new Error(
+          activeIntl().formatMessage(messages.requestFailed, {
+            status: response.status,
+          }),
+        ),
         { status: response.status },
       );
     try {
@@ -409,7 +597,7 @@ export function createAgentClient(
         throw new Error();
       return result;
     } catch {
-      throw new Error("Builderlab returned an invalid response.");
+      throw new Error(activeIntl().formatMessage(messages.invalidResponse));
     }
   }
   function readRequest(
@@ -459,7 +647,7 @@ export function createAgentClient(
       });
     } catch {
       check(credential, signal);
-      throw new Error("Could not reach Builderlab. Try again.");
+      throw new Error(activeIntl().formatMessage(messages.unreachable));
     }
     check(credential, signal);
     refuseUnauthorized(response);
@@ -479,12 +667,12 @@ export function createAgentClient(
     const code = error?.code;
     if (response.status >= 200 && response.status < 300 && result && !code)
       return result;
-    if (typeof code === "string" && Object.hasOwn(LINK_ERRORS, code))
-      throw new Error(LINK_ERRORS[code]);
+    const linked = typeof code === "string" ? linkError(code) : undefined;
+    if (linked) throw new Error(linked);
     throw new Error(
-      `Could not link your Colmenis identity to Builderlab (${
-        typeof code === "string" ? code : `HTTP ${response.status}`
-      }).`,
+      activeIntl().formatMessage(messages.linkFailed, {
+        detail: typeof code === "string" ? code : `HTTP ${response.status}`,
+      }),
     );
   }
   const boundKey = (result: Record<string, unknown>) => {
@@ -511,9 +699,7 @@ export function createAgentClient(
     const key = await owner.key().catch(() => null);
     signal.throwIfAborted();
     if (typeof key !== "string" || !/^[0-9a-f]{64}$/.test(key))
-      throw new Error(
-        "Set up your Colmenis identity before creating an agent.",
-      );
+      throw new Error(activeIntl().formatMessage(messages.setUpIdentity));
     const credential = session.credential();
     // The site this attempt links; a challenge for another is never signed.
     const expected = new URL(sessionTarget(session)).origin;
@@ -523,7 +709,10 @@ export function createAgentClient(
       return;
     }
     // Never replace another key's binding; unlinking is the account owner's choice.
-    if (bound) throw new Error(LINK_ERRORS.identity_already_bound);
+    if (bound)
+      throw new Error(
+        activeIntl().formatMessage(messages.identityAlreadyBound),
+      );
     const challenge = await identityRequest(
       "challenge",
       { origin: expected },
@@ -532,7 +721,7 @@ export function createAgentClient(
     const { challenge_id, nonce, verification_code, origin, expires_at } =
       challenge;
     if (origin !== expected)
-      throw new Error("Builderlab returned a challenge for another site.");
+      throw new Error(activeIntl().formatMessage(messages.challengeOtherSite));
     let event: object;
     try {
       event = await owner.signBinding({
@@ -553,9 +742,7 @@ export function createAgentClient(
       signal,
     );
     if (boundKey(verified) !== key)
-      throw new Error(
-        "Builderlab did not confirm your Colmenis identity link.",
-      );
+      throw new Error(activeIntl().formatMessage(messages.linkNotConfirmed));
     backupLinkedIdentity();
   }
   function backupLinkedIdentity() {
@@ -580,11 +767,13 @@ export function createAgentClient(
     );
     if (![1, "ACTIVE"].includes(resultStatus(result.status)))
       throw new Error(
-        `Agent setup was not confirmed (${
-          typeof result.status === "string" || typeof result.status === "number"
-            ? result.status
-            : "no status"
-        }). Retry setup in Agents.`,
+        activeIntl().formatMessage(messages.setupNotConfirmed, {
+          status:
+            typeof result.status === "string" ||
+            typeof result.status === "number"
+              ? result.status
+              : "no status",
+        }),
       );
   }
   return {
@@ -604,7 +793,7 @@ export function createAgentClient(
       );
       const outcomes = result.outcomes;
       if (!outcomes || typeof outcomes !== "object" || Array.isArray(outcomes))
-        throw new Error("Builderlab returned invalid turn status.");
+        throw new Error(activeIntl().formatMessage(messages.invalidTurnStatus));
       const statuses = new Map<string, "ended" | "error" | "stopped">();
       for (const [taskId, value] of Object.entries(outcomes)) {
         const outcome = terminalOutcome("turn_completed", value);
@@ -614,7 +803,9 @@ export function createAgentClient(
           outcome === "unknown" ||
           value === undefined
         )
-          throw new Error("Builderlab returned invalid turn status.");
+          throw new Error(
+            activeIntl().formatMessage(messages.invalidTurnStatus),
+          );
         statuses.set(taskId, outcome);
       }
       return statuses;
@@ -652,7 +843,9 @@ export function createAgentClient(
       );
       const rows = result.sessions ?? [];
       if (!Array.isArray(rows))
-        throw new Error("Builderlab returned an invalid session list.");
+        throw new Error(
+          activeIntl().formatMessage(messages.invalidSessionList),
+        );
       const sessions = rows.map((row): AgentSession => {
         const updatedAt = managementTimestamp(row?.updated_at);
         if (
@@ -661,7 +854,9 @@ export function createAgentClient(
           typeof row.channel_id !== "string" ||
           !row.channel_id
         )
-          throw new Error("Builderlab returned an invalid session list.");
+          throw new Error(
+            activeIntl().formatMessage(messages.invalidSessionList),
+          );
         return {
           sessionId: row.session_id,
           channelId: row.channel_id,
@@ -694,7 +889,7 @@ export function createAgentClient(
     async listDrafts(signal: AbortSignal): Promise<readonly AgentDraft[]> {
       const result = await readRequest("list-agent-drafts", {}, signal);
       if (!Array.isArray(result.drafts))
-        throw new Error("Builderlab returned an invalid agent draft list.");
+        throw new Error(activeIntl().formatMessage(messages.invalidDraftList));
       return result.drafts.map(parseAgentDraft);
     },
     /** The proposals the person sent to their community's administrators
@@ -709,7 +904,7 @@ export function createAgentClient(
         signal,
       );
       if (!Array.isArray(result.drafts))
-        throw new Error("Builderlab returned an invalid agent draft list.");
+        throw new Error(activeIntl().formatMessage(messages.invalidDraftList));
       return result.drafts
         .map((row: unknown) => ({
           draft: parseAgentDraft(row),
@@ -800,7 +995,7 @@ export function createAgentClient(
             ),
         )
       )
-        throw new Error("Builderlab returned an invalid model catalog.");
+        throw new Error(activeIntl().formatMessage(messages.invalidCatalog));
       const { model_id: modelId, reasoning_effort: reasoningEffort } =
         (result.recommended_selection ?? {}) as Record<string, unknown>;
       const recommended = models.find((model) => model.id === modelId);
@@ -848,9 +1043,9 @@ export function createAgentClient(
       signal: AbortSignal,
     ): Promise<void> {
       if (agent.status !== "Active" || !/^[0-9a-f]{64}$/.test(agent.pubkey))
-        throw new Error("Only Active agents can have their model edited.");
+        throw new Error(activeIntl().formatMessage(messages.activeModelOnly));
       if (!modelId.trim() || !reasoningEffort.trim())
-        throw new Error("Choose a model and reasoning effort.");
+        throw new Error(activeIntl().formatMessage(messages.chooseModelEffort));
       await request(
         "update-agent",
         {
@@ -877,7 +1072,7 @@ export function createAgentClient(
         !settings.reasoningEffort.trim()
       )
         throw new Error(
-          "Choose a model and reasoning effort and check the instructions.",
+          activeIntl().formatMessage(messages.chooseModelEffortInstructions),
         );
       await request(
         "update-agent",
@@ -897,11 +1092,13 @@ export function createAgentClient(
     ): Promise<void> {
       if (agent.status !== "Active" || !/^[0-9a-f]{64}$/.test(agent.pubkey))
         throw new Error(
-          "Only Active agents can have their instructions edited.",
+          activeIntl().formatMessage(messages.activeInstructionsOnly),
         );
       if (!validInstructions(instructions))
         throw new Error(
-          `Instructions must be empty or contain up to ${MAX_INSTRUCTIONS_LENGTH} characters of nonblank text.`,
+          activeIntl().formatMessage(messages.instructionsLimit, {
+            max: String(MAX_INSTRUCTIONS_LENGTH),
+          }),
         );
       await request(
         "update-agent",
@@ -922,12 +1119,14 @@ export function createAgentClient(
       signal: AbortSignal,
     ): Promise<void> {
       if (agent.status !== "Active" || !PUBLIC_KEY.test(agent.pubkey))
-        throw new Error("Only Active agents can have their access edited.");
+        throw new Error(activeIntl().formatMessage(messages.activeAccessOnly));
       if (access.allowed === undefined && access.channels === undefined)
-        throw new Error("Nothing to change in who can instruct this agent.");
+        throw new Error(activeIntl().formatMessage(messages.nothingToChange));
       if (access.channels !== undefined && !validChannels(access.channels))
         throw new Error(
-          `Choose at most ${MAX_HOSTED_CHANNELS} valid channels.`,
+          activeIntl().formatMessage(messages.channelsLimit, {
+            max: String(MAX_HOSTED_CHANNELS),
+          }),
         );
       await request(
         "update-agent",
@@ -954,7 +1153,7 @@ export function createAgentClient(
       signal: AbortSignal,
     ): Promise<void> {
       const agentName = profile.name.trim();
-      if (!AGENT_NAME.test(agentName)) throw new Error(INVALID_NAME);
+      if (!AGENT_NAME.test(agentName)) throw new Error(invalidName());
       await request(
         "update-agent-profile",
         {
@@ -970,7 +1169,8 @@ export function createAgentClient(
       agent: Pick<RemoteAgent, "id">,
       signal: AbortSignal,
     ): Promise<void> {
-      if (!agent.id.trim()) throw new Error("Agent ID is unavailable.");
+      if (!agent.id.trim())
+        throw new Error(activeIntl().formatMessage(messages.idUnavailable));
       const result = await request(
         "delete-agent",
         { agent_id: agent.id },
@@ -981,8 +1181,8 @@ export function createAgentClient(
       if ([1, "DELETED", 3, "FOUND"].includes(status)) return;
       throw new Error(
         [2, "DISABLED"].includes(status)
-          ? "Agent deletion is disabled on this server."
-          : "Agent deletion was not confirmed. Retry Delete.",
+          ? activeIntl().formatMessage(messages.deletionDisabled)
+          : activeIntl().formatMessage(messages.deletionNotConfirmed),
       );
     },
     /** Stops the agent's turn in one conversation. False when nothing there
@@ -1013,7 +1213,7 @@ export function createAgentClient(
       throw new Error(
         typeof result.message === "string" && result.message
           ? result.message
-          : "Builderlab did not stop the agent. Try again.",
+          : activeIntl().formatMessage(messages.notStopped),
       );
     },
     async register(
@@ -1031,7 +1231,7 @@ export function createAgentClient(
     ): Promise<RemoteAgent & Readonly<{ picture?: string }>> {
       signal.throwIfAborted();
       const agentName = name.trim();
-      if (!AGENT_NAME.test(agentName)) throw new Error(INVALID_NAME);
+      if (!AGENT_NAME.test(agentName)) throw new Error(invalidName());
       const credential = await remoteCredential(signal);
       const { account } = credential;
       // The server this account is on, read with it.
@@ -1063,27 +1263,26 @@ export function createAgentClient(
           clearRegistration(intent);
         } else if (error instanceof Error && error.name !== "AbortError") {
           throw new Error(
-            `${error.message} Retry the same name to recover the original request.`,
+            activeIntl().formatMessage(messages.retrySame, {
+              message: error.message,
+            }),
           );
         }
         throw error;
       }
       const status = resultStatus(result.status);
       const rejected = new Map<string | number, string>([
-        [2, "Agent creation is disabled on this server."],
-        ["DISABLED", "Agent creation is disabled on this server."],
-        [3, "Finish setup for an existing agent before creating another."],
+        [2, activeIntl().formatMessage(messages.creationDisabled)],
+        ["DISABLED", activeIntl().formatMessage(messages.creationDisabled)],
+        [3, activeIntl().formatMessage(messages.finishSetupFirst)],
         [
           "REGISTRATIONS",
-          "Finish setup for an existing agent before creating another.",
+          activeIntl().formatMessage(messages.finishSetupFirst),
         ],
-        [4, "Your remote agent limit has been reached."],
-        ["AGENTS", "Your remote agent limit has been reached."],
-        [5, "This creation request conflicts with another agent name."],
-        [
-          "CONFLICT",
-          "This creation request conflicts with another agent name.",
-        ],
+        [4, activeIntl().formatMessage(messages.limitReached)],
+        ["AGENTS", activeIntl().formatMessage(messages.limitReached)],
+        [5, activeIntl().formatMessage(messages.nameConflict)],
+        ["CONFLICT", activeIntl().formatMessage(messages.nameConflict)],
       ]).get(status);
       if (rejected) {
         clearRegistration(intent);
@@ -1097,7 +1296,7 @@ export function createAgentClient(
         !/^[0-9a-f]{64}$/.test(result.agent_pubkey)
       )
         throw new Error(
-          "Creation was not confirmed. Retry the same name to recover the original request.",
+          activeIntl().formatMessage(messages.creationNotConfirmed),
         );
       const agent: RemoteAgent = {
         id: result.agent_id,
@@ -1121,7 +1320,7 @@ export function createAgentClient(
         signal,
       );
       if (![1, "SUCCESS"].includes(resultStatus(result.status)))
-        throw new Error("Builderlab did not return an agent list.");
+        throw new Error(activeIntl().formatMessage(messages.noAgentList));
       // Protobuf JSON can omit an empty repeated field.
       const agents = result.agents ?? [];
       if (
@@ -1146,7 +1345,7 @@ export function createAgentClient(
               !validChannels(row.allowed_channels)),
         )
       )
-        throw new Error("Builderlab returned an invalid agent list.");
+        throw new Error(activeIntl().formatMessage(messages.invalidAgentList));
       return agents.map((row) => {
         const createdAt = managementTimestamp(row.created_at);
         return {

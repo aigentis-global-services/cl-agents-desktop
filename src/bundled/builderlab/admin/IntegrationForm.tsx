@@ -10,9 +10,10 @@ import {
   type AdminClient,
   type IntegrationUpdate,
 } from "./client";
+import { commonText } from "./common-text";
 import {
-  ADMIN_USER_RISK,
-  ADMIN_USER_RISK_ACCEPT,
+  adminUserRisk,
+  adminUserRiskAccept,
   odooOrigin,
 } from "./integration-text";
 import { ErrorLine } from "./parts";
@@ -25,14 +26,181 @@ import {
 } from "./schema";
 import { useIdempotencyKey, useSubmit } from "./use-submit";
 
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const integrationFormText = plain(
+  defineMessages({
+    quotaExceeded: {
+      id: "admin.integrationForm.quotaExceeded",
+      defaultMessage:
+        "An organization can have at most 10 integrations. Disconnect one first.",
+    },
+    beingDeleted: {
+      id: "admin.integrationForm.beingDeleted",
+      defaultMessage: "{name} (being deleted)",
+    },
+    goneCommunity: {
+      id: "admin.integrationForm.goneCommunity",
+      defaultMessage: "A community that no longer exists",
+    },
+    problemName: {
+      id: "admin.integrationForm.problemName",
+      defaultMessage: "Enter a name of 1 to 64 characters.",
+    },
+    problemAddress: {
+      id: "admin.integrationForm.problemAddress",
+      defaultMessage:
+        "Enter the https address of your Odoo, such as {example1} or {example2}, without a port.",
+    },
+    problemDatabase: {
+      id: "admin.integrationForm.problemDatabase",
+      defaultMessage:
+        "The database name uses letters, digits, dots, hyphens and underscores, up to 63 characters.",
+    },
+    problemKey: {
+      id: "admin.integrationForm.problemKey",
+      defaultMessage: "Enter the API key of the Odoo user.",
+    },
+    problemKeyFormat: {
+      id: "admin.integrationForm.problemKeyFormat",
+      defaultMessage:
+        "An Odoo API key has 16 to 128 characters, without spaces.",
+    },
+    problemNewKey: {
+      id: "admin.integrationForm.problemNewKey",
+      defaultMessage:
+        "Changing the URL or database needs a new API key, so a saved key is only ever sent to the address it was entered for.",
+    },
+    problemExpiry: {
+      id: "admin.integrationForm.problemExpiry",
+      defaultMessage:
+        "The key’s expiry must be in the future and within 400 days.",
+    },
+    problemAccept: {
+      id: "admin.integrationForm.problemAccept",
+      defaultMessage:
+        "Tick “{label}” to use a key whose Odoo user has the Settings right.",
+    },
+    editTitle: {
+      id: "admin.integrationForm.editTitle",
+      defaultMessage: "Edit {name}",
+    },
+    connectOdoo: {
+      id: "admin.integrationForm.connectOdoo",
+      defaultMessage: "Connect Odoo",
+    },
+    description: {
+      id: "admin.integrationForm.description",
+      defaultMessage:
+        "Lets the agents of the communities you choose read Odoo, never change it.",
+    },
+    connect: { id: "admin.integrationForm.connect", defaultMessage: "Connect" },
+    dedicatedUser: {
+      id: "admin.integrationForm.dedicatedUser",
+      defaultMessage:
+        "Use a dedicated Odoo user without Settings rights, and with only the groups of the areas you choose below.",
+    },
+    readOnlyKey: {
+      id: "admin.integrationForm.readOnlyKey",
+      defaultMessage: "On Odoo 20 a read-only API key is recommended.",
+    },
+    enabled: { id: "admin.integrationForm.enabled", defaultMessage: "Enabled" },
+    odooUrl: {
+      id: "admin.integrationForm.odooUrl",
+      defaultMessage: "Odoo URL",
+    },
+    odooUrlHint: {
+      id: "admin.integrationForm.odooUrlHint",
+      defaultMessage:
+        "The address you open Odoo at, such as {example1} or {example2}. A path such as /odoo is dropped.",
+    },
+    database: {
+      id: "admin.integrationForm.database",
+      defaultMessage: "Database",
+    },
+    databaseHint: {
+      id: "admin.integrationForm.databaseHint",
+      defaultMessage:
+        "Only where the address serves several databases, such as Odoo.sh staging branches.",
+    },
+    environment: {
+      id: "admin.integrationForm.environment",
+      defaultMessage: "Environment",
+    },
+    environmentHint: {
+      id: "admin.integrationForm.environmentHint",
+      defaultMessage:
+        "Staging databases hold a copy of production data, so treat them as production.",
+    },
+    production: {
+      id: "admin.integrationForm.production",
+      defaultMessage: "Production",
+    },
+    staging: { id: "admin.integrationForm.staging", defaultMessage: "Staging" },
+    keyStored: {
+      id: "admin.integrationForm.keyStored",
+      defaultMessage:
+        "A key is stored and can’t be shown. Enter a new one to rotate it, or leave this empty to keep it.",
+    },
+    keyNone: {
+      id: "admin.integrationForm.keyNone",
+      defaultMessage: "No key is stored. Enter one to store it.",
+    },
+    keyNew: {
+      id: "admin.integrationForm.keyNew",
+      defaultMessage:
+        "Checked against Odoo first, then stored for this integration only. It can’t be shown again.",
+    },
+    keyExpiryHint: {
+      id: "admin.integrationForm.keyExpiryHint",
+      defaultMessage:
+        "The expiry you chose in Odoo. Colmenis warns 14 and 3 days before.",
+    },
+    areaNone: { id: "admin.integrationForm.areaNone", defaultMessage: "None" },
+    areaRead: { id: "admin.integrationForm.areaRead", defaultMessage: "Read" },
+    communitiesLegend: {
+      id: "admin.integrationForm.communitiesLegend",
+      defaultMessage: "Communities that may read it",
+    },
+    noCommunities: {
+      id: "admin.integrationForm.noCommunities",
+      defaultMessage: "There are no communities yet. Create one first.",
+    },
+    everybodyRead: {
+      id: "admin.integrationForm.everybodyRead",
+      defaultMessage:
+        "Everybody who can instruct the agents of the chosen communities can read what those agents read from Odoo.",
+    },
+    savingRestarts: {
+      id: "admin.integrationForm.savingRestarts",
+      defaultMessage:
+        "Saving restarts the agents of the communities concerned, and that interrupts what they are doing.",
+    },
+    keyNotKept: {
+      id: "admin.integrationForm.keyNotKept",
+      defaultMessage:
+        "The key isn’t kept after a refusal. Paste the API key again and tick the box to continue.",
+    },
+  }),
+);
+
 const DATABASE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,62}$/;
 const KEY_LENGTH = { min: 16, max: 128 };
 const MAX_EXPIRY_DAYS = 400;
 const DAY = 86_400_000;
-const AREA_LABELS: Record<IntegrationArea, string> = {
-  contacts: "Contacts",
-  sales: "Sales",
-  inventory: "Inventory",
+const areaLabel = (area: IntegrationArea) =>
+  activeIntl().formatMessage(
+    {
+      contacts: commonText.areaContacts,
+      sales: commonText.areaSales,
+      inventory: commonText.areaInventory,
+    }[area],
+  );
+const ODOO_EXAMPLES = {
+  example1: "https://<name>.odoo.com",
+  example2: "https://odoo.example.com",
 };
 type Environment = "production" | "staging";
 type Areas = Record<IntegrationArea, AreaAccess>;
@@ -48,7 +216,7 @@ const dateOf = (iso: string | null) => (iso ? iso.slice(0, 10) : "");
 /** Words for a failure where the general ones don't fit this section. */
 function failureMessage(error: unknown): string | undefined {
   if (error instanceof AdminApiError && error.code === "quota_exceeded")
-    return "An organization can have at most 10 integrations. Disconnect one first.";
+    return activeIntl().formatMessage(integrationFormText.quotaExceeded);
   return undefined;
 }
 
@@ -75,6 +243,7 @@ export function IntegrationForm({
   onLatest(integration: Integration): void;
   onGone(): void;
 }) {
+  const intl = activeIntl();
   const editing = integration !== undefined;
   const [name, setName] = useState(integration?.name ?? "");
   const [url, setUrl] = useState(integration?.url ?? "");
@@ -122,11 +291,19 @@ export function IntegrationForm({
       .filter((w) => w.status === "active" || chosen.includes(w.workspaceId))
       .map((w) => ({
         id: w.workspaceId,
-        label: w.status === "active" ? w.name : `${w.name} (being deleted)`,
+        label:
+          w.status === "active"
+            ? w.name
+            : intl.formatMessage(integrationFormText.beingDeleted, {
+                name: w.name,
+              }),
       })),
     ...chosen
       .filter((id) => !workspaces.some((w) => w.workspaceId === id))
-      .map((id) => ({ id, label: "A community that no longer exists" })),
+      .map((id) => ({
+        id,
+        label: intl.formatMessage(integrationFormText.goneCommunity),
+      })),
   ];
   const addressChanged =
     editing &&
@@ -135,28 +312,30 @@ export function IntegrationForm({
   const expiryTime = expiry ? Date.parse(`${expiry}T00:00:00Z`) : undefined;
   const problem =
     !trimmedName || trimmedName.length > 64 || hasControl(trimmedName)
-      ? "Enter a name of 1 to 64 characters."
+      ? intl.formatMessage(integrationFormText.problemName)
       : !address
-        ? "Enter the https address of your Odoo, such as https://<name>.odoo.com or https://odoo.example.com, without a port."
+        ? intl.formatMessage(integrationFormText.problemAddress, ODOO_EXAMPLES)
         : db && !DATABASE.test(db)
-          ? "The database name uses letters, digits, dots, hyphens and underscores, up to 63 characters."
+          ? intl.formatMessage(integrationFormText.problemDatabase)
           : !editing && !apiKey
-            ? "Enter the API key of the Odoo user."
+            ? intl.formatMessage(integrationFormText.problemKey)
             : apiKey &&
                 (apiKey.length < KEY_LENGTH.min ||
                   apiKey.length > KEY_LENGTH.max ||
                   !printable(apiKey))
-              ? "An Odoo API key has 16 to 128 characters, without spaces."
+              ? intl.formatMessage(integrationFormText.problemKeyFormat)
               : addressChanged && !apiKey
-                ? "Changing the URL or database needs a new API key, so a saved key is only ever sent to the address it was entered for."
+                ? intl.formatMessage(integrationFormText.problemNewKey)
                 : expiryChanged &&
                     expiryTime !== undefined &&
                     (!Number.isFinite(expiryTime) ||
                       expiryTime <= Date.now() ||
                       expiryTime > Date.now() + MAX_EXPIRY_DAYS * DAY)
-                  ? "The key’s expiry must be in the future and within 400 days."
+                  ? intl.formatMessage(integrationFormText.problemExpiry)
                   : adminRisk && apiKey && !acceptRisk
-                    ? `Tick “${ADMIN_USER_RISK_ACCEPT}” to use a key whose Odoo user has the Settings right.`
+                    ? intl.formatMessage(integrationFormText.problemAccept, {
+                        label: adminUserRiskAccept(),
+                      })
                     : undefined;
 
   const toggle = (id: string, on: boolean) =>
@@ -245,12 +424,18 @@ export function IntegrationForm({
       onOpenChange={(open) => !open && !pending && onClose()}
       size="wide"
       preventClose={pending}
-      title={editing ? `Edit ${integration.name}` : "Connect Odoo"}
-      description="Lets the agents of the communities you choose read Odoo, never change it."
+      title={
+        editing
+          ? intl.formatMessage(integrationFormText.editTitle, {
+              name: integration.name,
+            })
+          : intl.formatMessage(integrationFormText.connectOdoo)
+      }
+      description={intl.formatMessage(integrationFormText.description)}
       actions={
         <>
           <Button disabled={pending} onClick={onClose}>
-            Cancel
+            {intl.formatMessage(commonText.cancel)}
           </Button>
           <Button
             type="submit"
@@ -259,7 +444,9 @@ export function IntegrationForm({
             loading={pending}
             disabled={!!problem || pending}
           >
-            {editing ? "Save changes" : "Connect"}
+            {editing
+              ? intl.formatMessage(commonText.saveChanges)
+              : intl.formatMessage(integrationFormText.connect)}
           </Button>
         </>
       }
@@ -279,19 +466,20 @@ export function IntegrationForm({
         )}
         <div className="grid gap-1 text-caption text-subtle">
           <p className="m-0">
-            Use a dedicated Odoo user without Settings rights, and with only the
-            groups of the areas you choose below.
+            {intl.formatMessage(integrationFormText.dedicatedUser)}
           </p>
-          <p className="m-0">On Odoo 20 a read-only API key is recommended.</p>
+          <p className="m-0">
+            {intl.formatMessage(integrationFormText.readOnlyKey)}
+          </p>
         </div>
         {editing && (
           <Checkbox
-            label="Enabled"
+            label={intl.formatMessage(integrationFormText.enabled)}
             checked={enabled}
             onCheckedChange={setEnabled}
           />
         )}
-        <Field label="Name">
+        <Field label={intl.formatMessage(commonText.name)}>
           <Input
             autoComplete="off"
             value={name}
@@ -300,8 +488,11 @@ export function IntegrationForm({
           />
         </Field>
         <Field
-          label="Odoo URL"
-          description="The address you open Odoo at, such as https://<name>.odoo.com or https://odoo.example.com. A path such as /odoo is dropped."
+          label={intl.formatMessage(integrationFormText.odooUrl)}
+          description={intl.formatMessage(
+            integrationFormText.odooUrlHint,
+            ODOO_EXAMPLES,
+          )}
         >
           <Input
             autoComplete="off"
@@ -311,8 +502,8 @@ export function IntegrationForm({
           />
         </Field>
         <Field
-          label="Database"
-          description="Only where the address serves several databases, such as Odoo.sh staging branches."
+          label={intl.formatMessage(integrationFormText.database)}
+          description={intl.formatMessage(integrationFormText.databaseHint)}
           optional
         >
           <Input
@@ -325,30 +516,36 @@ export function IntegrationForm({
         </Field>
         <Select
           variant="field"
-          label="Environment"
+          label={intl.formatMessage(integrationFormText.environment)}
           value={environment}
           onValueChange={(value) =>
             setEnvironment(value === "staging" ? "staging" : "production")
           }
-          description="Staging databases hold a copy of production data, so treat them as production."
+          description={intl.formatMessage(integrationFormText.environmentHint)}
           groups={[
             {
               label: "",
               options: [
-                { value: "production", label: "Production" },
-                { value: "staging", label: "Staging" },
+                {
+                  value: "production",
+                  label: intl.formatMessage(integrationFormText.production),
+                },
+                {
+                  value: "staging",
+                  label: intl.formatMessage(integrationFormText.staging),
+                },
               ],
             },
           ]}
         />
         <Field
-          label="API key"
+          label={intl.formatMessage(commonText.apiKey)}
           description={
             editing
               ? integration.hasSecret
-                ? "A key is stored and can’t be shown. Enter a new one to rotate it, or leave this empty to keep it."
-                : "No key is stored. Enter one to store it."
-              : "Checked against Odoo first, then stored for this integration only. It can’t be shown again."
+                ? intl.formatMessage(integrationFormText.keyStored)
+                : intl.formatMessage(integrationFormText.keyNone)
+              : intl.formatMessage(integrationFormText.keyNew)
           }
           optional={editing}
         >
@@ -361,19 +558,21 @@ export function IntegrationForm({
           />
         </Field>
         <Field
-          label="Key expires on"
-          description="The expiry you chose in Odoo. Colmenis warns 14 and 3 days before."
+          label={intl.formatMessage(commonText.keyExpiresOn)}
+          description={intl.formatMessage(integrationFormText.keyExpiryHint)}
           optional
         >
           <Input type="date" value={expiry} onValueChange={setExpiry} />
         </Field>
         <fieldset className="m-0 grid gap-3 border-0 p-0">
-          <legend className="text-label-sm">What agents can read</legend>
+          <legend className="text-label-sm">
+            {intl.formatMessage(commonText.whatAgentsCanRead)}
+          </legend>
           {INTEGRATION_AREAS.map((area) => (
             <Select
               key={area}
               variant="field"
-              label={AREA_LABELS[area]}
+              label={areaLabel(area)}
               value={areas[area]}
               onValueChange={(value) =>
                 setAreas((now) => ({
@@ -385,8 +584,14 @@ export function IntegrationForm({
                 {
                   label: "",
                   options: [
-                    { value: "none", label: "None" },
-                    { value: "read", label: "Read" },
+                    {
+                      value: "none",
+                      label: intl.formatMessage(integrationFormText.areaNone),
+                    },
+                    {
+                      value: "read",
+                      label: intl.formatMessage(integrationFormText.areaRead),
+                    },
                   ],
                 },
               ]}
@@ -395,11 +600,11 @@ export function IntegrationForm({
         </fieldset>
         <fieldset className="m-0 grid gap-2 border-0 p-0">
           <legend className="text-label-sm">
-            Communities that may read it
+            {intl.formatMessage(integrationFormText.communitiesLegend)}
           </legend>
           {rows.length === 0 ? (
             <p className="m-0 text-caption text-subtle">
-              There are no communities yet. Create one first.
+              {intl.formatMessage(integrationFormText.noCommunities)}
             </p>
           ) : (
             rows.map(({ id, label }) => (
@@ -414,12 +619,10 @@ export function IntegrationForm({
         </fieldset>
         <div className="grid gap-1 text-caption text-subtle">
           <p className="m-0">
-            Everybody who can instruct the agents of the chosen communities can
-            read what those agents read from Odoo.
+            {intl.formatMessage(integrationFormText.everybodyRead)}
           </p>
           <p className="m-0">
-            Saving restarts the agents of the communities concerned, and that
-            interrupts what they are doing.
+            {intl.formatMessage(integrationFormText.savingRestarts)}
           </p>
         </div>
         {adminRisk && (
@@ -427,13 +630,12 @@ export function IntegrationForm({
             role="alert"
             className="grid gap-2 rounded-lg border border-default p-3"
           >
-            <p className="m-0 text-body-sm">{ADMIN_USER_RISK}</p>
+            <p className="m-0 text-body-sm">{adminUserRisk()}</p>
             <p className="m-0 text-body-sm">
-              The key isn’t kept after a refusal. Paste the API key again and
-              tick the box to continue.
+              {intl.formatMessage(integrationFormText.keyNotKept)}
             </p>
             <Checkbox
-              label={ADMIN_USER_RISK_ACCEPT}
+              label={adminUserRiskAccept()}
               checked={acceptRisk}
               onCheckedChange={setAcceptRisk}
             />
@@ -445,7 +647,7 @@ export function IntegrationForm({
             {conflict && (
               <div>
                 <Button loading={reloading} onClick={() => void loadLatest()}>
-                  Load the latest changes
+                  {intl.formatMessage(commonText.loadLatest)}
                 </Button>
               </div>
             )}

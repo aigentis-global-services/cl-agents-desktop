@@ -21,48 +21,246 @@ import {
 import type { AdminCommunity } from "./communities";
 import { DuplicateAgent } from "./DuplicateAgent";
 import { LocalAgentsView } from "./LocalAgentsView";
+import { commonText } from "./common-text";
 import { ErrorLine, Facts, LoadFailure } from "./parts";
 import type { Agent } from "./schema";
 import { usePagedList } from "./use-load";
 import { useAllWorkspaces, useOwnerNames } from "./use-owners";
 import { useSubmit } from "./use-submit";
 
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const agentsText = plain(
+  defineMessages({
+    anyStatus: { id: "admin.agents.anyStatus", defaultMessage: "Any status" },
+    refusalOwnerInactive: {
+      id: "admin.agents.refusalOwnerInactive",
+      defaultMessage:
+        "The owner of this agent has left the organization or can no longer use remote agents, so it can’t be resumed. Delete it if it is no longer needed.",
+    },
+    refusalOrgSuspended: {
+      id: "admin.agents.refusalOrgSuspended",
+      defaultMessage:
+        "This organization is suspended, so its agents can’t be resumed until it is reactivated.",
+    },
+    refusalQuota: {
+      id: "admin.agents.refusalQuota",
+      defaultMessage:
+        "Resuming this agent would go over the limit on agents for its community or the organization. Delete or suspend another agent, or ask a Colmenis operator to raise the limit.",
+    },
+    refusalDirectory: {
+      id: "admin.agents.refusalDirectory",
+      defaultMessage:
+        "Colmenis couldn’t check whether the owner is still a member of the organization. Try again in a moment.",
+    },
+    refusalProtected: {
+      id: "admin.agents.refusalProtected",
+      defaultMessage:
+        "This agent is managed by Colmenis and can’t be deleted or copied.",
+    },
+    refusalInvalidStateResume: {
+      id: "admin.agents.refusalInvalidStateResume",
+      defaultMessage:
+        "This agent can’t be resumed right now. It isn’t suspended, or its owner already has another agent waiting to be verified. Close this to see its current state.",
+    },
+    refusalInvalidState: {
+      id: "admin.agents.refusalInvalidState",
+      defaultMessage:
+        "That isn’t possible while the agent is in its current state. Close this to see its current state.",
+    },
+    noticeFallback: {
+      id: "admin.agents.noticeFallback",
+      defaultMessage:
+        "Its usual model isn’t available, so it is using {model}.",
+    },
+    anotherModel: {
+      id: "admin.agents.anotherModel",
+      defaultMessage: "another model",
+    },
+    noticeNoModel: {
+      id: "admin.agents.noticeNoModel",
+      defaultMessage:
+        "No model is available for it, so it only answers with a message asking people to contact an administrator.",
+    },
+    noticeBudget: {
+      id: "admin.agents.noticeBudget",
+      defaultMessage:
+        "The monthly budget is reached, so it only answers with a message asking people to contact an administrator.",
+    },
+    title: { id: "admin.agents.title", defaultMessage: "Agents" },
+    subtitleRestricted: {
+      id: "admin.agents.subtitleRestricted",
+      defaultMessage:
+        "Agents hosted by Colmenis in the communities you administer.",
+    },
+    subtitle: {
+      id: "admin.agents.subtitle",
+      defaultMessage:
+        "Agents hosted by Colmenis for your organization, and agents your members run on their own computers.",
+    },
+    kindLabel: {
+      id: "admin.agents.kindLabel",
+      defaultMessage: "Kind of agent",
+    },
+    kindHosted: { id: "admin.agents.kindHosted", defaultMessage: "Hosted" },
+    kindLocal: { id: "admin.agents.kindLocal", defaultMessage: "On computers" },
+    hostedNote: {
+      id: "admin.agents.hostedNote",
+      defaultMessage:
+        "These agents run on the server. You can stop, resume or delete them; only an agent’s owner changes who may instruct it.",
+    },
+    unknownCommunity: {
+      id: "admin.agents.unknownCommunity",
+      defaultMessage: "Unknown community",
+    },
+    anotherCommunity: {
+      id: "admin.agents.anotherCommunity",
+      defaultMessage: "Another community",
+    },
+    allCommunities: {
+      id: "admin.agents.allCommunities",
+      defaultMessage: "All communities",
+    },
+    loading: { id: "admin.agents.loading", defaultMessage: "Loading agents" },
+    loadWhat: { id: "admin.agents.loadWhat", defaultMessage: "agents" },
+    noMatchTitle: {
+      id: "admin.agents.noMatchTitle",
+      defaultMessage: "No agents match",
+    },
+    noneTitle: {
+      id: "admin.agents.noneTitle",
+      defaultMessage: "No agents yet",
+    },
+    noMatchDescription: {
+      id: "admin.agents.noMatchDescription",
+      defaultMessage: "No agent matches these filters.",
+    },
+    noneDescription: {
+      id: "admin.agents.noneDescription",
+      defaultMessage:
+        "Agents appear here when people in your organization create them on the server.",
+    },
+    managedByPlatform: {
+      id: "admin.agents.managedByPlatform",
+      defaultMessage: "Colmenis (managed by the platform)",
+    },
+    modelEffort: {
+      id: "admin.agents.modelEffort",
+      defaultMessage: "{model} · {effort} effort",
+    },
+    noModel: {
+      id: "admin.agents.noModel",
+      defaultMessage: "No model chosen yet",
+    },
+    platform: { id: "admin.agents.platform", defaultMessage: "Platform" },
+    resumeAria: {
+      id: "admin.agents.resumeAria",
+      defaultMessage: "Resume {name}",
+    },
+    suspendAria: {
+      id: "admin.agents.suspendAria",
+      defaultMessage: "Suspend {name}",
+    },
+    pause: { id: "admin.agents.pause", defaultMessage: "Pause" },
+    suspend: { id: "admin.agents.suspend", defaultMessage: "Suspend" },
+    copyAria: {
+      id: "admin.agents.copyAria",
+      defaultMessage: "Copy {name} to another community",
+    },
+    copyTo: { id: "admin.agents.copyTo", defaultMessage: "Copy to…" },
+    deleteAria: {
+      id: "admin.agents.deleteAria",
+      defaultMessage: "Delete {name}",
+    },
+    owner: { id: "admin.agents.owner", defaultMessage: "Owner" },
+    harness: { id: "admin.agents.harness", defaultMessage: "Harness" },
+    model: { id: "admin.agents.model", defaultMessage: "Model" },
+    canInstruct: {
+      id: "admin.agents.canInstruct",
+      defaultMessage: "Can instruct it",
+    },
+    suspendTitle: {
+      id: "admin.agents.suspendTitle",
+      defaultMessage: "Suspend {name}?",
+    },
+    suspendEffect: {
+      id: "admin.agents.suspendEffect",
+      defaultMessage:
+        "It stops running now, which interrupts what it is doing, and nobody can use it until you resume it. Suspending keeps its identity, key and access, so resuming brings it back as it was.",
+    },
+    suspendConfirm: {
+      id: "admin.agents.suspendConfirm",
+      defaultMessage: "Suspend agent",
+    },
+    resumeTitle: {
+      id: "admin.agents.resumeTitle",
+      defaultMessage: "Resume {name}?",
+    },
+    resumeEffect: {
+      id: "admin.agents.resumeEffect",
+      defaultMessage:
+        "It starts running again with the same identity and access; an agent that was never verified goes back to “Not verified yet”. It can’t resume while its owner is inactive or the organization is suspended, or if that would go over a limit on agents.",
+    },
+    resumeConfirm: {
+      id: "admin.agents.resumeConfirm",
+      defaultMessage: "Resume agent",
+    },
+    deleteTitle: {
+      id: "admin.agents.deleteTitle",
+      defaultMessage: "Delete {name}?",
+    },
+    deleteEffect: {
+      id: "admin.agents.deleteEffect",
+      defaultMessage:
+        "This is permanent. The agent is stopped and removed, its model key is deleted and everyone’s access to it is revoked. It can’t be restored, and its owner would have to create a new agent. Its usage this month stays in Usage, marked as deleted. To keep it for later, suspend it instead.",
+    },
+    deleteConfirm: {
+      id: "admin.agents.deleteConfirm",
+      defaultMessage: "Delete agent",
+    },
+  }),
+);
+
 type Action = "suspend" | "resume" | "delete";
 type Dialogs = { action: Action; agent: Agent };
 
 const ALL = "all";
-const STATUS_FILTERS = [
-  { value: ALL, label: "Any status" },
-  { value: "active", label: "Active" },
-  { value: "suspended", label: "Suspended" },
-  { value: "unattested", label: "Not verified yet" },
-  { value: "moving", label: "Moving" },
-] as const;
-type StatusFilter = Exclude<(typeof STATUS_FILTERS)[number]["value"], "all">;
+const STATUS_VALUES = ["active", "suspended", "unattested", "moving"] as const;
+type StatusFilter = (typeof STATUS_VALUES)[number];
+const statusFilters = () => [
+  { value: ALL, label: activeIntl().formatMessage(agentsText.anyStatus) },
+  ...STATUS_VALUES.map((value) => ({
+    value,
+    label: agentStatusLabel(value),
+  })),
+];
 
 const isStatus = (value: string): value is StatusFilter =>
-  STATUS_FILTERS.some((item) => item.value === value && value !== ALL);
+  (STATUS_VALUES as readonly string[]).includes(value);
 
 /** What a refusal means for the action that was attempted, in plain words. */
 function refusal(action: Action, error: unknown): string | undefined {
   if (!(error instanceof AdminApiError)) return undefined;
+  const intl = activeIntl();
   switch (error.code) {
     case "owner_inactive":
-      return "The owner of this agent has left the organization or can no longer use remote agents, so it can’t be resumed. Delete it if it is no longer needed.";
+      return intl.formatMessage(agentsText.refusalOwnerInactive);
     case "organization_suspended":
-      return "This organization is suspended, so its agents can’t be resumed until it is reactivated.";
+      return intl.formatMessage(agentsText.refusalOrgSuspended);
     case "quota_exceeded":
-      return "Resuming this agent would go over the limit on agents for its community or the organization. Delete or suspend another agent, or ask a Colmenis operator to raise the limit.";
+      return intl.formatMessage(agentsText.refusalQuota);
     case "directory_unavailable":
       return action === "resume"
-        ? "Colmenis couldn’t check whether the owner is still a member of the organization. Try again in a moment."
+        ? intl.formatMessage(agentsText.refusalDirectory)
         : undefined;
     case "protected_target":
-      return "This agent is managed by Colmenis and can’t be deleted or copied.";
+      return intl.formatMessage(agentsText.refusalProtected);
     case "invalid_state":
       return action === "resume"
-        ? "This agent can’t be resumed right now. It isn’t suspended, or its owner already has another agent waiting to be verified. Close this to see its current state."
-        : "That isn’t possible while the agent is in its current state. Close this to see its current state.";
+        ? intl.formatMessage(agentsText.refusalInvalidStateResume)
+        : intl.formatMessage(agentsText.refusalInvalidState);
     default:
       return undefined;
   }
@@ -73,13 +271,16 @@ function platformNoticeText(
   notice: Agent["platformNotice"],
   modelId: string | null,
 ): string | undefined {
+  const intl = activeIntl();
   switch (notice) {
     case "model_fallback":
-      return `Its usual model isn’t available, so it is using ${modelId ?? "another model"}.`;
+      return intl.formatMessage(agentsText.noticeFallback, {
+        model: modelId ?? intl.formatMessage(agentsText.anotherModel),
+      });
     case "no_model":
-      return "No model is available for it, so it only answers with a message asking people to contact an administrator.";
+      return intl.formatMessage(agentsText.noticeNoModel);
     case "budget_reached":
-      return "The monthly budget is reached, so it only answers with a message asking people to contact an administrator.";
+      return intl.formatMessage(agentsText.noticeBudget);
     default:
       return undefined;
   }
@@ -106,26 +307,30 @@ export function AgentsView({
    * and no organization-wide reads for names. */
   restricted?: boolean;
 }) {
+  const intl = activeIntl();
   const [kind, setKind] = useState<Kind>("hosted");
   return (
     <div className="grid gap-4">
       <InlineHeader
-        title="Agents"
+        title={intl.formatMessage(agentsText.title)}
         subtitle={
           restricted
-            ? "Agents hosted by Colmenis in the communities you administer."
-            : "Agents hosted by Colmenis for your organization, and agents your members run on their own computers."
+            ? intl.formatMessage(agentsText.subtitleRestricted)
+            : intl.formatMessage(agentsText.subtitle)
         }
       />
       {!restricted && (
         <Tabs<Kind>
           variant="segmented"
-          label="Kind of agent"
+          label={intl.formatMessage(agentsText.kindLabel)}
           value={kind}
           onValueChange={setKind}
           items={[
-            { value: "hosted", label: "Hosted" },
-            { value: "local", label: "On computers" },
+            {
+              value: "hosted",
+              label: intl.formatMessage(agentsText.kindHosted),
+            },
+            { value: "local", label: intl.formatMessage(agentsText.kindLocal) },
           ]}
         />
       )}
@@ -158,6 +363,7 @@ function HostedAgents({
   community?: AdminCommunity | undefined;
   restricted: boolean;
 }) {
+  const intl = activeIntl();
   const [workspaceId, setWorkspaceId] = useState(ALL);
   const [status, setStatus] = useState<StatusFilter | typeof ALL>(ALL);
   const list = usePagedList(
@@ -186,15 +392,15 @@ function HostedAgents({
   const [copying, setCopying] = useState<Agent>();
   const known = workspaces.state.kind === "ready" ? workspaces.state.value : [];
   const workspaceName = (id: string) =>
-    known.find((w) => w.workspaceId === id)?.name ?? "Unknown community";
+    known.find((w) => w.workspaceId === id)?.name ??
+    intl.formatMessage(agentsText.unknownCommunity);
   const filtered = workspaceId !== ALL || status !== ALL || !!community;
   const agents = list.items;
 
   return (
     <div className="grid gap-4">
       <p className="m-0 text-body-sm text-subtle">
-        These agents run on the server. You can stop, resume or delete them;
-        only an agent’s owner changes who may instruct it.
+        {intl.formatMessage(agentsText.hostedNote)}
       </p>
       {(workspaces.state.kind === "ready" || restricted) &&
         list.state.kind !== "failed" && (
@@ -202,14 +408,17 @@ function HostedAgents({
             {!communities && (
               <Select
                 variant="field"
-                label="Community"
+                label={intl.formatMessage(commonText.community)}
                 value={workspaceId}
                 onValueChange={setWorkspaceId}
                 groups={[
                   {
                     label: "",
                     options: [
-                      { value: ALL, label: "All communities" },
+                      {
+                        value: ALL,
+                        label: intl.formatMessage(agentsText.allCommunities),
+                      },
                       ...known.map((w) => ({
                         value: w.workspaceId,
                         label: w.name,
@@ -221,33 +430,37 @@ function HostedAgents({
             )}
             <Select
               variant="field"
-              label="Status"
+              label={intl.formatMessage(commonText.status)}
               value={status}
               onValueChange={(value) =>
                 setStatus(isStatus(value) ? value : ALL)
               }
-              groups={[{ label: "", options: STATUS_FILTERS }]}
+              groups={[{ label: "", options: statusFilters() }]}
             />
           </div>
         )}
       {list.state.kind === "loading" ? (
-        <LoadingRegion pending label="Loading agents">
+        <LoadingRegion pending label={intl.formatMessage(agentsText.loading)}>
           <div className="min-h-24" />
         </LoadingRegion>
       ) : list.state.kind === "failed" ? (
         <LoadFailure
           error={list.state.error}
           onRetry={list.reload}
-          what="agents"
+          what={intl.formatMessage(agentsText.loadWhat)}
         />
       ) : agents.length === 0 ? (
         <EmptyState
           icon={<RobotIcon size={24} aria-hidden="true" />}
-          title={filtered ? "No agents match" : "No agents yet"}
+          title={
+            filtered
+              ? intl.formatMessage(agentsText.noMatchTitle)
+              : intl.formatMessage(agentsText.noneTitle)
+          }
           description={
             filtered
-              ? "No agent matches these filters."
-              : "Agents appear here when people in your organization create them on the server."
+              ? intl.formatMessage(agentsText.noMatchDescription)
+              : intl.formatMessage(agentsText.noneDescription)
           }
         />
       ) : (
@@ -258,7 +471,7 @@ function HostedAgents({
               agent={agent}
               owner={
                 agent.managedBy === "platform"
-                  ? "Colmenis (managed by the platform)"
+                  ? intl.formatMessage(agentsText.managedByPlatform)
                   : ownerName(agent.ownerSubject)
               }
               restricted={restricted}
@@ -266,7 +479,7 @@ function HostedAgents({
               community={
                 communities && agent.communityId
                   ? (communities.find((c) => c.id === agent.communityId)
-                      ?.name ?? "Another community")
+                      ?.name ?? intl.formatMessage(agentsText.anotherCommunity))
                   : undefined
               }
               onAct={(action) => setDialog({ action, agent })}
@@ -288,7 +501,7 @@ function HostedAgents({
             loading={list.loadingMore}
             onClick={() => void list.loadMore()}
           >
-            Show more
+            {intl.formatMessage(commonText.showMore)}
           </Button>
         </div>
       )}
@@ -347,14 +560,18 @@ function AgentRow({
   /** Absent where the agent cannot be copied to another community. */
   onDuplicate?: (() => void) | undefined;
 }) {
+  const intl = activeIntl();
   const access = accessText(agent.access);
   const suspended = agent.status === "suspended";
   const moving = agent.status === "moving";
   const model = agent.modelId
     ? agent.reasoningEffort
-      ? `${agent.modelId} · ${effortLabel(agent.reasoningEffort)} effort`
+      ? intl.formatMessage(agentsText.modelEffort, {
+          model: agent.modelId,
+          effort: effortLabel(agent.reasoningEffort),
+        })
       : agent.modelId
-    : "No model chosen yet";
+    : intl.formatMessage(agentsText.noModel);
   const modelNote = modelStatusText(agent.modelStatus);
   const platform = agent.managedBy === "platform";
   const notice = platform
@@ -372,7 +589,9 @@ function AgentRow({
               {agentStatusLabel(agent.status)}
             </Badge>
             <Badge>{runtimeStateLabel(agent.runtimeState)}</Badge>
-            {platform && <Badge>Platform</Badge>}
+            {platform && (
+              <Badge>{intl.formatMessage(agentsText.platform)}</Badge>
+            )}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -380,52 +599,71 @@ function AgentRow({
             (suspended ? (
               <Button
                 size="sm"
-                aria-label={`Resume ${agent.name}`}
+                aria-label={intl.formatMessage(agentsText.resumeAria, {
+                  name: agent.name,
+                })}
                 onClick={() => onAct("resume")}
               >
-                Resume
+                {intl.formatMessage(commonText.resume)}
               </Button>
             ) : (
               <Button
                 size="sm"
-                aria-label={`Suspend ${agent.name}`}
+                aria-label={intl.formatMessage(agentsText.suspendAria, {
+                  name: agent.name,
+                })}
                 disabled={moving}
                 onClick={() => onAct("suspend")}
               >
-                {platform ? "Pause" : "Suspend"}
+                {platform
+                  ? intl.formatMessage(agentsText.pause)
+                  : intl.formatMessage(agentsText.suspend)}
               </Button>
             ))}
           {onDuplicate && !platform && (
             <Button
               size="sm"
-              aria-label={`Copy ${agent.name} to another community`}
+              aria-label={intl.formatMessage(agentsText.copyAria, {
+                name: agent.name,
+              })}
               onClick={onDuplicate}
             >
-              Copy to…
+              {intl.formatMessage(agentsText.copyTo)}
             </Button>
           )}
           {!platform && (
             <Button
               size="sm"
               variant="destructive"
-              aria-label={`Delete ${agent.name}`}
+              aria-label={intl.formatMessage(agentsText.deleteAria, {
+                name: agent.name,
+              })}
               onClick={() => onAct("delete")}
             >
-              Delete
+              {intl.formatMessage(commonText.delete)}
             </Button>
           )}
         </div>
       </div>
       <Facts
         items={[
-          { label: "Owner", value: owner },
+          { label: intl.formatMessage(agentsText.owner), value: owner },
           community
-            ? { label: "Community", value: community }
-            : { label: "Community", value: workspace },
-          { label: "Harness", value: harnessLabel(agent.harness) },
-          { label: "Model", value: model },
+            ? {
+                label: intl.formatMessage(commonText.community),
+                value: community,
+              }
+            : {
+                label: intl.formatMessage(commonText.community),
+                value: workspace,
+              },
           {
-            label: "Can instruct it",
+            label: intl.formatMessage(agentsText.harness),
+            value: harnessLabel(agent.harness),
+          },
+          { label: intl.formatMessage(agentsText.model), value: model },
+          {
+            label: intl.formatMessage(agentsText.canInstruct),
             value: (
               <>
                 {access.summary}
@@ -450,28 +688,28 @@ function AgentRow({
   );
 }
 
-const COPY: Record<
-  Action,
-  { title: (name: string) => string; effect: string; confirm: string }
-> = {
-  suspend: {
-    title: (name) => `Suspend ${name}?`,
-    effect:
-      "It stops running now, which interrupts what it is doing, and nobody can use it until you resume it. Suspending keeps its identity, key and access, so resuming brings it back as it was.",
-    confirm: "Suspend agent",
-  },
-  resume: {
-    title: (name) => `Resume ${name}?`,
-    effect:
-      "It starts running again with the same identity and access; an agent that was never verified goes back to “Not verified yet”. It can’t resume while its owner is inactive or the organization is suspended, or if that would go over a limit on agents.",
-    confirm: "Resume agent",
-  },
-  delete: {
-    title: (name) => `Delete ${name}?`,
-    effect:
-      "This is permanent. The agent is stopped and removed, its model key is deleted and everyone’s access to it is revoked. It can’t be restored, and its owner would have to create a new agent. Its usage this month stays in Usage, marked as deleted. To keep it for later, suspend it instead.",
-    confirm: "Delete agent",
-  },
+const copyText = (action: Action) => {
+  const intl = activeIntl();
+  return {
+    suspend: {
+      title: (name: string) =>
+        intl.formatMessage(agentsText.suspendTitle, { name }),
+      effect: intl.formatMessage(agentsText.suspendEffect),
+      confirm: intl.formatMessage(agentsText.suspendConfirm),
+    },
+    resume: {
+      title: (name: string) =>
+        intl.formatMessage(agentsText.resumeTitle, { name }),
+      effect: intl.formatMessage(agentsText.resumeEffect),
+      confirm: intl.formatMessage(agentsText.resumeConfirm),
+    },
+    delete: {
+      title: (name: string) =>
+        intl.formatMessage(agentsText.deleteTitle, { name }),
+      effect: intl.formatMessage(agentsText.deleteEffect),
+      confirm: intl.formatMessage(agentsText.deleteConfirm),
+    },
+  }[action];
 };
 
 function ConfirmAction({
@@ -491,7 +729,8 @@ function ConfirmAction({
 }) {
   const { pending, error, run } = useSubmit();
   const close = () => onClose(error !== undefined);
-  const copy = COPY[action];
+  const intl = activeIntl();
+  const copy = copyText(action);
   return (
     <AlertDialog
       title={copy.title(agent.name)}
@@ -501,7 +740,7 @@ function ConfirmAction({
       actions={
         <>
           <Button disabled={pending} onClick={close}>
-            Cancel
+            {intl.formatMessage(commonText.cancel)}
           </Button>
           <Button
             variant={action === "delete" ? "destructive" : "prominent"}

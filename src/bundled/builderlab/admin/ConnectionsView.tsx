@@ -10,10 +10,79 @@ import type { AdminClient } from "./client";
 import { ConnectionDetails } from "./ConnectionDetails";
 import { ConnectionForm } from "./ConnectionForm";
 import { connectionStatusLabel, kindLabel, verificationText } from "./format";
+import { commonText } from "./common-text";
 import { ErrorLine, LoadFailure } from "./parts";
 import type { Connection } from "./schema";
 import { usePagedList } from "./use-load";
 import { useSubmit } from "./use-submit";
+
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const connectionsText = plain(
+  defineMessages({
+    title: {
+      id: "admin.connections.title",
+      defaultMessage: "Model connections",
+    },
+    subtitle: {
+      id: "admin.connections.subtitle",
+      defaultMessage:
+        "How communities reach their models: aiGentis Bedrock, your own Bedrock, an Anthropic key or an OpenAI-compatible endpoint.",
+    },
+    newConnection: {
+      id: "admin.connections.newConnection",
+      defaultMessage: "New connection",
+    },
+    loading: {
+      id: "admin.connections.loading",
+      defaultMessage: "Loading connections",
+    },
+    loadWhat: {
+      id: "admin.connections.loadWhat",
+      defaultMessage: "connections",
+    },
+    emptyTitle: {
+      id: "admin.connections.emptyTitle",
+      defaultMessage: "No model connections",
+    },
+    emptyDescription: {
+      id: "admin.connections.emptyDescription",
+      defaultMessage: "Create a connection so communities can use models.",
+    },
+    statusWithCheck: {
+      id: "admin.connections.statusWithCheck",
+      defaultMessage: "{status}. {check}",
+    },
+    verifyAria: {
+      id: "admin.connections.verifyAria",
+      defaultMessage: "Verify {name}",
+    },
+    verify: { id: "admin.connections.verify", defaultMessage: "Verify" },
+    editAria: {
+      id: "admin.connections.editAria",
+      defaultMessage: "Edit {name}",
+    },
+    deleteAria: {
+      id: "admin.connections.deleteAria",
+      defaultMessage: "Delete {name}",
+    },
+    deleteTitle: {
+      id: "admin.connections.deleteTitle",
+      defaultMessage: "Delete {name}?",
+    },
+    deleteDescription: {
+      id: "admin.connections.deleteDescription",
+      defaultMessage:
+        "Its models and any stored key are removed. A connection that a community uses can’t be deleted.",
+    },
+    deleteConfirm: {
+      id: "admin.connections.deleteConfirm",
+      defaultMessage: "Delete connection",
+    },
+  }),
+);
 
 type Dialogs =
   | { kind: "create" }
@@ -29,6 +98,7 @@ export function ConnectionsView({
   client: AdminClient;
   orgId: string;
 }) {
+  const intl = activeIntl();
   const list = usePagedList(
     (cursor, signal) => client.listConnections(orgId, { cursor }, signal),
     orgId,
@@ -56,33 +126,37 @@ export function ConnectionsView({
   return (
     <div className="grid gap-4">
       <InlineHeader
-        title="Model connections"
-        subtitle="How communities reach their models: aiGentis Bedrock, your own Bedrock, an Anthropic key or an OpenAI-compatible endpoint."
+        title={intl.formatMessage(connectionsText.title)}
+        subtitle={intl.formatMessage(connectionsText.subtitle)}
         actions={
           <Button
             variant="prominent"
             onClick={() => setDialog({ kind: "create" })}
           >
-            <PlusIcon size={16} aria-hidden="true" /> New connection
+            <PlusIcon size={16} aria-hidden="true" />{" "}
+            {intl.formatMessage(connectionsText.newConnection)}
           </Button>
         }
       />
       {failure !== undefined && <ErrorLine error={failure} />}
       {list.state.kind === "loading" ? (
-        <LoadingRegion pending label="Loading connections">
+        <LoadingRegion
+          pending
+          label={intl.formatMessage(connectionsText.loading)}
+        >
           <div className="min-h-24" />
         </LoadingRegion>
       ) : list.state.kind === "failed" ? (
         <LoadFailure
           error={list.state.error}
           onRetry={list.reload}
-          what="connections"
+          what={intl.formatMessage(connectionsText.loadWhat)}
         />
       ) : list.items.length === 0 ? (
         <EmptyState
           icon={<PlugIcon size={24} aria-hidden="true" />}
-          title="No model connections"
-          description="Create a connection so communities can use models."
+          title={intl.formatMessage(connectionsText.emptyTitle)}
+          description={intl.formatMessage(connectionsText.emptyDescription)}
         />
       ) : (
         <ul className="m-0 grid list-none gap-2 p-0">
@@ -93,12 +167,19 @@ export function ConnectionsView({
                 title={connection.name}
                 detail={[
                   kindLabel(connection.kind),
-                  `${connection.models.length} ${connection.models.length === 1 ? "model" : "models"}`,
-                  `${connection.workspaceCount} ${connection.workspaceCount === 1 ? "community" : "communities"}`,
+                  intl.formatMessage(commonText.countModels, {
+                    count: connection.models.length,
+                  }),
+                  intl.formatMessage(commonText.countCommunities, {
+                    count: connection.workspaceCount,
+                  }),
                 ].join(" · ")}
                 status={
                   connection.lastVerification
-                    ? `${connectionStatusLabel(connection.status)}. ${verificationText(connection.lastVerification)}`
+                    ? intl.formatMessage(connectionsText.statusWithCheck, {
+                        status: connectionStatusLabel(connection.status),
+                        check: verificationText(connection.lastVerification),
+                      })
                     : connectionStatusLabel(connection.status)
                 }
                 onOpen={() => setDialog({ kind: "details", connection })}
@@ -106,31 +187,44 @@ export function ConnectionsView({
                   <>
                     <Button
                       size="sm"
-                      aria-label={`Verify ${connection.name}`}
+                      aria-label={intl.formatMessage(
+                        connectionsText.verifyAria,
+                        {
+                          name: connection.name,
+                        },
+                      )}
                       loading={verifying === connection.connectionId}
                       onClick={() => void verify(connection)}
                     >
-                      Verify
+                      {intl.formatMessage(connectionsText.verify)}
                     </Button>
                     {connection.kind !== "aigentis_bedrock" &&
                       connection.kind !== "unknown" && (
                         <Button
                           size="sm"
-                          aria-label={`Edit ${connection.name}`}
+                          aria-label={intl.formatMessage(
+                            connectionsText.editAria,
+                            { name: connection.name },
+                          )}
                           onClick={() =>
                             setDialog({ kind: "edit", connection })
                           }
                         >
-                          Edit
+                          {intl.formatMessage(commonText.edit)}
                         </Button>
                       )}
                     <Button
                       size="sm"
                       variant="destructive"
-                      aria-label={`Delete ${connection.name}`}
+                      aria-label={intl.formatMessage(
+                        connectionsText.deleteAria,
+                        {
+                          name: connection.name,
+                        },
+                      )}
                       onClick={() => setDialog({ kind: "delete", connection })}
                     >
-                      Delete
+                      {intl.formatMessage(commonText.delete)}
                     </Button>
                   </>
                 }
@@ -145,7 +239,7 @@ export function ConnectionsView({
             loading={list.loadingMore}
             onClick={() => void list.loadMore()}
           >
-            Show more
+            {intl.formatMessage(commonText.showMore)}
           </Button>
         </div>
       )}
@@ -183,8 +277,7 @@ export function ConnectionsView({
             setDialog({
               kind: "edit",
               connection: latest,
-              notice:
-                "This is the latest version. Your earlier changes weren’t saved; make them again if you still want them.",
+              notice: intl.formatMessage(commonText.latestNotice),
             });
           }}
         />
@@ -218,17 +311,20 @@ function DeleteConnection({
   onClose(): void;
   onDeleted(): void;
 }) {
+  const intl = activeIntl();
   const { pending, error, run } = useSubmit();
   return (
     <AlertDialog
-      title={`Delete ${connection.name}?`}
-      description="Its models and any stored key are removed. A connection that a community uses can’t be deleted."
+      title={intl.formatMessage(connectionsText.deleteTitle, {
+        name: connection.name,
+      })}
+      description={intl.formatMessage(connectionsText.deleteDescription)}
       pending={pending}
       onClose={onClose}
       actions={
         <>
           <Button disabled={pending} onClick={onClose}>
-            Cancel
+            {intl.formatMessage(commonText.cancel)}
           </Button>
           <Button
             variant="destructive"
@@ -243,7 +339,7 @@ function DeleteConnection({
               }).then((done) => done && onDeleted())
             }
           >
-            Delete connection
+            {intl.formatMessage(connectionsText.deleteConfirm)}
           </Button>
         </>
       }

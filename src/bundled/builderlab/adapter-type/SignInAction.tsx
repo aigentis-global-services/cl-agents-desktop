@@ -1,7 +1,30 @@
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../../i18n/intl";
 import { CircleNotchIcon } from "../../../shared/design-system/icons";
 import { Button } from "../../../shared/design-system/ui/Button";
 import type { BuilderlabSession } from "../session";
+
+const messages = defineMessages({
+  cancel: {
+    id: "builderlabAgents.signIn.cancel",
+    defaultMessage: "Cancel sign-in",
+  },
+  retry: { id: "builderlabAgents.signIn.retry", defaultMessage: "Retry" },
+  editTitle: {
+    id: "builderlabAgents.signIn.editTitle",
+    defaultMessage: "Sign in to edit settings",
+  },
+  label: {
+    id: "builderlabAgents.signIn.label",
+    defaultMessage: "Sign in to Builderlab",
+  },
+  signIn: { id: "builderlabAgents.signIn.signIn", defaultMessage: "Sign in" },
+  checking: {
+    id: "builderlabAgents.signIn.checking",
+    defaultMessage: "Checking your Builderlab sign-in…",
+  },
+});
 
 /** The same compact account action beside Harness in creation and editing. */
 export function SignInAction({
@@ -17,6 +40,7 @@ export function SignInAction({
   retry?: { waiting: boolean; cancel(): void } | undefined;
   render?: (action: ReactNode, feedback: ReactNode) => ReactNode;
 }) {
+  const intl = activeIntl();
   const login = useSyncExternalStore(session.subscribe, session.snapshot);
   const attempted = useRef(false);
   useEffect(() => {
@@ -39,17 +63,17 @@ export function SignInAction({
       aria-busy={busy}
       title={
         cancellable
-          ? "Cancel sign-in"
+          ? intl.formatMessage(messages.cancel)
           : retry
-            ? "Retry"
-            : "Sign in to edit settings"
+            ? intl.formatMessage(messages.retry)
+            : intl.formatMessage(messages.editTitle)
       }
       aria-label={
         cancellable
-          ? "Cancel sign-in"
+          ? intl.formatMessage(messages.cancel)
           : retry
-            ? "Retry"
-            : "Sign in to Builderlab"
+            ? intl.formatMessage(messages.retry)
+            : intl.formatMessage(messages.label)
       }
       onClick={() => {
         if (pending && cancellable) session.cancel();
@@ -60,9 +84,9 @@ export function SignInAction({
       {busy ? (
         <CircleNotchIcon size={18} className="motion-safe:animate-spin" />
       ) : retry ? (
-        "Retry"
+        intl.formatMessage(messages.retry)
       ) : (
-        "Sign in"
+        intl.formatMessage(messages.signIn)
       )}
     </Button>
   );
@@ -74,7 +98,7 @@ export function SignInAction({
             role="status"
             className="m-0 basis-full text-right text-body-sm text-secondary"
           >
-            Checking your Builderlab sign-in…
+            {intl.formatMessage(messages.checking)}
           </p>
         )}
         {login.error && (

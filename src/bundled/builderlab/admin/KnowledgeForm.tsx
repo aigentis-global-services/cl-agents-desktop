@@ -11,10 +11,61 @@ import {
   type KnowledgeUpdate,
 } from "./client";
 import type { AdminCommunity } from "./communities";
+import { commonText } from "./common-text";
 import { knowledgeText } from "./knowledge-text";
 import { ErrorLine } from "./parts";
 import type { Knowledge } from "./schema";
 import { useIdempotencyKey, useSubmit } from "./use-submit";
+
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+
+const registerText = plain(
+  defineMessages({
+    registerProblemBase: {
+      id: "admin.knowledge.registerProblemBase",
+      defaultMessage: "Choose a base.",
+    },
+    registerProblemName: {
+      id: "admin.knowledge.registerProblemName",
+      defaultMessage:
+        "Enter a name of up to 40 characters: lowercase letters, digits and hyphens, starting with a letter or digit.",
+    },
+    registerProblemDescription: {
+      id: "admin.knowledge.registerProblemDescription",
+      defaultMessage:
+        "Describe what the base holds in 1 to 300 characters. Agents read this to decide when to search it.",
+    },
+    registerTitle: {
+      id: "admin.knowledge.registerTitle",
+      defaultMessage: "Register a knowledge base",
+    },
+    registerEditTitle: {
+      id: "admin.knowledge.registerEditTitle",
+      defaultMessage: "Edit {name}",
+    },
+    registerSubmit: {
+      id: "admin.knowledge.registerSubmit",
+      defaultMessage: "Register",
+    },
+    registerBaseId: {
+      id: "admin.knowledge.registerBaseId",
+      defaultMessage: "Base {id}",
+    },
+    registerBase: {
+      id: "admin.knowledge.registerBase",
+      defaultMessage: "Base",
+    },
+    registerNameHint: {
+      id: "admin.knowledge.registerNameHint",
+      defaultMessage: "What agents type to search it, such as hr-policies.",
+    },
+    registerRemovedCommunity: {
+      id: "admin.knowledge.registerRemovedCommunity",
+      defaultMessage: "A removed community",
+    },
+  }),
+);
 
 const NAME = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const hasControl = (text: string) =>
@@ -75,15 +126,15 @@ export function KnowledgeForm({
   const trimmedDescription = description.trim();
   const problem =
     !editing && !baseId
-      ? "Choose a base."
+      ? intl.formatMessage(registerText.registerProblemBase)
       : picksCommunity && !communityId
         ? intl.formatMessage(knowledgeText.formChooseCommunity)
         : !NAME.test(trimmedName)
-          ? "Enter a name of up to 40 characters: lowercase letters, digits and hyphens, starting with a letter or digit."
+          ? intl.formatMessage(registerText.registerProblemName)
           : !trimmedDescription ||
               trimmedDescription.length > 300 ||
               hasControl(trimmedDescription)
-            ? "Describe what the base holds in 1 to 300 characters. Agents read this to decide when to search it."
+            ? intl.formatMessage(registerText.registerProblemDescription)
             : undefined;
 
   const submit = async () => {
@@ -145,12 +196,18 @@ export function KnowledgeForm({
       onOpenChange={(open) => !open && !pending && onClose()}
       size="wide"
       preventClose={pending}
-      title={editing ? `Edit ${knowledge.name}` : "Register a knowledge base"}
+      title={
+        editing
+          ? intl.formatMessage(registerText.registerEditTitle, {
+              name: knowledge.name,
+            })
+          : intl.formatMessage(registerText.registerTitle)
+      }
       description={intl.formatMessage(knowledgeText.formDescription)}
       actions={
         <>
           <Button disabled={pending} onClick={onClose}>
-            Cancel
+            {intl.formatMessage(commonText.cancel)}
           </Button>
           <Button
             type="submit"
@@ -159,7 +216,9 @@ export function KnowledgeForm({
             loading={pending}
             disabled={!!problem || pending}
           >
-            {editing ? "Save changes" : "Register"}
+            {editing
+              ? intl.formatMessage(commonText.saveChanges)
+              : intl.formatMessage(registerText.registerSubmit)}
           </Button>
         </>
       }
@@ -180,13 +239,15 @@ export function KnowledgeForm({
         {editing ? (
           knowledge.knowledgeBaseId && (
             <p className="m-0 text-caption text-subtle">
-              Base {knowledge.knowledgeBaseId}
+              {intl.formatMessage(registerText.registerBaseId, {
+                id: knowledge.knowledgeBaseId,
+              })}
             </p>
           )
         ) : (
           <Select
             variant="field"
-            label="Base"
+            label={intl.formatMessage(registerText.registerBase)}
             value={baseId}
             onValueChange={setBaseId}
             groups={[
@@ -198,8 +259,8 @@ export function KnowledgeForm({
           />
         )}
         <Field
-          label="Name"
-          description="What agents type to search it, such as hr-policies."
+          label={intl.formatMessage(commonText.name)}
+          description={intl.formatMessage(registerText.registerNameHint)}
         >
           <Input
             autoComplete="off"
@@ -208,7 +269,7 @@ export function KnowledgeForm({
             onValueChange={setName}
           />
         </Field>
-        <Field label="Description">
+        <Field label={intl.formatMessage(commonText.description)}>
           <Input
             autoComplete="off"
             value={description}
@@ -250,7 +311,7 @@ export function KnowledgeForm({
             {intl.formatMessage(knowledgeText.formCommunityFixed, {
               name:
                 communities.find((c) => c.id === knowledge.communityId)?.name ??
-                "A removed community",
+                intl.formatMessage(registerText.registerRemovedCommunity),
             })}
           </p>
         )}
@@ -270,7 +331,7 @@ export function KnowledgeForm({
             {conflict && (
               <div>
                 <Button loading={reloading} onClick={() => void loadLatest()}>
-                  Load the latest changes
+                  {intl.formatMessage(commonText.loadLatest)}
                 </Button>
               </div>
             )}

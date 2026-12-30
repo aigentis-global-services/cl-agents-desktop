@@ -1,6 +1,8 @@
 // Colmenis addition (COL-450, ADR D98): the requester's channel drafts, read
 // and answered through the runtime's Beekeeper routes. Apart from the agent
 // client so it stays small.
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../../i18n/intl";
 import { draftErrorMessage } from "../../../features/agents/agent-drafts";
 import {
   parseChannelDraft,
@@ -9,6 +11,26 @@ import {
 } from "../../../features/agents/channel-drafts";
 import type { HostResponse } from "../../../features/host/service";
 import { UNAUTHORIZED, type BuilderlabSession } from "../session";
+
+const messages = defineMessages({
+  unavailable: {
+    id: "builderlabAgents.client.unavailableAccount",
+    defaultMessage:
+      "Builderlab remote agents are unavailable for this account.",
+  },
+  unreachable: {
+    id: "builderlabAgents.client.unreachable",
+    defaultMessage: "Could not reach Builderlab. Try again.",
+  },
+  invalidResponse: {
+    id: "builderlabAgents.client.invalidResponse",
+    defaultMessage: "Builderlab returned an invalid response.",
+  },
+  invalidList: {
+    id: "builderlabAgents.channelDrafts.invalidList",
+    defaultMessage: "Builderlab returned an invalid channel draft list.",
+  },
+});
 
 const errorOf = (response: HostResponse) => {
   try {
@@ -34,9 +56,7 @@ export function createChannelDraftClient(session: BuilderlabSession) {
     signal.throwIfAborted();
     const credential = await session.freshCredential(signal);
     if (!credential.account.canUseRemoteAgents)
-      throw new Error(
-        "Builderlab remote agents are unavailable for this account.",
-      );
+      throw new Error(activeIntl().formatMessage(messages.unavailable));
     let response: HostResponse;
     try {
       response = await session.request(credential, {
@@ -50,7 +70,7 @@ export function createChannelDraftClient(session: BuilderlabSession) {
       });
     } catch {
       signal.throwIfAborted();
-      throw new Error("Could not reach Builderlab. Try again.");
+      throw new Error(activeIntl().formatMessage(messages.unreachable));
     }
     signal.throwIfAborted();
     if (response.status === 401)
@@ -68,7 +88,7 @@ export function createChannelDraftClient(session: BuilderlabSession) {
         throw new Error();
       return result;
     } catch {
-      throw new Error("Builderlab returned an invalid response.");
+      throw new Error(activeIntl().formatMessage(messages.invalidResponse));
     }
   }
   const answered = async (path: string, body: unknown, signal: AbortSignal) =>
@@ -81,7 +101,7 @@ export function createChannelDraftClient(session: BuilderlabSession) {
         signal,
       );
       if (!Array.isArray(result.drafts))
-        throw new Error("Builderlab returned an invalid channel draft list.");
+        throw new Error(activeIntl().formatMessage(messages.invalidList));
       return result.drafts.map(parseChannelDraft);
     },
     update: ({

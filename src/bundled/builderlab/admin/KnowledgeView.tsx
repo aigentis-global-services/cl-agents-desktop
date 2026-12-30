@@ -15,10 +15,65 @@ import { OwnKnowledgeDetail } from "./OwnKnowledgeDetail";
 import { OwnKnowledgeForm } from "./OwnKnowledgeForm";
 import { ownKnowledgeText } from "./own-knowledge-text";
 import { putObject, type ObjectUploader } from "./upload";
+import { commonText } from "./common-text";
 import { ErrorLine, LoadFailure } from "./parts";
 import type { Knowledge } from "./schema";
 import { useLoad } from "./use-load";
 import { useSubmit } from "./use-submit";
+
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+
+const viewText = plain(
+  defineMessages({
+    viewGrantNote: {
+      id: "admin.knowledge.viewGrantNote",
+      defaultMessage:
+        "aiGentis grants a base to your organization before you can register it, and the documents are loaded in AWS, not here. To get a base, ask aiGentis to grant it.",
+    },
+    viewLoading: {
+      id: "admin.knowledge.viewLoading",
+      defaultMessage: "Loading knowledge bases",
+    },
+    viewLoadWhat: {
+      id: "admin.knowledge.viewLoadWhat",
+      defaultMessage: "knowledge bases",
+    },
+    viewRemovedCommunity: {
+      id: "admin.knowledge.viewRemovedCommunity",
+      defaultMessage: "A removed community",
+    },
+    viewTitle: { id: "admin.knowledge.viewTitle", defaultMessage: "Knowledge" },
+    viewRegister: {
+      id: "admin.knowledge.viewRegister",
+      defaultMessage: "Register a base",
+    },
+    viewEmptyTitle: {
+      id: "admin.knowledge.viewEmptyTitle",
+      defaultMessage: "No knowledge bases yet",
+    },
+    viewEmptyShared: {
+      id: "admin.knowledge.viewEmptyShared",
+      defaultMessage: "No knowledge base is shared with this community yet.",
+    },
+    viewEditAria: {
+      id: "admin.knowledge.viewEditAria",
+      defaultMessage: "Edit {name}",
+    },
+    viewRemoveAria: {
+      id: "admin.knowledge.viewRemoveAria",
+      defaultMessage: "Remove {name}",
+    },
+    viewRemoveTitle: {
+      id: "admin.knowledge.viewRemoveTitle",
+      defaultMessage: "Remove {name}?",
+    },
+    viewRemoveConfirm: {
+      id: "admin.knowledge.viewRemoveConfirm",
+      defaultMessage: "Remove base",
+    },
+  }),
+);
 
 type Dialogs =
   | { kind: "register" }
@@ -26,8 +81,7 @@ type Dialogs =
   | { kind: "edit"; knowledge: Knowledge; notice?: string }
   | { kind: "remove"; knowledge: Knowledge };
 
-const GRANT_NOTE =
-  "aiGentis grants a base to your organization before you can register it, and the documents are loaded in AWS, not here. To get a base, ask aiGentis to grant it.";
+const grantNote = () => activeIntl().formatMessage(viewText.viewGrantNote);
 
 /** Knowledge bases: create an own base (Colmenis) and fill it, register a
  * granted Bedrock base in one community, edit, remove, and give a paused base
@@ -65,7 +119,7 @@ export function KnowledgeView({
 
   if (bases.state.kind === "loading")
     return (
-      <LoadingRegion pending label="Loading knowledge bases">
+      <LoadingRegion pending label={intl.formatMessage(viewText.viewLoading)}>
         <div className="min-h-24" />
       </LoadingRegion>
     );
@@ -74,7 +128,7 @@ export function KnowledgeView({
       <LoadFailure
         error={bases.state.error}
         onRetry={bases.reload}
-        what="knowledge bases"
+        what={intl.formatMessage(viewText.viewLoadWhat)}
       />
     );
   const { available } = bases.state.value;
@@ -82,7 +136,8 @@ export function KnowledgeView({
   const known = communities ?? [];
   const canChange = !readOnly && known.length > 0;
   const nameOf = (id: string) =>
-    known.find((c) => c.id === id)?.name ?? "A removed community";
+    known.find((c) => c.id === id)?.name ??
+    intl.formatMessage(viewText.viewRemovedCommunity);
   const canCreate = known.length > 0;
   const opened = knowledge.find((base) => base.knowledgeId === openId);
   if (opened)
@@ -111,7 +166,7 @@ export function KnowledgeView({
   return (
     <div className="grid gap-4">
       <InlineHeader
-        title="Knowledge"
+        title={intl.formatMessage(viewText.viewTitle)}
         subtitle={
           community
             ? intl.formatMessage(knowledgeText.subtitleCommunity, {
@@ -126,7 +181,8 @@ export function KnowledgeView({
                 disabled={available.length === 0 || !canChange}
                 onClick={() => setDialog({ kind: "register" })}
               >
-                <PlusIcon size={16} aria-hidden="true" /> Register a base
+                <PlusIcon size={16} aria-hidden="true" />{" "}
+                {intl.formatMessage(viewText.viewRegister)}
               </Button>
             )}
             <Button
@@ -153,16 +209,16 @@ export function KnowledgeView({
       {knowledge.length === 0 ? (
         <EmptyState
           icon={<BookIcon size={24} aria-hidden="true" />}
-          title="No knowledge bases yet"
+          title={intl.formatMessage(viewText.viewEmptyTitle)}
           description={
             readOnly
               ? canCreate
                 ? intl.formatMessage(ownKnowledgeText.emptyCreateOnly)
-                : "No knowledge base is shared with this community yet."
+                : intl.formatMessage(viewText.viewEmptyShared)
               : available.length === 0
                 ? canCreate
                   ? intl.formatMessage(ownKnowledgeText.emptyCreate)
-                  : GRANT_NOTE
+                  : grantNote()
                 : intl.formatMessage(knowledgeText.emptyRegister)
           }
         />
@@ -225,24 +281,34 @@ export function KnowledgeView({
                         {!readOnly && (
                           <Button
                             size="sm"
-                            aria-label={`Edit ${base.name}`}
+                            aria-label={intl.formatMessage(
+                              viewText.viewEditAria,
+                              {
+                                name: base.name,
+                              },
+                            )}
                             disabled={!canChange}
                             onClick={() =>
                               setDialog({ kind: "edit", knowledge: base })
                             }
                           >
-                            Edit
+                            {intl.formatMessage(commonText.edit)}
                           </Button>
                         )}
                         <Button
                           size="sm"
                           variant="destructive"
-                          aria-label={`Remove ${base.name}`}
+                          aria-label={intl.formatMessage(
+                            viewText.viewRemoveAria,
+                            {
+                              name: base.name,
+                            },
+                          )}
                           onClick={() =>
                             setDialog({ kind: "remove", knowledge: base })
                           }
                         >
-                          Remove
+                          {intl.formatMessage(commonText.remove)}
                         </Button>
                       </>
                     )
@@ -252,7 +318,7 @@ export function KnowledgeView({
             ))}
           </ul>
           {!readOnly && available.length === 0 && (
-            <p className="m-0 text-caption text-subtle">{GRANT_NOTE}</p>
+            <p className="m-0 text-caption text-subtle">{grantNote()}</p>
           )}
         </>
       )}
@@ -280,8 +346,7 @@ export function KnowledgeView({
             setDialog({
               kind: "edit",
               knowledge: latest,
-              notice:
-                "This is the latest version. Your earlier changes weren’t saved; make them again if you still want them.",
+              notice: intl.formatMessage(commonText.latestNotice),
             });
           }}
           onGone={() => {
@@ -333,11 +398,14 @@ function RemoveKnowledge({
   onClose(): void;
   onRemoved(): void;
 }) {
+  const intl = activeIntl();
   const { pending, error, run } = useSubmit();
   return (
     <AlertDialog
-      title={`Remove ${knowledge.name}?`}
-      description={activeIntl().formatMessage(
+      title={intl.formatMessage(viewText.viewRemoveTitle, {
+        name: knowledge.name,
+      })}
+      description={intl.formatMessage(
         knowledge.provider === "colmenis"
           ? ownKnowledgeText.removeOwnDescription
           : knowledgeText.removeDescription,
@@ -347,7 +415,7 @@ function RemoveKnowledge({
       actions={
         <>
           <Button disabled={pending} onClick={onClose}>
-            Cancel
+            {intl.formatMessage(commonText.cancel)}
           </Button>
           <Button
             variant="destructive"
@@ -362,7 +430,7 @@ function RemoveKnowledge({
               }).then((done) => done && onRemoved())
             }
           >
-            Remove base
+            {intl.formatMessage(viewText.viewRemoveConfirm)}
           </Button>
         </>
       }

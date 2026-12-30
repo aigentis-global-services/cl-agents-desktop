@@ -8,6 +8,10 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { formatDate } from "../../i18n/format";
+import { activeIntl } from "../../i18n/intl";
 import { DRAFT_GONE } from "../../features/agents/agent-drafts";
 import {
   acceptChannelDraft,
@@ -45,10 +49,109 @@ const gone = (error: unknown) => {
   const code = (error as { code?: unknown } | null)?.code;
   return typeof code === "string" && DRAFT_GONE.has(code);
 };
-const when = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
+const formatWhen = (date: Date | number) =>
+  formatDate(date, { dateStyle: "medium", timeStyle: "short" });
+
+const messages = plain(
+  defineMessages({
+    pendingLabel: {
+      id: "channelProposals.pending.label",
+      defaultMessage: "Pending channel proposals",
+    },
+    pendingCount: {
+      id: "channelProposals.pending.count",
+      defaultMessage: "{count} pending channel proposals",
+    },
+    retry: { id: "channelProposals.retry", defaultMessage: "Try again" },
+    readFailed: {
+      id: "channelProposals.readFailed",
+      defaultMessage: "Could not read channel proposals.",
+    },
+    createChannel: {
+      id: "channelProposals.create",
+      defaultMessage: "Create #{name}",
+    },
+    proposedBy: {
+      id: "channelProposals.proposedBy",
+      defaultMessage: "Proposed by {name}",
+    },
+    expires: {
+      id: "channelProposals.expires",
+      defaultMessage: "Expires {date}",
+    },
+    review: { id: "channelProposals.review", defaultMessage: "Review" },
+    saved: { id: "channelProposals.saved", defaultMessage: "Saved." },
+    connectFirst: {
+      id: "channelProposals.connectFirst",
+      defaultMessage: "Connect to the channel's community first.",
+    },
+    proposedThis: {
+      id: "channelProposals.review.description",
+      defaultMessage:
+        "{name} proposed this channel. Nothing is created until you accept.",
+    },
+    reject: { id: "channelProposals.reject", defaultMessage: "Reject" },
+    save: { id: "channelProposals.save", defaultMessage: "Save" },
+    finishAccepting: {
+      id: "channelProposals.finishAccepting",
+      defaultMessage: "Finish accepting",
+    },
+    accept: { id: "channelProposals.accept", defaultMessage: "Accept" },
+    channelName: {
+      id: "channelProposals.field.name",
+      defaultMessage: "Channel name",
+    },
+    purpose: {
+      id: "channelProposals.field.purpose",
+      defaultMessage: "Purpose",
+    },
+    visibility: {
+      id: "channelProposals.field.visibility",
+      defaultMessage: "Visibility",
+    },
+    open: { id: "channelProposals.visibility.open", defaultMessage: "Open" },
+    openHint: {
+      id: "channelProposals.visibility.openHint",
+      defaultMessage: "Anyone in the community can join.",
+    },
+    private: {
+      id: "channelProposals.visibility.private",
+      defaultMessage: "Private",
+    },
+    privateHint: {
+      id: "channelProposals.visibility.privateHint",
+      defaultMessage: "Only the people you add can see it.",
+    },
+    type: { id: "channelProposals.field.type", defaultMessage: "Type" },
+    stream: { id: "channelProposals.type.stream", defaultMessage: "Stream" },
+    streamHint: {
+      id: "channelProposals.type.streamHint",
+      defaultMessage: "A running conversation.",
+    },
+    forum: { id: "channelProposals.type.forum", defaultMessage: "Forum" },
+    forumHint: {
+      id: "channelProposals.type.forumHint",
+      defaultMessage: "Topics with threads.",
+    },
+    community: {
+      id: "channelProposals.field.community",
+      defaultMessage: "Community",
+    },
+    people: { id: "channelProposals.people", defaultMessage: "People" },
+    agents: { id: "channelProposals.agents", defaultMessage: "Agents" },
+    switchCommunity: {
+      id: "channelProposals.switchCommunity",
+      defaultMessage:
+        "Switch to this community to accept. You can still save or reject the proposal.",
+    },
+    none: { id: "channelProposals.none", defaultMessage: "None." },
+    removeNamed: {
+      id: "channelProposals.removeNamed",
+      defaultMessage: "Remove {name}",
+    },
+    remove: { id: "channelProposals.remove", defaultMessage: "Remove" },
+  }),
+);
 
 type ChannelDraftsState = Readonly<{
   drafts: readonly ChannelDraft[];
@@ -124,32 +227,35 @@ export function PendingChannelProposals({
   source: RemoteChannelDrafts | undefined;
   relay: RelayData;
 }) {
+  const intl = activeIntl();
   const { drafts, status, error, refresh, drop } = useChannelDrafts(source);
   const [openId, setOpenId] = useState<string>();
   const open = drafts.find((draft) => draft.id === openId);
   if (!source || (!drafts.length && status !== "error")) return null;
   return (
     <section
-      aria-label="Pending channel proposals"
+      aria-label={intl.formatMessage(messages.pendingLabel)}
       className="mb-4 grid gap-2 rounded-lg border border-default p-3"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="m-0 flex items-center gap-2 text-body-sm font-medium">
-          Pending channel proposals
+          {intl.formatMessage(messages.pendingLabel)}
           <CountBadge
             count={drafts.length}
-            label={`${drafts.length} pending channel proposals`}
+            label={intl.formatMessage(messages.pendingCount, {
+              count: drafts.length,
+            })}
           />
         </h2>
         {status === "error" && (
           <Button variant="subtle" onClick={() => void refresh()}>
-            Try again
+            {intl.formatMessage(messages.retry)}
           </Button>
         )}
       </div>
       {status === "error" && (
         <p role="alert" className="m-0 text-body-sm text-danger">
-          {error ?? "Could not read channel proposals."}
+          {error ?? intl.formatMessage(messages.readFailed)}
         </p>
       )}
       <ul className="m-0 grid list-none gap-2 p-0">
@@ -160,17 +266,23 @@ export function PendingChannelProposals({
           >
             <span className="min-w-0">
               <span className="block truncate text-body-sm">
-                Create #{draft.form.name}
+                {intl.formatMessage(messages.createChannel, {
+                  name: draft.form.name,
+                })}
               </span>
               <span className="block truncate text-caption text-secondary">
-                Proposed by {draft.requestedByName}
+                {intl.formatMessage(messages.proposedBy, {
+                  name: draft.requestedByName,
+                })}
                 {draft.expiresAt === undefined
                   ? ""
-                  : ` · Expires ${when.format(draft.expiresAt)}`}
+                  : ` · ${intl.formatMessage(messages.expires, {
+                      date: formatWhen(draft.expiresAt),
+                    })}`}
               </span>
             </span>
             <Button variant="subtle" onClick={() => setOpenId(draft.id)}>
-              Review
+              {intl.formatMessage(messages.review)}
             </Button>
           </li>
         ))}
@@ -214,6 +326,7 @@ function ChannelDraftReview({
   onAnswered(): void;
   onGone(): void;
 }) {
+  const intl = activeIntl();
   const connection = useRelayConnection(relay);
   const session =
     connection.status === "ready" ? connection.session : undefined;
@@ -261,12 +374,11 @@ function ChannelDraftReview({
         signal: AbortSignal.timeout(30_000),
       });
       setSaved(next);
-      setNote("Saved.");
+      setNote(intl.formatMessage(messages.saved));
     });
   const accept = () =>
     guard("accept", async () => {
-      if (!session)
-        throw new Error("Connect to the channel's community first.");
+      if (!session) throw new Error(intl.formatMessage(messages.connectFirst));
       try {
         await acceptChannelDraft({
           draft: saved,
@@ -300,8 +412,12 @@ function ChannelDraftReview({
       onOpenChange={(next) => {
         if (!next && !busy) onClose();
       }}
-      title={`Create #${draft.form.name}`}
-      description={`${draft.requestedByName} proposed this channel. Nothing is created until you accept.`}
+      title={intl.formatMessage(messages.createChannel, {
+        name: draft.form.name,
+      })}
+      description={intl.formatMessage(messages.proposedThis, {
+        name: draft.requestedByName,
+      })}
       height="content"
       chromeSpacing="padded"
       preventClose={busy}
@@ -313,7 +429,7 @@ function ChannelDraftReview({
             disabled={busy || channelExists}
             onClick={() => void reject()}
           >
-            Reject
+            {intl.formatMessage(messages.reject)}
           </Button>
           <Button
             variant="subtle"
@@ -321,7 +437,7 @@ function ChannelDraftReview({
             disabled={busy || channelExists || invalid || !changed}
             onClick={() => void save()}
           >
-            Save
+            {intl.formatMessage(messages.save)}
           </Button>
           <Button
             variant="primary"
@@ -329,29 +445,41 @@ function ChannelDraftReview({
             disabled={busy || invalid || !here || !session}
             onClick={() => void accept()}
           >
-            {channelExists ? "Finish accepting" : "Accept"}
+            {channelExists
+              ? intl.formatMessage(messages.finishAccepting)
+              : intl.formatMessage(messages.accept)}
           </Button>
         </>
       }
     >
       <div className="grid gap-4">
-        <Field label="Channel name" error={errors.name}>
+        <Field
+          label={intl.formatMessage(messages.channelName)}
+          error={errors.name}
+        >
           <Input
             value={form.name}
             disabled={locked}
             onChange={(event) => update({ name: event.target.value })}
           />
         </Field>
-        <Field label="Purpose" optional error={errors.purpose}>
+        <Field
+          label={intl.formatMessage(messages.purpose)}
+          optional
+          error={errors.purpose}
+        >
           <Input
             value={form.purpose}
             disabled={locked}
             onChange={(event) => update({ purpose: event.target.value })}
           />
         </Field>
-        <Field label="Visibility" nativeLabel={false}>
+        <Field
+          label={intl.formatMessage(messages.visibility)}
+          nativeLabel={false}
+        >
           <RadioGroup
-            aria-label="Visibility"
+            aria-label={intl.formatMessage(messages.visibility)}
             value={form.visibility}
             disabled={locked}
             onValueChange={(value) =>
@@ -360,19 +488,19 @@ function ChannelDraftReview({
           >
             <Radio
               value="open"
-              label="Open"
-              description="Anyone in the community can join."
+              label={intl.formatMessage(messages.open)}
+              description={intl.formatMessage(messages.openHint)}
             />
             <Radio
               value="private"
-              label="Private"
-              description="Only the people you add can see it."
+              label={intl.formatMessage(messages.private)}
+              description={intl.formatMessage(messages.privateHint)}
             />
           </RadioGroup>
         </Field>
-        <Field label="Type" nativeLabel={false}>
+        <Field label={intl.formatMessage(messages.type)} nativeLabel={false}>
           <RadioGroup
-            aria-label="Type"
+            aria-label={intl.formatMessage(messages.type)}
             value={form.channelType}
             disabled={locked}
             onValueChange={(value) =>
@@ -381,28 +509,28 @@ function ChannelDraftReview({
           >
             <Radio
               value="stream"
-              label="Stream"
-              description="A running conversation."
+              label={intl.formatMessage(messages.stream)}
+              description={intl.formatMessage(messages.streamHint)}
             />
             <Radio
               value="forum"
-              label="Forum"
-              description="Topics with threads."
+              label={intl.formatMessage(messages.forum)}
+              description={intl.formatMessage(messages.forumHint)}
             />
           </RadioGroup>
         </Field>
-        <Field label="Community" nativeLabel>
+        <Field label={intl.formatMessage(messages.community)} nativeLabel>
           <Input value={draft.community ?? ""} readOnly />
         </Field>
         <People
-          label="People"
+          label={intl.formatMessage(messages.people)}
           keys={form.members}
           session={session}
           disabled={locked}
           onChange={(members) => update({ members })}
         />
         <People
-          label="Agents"
+          label={intl.formatMessage(messages.agents)}
           keys={form.agents}
           session={session}
           disabled={locked}
@@ -413,8 +541,7 @@ function ChannelDraftReview({
         )}
         {!here && (
           <p className="m-0 text-body-sm text-secondary">
-            Switch to this community to accept. You can still save or reject the
-            proposal.
+            {intl.formatMessage(messages.switchCommunity)}
           </p>
         )}
         {note && <p className="m-0 text-body-sm text-secondary">{note}</p>}
@@ -441,11 +568,14 @@ function People({
   disabled: boolean;
   onChange(keys: readonly string[]): void;
 }) {
+  const intl = activeIntl();
   return (
     <section aria-label={label} className="grid gap-1">
       <p className="m-0 text-label-sm">{label}</p>
       {keys.length === 0 ? (
-        <p className="m-0 text-body-sm text-subtle">None.</p>
+        <p className="m-0 text-body-sm text-subtle">
+          {intl.formatMessage(messages.none)}
+        </p>
       ) : (
         <ul className="m-0 grid list-none gap-1 p-0">
           {keys.map((key) => (
@@ -478,6 +608,7 @@ function Person({
   disabled: boolean;
   onRemove(): void;
 }) {
+  const intl = activeIntl();
   const profiles = useSyncExternalStore(
     session?.profiles.subscribe ?? noSubscribe,
     session?.profiles.snapshot ?? readNoProfiles,
@@ -501,10 +632,10 @@ function Person({
       <Button
         size="sm"
         disabled={disabled}
-        aria-label={`Remove ${name}`}
+        aria-label={intl.formatMessage(messages.removeNamed, { name })}
         onClick={onRemove}
       >
-        Remove
+        {intl.formatMessage(messages.remove)}
       </Button>
     </li>
   );

@@ -450,6 +450,8 @@ const BUILDERLAB_FI_ROUTES: &[&str] = &[
     "v3/beekeeper/approve-agent-draft",
     "v3/beekeeper/reject-agent-draft",
     "GET v1/auth/me",
+    // The explicit language choice, saved to the account (localization D107.2).
+    "v1/auth/locale",
     "v1/colmenis/nostr-identities/current",
     "v1/colmenis/nostr-identities/delete",
     "v1/colmenis/nostr-identities/challenge",
@@ -469,6 +471,10 @@ const BUILDERLAB_FI_ROUTES: &[&str] = &[
     "v1/colmenis/communities/members/list",
     // The organizations the account belongs to (organization model).
     "v1/colmenis/organizations/list",
+    // The caller's role and the organization default language, which owners
+    // change (localization D107.3).
+    "v1/colmenis/organizations/get",
+    "v1/colmenis/organizations/update",
     // Self-service onboarding of an account in no organization.
     "v1/colmenis/organizations/slug-suggestion",
     "v1/colmenis/organizations/create",

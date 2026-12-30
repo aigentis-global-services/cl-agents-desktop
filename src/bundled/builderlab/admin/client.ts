@@ -1,3 +1,4 @@
+import { defineMessages, type MessageDescriptor } from "react-intl";
 import type { HostResponse } from "../../../features/host/service";
 import {
   UNAUTHORIZED,
@@ -25,6 +26,7 @@ import {
   parseMember,
   parseOne,
   parseOrganization,
+  parseOrganizationLanguage,
   parseOrganizationSummary,
   parsePage,
   parsePerson,
@@ -43,87 +45,256 @@ import {
   type QuotaInput,
 } from "./schema";
 
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const errorText = plain(
+  defineMessages({
+    session_required: {
+      id: "admin.error.session_required",
+      defaultMessage: "Your sign-in has ended. Sign in again.",
+    },
+    session_expired: {
+      id: "admin.error.session_expired",
+      defaultMessage: "Your sign-in has ended. Sign in again.",
+    },
+    authorization_denied: {
+      id: "admin.error.authorization_denied",
+      defaultMessage:
+        "Your account isn’t an administrator of this organization.",
+    },
+    operator_only: {
+      id: "admin.error.operator_only",
+      defaultMessage: "Only Colmenis operators can make this change.",
+    },
+    organization_not_found: {
+      id: "admin.error.organization_not_found",
+      defaultMessage: "This organization isn’t available to your account.",
+    },
+    not_found: {
+      id: "admin.error.not_found",
+      defaultMessage:
+        "That item no longer exists. Reload to see the current list.",
+    },
+    invalid_request: {
+      id: "admin.error.invalid_request",
+      defaultMessage:
+        "Colmenis didn’t accept these details. Check them and try again.",
+    },
+    request_too_large: {
+      id: "admin.error.request_too_large",
+      defaultMessage:
+        "That request is too large. Shorten the details and try again.",
+    },
+    revision_conflict: {
+      id: "admin.error.revision_conflict",
+      defaultMessage:
+        "Someone else changed this while you were editing. Load their changes, then make yours again.",
+    },
+    idempotency_key_reused: {
+      id: "admin.error.idempotency_key_reused",
+      defaultMessage:
+        "These details changed after they were first sent. Check them and submit again.",
+    },
+    name_taken: {
+      id: "admin.error.name_taken",
+      defaultMessage:
+        "Another item in this organization already uses that name.",
+    },
+    organization_offboarding: {
+      id: "admin.error.organization_offboarding",
+      defaultMessage:
+        "This organization is being offboarded, so it can’t be changed.",
+    },
+    organization_suspended: {
+      id: "admin.error.organization_suspended",
+      defaultMessage: "This organization is suspended.",
+    },
+    relay_unavailable: {
+      id: "admin.error.relay_unavailable",
+      defaultMessage:
+        "Colmenis couldn’t reach the relay. Try again in a moment.",
+    },
+    community_archived: {
+      id: "admin.error.community_archived",
+      defaultMessage:
+        "This community is archived, so it can’t be changed. Unarchive it first.",
+    },
+    owner_not_member: {
+      id: "admin.error.owner_not_member",
+      defaultMessage:
+        "The agent’s owner isn’t a member of that community, so the agent can’t be copied there.",
+    },
+    route_removed: {
+      id: "admin.error.route_removed",
+      defaultMessage:
+        "This action was replaced. Update the app to use the new one.",
+    },
+    workspace_not_empty: {
+      id: "admin.error.workspace_not_empty",
+      defaultMessage:
+        "This community still has agents. Move or delete them first.",
+    },
+    workspace_deleting: {
+      id: "admin.error.workspace_deleting",
+      defaultMessage:
+        "This community is being deleted. Restore it to change it.",
+    },
+    connection_in_use: {
+      id: "admin.error.connection_in_use",
+      defaultMessage:
+        "A community still uses this connection. Switch those communities to another connection first.",
+    },
+    model_in_use: {
+      id: "admin.error.model_in_use",
+      defaultMessage:
+        "A community still allows a model you removed. Remove it from that community first.",
+    },
+    member_owns_agents: {
+      id: "admin.error.member_owns_agents",
+      defaultMessage:
+        "This member owns agents in the community. Move or delete their agents first.",
+    },
+    owner_inactive: {
+      id: "admin.error.owner_inactive",
+      defaultMessage: "The owner of this agent is no longer active.",
+    },
+    invalid_state: {
+      id: "admin.error.invalid_state",
+      defaultMessage: "That isn’t possible in the current state.",
+    },
+    quota_exceeded: {
+      id: "admin.error.quota_exceeded",
+      defaultMessage:
+        "This would go over a limit. Choose a lower amount, or ask a Colmenis operator to raise the organization’s limit.",
+    },
+    harness_not_allowed: {
+      id: "admin.error.harness_not_allowed",
+      defaultMessage: "This community doesn’t allow that harness.",
+    },
+    model_not_allowed: {
+      id: "admin.error.model_not_allowed",
+      defaultMessage:
+        "That model isn’t offered by the connection or allowed in the community.",
+    },
+    effort_unsupported: {
+      id: "admin.error.effort_unsupported",
+      defaultMessage: "That model doesn’t support the chosen reasoning effort.",
+    },
+    knowledge_base_not_granted: {
+      id: "admin.error.knowledge_base_not_granted",
+      defaultMessage:
+        "This base can’t be registered. It may already be registered, or aiGentis hasn’t granted it to your organization yet. Ask aiGentis to grant it.",
+    },
+    integration_in_use: {
+      id: "admin.error.integration_in_use",
+      defaultMessage:
+        "One of the chosen communities already has an Odoo integration. A community can use only one.",
+    },
+    integrations_unavailable: {
+      id: "admin.error.integrations_unavailable",
+      defaultMessage:
+        "Integrations aren’t set up on this server yet. Try again later.",
+    },
+    integration_verification_failed: {
+      id: "admin.error.integration_verification_failed",
+      defaultMessage: "The key couldn’t be checked against Odoo.",
+    },
+    upload_failed: {
+      id: "admin.error.upload_failed",
+      defaultMessage:
+        "The file couldn’t be sent to storage. Check your connection and try again.",
+    },
+    connection_exists: {
+      id: "admin.error.connection_exists",
+      defaultMessage:
+        "This organization already has an aiGentis Bedrock connection.",
+    },
+    temporarily_unavailable: {
+      id: "admin.error.temporarily_unavailable",
+      defaultMessage:
+        "Colmenis is temporarily unavailable. Try again in a moment.",
+    },
+    directory_unavailable: {
+      id: "admin.error.directory_unavailable",
+      defaultMessage: "The member directory isn’t available.",
+    },
+    api_unavailable: {
+      id: "admin.error.api_unavailable",
+      defaultMessage:
+        "The organization admin service isn’t available on this server yet.",
+    },
+    draft_resolved: {
+      id: "admin.error.draft_resolved",
+      defaultMessage: "This request was already answered. Reload to see it.",
+    },
+    draft_expired: {
+      id: "admin.error.draft_expired",
+      defaultMessage:
+        "This request expired. The person can ask their agent to propose it again.",
+    },
+    requester_not_member: {
+      id: "admin.error.requester_not_member",
+      defaultMessage:
+        "The person who asked is no longer a member of the community, so the agent can’t be created for them.",
+    },
+    limit_reached: {
+      id: "admin.error.limit_reached",
+      defaultMessage:
+        "The person who asked already has as many agents as the organization allows.",
+    },
+    name_conflict: {
+      id: "admin.error.name_conflict",
+      defaultMessage:
+        "Another agent already has this name. Ask for another name.",
+    },
+    pending_registration: {
+      id: "admin.error.pending_registration",
+      defaultMessage:
+        "The person who asked has an agent whose setup isn’t finished. They need to finish it first.",
+    },
+    community_unavailable: {
+      id: "admin.error.community_unavailable",
+      defaultMessage: "This community isn’t available right now.",
+    },
+    model_not_offered: {
+      id: "admin.error.model_not_offered",
+      defaultMessage: "This community doesn’t offer the requested model.",
+    },
+    network: {
+      id: "admin.error.network",
+      defaultMessage:
+        "Couldn’t reach Colmenis. Check your connection and try again.",
+    },
+    invalid_response: {
+      id: "admin.error.invalid_response",
+      defaultMessage:
+        "Colmenis sent a reply this version of the app can’t read.",
+    },
+    rateLimitedAfter: {
+      id: "admin.error.rateLimitedAfter",
+      defaultMessage:
+        "Too many requests. Wait {seconds, plural, one {# second} other {# seconds}} and try again.",
+    },
+    rateLimited: {
+      id: "admin.error.rateLimited",
+      defaultMessage: "Too many requests. Wait a moment and try again.",
+    },
+    neutral: {
+      id: "admin.error.neutral",
+      defaultMessage: "Colmenis couldn’t complete this request.",
+    },
+  }),
+);
+
 /** The admin routes the runtime serves under the Builderlab API root. */
 const ROOT = "/v1/colmenis/admin/";
 
-const MESSAGES: Record<string, string> = {
-  session_required: "Your sign-in has ended. Sign in again.",
-  session_expired: "Your sign-in has ended. Sign in again.",
+const MESSAGES: Record<string, MessageDescriptor | string> = {
+  ...errorText,
   unauthorized: UNAUTHORIZED,
-  authorization_denied:
-    "Your account isn’t an administrator of this organization.",
-  operator_only: "Only Colmenis operators can make this change.",
-  organization_not_found: "This organization isn’t available to your account.",
-  not_found: "That item no longer exists. Reload to see the current list.",
-  invalid_request:
-    "Colmenis didn’t accept these details. Check them and try again.",
-  request_too_large:
-    "That request is too large. Shorten the details and try again.",
-  revision_conflict:
-    "Someone else changed this while you were editing. Load their changes, then make yours again.",
-  idempotency_key_reused:
-    "These details changed after they were first sent. Check them and submit again.",
-  name_taken: "Another item in this organization already uses that name.",
-  organization_offboarding:
-    "This organization is being offboarded, so it can’t be changed.",
-  organization_suspended: "This organization is suspended.",
-  relay_unavailable:
-    "Colmenis couldn’t reach the relay. Try again in a moment.",
-  community_archived:
-    "This community is archived, so it can’t be changed. Unarchive it first.",
-  owner_not_member:
-    "The agent’s owner isn’t a member of that community, so the agent can’t be copied there.",
-  route_removed: "This action was replaced. Update the app to use the new one.",
-  workspace_not_empty:
-    "This community still has agents. Move or delete them first.",
-  workspace_deleting:
-    "This community is being deleted. Restore it to change it.",
-  connection_in_use:
-    "A community still uses this connection. Switch those communities to another connection first.",
-  model_in_use:
-    "A community still allows a model you removed. Remove it from that community first.",
-  member_owns_agents:
-    "This member owns agents in the community. Move or delete their agents first.",
-  owner_inactive: "The owner of this agent is no longer active.",
-  invalid_state: "That isn’t possible in the current state.",
-  quota_exceeded:
-    "This would go over a limit. Choose a lower amount, or ask a Colmenis operator to raise the organization’s limit.",
-  harness_not_allowed: "This community doesn’t allow that harness.",
-  model_not_allowed:
-    "That model isn’t offered by the connection or allowed in the community.",
-  effort_unsupported: "That model doesn’t support the chosen reasoning effort.",
-  knowledge_base_not_granted:
-    "This base can’t be registered. It may already be registered, or aiGentis hasn’t granted it to your organization yet. Ask aiGentis to grant it.",
-  integration_in_use:
-    "One of the chosen communities already has an Odoo integration. A community can use only one.",
-  integrations_unavailable:
-    "Integrations aren’t set up on this server yet. Try again later.",
-  integration_verification_failed: "The key couldn’t be checked against Odoo.",
-  upload_failed:
-    "The file couldn’t be sent to storage. Check your connection and try again.",
-  connection_exists:
-    "This organization already has an aiGentis Bedrock connection.",
-  temporarily_unavailable:
-    "Colmenis is temporarily unavailable. Try again in a moment.",
-  directory_unavailable: "The member directory isn’t available.",
-  api_unavailable:
-    "The organization admin service isn’t available on this server yet.",
-  draft_resolved: "This request was already answered. Reload to see it.",
-  draft_expired:
-    "This request expired. The person can ask their agent to propose it again.",
-  requester_not_member:
-    "The person who asked is no longer a member of the community, so the agent can’t be created for them.",
-  limit_reached:
-    "The person who asked already has as many agents as the organization allows.",
-  name_conflict: "Another agent already has this name. Ask for another name.",
-  pending_registration:
-    "The person who asked has an agent whose setup isn’t finished. They need to finish it first.",
-  community_unavailable: "This community isn’t available right now.",
-  model_not_offered: "This community doesn’t offer the requested model.",
-  network: "Couldn’t reach Colmenis. Check your connection and try again.",
-  invalid_response: "Colmenis sent a reply this version of the app can’t read.",
 };
-const NEUTRAL = "Colmenis couldn’t complete this request.";
+const neutral = () => activeIntl().formatMessage(errorText.neutral);
 
 /** A refusal or failure, with the words to show. `code` is the contract's
  * error code, or one of this client's: `api_unavailable`, `network`,
@@ -152,18 +323,26 @@ export class AdminApiError extends Error {
       reason?: string | undefined;
     } = {},
   ) {
+    const intl = activeIntl();
     const retry =
       code === "rate_limited"
         ? details.retryAfterSeconds
-          ? `Too many requests. Wait ${details.retryAfterSeconds} seconds and try again.`
-          : "Too many requests. Wait a moment and try again."
+          ? intl.formatMessage(errorText.rateLimitedAfter, {
+              seconds: details.retryAfterSeconds,
+            })
+          : intl.formatMessage(errorText.rateLimited)
         : undefined;
+    const known = MESSAGES[code];
     super(
       retry ??
         (code === "integration_verification_failed"
           ? integrationFailureText(details.reason)
-          : MESSAGES[code]) ??
-        NEUTRAL,
+          : typeof known === "string"
+            ? known
+            : known
+              ? intl.formatMessage(known)
+              : undefined) ??
+        neutral(),
     );
     this.name = "AdminApiError";
     this.code = code;
@@ -178,7 +357,7 @@ export class AdminApiError extends Error {
 
 /** The words for any failure the panel catches. */
 export function adminErrorMessage(error: unknown): string {
-  return error instanceof AdminApiError ? error.message : NEUTRAL;
+  return error instanceof AdminApiError ? error.message : neutral();
 }
 /** The API is absent or down, rather than refusing this request. */
 export function isUnavailable(error: unknown): boolean {
@@ -453,7 +632,8 @@ export function createAdminClient(session: BuilderlabSession) {
     let response: HostResponse;
     try {
       response = await session.request(credential, {
-        path: `${ROOT}${path}`,
+        // A path with a leading slash is one of Builderlab's own routes.
+        path: path.startsWith("/") ? path : `${ROOT}${path}`,
         method: "POST",
         headers: {
           Accept: "application/json",
@@ -601,6 +781,28 @@ export function createAdminClient(session: BuilderlabSession) {
     organization: (orgId: string, signal: AbortSignal) =>
       read("orgs/get", { org_id: orgId }, signal, (value) =>
         parseOne(value, "organization", parseOrganization),
+      ),
+    /** Builderlab's own `organizations/get`: the caller's role and the
+     * organization's default language (absent while the sync is off). */
+    organizationLanguage: (orgId: string, signal: AbortSignal) =>
+      read(
+        "/v1/colmenis/organizations/get",
+        { org_id: orgId },
+        signal,
+        (value) => parseOne(value, "organization", parseOrganizationLanguage),
+      ),
+    /** An owner changes the language of invitations, budget alerts and the
+     * texts agents post in channels. */
+    setOrganizationLanguage: (
+      orgId: string,
+      locale: "es" | "en",
+      signal: AbortSignal,
+    ) =>
+      read(
+        "/v1/colmenis/organizations/update",
+        { org_id: orgId, default_locale: locale },
+        signal,
+        (value) => parseOne(value, "organization", parseOrganizationLanguage),
       ),
     quotas: (orgId: string, signal: AbortSignal) =>
       read("quotas/get", { org_id: orgId }, signal, parseQuotaReport),

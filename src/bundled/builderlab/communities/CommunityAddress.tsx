@@ -1,4 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../../i18n/intl";
 import {
   CheckCircleIcon,
   XCircleIcon,
@@ -9,6 +11,37 @@ import { Input } from "../../../shared/design-system/ui/Input";
 import { InputGroup } from "../../../shared/design-system/ui/InputGroup";
 import type { Ref } from "react";
 import { HOST_SUFFIX, VALID_NAME } from "./api";
+
+const messages = defineMessages({
+  label: {
+    id: "communities.address.label",
+    defaultMessage: "Community address",
+  },
+  invalid: {
+    id: "communities.address.invalid",
+    defaultMessage: "Use lowercase letters, numbers, and single hyphens.",
+  },
+  taken: {
+    id: "communities.address.taken",
+    defaultMessage: "That address is already taken.",
+  },
+  placeholder: {
+    id: "communities.address.placeholder",
+    defaultMessage: "north-star",
+  },
+  checkAgain: {
+    id: "communities.address.checkAgain",
+    defaultMessage: "Check again",
+  },
+  checking: {
+    id: "communities.address.checking",
+    defaultMessage: "Checking availability…",
+  },
+  available: {
+    id: "communities.address.available",
+    defaultMessage: "That address is available.",
+  },
+});
 
 /**
  * A hosted community address being chosen, and whether Builderlab has it free:
@@ -98,21 +131,22 @@ export function CommunityAddressField({
   /** Replaces "That address is available." */
   available?: ReactNode;
 }) {
+  const intl = activeIntl();
   const suffixId = useId();
   const { name, enabled, valid, available, failed } = address;
   return (
     <>
       <Field
-        label="Community address"
+        label={intl.formatMessage(messages.label)}
         labelVisibility="hidden"
         invalid={Boolean(name) && !valid}
         error={
           name && !valid ? (
-            "Use lowercase letters, numbers, and single hyphens."
+            intl.formatMessage(messages.invalid)
           ) : available === false ? (
             <span className="inline-flex items-center gap-1.5">
               <XCircleIcon size={16} aria-hidden="true" />
-              That address is already taken.
+              {intl.formatMessage(messages.taken)}
             </span>
           ) : undefined
         }
@@ -124,7 +158,7 @@ export function CommunityAddressField({
             autoComplete="off"
             spellCheck={false}
             maxLength={address.maxLength}
-            placeholder="north-star"
+            placeholder={intl.formatMessage(messages.placeholder)}
             aria-describedby={suffix === null ? undefined : suffixId}
             disabled={!enabled || busy}
             value={name}
@@ -150,7 +184,9 @@ export function CommunityAddressField({
         <div role="alert" className="text-body-sm">
           <p className="error m-0 break-words">{failed}</p>
           <div className="mt-2">
-            <Button onClick={address.retry}>Check again</Button>
+            <Button onClick={address.retry}>
+              {intl.formatMessage(messages.checkAgain)}
+            </Button>
           </div>
         </div>
       ) : (
@@ -164,11 +200,11 @@ export function CommunityAddressField({
         >
           {valid && enabled ? (
             available === null ? (
-              "Checking availability…"
+              intl.formatMessage(messages.checking)
             ) : available ? (
               <>
                 <CheckCircleIcon size={16} aria-hidden="true" />
-                {availableText ?? "That address is available."}
+                {availableText ?? intl.formatMessage(messages.available)}
               </>
             ) : null
           ) : null}

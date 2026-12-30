@@ -62,6 +62,12 @@ The server's `error.code` and `error.reason` are the stable API. Add the text
 for a code to `src/i18n/errors.ts`; `errorMessage` falls back from
 `code.reason` to `code` to the server's `message`.
 
+`src/i18n/error-codes.json` is a copy of the workspace's `docs/error-codes.json`,
+the list of every code and reason BuilderLab and the runtime return.
+`src/i18n/error-codes.test.ts` fails when one of them has no text in
+`errors.ts` or no Spanish in the catalog. When the server adds a code, copy the
+list again and add its text.
+
 ## Checks
 
 - `pnpm i18n:check` (part of `pnpm check`) fails when `en.json` differs from

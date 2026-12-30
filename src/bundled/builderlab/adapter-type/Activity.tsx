@@ -9,6 +9,9 @@ import {
   useSyncExternalStore,
 } from "react";
 import { Button as BaseButton } from "@base-ui/react/button";
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl, activeRichIntl } from "../../../i18n/intl";
 import inlineStyles from "../../../shared/InlineReference.module.css";
 import { useRelayConnection } from "../../../features/relay/react";
 import type { RelayData } from "../../../features/relay/service";
@@ -29,7 +32,49 @@ import { useIdentityNames } from "../../../features/identity-names/react";
 
 export type AgentActivity = RelaySession["agentActivity"];
 
-const UNAVAILABLE = "Activity isn't available here.";
+const messages = plain(
+  defineMessages({
+    unavailable: {
+      id: "builderlabAgents.activity.unavailable",
+      defaultMessage: "Activity isn't available here.",
+    },
+    connectFirst: {
+      id: "builderlabAgents.activity.connectFirst",
+      defaultMessage: "Activity shows once Colmenis is connected.",
+    },
+    disabled: {
+      id: "builderlabAgents.activity.disabled",
+      defaultMessage:
+        "Turn on Agent Activity in <link>Manage plugins</link> to see activity.",
+    },
+    connecting: {
+      id: "builderlabAgents.activity.connecting",
+      defaultMessage: "Connecting to the live feed…",
+    },
+    captured: {
+      id: "builderlabAgents.activity.captured",
+      defaultMessage:
+        "Turns from {scope, select, here {this conversation} other {all of this agent's conversations}}, captured while Colmenis has been open. Earlier turns aren't shown.",
+    },
+    showThis: {
+      id: "builderlabAgents.activity.showThis",
+      defaultMessage: "Show this conversation",
+    },
+    showAll: {
+      id: "builderlabAgents.activity.showAll",
+      defaultMessage: "Show all conversations",
+    },
+    interrupted: {
+      id: "builderlabAgents.activity.interrupted",
+      defaultMessage:
+        "The live feed was interrupted; it reconnects on its own.",
+    },
+    trimmed: {
+      id: "builderlabAgents.activity.trimmed",
+      defaultMessage: "Older activity was dropped to save memory.",
+    },
+  }),
+);
 
 export function createActivityTab(
   relay: RelayData,
@@ -82,7 +127,8 @@ export function ActivityPanel({
   /** Names the people whose messages prompted the turns. */
   names?: IdentityNameView | undefined;
 }) {
-  if (!activity) return <Note>Activity shows once Colmenis is connected.</Note>;
+  if (!activity)
+    return <Note>{activeIntl().formatMessage(messages.connectFirst)}</Note>;
   return (
     <ActivityFeed
       agent={agent}
@@ -125,6 +171,7 @@ function ActivityFeed({
   openConversation: AgentViewProps["openConversation"];
   names: IdentityNameView | undefined;
 }) {
+  const intl = activeIntl();
   const resolve = useIdentityNames(names);
   const [everywhere, setEverywhere] = useState(false);
   // A new request for the opened conversation's transcript shows it again.
@@ -171,19 +218,26 @@ function ActivityFeed({
     channelId,
     rootId,
   ]);
-  if (snapshot.status === "unavailable") return <Note>{UNAVAILABLE}</Note>;
+  if (snapshot.status === "unavailable")
+    return <Note>{intl.formatMessage(messages.unavailable)}</Note>;
   if (snapshot.status === "disabled")
     return (
       <Note>
-        Turn on Agent Activity in{" "}
-        <SettingsSectionLink section="plugins" open={openSettings}>
-          Manage plugins
-        </SettingsSectionLink>{" "}
-        to see activity.
+        {activeRichIntl().formatMessage(messages.disabled, {
+          link: (label: ReactNode[]) => (
+            <SettingsSectionLink
+              key="plugins"
+              section="plugins"
+              open={openSettings}
+            >
+              {label}
+            </SettingsSectionLink>
+          ),
+        })}
       </Note>
     );
   if (!transcript.turns.length && snapshot.status === "connecting")
-    return <Note>Connecting to the live feed…</Note>;
+    return <Note>{intl.formatMessage(messages.connecting)}</Note>;
   const state = new Map(
     snapshot.turns
       .filter((turn) => turn.agent === agent.pubkey)
@@ -206,7 +260,9 @@ function ActivityFeed({
       before={
         <>
           <Note>
-            {`Turns from ${here ? "this conversation" : "all of this agent's conversations"}, captured while Colmenis has been open. Earlier turns aren't shown.`}
+            {intl.formatMessage(messages.captured, {
+              scope: here ? "here" : "all",
+            })}
           </Note>
           {conversation && (
             // An inline link wraps in a narrow pane at large text sizes.
@@ -217,18 +273,16 @@ function ActivityFeed({
                 onClick={() => setEverywhere(!everywhere)}
               >
                 {everywhere
-                  ? "Show this conversation"
-                  : "Show all conversations"}
+                  ? intl.formatMessage(messages.showThis)
+                  : intl.formatMessage(messages.showAll)}
               </BaseButton>
             </p>
           )}
           {snapshot.status === "interrupted" && (
-            <Note>
-              The live feed was interrupted; it reconnects on its own.
-            </Note>
+            <Note>{intl.formatMessage(messages.interrupted)}</Note>
           )}
           {snapshot.trimmed > 0 && (
-            <Note>Older activity was dropped to save memory.</Note>
+            <Note>{intl.formatMessage(messages.trimmed)}</Note>
           )}
         </>
       }

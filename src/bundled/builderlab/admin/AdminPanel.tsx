@@ -29,11 +29,103 @@ import { OrganizationView } from "./OrganizationView";
 import { IntegrationsView } from "./IntegrationsView";
 import { KnowledgeView } from "./KnowledgeView";
 import type { ObjectUploader } from "./upload";
+import { commonText } from "./common-text";
 import { LoadFailure } from "./parts";
 import { useLoad } from "./use-load";
 import { UsageView } from "./UsageView";
 import { UsersView } from "./UsersView";
 import { WorkspacesView } from "./WorkspacesView";
+
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const panelText = plain(
+  defineMessages({
+    organization: {
+      id: "admin.panel.organization",
+      defaultMessage: "Organization",
+    },
+    loadingOrganizations: {
+      id: "admin.panel.loadingOrganizations",
+      defaultMessage: "Loading your organizations",
+    },
+    loadWhat: {
+      id: "admin.panel.loadWhat",
+      defaultMessage: "your organizations",
+    },
+    noOrganization: {
+      id: "admin.panel.noOrganization",
+      defaultMessage: "No organization to manage",
+    },
+    noOrganizationDescription: {
+      id: "admin.panel.noOrganizationDescription",
+      defaultMessage:
+        "Your account isn’t an administrator of an organization on this server.",
+    },
+    setUpTitle: {
+      id: "admin.panel.setUpTitle",
+      defaultMessage: "Set up {alias}",
+    },
+    setUpDescription: {
+      id: "admin.panel.setUpDescription",
+      defaultMessage:
+        "Colmenis hasn’t set up this organization yet. Setting it up creates its default limits and an aiGentis Bedrock model connection, which aiGentis bills.",
+    },
+    loadingCommunities: {
+      id: "admin.panel.loadingCommunities",
+      defaultMessage: "Loading communities",
+    },
+    noCommunity: {
+      id: "admin.panel.noCommunity",
+      defaultMessage: "No community to manage",
+    },
+    noCommunityDescription: {
+      id: "admin.panel.noCommunityDescription",
+      defaultMessage:
+        "Your account doesn’t administer a community of this organization.",
+    },
+    tabCommunitySettings: {
+      id: "admin.panel.tabCommunitySettings",
+      defaultMessage: "Community settings",
+    },
+    tabUsers: { id: "admin.panel.tabUsers", defaultMessage: "Users" },
+    tabAgentRequests: {
+      id: "admin.panel.tabAgentRequests",
+      defaultMessage: "Agent requests",
+    },
+    tabAgentRequestsCount: {
+      id: "admin.panel.tabAgentRequestsCount",
+      defaultMessage: "Agent requests ({count})",
+    },
+    tabUsage: { id: "admin.panel.tabUsage", defaultMessage: "Usage" },
+    tabConnections: {
+      id: "admin.panel.tabConnections",
+      defaultMessage: "Connections",
+    },
+    tabKnowledge: {
+      id: "admin.panel.tabKnowledge",
+      defaultMessage: "Knowledge",
+    },
+    tabIntegrations: {
+      id: "admin.panel.tabIntegrations",
+      defaultMessage: "Integrations",
+    },
+    allCommunities: {
+      id: "admin.panel.allCommunities",
+      defaultMessage: "All communities",
+    },
+    organizationWide: {
+      id: "admin.panel.organizationWide",
+      defaultMessage:
+        "This section applies to the whole organization, not to one community.",
+    },
+    sections: {
+      id: "admin.panel.sections",
+      defaultMessage: "Organization sections",
+    },
+  }),
+);
 
 type Tab =
   | "organization"
@@ -69,6 +161,7 @@ export function AdminPanel({
   preferredOrgId?: string | undefined;
   navigation?: ReactNode;
 }) {
+  const intl = activeIntl();
   const organizations = useLoad(
     (signal) => client.organizations(signal),
     "orgs",
@@ -86,13 +179,19 @@ export function AdminPanel({
   // aiGentis-billed model connection: ask before the first read.
   const [setUp, setSetUp] = useState<ReadonlySet<string>>(new Set());
   const heading = (
-    <ManagementHeader navigation={navigation} title="Organization" />
+    <ManagementHeader
+      navigation={navigation}
+      title={intl.formatMessage(panelText.organization)}
+    />
   );
   if (organizations.state.kind === "loading")
     return (
       <>
         {heading}
-        <LoadingRegion pending label="Loading your organizations">
+        <LoadingRegion
+          pending
+          label={intl.formatMessage(panelText.loadingOrganizations)}
+        >
           <div className="min-h-24" />
         </LoadingRegion>
       </>
@@ -104,7 +203,7 @@ export function AdminPanel({
         <LoadFailure
           error={organizations.state.error}
           onRetry={organizations.reload}
-          what="your organizations"
+          what={intl.formatMessage(panelText.loadWhat)}
         />
       </>
     );
@@ -115,8 +214,8 @@ export function AdminPanel({
         {heading}
         <EmptyState
           icon={<BuildingIcon size={24} aria-hidden="true" />}
-          title="No organization to manage"
-          description="Your account isn’t an administrator of an organization on this server."
+          title={intl.formatMessage(panelText.noOrganization)}
+          description={intl.formatMessage(panelText.noOrganizationDescription)}
         />
       </>
     );
@@ -131,14 +230,14 @@ export function AdminPanel({
         {heading}
         <EmptyState
           icon={<BuildingIcon size={24} aria-hidden="true" />}
-          title={`Set up ${org.alias}`}
-          description="Colmenis hasn’t set up this organization yet. Setting it up creates its default limits and an aiGentis Bedrock model connection, which aiGentis bills."
+          title={intl.formatMessage(panelText.setUpTitle, { alias: org.alias })}
+          description={intl.formatMessage(panelText.setUpDescription)}
           action={
             <Button
               variant="prominent"
               onClick={() => setSetUp(new Set([...setUp, org.orgId]))}
             >
-              Set up {org.alias}
+              {intl.formatMessage(panelText.setUpTitle, { alias: org.alias })}
             </Button>
           }
         />
@@ -150,7 +249,7 @@ export function AdminPanel({
       {list.length > 1 ? (
         <Select
           variant="field"
-          label="Organization"
+          label={intl.formatMessage(panelText.organization)}
           value={org.orgId}
           onValueChange={(id) => setChoice({ id, preferred: preferredOrgId })}
           groups={[
@@ -215,6 +314,7 @@ function OrganizationTabs({
   onTab(tab: Tab): void;
   uploader: ObjectUploader | undefined;
 }) {
+  const intl = activeIntl();
   const { orgId } = org;
   const restricted = org.adminScope === "communities";
   const found = useLoad<readonly AdminCommunity[]>(
@@ -248,7 +348,10 @@ function OrganizationTabs({
   // What the person may manage decides which sections exist: wait for it.
   if (communities && found.state.kind === "loading")
     return (
-      <LoadingRegion pending label="Loading communities">
+      <LoadingRegion
+        pending
+        label={intl.formatMessage(panelText.loadingCommunities)}
+      >
         <div className="min-h-24" />
       </LoadingRegion>
     );
@@ -256,19 +359,21 @@ function OrganizationTabs({
     return (
       <EmptyState
         icon={<GlobeIcon size={24} aria-hidden="true" />}
-        title="No community to manage"
-        description="Your account doesn’t administer a community of this organization."
+        title={intl.formatMessage(panelText.noCommunity)}
+        description={intl.formatMessage(panelText.noCommunityDescription)}
       />
     );
   const items: TabItem<Tab>[] = [
     {
       value: "organization",
-      label: "Organization",
+      label: intl.formatMessage(panelText.organization),
       icon: <ShieldIcon size={16} />,
     },
     {
       value: "workspaces",
-      label: byCommunity ? "Community settings" : "Communities",
+      label: byCommunity
+        ? intl.formatMessage(panelText.tabCommunitySettings)
+        : intl.formatMessage(commonText.communities),
       icon: byCommunity ? (
         <GlobeIcon size={16} />
       ) : (
@@ -277,37 +382,42 @@ function OrganizationTabs({
     },
     {
       value: "users",
-      label: "Users",
+      label: intl.formatMessage(panelText.tabUsers),
       icon: <UsersIcon size={16} />,
     },
     {
       value: "agents",
-      label: "Agents",
+      label: intl.formatMessage(commonText.agents),
       icon: <RobotIcon size={16} />,
     },
     {
       value: "requests",
-      label: requests > 0 ? `Agent requests (${requests})` : "Agent requests",
+      label:
+        requests > 0
+          ? intl.formatMessage(panelText.tabAgentRequestsCount, {
+              count: requests,
+            })
+          : intl.formatMessage(panelText.tabAgentRequests),
       icon: <RobotIcon size={16} />,
     },
     {
       value: "usage",
-      label: "Usage",
+      label: intl.formatMessage(panelText.tabUsage),
       icon: <ChartBarIcon size={16} />,
     },
     {
       value: "connections",
-      label: "Connections",
+      label: intl.formatMessage(panelText.tabConnections),
       icon: <PlugIcon size={16} />,
     },
     {
       value: "knowledge",
-      label: "Knowledge",
+      label: intl.formatMessage(panelText.tabKnowledge),
       icon: <BookIcon size={16} />,
     },
     {
       value: "integrations",
-      label: "Integrations",
+      label: intl.formatMessage(panelText.tabIntegrations),
       icon: <LinkIcon size={16} />,
     },
   ];
@@ -318,7 +428,7 @@ function OrganizationTabs({
         (byCommunity.length > 1 || !restricted ? (
           <Select
             variant="field"
-            label="Community"
+            label={intl.formatMessage(commonText.community)}
             value={selected?.id ?? ALL_COMMUNITIES}
             onValueChange={(id) => setPicked({ orgId, id })}
             groups={[
@@ -329,7 +439,7 @@ function OrganizationTabs({
                     ? [
                         {
                           value: ALL_COMMUNITIES,
-                          label: "All communities",
+                          label: intl.formatMessage(panelText.allCommunities),
                         },
                       ]
                     : []),
@@ -343,12 +453,12 @@ function OrganizationTabs({
         ))}
       {byCommunity && ORGANIZATION_WIDE.includes(shown) && (
         <p className="m-0 text-body-sm text-subtle">
-          This section applies to the whole organization, not to one community.
+          {intl.formatMessage(panelText.organizationWide)}
         </p>
       )}
       <Tabs<Tab>
         variant="capsule"
-        label="Organization sections"
+        label={intl.formatMessage(panelText.sections)}
         value={shown}
         onValueChange={onTab}
         items={items.filter((item) => visible(item.value))}

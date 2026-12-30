@@ -1,0 +1,249 @@
+{
+  "$comment": "Every error.code and error.reason cl-agents-server (BuilderLab) and cl-agents-runtime return under /api/goose (localization ADR D111). Codes and reasons are stable; error.message is a localized fallback (es by default, en with Accept-Language: en). Statuses and when each code applies are in server-contract.md and admin-api-contract.md. Each service keeps the same list in the source file named below, where a unit test checks every code has its Spanish text; a change that adds a code updates both.",
+  "version": 1,
+  "locales": ["es", "en"],
+  "default_locale": "es",
+  "services": {
+    "builderlab": {
+      "source": "projects/cl-agents-server/src/adapters/inbound/error_text.rs",
+      "codes": [
+        "authorization_denied",
+        "backup_conflict",
+        "backup_unavailable",
+        "backups_unavailable",
+        "binding_mismatch",
+        "challenge_expired",
+        "community_archived",
+        "community_not_allowed",
+        "community_not_empty",
+        "community_required",
+        "confirmation_mismatch",
+        "deletion_conflict",
+        "deletion_not_pending",
+        "domain_taken",
+        "email_domain_not_allowed",
+        "email_not_verified",
+        "hosted_sites_unavailable",
+        "idempotency_key_reused",
+        "identity_already_bound",
+        "invalid_challenge",
+        "invalid_envelope",
+        "invalid_grant",
+        "invalid_name",
+        "invalid_origin",
+        "invalid_proof",
+        "invalid_request",
+        "invalid_state",
+        "invalid_token",
+        "invitee_not_registered",
+        "issuance_unavailable",
+        "last_owner",
+        "limit_reached",
+        "missing_mapping",
+        "must_archive",
+        "name_taken",
+        "not_community_member",
+        "not_found",
+        "not_organization_member",
+        "not_owner",
+        "organization_inactive",
+        "organization_not_found",
+        "organization_owned",
+        "organization_suspended",
+        "protected_account",
+        "protected_target",
+        "provider_not_configured",
+        "provider_rejected",
+        "provider_unavailable",
+        "pubkey_already_bound",
+        "rate_limited",
+        "relay_refused",
+        "relay_unavailable",
+        "request_too_large",
+        "self_service_disabled",
+        "server_error",
+        "session_expired",
+        "session_required",
+        "slug_reserved",
+        "slug_taken",
+        "step_up_required",
+        "taken",
+        "temporarily_unavailable",
+        "too_many_attempts",
+        "transferee_not_registered",
+        "unsupported_acknowledgement_version",
+        "unsupported_grant_type"
+      ],
+      "verbatim_message_codes": ["invalid_request", "not_community_member"],
+      "reasons": []
+    },
+    "runtime": {
+      "source": "projects/cl-agents-runtime/src/adapters/inbound/error_text.rs",
+      "codes": [
+        "alias_taken",
+        "authorization_denied",
+        "binding_mismatch",
+        "channel_mismatch",
+        "community_archived",
+        "community_mismatch",
+        "community_not_empty",
+        "community_unavailable",
+        "directory_unavailable",
+        "draft_awaiting_admin",
+        "draft_expired",
+        "draft_resolved",
+        "effort_unsupported",
+        "gateway_access_revoked",
+        "harness_not_allowed",
+        "idempotency_key_reused",
+        "integration_verification_failed",
+        "integrations_unavailable",
+        "invalid_proof",
+        "invalid_request",
+        "invalid_state",
+        "invalid_token",
+        "knowledge_base_not_granted",
+        "limit_reached",
+        "member_owns_agents",
+        "model_not_allowed",
+        "model_not_offered",
+        "name_conflict",
+        "name_taken",
+        "no_community",
+        "no_models",
+        "no_workspace",
+        "not_found",
+        "operator_only",
+        "organization_not_found",
+        "organization_offboarding",
+        "organization_suspended",
+        "owner_inactive",
+        "owner_not_member",
+        "owner_refused",
+        "pending_registration",
+        "platform_agent",
+        "protected_target",
+        "quota_exceeded",
+        "relay_unavailable",
+        "request_too_large",
+        "requester_not_admin",
+        "requester_not_member",
+        "requester_required",
+        "revision_conflict",
+        "route_removed",
+        "server_error",
+        "session_expired",
+        "session_required",
+        "sharing_disabled",
+        "sync_too_soon",
+        "temporarily_unavailable",
+        "too_large",
+        "too_many_pending_drafts",
+        "unsupported",
+        "upload_mismatch",
+        "upload_missing",
+        "workspace_deleting",
+        "workspace_not_empty"
+      ],
+      "verbatim_message_codes": [
+        "integration_verification_failed",
+        "invalid_request",
+        "invalid_state",
+        "quota_exceeded",
+        "route_removed"
+      ],
+      "reasons": [
+        {
+          "code": "authorization_denied",
+          "status": 403,
+          "reason": "agent_creation",
+          "fields": [],
+          "message": {
+            "es": "No tienes permiso para crear agentes en esta comunidad.",
+            "en": "You don't have permission to create agents in this community."
+          }
+        },
+        {
+          "code": "limit_reached",
+          "status": 409,
+          "reason": "max_agents_per_member",
+          "fields": ["limit"],
+          "message": {
+            "es": "Llegaste al límite de {limit} agentes.",
+            "en": "You reached the limit of {limit} agents."
+          }
+        },
+        {
+          "code": "quota_exceeded",
+          "status": 422,
+          "reason": "bases_per_community",
+          "fields": [],
+          "message": {
+            "es": "La comunidad ya tiene el máximo de bases de conocimiento propias (5).",
+            "en": "The community already has the maximum of own knowledge bases (5)."
+          }
+        },
+        {
+          "code": "quota_exceeded",
+          "status": 422,
+          "reason": "bases_per_organization",
+          "fields": [],
+          "message": {
+            "es": "La organización ya tiene el máximo de bases de conocimiento (20).",
+            "en": "The organization already has the maximum of knowledge bases (20)."
+          }
+        },
+        {
+          "code": "quota_exceeded",
+          "status": 422,
+          "reason": "files_per_base",
+          "fields": [],
+          "message": {
+            "es": "La base de conocimiento ya tiene el máximo de archivos.",
+            "en": "The knowledge base already has the maximum number of files."
+          }
+        },
+        {
+          "code": "quota_exceeded",
+          "status": 422,
+          "reason": "community_storage",
+          "fields": [],
+          "message": {
+            "es": "El archivo excede el espacio de conocimiento de la comunidad.",
+            "en": "The file would exceed the community's knowledge storage."
+          }
+        },
+        {
+          "code": "too_large",
+          "status": 413,
+          "reason": "file_size",
+          "fields": [],
+          "message": {
+            "es": "El archivo excede el tamaño máximo permitido.",
+            "en": "The file exceeds the maximum allowed size."
+          }
+        },
+        {
+          "code": "quota_exceeded",
+          "status": 422,
+          "reason": "sources_per_base",
+          "fields": [],
+          "message": {
+            "es": "La base de conocimiento ya tiene el máximo de fuentes (10).",
+            "en": "The knowledge base already has the maximum of sources (10)."
+          }
+        },
+        {
+          "code": "invalid_request",
+          "status": 400,
+          "reason": "address_not_public",
+          "fields": [],
+          "message": {
+            "es": "La dirección no es pública; solo se pueden indexar sitios públicos.",
+            "en": "The address is not public; only public sites can be indexed."
+          }
+        }
+      ]
+    }
+  }
+}

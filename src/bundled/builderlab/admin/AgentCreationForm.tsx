@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { defineMessages, type MessageDescriptor } from "react-intl";
 import { Button } from "../../../shared/design-system/ui/Button";
 import { Dialog } from "../../../shared/design-system/ui/Dialog";
 import { Field } from "../../../shared/design-system/ui/Field";
@@ -12,50 +13,184 @@ import type {
   CommunityPerson,
 } from "../organizations/agent-creation";
 import type { AgentCreationPort } from "./communities";
+import { commonText } from "./common-text";
 import { ErrorLine } from "./parts";
 import { useLoad, usePagedList } from "./use-load";
 import { useSubmit } from "./use-submit";
+
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
+
+const creationText = plain(
+  defineMessages({
+    modeEveryone: {
+      id: "admin.agentCreation.modeEveryone",
+      defaultMessage: "Everyone",
+    },
+    modeEveryoneDescription: {
+      id: "admin.agentCreation.modeEveryoneDescription",
+      defaultMessage: "Every member and administrator of the community.",
+    },
+    modeSelected: {
+      id: "admin.agentCreation.modeSelected",
+      defaultMessage: "Selected members",
+    },
+    modeSelectedDescription: {
+      id: "admin.agentCreation.modeSelectedDescription",
+      defaultMessage: "Community administrators and the members you choose.",
+    },
+    modeAdmins: {
+      id: "admin.agentCreation.modeAdmins",
+      defaultMessage: "Admins only",
+    },
+    modeAdminsDescription: {
+      id: "admin.agentCreation.modeAdminsDescription",
+      defaultMessage: "Only the administrators of the community.",
+    },
+    channelDraft: {
+      id: "admin.agentCreation.channelDraft",
+      defaultMessage: "Agent channel proposals require your acceptance",
+    },
+    channelDraftDescription: {
+      id: "admin.agentCreation.channelDraftDescription",
+      defaultMessage:
+        "An agent proposes a channel and the person who asked creates it, with their own account.",
+    },
+    channelDirect: {
+      id: "admin.agentCreation.channelDirect",
+      defaultMessage: "Agents create channels directly",
+    },
+    channelDirectDescription: {
+      id: "admin.agentCreation.channelDirectDescription",
+      defaultMessage:
+        "Every agent of this community creates channels on its own.",
+    },
+    title: {
+      id: "admin.agentCreation.title",
+      defaultMessage: "Agent creation in {name}",
+    },
+    description: {
+      id: "admin.agentCreation.description",
+      defaultMessage: "Who may create agents in this community.",
+    },
+    loading: {
+      id: "admin.agentCreation.loading",
+      defaultMessage: "Loading agent creation",
+    },
+    whoMayCreate: {
+      id: "admin.agentCreation.whoMayCreate",
+      defaultMessage: "Who may create agents",
+    },
+    guestsNote: {
+      id: "admin.agentCreation.guestsNote",
+      defaultMessage:
+        "Guests can never create agents. Organization owners and administrators always can.",
+    },
+    orgLimit: {
+      id: "admin.agentCreation.orgLimit",
+      defaultMessage:
+        "Organization limit: {limit, plural, one {# agent} other {# agents}} per person. Colmenis operators set it.",
+    },
+    keptSelected: {
+      id: "admin.agentCreation.keptSelected",
+      defaultMessage:
+        "The {count} selected {count, plural, one {member is} other {members are}} kept, and apply again if you choose Selected members.",
+    },
+    howChannels: {
+      id: "admin.agentCreation.howChannels",
+      defaultMessage: "How agents create channels",
+    },
+    directWarning: {
+      id: "admin.agentCreation.directWarning",
+      defaultMessage:
+        "On 2026-12-23 an agent created 12 channels without asking anyone. With this setting every agent of this community can create channels without asking anyone. Only continue if you want that.",
+    },
+    confirmSave: {
+      id: "admin.agentCreation.confirmSave",
+      defaultMessage: "Confirm and save",
+    },
+    selectedSection: {
+      id: "admin.agentCreation.selectedSection",
+      defaultMessage: "Selected members",
+    },
+    creatorsTitle: {
+      id: "admin.agentCreation.creatorsTitle",
+      defaultMessage: "Members who may create agents",
+    },
+    noCreators: {
+      id: "admin.agentCreation.noCreators",
+      defaultMessage: "No one yet. Only the administrators may create agents.",
+    },
+    removePerson: {
+      id: "admin.agentCreation.removePerson",
+      defaultMessage: "Remove {name}",
+    },
+    addMembers: {
+      id: "admin.agentCreation.addMembers",
+      defaultMessage: "Add members",
+    },
+    findMembers: {
+      id: "admin.agentCreation.findMembers",
+      defaultMessage: "Find members",
+    },
+    loadingMembers: {
+      id: "admin.agentCreation.loadingMembers",
+      defaultMessage: "Loading members",
+    },
+    noMatch: {
+      id: "admin.agentCreation.noMatch",
+      defaultMessage: "No member matches.",
+    },
+    noOthers: {
+      id: "admin.agentCreation.noOthers",
+      defaultMessage: "No other members to add.",
+    },
+    addPerson: {
+      id: "admin.agentCreation.addPerson",
+      defaultMessage: "Add {name}",
+    },
+  }),
+);
 
 const MEMBERS_PER_PAGE = 50;
 
 const MODES: readonly {
   value: AgentCreationMode;
-  label: string;
-  description: string;
+  label: MessageDescriptor;
+  description: MessageDescriptor;
 }[] = [
   {
     value: "everyone",
-    label: "Everyone",
-    description: "Every member and administrator of the community.",
+    label: creationText.modeEveryone,
+    description: creationText.modeEveryoneDescription,
   },
   {
     value: "selected",
-    label: "Selected members",
-    description: "Community administrators and the members you choose.",
+    label: creationText.modeSelected,
+    description: creationText.modeSelectedDescription,
   },
   {
     value: "admins",
-    label: "Admins only",
-    description: "Only the administrators of the community.",
+    label: creationText.modeAdmins,
+    description: creationText.modeAdminsDescription,
   },
 ];
 
 // Colmenis addition (COL-450, ADR D98): how agents make channels.
 const CHANNEL_MODES: readonly {
   value: AgentChannelCreation;
-  label: string;
-  description: string;
+  label: MessageDescriptor;
+  description: MessageDescriptor;
 }[] = [
   {
     value: "draft",
-    label: "Agent channel proposals require your acceptance",
-    description:
-      "An agent proposes a channel and the person who asked creates it, with their own account.",
+    label: creationText.channelDraft,
+    description: creationText.channelDraftDescription,
   },
   {
     value: "direct",
-    label: "Agents create channels directly",
-    description: "Every agent of this community creates channels on its own.",
+    label: creationText.channelDirect,
+    description: creationText.channelDirectDescription,
   },
 ];
 
@@ -88,6 +223,7 @@ export function AgentCreationForm({
   onClose(): void;
   onSaved(): void;
 }) {
+  const intl = activeIntl();
   const current = useLoad<AgentCreation>(
     (signal) => source.agentCreation(communityId, signal),
     communityId,
@@ -99,16 +235,16 @@ export function AgentCreationForm({
       onOpenChange={(open) => !open && !pending && onClose()}
       size="wide"
       preventClose={pending}
-      title={`Agent creation in ${name}`}
-      description="Who may create agents in this community."
+      title={intl.formatMessage(creationText.title, { name })}
+      description={intl.formatMessage(creationText.description)}
       actions={
         <Button disabled={pending} onClick={onClose}>
-          Cancel
+          {intl.formatMessage(commonText.cancel)}
         </Button>
       }
     >
       {current.state.kind === "loading" ? (
-        <LoadingRegion pending label="Loading agent creation">
+        <LoadingRegion pending label={intl.formatMessage(creationText.loading)}>
           <div className="min-h-24" />
         </LoadingRegion>
       ) : current.state.kind === "failed" ? (
@@ -118,7 +254,9 @@ export function AgentCreationForm({
             message={words(current.state.error)}
           />
           <div>
-            <Button onClick={current.reload}>Try again</Button>
+            <Button onClick={current.reload}>
+              {intl.formatMessage(commonText.tryAgain)}
+            </Button>
           </div>
         </div>
       ) : (
@@ -159,6 +297,7 @@ function Editor({
   run: ReturnType<typeof useSubmit>["run"];
   onSaved(): void;
 }) {
+  const intl = activeIntl();
   const [mode, setMode] = useState(start.mode);
   const [creators, setCreators] = useState<readonly CommunityPerson[]>(
     start.creators,
@@ -189,9 +328,12 @@ function Editor({
 
   return (
     <div className="grid gap-4">
-      <Field label="Who may create agents" nativeLabel={false}>
+      <Field
+        label={intl.formatMessage(creationText.whoMayCreate)}
+        nativeLabel={false}
+      >
         <RadioGroup
-          aria-label="Who may create agents"
+          aria-label={intl.formatMessage(creationText.whoMayCreate)}
           value={mode}
           onValueChange={(value) => setMode(value as AgentCreationMode)}
         >
@@ -200,20 +342,18 @@ function Editor({
               key={choice.value}
               value={choice.value}
               variant="card"
-              label={choice.label}
-              description={choice.description}
+              label={intl.formatMessage(choice.label)}
+              description={intl.formatMessage(choice.description)}
             />
           ))}
         </RadioGroup>
       </Field>
       <p className="m-0 text-caption text-subtle">
-        Guests can never create agents. Organization owners and administrators
-        always can.
+        {intl.formatMessage(creationText.guestsNote)}
       </p>
       {limit !== undefined && (
         <p className="m-0 text-caption text-subtle">
-          Organization limit: {limit} {limit === 1 ? "agent" : "agents"} per
-          person. Colmenis operators set it.
+          {intl.formatMessage(creationText.orgLimit, { limit })}
         </p>
       )}
       {mode === "selected" && (
@@ -226,14 +366,17 @@ function Editor({
       )}
       {mode !== "selected" && creators.length > 0 && (
         <p className="m-0 text-caption text-subtle">
-          The {creators.length} selected{" "}
-          {creators.length === 1 ? "member is" : "members are"} kept, and apply
-          again if you choose Selected members.
+          {intl.formatMessage(creationText.keptSelected, {
+            count: creators.length,
+          })}
         </p>
       )}
-      <Field label="How agents create channels" nativeLabel={false}>
+      <Field
+        label={intl.formatMessage(creationText.howChannels)}
+        nativeLabel={false}
+      >
         <RadioGroup
-          aria-label="How agents create channels"
+          aria-label={intl.formatMessage(creationText.howChannels)}
           value={channelCreation}
           onValueChange={(value) =>
             setChannelCreation(value as AgentChannelCreation)
@@ -244,17 +387,15 @@ function Editor({
               key={choice.value}
               value={choice.value}
               variant="card"
-              label={choice.label}
-              description={choice.description}
+              label={intl.formatMessage(choice.label)}
+              description={intl.formatMessage(choice.description)}
             />
           ))}
         </RadioGroup>
       </Field>
       {confirming && (
         <p role="note" className="m-0 text-body-sm text-danger">
-          On 2026-12-23 an agent created 12 channels without asking anyone. With
-          this setting every agent of this community can create channels without
-          asking anyone. Only continue if you want that.
+          {intl.formatMessage(creationText.directWarning)}
         </p>
       )}
       {error !== undefined && (
@@ -267,7 +408,9 @@ function Editor({
           disabled={!changed || pending}
           onClick={() => void save()}
         >
-          {confirming ? "Confirm and save" : "Save changes"}
+          {confirming
+            ? intl.formatMessage(creationText.confirmSave)
+            : intl.formatMessage(commonText.saveChanges)}
         </Button>
       </div>
     </div>
@@ -285,6 +428,7 @@ function Creators({
   creators: readonly CommunityPerson[];
   onChange(creators: readonly CommunityPerson[]): void;
 }) {
+  const intl = activeIntl();
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   useEffect(() => {
@@ -309,11 +453,16 @@ function Creators({
 
   return (
     <div className="grid gap-3">
-      <section aria-label="Selected members" className="grid gap-2">
-        <p className="m-0 text-label-sm">Members who may create agents</p>
+      <section
+        aria-label={intl.formatMessage(creationText.selectedSection)}
+        className="grid gap-2"
+      >
+        <p className="m-0 text-label-sm">
+          {intl.formatMessage(creationText.creatorsTitle)}
+        </p>
         {creators.length === 0 ? (
           <p className="m-0 text-body-sm text-subtle">
-            No one yet. Only the administrators may create agents.
+            {intl.formatMessage(creationText.noCreators)}
           </p>
         ) : (
           <ul className="m-0 grid list-none gap-1 p-0">
@@ -325,27 +474,35 @@ function Creators({
                 <PersonText person={person} />
                 <Button
                   size="sm"
-                  aria-label={`Remove ${label(person)}`}
+                  aria-label={intl.formatMessage(creationText.removePerson, {
+                    name: label(person),
+                  })}
                   onClick={() =>
                     onChange(creators.filter((c) => c.userId !== person.userId))
                   }
                 >
-                  Remove
+                  {intl.formatMessage(commonText.remove)}
                 </Button>
               </li>
             ))}
           </ul>
         )}
       </section>
-      <section aria-label="Add members" className="grid gap-2">
+      <section
+        aria-label={intl.formatMessage(creationText.addMembers)}
+        className="grid gap-2"
+      >
         <SearchField
-          label="Find members"
-          placeholder="Name or email"
+          label={intl.formatMessage(creationText.findMembers)}
+          placeholder={intl.formatMessage(commonText.nameOrEmail)}
           value={query}
           onValueChange={setQuery}
         />
         {members.state.kind === "loading" ? (
-          <LoadingRegion pending label="Loading members">
+          <LoadingRegion
+            pending
+            label={intl.formatMessage(creationText.loadingMembers)}
+          >
             <div className="min-h-8" />
           </LoadingRegion>
         ) : members.state.kind === "failed" ? (
@@ -355,12 +512,16 @@ function Creators({
               message={words(members.state.error)}
             />
             <div>
-              <Button onClick={members.reload}>Try again</Button>
+              <Button onClick={members.reload}>
+                {intl.formatMessage(commonText.tryAgain)}
+              </Button>
             </div>
           </div>
         ) : candidates.length === 0 && !members.hasMore ? (
           <p className="m-0 text-body-sm text-subtle">
-            {search ? "No member matches." : "No other members to add."}
+            {search
+              ? intl.formatMessage(creationText.noMatch)
+              : intl.formatMessage(creationText.noOthers)}
           </p>
         ) : (
           <ul className="m-0 grid list-none gap-1 p-0">
@@ -372,10 +533,12 @@ function Creators({
                 <PersonText person={person} />
                 <Button
                   size="sm"
-                  aria-label={`Add ${label(person)}`}
+                  aria-label={intl.formatMessage(creationText.addPerson, {
+                    name: label(person),
+                  })}
                   onClick={() => onChange([...creators, person])}
                 >
-                  Add
+                  {intl.formatMessage(commonText.add)}
                 </Button>
               </li>
             ))}
@@ -387,7 +550,7 @@ function Creators({
               loading={members.loadingMore}
               onClick={() => void members.loadMore()}
             >
-              Show more
+              {intl.formatMessage(commonText.showMore)}
             </Button>
           </div>
         )}

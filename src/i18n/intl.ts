@@ -1,4 +1,5 @@
 import { createIntl, createIntlCache, type IntlShape } from "@formatjs/intl";
+import type { ReactNode } from "react";
 import { type ActiveLocale, activeLocale, type Language } from "./locale";
 import en from "./messages/en.json";
 import es from "./messages/es.json";
@@ -55,3 +56,9 @@ export function intlFor(locale: ActiveLocale): IntlShape<string> {
 
 /** The `IntlShape` of the UI language now. */
 export const activeIntl = () => intlFor(activeLocale());
+
+/** The active `IntlShape` for a message with elements in it: `<b>…</b>`
+ * tags call functions that return React nodes. The shapes are made for
+ * strings; formatting with node values is the same call, typed for nodes. */
+export const activeRichIntl = () =>
+  activeIntl() as unknown as IntlShape<ReactNode>;

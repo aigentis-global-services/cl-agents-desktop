@@ -1,4 +1,6 @@
 import type { ComponentProps, Ref } from "react";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
 import { CaretDownIcon } from "../../shared/design-system/icons";
 import { SurfaceButton } from "../../shared/design-system/ui/SurfaceButton";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -18,6 +20,10 @@ const artwork = [
   "pollies-24",
   "fuzzies-18",
 ];
+const messages = defineMessages({
+  newAgent: { id: "agentCreation.tile.newAgent", defaultMessage: "New agent" },
+});
+
 /** How many agents a crew shows before counting the rest. */
 const CREW = 5;
 
@@ -25,7 +31,7 @@ export function NewAgentTile({
   fullWidth = false,
   variant = "tile",
   labelRef,
-  label = "New agent",
+  label = activeIntl().formatMessage(messages.newAgent),
   art = artwork,
   crew,
   description,

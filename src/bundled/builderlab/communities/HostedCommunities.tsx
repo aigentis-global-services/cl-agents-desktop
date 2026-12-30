@@ -1,3 +1,6 @@
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
 import { ManagementRow } from "../ManagementRow";
 import { ManagementHeader } from "../BuilderlabSettings";
 import type { OverviewObserver } from "../overview";
@@ -78,14 +81,470 @@ import {
 import { writeClipboardText } from "../../../shared/clipboard";
 import { CommunityAddressField, useCommunityAddress } from "./CommunityAddress";
 
+const messages = plain(
+  defineMessages({
+    refreshFailure: {
+      id: "communities.hosted.refreshFailure",
+      defaultMessage:
+        "The change was saved, but the list could not be refreshed.",
+    },
+    refreshFailed: {
+      id: "communities.hosted.refreshFailed",
+      defaultMessage:
+        "The change was saved, but the list could not be refreshed. {reason} Use Refresh to try again.",
+    },
+    unavailable: {
+      id: "communities.hosted.unavailable",
+      defaultMessage: "Unavailable",
+    },
+    noOrganization: {
+      id: "communities.hosted.noOrganization",
+      defaultMessage:
+        "Only owners and admins of an organization with room for more communities can create one.",
+    },
+    deletionStopped: {
+      id: "communities.hosted.deletionStopped",
+      defaultMessage:
+        "Deletion of {host} stopped. This community is not being deleted.",
+    },
+    statusCheckFailed: {
+      id: "communities.hosted.statusCheckFailed",
+      defaultMessage: "Couldn't check deletion status.",
+    },
+    deletionStarted: {
+      id: "communities.hosted.deletionStarted",
+      defaultMessage: "Deletion started",
+    },
+    requestMismatch: {
+      id: "communities.hosted.requestMismatch",
+      defaultMessage:
+        "This deletion request no longer matches the current account. Sign in with the original account to check its status.",
+    },
+    deletionUnavailable: {
+      id: "communities.hosted.deletionUnavailable",
+      defaultMessage: "Community deletion is no longer available.",
+    },
+    refresh: {
+      id: "communities.hosted.refresh",
+      defaultMessage: "Refresh",
+    },
+    connectedTip: {
+      id: "communities.hosted.connectedTip",
+      defaultMessage:
+        "This Builderlab account is connected to this device’s Colmenis identity.",
+    },
+    connectedLabel: {
+      id: "communities.hosted.connectedLabel",
+      defaultMessage: "Colmenis identity connected",
+    },
+    bindFailed: {
+      id: "communities.hosted.bindFailed",
+      defaultMessage: "Could not connect the Colmenis identity.",
+    },
+    identityLoadFailed: {
+      id: "communities.hosted.identityLoadFailed",
+      defaultMessage: "Could not load the connected Colmenis identity.",
+    },
+    listLoadFailed: {
+      id: "communities.hosted.listLoadFailed",
+      defaultMessage: "Could not load communities.",
+    },
+    unbindFailed: {
+      id: "communities.hosted.unbindFailed",
+      defaultMessage:
+        "Could not release the previously connected Colmenis identity.",
+    },
+    unarchiveFailed: {
+      id: "communities.hosted.unarchiveFailed",
+      defaultMessage: "Could not unarchive the community.",
+    },
+    archiveFailed: {
+      id: "communities.hosted.archiveFailed",
+      defaultMessage: "Could not archive the community.",
+    },
+    createFailed: {
+      id: "communities.hosted.createFailed",
+      defaultMessage: "Could not create the community.",
+    },
+    availabilityFailed: {
+      id: "communities.hosted.availabilityFailed",
+      defaultMessage: "Could not check that address.",
+    },
+    transferFailed: {
+      id: "communities.hosted.transferFailed",
+      defaultMessage: "Could not transfer ownership.",
+    },
+    untitled: {
+      id: "communities.hosted.untitled",
+      defaultMessage: "Untitled",
+    },
+    account: {
+      id: "communities.hosted.account",
+      defaultMessage: "Account",
+    },
+    builderlabAccount: {
+      id: "communities.hosted.builderlabAccount",
+      defaultMessage: "Builderlab account",
+    },
+    signOut: {
+      id: "communities.hosted.signOut",
+      defaultMessage: "Sign out",
+    },
+    linkTitle: {
+      id: "communities.hosted.linkTitle",
+      defaultMessage: "Link this account to your Colmenis identity",
+    },
+    linkSubtitle: {
+      id: "communities.hosted.linkSubtitle",
+      defaultMessage:
+        "This Builderlab account isn’t linked to a Colmenis identity yet. Connect this device’s key to create and own communities under it — Colmenis signs a one-time challenge locally. Connecting shares the signed proof and your public identity.",
+    },
+    connectIdentity: {
+      id: "communities.hosted.connectIdentity",
+      defaultMessage: "Connect Colmenis identity",
+    },
+    checkingIdentity: {
+      id: "communities.hosted.checkingIdentity",
+      defaultMessage: "Checking this device’s Colmenis identity…",
+    },
+    cannotReadIdentity: {
+      id: "communities.hosted.cannotReadIdentity",
+      defaultMessage:
+        "Could not read this device’s Colmenis identity, so community actions are paused.",
+    },
+    tryAgain: {
+      id: "communities.hosted.tryAgain",
+      defaultMessage: "Try again",
+    },
+    mismatchLabel: {
+      id: "communities.hosted.mismatchLabel",
+      defaultMessage: "Identity mismatch",
+    },
+    mismatchTitle: {
+      id: "communities.hosted.mismatchTitle",
+      defaultMessage:
+        "This account is connected to a different Colmenis identity",
+    },
+    mismatchBody: {
+      id: "communities.hosted.mismatchBody",
+      defaultMessage:
+        "Your Builderlab account is linked to another Colmenis key. Creating communities and copying addresses are paused until the identities match. To keep the account’s key, sign in to Colmenis on this device with that key instead of switching.",
+    },
+    accountUses: {
+      id: "communities.hosted.accountUses",
+      defaultMessage: "Account uses",
+    },
+    thisDevice: {
+      id: "communities.hosted.thisDevice",
+      defaultMessage: "This device",
+    },
+    switchTitle: {
+      id: "communities.hosted.switchTitle",
+      defaultMessage: "Switch to this device’s identity?",
+    },
+    switchBody: {
+      id: "communities.hosted.switchBody",
+      defaultMessage:
+        "The key your account uses now will be permanently unlinked. It can never be linked to a Builderlab account again. If this device’s key was unlinked before, Builderlab refuses it too, and your account is left with no key.",
+    },
+    switchAction: {
+      id: "communities.hosted.switchAction",
+      defaultMessage: "Switch identity",
+    },
+    switchButton: {
+      id: "communities.hosted.switchButton",
+      defaultMessage: "Switch to this device’s identity",
+    },
+    communities: {
+      id: "communities.hosted.communities",
+      defaultMessage: "Communities",
+    },
+    createCommunity: {
+      id: "communities.hosted.createCommunity",
+      defaultMessage: "Create community",
+    },
+    create: {
+      id: "communities.hosted.create",
+      defaultMessage: "Create",
+    },
+    factIdentity: {
+      id: "communities.hosted.factIdentity",
+      defaultMessage: "Colmenis identity",
+    },
+    needsAttention: {
+      id: "communities.hosted.needsAttention",
+      defaultMessage: "Needs attention",
+    },
+    connected: {
+      id: "communities.hosted.connected",
+      defaultMessage: "Connected",
+    },
+    notConnected: {
+      id: "communities.hosted.notConnected",
+      defaultMessage: "Not connected",
+    },
+    checkingSignIn: {
+      id: "communities.hosted.checkingSignIn",
+      defaultMessage: "Checking sign-in…",
+    },
+    signInTitle: {
+      id: "communities.hosted.signInTitle",
+      defaultMessage: "Sign in to manage hosted communities",
+    },
+    signInBody: {
+      id: "communities.hosted.signInBody",
+      defaultMessage:
+        "Sign in through your browser to manage Builderlab hosting. The rest of Colmenis works without a Builderlab account.",
+    },
+    signInWith: {
+      id: "communities.hosted.signInWith",
+      defaultMessage: "Sign in with Builderlab",
+    },
+    cancel: {
+      id: "communities.hosted.cancel",
+      defaultMessage: "Cancel",
+    },
+    unknownStatus: {
+      id: "communities.hosted.unknownStatus",
+      defaultMessage: "Deletion status is unknown",
+    },
+    unknownBody: {
+      id: "communities.hosted.unknownBody",
+      defaultMessage:
+        "Colmenis will not check automatically. Use Check deletion status when deletion is available. This resends the same request UUID, which may admit the original intent; a failed check does not prove the earlier request was never accepted.",
+    },
+    unknownContact: {
+      id: "communities.hosted.unknownContact",
+      defaultMessage:
+        "If this remains uncertain, contact support and include this Request UUID:",
+    },
+    checkStatus: {
+      id: "communities.hosted.checkStatus",
+      defaultMessage: "Check deletion status",
+    },
+    deletionOff: {
+      id: "communities.hosted.deletionOff",
+      defaultMessage:
+        "Community deletion is unavailable right now, so this request can't be checked. It stays saved on this device.",
+    },
+    blockedHere: {
+      id: "communities.hosted.blockedHere",
+      defaultMessage:
+        "This identity has a deletion request saved from a different app address on this device. It can't be checked here, so contact support before starting another deletion.",
+    },
+    blockedOther: {
+      id: "communities.hosted.blockedOther",
+      defaultMessage:
+        "A deletion request from {npub} is still pending on this device. Switch to that Colmenis identity and use Check deletion status before starting another deletion here. If you no longer have that identity, contact support.",
+    },
+    statusLabel: {
+      id: "communities.hosted.statusLabel",
+      defaultMessage: "Community status",
+    },
+    searchLabel: {
+      id: "communities.hosted.searchLabel",
+      defaultMessage: "Search communities",
+    },
+    search: {
+      id: "communities.hosted.search",
+      defaultMessage: "Search",
+    },
+    active: {
+      id: "communities.hosted.active",
+      defaultMessage: "Active",
+    },
+    archived: {
+      id: "communities.hosted.archived",
+      defaultMessage: "Archived",
+    },
+    noMatch: {
+      id: "communities.hosted.noMatch",
+      defaultMessage: "No communities match your search.",
+    },
+    noArchived: {
+      id: "communities.hosted.noArchived",
+      defaultMessage: "No archived communities.",
+    },
+    noActive: {
+      id: "communities.hosted.noActive",
+      defaultMessage: "No active communities.",
+    },
+    activeCommunities: {
+      id: "communities.hosted.activeCommunities",
+      defaultMessage: "Active communities",
+    },
+    archivedCommunities: {
+      id: "communities.hosted.archivedCommunities",
+      defaultMessage: "Archived communities",
+    },
+    hosted: {
+      id: "communities.hosted.hosted",
+      defaultMessage: "Hosted community",
+    },
+    archivedStatus: {
+      id: "communities.hosted.archivedStatus",
+      defaultMessage: "Archived",
+    },
+    moreActions: {
+      id: "communities.hosted.moreActions",
+      defaultMessage: "More actions for {name}",
+    },
+    copyAddress: {
+      id: "communities.hosted.copyAddress",
+      defaultMessage: "Copy address",
+    },
+    unarchiveTitle: {
+      id: "communities.hosted.unarchiveTitle",
+      defaultMessage: "Unarchive {name}?",
+    },
+    unarchiveBody: {
+      id: "communities.hosted.unarchiveBody",
+      defaultMessage:
+        "This address will become connectable again. Connections closed during archival will not reconnect automatically.",
+    },
+    unarchive: {
+      id: "communities.hosted.unarchive",
+      defaultMessage: "Unarchive",
+    },
+    delete: {
+      id: "communities.hosted.delete",
+      defaultMessage: "Delete",
+    },
+    transferOwnership: {
+      id: "communities.hosted.transferOwnership",
+      defaultMessage: "Transfer ownership",
+    },
+    archiveTitle: {
+      id: "communities.hosted.archiveTitle",
+      defaultMessage: "Archive {name}?",
+    },
+    archiveBody: {
+      id: "communities.hosted.archiveBody",
+      defaultMessage:
+        "New and existing connections stop and the address stays reserved. Archiving can’t be undone from here without unarchiving, and the community keeps counting toward your quota — it isn’t deleted.",
+    },
+    archive: {
+      id: "communities.hosted.archive",
+      defaultMessage: "Archive",
+    },
+    addressLabel: {
+      id: "communities.hosted.addressLabel",
+      defaultMessage: "Community address",
+    },
+    addressCopied: {
+      id: "communities.hosted.addressCopied",
+      defaultMessage:
+        "Address copied. To join, open the community picker and choose Join a community.",
+    },
+    copyFailed: {
+      id: "communities.hosted.copyFailed",
+      defaultMessage:
+        "Couldn’t copy the address. Copy it manually, then open the community picker and choose Join a community:",
+    },
+    copyAgain: {
+      id: "communities.hosted.copyAgain",
+      defaultMessage: "Try copying again",
+    },
+    quotaUsed: {
+      id: "communities.hosted.quotaUsed",
+      defaultMessage: "{used} of {limit} communities used",
+    },
+    tryAgainPeriod: {
+      id: "communities.hosted.tryAgainPeriod",
+      defaultMessage: "Try again.",
+    },
+    notSentPending: {
+      id: "communities.hosted.notSentPending",
+      defaultMessage:
+        "Deletion was not sent. This identity already has a pending deletion request. Use Check deletion status.",
+    },
+    notSentOtherApp: {
+      id: "communities.hosted.notSentOtherApp",
+      defaultMessage:
+        "Deletion was not sent. This identity has a deletion request saved from a different app address on this device. Contact support before starting another deletion.",
+    },
+    notSentOtherIdentity: {
+      id: "communities.hosted.notSentOtherIdentity",
+      defaultMessage:
+        "Deletion was not sent. A deletion request from {npub} is already pending on this device.",
+    },
+    notSentRecord: {
+      id: "communities.hosted.notSentRecord",
+      defaultMessage:
+        "Deletion was not sent because its recovery record could not be saved.",
+    },
+    thisCommunity: {
+      id: "communities.hosted.thisCommunity",
+      defaultMessage: "this community",
+    },
+    recipientLimit: {
+      id: "communities.hosted.recipientLimit",
+      defaultMessage: "The recipient has reached their community limit.",
+    },
+    deleteTitle: {
+      id: "communities.hosted.deleteTitle",
+      defaultMessage: "Permanently delete {name}?",
+    },
+    deleteDescription: {
+      id: "communities.hosted.deleteDescription",
+      defaultMessage: "This starts an irreversible deletion.",
+    },
+    startDeletion: {
+      id: "communities.hosted.startDeletion",
+      defaultMessage: "Start deletion",
+    },
+    deleteWarning: {
+      id: "communities.hosted.deleteWarning",
+      defaultMessage:
+        "This request cannot be canceled by an owner. All community content will be deleted eventually, the host stays permanently reserved, and your quota slot is released only after logical cleanup finishes.",
+    },
+    typeHost: {
+      id: "communities.hosted.typeHost",
+      defaultMessage: "Type the exact host",
+    },
+    acknowledge: {
+      id: "communities.hosted.acknowledge",
+      defaultMessage:
+        "I understand this cannot be canceled and deletion continues after acceptance.",
+    },
+    chooseOrgAddress: {
+      id: "communities.hosted.chooseOrgAddress",
+      defaultMessage: "Choose the organization and the community’s address.",
+    },
+    chooseAddress: {
+      id: "communities.hosted.chooseAddress",
+      defaultMessage: "Choose your community’s address.",
+    },
+    organization: {
+      id: "communities.hosted.organization",
+      defaultMessage: "Organization",
+    },
+    hostAvailable: {
+      id: "communities.hosted.hostAvailable",
+      defaultMessage: "{host} is available.",
+    },
+    transferDescription: {
+      id: "communities.hosted.transferDescription",
+      defaultMessage:
+        "Transfer {name} to another person. You become a regular member. The recipient needs a connected Colmenis identity first, and this can’t be undone.",
+    },
+    recipient: {
+      id: "communities.hosted.recipient",
+      defaultMessage: "Recipient npub",
+    },
+    invalidNpub: {
+      id: "communities.hosted.invalidNpub",
+      defaultMessage: "Enter a valid npub that starts with npub1.",
+    },
+  }),
+);
+
 const card = "mt-6 rounded-xl border border-default p-5";
 const sectionClassName = "mt-section-gap";
-const refreshFailure =
-  "The change was saved, but the list could not be refreshed.";
-const npub = (hex?: string | null) => (hex ? npubEncode(hex) : "Unavailable");
-/** D63: shown when the account may create a community in no organization. */
-const NO_ORGANIZATION_TO_CREATE_IN =
-  "Only owners and admins of an organization with room for more communities can create one.";
+const refreshFailure = () =>
+  activeIntl().formatMessage(messages.refreshFailure);
+const npub = (hex?: string | null) =>
+  hex ? npubEncode(hex) : activeIntl().formatMessage(messages.unavailable);
 /** The longest community slug of an organization (contract §6). */
 const MAX_ORGANIZATION_SLUG = 32;
 const message = (reason: unknown) =>
@@ -123,6 +582,7 @@ export function HostedCommunities({
   /** Explicit dismissal or completion retires the caller's creation intent. */
   onCreateClose?: (() => void) | undefined;
 }) {
+  const intl = activeIntl();
   const activeRef = useRef(active);
   activeRef.current = active;
   const [auth, setAuth] = useState<Account | null>();
@@ -191,8 +651,9 @@ export function HostedCommunities({
         setDeletionNotice("");
       }
       if (!current.error?.setup_needed)
-        check(current, "Could not load the connected Colmenis identity.");
-      if (!list.error?.setup_needed) check(list, "Could not load communities.");
+        check(current, activeIntl().formatMessage(messages.identityLoadFailed));
+      if (!list.error?.setup_needed)
+        check(list, activeIntl().formatMessage(messages.listLoadFailed));
       setIdentityLoadFailed(false);
       const nextIdentity = current.identity ?? null;
       const nextOwner = boundKey(nextIdentity);
@@ -252,9 +713,14 @@ export function HostedCommunities({
                   if (acceptedDeletions.current.size === 0)
                     setDeletionNotice("");
                   setError(
-                    `Deletion of ${accepted.request.host} stopped. This community is not being deleted.`,
+                    activeIntl().formatMessage(messages.deletionStopped, {
+                      host: accepted.request.host,
+                    }),
                   );
-                } else setError("Couldn't check deletion status.");
+                } else
+                  setError(
+                    activeIntl().formatMessage(messages.statusCheckFailed),
+                  );
               }
             }
             if (at !== generation.current || !activeRef.current()) return null;
@@ -283,7 +749,7 @@ export function HostedCommunities({
       setCommunities((list) =>
         list.filter((item) => item.id !== pending.request.community_id),
       );
-      setDeletionNotice("Deletion started");
+      setDeletionNotice(activeIntl().formatMessage(messages.deletionStarted));
       setError("");
       return true;
     },
@@ -360,7 +826,9 @@ export function HostedCommunities({
       (reason) =>
         at === generation.current &&
         setError(
-          `${refreshFailure} ${message(reason)} Use Refresh to try again.`,
+          activeIntl().formatMessage(messages.refreshFailed, {
+            reason: message(reason),
+          }),
         ),
     );
   };
@@ -403,12 +871,12 @@ export function HostedCommunities({
         stored.backend_origin !== api.origin() ||
         boundKey(snapshot.identity) !== pending.owner_pubkey
       )
-        throw new Error(
-          "This deletion request no longer matches the current account. Sign in with the original account to check its status.",
-        );
+        throw new Error(activeIntl().formatMessage(messages.requestMismatch));
       setAuth(currentAuth);
       if (currentAuth?.capabilities?.can_delete_colmenis_communities !== true)
-        throw new Error("Community deletion is no longer available.");
+        throw new Error(
+          activeIntl().formatMessage(messages.deletionUnavailable),
+        );
       await settleDeletion(pending, at, () =>
         api.admitDeletion(pending.request, "recovery"),
       );
@@ -427,8 +895,8 @@ export function HostedCommunities({
     <IconButton
       variant="ghost"
       size="sm"
-      aria-label="Refresh"
-      title="Refresh"
+      aria-label={intl.formatMessage(messages.refresh)}
+      title={intl.formatMessage(messages.refresh)}
       icon={<ArrowsClockwiseIcon aria-hidden="true" />}
       loading={action === "refresh"}
       disabled={busy}
@@ -455,7 +923,7 @@ export function HostedCommunities({
         (snapshot) => {
           if (snapshot && at === generation.current)
             setError((current) =>
-              !loaded || current.startsWith(refreshFailure) ? "" : current,
+              !loaded || current.startsWith(refreshFailure()) ? "" : current,
             );
         },
         (reason) => {
@@ -494,12 +962,12 @@ export function HostedCommunities({
   const ready = bound !== null && bound === local;
   const connected = Boolean(auth) && ready && !identityLoadFailed;
   const connectedMark = connected ? (
-    <Tooltip content="This Builderlab account is connected to this device’s Colmenis identity.">
+    <Tooltip content={intl.formatMessage(messages.connectedTip)}>
       <span
         // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users need the connection description too.
         tabIndex={0}
         role="img"
-        aria-label="Colmenis identity connected"
+        aria-label={intl.formatMessage(messages.connectedLabel)}
         className="flex size-8 shrink-0 items-center justify-center rounded-full bg-affordance-success"
       >
         <CheckIcon size={16} aria-hidden="true" color="var(--icon-success)" />
@@ -529,7 +997,7 @@ export function HostedCommunities({
   const bind = async () => {
     const reply = check(
       await api.call("bind"),
-      "Could not connect the Colmenis identity.",
+      intl.formatMessage(messages.bindFailed),
     );
     setIdentity(reply.identity ?? null);
     await settle();
@@ -554,7 +1022,8 @@ export function HostedCommunities({
             kind: "filled",
             items: shown.map((community, index) => ({
               key: community.id ?? String(index),
-              label: community.name ?? "Untitled",
+              label:
+                community.name ?? activeIntl().formatMessage(messages.untitled),
             })),
           }
         : { kind: "empty" },
@@ -583,13 +1052,17 @@ export function HostedCommunities({
 
   const identityControls = auth ? (
     <>
-      {!sharedSignIn && <InlineHeader title="Account" />}
+      {!sharedSignIn && (
+        <InlineHeader title={intl.formatMessage(messages.account)} />
+      )}
       <SettingsGroup layout="form">
         {!sharedSignIn && (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="m-0 text-label">
-                {auth.name || auth.email || "Builderlab account"}
+                {auth.name ||
+                  auth.email ||
+                  intl.formatMessage(messages.builderlabAccount)}
               </p>
               {auth.name && auth.email && (
                 <p className="m-0 text-body-sm text-muted">{auth.email}</p>
@@ -611,7 +1084,8 @@ export function HostedCommunities({
                 })
               }
             >
-              <SignOutIcon aria-hidden="true" /> Sign out
+              <SignOutIcon aria-hidden="true" />{" "}
+              {intl.formatMessage(messages.signOut)}
             </Button>
           </div>
         )}
@@ -619,8 +1093,8 @@ export function HostedCommunities({
           identityLoadFailed ? null : (
             <div className="space-y-3">
               <InlineHeader
-                title="Link this account to your Colmenis identity"
-                subtitle="This Builderlab account isn’t linked to a Colmenis identity yet. Connect this device’s key to create and own communities under it — Colmenis signs a one-time challenge locally. Connecting shares the signed proof and your public identity."
+                title={intl.formatMessage(messages.linkTitle)}
+                subtitle={intl.formatMessage(messages.linkSubtitle)}
               />
               <Button
                 variant="primary"
@@ -628,40 +1102,49 @@ export function HostedCommunities({
                 disabled={busy}
                 onClick={() => void run("bind", bind)}
               >
-                Connect Colmenis identity
+                {" "}
+                {intl.formatMessage(messages.connectIdentity)}
               </Button>
             </div>
           )
         ) : local === undefined && bound ? (
           <p role="status" className="space-y-3">
-            Checking this device’s Colmenis identity…
+            {" "}
+            {intl.formatMessage(messages.checkingIdentity)}
           </p>
         ) : local === null && bound ? (
           <div className="space-y-3">
             <p role="alert" className="error m-0">
-              Could not read this device’s Colmenis identity, so community
-              actions are paused.
+              {" "}
+              {intl.formatMessage(messages.cannotReadIdentity)}
             </p>
             <div className="mt-3">
-              <Button onClick={loadLocal}>Try again</Button>
+              <Button onClick={loadLocal}>
+                {intl.formatMessage(messages.tryAgain)}
+              </Button>
             </div>
           </div>
         ) : mismatch ? (
-          <section className="space-y-3" aria-label="Identity mismatch">
+          <section
+            className="space-y-3"
+            aria-label={intl.formatMessage(messages.mismatchLabel)}
+          >
             <InlineHeader
               icon={<WarningCircleIcon size={16} aria-hidden="true" />}
-              title="This account is connected to a different Colmenis identity"
+              title={intl.formatMessage(messages.mismatchTitle)}
             />
             <p className="text-body-sm text-muted">
-              Your Builderlab account is linked to another Colmenis key.
-              Creating communities and copying addresses are paused until the
-              identities match. To keep the account’s key, sign in to Colmenis
-              on this device with that key instead of switching.
+              {" "}
+              {intl.formatMessage(messages.mismatchBody)}
             </p>
             <dl className="text-body-sm">
-              <dt className="text-muted">Account uses</dt>
+              <dt className="text-muted">
+                {intl.formatMessage(messages.accountUses)}
+              </dt>
               <dd className="m-0 break-all font-mono">{npub(bound)}</dd>
-              <dt className="mt-2 text-muted">This device</dt>
+              <dt className="mt-2 text-muted">
+                {intl.formatMessage(messages.thisDevice)}
+              </dt>
               <dd className="m-0 break-all font-mono">{npub(local)}</dd>
             </dl>
             <Button
@@ -669,17 +1152,16 @@ export function HostedCommunities({
               disabled={busy || !local}
               onClick={() =>
                 setConfirm({
-                  title: "Switch to this device’s identity?",
+                  title: intl.formatMessage(messages.switchTitle),
                   // kgoose revokes an unlinked key: binding it again answers 409.
                   // The client can't tell whether this device's key already was.
-                  description:
-                    "The key your account uses now will be permanently unlinked. It can never be linked to a Builderlab account again. If this device’s key was unlinked before, Builderlab refuses it too, and your account is left with no key.",
-                  action: "Switch identity",
+                  description: intl.formatMessage(messages.switchBody),
+                  action: intl.formatMessage(messages.switchAction),
                   caution: "permanent",
                   run: async () => {
                     check(
                       await api.call("unbind"),
-                      "Could not release the previously connected Colmenis identity.",
+                      intl.formatMessage(messages.unbindFailed),
                     );
                     setPendingDeletion(null);
                     // Unbound is a valid resting state; Connect recovers it.
@@ -692,14 +1174,15 @@ export function HostedCommunities({
                 })
               }
             >
-              Switch to this device’s identity
+              {" "}
+              {intl.formatMessage(messages.switchButton)}
             </Button>
           </section>
         ) : sharedSignIn ? null : (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="m-0 flex min-w-0 flex-wrap items-center gap-2 text-body-sm">
-              <CheckCircleIcon size={16} aria-hidden="true" />
-              Colmenis identity connected{" "}
+              <CheckCircleIcon size={16} aria-hidden="true" />{" "}
+              {intl.formatMessage(messages.connectedLabel)}{" "}
               <span className="break-all font-mono text-muted">
                 {npub(bound)}
               </span>
@@ -720,7 +1203,7 @@ export function HostedCommunities({
     ) ?? [];
   const createRefusal = organizationModel
     ? creatable.length === 0
-      ? NO_ORGANIZATION_TO_CREATE_IN
+      ? intl.formatMessage(messages.noOrganization)
       : null
     : quotaState?.canCreate === false
       ? quotaLimitMessage(quotaState.limit)
@@ -742,19 +1225,20 @@ export function HostedCommunities({
       <ManagementHeader
         navigation={navigation}
         id="hosted-communities-title"
-        title="Communities"
+        title={intl.formatMessage(messages.communities)}
         align="end"
         actions={
           <Button
             ref={createTrigger}
             variant="prominent"
-            aria-label="Create community"
+            aria-label={intl.formatMessage(messages.createCommunity)}
             disabled={!auth || !ready || busy || createRefusal !== null}
             onClick={() => {
               if (activeRef.current()) setCreateOpen(true);
             }}
           >
-            Create
+            {" "}
+            {intl.formatMessage(messages.create)}
           </Button>
         }
       />
@@ -765,15 +1249,15 @@ export function HostedCommunities({
             ? []
             : [
                 {
-                  label: "Colmenis identity",
+                  label: intl.formatMessage(messages.factIdentity),
                   value:
                     auth === undefined || (auth && local === undefined)
                       ? "…"
                       : error || mismatch || identityLoadFailed
-                        ? "Needs attention"
+                        ? intl.formatMessage(messages.needsAttention)
                         : ready
-                          ? "Connected"
-                          : "Not connected",
+                          ? intl.formatMessage(messages.connected)
+                          : intl.formatMessage(messages.notConnected),
                 },
               ]),
         ]}
@@ -808,8 +1292,8 @@ export function HostedCommunities({
               size={16}
               aria-hidden="true"
               className="motion-safe:animate-spin"
-            />
-            Checking sign-in…
+            />{" "}
+            {intl.formatMessage(messages.checkingSignIn)}
           </p>
         ) : !auth ? (
           sharedSignIn ? (
@@ -819,14 +1303,15 @@ export function HostedCommunities({
                 disabled={busy}
                 onClick={() => void retryAuth()}
               >
-                Try again
+                {" "}
+                {intl.formatMessage(messages.tryAgain)}
               </Button>
             </div>
           ) : (
             <EmptyState
               icon={<GlobeIcon />}
-              title="Sign in to manage hosted communities"
-              description="Sign in through your browser to manage Builderlab hosting. The rest of Colmenis works without a Builderlab account."
+              title={intl.formatMessage(messages.signInTitle)}
+              description={intl.formatMessage(messages.signInBody)}
               action={
                 <>
                   <Button
@@ -842,12 +1327,12 @@ export function HostedCommunities({
                       })
                     }
                   >
-                    <ArrowSquareOutIcon size={18} aria-hidden="true" /> Sign in
-                    with Builderlab
+                    <ArrowSquareOutIcon size={18} aria-hidden="true" />{" "}
+                    {intl.formatMessage(messages.signInWith)}
                   </Button>
                   {action === "login" && (
                     <Button onClick={() => loginAbort.current?.abort()}>
-                      Cancel
+                      {intl.formatMessage(messages.cancel)}
                     </Button>
                   )}
                 </>
@@ -863,19 +1348,19 @@ export function HostedCommunities({
             )}
             {pendingDeletion && (
               <div className={card}>
-                <p className="m-0 text-label">Deletion status is unknown</p>
+                <p className="m-0 text-label">
+                  {intl.formatMessage(messages.unknownStatus)}
+                </p>
                 <p className="text-body-sm text-muted">
-                  Colmenis will not check automatically. Use Check deletion
-                  status when deletion is available. This resends the same
-                  request UUID, which may admit the original intent; a failed
-                  check does not prove the earlier request was never accepted.
+                  {" "}
+                  {intl.formatMessage(messages.unknownBody)}
                 </p>
                 <p className="break-all font-mono text-body-sm">
                   {pendingDeletion.request.host}
                 </p>
                 <p className="text-body-sm text-muted">
-                  If this remains uncertain, contact support and include this
-                  Request UUID:
+                  {" "}
+                  {intl.formatMessage(messages.unknownContact)}
                 </p>
                 <p className="select-all break-all font-mono text-body-sm">
                   {pendingDeletion.request.request_id}
@@ -887,40 +1372,32 @@ export function HostedCommunities({
                     disabled={busy || !deletionEnabled || !ready}
                     onClick={() => void checkPendingDeletion(pendingDeletion)}
                   >
-                    Check deletion status
+                    {" "}
+                    {intl.formatMessage(messages.checkStatus)}
                   </Button>
                 </div>
                 {!deletionEnabled && (
                   <p className="text-body-sm text-muted">
-                    Community deletion is unavailable right now, so this request
-                    can't be checked. It stays saved on this device.
+                    {" "}
+                    {intl.formatMessage(messages.deletionOff)}
                   </p>
                 )}
               </div>
             )}
             {deletionEnabled && blockedOwner && (
               <p role="status" className={`${card} text-body-sm`}>
-                {blockedOwner === bound ? (
-                  <>
-                    This identity has a deletion request saved from a different
-                    app address on this device. It can't be checked here, so
-                    contact support before starting another deletion.
-                  </>
-                ) : (
-                  <>
-                    A deletion request from {npub(blockedOwner)} is still
-                    pending on this device. Switch to that Colmenis identity and
-                    use Check deletion status before starting another deletion
-                    here. If you no longer have that identity, contact support.
-                  </>
-                )}
+                {blockedOwner === bound
+                  ? intl.formatMessage(messages.blockedHere)
+                  : intl.formatMessage(messages.blockedOther, {
+                      npub: npub(blockedOwner),
+                    })}
               </p>
             )}
             {communities.length > 0 && (
               <div className="flex flex-col gap-3">
                 <Tabs<"active" | "archived">
                   variant="capsule"
-                  label="Community status"
+                  label={intl.formatMessage(messages.statusLabel)}
                   trailingAction={
                     <div className="flex w-full min-w-0 items-center gap-2 self-end sm:w-auto">
                       {refreshAction}
@@ -928,8 +1405,8 @@ export function HostedCommunities({
                       <div className="min-w-0 flex-1 sm:w-60">
                         <SearchField
                           variant="capsule"
-                          label="Search communities"
-                          placeholder="Search"
+                          label={intl.formatMessage(messages.searchLabel)}
+                          placeholder={intl.formatMessage(messages.search)}
                           value={listQuery}
                           onValueChange={(value) => {
                             if (active()) setListQuery(value);
@@ -939,8 +1416,14 @@ export function HostedCommunities({
                     </div>
                   }
                   items={[
-                    { value: "active", label: "Active" },
-                    { value: "archived", label: "Archived" },
+                    {
+                      value: "active",
+                      label: intl.formatMessage(messages.active),
+                    },
+                    {
+                      value: "archived",
+                      label: intl.formatMessage(messages.archived),
+                    },
                   ]}
                   value={listTab}
                   onValueChange={(value) => {
@@ -965,21 +1448,25 @@ export function HostedCommunities({
                         {rows.length === 0 && (
                           <p className="py-12 text-center text-body-sm text-secondary">
                             {needle
-                              ? "No communities match your search."
+                              ? intl.formatMessage(messages.noMatch)
                               : panel === "archived"
-                                ? "No archived communities."
-                                : "No active communities."}
+                                ? intl.formatMessage(messages.noArchived)
+                                : intl.formatMessage(messages.noActive)}
                           </p>
                         )}
                         <ul
                           className="m-0 list-none p-0"
-                          aria-label={`${panel === "active" ? "Active" : "Archived"} communities`}
+                          aria-label={intl.formatMessage(
+                            panel === "active"
+                              ? messages.activeCommunities
+                              : messages.archivedCommunities,
+                          )}
                         >
                           {rows.map((community, index) => {
                             const name =
                               community.name ??
                               community.slug ??
-                              "Hosted community";
+                              intl.formatMessage(messages.hosted);
                             const url = relayUrl(community);
                             const archived = Boolean(community.archived_at);
                             const deletionPending =
@@ -997,7 +1484,13 @@ export function HostedCommunities({
                                   icon={<GlobeIcon size={20} />}
                                   title={name}
                                   detail={url ?? undefined}
-                                  status={archived ? "Archived" : undefined}
+                                  status={
+                                    archived
+                                      ? intl.formatMessage(
+                                          messages.archivedStatus,
+                                        )
+                                      : undefined
+                                  }
                                   actions={
                                     <>
                                       <MenuRoot>
@@ -1019,21 +1512,30 @@ export function HostedCommunities({
                                               variant="bare"
                                               size="sm"
                                               shape="row-end"
-                                              aria-label={`More actions for ${name}`}
+                                              aria-label={intl.formatMessage(
+                                                messages.moreActions,
+                                                { name },
+                                              )}
                                               icon={<DotsThreeIcon size={18} />}
                                             />
                                           }
                                         />
                                         <MenuPopup
                                           align="end"
-                                          aria-label={`More actions for ${name}`}
+                                          aria-label={intl.formatMessage(
+                                            messages.moreActions,
+                                            { name },
+                                          )}
                                         >
                                           {!archived && url && ready && (
                                             <MenuItem
                                               disabled={busy}
                                               onClick={() => void copy(url)}
                                             >
-                                              Copy address
+                                              {" "}
+                                              {intl.formatMessage(
+                                                messages.copyAddress,
+                                              )}
                                             </MenuItem>
                                           )}
                                           {archived ? (
@@ -1046,15 +1548,26 @@ export function HostedCommunities({
                                                 }
                                                 onClick={() =>
                                                   setConfirm({
-                                                    title: `Unarchive ${name}?`,
+                                                    title: intl.formatMessage(
+                                                      messages.unarchiveTitle,
+                                                      {
+                                                        name,
+                                                      },
+                                                    ),
                                                     description:
-                                                      "This address will become connectable again. Connections closed during archival will not reconnect automatically.",
-                                                    action: "Unarchive",
+                                                      intl.formatMessage(
+                                                        messages.unarchiveBody,
+                                                      ),
+                                                    action: intl.formatMessage(
+                                                      messages.unarchive,
+                                                    ),
                                                     run: () =>
                                                       mutate(
                                                         "unarchive",
                                                         community,
-                                                        "Could not unarchive the community.",
+                                                        intl.formatMessage(
+                                                          messages.unarchiveFailed,
+                                                        ),
                                                       ),
                                                   })
                                                 }
@@ -1065,7 +1578,9 @@ export function HostedCommunities({
                                                     aria-hidden="true"
                                                   />
                                                 </MenuIcon>{" "}
-                                                Unarchive
+                                                {intl.formatMessage(
+                                                  messages.unarchive,
+                                                )}
                                               </MenuItem>
                                               {deletionEnabled &&
                                                 ready &&
@@ -1090,7 +1605,9 @@ export function HostedCommunities({
                                                         aria-hidden="true"
                                                       />
                                                     </MenuIcon>{" "}
-                                                    Delete
+                                                    {intl.formatMessage(
+                                                      messages.delete,
+                                                    )}
                                                   </MenuItem>
                                                 )}
                                             </>
@@ -1108,22 +1625,33 @@ export function HostedCommunities({
                                                     aria-hidden="true"
                                                   />
                                                 </MenuIcon>{" "}
-                                                Transfer ownership
+                                                {intl.formatMessage(
+                                                  messages.transferOwnership,
+                                                )}
                                               </MenuItem>
                                               <MenuItem
                                                 disabled={busy || !community.id}
                                                 onClick={() =>
                                                   setConfirm({
-                                                    title: `Archive ${name}?`,
+                                                    title: intl.formatMessage(
+                                                      messages.archiveTitle,
+                                                      { name },
+                                                    ),
                                                     description:
-                                                      "New and existing connections stop and the address stays reserved. Archiving can’t be undone from here without unarchiving, and the community keeps counting toward your quota — it isn’t deleted.",
-                                                    action: "Archive",
+                                                      intl.formatMessage(
+                                                        messages.archiveBody,
+                                                      ),
+                                                    action: intl.formatMessage(
+                                                      messages.archive,
+                                                    ),
                                                     caution: "guarded",
                                                     run: () =>
                                                       mutate(
                                                         "archive",
                                                         community,
-                                                        "Could not archive the community.",
+                                                        intl.formatMessage(
+                                                          messages.archiveFailed,
+                                                        ),
                                                       ),
                                                   })
                                                 }
@@ -1134,7 +1662,9 @@ export function HostedCommunities({
                                                     aria-hidden="true"
                                                   />
                                                 </MenuIcon>{" "}
-                                                Archive
+                                                {intl.formatMessage(
+                                                  messages.archive,
+                                                )}
                                               </MenuItem>
                                             </>
                                           )}
@@ -1167,19 +1697,19 @@ export function HostedCommunities({
                 }
                 initialFocus={false}
                 finalFocus={false}
-                aria-label="Community address"
+                aria-label={intl.formatMessage(messages.addressLabel)}
               >
                 {shown?.copied && (
                   <p role="status" className="m-0 text-body-sm text-muted">
-                    Address copied. To join, open the community picker and
-                    choose Join a community.
+                    {" "}
+                    {intl.formatMessage(messages.addressCopied)}
                   </p>
                 )}
                 {shown && !shown.copied && (
                   <div role="alert" className="text-body-sm">
                     <p className="m-0">
-                      Couldn’t copy the address. Copy it manually, then open the
-                      community picker and choose Join a community:
+                      {" "}
+                      {intl.formatMessage(messages.copyFailed)}
                     </p>
                     <p className="m-0 select-all break-all font-mono">
                       {shown.url}
@@ -1189,7 +1719,8 @@ export function HostedCommunities({
                         disabled={busy || !ready}
                         onClick={() => void copy(shown.url)}
                       >
-                        Try copying again
+                        {" "}
+                        {intl.formatMessage(messages.copyAgain)}
                       </Button>
                     </div>
                   </div>
@@ -1204,7 +1735,10 @@ export function HostedCommunities({
               }}
               quotaLabel={
                 quotaState && !organizationModel
-                  ? `${quotaState.used} of ${quotaState.limit} communities used`
+                  ? intl.formatMessage(messages.quotaUsed, {
+                      used: quotaState.used,
+                      limit: quotaState.limit,
+                    })
                   : null
               }
               failure={failure}
@@ -1233,7 +1767,7 @@ export function HostedCommunities({
                           idempotency_key: key,
                         })
                       : await api.call("create", { name }),
-                    "Could not create the community.",
+                    intl.formatMessage(messages.createFailed),
                     organizationModel ? undefined : quotaState?.limit,
                   );
                   if (intent) createKeys.current.delete(intent);
@@ -1269,7 +1803,7 @@ export function HostedCommunities({
             const occupied = readPendingDeletion();
             if (blockedOwner && !occupied) {
               setBlockedOwner(null);
-              setError("Try again.");
+              setError(intl.formatMessage(messages.tryAgainPeriod));
               return;
             }
             if (blockedOwner || occupied) {
@@ -1278,15 +1812,15 @@ export function HostedCommunities({
                 occupied.backend_origin === api.origin()
               ) {
                 setPendingDeletion(occupied);
-                setError(
-                  "Deletion was not sent. This identity already has a pending deletion request. Use Check deletion status.",
-                );
+                setError(intl.formatMessage(messages.notSentPending));
               } else if (occupied) {
                 setBlockedOwner(occupied.owner_pubkey);
                 setError(
                   occupied.owner_pubkey === bound
-                    ? "Deletion was not sent. This identity has a deletion request saved from a different app address on this device. Contact support before starting another deletion."
-                    : `Deletion was not sent. A deletion request from ${npub(occupied.owner_pubkey)} is already pending on this device.`,
+                    ? intl.formatMessage(messages.notSentOtherApp)
+                    : intl.formatMessage(messages.notSentOtherIdentity, {
+                        npub: npub(occupied.owner_pubkey),
+                      }),
                 );
               }
               return;
@@ -1302,9 +1836,7 @@ export function HostedCommunities({
                 stored.backend_origin === api.origin()
               )
                 setPendingDeletion(stored);
-              setError(
-                "Deletion was not sent because its recovery record could not be saved.",
-              );
+              setError(intl.formatMessage(messages.notSentRecord));
               return;
             }
             setPendingDeletion(pending);
@@ -1333,7 +1865,7 @@ export function HostedCommunities({
                 disabled={busy}
                 onClick={() => setConfirm(null)}
               >
-                Cancel
+                {intl.formatMessage(messages.cancel)}
               </Button>
               <Button
                 ref={proceed}
@@ -1355,7 +1887,11 @@ export function HostedCommunities({
       )}
       {transfer && (
         <TransferDialog
-          name={transfer.name ?? transfer.slug ?? "this community"}
+          name={
+            transfer.name ??
+            transfer.slug ??
+            intl.formatMessage(messages.thisCommunity)
+          }
           busy={busy}
           failure={failure}
           close={() => setTransfer(null)}
@@ -1368,10 +1904,10 @@ export function HostedCommunities({
               if (reply.error?.code === "limit_reached")
                 throw new ApiFailure(
                   "limit_reached",
-                  "The recipient has reached their community limit.",
+                  intl.formatMessage(messages.recipientLimit),
                   reply.correlation_id,
                 );
-              check(reply, "Could not transfer ownership.");
+              check(reply, intl.formatMessage(messages.transferFailed));
               // The community is no longer owned; drop it before refreshing.
               setCommunities((list) =>
                 list.filter((item) => item.id !== transfer.id),
@@ -1398,11 +1934,15 @@ function DeleteCommunityDialog({
   close(): void;
   onDelete(): void;
 }) {
+  const intl = activeIntl();
   const hostInput = useRef<HTMLInputElement>(null);
   const [host, setHost] = useState("");
   const [acknowledged, setAcknowledged] = useState(false);
   const expected = community.normalized_host ?? "";
-  const name = community.name ?? community.slug ?? "this community";
+  const name =
+    community.name ??
+    community.slug ??
+    intl.formatMessage(messages.thisCommunity);
   const confirmed = host === expected && acknowledged;
   return (
     <Dialog
@@ -1410,13 +1950,14 @@ function DeleteCommunityDialog({
       onOpenChange={(open) => !open && close()}
       size="compact"
       initialFocus={hostInput}
-      title={`Permanently delete ${name}?`}
-      description="This starts an irreversible deletion."
+      title={intl.formatMessage(messages.deleteTitle, { name })}
+      description={intl.formatMessage(messages.deleteDescription)}
       preventClose={pending}
       actions={
         <>
+          {" "}
           <Button disabled={pending} onClick={close}>
-            Cancel
+            {intl.formatMessage(messages.cancel)}
           </Button>
           <Button
             variant="prominent"
@@ -1424,18 +1965,15 @@ function DeleteCommunityDialog({
             disabled={!confirmed || pending}
             onClick={onDelete}
           >
-            Start deletion
+            {" "}
+            {intl.formatMessage(messages.startDeletion)}
           </Button>
         </>
       }
     >
       <div className="space-y-4 text-body-sm">
-        <p className="m-0">
-          This request cannot be canceled by an owner. All community content
-          will be deleted eventually, the host stays permanently reserved, and
-          your quota slot is released only after logical cleanup finishes.
-        </p>
-        <Field label="Type the exact host">
+        <p className="m-0"> {intl.formatMessage(messages.deleteWarning)}</p>
+        <Field label={intl.formatMessage(messages.typeHost)}>
           <Input
             ref={hostInput}
             autoComplete="off"
@@ -1448,7 +1986,7 @@ function DeleteCommunityDialog({
         <Checkbox
           checked={acknowledged}
           onCheckedChange={(checked) => setAcknowledged(checked === true)}
-          label="I understand this cannot be canceled and deletion continues after acceptance."
+          label={intl.formatMessage(messages.acknowledge)}
         />
         {failure}
       </div>
@@ -1483,6 +2021,7 @@ function CreateCommunity({
   creating: boolean;
   onCreate(name: string, organization?: string): Promise<boolean>;
 }) {
+  const intl = activeIntl();
   const formId = useId();
   const addressInput = useRef<HTMLInputElement>(null);
   const deferredFocus = useRef<Element | null>(null);
@@ -1511,7 +2050,7 @@ function CreateCommunity({
         return Boolean(
           check(
             await api.call("availability", { name }),
-            "Could not check that address.",
+            activeIntl().formatMessage(messages.availabilityFailed),
           ).available,
         );
       const reply = check(
@@ -1519,7 +2058,7 @@ function CreateCommunity({
           organization_id: organization,
           slug: name,
         }),
-        "Could not check that address.",
+        activeIntl().formatMessage(messages.availabilityFailed),
       );
       if (typeof reply.host === "string")
         setNamed({ key: `${organization}/${name}`, host: reply.host });
@@ -1553,11 +2092,11 @@ function CreateCommunity({
         return input ?? false;
       }}
       preventClose={creating}
-      title="Create community"
+      title={intl.formatMessage(messages.createCommunity)}
       description={
         organizations && organizations.length > 1
-          ? "Choose the organization and the community’s address."
-          : "Choose your community’s address."
+          ? intl.formatMessage(messages.chooseOrgAddress)
+          : intl.formatMessage(messages.chooseAddress)
       }
       leadingActions={
         quotaLabel && (
@@ -1574,17 +2113,17 @@ function CreateCommunity({
               close();
             }}
           >
-            Cancel
+            {intl.formatMessage(messages.cancel)}
           </Button>
           <Button
             type="submit"
             form={formId}
             variant="prominent"
-            aria-label="Create community"
+            aria-label={intl.formatMessage(messages.createCommunity)}
             loading={creating}
             disabled={!address.ready || busy}
           >
-            Create
+            {intl.formatMessage(messages.create)}
           </Button>
         </>
       }
@@ -1607,7 +2146,7 @@ function CreateCommunity({
         {atLimit && <p className="m-0 text-body-sm text-muted">{atLimit}</p>}
         {organizations && organizations.length > 1 && organization && (
           <Select
-            label="Organization"
+            label={intl.formatMessage(messages.organization)}
             value={organization}
             disabled={busy}
             onValueChange={setChosen}
@@ -1629,7 +2168,9 @@ function CreateCommunity({
           {...(organization
             ? {
                 suffix: null,
-                available: host ? `${host} is available.` : undefined,
+                available: host
+                  ? intl.formatMessage(messages.hostAvailable, { host })
+                  : undefined,
               }
             : {})}
         />
@@ -1651,6 +2192,7 @@ function TransferDialog({
   close(): void;
   onTransfer(npub: string): void;
 }) {
+  const intl = activeIntl();
   const recipientInput = useRef<HTMLInputElement>(null);
   const [recipient, setRecipient] = useState("");
   const valid = /^npub1[02-9ac-hj-np-z]{58}$/.test(recipient);
@@ -1660,12 +2202,13 @@ function TransferDialog({
       onOpenChange={(open) => !open && close()}
       preventClose={busy}
       initialFocus={recipientInput}
-      title="Transfer ownership"
-      description={`Transfer ${name} to another person. You become a regular member. The recipient needs a connected Colmenis identity first, and this can’t be undone.`}
+      title={intl.formatMessage(messages.transferOwnership)}
+      description={intl.formatMessage(messages.transferDescription, { name })}
       actions={
         <>
+          {" "}
           <Button disabled={busy} onClick={close}>
-            Cancel
+            {intl.formatMessage(messages.cancel)}
           </Button>
           <Button
             variant="destructive"
@@ -1673,17 +2216,18 @@ function TransferDialog({
             disabled={!valid}
             onClick={() => onTransfer(recipient)}
           >
-            Transfer ownership
+            {" "}
+            {intl.formatMessage(messages.transferOwnership)}
           </Button>
         </>
       }
     >
       <Field
-        label="Recipient npub"
+        label={intl.formatMessage(messages.recipient)}
         invalid={Boolean(recipient) && !valid}
         error={
           recipient && !valid
-            ? "Enter a valid npub that starts with npub1."
+            ? intl.formatMessage(messages.invalidNpub)
             : undefined
         }
       >

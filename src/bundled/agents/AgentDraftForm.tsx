@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
 import {
   draftChanges,
   draftFormOf,
@@ -20,8 +23,124 @@ import { Textarea } from "../../shared/design-system/ui/Textarea";
 
 const message = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
-const effortLabel = (id: string) =>
-  id === "xhigh" ? "Extra high" : `${id.charAt(0).toUpperCase()}${id.slice(1)}`;
+const messages = plain(
+  defineMessages({
+    effortXhigh: {
+      id: "agentCreation.draft.effort.xhigh",
+      defaultMessage: "Extra high",
+    },
+    effortLow: { id: "agentCreation.draft.effort.low", defaultMessage: "Low" },
+    effortMedium: {
+      id: "agentCreation.draft.effort.medium",
+      defaultMessage: "Medium",
+    },
+    effortHigh: {
+      id: "agentCreation.draft.effort.high",
+      defaultMessage: "High",
+    },
+    cost: {
+      id: "agentCreation.draft.cost",
+      defaultMessage:
+        "{tier, select, low {low cost} medium {medium cost} high {high cost} other {{tier} cost}}",
+    },
+    unavailable: {
+      id: "agentCreation.draft.unavailable",
+      defaultMessage: "Not available right now",
+    },
+    loadingModels: {
+      id: "agentCreation.draft.loadingModels",
+      defaultMessage: "Loading the models this community offers.",
+    },
+    modelsFailed: {
+      id: "agentCreation.draft.modelsFailed",
+      defaultMessage:
+        "The models could not be loaded, so the proposal cannot be accepted yet.",
+    },
+    chooseModelFirst: {
+      id: "agentCreation.draft.chooseModelFirst",
+      defaultMessage: "Choose a model.",
+    },
+    saved: {
+      id: "agentCreation.draft.saved",
+      defaultMessage:
+        "Saved. The proposal keeps these edits until you accept it.",
+    },
+    forYou: {
+      id: "agentCreation.draft.forYou",
+      defaultMessage: "{name} is creating this agent for you.",
+    },
+    byAgent: {
+      id: "agentCreation.draft.byAgent",
+      defaultMessage: "{name}, your agent, proposed this agent.",
+    },
+    description: {
+      id: "agentCreation.draft.description",
+      defaultMessage: "{who} Nothing is created until you accept.",
+    },
+    close: { id: "agentCreation.draft.close", defaultMessage: "Close" },
+    reject: { id: "agentCreation.draft.reject", defaultMessage: "Reject" },
+    save: { id: "agentCreation.draft.save", defaultMessage: "Save" },
+    accept: { id: "agentCreation.draft.accept", defaultMessage: "Accept" },
+    community: {
+      id: "agentCreation.draft.community",
+      defaultMessage: "Community",
+    },
+    unknown: { id: "agentCreation.draft.unknown", defaultMessage: "Unknown" },
+    requestedBy: {
+      id: "agentCreation.draft.requestedBy",
+      defaultMessage: "Requested by",
+    },
+    forYouSuffix: {
+      id: "agentCreation.draft.forYouSuffix",
+      defaultMessage: ", for you",
+    },
+    name: { id: "agentCreation.draft.name", defaultMessage: "Name" },
+    purpose: { id: "agentCreation.draft.purpose", defaultMessage: "Purpose" },
+    instructions: {
+      id: "agentCreation.draft.instructions",
+      defaultMessage: "Instructions",
+    },
+    channels: {
+      id: "agentCreation.draft.channels",
+      defaultMessage: "Channels the agent joins",
+    },
+    channelCannotAdd: {
+      id: "agentCreation.draft.channelCannotAdd",
+      defaultMessage: "{name} (you can't add agents here)",
+    },
+    noChannels: {
+      id: "agentCreation.draft.noChannels",
+      defaultMessage:
+        "No channels to choose from. Connect to the community to list its channels.",
+    },
+    recommended: {
+      id: "agentCreation.draft.recommended",
+      defaultMessage: "Recommended: {explanation}",
+    },
+    model: { id: "agentCreation.draft.model", defaultMessage: "Model" },
+    chooseModel: {
+      id: "agentCreation.draft.chooseModel",
+      defaultMessage: "Choose a model",
+    },
+    thinking: {
+      id: "agentCreation.draft.thinking",
+      defaultMessage: "Thinking",
+    },
+    channelFailures: {
+      id: "agentCreation.draft.channelFailures",
+      defaultMessage:
+        "The agent was created, but it could not be added to every channel. Add it from the channel's members.",
+    },
+  }),
+);
+const effortLabel = (id: string) => {
+  const intl = activeIntl();
+  if (id === "xhigh") return intl.formatMessage(messages.effortXhigh);
+  if (id === "low") return intl.formatMessage(messages.effortLow);
+  if (id === "medium") return intl.formatMessage(messages.effortMedium);
+  if (id === "high") return intl.formatMessage(messages.effortHigh);
+  return `${id.charAt(0).toUpperCase()}${id.slice(1)}`;
+};
 const host = (community: string | undefined) => {
   try {
     return community ? new URL(community).host : undefined;
@@ -30,11 +149,18 @@ const host = (community: string | undefined) => {
   }
 };
 
+const channelName = (channel: { id: string; name: string }) =>
+  channel.name === channel.id ? channel.name : `#${channel.name}`;
+
 function modelDescription(model: RemoteAgentModel) {
   const parts = [
     model.description,
-    model.costTier ? `${model.costTier} cost` : undefined,
-    model.available === false ? "Not available right now" : undefined,
+    model.costTier
+      ? activeIntl().formatMessage(messages.cost, { tier: model.costTier })
+      : undefined,
+    model.available === false
+      ? activeIntl().formatMessage(messages.unavailable)
+      : undefined,
   ].filter(Boolean);
   return parts.length ? parts.join(" · ") : undefined;
 }
@@ -61,6 +187,7 @@ export function AgentDraftForm({
   /** `"sent_to_admins"`: the community's administrators answer it (D97). */
   onClose(outcome?: "sent_to_admins"): void;
 }) {
+  const intl = activeIntl();
   const [form, setForm] = useState<DraftForm>(() => draftFormOf(draft));
   const [catalog, setCatalog] = useState<CatalogState>({ status: "loading" });
   const [channels] = useState(() => agents.agentDraftChannels(draft.id));
@@ -113,13 +240,13 @@ export function AgentDraftForm({
   const blocked = settled || !!pending;
   const acceptReason = !loaded
     ? catalog.status === "loading"
-      ? "Loading the models this community offers."
-      : "The models could not be loaded, so the proposal cannot be accepted yet."
+      ? intl.formatMessage(messages.loadingModels)
+      : intl.formatMessage(messages.modelsFailed)
     : loaded.recommendationUnavailable &&
         (!chosen || chosen.available === false)
       ? recommendationUnavailableText(loaded.recommendationUnavailable)
       : !form.modelId
-        ? "Choose a model."
+        ? intl.formatMessage(messages.chooseModelFirst)
         : undefined;
   const invalid = Object.keys(errors).length > 0;
   const set = (patch: Partial<DraftForm>) => {
@@ -145,7 +272,7 @@ export function AgentDraftForm({
   const save = () =>
     run("save", async () => {
       await agents.saveAgentDraft(draft.id, changes);
-      setNotice("Saved. The proposal keeps these edits until you accept it.");
+      setNotice(intl.formatMessage(messages.saved));
     });
   const accept = () =>
     run("accept", async () => {
@@ -176,8 +303,8 @@ export function AgentDraftForm({
   const efforts = chosen?.supportedReasoningEfforts ?? [];
   const who =
     draft.resolver === "requester"
-      ? `${draft.requestedByName} is creating this agent for you.`
-      : `${draft.requestedByName}, your agent, proposed this agent.`;
+      ? intl.formatMessage(messages.forYou, { name: draft.requestedByName })
+      : intl.formatMessage(messages.byAgent, { name: draft.requestedByName });
 
   return (
     <Dialog
@@ -186,14 +313,14 @@ export function AgentDraftForm({
         if (!next && !pending) onClose();
       }}
       title={title}
-      description={`${who} Nothing is created until you accept.`}
+      description={intl.formatMessage(messages.description, { who })}
       size="wide"
       height="content"
       chromeSpacing="padded"
       actions={
         accepted || settled ? (
           <Button variant="primary" onClick={() => onClose()}>
-            Close
+            {intl.formatMessage(messages.close)}
           </Button>
         ) : (
           <>
@@ -203,7 +330,7 @@ export function AgentDraftForm({
               disabled={blocked}
               onClick={() => void reject()}
             >
-              Reject
+              {intl.formatMessage(messages.reject)}
             </Button>
             <Button
               variant="subtle"
@@ -211,7 +338,7 @@ export function AgentDraftForm({
               disabled={blocked || invalid || !changed}
               onClick={() => void save()}
             >
-              Save
+              {intl.formatMessage(messages.save)}
             </Button>
             <Button
               variant="primary"
@@ -219,7 +346,7 @@ export function AgentDraftForm({
               disabled={blocked || invalid || !!acceptReason}
               onClick={() => void accept()}
             >
-              Accept
+              {intl.formatMessage(messages.accept)}
             </Button>
           </>
         )
@@ -228,34 +355,47 @@ export function AgentDraftForm({
       <div className="grid gap-4">
         <dl className="m-0 grid gap-1 text-body-sm">
           <div className="flex gap-2">
-            <dt className="w-24 shrink-0 text-secondary">Community</dt>
+            <dt className="w-24 shrink-0 text-secondary">
+              {intl.formatMessage(messages.community)}
+            </dt>
             <dd className="m-0 min-w-0 break-words">
-              {host(draft.community) ?? "Unknown"}
+              {host(draft.community) ?? intl.formatMessage(messages.unknown)}
             </dd>
           </div>
           <div className="flex gap-2">
-            <dt className="w-24 shrink-0 text-secondary">Requested by</dt>
+            <dt className="w-24 shrink-0 text-secondary">
+              {intl.formatMessage(messages.requestedBy)}
+            </dt>
             <dd className="m-0 min-w-0 break-words">
               {draft.requestedByName}
-              {draft.resolver === "requester" ? ", for you" : ""}
+              {draft.resolver === "requester"
+                ? intl.formatMessage(messages.forYouSuffix)
+                : ""}
             </dd>
           </div>
         </dl>
-        <Field label="Name" error={errors.name}>
+        <Field label={intl.formatMessage(messages.name)} error={errors.name}>
           <Input
             value={form.name}
             disabled={settled}
             onChange={(event) => set({ name: event.target.value })}
           />
         </Field>
-        <Field label="Purpose" optional error={errors.purpose}>
+        <Field
+          label={intl.formatMessage(messages.purpose)}
+          optional
+          error={errors.purpose}
+        >
           <Input
             value={form.purpose}
             disabled={settled}
             onChange={(event) => set({ purpose: event.target.value })}
           />
         </Field>
-        <Field label="Instructions" error={errors.instructions}>
+        <Field
+          label={intl.formatMessage(messages.instructions)}
+          error={errors.instructions}
+        >
           <Textarea
             rows={8}
             value={form.instructions}
@@ -265,7 +405,7 @@ export function AgentDraftForm({
         </Field>
         <fieldset className="m-0 grid gap-1 border-0 p-0">
           <legend className="mb-1 text-body-sm text-secondary">
-            Channels the agent joins
+            {intl.formatMessage(messages.channels)}
           </legend>
           {listed.length ? (
             <div className="grid max-h-40 gap-1 overflow-auto">
@@ -282,14 +422,19 @@ export function AgentDraftForm({
                         : form.channelIds.filter((id) => id !== channel.id),
                     })
                   }
-                  label={`${channel.name === channel.id ? channel.name : `#${channel.name}`}${channel.canAdd ? "" : " (you can't add agents here)"}`}
+                  label={
+                    channel.canAdd
+                      ? channelName(channel)
+                      : intl.formatMessage(messages.channelCannotAdd, {
+                          name: channelName(channel),
+                        })
+                  }
                 />
               ))}
             </div>
           ) : (
             <p className="m-0 text-body-sm text-secondary">
-              No channels to choose from. Connect to the community to list its
-              channels.
+              {intl.formatMessage(messages.noChannels)}
             </p>
           )}
           {errors.channels && (
@@ -307,7 +452,9 @@ export function AgentDraftForm({
           <div className="grid gap-2">
             {loaded.recommendation?.explanation && (
               <p className="m-0 text-body-sm text-secondary">
-                Recommended: {loaded.recommendation.explanation}
+                {intl.formatMessage(messages.recommended, {
+                  explanation: loaded.recommendation.explanation,
+                })}
               </p>
             )}
             {loaded.recommendationUnavailable && (
@@ -319,8 +466,8 @@ export function AgentDraftForm({
             )}
             <Select
               variant="field"
-              label="Model"
-              placeholder="Choose a model"
+              label={intl.formatMessage(messages.model)}
+              placeholder={intl.formatMessage(messages.chooseModel)}
               value={form.modelId}
               disabled={settled}
               error={errors.model}
@@ -352,7 +499,7 @@ export function AgentDraftForm({
             {chosen && (
               <Select
                 variant="field"
-                label="Thinking"
+                label={intl.formatMessage(messages.thinking)}
                 value={form.reasoningEffort}
                 disabled={settled}
                 groups={[
@@ -382,8 +529,7 @@ export function AgentDraftForm({
         {accepted && (
           <div role="alert" className="grid gap-1 text-body-sm">
             <p className="m-0">
-              The agent was created, but it could not be added to every channel.
-              Add it from the channel's members.
+              {intl.formatMessage(messages.channelFailures)}
             </p>
             <ul className="m-0 pl-5">
               {failures.map((failure) => (

@@ -3,6 +3,9 @@
 // read only when it opens.
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button as BaseButton } from "@base-ui/react/button";
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
 import inlineStyles from "../../../shared/InlineReference.module.css";
 import activityStyles from "../../../features/agents/ActivityLayout.module.css";
 import {
@@ -32,8 +35,95 @@ type Row = AgentSession &
   Readonly<{ key: string; root?: string; at: number }>;
 type Place = Readonly<{ channelId: string; root?: string }>;
 
+const messages = plain(
+  defineMessages({
+    label: {
+      id: "builderlabAgents.stored.label",
+      defaultMessage:
+        "{name} · {thread, select, true {thread {root}} other {channel}}",
+    },
+    thread: {
+      id: "builderlabAgents.stored.thread",
+      defaultMessage: "Thread {root}",
+    },
+    channel: {
+      id: "builderlabAgents.stored.channel",
+      defaultMessage: "Channel",
+    },
+    working: {
+      id: "builderlabAgents.stored.working",
+      defaultMessage: "Working",
+    },
+    openThread: {
+      id: "builderlabAgents.stored.openThread",
+      defaultMessage: "Open this thread",
+    },
+    openConversation: {
+      id: "builderlabAgents.stored.openConversation",
+      defaultMessage: "Open this conversation",
+    },
+    recent: {
+      id: "builderlabAgents.stored.recent",
+      defaultMessage: "Recent conversations",
+    },
+    loading: {
+      id: "builderlabAgents.stored.loading",
+      defaultMessage: "Loading conversations…",
+    },
+    listFailed: {
+      id: "builderlabAgents.stored.listFailed",
+      defaultMessage: "Could not list conversations: {error}",
+    },
+    viewLabel: {
+      id: "builderlabAgents.stored.viewLabel",
+      defaultMessage: "View transcript: {label}",
+    },
+    view: {
+      id: "builderlabAgents.stored.view",
+      defaultMessage: "View transcript",
+    },
+    noRecent: {
+      id: "builderlabAgents.stored.noRecent",
+      defaultMessage: "No recent conversations found. Older ones aren't shown.",
+    },
+    none: {
+      id: "builderlabAgents.stored.none",
+      defaultMessage: "No other conversations stored yet.",
+    },
+    older: {
+      id: "builderlabAgents.stored.older",
+      defaultMessage: "Older conversations aren't shown.",
+    },
+    backLabel: {
+      id: "builderlabAgents.stored.backLabel",
+      defaultMessage: "Back to profile",
+    },
+    reading: {
+      id: "builderlabAgents.stored.reading",
+      defaultMessage: "Reading the stored session…",
+    },
+    readFailed: {
+      id: "builderlabAgents.stored.readFailed",
+      defaultMessage: "Could not read the stored session",
+    },
+    missing: {
+      id: "builderlabAgents.stored.missing",
+      defaultMessage:
+        "Builderlab has no stored transcript for this conversation. It may have ended or been removed.",
+    },
+    latest: {
+      id: "builderlabAgents.stored.latest",
+      defaultMessage: "Showing the latest {count} turns.",
+    },
+  }),
+);
+
 const label = ({ channelId, name, root }: Row) =>
-  `${name || channelId.slice(0, 8)} · ${root ? `thread ${root.slice(0, 8)}` : "channel"}`;
+  activeIntl().formatMessage(messages.label, {
+    name: name || channelId.slice(0, 8),
+    thread: String(!!root),
+    root: root?.slice(0, 8) ?? "",
+  });
 const message = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 const noTurns: ReturnType<AgentActivity["snapshot"]>["turns"] = [];
@@ -83,6 +173,7 @@ export function StoredActivity({
   channelLabel: (channelId: string) => ChannelLabel | undefined;
   name: (pubkey: string) => string | undefined;
 }) {
+  const intl = activeIntl();
   useClockFormat();
   const settled = useSettled(listed);
   const row = (session: AgentSession): Row => ({
@@ -151,7 +242,9 @@ export function StoredActivity({
           className={inlineStyles.link}
           onClick={() => openConversation(item.channelId, item.root)}
         >
-          {item.root ? "Open this thread" : "Open this conversation"}
+          {item.root
+            ? intl.formatMessage(messages.openThread)
+            : intl.formatMessage(messages.openConversation)}
         </BaseButton>
       </p>
     );
@@ -170,20 +263,26 @@ export function StoredActivity({
           session={here}
           searching={searching}
           error={lookupError}
-          status={here && working(here) ? "Working" : undefined}
+          status={
+            here && working(here)
+              ? intl.formatMessage(messages.working)
+              : undefined
+          }
           onView={() => here && show(here)}
         />
       )}
       <section className={activityStyles.section}>
-        <InlineHeader title="Recent conversations" />
+        <InlineHeader title={intl.formatMessage(messages.recent)} />
         <SettingsGroup layout="form">
           {!settled ? (
             <p role="status" className="m-0 text-body-sm text-subtle">
-              Loading conversations…
+              {intl.formatMessage(messages.loading)}
             </p>
           ) : settled.error !== undefined ? (
             <p role="alert" className="m-0 text-body-sm">
-              Could not list conversations: {settled.error}
+              {intl.formatMessage(messages.listFailed, {
+                error: settled.error,
+              })}
             </p>
           ) : recent.length ? (
             <ul className={activityStyles.list}>
@@ -199,9 +298,11 @@ export function StoredActivity({
                       <span className="block text-body-sm text-subtle">
                         {[
                           item.root
-                            ? `Thread ${item.root.slice(0, 8)}`
-                            : "Channel",
-                          working(item) && "Working",
+                            ? intl.formatMessage(messages.thread, {
+                                root: item.root.slice(0, 8),
+                              })
+                            : intl.formatMessage(messages.channel),
+                          working(item) && intl.formatMessage(messages.working),
                           formatItemTimestamp(item.at / 1000, {
                             withTime: true,
                           }),
@@ -214,10 +315,12 @@ export function StoredActivity({
                       type="button"
                       variant="subtle"
                       size="sm"
-                      aria-label={`View transcript: ${label(item)}`}
+                      aria-label={intl.formatMessage(messages.viewLabel, {
+                        label: label(item),
+                      })}
                       onClick={() => show(item)}
                     >
-                      View transcript
+                      {intl.formatMessage(messages.view)}
                     </Button>
                   </div>
                 </li>
@@ -225,16 +328,16 @@ export function StoredActivity({
             </ul>
           ) : older ? (
             <p className="m-0 text-body-sm text-subtle">
-              No recent conversations found. Older ones aren't shown.
+              {intl.formatMessage(messages.noRecent)}
             </p>
           ) : (
             <p className="m-0 text-body-sm text-subtle">
-              No other conversations stored yet.
+              {intl.formatMessage(messages.none)}
             </p>
           )}
           {older && recent.length > 0 && (
             <p className="m-0 text-body-sm text-subtle">
-              Older conversations aren't shown.
+              {intl.formatMessage(messages.older)}
             </p>
           )}
         </SettingsGroup>
@@ -242,7 +345,7 @@ export function StoredActivity({
       {open && (
         <PanelSubview
           title={label(open)}
-          backLabel="Back to profile"
+          backLabel={intl.formatMessage(messages.backLabel)}
           onBack={back}
         >
           <TranscriptPanel
@@ -254,14 +357,13 @@ export function StoredActivity({
             // Each read sends the whole session, so a running turn reads
             // again only when it ends.
             refreshWhileWorking={false}
-            reading="Reading the stored session…"
-            failed="Could not read the stored session"
+            reading={intl.formatMessage(messages.reading)}
+            failed={intl.formatMessage(messages.readFailed)}
             missing={
               <>
                 {conversationLink(open)}
                 <p className="m-0 text-body-sm text-subtle">
-                  Builderlab has no stored transcript for this conversation. It
-                  may have ended or been removed.
+                  {intl.formatMessage(messages.missing)}
                 </p>
               </>
             }
@@ -270,7 +372,9 @@ export function StoredActivity({
                 {conversationLink(open)}
                 {transcript.more && (
                   <p className="m-0 text-body-sm text-subtle">
-                    Showing the latest {transcript.turns.length} turns.
+                    {intl.formatMessage(messages.latest, {
+                      count: transcript.turns.length,
+                    })}
                   </p>
                 )}
               </>

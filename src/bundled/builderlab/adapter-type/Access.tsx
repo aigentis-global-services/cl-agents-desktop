@@ -6,6 +6,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../../i18n/intl";
 import { HostedAgentAccess } from "../../../features/agents/AgentAccess";
 import type { Agent, AgentViewProps } from "../../../features/agents/service";
 import { useRelayConnection } from "../../../features/relay/react";
@@ -14,6 +16,23 @@ import { Button } from "../../../shared/design-system/ui/Button";
 import type { AgentClient, RemoteAgent } from "../agents/client";
 import type { BuilderlabSession } from "../session";
 import { SignInAction } from "./SignInAction";
+
+const messages = defineMessages({
+  notFound: {
+    id: "builderlabAgents.access.notFound",
+    defaultMessage: "Agent not found in this Builderlab account.",
+  },
+  retry: { id: "builderlabAgents.access.retry", defaultMessage: "Retry" },
+  loading: {
+    id: "builderlabAgents.access.loading",
+    defaultMessage: "Loading…",
+  },
+  signIn: {
+    id: "builderlabAgents.access.signIn",
+    defaultMessage:
+      "Sign in to see and choose who can send this agent instructions.",
+  },
+});
 
 export function createAccessTab(
   relay: RelayData,
@@ -32,7 +51,7 @@ export function createAccessTab(
         .then((agents) => {
           const row = agents.find(({ pubkey }) => pubkey === agent.pubkey);
           if (!row)
-            throw new Error("Agent not found in this Builderlab account.");
+            throw new Error(activeIntl().formatMessage(messages.notFound));
           if (!abort.signal.aborted) setRemote(row);
         })
         .catch((reason: unknown) => {
@@ -47,13 +66,15 @@ export function createAccessTab(
           <p role="alert" className="colmenis-field-error">
             {error}
           </p>
-          <Button onClick={retry}>Retry</Button>
+          <Button onClick={retry}>
+            {activeIntl().formatMessage(messages.retry)}
+          </Button>
         </div>
       );
     if (!remote)
       return (
         <p role="status" className="text-body-sm text-subtle">
-          Loading…
+          {activeIntl().formatMessage(messages.loading)}
         </p>
       );
     return (
@@ -89,7 +110,7 @@ export function createAccessTab(
       return (
         <div className="grid justify-items-start gap-2">
           <p className="text-body-sm text-subtle">
-            Sign in to see and choose who can send this agent instructions.
+            {activeIntl().formatMessage(messages.signIn)}
           </p>
           <SignInAction session={session} />
         </div>

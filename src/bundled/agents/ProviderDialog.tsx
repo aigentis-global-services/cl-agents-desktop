@@ -5,7 +5,16 @@ import {
   ContributionBoundary,
   contributionKey,
 } from "../../features/conversation/ContributionBoundary";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
+
+const messages = defineMessages({
+  unavailable: {
+    id: "modelSettings.provider.unavailable",
+    defaultMessage: "Provider controls are unavailable.",
+  },
+});
 
 export function ProviderDialog({
   type,
@@ -34,7 +43,7 @@ export function ProviderDialog({
           finalFocus={() => finalFocus.current}
         >
           <p role="alert" className="m-0 text-body-sm text-danger">
-            Provider controls are unavailable.
+            {activeIntl().formatMessage(messages.unavailable)}
           </p>
         </Dialog>
       }

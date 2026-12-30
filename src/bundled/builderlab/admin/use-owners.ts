@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { activeIntl } from "../../../i18n/intl";
 import type { AdminClient } from "./client";
+import { commonText } from "./common-text";
 import { personLabel } from "./format";
 import type { OrgUser, Person, Workspace } from "./schema";
 import { useLoad } from "./use-load";
@@ -48,7 +50,9 @@ export function useOwnerNames(
   }, [client, orgId, key]);
   return (subject: string) => {
     const person = people.get(subject);
-    return person ? personLabel(person) : `Unknown person (${subject})`;
+    return person
+      ? personLabel(person)
+      : activeIntl().formatMessage(commonText.unknownPerson, { subject });
   };
 }
 

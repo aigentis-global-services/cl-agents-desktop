@@ -6,6 +6,9 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
 import { DotsThreeIcon, RobotIcon } from "../../../shared/design-system/icons";
 import { Avatar } from "../../../shared/design-system/ui/Avatar";
 import type { Agent } from "../../../features/agents/service";
@@ -27,6 +30,104 @@ import agentsHero from "../assets/agents-hero.png";
 import type { OverviewObserver } from "../overview";
 import { sessionTarget, type BuilderlabSession } from "../session";
 import type { AgentClient, RemoteAgent } from "./client";
+
+const messages = plain(
+  defineMessages({
+    remoteAgents: {
+      id: "builderlabAgents.list.title",
+      defaultMessage: "Remote agents",
+    },
+    unavailable: {
+      id: "builderlabAgents.list.unavailable",
+      defaultMessage: "Unavailable for this account",
+    },
+    signInTo: {
+      id: "builderlabAgents.list.signInTo",
+      defaultMessage: "Sign in to {provider} to view your remote agents.",
+    },
+    signIn: {
+      id: "builderlabAgents.list.signIn",
+      defaultMessage: "Sign in to view your remote agents.",
+    },
+    needsSetup: {
+      id: "builderlabAgents.list.state.needsSetup",
+      defaultMessage: "Needs setup",
+    },
+    revoked: {
+      id: "builderlabAgents.list.state.revoked",
+      defaultMessage: "Revoked",
+    },
+    unknown: {
+      id: "builderlabAgents.list.state.unknown",
+      defaultMessage: "Unknown",
+    },
+    configured: {
+      id: "builderlabAgents.list.state.configured",
+      defaultMessage: "Configured",
+    },
+    loadFailed: {
+      id: "builderlabAgents.list.loadFailed",
+      defaultMessage: "Could not load agents.",
+    },
+    loading: {
+      id: "builderlabAgents.list.loading",
+      defaultMessage: "Loading agents…",
+    },
+    couldNotLoad: {
+      id: "builderlabAgents.list.couldNotLoad",
+      defaultMessage: "Couldn’t load agents",
+    },
+    retry: { id: "builderlabAgents.list.retry", defaultMessage: "Try again" },
+    empty: {
+      id: "builderlabAgents.list.empty",
+      defaultMessage: "No agents yet",
+    },
+    emptyHint: {
+      id: "builderlabAgents.list.emptyHint",
+      defaultMessage: "Create agents in the Agents tab. They’ll show up here.",
+    },
+    openAgents: {
+      id: "builderlabAgents.list.openAgents",
+      defaultMessage: "Open Agents",
+    },
+    yourAgents: {
+      id: "builderlabAgents.list.yourAgents",
+      defaultMessage: "Your remote agents",
+    },
+    keyCopied: {
+      id: "builderlabAgents.list.keyCopied",
+      defaultMessage: "Key copied",
+    },
+    copyFailed: {
+      id: "builderlabAgents.list.copyFailed",
+      defaultMessage: "Couldn’t copy the key",
+    },
+    noModel: {
+      id: "builderlabAgents.list.noModel",
+      defaultMessage: "No model selected",
+    },
+    detail: {
+      id: "builderlabAgents.list.detail",
+      defaultMessage: "{model} · {state}",
+    },
+    inAgents: {
+      id: "builderlabAgents.list.inAgents",
+      defaultMessage: "In Agents",
+    },
+    moreActions: {
+      id: "builderlabAgents.list.moreActions",
+      defaultMessage: "More actions for {name}",
+    },
+    viewAgent: {
+      id: "builderlabAgents.list.viewAgent",
+      defaultMessage: "View Agent",
+    },
+    copyKey: {
+      id: "builderlabAgents.list.copyKey",
+      defaultMessage: "Copy key",
+    },
+  }),
+);
 
 export function RemoteAgents({
   client,
@@ -51,6 +152,7 @@ export function RemoteAgents({
   savedAgents?: readonly Pick<Agent, "pubkey" | "picture">[];
   openAgent?: ((pubkey: string) => void) | undefined;
 }) {
+  const intl = activeIntl();
   const login = useSyncExternalStore(session.subscribe, session.snapshot);
   useLayoutEffect(() => {
     if (
@@ -66,12 +168,12 @@ export function RemoteAgents({
       <AgentSection>
         {showHeading ? (
           <InlineHeader
-            title="Remote agents"
-            subtitle="Unavailable for this account"
+            title={intl.formatMessage(messages.remoteAgents)}
+            subtitle={intl.formatMessage(messages.unavailable)}
           />
         ) : (
           <p className="text-body-sm text-secondary">
-            Unavailable for this account
+            {intl.formatMessage(messages.unavailable)}
           </p>
         )}
       </AgentSection>
@@ -96,8 +198,11 @@ export function RemoteAgents({
     <AgentSection>
       {login.status !== "pending" && (
         <p className="text-body-sm text-secondary">
-          Sign in{session.providerName ? ` to ${session.providerName}` : ""} to
-          view your remote agents.
+          {session.providerName
+            ? intl.formatMessage(messages.signInTo, {
+                provider: session.providerName,
+              })
+            : intl.formatMessage(messages.signIn)}
         </p>
       )}
       {signIn}
@@ -122,6 +227,7 @@ function AgentList({
   savedAgents: readonly Pick<Agent, "pubkey" | "picture">[];
   openAgent?: ((pubkey: string) => void) | undefined;
 }) {
+  const intl = activeIntl();
   const [agents, setAgents] = useState<readonly RemoteAgent[]>();
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(true);
@@ -141,8 +247,8 @@ function AgentList({
                 items: agents.map((agent) => ({
                   key: agent.id,
                   label: agent.name,
-                  ...(agentState(agent) === "Needs setup"
-                    ? { note: "Needs setup" }
+                  ...(agentState(agent) === "needs-setup"
+                    ? { note: stateLabel("needs-setup") }
                     : {}),
                 })),
               }
@@ -185,7 +291,7 @@ function AgentList({
                 setError(
                   reason instanceof Error
                     ? reason.message
-                    : "Could not load agents.",
+                    : activeIntl().formatMessage(messages.loadFailed),
                 );
               setLoading(false);
               setRetrying(false);
@@ -210,20 +316,22 @@ function AgentList({
     <section
       data-colmenis-ui=""
       className="flex flex-col gap-3"
-      aria-label="Remote agents"
+      aria-label={intl.formatMessage(messages.remoteAgents)}
     >
-      {showHeading && <InlineHeader title="Remote agents" />}
+      {showHeading && (
+        <InlineHeader title={intl.formatMessage(messages.remoteAgents)} />
+      )}
       <AgentSection>
         {loading && (
           <p role="status" className="text-body-sm text-secondary">
-            Loading agents…
+            {intl.formatMessage(messages.loading)}
           </p>
         )}
         {error && (
           <div role="alert">
             <EmptyState
               icon={<RobotIcon />}
-              title="Couldn’t load agents"
+              title={intl.formatMessage(messages.couldNotLoad)}
               description={error}
               action={
                 <Button
@@ -231,7 +339,7 @@ function AgentList({
                   loading={retrying}
                   onClick={() => refresh.current()}
                 >
-                  Try again
+                  {intl.formatMessage(messages.retry)}
                 </Button>
               }
             />
@@ -240,8 +348,8 @@ function AgentList({
         {agents?.length === 0 && (
           <EmptyState
             icon={<RobotIcon />}
-            title="No agents yet"
-            description="Create agents in the Agents tab. They’ll show up here."
+            title={intl.formatMessage(messages.empty)}
+            description={intl.formatMessage(messages.emptyHint)}
             action={
               openAgents && (
                 <Button
@@ -250,7 +358,7 @@ function AgentList({
                     if (active()) openAgents();
                   }}
                 >
-                  Open Agents
+                  {intl.formatMessage(messages.openAgents)}
                 </Button>
               )
             }
@@ -258,7 +366,10 @@ function AgentList({
           />
         )}
         {agents && agents.length > 0 && (
-          <ul className="m-0 list-none p-0" aria-label="Your remote agents">
+          <ul
+            className="m-0 list-none p-0"
+            aria-label={intl.formatMessage(messages.yourAgents)}
+          >
             {agents.map((agent) => (
               <AgentRow
                 key={agent.id}
@@ -296,15 +407,16 @@ function AgentRow({
   saved?: Pick<Agent, "pubkey" | "picture"> | undefined;
   openAgent?: ((pubkey: string) => void) | undefined;
 }) {
+  const intl = activeIntl();
   const notify = useToastNotification();
   const state = agentState(agent);
   const copy = async () => {
     if (!active()) return;
     try {
       await writeClipboardText(agent.pubkey);
-      if (active()) notify("Key copied", "success");
+      if (active()) notify(intl.formatMessage(messages.keyCopied), "success");
     } catch {
-      if (active()) notify("Couldn’t copy the key", "error");
+      if (active()) notify(intl.formatMessage(messages.copyFailed), "error");
     }
   };
   return (
@@ -328,12 +440,11 @@ function AgentRow({
               }
             : undefined
         }
-        detail={
-          <>
-            {agent.modelId ?? "No model selected"} · {state}
-          </>
-        }
-        status={saved ? "In Agents" : undefined}
+        detail={intl.formatMessage(messages.detail, {
+          model: agent.modelId ?? intl.formatMessage(messages.noModel),
+          state: stateLabel(state),
+        })}
+        status={saved ? intl.formatMessage(messages.inAgents) : undefined}
         actions={
           <MenuRoot>
             <MenuTrigger
@@ -342,14 +453,18 @@ function AgentRow({
                   variant="bare"
                   size="sm"
                   shape="row-end"
-                  aria-label={`More actions for ${agent.name}`}
+                  aria-label={intl.formatMessage(messages.moreActions, {
+                    name: agent.name,
+                  })}
                   icon={<DotsThreeIcon size={18} />}
                 />
               }
             />
             <MenuPopup
               align="end"
-              aria-label={`More actions for ${agent.name}`}
+              aria-label={intl.formatMessage(messages.moreActions, {
+                name: agent.name,
+              })}
             >
               {saved && openAgent && (
                 <MenuItem
@@ -357,10 +472,12 @@ function AgentRow({
                     if (active()) openAgent(agent.pubkey);
                   }}
                 >
-                  View Agent
+                  {intl.formatMessage(messages.viewAgent)}
                 </MenuItem>
               )}
-              <MenuItem onClick={() => void copy()}>Copy key</MenuItem>
+              <MenuItem onClick={() => void copy()}>
+                {intl.formatMessage(messages.copyKey)}
+              </MenuItem>
             </MenuPopup>
           </MenuRoot>
         }
@@ -369,12 +486,28 @@ function AgentRow({
   );
 }
 
-function agentState(agent: RemoteAgent) {
+type AgentState = "revoked" | "unknown" | "configured" | "needs-setup";
+
+function agentState(agent: RemoteAgent): AgentState {
   return agent.status === "Revoked"
-    ? "Revoked"
+    ? "revoked"
     : agent.status === "Unknown"
-      ? "Unknown"
+      ? "unknown"
       : agent.status === "Active" && agent.modelSelectionStatus === "valid"
-        ? "Configured"
-        : "Needs setup";
+        ? "configured"
+        : "needs-setup";
+}
+
+function stateLabel(state: AgentState) {
+  const intl = activeIntl();
+  switch (state) {
+    case "revoked":
+      return intl.formatMessage(messages.revoked);
+    case "unknown":
+      return intl.formatMessage(messages.unknown);
+    case "configured":
+      return intl.formatMessage(messages.configured);
+    case "needs-setup":
+      return intl.formatMessage(messages.needsSetup);
+  }
 }

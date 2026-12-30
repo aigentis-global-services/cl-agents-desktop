@@ -1,5 +1,20 @@
 {
   "areas": {
+    "src/bundled/agents/AgentCardCreate.tsx": 0,
+    "src/bundled/agents/AgentCreateDialog.tsx": 0,
+    "src/bundled/agents/AgentCreateHeader.tsx": 0,
+    "src/bundled/agents/AgentDraftForm.tsx": 0,
+    "src/bundled/agents/BestieChoice.tsx": 0,
+    "src/bundled/agents/CreationReview.tsx": 0,
+    "src/bundled/agents/NewAgentTile.tsx": 0,
+    "src/bundled/agents/PendingAgentProposals.tsx": 0,
+    "src/bundled/agents/PendingChannelProposals.tsx": 0,
+    "src/bundled/agents/ProviderDialog.tsx": 0,
+    "src/bundled/agents/RemoteAgentIntroduction.tsx": 0,
+    "src/bundled/builderlab/adapter-type": 1,
+    "src/bundled/builderlab/admin": 1,
+    "src/bundled/builderlab/agents": 0,
+    "src/bundled/builderlab/communities": 1,
     "src/i18n": 0
   }
 }

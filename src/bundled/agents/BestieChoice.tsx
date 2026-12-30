@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { defineMessages } from "react-intl";
+import { plain } from "../../i18n/descriptors";
+import { activeIntl } from "../../i18n/intl";
 import { useAgentChoices } from "../../features/agents/use-choices";
 import type { AgentChoicesSnapshot } from "../../features/agents/choices";
 import type { AgentPlace } from "../../features/agents/service";
@@ -17,7 +20,62 @@ import { Button } from "../../shared/design-system/ui/Button";
 type BestieAgent = AgentChoicesSnapshot["selectable"][number];
 
 const made = new Set<(pubkey: string) => void>();
-const AGENT_CHANGING = "An agent is still changing your Bestie. Try again.";
+const messages = plain(
+  defineMessages({
+    changing: {
+      id: "agentCreation.bestie.changing",
+      defaultMessage: "An agent is still changing your Bestie. Try again.",
+    },
+    remoteWarning: {
+      id: "agentCreation.bestie.remoteWarning",
+      defaultMessage:
+        "Some bestie features aren’t available with remote agents.",
+    },
+    agent: { id: "agentCreation.bestie.agent", defaultMessage: "Agent" },
+    replaceTitle: {
+      id: "agentCreation.bestie.replace.title",
+      defaultMessage: "Make {name} your bestie?",
+    },
+    replaceDescription: {
+      id: "agentCreation.bestie.replace.description",
+      defaultMessage:
+        "Your existing chats with {current} will still be available in your DMs.",
+    },
+    replaceDescriptionRemote: {
+      id: "agentCreation.bestie.replace.descriptionRemote",
+      defaultMessage:
+        "Your existing chats with {current} will still be available in your DMs. Some bestie features aren’t available with remote agents.",
+    },
+    keep: { id: "agentCreation.bestie.keep", defaultMessage: "Keep {name}" },
+    switchTo: {
+      id: "agentCreation.bestie.switchTo",
+      defaultMessage: "Switch to {name}",
+    },
+    useTitle: {
+      id: "agentCreation.bestie.use.title",
+      defaultMessage: "Use {name} as your bestie?",
+    },
+    cancel: { id: "agentCreation.bestie.cancel", defaultMessage: "Cancel" },
+    useAs: {
+      id: "agentCreation.bestie.use.confirm",
+      defaultMessage: "Use as bestie",
+    },
+    removeTitle: {
+      id: "agentCreation.bestie.remove.title",
+      defaultMessage: "Remove {name} as your Bestie?",
+    },
+    removeDescription: {
+      id: "agentCreation.bestie.remove.description",
+      defaultMessage:
+        "{name} stays in Agents, with your chats in your DMs. Its check-ins stop. Its memory rules and private channels stay; turn them off in its Former Bestie tab{remote, select, true { on the device it runs on} other {}}.",
+    },
+    removeConfirm: {
+      id: "agentCreation.bestie.remove.confirm",
+      defaultMessage: "Remove as Bestie",
+    },
+  }),
+);
+const agentChanging = () => activeIntl().formatMessage(messages.changing);
 /** Hears each agent the viewer makes Bestie on this device, once it is
  * saved. A choice synced from elsewhere isn't heard. */
 export function onBestieMade(listener: (pubkey: string) => void) {
@@ -26,8 +84,8 @@ export function onBestieMade(listener: (pubkey: string) => void) {
 }
 
 /** What a remote agent as Bestie can't do, said before it is chosen. */
-export const REMOTE_BESTIE_WARNING =
-  "Some bestie features aren’t available with remote agents.";
+export const remoteBestieWarning = () =>
+  activeIntl().formatMessage(messages.remoteWarning);
 
 /** Whether an agent runs somewhere other than this device. */
 export const remoteAgent = (place: AgentPlace | undefined) =>
@@ -101,7 +159,7 @@ export function useBestieChoice(
     if (agentChangingBestie(session)) {
       setReplacement(undefined);
       setRemote(undefined);
-      setError(AGENT_CHANGING);
+      setError(agentChanging());
       return;
     }
     const choice = ++latest.current;
@@ -182,7 +240,7 @@ export function useBestieChoice(
           remote={placeOf?.(removing.pubkey) === "elsewhere"}
           remove={() =>
             agentChangingBestie(session)
-              ? Promise.reject(new Error(AGENT_CHANGING))
+              ? Promise.reject(new Error(agentChanging()))
               : // A choice changed elsewhere while this dialog was open wins.
                 saved === removing.pubkey
                 ? clearDefaultAgent(session, scope)
@@ -203,7 +261,7 @@ export function useBestieChoice(
 }
 
 export const bestieName = (agent: BestieAgent) =>
-  agent.managedName ?? agent.name ?? "Agent";
+  agent.managedName ?? agent.name ?? activeIntl().formatMessage(messages.agent);
 
 function BestieReplacement({
   current,
@@ -222,11 +280,19 @@ function BestieReplacement({
   onChoose(): void;
   onClose(): void;
 }) {
+  const intl = activeIntl();
   const proceed = useRef<HTMLButtonElement>(null);
   return (
     <AlertDialog
-      title={`Make ${bestieName(replacing)} your bestie?`}
-      description={`Your existing chats with ${bestieName(current)} will still be available in your DMs.${remote ? ` ${REMOTE_BESTIE_WARNING}` : ""}`}
+      title={intl.formatMessage(messages.replaceTitle, {
+        name: bestieName(replacing),
+      })}
+      description={intl.formatMessage(
+        remote
+          ? messages.replaceDescriptionRemote
+          : messages.replaceDescription,
+        { current: bestieName(current) },
+      )}
       initialFocus={proceed}
       pending={pending}
       onClose={onClose}
@@ -234,7 +300,7 @@ function BestieReplacement({
       actions={
         <>
           <Button disabled={pending} onClick={onClose}>
-            Keep {bestieName(current)}
+            {intl.formatMessage(messages.keep, { name: bestieName(current) })}
           </Button>
           <Button
             ref={proceed}
@@ -242,7 +308,9 @@ function BestieReplacement({
             loading={pending}
             onClick={onChoose}
           >
-            Switch to {bestieName(replacing)}
+            {intl.formatMessage(messages.switchTo, {
+              name: bestieName(replacing),
+            })}
           </Button>
         </>
       }
@@ -265,11 +333,12 @@ export function RemoteBestieConfirm({
   onConfirm(): void;
   onClose(): void;
 }) {
+  const intl = activeIntl();
   const cancel = useRef<HTMLButtonElement>(null);
   return (
     <AlertDialog
-      title={`Use ${name} as your bestie?`}
-      description={REMOTE_BESTIE_WARNING}
+      title={intl.formatMessage(messages.useTitle, { name })}
+      description={remoteBestieWarning()}
       initialFocus={cancel}
       pending={pending}
       onClose={onClose}
@@ -277,10 +346,10 @@ export function RemoteBestieConfirm({
       actions={
         <>
           <Button ref={cancel} disabled={pending} onClick={onClose}>
-            Cancel
+            {intl.formatMessage(messages.cancel)}
           </Button>
           <Button variant="prominent" loading={pending} onClick={onConfirm}>
-            Use as bestie
+            {intl.formatMessage(messages.useAs)}
           </Button>
         </>
       }
@@ -305,10 +374,14 @@ function RemoveBestie({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const keep = useRef<HTMLButtonElement>(null);
+  const intl = activeIntl();
   return (
     <AlertDialog
-      title={`Remove ${name} as your Bestie?`}
-      description={`${name} stays in Agents, with your chats in your DMs. Its check-ins stop. Its memory rules and private channels stay; turn them off in its Former Bestie tab${remote ? " on the device it runs on" : ""}.`}
+      title={intl.formatMessage(messages.removeTitle, { name })}
+      description={intl.formatMessage(messages.removeDescription, {
+        name,
+        remote: String(remote),
+      })}
       initialFocus={keep}
       pending={pending}
       onClose={onClose}
@@ -316,7 +389,7 @@ function RemoveBestie({
       actions={
         <>
           <Button ref={keep} disabled={pending} onClick={onClose}>
-            Cancel
+            {intl.formatMessage(messages.cancel)}
           </Button>
           <Button
             variant="prominent"
@@ -334,7 +407,7 @@ function RemoveBestie({
                 .finally(() => setPending(false));
             }}
           >
-            Remove as Bestie
+            {intl.formatMessage(messages.removeConfirm)}
           </Button>
         </>
       }

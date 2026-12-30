@@ -14,12 +14,49 @@ import {
   useIsPresent,
   useReducedMotion,
 } from "motion/react";
+import { defineMessages } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { activeIntl } from "../../../i18n/intl";
 import { AgentSaveFooter } from "../../../features/agents/AgentSaveButton";
 import { Button } from "../../../shared/design-system/ui/Button";
 import { Header } from "../../../shared/design-system/ui/Header";
 import { oauthTarget } from "../oauth/browser";
 import { brokerBuilderlab } from "../dev-session";
 import type { BuilderlabSession } from "../session";
+
+const messages = plain(
+  defineMessages({
+    differentAccount: {
+      id: "builderlabAgents.recovery.differentAccount",
+      defaultMessage: "Different account needed",
+    },
+    anotherAccount: {
+      id: "builderlabAgents.recovery.anotherAccount",
+      defaultMessage: "Try another Builderlab account",
+    },
+    signInAs: {
+      id: "builderlabAgents.recovery.signInAs",
+      defaultMessage: "Sign in as {email} to edit this agent.",
+    },
+    signInOther: {
+      id: "builderlabAgents.recovery.signInOther",
+      defaultMessage:
+        "Sign in with another Builderlab account to edit this agent.",
+    },
+    cannotAccess: {
+      id: "builderlabAgents.recovery.cannotAccess",
+      defaultMessage: "This account can’t access Builderlab agents.",
+    },
+    useAnother: {
+      id: "builderlabAgents.recovery.useAnother",
+      defaultMessage: "Use another account",
+    },
+    identity: {
+      id: "builderlabAgents.recovery.identity",
+      defaultMessage: "Identity → Organization sign-in",
+    },
+  }),
+);
 
 /** Profile edits need an account; messaging uses the owner's relay connection. */
 export function createProfileActions(session: BuilderlabSession) {
@@ -176,24 +213,27 @@ export function AccountRecoverySheet({
   onSwitchAccount?: () => void;
   openIdentity?: (() => void) | undefined;
 }) {
+  const intl = activeIntl();
   return (
     <SettingsErrorSheet
       active={active}
       accessRequired
       title={
-        mismatch ? "Different account needed" : "Try another Builderlab account"
+        mismatch
+          ? intl.formatMessage(messages.differentAccount)
+          : intl.formatMessage(messages.anotherAccount)
       }
       message={
         mismatch
           ? email
-            ? `Sign in as ${email} to edit this agent.`
-            : "Sign in with another Builderlab account to edit this agent."
-          : (detail ?? "This account can’t access Builderlab agents.")
+            ? intl.formatMessage(messages.signInAs, { email })
+            : intl.formatMessage(messages.signInOther)
+          : (detail ?? intl.formatMessage(messages.cannotAccess))
       }
       action={{
         label: brokerBuilderlab()
-          ? "Use another account"
-          : "Identity → Organization sign-in",
+          ? intl.formatMessage(messages.useAnother)
+          : intl.formatMessage(messages.identity),
         disabled: !brokerBuilderlab() && !openIdentity,
         href:
           active && brokerBuilderlab()

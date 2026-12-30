@@ -1,4 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { defineMessages } from "react-intl";
+import { formatDate } from "../../i18n/format";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
 import type {
   AgentDraft,
   RequestedDraft,
@@ -36,27 +40,134 @@ export function useAgentDrafts(agents: Agents) {
 
 const message = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
-const when = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
+const messages = plain(
+  defineMessages({
+    expires: {
+      id: "agentProposals.expires",
+      defaultMessage: "Expires {date}",
+    },
+    createTitle: {
+      id: "agentProposals.title.create",
+      defaultMessage: "Create {name}",
+    },
+    createUnnamed: {
+      id: "agentProposals.title.createUnnamed",
+      defaultMessage: "Create an agent",
+    },
+    changeTitle: {
+      id: "agentProposals.title.change",
+      defaultMessage: "Change {name}",
+    },
+    changeUnnamed: {
+      id: "agentProposals.title.changeUnnamed",
+      defaultMessage: "Change an agent",
+    },
+    statusPending: {
+      id: "agentProposals.status.pending",
+      defaultMessage: "Waiting for you",
+    },
+    statusAdmin: {
+      id: "agentProposals.status.pendingAdmin",
+      defaultMessage: "Waiting for an administrator",
+    },
+    statusApproved: {
+      id: "agentProposals.status.approved",
+      defaultMessage: "Approved",
+    },
+    statusRejected: {
+      id: "agentProposals.status.rejected",
+      defaultMessage: "Rejected",
+    },
+    statusExpired: {
+      id: "agentProposals.status.expired",
+      defaultMessage: "Expired",
+    },
+    sentToAdmins: {
+      id: "agentProposals.sentToAdmins",
+      defaultMessage:
+        "You can't create agents in this community, so the proposal was sent to its administrators. Their answer appears here.",
+    },
+    pendingLabel: {
+      id: "agentProposals.pending.label",
+      defaultMessage: "Pending agent proposals",
+    },
+    pendingCount: {
+      id: "agentProposals.pending.count",
+      defaultMessage: "{count} pending agent proposals",
+    },
+    retry: { id: "agentProposals.retry", defaultMessage: "Try again" },
+    readFailed: {
+      id: "agentProposals.readFailed",
+      defaultMessage: "Could not read agent proposals.",
+    },
+    proposedBy: {
+      id: "agentProposals.proposedBy",
+      defaultMessage: "Proposed by {name}",
+    },
+    review: { id: "agentProposals.review", defaultMessage: "Review" },
+    requests: {
+      id: "agentProposals.requests",
+      defaultMessage: "Agent requests",
+    },
+    finishSetup: {
+      id: "agentProposals.finishSetup",
+      defaultMessage: "Finish setup",
+    },
+    proposedThis: {
+      id: "agentProposals.review.description",
+      defaultMessage:
+        "{name} proposed this. Nothing changes until you approve.",
+    },
+    reject: { id: "agentProposals.reject", defaultMessage: "Reject" },
+    approve: { id: "agentProposals.approve", defaultMessage: "Approve" },
+    rowName: { id: "agentProposals.row.name", defaultMessage: "Name" },
+    rowModel: { id: "agentProposals.row.model", defaultMessage: "Model" },
+    rowExpires: {
+      id: "agentProposals.row.expires",
+      defaultMessage: "Expires",
+    },
+    instructions: {
+      id: "agentProposals.instructions",
+      defaultMessage: "Instructions",
+    },
+  }),
+);
+
+const formatWhen = (date: Date | number) =>
+  formatDate(date, { dateStyle: "medium", timeStyle: "short" });
 const expires = (draft: AgentDraft) =>
   draft.expiresAt === undefined
     ? undefined
-    : `Expires ${when.format(draft.expiresAt)}`;
+    : activeIntl().formatMessage(messages.expires, {
+        date: formatWhen(draft.expiresAt),
+      });
 
 function title(draft: AgentDraft) {
-  return draft.action === "create"
-    ? `Create ${draft.name ?? "an agent"}`
-    : `Change ${draft.targetName ?? draft.name ?? "an agent"}`;
+  const intl = activeIntl();
+  if (draft.action === "create")
+    return draft.name
+      ? intl.formatMessage(messages.createTitle, { name: draft.name })
+      : intl.formatMessage(messages.createUnnamed);
+  const name = draft.targetName ?? draft.name;
+  return name
+    ? intl.formatMessage(messages.changeTitle, { name })
+    : intl.formatMessage(messages.changeUnnamed);
 }
 
-const REQUEST_STATUS: Record<AgentDraft["status"], string> = {
-  pending: "Waiting for you",
-  pending_admin_approval: "Waiting for an administrator",
-  approved: "Approved",
-  rejected: "Rejected",
-  expired: "Expired",
+const requestStatus = (status: AgentDraft["status"]) => {
+  const intl = activeIntl();
+  switch (status) {
+    case "pending":
+      return intl.formatMessage(messages.statusPending);
+    case "pending_admin_approval":
+      return intl.formatMessage(messages.statusAdmin);
+    case "approved":
+      return intl.formatMessage(messages.statusApproved);
+    case "rejected":
+      return intl.formatMessage(messages.statusRejected);
+    case "expired":
+      return intl.formatMessage(messages.statusExpired);
+  }
 };
 
 /** Proposals waiting for the owner, each opened in a review that answers it,
@@ -65,6 +176,7 @@ export function PendingAgentProposals({ agents }: { agents: Agents }) {
   const { drafts, status, error, requested = [] } = useAgentDrafts(agents);
   // Kept as opened: an accepted proposal leaves the list while its review
   // still reports how the setup went.
+  const intl = activeIntl();
   const [opened, setOpened] = useState<AgentDraft>();
   const [notice, setNotice] = useState("");
   const open = drafts.find((draft) => draft.id === opened?.id) ?? opened;
@@ -73,23 +185,23 @@ export function PendingAgentProposals({ agents }: { agents: Agents }) {
   const close = (outcome?: "sent_to_admins") => {
     setOpened(undefined);
     if (outcome === "sent_to_admins")
-      setNotice(
-        "You can't create agents in this community, so the proposal was sent to its administrators. Their answer appears here.",
-      );
+      setNotice(intl.formatMessage(messages.sentToAdmins));
   };
   return (
     <>
       {(drafts.length > 0 || status === "error" || !!open) && (
         <section
-          aria-label="Pending agent proposals"
+          aria-label={intl.formatMessage(messages.pendingLabel)}
           className="mb-4 grid gap-2 rounded-lg border border-default p-3"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="m-0 flex items-center gap-2 text-body-sm font-medium">
-              Pending agent proposals
+              {intl.formatMessage(messages.pendingLabel)}
               <CountBadge
                 count={drafts.length}
-                label={`${drafts.length} pending agent proposals`}
+                label={intl.formatMessage(messages.pendingCount, {
+                  count: drafts.length,
+                })}
               />
             </h2>
             {status === "error" && (
@@ -97,13 +209,13 @@ export function PendingAgentProposals({ agents }: { agents: Agents }) {
                 variant="subtle"
                 onClick={() => void agents.refreshAgentDrafts()}
               >
-                Try again
+                {intl.formatMessage(messages.retry)}
               </Button>
             )}
           </div>
           {status === "error" && (
             <p role="alert" className="m-0 text-body-sm text-danger">
-              {error ?? "Could not read agent proposals."}
+              {error ?? intl.formatMessage(messages.readFailed)}
             </p>
           )}
           <ul className="m-0 grid list-none gap-2 p-0">
@@ -117,12 +229,14 @@ export function PendingAgentProposals({ agents }: { agents: Agents }) {
                     {title(draft)}
                   </span>
                   <span className="block truncate text-caption text-secondary">
-                    Proposed by {draft.requestedByName}
+                    {intl.formatMessage(messages.proposedBy, {
+                      name: draft.requestedByName,
+                    })}
                     {expires(draft) ? ` · ${expires(draft)}` : ""}
                   </span>
                 </span>
                 <Button variant="subtle" onClick={() => setOpened(draft)}>
-                  Review
+                  {intl.formatMessage(messages.review)}
                 </Button>
               </li>
             ))}
@@ -165,6 +279,7 @@ function AgentRequests({
   requested: readonly RequestedDraft[];
   notice: string;
 }) {
+  const intl = activeIntl();
   const [pending, setPending] = useState<string>();
   const [error, setError] = useState("");
   const finish = async (id: string) => {
@@ -180,10 +295,12 @@ function AgentRequests({
   };
   return (
     <section
-      aria-label="Agent requests"
+      aria-label={intl.formatMessage(messages.requests)}
       className="mb-4 grid gap-2 rounded-lg border border-default p-3"
     >
-      <h2 className="m-0 text-body-sm font-medium">Agent requests</h2>
+      <h2 className="m-0 text-body-sm font-medium">
+        {intl.formatMessage(messages.requests)}
+      </h2>
       {notice && (
         <p role="status" className="m-0 text-body-sm text-secondary">
           {notice}
@@ -200,7 +317,7 @@ function AgentRequests({
                 {title(draft)}
               </span>
               <span className="block truncate text-caption text-secondary">
-                {REQUEST_STATUS[draft.status]}
+                {requestStatus(draft.status)}
               </span>
             </span>
             {draft.status === "approved" && agent?.status === "unattested" && (
@@ -210,7 +327,7 @@ function AgentRequests({
                 disabled={!!pending}
                 onClick={() => void finish(draft.id)}
               >
-                Finish setup
+                {intl.formatMessage(messages.finishSetup)}
               </Button>
             )}
           </li>
@@ -234,6 +351,7 @@ function DraftReview({
   draft: AgentDraft;
   onClose(outcome?: "sent_to_admins"): void;
 }) {
+  const intl = activeIntl();
   const [pending, setPending] = useState<"approve" | "reject">();
   const [error, setError] = useState("");
   const answer = async (choice: "approve" | "reject") => {
@@ -253,15 +371,15 @@ function DraftReview({
     }
   };
   const rows: readonly (readonly [string, string | undefined])[] = [
-    ["Name", draft.name],
+    [intl.formatMessage(messages.rowName), draft.name],
     [
-      "Model",
+      intl.formatMessage(messages.rowModel),
       draft.modelId &&
         `${draft.modelId}${draft.reasoningEffort ? ` (${draft.reasoningEffort})` : ""}`,
     ],
     [
-      "Expires",
-      draft.expiresAt === undefined ? undefined : when.format(draft.expiresAt),
+      intl.formatMessage(messages.rowExpires),
+      draft.expiresAt === undefined ? undefined : formatWhen(draft.expiresAt),
     ],
   ];
   return (
@@ -271,7 +389,9 @@ function DraftReview({
         if (!next && !pending) onClose();
       }}
       title={title(draft)}
-      description={`${draft.requestedByName} proposed this. Nothing changes until you approve.`}
+      description={intl.formatMessage(messages.proposedThis, {
+        name: draft.requestedByName,
+      })}
       height="content"
       chromeSpacing="padded"
       actions={
@@ -282,7 +402,7 @@ function DraftReview({
             disabled={!!pending}
             onClick={() => void answer("reject")}
           >
-            Reject
+            {intl.formatMessage(messages.reject)}
           </Button>
           <Button
             variant="primary"
@@ -290,7 +410,7 @@ function DraftReview({
             disabled={!!pending}
             onClick={() => void answer("approve")}
           >
-            Approve
+            {intl.formatMessage(messages.approve)}
           </Button>
         </>
       }
@@ -308,7 +428,9 @@ function DraftReview({
         </dl>
         {draft.instructions && (
           <div className="grid gap-1">
-            <span className="text-body-sm text-secondary">Instructions</span>
+            <span className="text-body-sm text-secondary">
+              {intl.formatMessage(messages.instructions)}
+            </span>
             <pre className="m-0 max-h-64 overflow-auto whitespace-pre-wrap text-body-sm">
               {draft.instructions}
             </pre>

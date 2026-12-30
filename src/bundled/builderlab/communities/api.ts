@@ -1,4 +1,8 @@
 // Hosted community accounts through a Builderlab account backend.
+import { defineMessages, type MessageDescriptor } from "react-intl";
+import { plain } from "../../../i18n/descriptors";
+import { hasErrorText, errorMessage } from "../../../i18n/errors";
+import { activeIntl } from "../../../i18n/intl";
 // aiGentis: the suffix is a build input (`COLMENIS_COMMUNITY_HOST_SUFFIX`).
 export const HOST_SUFFIX: string =
   import.meta.env.VITE_COLMENIS_COMMUNITY_HOST_SUFFIX || "relay.colmenis.ai";
@@ -99,35 +103,172 @@ export type Reply = {
 };
 type Body = Record<string, string | number>;
 
-const messages: Record<string, string> = {
-  missing_mapping:
-    "Connect your Colmenis identity before creating a community.",
-  invalid_name: "Use lowercase letters, numbers, and hyphens.",
-  taken: "That Colmenis address is already taken.",
-  limit_reached: "You've reached your community limit.",
-  organization_required: "Create the community inside an organization.",
-  unauthorized:
-    "This Builderlab account can't manage Colmenis identities right now. Try signing in again.",
-  relay_unavailable: "Community provisioning is temporarily unavailable.",
-  identity_already_bound:
-    "This Builderlab account is connected to another Colmenis identity.",
-  pubkey_already_bound:
-    "This Colmenis identity is connected to another Builderlab account.",
-  not_owner: "Only the community owner can do that.",
-  transferee_not_registered:
-    "That person needs a connected Colmenis identity before you can transfer ownership to them.",
-  invalid_request: "The deletion request is invalid.",
-  confirmation_mismatch: "The host confirmation does not match exactly.",
-  must_archive: "Archive the community before deleting it.",
-  protected_target: "This community cannot be deleted.",
-  deletion_conflict:
-    "This deletion conflicts with another community lifecycle change.",
-  unsupported_acknowledgement_version:
-    "This deletion confirmation version is not supported.",
-  acceptance_unknown:
-    "Deletion status is unknown. Keep this request and check its status; do not start a new deletion.",
-  unknown:
-    "The deletion service returned an invalid response. Check deletion status before trying anything else.",
+const messages = plain(
+  defineMessages({
+    missingMapping: {
+      id: "communities.error.missing_mapping",
+      defaultMessage:
+        "Connect your Colmenis identity before creating a community.",
+    },
+    invalidName: {
+      id: "communities.error.invalid_name",
+      defaultMessage: "Use lowercase letters, numbers, and hyphens.",
+    },
+    taken: {
+      id: "communities.error.taken",
+      defaultMessage: "That Colmenis address is already taken.",
+    },
+    limitReached: {
+      id: "communities.error.limit_reached",
+      defaultMessage: "You've reached your community limit.",
+    },
+    organizationRequired: {
+      id: "communities.error.organization_required",
+      defaultMessage: "Create the community inside an organization.",
+    },
+    unauthorized: {
+      id: "communities.error.unauthorized",
+      defaultMessage:
+        "This Builderlab account can't manage Colmenis identities right now. Try signing in again.",
+    },
+    relayUnavailable: {
+      id: "communities.error.relay_unavailable",
+      defaultMessage: "Community provisioning is temporarily unavailable.",
+    },
+    identityAlreadyBound: {
+      id: "communities.error.identity_already_bound",
+      defaultMessage:
+        "This Builderlab account is connected to another Colmenis identity.",
+    },
+    pubkeyAlreadyBound: {
+      id: "communities.error.pubkey_already_bound",
+      defaultMessage:
+        "This Colmenis identity is connected to another Builderlab account.",
+    },
+    notOwner: {
+      id: "communities.error.not_owner",
+      defaultMessage: "Only the community owner can do that.",
+    },
+    transfereeNotRegistered: {
+      id: "communities.error.transferee_not_registered",
+      defaultMessage:
+        "That person needs a connected Colmenis identity before you can transfer ownership to them.",
+    },
+    invalidRequest: {
+      id: "communities.error.invalid_request",
+      defaultMessage: "The deletion request is invalid.",
+    },
+    confirmationMismatch: {
+      id: "communities.error.confirmation_mismatch",
+      defaultMessage: "The host confirmation does not match exactly.",
+    },
+    mustArchive: {
+      id: "communities.error.must_archive",
+      defaultMessage: "Archive the community before deleting it.",
+    },
+    protectedTarget: {
+      id: "communities.error.protected_target",
+      defaultMessage: "This community cannot be deleted.",
+    },
+    deletionConflict: {
+      id: "communities.error.deletion_conflict",
+      defaultMessage:
+        "This deletion conflicts with another community lifecycle change.",
+    },
+    unsupportedAcknowledgementVersion: {
+      id: "communities.error.unsupported_acknowledgement_version",
+      defaultMessage: "This deletion confirmation version is not supported.",
+    },
+    acceptanceUnknown: {
+      id: "communities.error.acceptance_unknown",
+      defaultMessage:
+        "Deletion status is unknown. Keep this request and check its status; do not start a new deletion.",
+    },
+    unknown: {
+      id: "communities.error.unknown",
+      defaultMessage:
+        "The deletion service returned an invalid response. Check deletion status before trying anything else.",
+    },
+    limitCount: {
+      id: "communities.error.limitCount",
+      defaultMessage: "You've reached your limit of {limit} communities.",
+    },
+    noMore: {
+      id: "communities.error.noMore",
+      defaultMessage: "You can't create more communities right now.",
+    },
+    brokerOnly: {
+      id: "communities.error.brokerOnly",
+      defaultMessage:
+        "Hosted communities need the Colmenis development broker and are unavailable in this build.",
+    },
+    requestFailed: {
+      id: "communities.error.requestFailed",
+      defaultMessage: "Builderlab request failed ({status})",
+    },
+    tooLarge: {
+      id: "communities.error.tooLarge",
+      defaultMessage: "Builderlab response was too large",
+    },
+    invalidResponse: {
+      id: "communities.error.invalidResponse",
+      defaultMessage: "Builderlab returned an invalid response",
+    },
+    targetIncomplete: {
+      id: "communities.error.targetIncomplete",
+      defaultMessage: "The community deletion target is incomplete",
+    },
+    anotherPending: {
+      id: "communities.error.anotherPending",
+      defaultMessage: "Another community deletion is already pending",
+    },
+    notVerified: {
+      id: "communities.error.notVerified",
+      defaultMessage: "The pending deletion could not be verified",
+    },
+    aborted: {
+      id: "communities.error.deletionAborted",
+      defaultMessage:
+        "Deletion of {host} stopped. This community is not being deleted.",
+    },
+    withCorrelation: {
+      id: "communities.error.withCorrelation",
+      defaultMessage: "{message} Correlation ID: {id}",
+    },
+    startFailed: {
+      id: "communities.error.startFailed",
+      defaultMessage: "Could not start deletion.",
+    },
+  }),
+);
+
+/** The contextual text for a community error code, or undefined for a code
+ * this screen has none for. */
+const codeText = (code: string) => {
+  const byCode: Readonly<Record<string, MessageDescriptor>> = {
+    missing_mapping: messages.missingMapping,
+    invalid_name: messages.invalidName,
+    taken: messages.taken,
+    limit_reached: messages.limitReached,
+    organization_required: messages.organizationRequired,
+    unauthorized: messages.unauthorized,
+    relay_unavailable: messages.relayUnavailable,
+    identity_already_bound: messages.identityAlreadyBound,
+    pubkey_already_bound: messages.pubkeyAlreadyBound,
+    not_owner: messages.notOwner,
+    transferee_not_registered: messages.transfereeNotRegistered,
+    invalid_request: messages.invalidRequest,
+    confirmation_mismatch: messages.confirmationMismatch,
+    must_archive: messages.mustArchive,
+    protected_target: messages.protectedTarget,
+    deletion_conflict: messages.deletionConflict,
+    unsupported_acknowledgement_version:
+      messages.unsupportedAcknowledgementVersion,
+    acceptance_unknown: messages.acceptanceUnknown,
+    unknown: messages.unknown,
+  };
+  const descriptor = Object.hasOwn(byCode, code) ? byCode[code] : undefined;
+  return descriptor ? activeIntl().formatMessage(descriptor) : undefined;
 };
 
 export class ApiFailure extends Error {
@@ -137,17 +278,23 @@ export class ApiFailure extends Error {
     readonly correlationId?: string,
   ) {
     super(
-      correlationId ? `${message} Correlation ID: ${correlationId}` : message,
+      correlationId
+        ? activeIntl().formatMessage(messages.withCorrelation, {
+            message,
+            id: correlationId,
+          })
+        : message,
     );
     this.name = "ApiFailure";
   }
 }
 
 export function quotaLimitMessage(limit?: number | null) {
-  if (limit === 0) return "You can't create more communities right now.";
+  const intl = activeIntl();
+  if (limit === 0) return intl.formatMessage(messages.noMore);
   return limit && Number.isSafeInteger(limit) && limit > 0
-    ? `You've reached your limit of ${limit} communities.`
-    : "You've reached your community limit.";
+    ? intl.formatMessage(messages.limitCount, { limit })
+    : intl.formatMessage(messages.limitReached);
 }
 
 /** A Builderlab account backend: the development broker or the packaged-app adapter. */
@@ -192,11 +339,12 @@ export const broker: Backend = {
       return parsed ? { ...account, organizations: parsed } : account;
     }
     if (response.ok || response.status === 404)
-      throw new Unsupported(
-        "Hosted communities need the Colmenis development broker and are unavailable in this build.",
-      );
+      throw new Unsupported(activeIntl().formatMessage(messages.brokerOnly));
     throw new Error(
-      value?.error ?? `Builderlab request failed (${response.status})`,
+      value?.error ??
+        activeIntl().formatMessage(messages.requestFailed, {
+          status: response.status,
+        }),
     );
   },
   async send(action, body, signal) {
@@ -212,21 +360,23 @@ export const broker: Backend = {
     });
     const text = await response.text();
     if (new TextEncoder().encode(text).byteLength > MAX_RESPONSE_BYTES)
-      throw new Error("Builderlab response was too large");
+      throw new Error(activeIntl().formatMessage(messages.tooLarge));
     let value: unknown;
     try {
       value = JSON.parse(text);
     } catch {
-      throw new Error("Builderlab returned an invalid response");
+      throw new Error(activeIntl().formatMessage(messages.invalidResponse));
     }
     if (!value || typeof value !== "object" || Array.isArray(value))
-      throw new Error("Builderlab returned an invalid response");
+      throw new Error(activeIntl().formatMessage(messages.invalidResponse));
     const error = (value as { error?: unknown }).error;
     if (!response.ok && (!error || typeof error !== "object"))
       throw new Error(
         typeof error === "string"
           ? error
-          : `Builderlab request failed (${response.status})`,
+          : activeIntl().formatMessage(messages.requestFailed, {
+              status: response.status,
+            }),
       );
     return { status: response.status, value };
   },
@@ -270,7 +420,15 @@ export function check(reply: Reply, fallback: string, quotaLimit?: number) {
     code,
     code === "limit_reached"
       ? quotaLimitMessage(quotaLimit)
-      : (messages[code] ?? reply.error.message ?? fallback),
+      : (codeText(code) ??
+          (hasErrorText(code)
+            ? errorMessage(activeIntl(), {
+                code,
+                ...(reply.error.message === undefined
+                  ? {}
+                  : { message: reply.error.message }),
+              })
+            : (reply.error.message ?? fallback))),
     reply.correlation_id,
   );
 }
@@ -341,7 +499,7 @@ export function makePendingDeletion(
     !community.id ||
     !community.normalized_host
   )
-    throw new Error("The community deletion target is incomplete");
+    throw new Error(activeIntl().formatMessage(messages.targetIncomplete));
   return {
     version: 1,
     owner_pubkey: ownerPubkey,
@@ -404,10 +562,10 @@ export function persistPendingDeletion(pending: PendingDeletion) {
   const serialized = JSON.stringify(pending);
   const current = readPendingDeletion();
   if (current && JSON.stringify(current) !== serialized)
-    throw new Error("Another community deletion is already pending");
+    throw new Error(activeIntl().formatMessage(messages.anotherPending));
   localStorage.setItem(DELETION_PENDING_KEY, serialized);
   if (JSON.stringify(readPendingDeletion()) !== serialized)
-    throw new Error("The pending deletion could not be verified");
+    throw new Error(activeIntl().formatMessage(messages.notVerified));
 }
 
 export function clearPendingDeletion(expected: PendingDeletion) {
@@ -493,12 +651,12 @@ function deletionResult(
   )
     throw new ApiFailure(
       "deletion_aborted",
-      `Deletion of ${request.host} stopped. This community is not being deleted.`,
+      activeIntl().formatMessage(messages.aborted, { host: request.host }),
       value.correlation_id,
     );
   throw new ApiFailure(
     "acceptance_unknown",
-    messages.acceptance_unknown as string,
+    codeText("acceptance_unknown") as string,
     value.correlation_id,
   );
 }
@@ -515,7 +673,7 @@ async function admitDeletion(
   } catch {
     throw new ApiFailure(
       "acceptance_unknown",
-      messages.acceptance_unknown as string,
+      codeText("acceptance_unknown") as string,
     );
   }
   const code = response.value.error?.code ?? "";
@@ -525,9 +683,9 @@ async function admitDeletion(
   )
     throw new DefinitiveDeletionRejection(
       code,
-      messages[code] ??
+      codeText(code) ??
         response.value.error?.message ??
-        "Could not start deletion.",
+        activeIntl().formatMessage(messages.startFailed),
       response.value.correlation_id,
     );
   return deletionResult(response, request);
