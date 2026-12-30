@@ -16500,7 +16500,7 @@ it("deletes a hosted agent from its provider, then from its community", async ()
     hostedKey,
     expect.any(AbortSignal),
     { issue: authorize },
-    false,
+    true,
   );
   expect(archives.refresh).toHaveBeenCalled();
   expect(archives.request).not.toHaveBeenCalled();

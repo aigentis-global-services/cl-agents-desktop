@@ -883,9 +883,10 @@ it("signs in through the native NIP-FI session in an FI build, with no OAuth or 
     const actions = await screen.findByRole("button", {
       name: "More actions for Helper",
     });
-    expect(
-      screen.getByText("Helper").closest("li")?.querySelector("img"),
-    ).toHaveAttribute("src", saved.picture);
+    expect(actions.closest("li")?.querySelector("img")).toHaveAttribute(
+      "src",
+      saved.picture,
+    );
     await user.click(actions);
     await user.click(
       await screen.findByRole("menuitem", { name: "View Agent" }),

@@ -645,7 +645,7 @@ it("deletes through the configured authenticated host", async () => {
 });
 it.each([
   [3, undefined],
-  ["DELETE_AGENT_STATUS_DISABLED", "disabled"],
+  ["DELETE_AGENT_STATUS_DISABLED", "suspended"],
   [0, "not confirmed"],
 ])("handles deletion status %s", async (status, error) => {
   const h = await fixture();
