@@ -732,10 +732,14 @@ export function PluginAccessReview({
           aria-label={
             removed
               ? intl.formatMessage(messages.pluginsReviewRemovedDetailsLabel, {
-                  name: "name" in grant ? grant.name : grant.title.slice(0, -1),
+                  name: String(
+                    "name" in grant ? grant.name : grant.title.slice(0, -1),
+                  ),
                 })
               : intl.formatMessage(messages.pluginsReviewDetailsLabel, {
-                  name: "name" in grant ? grant.name : grant.title.slice(0, -1),
+                  name: String(
+                    "name" in grant ? grant.name : grant.title.slice(0, -1),
+                  ),
                 })
           }
           // biome-ignore lint/a11y/noNoninteractiveTabindex: Scroll owner supports keyboard access to long command details.

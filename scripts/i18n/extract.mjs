@@ -28,6 +28,7 @@ export function extractCatalog() {
         "src/**/*.test.{ts,tsx}",
         "--ignore",
         "src/**/*.d.ts",
+        "--preserve-whitespace",
         "--throws",
         "--out-file",
         out,

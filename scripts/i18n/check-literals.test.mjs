@@ -32,7 +32,8 @@ it("keeps every migrated area at or under its baseline", () => {
 
 it("reports an area that holds more literals than it is allowed", () => {
   const [error] = checkLiterals({
-    areas: { "src/app/AppearanceSettings.tsx": 0 },
+    // A test fixture: its English text is never shipped, so it keeps literals.
+    areas: { "src/app/sidebar-plugin.fixture.tsx": 0 },
   });
   expect(error).toContain("hard-coded user-facing strings, 0 allowed");
 });

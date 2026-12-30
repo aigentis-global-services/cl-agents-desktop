@@ -2,20 +2,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setLocalePreference } from "./locale";
 import { syncNativeLanguage } from "./native";
 
-describe("syncNativeLanguage", () => {
-  const invoke = vi.fn((..._args: unknown[]) => Promise.resolve());
+const tauri = vi.hoisted(() => ({
+  inApp: true,
+  invoke: vi.fn((..._args: unknown[]) => Promise.resolve()),
+}));
 
-  // The command and its arguments; the transport adds options after them.
-  const sent = () => invoke.mock.calls.map((call) => call.slice(0, 2));
+vi.mock("@tauri-apps/api/core", () => ({
+  isTauri: () => tauri.inApp,
+  invoke: tauri.invoke,
+}));
+
+describe("syncNativeLanguage", () => {
+  const sent = () => tauri.invoke.mock.calls;
 
   beforeEach(() => {
-    vi.stubGlobal("isTauri", true);
-    vi.stubGlobal("__TAURI_INTERNALS__", { invoke });
-    invoke.mockClear();
+    tauri.inApp = true;
+    tauri.invoke.mockClear();
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     setLocalePreference("system");
   });
@@ -38,15 +43,15 @@ describe("syncNativeLanguage", () => {
   });
 
   it("does nothing outside the desktop app", async () => {
-    vi.stubGlobal("isTauri", false);
-    vi.stubGlobal("__TAURI_INTERNALS__", undefined);
+    tauri.inApp = false;
     await syncNativeLanguage();
-    expect(invoke).not.toHaveBeenCalled();
+    expect(tauri.invoke).not.toHaveBeenCalled();
   });
 
   it("never throws when the native side refuses", async () => {
     vi.stubEnv("VITE_COLMENIS_LOCALIZATION", "1");
-    invoke.mockRejectedValueOnce(new Error("refused"));
+    tauri.invoke.mockRejectedValueOnce(new Error("refused"));
     await expect(syncNativeLanguage()).resolves.toBeUndefined();
+    expect(tauri.invoke).toHaveBeenCalledOnce();
   });
 });
