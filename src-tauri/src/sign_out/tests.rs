@@ -49,7 +49,7 @@ fn finish_pending(
     };
     finish(paths, choices, remove_agent_keys, remove_key).map_err(|error| {
         eprintln!("colmenis: sign out did not finish: {error}");
-        FAILED.to_owned()
+        t(Message::SignOutFailed).to_owned()
     })
 }
 fn no_agents(_: &Path) -> Result<(), String> {
@@ -248,7 +248,7 @@ fn key_removal_failure_restores_data_keeps_marker_and_the_retry_succeeds() {
         let mut before = listing(dir.path());
         assert_eq!(
             finish_pending(&paths, |_| Ok(()), || Err("keychain denied".into())),
-            Err(FAILED.into())
+            Err(t(Message::SignOutFailed).into())
         );
         // Everything, including the marker, is exactly where it was.
         assert_eq!(listing(dir.path()), before);
@@ -374,7 +374,7 @@ fn instances_share_the_lock_and_sign_out_needs_it_alone() {
     // While one instance signs out, a new launch neither runs nor waits forever.
     assert_eq!(
         boot(&paths, no_agents, || panic!("no marker")).err(),
-        Some(SIGNING_OUT.into())
+        Some(t(Message::SignOutElsewhere).into())
     );
     assert_eq!(first.abort(WIPE, refuse("withdrawn")), refuse("withdrawn"));
     assert!(boot(&paths, no_agents, || panic!("no marker")).is_ok());
@@ -387,7 +387,10 @@ fn a_second_sign_out_in_the_same_instance_is_refused() {
         .ok()
         .unwrap();
     instance.begin(WIPE).unwrap();
-    assert_eq!(instance.begin(WIPE), Err(refuse(ALREADY)));
+    assert_eq!(
+        instance.begin(WIPE),
+        Err(refuse(t(Message::SignOutAlready)))
+    );
     // Concurrent calls race for the same guard; exactly one is admitted.
     instance.abort(WIPE, refuse("withdrawn"));
     let admitted = std::thread::scope(|scope| {
@@ -624,7 +627,10 @@ fn a_sign_out_committed_while_a_refused_one_lets_go_exits_natively() {
     assert_eq!(result, Err(refuse("exited")));
     assert!(paths.marker.exists());
     // Not a usable retry: the guard stays taken.
-    assert_eq!(instance.begin(WIPE), Err(refuse(ALREADY)));
+    assert_eq!(
+        instance.begin(WIPE),
+        Err(refuse(t(Message::SignOutAlready)))
+    );
 }
 
 /// Reading the kept registry's details fails while traversing and deleting it
@@ -649,7 +655,7 @@ fn an_uninspectable_kept_registry_stops_the_wipe_and_the_retry_keeps_it() {
     let result = finish_pending(&paths, no_agents, || panic!("the human key stays"));
     // Removing every ACL entry needs no attribute read, unlike `-a`.
     chmod(&["-N"]);
-    assert_eq!(result, Err(FAILED.into()));
+    assert_eq!(result, Err(t(Message::SignOutFailed).into()));
     assert_eq!(listing(dir.path()), before);
 
     assert_eq!(finish_pending(&paths, no_agents, || Ok(())), Ok(()));
@@ -706,13 +712,16 @@ fn plain_sign_out_is_refused_while_a_copy_using_the_same_key_runs() {
     let signing_out = boot(&paths, no_agents, || panic!("no marker"))
         .ok()
         .unwrap();
-    assert_eq!(signing_out.begin(PLAIN), Err(refuse(OTHERS)));
+    assert_eq!(
+        signing_out.begin(PLAIN),
+        Err(refuse(t(Message::SignOutOthers)))
+    );
     drop(signing_out);
     // A pending plain sign-out waits for that copy too.
     mark(&paths, false, false);
     assert_eq!(
         boot(&paths, no_agents, || panic!("the key stays")).err(),
-        Some(BUSY.into())
+        Some(t(Message::SignOutBusy).into())
     );
     same.finish();
     assert!(boot(&paths, no_agents, || Ok(())).is_ok());
@@ -726,13 +735,16 @@ fn wipe_is_refused_while_any_copy_runs() {
     let signing_out = boot(&paths, no_agents, || panic!("no marker"))
         .ok()
         .unwrap();
-    assert_eq!(signing_out.begin(WIPE), Err(refuse(OTHERS_ALL)));
+    assert_eq!(
+        signing_out.begin(WIPE),
+        Err(refuse(t(Message::SignOutOthersAll)))
+    );
     drop(signing_out);
     // A pending wipe waits for every copy; a pending plain sign-out doesn't.
     mark(&paths, true, false);
     assert_eq!(
         boot(&paths, no_agents, || panic!("the key stays")).err(),
-        Some(BUSY_ALL.into())
+        Some(t(Message::SignOutBusyAll).into())
     );
     mark(&paths, false, false);
     assert!(boot(&paths, no_agents, || Ok(())).is_ok());
@@ -760,7 +772,7 @@ fn a_sign_out_escalated_to_a_wipe_during_recovery_waits_for_every_copy() {
     })));
     assert_eq!(
         boot(&paths, no_agents, || panic!("the key stays")).err(),
-        Some(BUSY_ALL.into())
+        Some(t(Message::SignOutBusyAll).into())
     );
     assert_eq!(data(dir.path()), before);
     assert_eq!(pending(&paths.marker), Ok(Some(WIPE)));
@@ -791,7 +803,7 @@ fn an_unreadable_registry_moves_nothing_and_the_retry_removes_agent_keys() {
     mode(0o000);
     let result = finish_pending(&paths, no_agents, || panic!("the human key stays"));
     mode(0o755);
-    assert_eq!(result, Err(FAILED.into()));
+    assert_eq!(result, Err(t(Message::SignOutFailed).into()));
     assert_eq!(listing(dir.path()), before);
 
     let removed = Cell::new(false);
@@ -825,7 +837,7 @@ fn agent_keys_go_first_and_an_interruption_retries_without_moving_anything() {
             },
             || panic!("the human key waits for the agent keys")
         ),
-        Err(FAILED.into())
+        Err(t(Message::SignOutFailed).into())
     );
     assert_eq!(listing(dir.path()), before);
     let removed = Cell::new(false);
@@ -908,7 +920,7 @@ fn a_linked_kept_registry_stops_the_wipe_and_deletes_nothing_through_it() {
     std::os::unix::fs::symlink(&outside, &controller).unwrap();
     mark(&paths, true, false);
     let result = finish_pending(&paths, no_agents, || panic!("the human key stays"));
-    assert_eq!(result, Err(FAILED.to_owned()));
+    assert_eq!(result, Err(t(Message::SignOutFailed).to_owned()));
     assert!(paths.marker.exists());
     for (name, body) in files {
         assert_eq!(fs::read(outside.join(name)).unwrap(), body.as_bytes());
@@ -936,7 +948,11 @@ fn a_linked_wipe_folder_or_trash_stops_the_wipe() {
         std::os::unix::fs::symlink(&outside, &link).unwrap();
         mark(&paths, true, false);
         let result = finish_pending(&paths, no_agents, || panic!("the human key stays"));
-        assert_eq!(result, Err(FAILED.to_owned()), "{linked}");
+        assert_eq!(
+            result,
+            Err(t(Message::SignOutFailed).to_owned()),
+            "{linked}"
+        );
         assert!(paths.marker.exists());
         assert_eq!(fs::read(outside.join("sentinel")).unwrap(), b"s");
     }
@@ -952,8 +968,14 @@ fn kept_agents_keep_their_keys() {
 #[test]
 fn debug_builds_sign_out_without_wipe_and_wipe_needs_default_plugin_storage() {
     assert_eq!(refusal(true, false, false, false, false), None);
-    assert_eq!(refusal(true, false, false, true, false), Some(DEV_WIPE));
-    assert_eq!(refusal(true, false, false, true, true), Some(DEV_WIPE));
+    assert_eq!(
+        refusal(true, false, false, true, false),
+        Some(t(Message::SignOutDevWipe))
+    );
+    assert_eq!(
+        refusal(true, false, false, true, true),
+        Some(t(Message::SignOutDevWipe))
+    );
     assert!(refusal(false, true, false, false, false)
         .unwrap()
         .contains("development broker"));
@@ -1008,7 +1030,7 @@ fn a_marker_write_failure_stops_nothing() {
         || -> std::future::Ready<Result<(), String>> { panic!("agents must not stop") },
     ))
     .unwrap_err();
-    assert_eq!(failure, refuse(NOT_PREPARED));
+    assert_eq!(failure, refuse(t(Message::SignOutNotPrepared)));
 }
 
 #[test]
@@ -1051,7 +1073,10 @@ fn a_pending_erase_waits_for_every_agent_supervisor_to_let_go() {
         |_| panic!("agent keys must stay"),
         || panic!("the key must stay"),
     );
-    assert_eq!(refused.err(), Some(AGENT_STOPPING.to_owned()));
+    assert_eq!(
+        refused.err(),
+        Some(t(Message::SignOutAgentStopping).to_owned())
+    );
     assert_eq!(data(paths.app_data.parent().unwrap()), before);
     drop(held);
     let removed = Cell::new(0);
@@ -1143,7 +1168,7 @@ fn rollback_never_moves_through_an_app_data_swapped_for_a_link() {
         std::os::unix::fs::symlink(&outside, &paths.app_data).unwrap();
         Err("keychain busy".into())
     });
-    assert_eq!(result, Err(FAILED.to_owned()));
+    assert_eq!(result, Err(t(Message::SignOutFailed).to_owned()));
     assert!(paths.marker.exists());
     assert_eq!(
         listing(&outside),
@@ -1170,7 +1195,7 @@ fn a_kept_registry_recreated_as_a_link_in_trash_fails_and_the_retry_finishes() {
         std::os::unix::fs::symlink(&outside, &link).unwrap();
         Ok(())
     });
-    assert_eq!(result, Err(FAILED.to_owned()));
+    assert_eq!(result, Err(t(Message::SignOutFailed).to_owned()));
     assert!(paths.marker.exists());
     assert!(fs::symlink_metadata(&link).unwrap().is_symlink());
     unchanged(&outside, &files);
@@ -1198,7 +1223,11 @@ fn a_wipe_folder_or_trash_recreated_as_a_link_fails_and_the_retry_finishes() {
             std::os::unix::fs::symlink(&outside, &link).unwrap();
             Ok(())
         });
-        assert_eq!(result, Err(FAILED.to_owned()), "{linked}");
+        assert_eq!(
+            result,
+            Err(t(Message::SignOutFailed).to_owned()),
+            "{linked}"
+        );
         assert!(paths.marker.exists());
         unchanged(&outside, &files);
         fs::remove_file(&link).unwrap();
@@ -1225,7 +1254,7 @@ fn a_linked_wipe_folder_refuses_before_any_marker() {
         || -> std::future::Ready<Result<(), String>> { panic!("agents must not stop") },
     ))
     .unwrap_err();
-    assert_eq!(failure, refuse(LINKED));
+    assert_eq!(failure, refuse(t(Message::SignOutLinked)));
     assert!(!paths.marker.exists());
 }
 
@@ -1286,7 +1315,7 @@ fn production_acl_lets_the_dialog_ask_why_wipe_is_unavailable() {
     // Tests are debug builds, where wipe is refused.
     assert_eq!(
         invoke(&view, "sign_out_wipe_refusal", serde_json::json!({})).unwrap(),
-        serde_json::json!(DEV_WIPE)
+        serde_json::json!(t(Message::SignOutDevWipe))
     );
 }
 
@@ -1345,7 +1374,10 @@ fn finished_in_the_gap(
             async { Err(refuse("exited")) }
         },
     ));
-    assert_eq!(instance.begin(WIPE), Err(refuse(ALREADY)));
+    assert_eq!(
+        instance.begin(WIPE),
+        Err(refuse(t(Message::SignOutAlready)))
+    );
     result
 }
 
@@ -1383,7 +1415,10 @@ fn a_sign_out_finished_before_launch_does_not_fence_a_later_refusal() {
     let instance = boot(&paths, no_agents, || Ok(())).ok().unwrap();
     assert!(paths.finished.exists());
     let running = Child::running(dir.path(), "identity");
-    assert_eq!(instance.begin(PLAIN), Err(refuse(OTHERS)));
+    assert_eq!(
+        instance.begin(PLAIN),
+        Err(refuse(t(Message::SignOutOthers)))
+    );
     running.finish();
 }
 
@@ -1994,7 +2029,7 @@ fn a_sign_out_an_older_build_finished_removes_the_current_key_once() {
     let instance = boot(&paths, no_agents, || Ok(())).unwrap();
     assert_eq!(
         forget_signed_out_key(&instance, &paths, || Err("denied".into())),
-        Err(FAILED.into())
+        Err(t(Message::SignOutFailed).into())
     );
     drop(instance);
     launch().unwrap();
@@ -2015,12 +2050,12 @@ fn a_sign_out_an_older_build_finished_removes_the_current_key_once() {
     };
     assert_eq!(
         reconcile_sign_outs(&instance, remove, unsynced),
-        Err(FAILED.into())
+        Err(t(Message::SignOutFailed).into())
     );
     assert_eq!(fs::read_to_string(&seen).unwrap(), "3");
     assert_eq!(
         reconcile_sign_outs(&instance, || panic!("removed"), unsynced),
-        Err(FAILED.into())
+        Err(t(Message::SignOutFailed).into())
     );
     let synced = Cell::new(false);
     reconcile_sign_outs(

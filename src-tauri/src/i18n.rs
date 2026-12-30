@@ -55,6 +55,23 @@ pub(crate) enum Message {
     UpgradeAgentsConfirm,
     Cancel,
     NotificationOpen,
+    SignOutFailed,
+    SignOutBusy,
+    SignOutBusyAll,
+    SignOutOthers,
+    SignOutOthersAll,
+    SignOutElsewhere,
+    SignOutNotPrepared,
+    SignOutFenced,
+    SignOutAgentStopping,
+    SignOutAlready,
+    SignOutLinked,
+    SignOutDevWipe,
+    SignOutDevViewer,
+    SignOutRemoveAgentsNeedsErase,
+    SignOutPluginHome,
+    SignOutNoStorage,
+    SignOutUnrevoked,
 }
 
 /// The text of `message` in `locale`.
@@ -117,6 +134,74 @@ pub(crate) fn text(locale: Locale, message: Message) -> &'static str {
         NotificationOpen => match locale {
             En => "Open",
             Es => "Abrir",
+        },
+        SignOutFailed => match locale {
+            En => "Sign out of Colmenis didn't finish. Open Colmenis again to retry.",
+            Es => "No se terminó de cerrar la sesión de Colmenis. Abre Colmenis de nuevo para reintentarlo.",
+        },
+        SignOutBusy => match locale {
+            En => "Another Colmenis window using this sign-in is still open. Quit it, then open Colmenis again to finish signing out.",
+            Es => "Otra ventana de Colmenis que usa esta sesión sigue abierta. Ciérrala y abre Colmenis de nuevo para terminar de cerrar la sesión.",
+        },
+        SignOutBusyAll => match locale {
+            En => "Another Colmenis window is still open. Quit every Colmenis window, then open Colmenis again to finish erasing.",
+            Es => "Otra ventana de Colmenis sigue abierta. Cierra todas las ventanas de Colmenis y abre Colmenis de nuevo para terminar de borrar.",
+        },
+        SignOutOthers => match locale {
+            En => "Quit every other Colmenis window using this sign-in, then sign out again. Nothing was removed.",
+            Es => "Cierra las demás ventanas de Colmenis que usan esta sesión y vuelve a cerrar sesión. No se eliminó nada.",
+        },
+        SignOutOthersAll => match locale {
+            En => "Quit every other Colmenis window, then sign out and erase again. Nothing was removed.",
+            Es => "Cierra las demás ventanas de Colmenis y vuelve a cerrar sesión y borrar. No se eliminó nada.",
+        },
+        SignOutElsewhere => match locale {
+            En => "Colmenis is signing out in another window. Open Colmenis again in a moment.",
+            Es => "Colmenis está cerrando la sesión en otra ventana. Abre Colmenis de nuevo en un momento.",
+        },
+        SignOutNotPrepared => match locale {
+            En => "Couldn't prepare sign out; nothing was removed. Try again.",
+            Es => "No se pudo preparar el cierre de sesión; no se eliminó nada. Inténtalo de nuevo.",
+        },
+        SignOutFenced => match locale {
+            En => "Colmenis had to quit to sign out safely. Open Colmenis again to continue.",
+            Es => "Colmenis tuvo que cerrarse para cerrar la sesión de forma segura. Abre Colmenis de nuevo para continuar.",
+        },
+        SignOutAgentStopping => match locale {
+            En => "Erasing didn't finish because an agent is still stopping; nothing was removed. Open Colmenis again to retry.",
+            Es => "No se terminó de borrar porque un agente aún se está deteniendo; no se eliminó nada. Abre Colmenis de nuevo para reintentarlo.",
+        },
+        SignOutAlready => match locale {
+            En => "Colmenis is already signing out.",
+            Es => "Colmenis ya está cerrando la sesión.",
+        },
+        SignOutLinked => match locale {
+            En => "Erasing is unavailable because a Colmenis storage folder is a link or couldn't be checked; nothing was removed",
+            Es => "No se puede borrar porque una carpeta de almacenamiento de Colmenis es un enlace o no se pudo comprobar; no se eliminó nada",
+        },
+        SignOutDevWipe => match locale {
+            En => "Erasing is unavailable in development builds because they share agent keys with the installed Colmenis",
+            Es => "No se puede borrar en compilaciones de desarrollo porque comparten las claves de agentes con el Colmenis instalado",
+        },
+        SignOutDevViewer => match locale {
+            En => "Sign out is unavailable while the development broker supplies your identity",
+            Es => "No puedes cerrar sesión mientras el broker de desarrollo proporciona tu identidad",
+        },
+        SignOutRemoveAgentsNeedsErase => match locale {
+            En => "Removing agents is part of erasing this device",
+            Es => "Eliminar los agentes es parte de borrar este dispositivo",
+        },
+        SignOutPluginHome => match locale {
+            En => "Erasing is unavailable while COLMENISODZ_HOME moves plugin storage",
+            Es => "No se puede borrar mientras COLMENISODZ_HOME mueve el almacenamiento de plugins",
+        },
+        SignOutNoStorage => match locale {
+            En => "Couldn't find this app's local storage; nothing was removed",
+            Es => "No se encontró el almacenamiento local de esta app; no se eliminó nada",
+        },
+        SignOutUnrevoked => match locale {
+            En => "Couldn't revoke paired command-line tools; nothing was signed out",
+            Es => "No se pudieron revocar las herramientas de línea de comandos vinculadas; no se cerró la sesión",
         },
     }
 }
@@ -245,5 +330,21 @@ mod tests {
         assert_eq!(Locale::from_tag("fr"), None);
         assert_eq!(Locale::from_tag(""), None);
         assert_eq!(Locale::from_tag("en-XA"), Some(Locale::En));
+    }
+
+    #[test]
+    fn sign_out_texts_follow_the_ui_language() {
+        assert_eq!(
+            text(Locale::En, Message::SignOutAlready),
+            "Colmenis is already signing out."
+        );
+        assert_eq!(
+            text(Locale::Es, Message::SignOutAlready),
+            "Colmenis ya está cerrando la sesión."
+        );
+        assert_eq!(
+            text(Locale::Es, Message::SignOutNotPrepared),
+            "No se pudo preparar el cierre de sesión; no se eliminó nada. Inténtalo de nuevo."
+        );
     }
 }

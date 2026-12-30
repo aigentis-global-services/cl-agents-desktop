@@ -16,23 +16,8 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tauri::Manager;
 
-const FAILED: &str = "Sign out of Colmenis didn't finish. Open Colmenis again to retry.";
-const BUSY: &str = "Another Colmenis window using this sign-in is still open. Quit it, then open Colmenis again to finish signing out.";
-const BUSY_ALL: &str =
-    "Another Colmenis window is still open. Quit every Colmenis window, then open Colmenis again to finish erasing.";
-const OTHERS: &str =
-    "Quit every other Colmenis window using this sign-in, then sign out again. Nothing was removed.";
-const OTHERS_ALL: &str =
-    "Quit every other Colmenis window, then sign out and erase again. Nothing was removed.";
-const SIGNING_OUT: &str =
-    "Colmenis is signing out in another window. Open Colmenis again in a moment.";
-const NOT_PREPARED: &str = "Couldn't prepare sign out; nothing was removed. Try again.";
-const FENCED: &str = "Colmenis had to quit to sign out safely. Open Colmenis again to continue.";
-const AGENT_STOPPING: &str =
-    "Erasing didn't finish because an agent is still stopping; nothing was removed. Open Colmenis again to retry.";
-const ALREADY: &str = "Colmenis is already signing out.";
-const LINKED: &str = "Erasing is unavailable because a Colmenis storage folder is a link or couldn't be checked; nothing was removed";
-const DEV_WIPE: &str = "Erasing is unavailable in development builds because they share agent keys with the installed Colmenis";
+use crate::i18n::{t, Message};
+
 pub(crate) mod legacy_identifier;
 // TEMPORARY agents rename: remove after 2026-10-18; see the migration module.
 pub(crate) mod migrate_agents;
@@ -223,7 +208,7 @@ impl Instance {
     /// Admit this instance's one sign-out, holding the locks it needs alone.
     fn begin(&self, choices: Choices) -> Result<(), Failure> {
         if self.started.swap(true, Ordering::SeqCst) {
-            return Err(refuse(ALREADY));
+            return Err(refuse(t(Message::SignOutAlready)));
         }
         let locks = self.locks.lock().unwrap_or_else(|e| e.into_inner());
         if let Err(error) = locks.key.unlock() {
@@ -231,7 +216,7 @@ impl Instance {
         }
         if locks.key.try_lock().is_err() {
             handoff();
-            return Err(self.share(&locks, false, OTHERS));
+            return Err(self.share(&locks, false, t(Message::SignOutOthers)));
         }
         if !choices.wipe {
             return Ok(());
@@ -246,7 +231,7 @@ impl Instance {
             return Err(lost(error));
         }
         handoff();
-        Err(self.share(&locks, true, OTHERS_ALL))
+        Err(self.share(&locks, true, t(Message::SignOutOthersAll)))
     }
     /// Withdraw a sign-out that committed nothing, returning why.
     fn abort(&self, choices: Choices, failure: Failure) -> Failure {
@@ -355,14 +340,14 @@ pub(crate) fn boot(
             .open(path)
             .map_err(|error| {
                 eprintln!("colmenis: could not open instance lock: {error}");
-                FAILED.to_owned()
+                t(Message::SignOutFailed).to_owned()
             })
     };
     // A first launch may find no user-data folder yet; the locks live in it.
     if let Some(data) = paths.lock.parent() {
         fs::create_dir_all(data).map_err(|error| {
             eprintln!("colmenis: could not create user data folder: {error}");
-            FAILED.to_owned()
+            t(Message::SignOutFailed).to_owned()
         })?;
     }
     let locks = Locks {
@@ -371,7 +356,7 @@ pub(crate) fn boot(
     };
     let failed = |error: std::io::Error| {
         eprintln!("colmenis: instance lock: {error}");
-        FAILED.to_owned()
+        t(Message::SignOutFailed).to_owned()
     };
     // Before looking for a marker: a pending sign-out may be the legacy one.
     legacy_identifier::migrate(&paths.moves, &paths.seeds, &locks.all, &paths.ownership)?;
@@ -379,7 +364,7 @@ pub(crate) fn boot(
     // Every time they are taken again, look again.
     loop {
         if !wait_for(|| locks.key.try_lock_shared()) || !wait_for(|| locks.all.try_lock_shared()) {
-            return Err(SIGNING_OUT.into());
+            return Err(t(Message::SignOutElsewhere).into());
         }
         let Some(wipe) = pending_wipe(&paths.marker).map_err(failed)? else {
             break;
@@ -387,13 +372,13 @@ pub(crate) fn boot(
         // A restarting instance may still be exiting; wait for it to let go.
         locks.all.unlock().map_err(failed)?;
         locks.key.unlock().map_err(failed)?;
-        let mut busy = BUSY;
+        let mut busy = t(Message::SignOutBusy);
         let mut stuck = None;
         let taken = wait_for(|| {
-            busy = BUSY;
+            busy = t(Message::SignOutBusy);
             locks.key.try_lock().map_err(drop)?;
             if wipe && locks.all.try_lock().is_err() {
-                busy = BUSY_ALL;
+                busy = t(Message::SignOutBusyAll);
                 // Never wait holding the key lock exclusively: if it can't be
                 // let go, stop trying (`Ok` ends the wait) and fail below.
                 return match locks.key.unlock() {
@@ -424,7 +409,7 @@ pub(crate) fn boot(
                 finish(paths, choices, &mut remove_agent_keys, &mut remove_key).map_err(
                     |error| {
                         eprintln!("colmenis: sign out did not finish: {error}");
-                        FAILED.to_owned()
+                        t(Message::SignOutFailed).to_owned()
                     },
                 )?
             }
@@ -485,7 +470,7 @@ fn reconcile_sign_outs(
     use std::io::Write;
     let failed = |error: String| {
         eprintln!("colmenis: sign out did not finish: {error}");
-        FAILED.to_owned()
+        t(Message::SignOutFailed).to_owned()
     };
     let name = format!(".{}.sign-outs-seen", colmenis_credential_store::HUMAN_STORE);
     let [path, lock, staged] = ["", ".lock", ".staged"]
@@ -533,7 +518,7 @@ fn reconcile_sign_outs(
 fn agents_stopped(ownership: &Path) -> Result<(), String> {
     let failed = |error: std::io::Error| {
         eprintln!("colmenis: agent ownership: {error}");
-        FAILED.to_owned()
+        t(Message::SignOutFailed).to_owned()
     };
     let entries = match fs::read_dir(ownership) {
         Err(error) if error.kind() == ErrorKind::NotFound => return Ok(()),
@@ -548,7 +533,9 @@ fn agents_stopped(ownership: &Path) -> Result<(), String> {
         let file = File::open(&path).map_err(failed)?;
         match file.try_lock() {
             Ok(()) => {}
-            Err(fs::TryLockError::WouldBlock) => return Err(AGENT_STOPPING.into()),
+            Err(fs::TryLockError::WouldBlock) => {
+                return Err(t(Message::SignOutAgentStopping).into())
+            }
             Err(fs::TryLockError::Error(error)) => return Err(failed(error)),
         }
     }
@@ -690,7 +677,7 @@ fn pending(marker: &Path) -> Result<Option<Choices>, String> {
         .map(Some)
         .map_err(|error| {
             eprintln!("colmenis: sign out did not finish: {error}");
-            FAILED.to_owned()
+            t(Message::SignOutFailed).to_owned()
         })
 }
 
@@ -781,7 +768,7 @@ fn refuse(message: &str) -> Failure {
 }
 fn fenced() -> Failure {
     Failure {
-        message: FENCED.into(),
+        message: t(Message::SignOutFenced).into(),
         fenced: true,
     }
 }
@@ -801,14 +788,14 @@ where
 {
     if let Err(error) = paths.unlinked(choices) {
         eprintln!("colmenis: sign out refused: {error}");
-        return Err(refuse(LINKED));
+        return Err(refuse(t(Message::SignOutLinked)));
     }
     // Last before the commit, so a refusal above keeps paired tools, and none
     // outlives the marker, even past a crash.
     revoke().await?;
     write_marker(&paths.marker, choices).map_err(|error| {
         eprintln!("colmenis: could not write sign-out marker: {error}");
-        refuse(NOT_PREPARED)
+        refuse(t(Message::SignOutNotPrepared))
     })?;
     // Committed: the key is removed at the next launch, so it signs or pairs nothing more.
     close();
@@ -862,10 +849,10 @@ async fn exit_fenced<R: tauri::Runtime>(app: tauri::AppHandle<R>) -> Result<(), 
     let handle = app.clone();
     if let Err(error) = app.run_on_main_thread(move || {
         crate::shut_down(&handle);
-        exit_with(FENCED)
+        exit_with(t(Message::SignOutFenced))
     }) {
         eprintln!("colmenis: could not reach the main thread: {error}");
-        exit_with(FENCED)
+        exit_with(t(Message::SignOutFenced))
     }
     // The dialog waits while the main thread tears down and exits.
     std::future::pending().await
@@ -880,15 +867,15 @@ fn refusal(
     remove_agents: bool,
 ) -> Option<&'static str> {
     if dev_viewer {
-        Some("Sign out is unavailable while the development broker supplies your identity")
+        Some(t(Message::SignOutDevViewer))
     } else if remove_agents && !wipe {
-        Some("Removing agents is part of erasing this device")
+        Some(t(Message::SignOutRemoveAgentsNeedsErase))
     } else if wipe && debug {
         // Debug builds have their own human key, but share agent keys with the
         // installed app, so only plain sign-out is safe.
-        Some(DEV_WIPE)
+        Some(t(Message::SignOutDevWipe))
     } else if wipe && plugin_home {
-        Some("Erasing is unavailable while COLMENISODZ_HOME moves plugin storage")
+        Some(t(Message::SignOutPluginHome))
     } else {
         None
     }
@@ -938,9 +925,7 @@ pub(crate) async fn sign_out<R: tauri::Runtime>(
     }
     let paths = Paths::resolve(&app.config().identifier);
     let (Some(paths), Some(instance)) = (paths, app.try_state::<Instance>()) else {
-        return Err(refuse(
-            "Couldn't find this app's local storage; nothing was removed",
-        ));
+        return Err(refuse(t(Message::SignOutNoStorage)));
     };
     let choices = Choices {
         wipe,
@@ -950,9 +935,9 @@ pub(crate) async fn sign_out<R: tauri::Runtime>(
     let shutdown = || async { Ok(()) };
     let revoke = || async {
         match app.try_state::<crate::credential_service::CredentialService>() {
-            Some(credentials) if !pairings_allow(&credentials.clear_pairings().await, wipe) => Err(
-                refuse("Couldn't revoke paired command-line tools; nothing was signed out"),
-            ),
+            Some(credentials) if !pairings_allow(&credentials.clear_pairings().await, wipe) => {
+                Err(refuse(t(Message::SignOutUnrevoked)))
+            }
             _ => Ok(()),
         }
     };

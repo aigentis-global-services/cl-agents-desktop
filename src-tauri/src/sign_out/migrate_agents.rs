@@ -29,7 +29,7 @@ pub(super) fn migrate(paths: &Paths, locks: &Locks) -> Result<(), String> {
     }
     locks.all.unlock().map_err(failed)?;
     if !wait_for(|| locks.all.try_lock_shared()) {
-        return Err(super::SIGNING_OUT.into());
+        return Err(crate::i18n::t(crate::i18n::Message::SignOutElsewhere).into());
     }
     Ok(())
 }
