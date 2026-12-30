@@ -114,6 +114,7 @@ test("an admin walks the organization, workspaces, members and connections", asy
   await page.getByRole("button", { name: "Connect Odoo" }).click();
   const odoo = page.getByRole("dialog", { name: "Connect Odoo" });
   await odoo.getByRole("textbox", { name: "Name" }).fill("Acme Odoo");
+  await odoo.getByRole("textbox", { name: "Alias" }).fill("ventas");
   await odoo
     .getByRole("textbox", { name: "Odoo URL" })
     .fill("https://acme.odoo.com");

@@ -21,6 +21,7 @@ import {
   wireBedrockConnection,
   wireCommunitySettings,
   wireConnection,
+  wireHealth,
   wireIntegration,
   wireIntegrationCatalog,
   wireKnowledge,
@@ -94,6 +95,8 @@ export function createFakeAdmin(
     integrationsConfigured?: boolean;
     /** Registered integrations, as patches of the wire fixture. */
     integrations?: Json[];
+    /** `false` answers `agents/update` as a runtime without it does (404). */
+    agentUpdateServed?: boolean;
     /** Granted bases nobody registered. */
     available?: string[];
     /** Registered bases, as patches of the wire fixture. */
@@ -166,10 +169,12 @@ export function createFakeAdmin(
     knowledgeServed: options.knowledgeServed ?? true,
     integrationsServed: options.integrationsServed ?? true,
     integrationsConfigured: options.integrationsConfigured ?? true,
+    agentUpdateServed: options.agentUpdateServed ?? true,
     integrations: (options.integrations ?? []).map((patch, index) =>
       wireIntegration({
         integration_id: `01930000-0000-7000-8000-0000000000e${index + 1}`,
         name: `Odoo ${index + 1}`,
+        alias: `odoo${index + 1}`,
         workspace_ids: [],
         ...patch,
       }),
@@ -566,6 +571,8 @@ export function createFakeAdmin(
       const created = wireIntegration({
         integration_id: `01930000-0000-7000-8000-${String(state.nextId++).padStart(12, "0")}`,
         name: body.name,
+        alias: body.alias ?? `odoo${state.nextId}`,
+        community_ids: body.community_ids ?? [],
         enabled: true,
         status: "active",
         settings: settingsOf(body.settings),
@@ -578,7 +585,8 @@ export function createFakeAdmin(
         revision: 1,
       });
       state.integrations.push(created);
-      return json({ integration: created }, 201);
+      shareWithCommunities(created);
+      return json({ integration: present(created) }, 201);
     }
     if (route === "knowledge/create" && body.provider === "colmenis") {
       if (
@@ -1041,7 +1049,23 @@ export function createFakeAdmin(
       bump(agent);
       return json({ agent });
     }
-    // `agents/update` is not served by the runtime yet.
+    if (route === "agents/update") {
+      if (!state.agentUpdateServed)
+        return { status: 404, headers: {}, body: "404 page not found" };
+      if (conflict(agent, body)) return apiError(409, "revision_conflict");
+      const ids = body.integration_account_ids;
+      if (ids !== null && (!Array.isArray(ids) || ids.length > 100))
+        return apiError(400, "invalid_request");
+      // Every id must be a live account shared with the agent's community.
+      for (const id of ids ?? []) {
+        const account = find(state.integrations, "integration_id", id);
+        if (!account?.community_ids?.includes(agent.community_id))
+          return apiError(422, "integration_not_shared");
+      }
+      agent.integration_account_ids = ids === null ? null : [...new Set(ids)];
+      bump(agent);
+      return json({ agent });
+    }
     return { status: 404, headers: {}, body: "404 page not found" };
   }
 
@@ -1132,6 +1156,14 @@ export function createFakeAdmin(
       taken(state.integrations, body.name, current)
     )
       return apiError(409, "name_taken");
+    if (body.alias !== undefined) {
+      if (current || !/^[a-z][a-z0-9]{1,19}$/.test(body.alias))
+        return apiError(400, "invalid_request");
+      if (state.integrations.some((other) => other.alias === body.alias))
+        return apiError(409, "alias_taken");
+    }
+    for (const id of body.community_ids ?? [])
+      if (!state.communities.has(id)) return apiError(404, "not_found");
     for (const id of body.workspace_ids ?? []) {
       const workspace = find(state.workspaces, "workspace_id", id);
       if (!workspace) return apiError(404, "not_found");
@@ -1178,9 +1210,11 @@ export function createFakeAdmin(
   function integrationRoute(route: string, body: Json): HostResponse {
     if (route === "integrations/list")
       return json({
-        integrations: state.integrations.filter((account) =>
-          inScope("integration_account_ids", account.integration_id),
-        ),
+        integrations: state.integrations
+          .filter((account) =>
+            inScope("integration_account_ids", account.integration_id),
+          )
+          .map(present),
         catalog: state.catalog,
       });
     const integration = find(
@@ -1191,13 +1225,20 @@ export function createFakeAdmin(
     if (!integration) return apiError(404, "not_found");
     if (route === "integrations/delete") {
       state.integrations.splice(state.integrations.indexOf(integration), 1);
+      // Its pins go with it.
+      for (const agent of state.agents)
+        if (agent.integration_account_ids)
+          agent.integration_account_ids = agent.integration_account_ids.filter(
+            (id: string) => id !== integration.integration_id,
+          );
       return json({});
     }
     if (route === "integrations/verify") {
       integration.last_verification = verification();
+      integration.last_verified_at = integration.last_verification.at;
       integration.status = state.odooFailure ? "failed" : "active";
       bump(integration);
-      return json({ integration });
+      return json({ integration: present(integration) });
     }
     if (conflict(integration, body)) return apiError(409, "revision_conflict");
     const refused = integrationProblem(body, integration);
@@ -1207,6 +1248,11 @@ export function createFakeAdmin(
     if (body.settings) integration.settings = settingsOf(body.settings);
     if (body.areas) integration.areas = areasOf(body.areas);
     if (body.workspace_ids) integration.workspace_ids = body.workspace_ids;
+    if (body.community_ids) {
+      unpin(integration, body.community_ids);
+      integration.community_ids = body.community_ids;
+      shareWithCommunities(integration);
+    }
     if ("secret_expires_at" in body)
       integration.secret_expires_at = body.secret_expires_at;
     if (body.secret) {
@@ -1216,7 +1262,40 @@ export function createFakeAdmin(
       Object.assign(integration, acceptance(body));
     }
     bump(integration);
-    return json({ integration });
+    return json({ integration: present(integration) });
+  }
+
+  /** An account as the runtime renders it: the health, the last check and the
+   * name agents see it under are computed when it is read. */
+  function present(account: Json): Json {
+    const index = state.integrations.indexOf(account);
+    return {
+      ...account,
+      health: wireHealth(account),
+      last_verified_at: account.last_verification?.at ?? null,
+      mcp_server_name: index <= 0 ? "odoo" : `od${index}`,
+    };
+  }
+  /** The community settings list the accounts shared with them. */
+  function shareWithCommunities(account: Json) {
+    for (const [id, settings] of state.communities) {
+      const ids = (settings.integration_account_ids ?? []) as string[];
+      const shared = (account.community_ids as string[]).includes(id);
+      settings.integration_account_ids = shared
+        ? [...new Set([...ids, account.integration_id])]
+        : ids.filter((other) => other !== account.integration_id);
+    }
+  }
+  /** Unsharing an account from a community drops the pins of its agents. */
+  function unpin(account: Json, communityIds: string[]) {
+    for (const agent of state.agents)
+      if (
+        agent.integration_account_ids &&
+        !communityIds.includes(agent.community_id)
+      )
+        agent.integration_account_ids = agent.integration_account_ids.filter(
+          (id: string) => id !== account.integration_id,
+        );
   }
 
   /** A live base of the community already has the name. */

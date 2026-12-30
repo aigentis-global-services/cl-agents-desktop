@@ -1454,6 +1454,7 @@ it("connects Odoo with a write-only key, once even after a lost reply, and says 
   expect(f.getByText(/restarts the agents/i)).toBeVisible();
   expect(f.getByLabelText(/^API key/)).toHaveAttribute("type", "password");
   await h.user.type(f.getByRole("textbox", { name: "Name" }), "Acme Odoo");
+  await h.user.type(f.getByRole("textbox", { name: "Alias" }), "ventas");
   await h.user.type(
     f.getByRole("textbox", { name: "Odoo URL" }),
     "https://acme.odoo.com",
@@ -1477,6 +1478,7 @@ it("connects Odoo with a write-only key, once even after a lost reply, and says 
   expect(sent[1]?.body).toMatchObject({
     kind: "odoo",
     name: "Acme Odoo",
+    alias: "ventas",
     settings: { url: "https://acme.odoo.com", environment: "production" },
     secret: { api_key: API_KEY },
     areas: { contacts: "read", sales: "none", inventory: "none" },
@@ -1494,6 +1496,7 @@ it("saves a key whose Odoo user has the Settings right only after the admin acce
   await openForm(h, "Connect Odoo");
   const f = within(await dialog("Connect Odoo"));
   await h.user.type(f.getByRole("textbox", { name: "Name" }), "Aigentis Odoo");
+  await h.user.type(f.getByRole("textbox", { name: "Alias" }), "ventas");
   await h.user.type(
     f.getByRole("textbox", { name: "Odoo URL" }),
     "https://odoo.aigentis.com.mx",
@@ -1531,6 +1534,7 @@ it("after an admin-rights refusal, says why Connect is disabled until the key is
   await openForm(h, "Connect Odoo");
   const f = within(await dialog("Connect Odoo"));
   await h.user.type(f.getByRole("textbox", { name: "Name" }), "Aigentis Odoo");
+  await h.user.type(f.getByRole("textbox", { name: "Alias" }), "ventas");
   await h.user.type(
     f.getByRole("textbox", { name: "Odoo URL" }),
     "https://odoo.aigentis.com.mx",
@@ -1565,6 +1569,7 @@ it("connects a custom-domain Odoo by its origin, from the web client's address",
   await openForm(h, "Connect Odoo");
   const f = within(await dialog("Connect Odoo"));
   await h.user.type(f.getByRole("textbox", { name: "Name" }), "Aigentis Odoo");
+  await h.user.type(f.getByRole("textbox", { name: "Alias" }), "ventas");
   await h.user.type(
     f.getByRole("textbox", { name: "Odoo URL" }),
     "https://Odoo.Aigentis.com.mx/odoo",
@@ -1591,6 +1596,7 @@ it.each([
   await openForm(h, "Connect Odoo");
   const f = within(await dialog("Connect Odoo"));
   await h.user.type(f.getByRole("textbox", { name: "Name" }), "Acme Odoo");
+  await h.user.type(f.getByRole("textbox", { name: "Alias" }), "ventas");
   await h.user.type(f.getByRole("textbox", { name: "Odoo URL" }), address);
   await typeKey(f, h.user);
   expect(f.getByText(/Enter the https address of your Odoo/)).toBeVisible();
@@ -1604,6 +1610,7 @@ it("explains why Odoo refused a key, and never shows the key", async () => {
   await openForm(h, "Connect Odoo");
   const f = within(await dialog("Connect Odoo"));
   await h.user.type(f.getByRole("textbox", { name: "Name" }), "Acme Odoo");
+  await h.user.type(f.getByRole("textbox", { name: "Alias" }), "ventas");
   await h.user.type(
     f.getByRole("textbox", { name: "Odoo URL" }),
     "https://acme.dev.odoo.com",
@@ -1630,6 +1637,7 @@ it("explains a workspace that already has an Odoo integration and the limit of t
   await openForm(h, "Connect Odoo");
   const f = within(await dialog("Connect Odoo"));
   await h.user.type(f.getByRole("textbox", { name: "Name" }), "Acme Odoo");
+  await h.user.type(f.getByRole("textbox", { name: "Alias" }), "ventas");
   await h.user.type(
     f.getByRole("textbox", { name: "Odoo URL" }),
     "https://acme.odoo.com",

@@ -1111,6 +1111,68 @@ it("reads integrations and the catalog, and sends the writes as the contract say
   ]);
 });
 
+it("shares accounts by community id and pins an agent to accounts with agents/update", async () => {
+  const h = await fixture(
+    reply({
+      integration: wireIntegration({ community_ids: ["c1"] }),
+      agent: wireAgent({ integration_account_ids: [INTEGRATION_ODOO] }),
+    }),
+  );
+  await h.client.createIntegration(
+    ORG_ID,
+    "key-1",
+    {
+      name: "Acme Odoo",
+      alias: "ventas",
+      url: "https://acme.odoo.com",
+      environment: "production",
+      apiKey: API_KEY,
+      areas: { contacts: "read", sales: "none", inventory: "none" },
+      communityIds: ["c1"],
+    },
+    h.signal,
+  );
+  await h.client.updateIntegration(
+    ORG_ID,
+    INTEGRATION_ODOO,
+    { communityIds: [] },
+    1,
+    h.signal,
+  );
+  const pinned = await h.client.updateAgent(
+    ORG_ID,
+    AGENT_OPS,
+    { integrationAccountIds: [INTEGRATION_ODOO] },
+    3,
+    h.signal,
+  );
+  await h.client.updateAgent(
+    ORG_ID,
+    AGENT_OPS,
+    { integrationAccountIds: null },
+    4,
+    h.signal,
+  );
+  expect(pinned.integrationAccountIds).toEqual([INTEGRATION_ODOO]);
+  const bodies = vi
+    .mocked(h.host.request)
+    .mock.calls.map(([call]) => JSON.parse(call.body ?? "null"));
+  expect(bodies[0]).toMatchObject({ alias: "ventas", community_ids: ["c1"] });
+  expect(bodies[0]).not.toHaveProperty("workspace_ids");
+  expect(bodies[1]).toMatchObject({ community_ids: [] });
+  expect(bodies[1]).not.toHaveProperty("workspace_ids");
+  expect(bodies[2]).toEqual({
+    org_id: ORG_ID,
+    agent_id: AGENT_OPS,
+    expected_revision: 3,
+    integration_account_ids: [INTEGRATION_ODOO],
+  });
+  expect(bodies[3].integration_account_ids).toBeNull();
+  expect(vi.mocked(h.host.request).mock.calls[2]?.[0].url).toMatch(
+    /\/colmenis\/admin\/agents\/update$/,
+  );
+});
+
 it.each([
   ["invalid_credentials", /refused the API key/i],
   ["unsupported_version", /19 and 20/i],

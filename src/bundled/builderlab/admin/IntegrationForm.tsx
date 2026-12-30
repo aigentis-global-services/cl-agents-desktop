@@ -22,7 +22,6 @@ import {
   INTEGRATION_AREAS,
   type Integration,
   type IntegrationArea,
-  type Workspace,
 } from "./schema";
 import { useIdempotencyKey, useSubmit } from "./use-submit";
 
@@ -48,6 +47,29 @@ const integrationFormText = plain(
     problemName: {
       id: "admin.integrationForm.problemName",
       defaultMessage: "Enter a name of 1 to 64 characters.",
+    },
+    aliasLabel: {
+      id: "admin.integrationForm.aliasLabel",
+      defaultMessage: "Alias",
+    },
+    aliasHint: {
+      id: "admin.integrationForm.aliasHint",
+      defaultMessage:
+        "Permanent: it can’t be changed later. It is how agents name this account, for example “ventas”.",
+    },
+    aliasFixed: {
+      id: "admin.integrationForm.aliasFixed",
+      defaultMessage: "The alias is permanent and can’t be changed.",
+    },
+    problemAlias: {
+      id: "admin.integrationForm.problemAlias",
+      defaultMessage:
+        "The alias starts with a lowercase letter and has 2 to 20 lowercase letters or digits, without spaces.",
+    },
+    unshareNote: {
+      id: "admin.integrationForm.unshareNote",
+      defaultMessage:
+        "Removing a community also unpins this account from that community’s agents.",
     },
     problemAddress: {
       id: "admin.integrationForm.problemAddress",
@@ -186,6 +208,7 @@ const integrationFormText = plain(
   }),
 );
 
+const ALIAS = /^[a-z][a-z0-9]{1,19}$/;
 const DATABASE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,62}$/;
 const KEY_LENGTH = { min: 16, max: 128 };
 const MAX_EXPIRY_DAYS = 400;
@@ -222,11 +245,21 @@ function failureMessage(error: unknown): string | undefined {
 
 /** Connect Odoo (`integration` absent) or edit a connected one. The key is
  * write-only: it is never filled in, and is emptied the moment it is sent. */
+/** A place an account can be shared with: a community, or a workspace where
+ * Builderlab names no communities. */
+export type ShareTarget = Readonly<{
+  id: string;
+  name: string;
+  /** Being deleted: shown only while it is still chosen. */
+  deleting?: boolean;
+}>;
+
 export function IntegrationForm({
   client,
   orgId,
   integration,
-  workspaces,
+  targets,
+  by,
   notice,
   onClose,
   onSaved,
@@ -236,7 +269,9 @@ export function IntegrationForm({
   client: AdminClient;
   orgId: string;
   integration?: Integration | undefined;
-  workspaces: readonly Workspace[];
+  targets: readonly ShareTarget[];
+  /** What the ids are: `community_ids`, or the deprecated `workspace_ids`. */
+  by: "community" | "workspace";
   notice?: string | undefined;
   onClose(): void;
   onSaved(): void;
@@ -246,6 +281,7 @@ export function IntegrationForm({
   const intl = activeIntl();
   const editing = integration !== undefined;
   const [name, setName] = useState(integration?.name ?? "");
+  const [alias, setAlias] = useState(integration?.alias ?? "");
   const [url, setUrl] = useState(integration?.url ?? "");
   const [database, setDatabase] = useState(integration?.database ?? "");
   const [environment, setEnvironment] = useState<Environment>(
@@ -264,9 +300,11 @@ export function IntegrationForm({
     }),
   });
   const [enabled, setEnabled] = useState(integration?.enabled ?? true);
-  const [chosen, setChosen] = useState<string[]>([
-    ...(integration?.workspaceIds ?? []),
-  ]);
+  const shared =
+    (by === "community"
+      ? integration?.communityIds
+      : integration?.workspaceIds) ?? [];
+  const [chosen, setChosen] = useState<string[]>([...shared]);
   const { pending, error, run } = useSubmit();
   // Odoo found that the key's user has the Settings right. The admin may accept
   // that risk for this key (contract §4.10); the warning stays once seen.
@@ -287,19 +325,18 @@ export function IntegrationForm({
   const address = odooOrigin(url) ?? "";
   const db = database.trim();
   const rows = [
-    ...workspaces
-      .filter((w) => w.status === "active" || chosen.includes(w.workspaceId))
-      .map((w) => ({
-        id: w.workspaceId,
-        label:
-          w.status === "active"
-            ? w.name
-            : intl.formatMessage(integrationFormText.beingDeleted, {
-                name: w.name,
-              }),
+    ...targets
+      .filter((t) => !t.deleting || chosen.includes(t.id))
+      .map((t) => ({
+        id: t.id,
+        label: t.deleting
+          ? intl.formatMessage(integrationFormText.beingDeleted, {
+              name: t.name,
+            })
+          : t.name,
       })),
     ...chosen
-      .filter((id) => !workspaces.some((w) => w.workspaceId === id))
+      .filter((id) => !targets.some((t) => t.id === id))
       .map((id) => ({
         id,
         label: intl.formatMessage(integrationFormText.goneCommunity),
@@ -313,30 +350,35 @@ export function IntegrationForm({
   const problem =
     !trimmedName || trimmedName.length > 64 || hasControl(trimmedName)
       ? intl.formatMessage(integrationFormText.problemName)
-      : !address
-        ? intl.formatMessage(integrationFormText.problemAddress, ODOO_EXAMPLES)
-        : db && !DATABASE.test(db)
-          ? intl.formatMessage(integrationFormText.problemDatabase)
-          : !editing && !apiKey
-            ? intl.formatMessage(integrationFormText.problemKey)
-            : apiKey &&
-                (apiKey.length < KEY_LENGTH.min ||
-                  apiKey.length > KEY_LENGTH.max ||
-                  !printable(apiKey))
-              ? intl.formatMessage(integrationFormText.problemKeyFormat)
-              : addressChanged && !apiKey
-                ? intl.formatMessage(integrationFormText.problemNewKey)
-                : expiryChanged &&
-                    expiryTime !== undefined &&
-                    (!Number.isFinite(expiryTime) ||
-                      expiryTime <= Date.now() ||
-                      expiryTime > Date.now() + MAX_EXPIRY_DAYS * DAY)
-                  ? intl.formatMessage(integrationFormText.problemExpiry)
-                  : adminRisk && apiKey && !acceptRisk
-                    ? intl.formatMessage(integrationFormText.problemAccept, {
-                        label: adminUserRiskAccept(),
-                      })
-                    : undefined;
+      : !editing && !ALIAS.test(alias)
+        ? intl.formatMessage(integrationFormText.problemAlias)
+        : !address
+          ? intl.formatMessage(
+              integrationFormText.problemAddress,
+              ODOO_EXAMPLES,
+            )
+          : db && !DATABASE.test(db)
+            ? intl.formatMessage(integrationFormText.problemDatabase)
+            : !editing && !apiKey
+              ? intl.formatMessage(integrationFormText.problemKey)
+              : apiKey &&
+                  (apiKey.length < KEY_LENGTH.min ||
+                    apiKey.length > KEY_LENGTH.max ||
+                    !printable(apiKey))
+                ? intl.formatMessage(integrationFormText.problemKeyFormat)
+                : addressChanged && !apiKey
+                  ? intl.formatMessage(integrationFormText.problemNewKey)
+                  : expiryChanged &&
+                      expiryTime !== undefined &&
+                      (!Number.isFinite(expiryTime) ||
+                        expiryTime <= Date.now() ||
+                        expiryTime > Date.now() + MAX_EXPIRY_DAYS * DAY)
+                    ? intl.formatMessage(integrationFormText.problemExpiry)
+                    : adminRisk && apiKey && !acceptRisk
+                      ? intl.formatMessage(integrationFormText.problemAccept, {
+                          label: adminUserRiskAccept(),
+                        })
+                      : undefined;
 
   const toggle = (id: string, on: boolean) =>
     setChosen((now) => (on ? [...now, id] : now.filter((w) => w !== id)));
@@ -370,8 +412,10 @@ export function IntegrationForm({
         if (expiryChanged) patch.secretExpiresAt = expiresAt ?? null;
         if (INTEGRATION_AREAS.some((a) => areas[a] !== integration.areas[a]))
           patch.areas = areas;
-        if (!sameSet(chosen, integration.workspaceIds))
-          patch.workspaceIds = chosen;
+        if (!sameSet(chosen, shared)) {
+          if (by === "community") patch.communityIds = chosen;
+          else patch.workspaceIds = chosen;
+        }
         if (Object.keys(patch).length === 0) return;
         await client.updateIntegration(
           orgId,
@@ -384,13 +428,16 @@ export function IntegrationForm({
       }
       const input = {
         name: trimmedName,
+        alias,
         url: address,
         ...(db ? { database: db } : {}),
         environment,
         apiKey: key,
         ...(expiresAt ? { secretExpiresAt: expiresAt } : {}),
         areas,
-        workspaceIds: [...chosen].sort(),
+        ...(by === "community"
+          ? { communityIds: [...chosen].sort() }
+          : { workspaceIds: [...chosen].sort() }),
         ...(accepting ? { acceptAdminUserRisk: true } : {}),
       };
       // The same request retried keeps its key; an edited one gets a new key.
@@ -487,6 +534,25 @@ export function IntegrationForm({
             onValueChange={setName}
           />
         </Field>
+        {(!editing || integration.alias) && (
+          <Field
+            label={intl.formatMessage(integrationFormText.aliasLabel)}
+            description={
+              editing
+                ? intl.formatMessage(integrationFormText.aliasFixed)
+                : intl.formatMessage(integrationFormText.aliasHint)
+            }
+          >
+            <Input
+              autoComplete="off"
+              spellCheck={false}
+              value={alias}
+              maxLength={20}
+              readOnly={editing}
+              onValueChange={setAlias}
+            />
+          </Field>
+        )}
         <Field
           label={intl.formatMessage(integrationFormText.odooUrl)}
           description={intl.formatMessage(
@@ -624,6 +690,11 @@ export function IntegrationForm({
           <p className="m-0">
             {intl.formatMessage(integrationFormText.savingRestarts)}
           </p>
+          {editing && (
+            <p className="m-0">
+              {intl.formatMessage(integrationFormText.unshareNote)}
+            </p>
+          )}
         </div>
         {adminRisk && (
           <div
