@@ -38,6 +38,81 @@ import { communityName } from "./names";
 import type { Membership } from "./service";
 import styles from "./Communities.module.css";
 import { writeClipboardText } from "../../shared/clipboard";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    marked: {
+      id: "onboarding.pickerItem.marked",
+      defaultMessage: "Marked all as read.",
+    },
+    markFailed: {
+      id: "onboarding.pickerItem.markFailed",
+      defaultMessage: "Couldn’t mark everything as read.",
+    },
+    urlCopied: {
+      id: "onboarding.pickerItem.urlCopied",
+      defaultMessage: "Community URL copied.",
+    },
+    urlCopyFailed: {
+      id: "onboarding.pickerItem.urlCopyFailed",
+      defaultMessage: "Couldn’t copy the community URL.",
+    },
+    switchTo: {
+      id: "onboarding.pickerItem.switchTo",
+      defaultMessage:
+        "Switch to {name}{state, select, attention {, {count, plural, one {# item needs} other {# items need}} you} unread {, unread} other {}}",
+    },
+    needsYou: {
+      id: "onboarding.pickerItem.needsYou",
+      defaultMessage:
+        "{count, plural, one {# item needs} other {# items need}} you",
+    },
+    actionsFor: {
+      id: "onboarding.pickerItem.actionsFor",
+      defaultMessage: "Actions for {name}",
+    },
+    moveUp: { id: "onboarding.pickerItem.moveUp", defaultMessage: "Move up" },
+    moveDown: {
+      id: "onboarding.pickerItem.moveDown",
+      defaultMessage: "Move down",
+    },
+    copyUrl: {
+      id: "onboarding.pickerItem.copyUrl",
+      defaultMessage: "Copy community URL",
+    },
+    invite: {
+      id: "onboarding.pickerItem.invite",
+      defaultMessage: "Invite to community",
+    },
+    leaving: {
+      id: "onboarding.pickerItem.leaving",
+      defaultMessage: "Leaving…",
+    },
+    leave: {
+      id: "onboarding.pickerItem.leave",
+      defaultMessage: "Leave community",
+    },
+    waiting: {
+      id: "onboarding.pickerItem.waiting",
+      defaultMessage: "Waiting for {name} to connect.",
+    },
+    openFirst: {
+      id: "onboarding.pickerItem.openFirst",
+      defaultMessage: "Open {name} to mark it as read.",
+    },
+    noSync: {
+      id: "onboarding.pickerItem.noSync",
+      defaultMessage: "Read state can’t sync on this connection.",
+    },
+    markAll: {
+      id: "onboarding.pickerItem.markAll",
+      defaultMessage: "Mark all as read",
+    },
+  }),
+);
 
 /** The bundled moderation plugin's Membership card, addressed by contribution key. */
 export const MEMBERSHIP_SECTION = "colmenis.moderation/membership";
@@ -60,9 +135,10 @@ export function markAllRead(
   unread: Pick<UnreadCapability, "markAllChannelsRead">,
   notify: ReturnType<typeof useToastNotification>,
 ) {
+  const intl = activeIntl();
   return unread.markAllChannelsRead().then(
-    () => notify("Marked all as read.", "success"),
-    () => notify("Couldn’t mark everything as read.", "error"),
+    () => notify(intl.formatMessage(messages.marked), "success"),
+    () => notify(intl.formatMessage(messages.markFailed), "error"),
   );
 }
 
@@ -157,6 +233,7 @@ export function CommunityPickerItem({
       if (active.id === membership.id) pulled.current = true;
     },
   });
+  const intl = activeIntl();
   const notify = useToastNotification();
   const name = communityName(membership);
   const origin = communityDestination(membership.id).url;
@@ -185,8 +262,8 @@ export function CommunityPickerItem({
   };
   const copy = () =>
     writeClipboardText(origin).then(
-      () => notify("Community URL copied.", "success"),
-      () => notify("Couldn’t copy the community URL.", "error"),
+      () => notify(intl.formatMessage(messages.urlCopied), "success"),
+      () => notify(intl.formatMessage(messages.urlCopyFailed), "error"),
     );
   return (
     <ContextMenuRoot
@@ -224,7 +301,17 @@ export function CommunityPickerItem({
           }}
           label={name}
           title={`${name} — ${origin}`}
-          aria-label={`Switch to ${name}${unread ? unreadLabel(unread) : ""}`}
+          aria-label={intl.formatMessage(messages.switchTo, {
+            name,
+            state: !unread
+              ? "none"
+              : unread.attention > 0
+                ? "attention"
+                : unread.unread
+                  ? "unread"
+                  : "none",
+            count: unread?.attention ?? 0,
+          })}
           aria-current={selected ? "true" : undefined}
           selected={selected}
           trailing={unread && <UnreadBadge unread={unread} />}
@@ -244,7 +331,7 @@ export function CommunityPickerItem({
         />
       </ContextMenuTrigger>
       <MenuPopup
-        aria-label={`Actions for ${name}`}
+        aria-label={intl.formatMessage(messages.actionsFor, { name })}
         size="compact"
         anchor={menu?.anchor}
         side={menu?.anchor ? "right" : "bottom"}
@@ -279,13 +366,13 @@ export function CommunityPickerItem({
               <MenuIcon>
                 <ArrowUpIcon size={14} />
               </MenuIcon>
-              Move up
+              {intl.formatMessage(messages.moveUp)}
             </MenuItem>
             <MenuItem disabled={!move.down} onClick={() => move.down?.()}>
               <MenuIcon>
                 <ArrowDownIcon size={14} />
               </MenuIcon>
-              Move down
+              {intl.formatMessage(messages.moveDown)}
             </MenuItem>
           </>
         )}
@@ -294,7 +381,7 @@ export function CommunityPickerItem({
           <MenuIcon>
             <LinkIcon size={14} />
           </MenuIcon>
-          Copy community URL
+          {intl.formatMessage(messages.copyUrl)}
         </MenuItem>
         {selected && manager && scope && onOpenTarget && (
           <MenuItem
@@ -310,7 +397,7 @@ export function CommunityPickerItem({
             <MenuIcon>
               <TicketIcon size={14} />
             </MenuIcon>
-            Invite to community
+            {intl.formatMessage(messages.invite)}
           </MenuItem>
         )}
         <MenuSeparator />
@@ -324,20 +411,12 @@ export function CommunityPickerItem({
           <MenuIcon>
             <SignOutIcon size={14} />
           </MenuIcon>
-          {leaving ? "Leaving…" : "Leave community"}
+          {intl.formatMessage(leaving ? messages.leaving : messages.leave)}
         </MenuItem>
       </MenuPopup>
     </ContextMenuRoot>
   );
 }
-
-/** The row's spoken badge; empty when nothing is unread. */
-const unreadLabel = ({ unread, attention }: CommunityUnread) =>
-  attention > 0
-    ? `, ${attention} ${attention === 1 ? "item needs" : "items need"} you`
-    : unread
-      ? ", unread"
-      : "";
 
 /** Items that need you as a count, otherwise a dot for any unread. The row's
  * label speaks it. */
@@ -346,7 +425,9 @@ function UnreadBadge({ unread }: { unread: CommunityUnread }) {
     return (
       <CountBadge
         count={unread.attention}
-        label={unreadLabel(unread).slice(2)}
+        label={activeIntl().formatMessage(messages.needsYou, {
+          count: unread.attention,
+        })}
       />
     );
   return unread.unread ? (
@@ -366,6 +447,7 @@ function MarkAllReadItem({
   session: CommunitySession | undefined;
   notify: ReturnType<typeof useToastNotification>;
 }) {
+  const intl = activeIntl();
   const noteId = useId();
   const unread = session?.unread;
   const subscribe = useCallback(
@@ -382,10 +464,10 @@ function MarkAllReadItem({
   // inactive community is marked only through the session its unread came from.
   const reason = !unread
     ? selected
-      ? `Waiting for ${name} to connect.`
-      : `Open ${name} to mark it as read.`
+      ? intl.formatMessage(messages.waiting, { name })
+      : intl.formatMessage(messages.openFirst, { name })
     : capability !== "frontier-sync"
-      ? "Read state can’t sync on this connection."
+      ? intl.formatMessage(messages.noSync)
       : undefined;
   return (
     <>
@@ -400,7 +482,7 @@ function MarkAllReadItem({
         <MenuIcon>
           <ChecksIcon size={14} />
         </MenuIcon>
-        Mark all as read
+        {intl.formatMessage(messages.markAll)}
       </MenuItem>
       {reason && <MenuNote id={noteId}>{reason}</MenuNote>}
     </>

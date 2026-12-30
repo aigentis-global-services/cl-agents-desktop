@@ -7,6 +7,64 @@ import { Button } from "../shared/design-system/ui/Button";
 import { Field } from "../shared/design-system/ui/Field";
 import { Header, InlineHeader } from "../shared/design-system/ui/Header";
 import { Radio, RadioGroup } from "../shared/design-system/ui/RadioGroup";
+import { useActiveLocale } from "../i18n/locale";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    settingsSpeechTitle: {
+      id: "settings.speech.title",
+      defaultMessage: "Speech to text",
+    },
+    settingsSpeechSubtitle: {
+      id: "settings.speech.subtitle",
+      defaultMessage:
+        "Features that listen turn what you say into text with this provider. It receives the audio while you speak.",
+    },
+    settingsSpeechNoProvider: {
+      id: "settings.speech.noProvider",
+      defaultMessage:
+        "No speech provider is available on this device. Turn one on in",
+    },
+    settingsSpeechManagePlugins: {
+      id: "settings.speech.managePlugins",
+      defaultMessage: "Manage plugins",
+    },
+    settingsSpeechProvider: {
+      id: "settings.speech.provider",
+      defaultMessage: "Speech provider",
+    },
+    settingsSpeechSettingsUnavailable: {
+      id: "settings.speech.settingsUnavailable",
+      defaultMessage:
+        "{label} settings are unavailable. You can turn its plugin off in",
+    },
+    settingsSpeechTryIt: {
+      id: "settings.speech.tryIt",
+      defaultMessage: "Try it",
+    },
+    settingsSpeechStop: { id: "settings.speech.stop", defaultMessage: "Stop" },
+    settingsSpeechStart: {
+      id: "settings.speech.start",
+      defaultMessage: "Start listening",
+    },
+    settingsSpeechSelectCommunity: {
+      id: "settings.speech.selectCommunity",
+      defaultMessage:
+        "Select a community to try speech to text. It bills that community.",
+    },
+    settingsSpeechListening: {
+      id: "settings.speech.listening",
+      defaultMessage: "Listening…",
+    },
+    settingsSpeechStarting: {
+      id: "settings.speech.starting",
+      defaultMessage: "Starting…",
+    },
+  }),
+);
 
 /** Chooses the provider that turns speech into text on this device, shows
  * its settings, and lets the person try it. Providers are plugins. */
@@ -31,6 +89,8 @@ export function SpeechSettings({
   active(): boolean;
   onSection?: ((section: string) => void) | undefined;
 }) {
+  useActiveLocale();
+  const intl = activeIntl();
   const backend = useSyncExternalStore(
     speech.subscribe,
     speech.backend,
@@ -69,19 +129,14 @@ export function SpeechSettings({
     <section tabIndex={-1} aria-labelledby="speech-settings-title">
       <Header
         id="speech-settings-title"
-        title="Speech to text"
-        subtitle={
-          <>
-            Features that listen turn what you say into text with this provider.
-            It receives the audio while you speak.
-          </>
-        }
+        title={intl.formatMessage(messages.settingsSpeechTitle)}
+        subtitle={intl.formatMessage(messages.settingsSpeechSubtitle)}
       />
       {providers.length === 0 ? (
         <p role="status" className="mt-4 text-body-sm text-secondary">
-          No speech provider is available on this device. Turn one on in{" "}
+          {intl.formatMessage(messages.settingsSpeechNoProvider)}{" "}
           <SettingsSectionLink section="plugins" open={onSection}>
-            Manage plugins
+            {intl.formatMessage(messages.settingsSpeechManagePlugins)}
           </SettingsSectionLink>
           .
         </p>
@@ -91,14 +146,16 @@ export function SpeechSettings({
           className="mt-section-gap flex flex-col items-start gap-section-gap"
         >
           <div className="w-full max-w-md">
-            <InlineHeader title="Speech provider" />
+            <InlineHeader
+              title={intl.formatMessage(messages.settingsSpeechProvider)}
+            />
             <Field
-              label="Speech provider"
+              label={intl.formatMessage(messages.settingsSpeechProvider)}
               labelVisibility="hidden"
               nativeLabel={false}
             >
               <RadioGroup
-                aria-label="Speech provider"
+                aria-label={intl.formatMessage(messages.settingsSpeechProvider)}
                 value={backend ?? ""}
                 onValueChange={choose}
                 // The listen keeps its provider, so the choice waits for Stop.
@@ -124,10 +181,12 @@ export function SpeechSettings({
                 registry={{ snapshot: () => providers }}
                 fallback={
                   <p role="alert" className="text-body-sm text-secondary">
-                    {shown.label} settings are unavailable. You can turn its
-                    plugin off in{" "}
+                    {intl.formatMessage(
+                      messages.settingsSpeechSettingsUnavailable,
+                      { label: shown.label },
+                    )}{" "}
                     <SettingsSectionLink section="plugins" open={onSection}>
-                      Manage plugins
+                      {intl.formatMessage(messages.settingsSpeechManagePlugins)}
                     </SettingsSectionLink>
                     .
                   </p>
@@ -143,7 +202,9 @@ export function SpeechSettings({
             </div>
           )}
           <div className="flex w-full max-w-md flex-col items-start gap-2">
-            <InlineHeader title="Try it" />
+            <InlineHeader
+              title={intl.formatMessage(messages.settingsSpeechTryIt)}
+            />
             <Button
               variant="outline"
               disabled={
@@ -154,20 +215,21 @@ export function SpeechSettings({
               }
               onClick={tryIt}
             >
-              {listening ? "Stop" : "Start listening"}
+              {listening
+                ? intl.formatMessage(messages.settingsSpeechStop)
+                : intl.formatMessage(messages.settingsSpeechStart)}
             </Button>
             {!community && (
               <p className="m-0 text-body-sm text-secondary">
-                Select a community to try speech to text. It bills that
-                community.
+                {intl.formatMessage(messages.settingsSpeechSelectCommunity)}
               </p>
             )}
             {(heard || listening) && (
               <p role="status" aria-live="polite" className="m-0 text-body-sm">
                 {heard ||
                   (dictation.state === "listening"
-                    ? "Listening…"
-                    : "Starting…")}
+                    ? intl.formatMessage(messages.settingsSpeechListening)
+                    : intl.formatMessage(messages.settingsSpeechStarting))}
               </p>
             )}
             {problem && (

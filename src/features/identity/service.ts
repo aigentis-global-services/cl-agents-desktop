@@ -1,5 +1,31 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { createBackupStatus } from "./backup";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    restoreFailed: {
+      id: "identity.service.restoreFailed",
+      defaultMessage: "Couldn’t restore your identity. Try again.",
+    },
+    cancelFailed: {
+      id: "identity.service.cancelFailed",
+      defaultMessage: "Couldn’t cancel recovery. Try Back again.",
+    },
+    restoredUnverified: {
+      id: "identity.service.restoredUnverified",
+      defaultMessage:
+        "The restored identity could not be verified. Restart the app.",
+    },
+    savedUnverified: {
+      id: "identity.service.savedUnverified",
+      defaultMessage:
+        "The saved identity could not be verified. Restart the app.",
+    },
+  }),
+);
 
 export type BackupChoice = Readonly<{
   available: boolean;
@@ -69,7 +95,7 @@ export function createIdentity() {
   const recoveryError = (reason: unknown) =>
     typeof reason === "string"
       ? reason
-      : "Couldn’t restore your identity. Try again.";
+      : activeIntl().formatMessage(messages.restoreFailed);
   async function cancelRecovery() {
     const attempt = recoveryAttempt;
     const generation = ++recoveryGeneration;
@@ -94,7 +120,7 @@ export function createIdentity() {
         busy: true,
         recovery: {
           status: "error",
-          error: "Couldn’t cancel recovery. Try Back again.",
+          error: activeIntl().formatMessage(messages.cancelFailed),
         },
       });
       return false;
@@ -159,7 +185,7 @@ export function createIdentity() {
       });
       if (disposed || generation !== recoveryGeneration) return;
       if (viewer !== selected.pubkey)
-        throw "The restored identity could not be verified. Restart the app.";
+        throw activeIntl().formatMessage(messages.restoredUnverified);
       recoveryAttempt = undefined;
       busy = false;
       update({ status: "ready", viewer });
@@ -195,9 +221,7 @@ export function createIdentity() {
       else if (typeof viewer === "string" && /^[a-f0-9]{64}$/.test(viewer))
         update({ status: "ready", viewer });
       else
-        throw new Error(
-          "The saved identity could not be verified. Restart the app.",
-        );
+        throw new Error(activeIntl().formatMessage(messages.savedUnverified));
     } catch (reason) {
       const error = reason instanceof Error ? reason.message : String(reason);
       update(

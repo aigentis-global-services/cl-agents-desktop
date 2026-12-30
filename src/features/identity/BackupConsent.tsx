@@ -22,6 +22,32 @@ import {
 import type { BackupStatus } from "./backup";
 import { builderlabCommunityHosts } from "./builderlab-hosted";
 import type { BackupChoice, Identity } from "./service";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    saveFailed: {
+      id: "onboarding.backup.saveFailed",
+      defaultMessage: "Could not save your choice. Try again.",
+    },
+    title: {
+      id: "onboarding.backup.title",
+      defaultMessage: "Back up your key?",
+    },
+    description: {
+      id: "onboarding.backup.description",
+      defaultMessage:
+        "Colmenis will save an encrypted copy of your identity key with your Builderlab account. That copy can restore your identity, including in other apps where you use the same key. If you manage your own key, keep a copy of your private key: you need it to use this account on another device or if you lose access to this one.",
+    },
+    manage: {
+      id: "onboarding.backup.manage",
+      defaultMessage: "I will manage my own key",
+    },
+    backUp: { id: "onboarding.backup.backUp", defaultMessage: "Back up key" },
+  }),
+);
 
 /**
  * What a key with no saved backup choice gets: saved on at once when it is a
@@ -187,6 +213,7 @@ export function BackupPrompt({
   /** The consent wait is over, by this answer or another. */
   ended?: boolean;
 }) {
+  const intl = activeIntl();
   const [saving, setSaving] = useState<boolean>();
   const [error, setError] = useState<string>();
   const sync = useRef<HTMLButtonElement>(null);
@@ -209,15 +236,15 @@ export function BackupPrompt({
           setError(
             typeof reason === "string"
               ? reason
-              : "Could not save your choice. Try again.",
+              : intl.formatMessage(messages.saveFailed),
           );
         },
       );
   };
   return (
     <AlertDialog
-      title="Back up your key?"
-      description="Colmenis will save an encrypted copy of your identity key with your Builderlab account. That copy can restore your identity, including in other apps where you use the same key. If you manage your own key, keep a copy of your private key: you need it to use this account on another device or if you lose access to this one."
+      title={intl.formatMessage(messages.title)}
+      description={intl.formatMessage(messages.description)}
       onClose={onClose}
       initialFocus={sync}
       finalFocus={finalFocus}
@@ -230,7 +257,7 @@ export function BackupPrompt({
             loading={saving === false}
             onClick={() => answer(false)}
           >
-            I will manage my own key
+            {intl.formatMessage(messages.manage)}
           </Button>
           <Button
             ref={sync}
@@ -240,7 +267,7 @@ export function BackupPrompt({
             loading={saving === true}
             onClick={() => answer(true)}
           >
-            Back up key
+            {intl.formatMessage(messages.backUp)}
           </Button>
         </>
       }

@@ -1,5 +1,17 @@
 import { communityDestination, enteredRelayOrigin } from "./destination";
 import { canonicalAppLink } from "../navigation/colmenis-links";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    whole: {
+      id: "onboarding.invite.whole",
+      defaultMessage: "Paste the whole invite link, not only its code.",
+    },
+  }),
+);
 
 export type InviteLink = Readonly<{
   community: string;
@@ -104,6 +116,6 @@ function isBareInviteCode(value: string) {
  * asks for its whole link, which also names the community. */
 export function pastedInviteError(input: string, fallback: string) {
   return isBareInviteCode(input)
-    ? "Paste the whole invite link, not only its code."
+    ? activeIntl().formatMessage(messages.whole)
     : fallback;
 }

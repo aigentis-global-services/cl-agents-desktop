@@ -10,17 +10,61 @@ import { profileDefault } from "./profile-default";
 import { profilesEqual } from "./ProfileFields";
 import type { Communities, Membership, PersonalProfile } from "./service";
 import { readErrorKind } from "../relay/errors";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    expired: {
+      id: "onboarding.claim.expired",
+      defaultMessage: "This invite code has expired — ask for a new one.",
+    },
+    exhausted: {
+      id: "onboarding.claim.exhausted",
+      defaultMessage:
+        "This invite has reached its use limit. Ask for a new invite.",
+    },
+    invalid: {
+      id: "onboarding.claim.invalid",
+      defaultMessage: "This invite code is not valid for this community.",
+    },
+    policyRequired: {
+      id: "onboarding.claim.policyRequired",
+      defaultMessage:
+        "This community requires current policy acceptance. Go back and reopen the relay to review it.",
+    },
+    policyChanged: {
+      id: "onboarding.claim.policyChanged",
+      defaultMessage:
+        "The community policy changed. Go back and reopen the relay to review it.",
+    },
+    profileStale: {
+      id: "onboarding.claim.profileStale",
+      defaultMessage:
+        "Your profile change is not current. Your edits are retained; try again.",
+    },
+  }),
+);
 
 // Exact relay claim refusal codes, forwarded unchanged by the broker.
+// The copy is read when asked, so it follows the UI language.
 export const CLAIM_REFUSALS = {
-  invite_expired: "This invite code has expired — ask for a new one.",
-  invite_exhausted:
-    "This invite has reached its use limit. Ask for a new invite.",
-  invite_invalid: "This invite code is not valid for this community.",
-  join_policy_required:
-    "This community requires current policy acceptance. Go back and reopen the relay to review it.",
-  join_policy_not_accepted:
-    "The community policy changed. Go back and reopen the relay to review it.",
+  get invite_expired() {
+    return activeIntl().formatMessage(messages.expired);
+  },
+  get invite_exhausted() {
+    return activeIntl().formatMessage(messages.exhausted);
+  },
+  get invite_invalid() {
+    return activeIntl().formatMessage(messages.invalid);
+  },
+  get join_policy_required() {
+    return activeIntl().formatMessage(messages.policyRequired);
+  },
+  get join_policy_not_accepted() {
+    return activeIntl().formatMessage(messages.policyChanged);
+  },
 };
 
 /** The copy for a relay claim refusal; `undefined` for any other failure. */
@@ -162,9 +206,7 @@ export async function completeJoin({
       const confirmed = await inspectProfile(community);
       if (!current(transaction)) return false;
       if (!confirmed.exists || !profilesEqual(confirmed.profile, next))
-        throw new Error(
-          "Your profile change is not current. Your edits are retained; try again.",
-        );
+        throw new Error(activeIntl().formatMessage(messages.profileStale));
     }
   } else {
     next = found.exists ? found.profile : communities.snapshot().profile;

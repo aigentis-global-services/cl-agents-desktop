@@ -13,6 +13,34 @@ import {
 } from "./invite-link";
 import type { JoinRequest } from "./invite-intent";
 import type { Communities } from "./service";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    title: {
+      id: "onboarding.landing.title",
+      defaultMessage: "Join a community",
+    },
+    paste: {
+      id: "onboarding.landing.paste",
+      defaultMessage: "Paste an invite link or community URL.",
+    },
+    label: {
+      id: "onboarding.landing.label",
+      defaultMessage: "Invite link or community URL",
+    },
+    join: { id: "onboarding.landing.join", defaultMessage: "Join" },
+    create: {
+      id: "onboarding.landing.create",
+      defaultMessage: "Create a community",
+    },
+  }),
+);
+
+/** The address format shown as a hint; a protocol identifier, not text. */
+const URL_PLACEHOLDER = "https://";
 
 /** First run with no community: joining replaces the empty shell. */
 export function CommunityLanding({
@@ -35,6 +63,7 @@ export function CommunityLanding({
   onJoined(id: string): void;
   onCreate(): void;
 }) {
+  const intl = activeIntl();
   const [link, setLink] = useState("");
   const [error, setError] = useState("");
   const [joining, setJoining] = useState<InviteLink>();
@@ -66,7 +95,7 @@ export function CommunityLanding({
       intro={
         <>
           <h1 id="community-landing-title" className="text-heading">
-            Join a community
+            {intl.formatMessage(messages.title)}
           </h1>
           <form
             className="mt-4 grid w-full max-w-md gap-4 text-left"
@@ -77,20 +106,17 @@ export function CommunityLanding({
               if (parsed) setJoining(parsed);
               else
                 setError(
-                  pastedInviteError(
-                    link,
-                    "Paste an invite link or community URL.",
-                  ),
+                  pastedInviteError(link, intl.formatMessage(messages.paste)),
                 );
             }}
           >
-            <Field label="Invite link or community URL" error={error}>
+            <Field label={intl.formatMessage(messages.label)} error={error}>
               <Input
                 autoFocus
                 value={link}
                 spellCheck={false}
                 autoComplete="off"
-                placeholder="https://"
+                placeholder={URL_PLACEHOLDER}
                 onChange={(event) => {
                   setLink(event.target.value);
                   setError("");
@@ -103,7 +129,7 @@ export function CommunityLanding({
               variant="prominent"
               disabled={!link.trim()}
             >
-              Join
+              {intl.formatMessage(messages.join)}
             </Button>
           </form>
         </>
@@ -111,7 +137,7 @@ export function CommunityLanding({
     >
       {hostedAvailable && (
         <Button size="lg" variant="subtle" onClick={onCreate}>
-          Create a community
+          {intl.formatMessage(messages.create)}
         </Button>
       )}
     </OnboardingScreen>

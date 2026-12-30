@@ -10,6 +10,7 @@ mod browser;
 #[cfg(target_os = "macos")]
 mod close_menu;
 mod credential_service;
+mod i18n;
 mod oauth_callback;
 use oauth_callback::OAuthCallbackHost;
 #[cfg(test)]
@@ -352,10 +353,11 @@ async fn workspace_pick_folder<R: tauri::Runtime>(
             .map(|dir| dir.to_path_buf())
     });
     tauri::async_runtime::spawn_blocking(move || {
-        let dialog = app
-            .dialog()
-            .file()
-            .set_title(title.as_deref().unwrap_or("Choose a folder"));
+        let dialog = app.dialog().file().set_title(
+            title
+                .as_deref()
+                .unwrap_or(i18n::t(i18n::Message::ChooseFolder)),
+        );
         match start {
             Some(dir) => dialog.set_directory(dir),
             None => dialog,
@@ -405,7 +407,7 @@ async fn plugin_import_folder<R: tauri::Runtime>(
         }
         app.dialog()
             .file()
-            .set_title("Choose a plugin folder")
+            .set_title(i18n::t(i18n::Message::ChoosePluginFolder))
             .blocking_pick_folder()
             .map(|folder| prepare_folder(&folder.into_path().map_err(|e| e.to_string())?))
             .transpose()
@@ -753,6 +755,32 @@ async fn plugin_recover(
     registrations.clear();
     result
 }
+/// The web UI reports the language it renders in (`es` or `en`; English when
+/// the build has no language choice). Native text follows it, and the app menu
+/// is rebuilt in that language.
+#[tauri::command]
+fn set_ui_language<R: tauri::Runtime>(app: tauri::AppHandle<R>, language: String) {
+    let Some(locale) = i18n::Locale::from_tag(&language) else {
+        return;
+    };
+    if !i18n::set_current(locale) {
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let handle = app.clone();
+        let _ = app.run_on_main_thread(move || match close_menu::menu(&handle) {
+            Ok(menu) => {
+                if let Err(error) = handle.set_menu(menu) {
+                    eprintln!("Could not update the app menu language: {error}");
+                }
+            }
+            Err(error) => eprintln!("Could not rebuild the app menu: {error}"),
+        });
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = app;
+}
 #[tauri::command]
 async fn update_restart<R: tauri::Runtime>(app: tauri::AppHandle<R>) -> Result<(), String> {
     relaunch::request(&app);
@@ -980,6 +1008,7 @@ fn commands<R: tauri::Runtime>() -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Sen
         terminal_resize,
         terminal_close,
         terminal_close_owner,
+        set_ui_language,
         update_restart,
         update_channels::update_channels,
         update_channels::update_channel_check,

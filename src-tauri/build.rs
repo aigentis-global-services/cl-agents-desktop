@@ -305,6 +305,7 @@ fn main() {
             "terminal_resize",
             "terminal_close",
             "terminal_close_owner",
+            "set_ui_language",
             "update_restart",
             "update_channels",
             "update_channel_check",

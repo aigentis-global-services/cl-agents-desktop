@@ -236,6 +236,7 @@
     "updater:allow-download",
     "updater:allow-install",
     "core:resources:allow-close",
+    "allow-set-ui-language",
     "allow-update-restart",
     "allow-update-channels",
     "allow-update-channel-check",

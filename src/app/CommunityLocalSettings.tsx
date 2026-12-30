@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useActiveLocale } from "../i18n/locale";
 import { CommunityDialog } from "../features/communities/CommunityDialog";
 import { CommunityRepositoriesSettings } from "./CommunityRepositoriesSettings";
 import { DefaultLifetimeSettings } from "../features/solo/DefaultLifetimeSettings";
@@ -20,6 +21,97 @@ import { writeClipboardText } from "../shared/clipboard";
 import { relayCacheUsage } from "../features/relay/partition-purge";
 import { CopyLabel, useCopyFeedback } from "../shared/CopyFeedback";
 import { formatFileSize } from "../features/messages/FileAttachment";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    settingsCommunityLocalCopyFailed: {
+      id: "settings.communityLocal.copyFailed",
+      defaultMessage: "Couldn’t copy the URL. Select it and copy manually.",
+    },
+    settingsCommunityLocalCacheCleared: {
+      id: "settings.communityLocal.cacheCleared",
+      defaultMessage: "Cache cleared.",
+    },
+    settingsCommunityLocalClearFailed: {
+      id: "settings.communityLocal.clearFailed",
+      defaultMessage: "Couldn’t clear the cache. Try again.",
+    },
+    settingsCommunityLocalAccountUnavailable: {
+      id: "settings.communityLocal.accountUnavailable",
+      defaultMessage: "Your account is unavailable. Open Local settings again.",
+    },
+    settingsCommunityLocalSaveFailed: {
+      id: "settings.communityLocal.saveFailed",
+      defaultMessage: "Couldn’t save the display name. Try again.",
+    },
+    settingsCommunityLocalTitle: {
+      id: "settings.communityLocal.title",
+      defaultMessage: "Local settings",
+    },
+    settingsCommunityLocalSubtitle: {
+      id: "settings.communityLocal.subtitle",
+      defaultMessage: "Settings only apply on this device.",
+    },
+    settingsCommunityLocalDisplayName: {
+      id: "settings.communityLocal.displayName",
+      defaultMessage: "Display name",
+    },
+    settingsCommunityLocalDisplayNameDescription: {
+      id: "settings.communityLocal.displayNameDescription",
+      defaultMessage:
+        "This name is only visible to you. Other users can’t see your display name for this community.",
+    },
+    settingsCommunityLocalResetName: {
+      id: "settings.communityLocal.resetName",
+      defaultMessage: "Reset name",
+    },
+    settingsCommunityLocalCancel: {
+      id: "settings.communityLocal.cancel",
+      defaultMessage: "Cancel",
+    },
+    settingsCommunityLocalSave: {
+      id: "settings.communityLocal.save",
+      defaultMessage: "Save",
+    },
+    settingsCommunityLocalSaved: {
+      id: "settings.communityLocal.saved",
+      defaultMessage: "Display name saved on this device.",
+    },
+    settingsCommunityLocalAddress: {
+      id: "settings.communityLocal.address",
+      defaultMessage: "Community address",
+    },
+    settingsCommunityLocalAddressDescription: {
+      id: "settings.communityLocal.addressDescription",
+      defaultMessage:
+        "This is the relay URL you use to connect to this community.",
+    },
+    settingsCommunityLocalCopyUrl: {
+      id: "settings.communityLocal.copyUrl",
+      defaultMessage: "Copy URL",
+    },
+    settingsCommunityLocalEditConnection: {
+      id: "settings.communityLocal.editConnection",
+      defaultMessage: "Edit connection",
+    },
+    settingsCommunityLocalCached: {
+      id: "settings.communityLocal.cached",
+      defaultMessage: "Cached data",
+    },
+    settingsCommunityLocalCachedDescription: {
+      id: "settings.communityLocal.cachedDescription",
+      defaultMessage:
+        "Channels, messages and images this device saved from this community. Colmenis loads them again as needed. Clearing also cancels uploads in progress.{uses, select, yes { Uses {size} on this device.} other {}}",
+    },
+    settingsCommunityLocalClearCache: {
+      id: "settings.communityLocal.clearCache",
+      defaultMessage: "Clear cache",
+    },
+  }),
+);
 
 const size = (bytes: number) => (bytes ? formatFileSize(bytes) : "0 MB");
 
@@ -36,6 +128,8 @@ export function CommunityLocalSettings({
   community: Membership;
   viewer: string | undefined;
 }) {
+  useActiveLocale();
+  const intl = activeIntl();
   const notify = useToastNotification();
   const { copied, copy, status } = useCopyFeedback();
   const address = communityDestination(community.id).url;
@@ -46,7 +140,9 @@ export function CommunityLocalSettings({
     setCopying(true);
     setCopyError("");
     if ((await copy(() => writeClipboardText(address))) === "failed")
-      setCopyError("Couldn’t copy the URL. Select it and copy manually.");
+      setCopyError(
+        intl.formatMessage(messages.settingsCommunityLocalCopyFailed),
+      );
     setCopying(false);
   };
   const [usage, setUsage] = useState<number>();
@@ -69,9 +165,14 @@ export function CommunityLocalSettings({
     setClearError("");
     try {
       await communities.relay.clearCache();
-      notify("Cache cleared.", "success");
+      notify(
+        intl.formatMessage(messages.settingsCommunityLocalCacheCleared),
+        "success",
+      );
     } catch {
-      setClearError("Couldn’t clear the cache. Try again.");
+      setClearError(
+        intl.formatMessage(messages.settingsCommunityLocalClearFailed),
+      );
     } finally {
       setClearing(false);
       measureCache(address, viewer).then(setUsage, () => setUsage(undefined));
@@ -89,7 +190,7 @@ export function CommunityLocalSettings({
     try {
       if (!viewer)
         throw new Error(
-          "Your account is unavailable. Open Local settings again.",
+          intl.formatMessage(messages.settingsCommunityLocalAccountUnavailable),
         );
       communities.setLocalName(community.id, viewer, value);
       setDraft(null);
@@ -101,7 +202,7 @@ export function CommunityLocalSettings({
       setError(
         error instanceof Error
           ? error.message
-          : "Couldn’t save the display name. Try again.",
+          : intl.formatMessage(messages.settingsCommunityLocalSaveFailed),
       );
     }
   };
@@ -109,8 +210,8 @@ export function CommunityLocalSettings({
     <section aria-labelledby="community-local-settings-title">
       <Header
         id="community-local-settings-title"
-        title="Local settings"
-        subtitle="Settings only apply on this device."
+        title={intl.formatMessage(messages.settingsCommunityLocalTitle)}
+        subtitle={intl.formatMessage(messages.settingsCommunityLocalSubtitle)}
       />
       <form
         onSubmit={(event) => {
@@ -120,8 +221,12 @@ export function CommunityLocalSettings({
       >
         <SettingsGroup layout="form">
           <Field
-            label="Display name"
-            description="This name is only visible to you. Other users can’t see your display name for this community."
+            label={intl.formatMessage(
+              messages.settingsCommunityLocalDisplayName,
+            )}
+            description={intl.formatMessage(
+              messages.settingsCommunityLocalDisplayNameDescription,
+            )}
             error={error}
           >
             <Input
@@ -143,7 +248,7 @@ export function CommunityLocalSettings({
               disabled={!community.localName && !draft}
               onClick={() => save("")}
             >
-              Reset name
+              {intl.formatMessage(messages.settingsCommunityLocalResetName)}
             </Button>
             <Button
               type="button"
@@ -155,15 +260,15 @@ export function CommunityLocalSettings({
                 nameInput.current?.focus();
               }}
             >
-              Cancel
+              {intl.formatMessage(messages.settingsCommunityLocalCancel)}
             </Button>
             <Button type="submit" variant="primary" disabled={!changed}>
-              Save
+              {intl.formatMessage(messages.settingsCommunityLocalSave)}
             </Button>
           </div>
           {saved && (
             <p role="status" className="m-0 text-body-sm text-muted">
-              Display name saved on this device.
+              {intl.formatMessage(messages.settingsCommunityLocalSaved)}
             </p>
           )}
         </SettingsGroup>
@@ -181,8 +286,10 @@ export function CommunityLocalSettings({
       <div className="mt-section-gap">
         <SettingsGroup layout="form">
           <Field
-            label="Community address"
-            description="This is the relay URL you use to connect to this community."
+            label={intl.formatMessage(messages.settingsCommunityLocalAddress)}
+            description={intl.formatMessage(
+              messages.settingsCommunityLocalAddressDescription,
+            )}
           >
             <Input value={address} readOnly />
           </Field>
@@ -195,11 +302,18 @@ export function CommunityLocalSettings({
             <Button
               type="button"
               size="xs"
-              aria-label="Copy URL"
+              aria-label={intl.formatMessage(
+                messages.settingsCommunityLocalCopyUrl,
+              )}
               loading={copying}
               onClick={() => void copyUrl()}
             >
-              <CopyLabel label="Copy URL" copied={copied} />
+              <CopyLabel
+                label={intl.formatMessage(
+                  messages.settingsCommunityLocalCopyUrl,
+                )}
+                copied={copied}
+              />
             </Button>
             {status}
             <Button
@@ -208,7 +322,9 @@ export function CommunityLocalSettings({
               disabled={!viewer || !communities.snapshot().relayAvailable}
               onClick={() => setEditingConnection(true)}
             >
-              Edit connection
+              {intl.formatMessage(
+                messages.settingsCommunityLocalEditConnection,
+              )}
             </Button>
           </div>
         </SettingsGroup>
@@ -216,15 +332,21 @@ export function CommunityLocalSettings({
       <div className="mt-section-gap">
         <SettingsGroup>
           <PreferenceRow
-            title="Cached data"
-            subtitle={`Channels, messages and images this device saved from this community. Colmenis loads them again as needed. Clearing also cancels uploads in progress.${usage === undefined ? "" : ` Uses ${size(usage)} on this device.`}`}
+            title={intl.formatMessage(messages.settingsCommunityLocalCached)}
+            subtitle={intl.formatMessage(
+              messages.settingsCommunityLocalCachedDescription,
+              {
+                uses: usage === undefined ? "no" : "yes",
+                size: usage === undefined ? "" : size(usage),
+              },
+            )}
             trailing={
               <Button
                 type="button"
                 loading={clearing}
                 onClick={() => void clearCache()}
               >
-                Clear cache
+                {intl.formatMessage(messages.settingsCommunityLocalClearCache)}
               </Button>
             }
           />

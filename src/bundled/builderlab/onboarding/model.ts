@@ -1,3 +1,102 @@
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../../i18n/intl";
+import { plain } from "../../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    nameShort: {
+      id: "onboarding.org.nameShort",
+      defaultMessage: "Enter the organization’s name.",
+    },
+    nameLong: {
+      id: "onboarding.org.nameLong",
+      defaultMessage: "Use at most 100 characters.",
+    },
+    nameControl: {
+      id: "onboarding.org.nameControl",
+      defaultMessage: "Remove the special characters.",
+    },
+    slugEmpty: {
+      id: "onboarding.org.slugEmpty",
+      defaultMessage: "Choose an address for your organization.",
+    },
+    slugRule: {
+      id: "onboarding.org.slugRule",
+      defaultMessage:
+        "Use 3 to 30 lowercase letters and digits, starting with a letter. No hyphens.",
+    },
+    slugTaken: {
+      id: "onboarding.org.slugTaken",
+      defaultMessage: "That address is already taken. Choose another.",
+    },
+    slugReserved: {
+      id: "onboarding.org.slugReserved",
+      defaultMessage: "That address is reserved. Choose another.",
+    },
+    nameTaken: {
+      id: "onboarding.org.nameTaken",
+      defaultMessage: "An organization already has that name. Choose another.",
+    },
+    limitReached: {
+      id: "onboarding.org.limitReached",
+      defaultMessage:
+        "You can’t create more organizations for now. Ask an administrator of an organization to invite you.",
+    },
+    emailNotVerified: {
+      id: "onboarding.org.emailNotVerified",
+      defaultMessage:
+        "Verify your email address, then come back to create the organization.",
+    },
+    selfServiceDisabled: {
+      id: "onboarding.org.selfServiceDisabled",
+      defaultMessage:
+        "Creating organizations isn’t available right now. Ask an administrator to invite you.",
+    },
+    authorizationDenied: {
+      id: "onboarding.org.authorizationDenied",
+      defaultMessage:
+        "This account can’t create an organization. Sign in with your work account.",
+    },
+    invalidRequest: {
+      id: "onboarding.org.invalidRequest",
+      defaultMessage:
+        "Colmenis didn’t accept these details. Check the name and the address.",
+    },
+    keyReused: {
+      id: "onboarding.org.keyReused",
+      defaultMessage:
+        "These details changed after they were first sent. Check them and try again.",
+    },
+    sessionEnded: {
+      id: "onboarding.org.sessionEnded",
+      defaultMessage: "Your sign-in has ended. Sign in again.",
+    },
+    temporarilyUnavailable: {
+      id: "onboarding.org.temporarilyUnavailable",
+      defaultMessage:
+        "Colmenis is temporarily unavailable. Trying again in a moment.",
+    },
+    rateLimitedWait: {
+      id: "onboarding.org.rateLimitedWait",
+      defaultMessage:
+        "Too many attempts. Wait {seconds, plural, one {# second} other {# seconds}} and try again.",
+    },
+    rateLimited: {
+      id: "onboarding.org.rateLimited",
+      defaultMessage: "Too many attempts. Wait a moment and try again.",
+    },
+    createFailed: {
+      id: "onboarding.org.createFailed",
+      defaultMessage: "Colmenis couldn’t create the organization.",
+    },
+    reasonInvalid: {
+      id: "onboarding.org.reasonInvalid",
+      defaultMessage:
+        "Use 3 to 30 lowercase letters and digits, starting with a letter.",
+    },
+  }),
+);
+
 /** The organization slug rule of the contract: 3 to 30 lowercase letters and
  * digits, starting with a letter, no hyphen. The server decides; this only
  * saves a round trip. */
@@ -10,17 +109,18 @@ const hasControl = (text: string) =>
  * no control characters. */
 export function nameProblem(name: string): string | undefined {
   const trimmed = name.trim();
-  if (trimmed.length < 2) return "Enter the organization’s name.";
-  if (trimmed.length > 100) return "Use at most 100 characters.";
-  if (hasControl(trimmed)) return "Remove the special characters.";
+  const intl = activeIntl();
+  if (trimmed.length < 2) return intl.formatMessage(messages.nameShort);
+  if (trimmed.length > 100) return intl.formatMessage(messages.nameLong);
+  if (hasControl(trimmed)) return intl.formatMessage(messages.nameControl);
   return undefined;
 }
 
 /** Why a typed slug cannot be sent, or undefined. */
 export function slugProblem(slug: string): string | undefined {
-  if (!slug) return "Choose an address for your organization.";
-  if (!SLUG_PATTERN.test(slug))
-    return "Use 3 to 30 lowercase letters and digits, starting with a letter. No hyphens.";
+  const intl = activeIntl();
+  if (!slug) return intl.formatMessage(messages.slugEmpty);
+  if (!SLUG_PATTERN.test(slug)) return intl.formatMessage(messages.slugRule);
   return undefined;
 }
 
@@ -48,34 +148,34 @@ export function hostPreview(
 
 /** The words for each refusal of `organizations/create` and
  * `organizations/slug-suggestion`. Never the server's own text. */
-const FAILURES: Record<string, string> = {
-  slug_taken: "That address is already taken. Choose another.",
-  slug_reserved: "That address is reserved. Choose another.",
-  name_taken: "An organization already has that name. Choose another.",
-  limit_reached:
-    "You can’t create more organizations for now. Ask an administrator of an organization to invite you.",
-  email_not_verified:
-    "Verify your email address, then come back to create the organization.",
-  self_service_disabled:
-    "Creating organizations isn’t available right now. Ask an administrator to invite you.",
-  authorization_denied:
-    "This account can’t create an organization. Sign in with your work account.",
-  invalid_request:
-    "Colmenis didn’t accept these details. Check the name and the address.",
-  idempotency_key_reused:
-    "These details changed after they were first sent. Check them and try again.",
-  session_required: "Your sign-in has ended. Sign in again.",
-  session_expired: "Your sign-in has ended. Sign in again.",
-  temporarily_unavailable:
-    "Colmenis is temporarily unavailable. Trying again in a moment.",
-};
+const FAILURES = {
+  slug_taken: messages.slugTaken,
+  slug_reserved: messages.slugReserved,
+  name_taken: messages.nameTaken,
+  limit_reached: messages.limitReached,
+  email_not_verified: messages.emailNotVerified,
+  self_service_disabled: messages.selfServiceDisabled,
+  authorization_denied: messages.authorizationDenied,
+  invalid_request: messages.invalidRequest,
+  idempotency_key_reused: messages.keyReused,
+  session_required: messages.sessionEnded,
+  session_expired: messages.sessionEnded,
+  temporarily_unavailable: messages.temporarilyUnavailable,
+} as const;
 
 export function failureText(code: string, retryAfterSeconds?: number): string {
+  const intl = activeIntl();
   if (code === "rate_limited")
     return retryAfterSeconds
-      ? `Too many attempts. Wait ${retryAfterSeconds} seconds and try again.`
-      : "Too many attempts. Wait a moment and try again.";
-  return FAILURES[code] ?? "Colmenis couldn’t create the organization.";
+      ? intl.formatMessage(messages.rateLimitedWait, {
+          seconds: retryAfterSeconds,
+        })
+      : intl.formatMessage(messages.rateLimited);
+  return intl.formatMessage(
+    Object.hasOwn(FAILURES, code)
+      ? FAILURES[code as keyof typeof FAILURES]
+      : messages.createFailed,
+  );
 }
 
 /** The reason the suggestion endpoint gave, in words. */
@@ -84,11 +184,11 @@ export function reasonText(
 ): string | undefined {
   switch (reason) {
     case "invalid":
-      return "Use 3 to 30 lowercase letters and digits, starting with a letter.";
+      return activeIntl().formatMessage(messages.reasonInvalid);
     case "reserved":
-      return FAILURES.slug_reserved;
+      return activeIntl().formatMessage(FAILURES.slug_reserved);
     case "taken":
-      return FAILURES.slug_taken;
+      return activeIntl().formatMessage(FAILURES.slug_taken);
     default:
       return undefined;
   }

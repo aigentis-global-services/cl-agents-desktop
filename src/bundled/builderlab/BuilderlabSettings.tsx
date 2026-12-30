@@ -17,33 +17,141 @@ import { Button } from "../../shared/design-system/ui/Button";
 import { Header } from "../../shared/design-system/ui/Header";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
+import { useActiveLocale } from "../../i18n/locale";
 import type { OverviewSnapshot } from "./overview";
 import styles from "./BuilderlabSettings.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    settingsBuilderlabAgentsTitle: {
+      id: "settings.builderlab.agentsTitle",
+      defaultMessage: "Remote agents",
+    },
+    settingsBuilderlabAgentsDescription: {
+      id: "settings.builderlab.agentsDescription",
+      defaultMessage: "Agents take on work for you in Colmenis.",
+    },
+    settingsBuilderlabAgentsAction: {
+      id: "settings.builderlab.agentsAction",
+      defaultMessage: "Set up an agent",
+    },
+    settingsBuilderlabCommunitiesTitle: {
+      id: "settings.builderlab.communitiesTitle",
+      defaultMessage: "Communities",
+    },
+    settingsBuilderlabCommunitiesDescription: {
+      id: "settings.builderlab.communitiesDescription",
+      defaultMessage: "Spaces where your team and agents talk.",
+    },
+    settingsBuilderlabCommunitiesAction: {
+      id: "settings.builderlab.communitiesAction",
+      defaultMessage: "Create a community",
+    },
+    settingsBuilderlabOrganizationTitle: {
+      id: "settings.builderlab.organizationTitle",
+      defaultMessage: "Organization",
+    },
+    settingsBuilderlabOrganizationDescription: {
+      id: "settings.builderlab.organizationDescription",
+      defaultMessage:
+        "Workspaces, members and model connections for your organization.",
+    },
+    settingsBuilderlabOrganizationAction: {
+      id: "settings.builderlab.organizationAction",
+      defaultMessage: "Manage the organization",
+    },
+    settingsBuilderlabBack: {
+      id: "settings.builderlab.back",
+      defaultMessage: "Back to Builderlab",
+    },
+    settingsBuilderlabRemoteAgents: {
+      id: "settings.builderlab.remoteAgents",
+      defaultMessage:
+        "Remote agents{count, select, none {} other { ({count})}}{server, select, none {} other { · {server}}}",
+    },
+    settingsBuilderlabOpen: {
+      id: "settings.builderlab.open",
+      defaultMessage: "Open {title}",
+    },
+    settingsBuilderlabUnavailable: {
+      id: "settings.builderlab.unavailable",
+      defaultMessage: "Not available for this account",
+    },
+    settingsBuilderlabLearnMore: {
+      id: "settings.builderlab.learnMore",
+      defaultMessage: "Learn more",
+    },
+    settingsBuilderlabMore: {
+      id: "settings.builderlab.more",
+      defaultMessage: "+{count} more",
+    },
+    settingsBuilderlabCouldntLoad: {
+      id: "settings.builderlab.couldntLoad",
+      defaultMessage: "Couldn’t load",
+    },
+  }),
+);
 
 const baseSections = [
   {
     id: "agents",
-    title: "Remote agents",
+    get title() {
+      return activeIntl().formatMessage(messages.settingsBuilderlabAgentsTitle);
+    },
     icon: RobotIcon,
-    description: "Agents take on work for you in Colmenis.",
-    action: "Set up an agent",
+    get description() {
+      return activeIntl().formatMessage(
+        messages.settingsBuilderlabAgentsDescription,
+      );
+    },
+    get action() {
+      return activeIntl().formatMessage(
+        messages.settingsBuilderlabAgentsAction,
+      );
+    },
   },
   {
     id: "communities",
-    title: "Communities",
+    get title() {
+      return activeIntl().formatMessage(
+        messages.settingsBuilderlabCommunitiesTitle,
+      );
+    },
     icon: GlobeIcon,
-    description: "Spaces where your team and agents talk.",
-    action: "Create a community",
+    get description() {
+      return activeIntl().formatMessage(
+        messages.settingsBuilderlabCommunitiesDescription,
+      );
+    },
+    get action() {
+      return activeIntl().formatMessage(
+        messages.settingsBuilderlabCommunitiesAction,
+      );
+    },
   },
 ] as const;
 /** Offered only when the host passes `organization`: the account administers one. */
 const organizationSection = {
   id: "organization",
-  title: "Organization",
+  get title() {
+    return activeIntl().formatMessage(
+      messages.settingsBuilderlabOrganizationTitle,
+    );
+  },
   icon: BuildingIcon,
-  description:
-    "Workspaces, members and model connections for your organization.",
-  action: "Manage the organization",
+  get description() {
+    return activeIntl().formatMessage(
+      messages.settingsBuilderlabOrganizationDescription,
+    );
+  },
+  get action() {
+    return activeIntl().formatMessage(
+      messages.settingsBuilderlabOrganizationAction,
+    );
+  },
 } as const;
 type Section = "agents" | "communities" | "organization";
 
@@ -96,6 +204,8 @@ export function BuilderlabSettings({
   /** The sign-in server remote agents use, when it is not this account's. */
   agentServer?: string | undefined;
 }) {
+  useActiveLocale();
+  const intl = activeIntl();
   const sections = organization
     ? [...baseSections, organizationSection]
     : baseSections;
@@ -130,8 +240,8 @@ export function BuilderlabSettings({
   const navigation = (
     <IconButton
       ref={back}
-      aria-label="Back to Builderlab"
-      title="Back to Builderlab"
+      aria-label={intl.formatMessage(messages.settingsBuilderlabBack)}
+      title={intl.formatMessage(messages.settingsBuilderlabBack)}
       hint="familiar"
       icon={<CaretLeftIcon />}
       onClick={() => {
@@ -161,7 +271,10 @@ export function BuilderlabSettings({
           id="builderlab-title"
           title={
             selected === "agents"
-              ? `Remote agents${agentCount === undefined ? "" : ` (${agentCount})`}${agentServer ? ` · ${agentServer}` : ""}`
+              ? intl.formatMessage(messages.settingsBuilderlabRemoteAgents, {
+                  count: agentCount === undefined ? "none" : String(agentCount),
+                  server: agentServer ? agentServer : "none",
+                })
               : "Builderlab"
           }
         />
@@ -197,7 +310,10 @@ export function BuilderlabSettings({
                       }}
                       variant="prominent"
                       shape="round"
-                      aria-label={`Open ${title}`}
+                      aria-label={intl.formatMessage(
+                        messages.settingsBuilderlabOpen,
+                        { title },
+                      )}
                       icon={<ArrowUpRightIcon size={16} aria-hidden="true" />}
                       onClick={() => open(id)}
                     />
@@ -208,7 +324,9 @@ export function BuilderlabSettings({
                     <div className={styles.prompt}>
                       <p className="m-0 text-body-sm text-subtle">
                         {state.kind === "unavailable"
-                          ? "Not available for this account"
+                          ? intl.formatMessage(
+                              messages.settingsBuilderlabUnavailable,
+                            )
                           : description}
                       </p>
                       <Button
@@ -216,7 +334,11 @@ export function BuilderlabSettings({
                         size="text"
                         onClick={() => open(id)}
                       >
-                        {state.kind === "unavailable" ? "Learn more" : action}{" "}
+                        {state.kind === "unavailable"
+                          ? intl.formatMessage(
+                              messages.settingsBuilderlabLearnMore,
+                            )
+                          : action}{" "}
                         <ArrowRightIcon aria-hidden="true" />
                       </Button>
                     </div>
@@ -235,7 +357,9 @@ export function BuilderlabSettings({
                       </ul>
                       {state.items.length > 3 && (
                         <p className="m-0 text-caption text-subtle">
-                          +{state.items.length - 3} more
+                          {intl.formatMessage(messages.settingsBuilderlabMore, {
+                            count: state.items.length - 3,
+                          })}
                         </p>
                       )}
                     </>
@@ -244,7 +368,9 @@ export function BuilderlabSettings({
                       {state.kind === "pending" ? "…" : "—"}
                       {state.kind === "failed" && (
                         <span className="ml-1 text-caption text-subtle">
-                          Couldn’t load
+                          {intl.formatMessage(
+                            messages.settingsBuilderlabCouldntLoad,
+                          )}
                         </span>
                       )}
                     </p>

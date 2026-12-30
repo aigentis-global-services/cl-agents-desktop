@@ -1,3 +1,4 @@
+import { useActiveLocale } from "../i18n/locale";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import {
   useCallback,
@@ -17,6 +18,70 @@ import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
 import { Field } from "../shared/design-system/ui/Field";
 import { Input } from "../shared/design-system/ui/Input";
 import { Button } from "../shared/design-system/ui/Button";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    settingsRepositoriesReadFailed: {
+      id: "settings.repositories.readFailed",
+      defaultMessage:
+        "Couldn’t read the repositories folder on this device. Try again.",
+    },
+    settingsRepositoriesChanged: {
+      id: "settings.repositories.changed",
+      defaultMessage:
+        "This account or community changed. Open Local settings again.",
+    },
+    settingsRepositoriesDesktopOnly: {
+      id: "settings.repositories.desktopOnly",
+      defaultMessage: "Repositories folders are configured in the desktop app.",
+    },
+    settingsRepositoriesPickTitle: {
+      id: "settings.repositories.pickTitle",
+      defaultMessage: "Choose repositories folder",
+    },
+    settingsRepositoriesFolder: {
+      id: "settings.repositories.folder",
+      defaultMessage: "Repositories folder",
+    },
+    settingsRepositoriesDescriptionDesktop: {
+      id: "settings.repositories.descriptionDesktop",
+      defaultMessage:
+        "Allows your agents to work in existing code checkouts instead of cloning separate copies. Leave blank to use the default location.",
+    },
+    settingsRepositoriesDescriptionWeb: {
+      id: "settings.repositories.descriptionWeb",
+      defaultMessage: "Open the desktop app to choose a folder on this device.",
+    },
+    settingsRepositoriesPlaceholder: {
+      id: "settings.repositories.placeholder",
+      defaultMessage: "Default REPOS folder in each agent’s workspace",
+    },
+    settingsRepositoriesChoose: {
+      id: "settings.repositories.choose",
+      defaultMessage: "Choose folder…",
+    },
+    settingsRepositoriesRestore: {
+      id: "settings.repositories.restore",
+      defaultMessage: "Restore default",
+    },
+    settingsRepositoriesCancel: {
+      id: "settings.repositories.cancel",
+      defaultMessage: "Cancel",
+    },
+    settingsRepositoriesSave: {
+      id: "settings.repositories.save",
+      defaultMessage: "Save folder",
+    },
+    settingsRepositoriesSaved: {
+      id: "settings.repositories.saved",
+      defaultMessage:
+        "Repositories folder saved on this device. Claude and Goose use it in new sessions; Codex uses it on future turns.",
+    },
+  }),
+);
 
 export function CommunityRepositoriesSettings({
   communities,
@@ -27,6 +92,8 @@ export function CommunityRepositoriesSettings({
   community: string;
   viewer: string | undefined;
 }) {
+  useActiveLocale();
+  const intl = activeIntl();
   const read = useCallback(() => {
     try {
       return {
@@ -36,11 +103,10 @@ export function CommunityRepositoriesSettings({
     } catch {
       return {
         value: "",
-        error:
-          "Couldn’t read the repositories folder on this device. Try again.",
+        error: intl.formatMessage(messages.settingsRepositoriesReadFailed),
       };
     }
-  }, [community, viewer]);
+  }, [community, viewer, intl]);
   const [stored, setStored] = useState(read);
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState(stored.error);
@@ -88,9 +154,7 @@ export function CommunityRepositoriesSettings({
       snapshot.viewer !== viewer ||
       !snapshot.memberships.some((entry) => entry.id === community)
     )
-      throw new Error(
-        "This account or community changed. Open Local settings again.",
-      );
+      throw new Error(intl.formatMessage(messages.settingsRepositoriesChanged));
     return viewer;
   };
   const save = async (path: string) => {
@@ -102,7 +166,7 @@ export function CommunityRepositoriesSettings({
       current();
       if (!desktop)
         throw new Error(
-          "Repositories folders are configured in the desktop app.",
+          intl.formatMessage(messages.settingsRepositoriesDesktopOnly),
         );
       const validated = path.trim()
         ? await invoke<string>("repositories_folder_validate", { path })
@@ -134,7 +198,7 @@ export function CommunityRepositoriesSettings({
     try {
       current();
       const path = await invoke<string | null>("workspace_pick_folder", {
-        title: "Choose repositories folder",
+        title: intl.formatMessage(messages.settingsRepositoriesPickTitle),
         start: (draft ?? stored.value) || DEFAULT_REPOSITORIES_FOLDER,
       });
       current();
@@ -160,19 +224,25 @@ export function CommunityRepositoriesSettings({
       >
         <SettingsGroup layout="form">
           <Field
-            label="Repositories folder"
+            label={intl.formatMessage(messages.settingsRepositoriesFolder)}
             error={error || undefined}
             description={
               desktop
-                ? "Allows your agents to work in existing code checkouts instead of cloning separate copies. Leave blank to use the default location."
-                : "Open the desktop app to choose a folder on this device."
+                ? intl.formatMessage(
+                    messages.settingsRepositoriesDescriptionDesktop,
+                  )
+                : intl.formatMessage(
+                    messages.settingsRepositoriesDescriptionWeb,
+                  )
             }
           >
             <Input
               ref={input}
               value={value}
               readOnly={!desktop || busy}
-              placeholder="Default REPOS folder in each agent’s workspace"
+              placeholder={intl.formatMessage(
+                messages.settingsRepositoriesPlaceholder,
+              )}
               maxLength={2048}
               autoCorrect="off"
               autoCapitalize="none"
@@ -193,7 +263,7 @@ export function CommunityRepositoriesSettings({
                 focusableWhenDisabled={busy}
                 onClick={() => void pick()}
               >
-                Choose folder…
+                {intl.formatMessage(messages.settingsRepositoriesChoose)}
               </Button>
               <Button
                 type="button"
@@ -202,7 +272,7 @@ export function CommunityRepositoriesSettings({
                 disabled={busy || (!stored.value && !draft)}
                 onClick={() => void save("")}
               >
-                Restore default
+                {intl.formatMessage(messages.settingsRepositoriesRestore)}
               </Button>
               <Button
                 type="button"
@@ -215,7 +285,7 @@ export function CommunityRepositoriesSettings({
                   input.current?.focus();
                 }}
               >
-                Cancel
+                {intl.formatMessage(messages.settingsRepositoriesCancel)}
               </Button>
               <Button
                 type="submit"
@@ -224,14 +294,13 @@ export function CommunityRepositoriesSettings({
                 focusableWhenDisabled={busy}
                 disabled={busy || value.trim() === stored.value}
               >
-                Save folder
+                {intl.formatMessage(messages.settingsRepositoriesSave)}
               </Button>
             </div>
           )}
           {saved && (
             <p role="status" className="m-0 text-body-sm text-muted">
-              Repositories folder saved on this device. Claude and Goose use it
-              in new sessions; Codex uses it on future turns.
+              {intl.formatMessage(messages.settingsRepositoriesSaved)}
             </p>
           )}
         </SettingsGroup>

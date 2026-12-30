@@ -1,19 +1,91 @@
+import { useActiveLocale } from "../i18n/locale";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ChannelMessage } from "../features/relay/contracts";
 import type { PluginManager } from "../plugins/manager";
 import type { PluginRequest } from "../plugins/requests";
 import { Button } from "../shared/design-system/ui/Button";
-import { REQUEST_VERB, RequestReview } from "./AgentPluginRequests";
+import { RequestReview, requestVerb } from "./AgentPluginRequests";
 import styles from "./PluginRequestCard.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    pluginsRequestCardDoneInstall: {
+      id: "plugins.requestCard.doneInstall",
+      defaultMessage: "Installed",
+    },
+    pluginsRequestCardDoneUpdate: {
+      id: "plugins.requestCard.doneUpdate",
+      defaultMessage: "Updated",
+    },
+    pluginsRequestCardDoneEnable: {
+      id: "plugins.requestCard.doneEnable",
+      defaultMessage: "Enabled",
+    },
+    pluginsRequestCardDoneRemove: {
+      id: "plugins.requestCard.doneRemove",
+      defaultMessage: "Deleted",
+    },
+    pluginsRequestCardRegion: {
+      id: "plugins.requestCard.region",
+      defaultMessage: "Plugin request",
+    },
+    pluginsRequestCardUnavailable: {
+      id: "plugins.requestCard.unavailable",
+      defaultMessage: "No longer available on this device.",
+    },
+    pluginsRequestCardRegionNamed: {
+      id: "plugins.requestCard.regionNamed",
+      defaultMessage: "Plugin request: {name}",
+    },
+    pluginsRequestCardTitleVerb: {
+      id: "plugins.requestCard.titleVerb",
+      defaultMessage: "{verb} {name}",
+    },
+    pluginsRequestCardDetail: {
+      id: "plugins.requestCard.detail",
+      defaultMessage: "{requester}: {reason}",
+    },
+    pluginsRequestCardDecline: {
+      id: "plugins.requestCard.decline",
+      defaultMessage: "Decline {name}",
+    },
+    pluginsRequestCardReview: {
+      id: "plugins.requestCard.review",
+      defaultMessage: "Review {name}",
+    },
+    pluginsRequestCardDeclineButton: {
+      id: "plugins.requestCard.declineButton",
+      defaultMessage: "Decline",
+    },
+    pluginsRequestCardReviewButton: {
+      id: "plugins.requestCard.reviewButton",
+      defaultMessage: "Review",
+    },
+    pluginsRequestCardDeclined: {
+      id: "plugins.requestCard.declined",
+      defaultMessage: "Declined",
+    },
+  }),
+);
 
 type Authorize = NonNullable<
   Parameters<typeof RequestReview>[0]["authorizeGit"]
 >;
-const DONE: Record<PluginRequest["action"], string> = {
-  install: "Installed",
-  update: "Updated",
-  enable: "Enabled",
-  remove: "Deleted",
+const doneText = (action: PluginRequest["action"]): string => {
+  const intl = activeIntl();
+  switch (action) {
+    case "install":
+      return intl.formatMessage(messages.pluginsRequestCardDoneInstall);
+    case "update":
+      return intl.formatMessage(messages.pluginsRequestCardDoneUpdate);
+    case "enable":
+      return intl.formatMessage(messages.pluginsRequestCardDoneEnable);
+    case "remove":
+      return intl.formatMessage(messages.pluginsRequestCardDoneRemove);
+  }
 };
 
 /** An agent's plugin request, in the conversation it asked from. The owner
@@ -30,6 +102,8 @@ export function PluginRequestCard({
   authorizeGit?: Authorize | undefined;
   holdReview?: (() => () => void) | undefined;
 }) {
+  useActiveLocale();
+  const intl = activeIntl();
   const { requests } = plugins;
   const id = message.pluginRequest?.id ?? "";
   const waiting = useSyncExternalStore(requests.subscribe, () =>
@@ -65,11 +139,14 @@ export function PluginRequestCard({
   );
   if (!request)
     return (
-      <section aria-label="Plugin request" className={styles.card}>
+      <section
+        aria-label={intl.formatMessage(messages.pluginsRequestCardRegion)}
+        className={styles.card}
+      >
         <div className={styles.details}>
           <span className={styles.reason}>{message.content}</span>
           <span className="text-secondary">
-            No longer available on this device.
+            {intl.formatMessage(messages.pluginsRequestCardUnavailable)}
           </span>
         </div>
       </section>
@@ -77,13 +154,24 @@ export function PluginRequestCard({
   const name = request.pluginName;
   return (
     <>
-      <section aria-label={`Plugin request: ${name}`} className={styles.card}>
+      <section
+        aria-label={intl.formatMessage(messages.pluginsRequestCardRegionNamed, {
+          name,
+        })}
+        className={styles.card}
+      >
         <div className={styles.details}>
           <strong>
-            {REQUEST_VERB[request.action]} {name}
+            {intl.formatMessage(messages.pluginsRequestCardTitleVerb, {
+              verb: requestVerb(request.action),
+              name,
+            })}
           </strong>
           <span className={`${styles.reason} text-secondary`}>
-            {request.requester.name}: {request.reason}
+            {intl.formatMessage(messages.pluginsRequestCardDetail, {
+              requester: request.requester.name,
+              reason: request.reason,
+            })}
           </span>
         </div>
         <div className={styles.actions}>
@@ -92,25 +180,31 @@ export function PluginRequestCard({
               <Button
                 size="sm"
                 variant="subtle"
-                aria-label={`Decline ${name}`}
+                aria-label={intl.formatMessage(
+                  messages.pluginsRequestCardDecline,
+                  { name },
+                )}
                 onClick={() => {
                   declining.current = true;
                   requests.settle(waiting.id, "declined");
                 }}
               >
-                Decline
+                {intl.formatMessage(messages.pluginsRequestCardDeclineButton)}
               </Button>
               <Button
                 size="sm"
                 variant="prominent"
                 disabled={busy || configuration.status !== "ready"}
-                aria-label={`Review ${name}`}
+                aria-label={intl.formatMessage(
+                  messages.pluginsRequestCardReview,
+                  { name },
+                )}
                 onClick={(event) => {
                   trigger.current = event.currentTarget;
                   setReviewing(waiting);
                 }}
               >
-                Review
+                {intl.formatMessage(messages.pluginsRequestCardReviewButton)}
               </Button>
             </>
           ) : (
@@ -121,8 +215,8 @@ export function PluginRequestCard({
               className="text-secondary"
             >
               {decided?.state === "approved"
-                ? DONE[request.action]
-                : "Declined"}
+                ? doneText(request.action)
+                : intl.formatMessage(messages.pluginsRequestCardDeclined)}
             </span>
           )}
         </div>

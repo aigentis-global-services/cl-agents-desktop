@@ -54,7 +54,10 @@ async fn notify(connection: &Connection, title: &str, body: &str) -> Result<Outc
         icon,
         title,
         body.as_ref(),
-        vec!["default", "Open"],
+        vec![
+            "default",
+            crate::i18n::t(crate::i18n::Message::NotificationOpen),
+        ],
         // Sound is app-owned: the renderer plays the selected bundled sound
         // after delivery, so ask the server not to add its own.
         HashMap::<&str, Value<'_>>::from([("suppress-sound", Value::from(true))]),

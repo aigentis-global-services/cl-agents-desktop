@@ -1,5 +1,18 @@
 import { decode, npubEncode } from "nostr-tools/nip19";
 import { getPublicKey } from "nostr-tools/pure";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    fileTooLarge: {
+      id: "onboarding.keyImport.fileTooLarge",
+      defaultMessage:
+        "That file is too large to be a private key. Choose a small text file whose first line is an nsec1 key.",
+    },
+  }),
+);
 
 /** What pasted, typed or file-sourced private-key text turned out to be. */
 export type KeyImportInput =
@@ -37,9 +50,7 @@ export async function readKeyFile(
   file: Pick<File, "size" | "text">,
 ): Promise<string> {
   if (file.size > KEY_FILE_MAX_BYTES)
-    throw new Error(
-      "That file is too large to be a private key. Choose a small text file whose first line is an nsec1 key.",
-    );
+    throw new Error(activeIntl().formatMessage(messages.fileTooLarge));
   const text = await file.text();
   return (
     text

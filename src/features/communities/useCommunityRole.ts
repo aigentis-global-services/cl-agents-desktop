@@ -5,6 +5,18 @@ import {
   type Member,
   type RosterReader,
 } from "./roster";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    loadFailed: {
+      id: "onboarding.role.loadFailed",
+      defaultMessage: "Could not load members: {reason}",
+    },
+  }),
+);
 
 const message = (reason: unknown) =>
   reason instanceof Error ? reason.message : String(reason);
@@ -44,7 +56,11 @@ export function useCommunityRole(
     } catch (reason) {
       if (signal.aborted) return;
       setMembers((current) => current ?? null);
-      setReadError(`Could not load members: ${message(reason)}`);
+      setReadError(
+        activeIntl().formatMessage(messages.loadFailed, {
+          reason: message(reason),
+        }),
+      );
     } finally {
       if (!signal.aborted) setRefreshing(false);
     }

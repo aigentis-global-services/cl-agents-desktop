@@ -1,3 +1,4 @@
+import { useActiveLocale } from "../i18n/locale";
 import { useRef, useState } from "react";
 import type { PluginInfo } from "../plugins/types";
 import type { PluginManager } from "../plugins/manager";
@@ -14,12 +15,77 @@ import { Button } from "../shared/design-system/ui/Button";
 import { AlertDialog } from "../shared/design-system/ui/AlertDialog";
 import { Dialog } from "../shared/design-system/ui/Dialog";
 import { PluginAccessReview } from "./PluginAccessReview";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    pluginsMenuMore: {
+      id: "plugins.menu.more",
+      defaultMessage: "More plugin actions",
+    },
+    pluginsMenuActions: {
+      id: "plugins.menu.actions",
+      defaultMessage: "Plugin actions",
+    },
+    pluginsMenuReview: {
+      id: "plugins.menu.review",
+      defaultMessage: "Review access",
+    },
+    pluginsMenuAutoUpdate: {
+      id: "plugins.menu.autoUpdate",
+      defaultMessage: "Check for updates automatically",
+    },
+    pluginsMenuRollBack: {
+      id: "plugins.menu.rollBack",
+      defaultMessage: "Roll back",
+    },
+    pluginsMenuDelete: { id: "plugins.menu.delete", defaultMessage: "Delete" },
+    pluginsMenuWhatCanDo: {
+      id: "plugins.menu.whatCanDo",
+      defaultMessage: "What this plugin can do",
+    },
+    pluginsMenuDone: { id: "plugins.menu.done", defaultMessage: "Done" },
+    pluginsMenuRollbackTitle: {
+      id: "plugins.menu.rollbackTitle",
+      defaultMessage: "Roll back {name}?",
+    },
+    pluginsMenuRollbackDescription: {
+      id: "plugins.menu.rollbackDescription",
+      defaultMessage:
+        "Restore the previous installed version. You can update again from the source folder or repository.",
+    },
+    pluginsMenuCancel: { id: "plugins.menu.cancel", defaultMessage: "Cancel" },
+    pluginsMenuRollbackFailed: {
+      id: "plugins.menu.rollbackFailed",
+      defaultMessage: "Plugin rollback wasn’t confirmed. Try again.",
+    },
+    pluginsMenuDeleteTitle: {
+      id: "plugins.menu.deleteTitle",
+      defaultMessage: "Delete {name}?",
+    },
+    pluginsMenuDeleteDescription: {
+      id: "plugins.menu.deleteDescription",
+      defaultMessage:
+        "Removes this plugin and its rollback history from Colmenis. You can install it again later.",
+    },
+    pluginsMenuDeleteFailed: {
+      id: "plugins.menu.deleteFailed",
+      defaultMessage: "Plugin deletion wasn’t confirmed. Try again.",
+    },
+    pluginsMenuDeletePlugin: {
+      id: "plugins.menu.deletePlugin",
+      defaultMessage: "Delete plugin",
+    },
+  }),
+);
 
 export function PluginMenu({
   plugin,
   plugins,
   busy,
-  label = "More plugin actions",
+  label = activeIntl().formatMessage(messages.pluginsMenuMore),
   toggle,
   onRemoved,
   openUpdateSettings = false,
@@ -32,6 +98,8 @@ export function PluginMenu({
   toggle?: { label: string; disabled: boolean; run(): void };
   openUpdateSettings?: boolean;
 }) {
+  useActiveLocale();
+  const intl = activeIntl();
   const deleteTrigger = useRef<HTMLButtonElement>(null);
   const cancelDelete = useRef<HTMLButtonElement>(null);
   const rollBack = useRef<HTMLButtonElement>(null);
@@ -65,14 +133,16 @@ export function PluginMenu({
         />
         <MenuPopup
           align="end"
-          aria-label="Plugin actions"
+          aria-label={intl.formatMessage(messages.pluginsMenuActions)}
           finalFocus={
             confirmDelete || confirmRollback || showAccess
               ? false
               : deleteTrigger
           }
         >
-          <MenuItem onClick={() => setShowAccess(true)}>Review access</MenuItem>
+          <MenuItem onClick={() => setShowAccess(true)}>
+            {intl.formatMessage(messages.pluginsMenuReview)}
+          </MenuItem>
           {plugin.manifest.updates &&
             plugin.updateSource &&
             "repository" in plugin.updateSource && (
@@ -89,7 +159,7 @@ export function PluginMenu({
                   )
                 }
               >
-                Check for updates automatically
+                {intl.formatMessage(messages.pluginsMenuAutoUpdate)}
               </MenuCheckboxItem>
             )}
           {toggle && (
@@ -105,7 +175,7 @@ export function PluginMenu({
                 setConfirmRollback(true);
               }}
             >
-              Roll back
+              {intl.formatMessage(messages.pluginsMenuRollBack)}
             </MenuItem>
           )}
           {plugin.source === "external" && (
@@ -117,7 +187,7 @@ export function PluginMenu({
                 setConfirmDelete(true);
               }}
             >
-              Delete
+              {intl.formatMessage(messages.pluginsMenuDelete)}
             </MenuItem>
           )}
         </MenuPopup>
@@ -125,16 +195,24 @@ export function PluginMenu({
       <Dialog
         open={showAccess}
         onOpenChange={setShowAccess}
-        title="What this plugin can do"
+        title={intl.formatMessage(messages.pluginsMenuWhatCanDo)}
         finalFocus={deleteTrigger}
-        actions={<Button onClick={() => setShowAccess(false)}>Done</Button>}
+        actions={
+          <Button onClick={() => setShowAccess(false)}>
+            {intl.formatMessage(messages.pluginsMenuDone)}
+          </Button>
+        }
       >
         <PluginAccessReview manifest={plugin.manifest} />
       </Dialog>
       {confirmRollback && (
         <AlertDialog
-          title={`Roll back ${plugin.manifest.name}?`}
-          description="Restore the previous installed version. You can update again from the source folder or repository."
+          title={intl.formatMessage(messages.pluginsMenuRollbackTitle, {
+            name: plugin.manifest.name,
+          })}
+          description={intl.formatMessage(
+            messages.pluginsMenuRollbackDescription,
+          )}
           pending={busy || rollingBack}
           initialFocus={rollBack}
           finalFocus={deleteTrigger}
@@ -145,7 +223,7 @@ export function PluginMenu({
                 disabled={busy || rollingBack}
                 onClick={() => setConfirmRollback(false)}
               >
-                Cancel
+                {intl.formatMessage(messages.pluginsMenuCancel)}
               </Button>
               <Button
                 ref={rollBack}
@@ -172,14 +250,16 @@ export function PluginMenu({
                     else
                       setRollbackError(
                         plugins.snapshot().error ??
-                          "Plugin rollback wasn’t confirmed. Try again.",
+                          intl.formatMessage(
+                            messages.pluginsMenuRollbackFailed,
+                          ),
                       );
                   } finally {
                     setRollingBack(false);
                   }
                 }}
               >
-                Roll back
+                {intl.formatMessage(messages.pluginsMenuRollBack)}
               </Button>
             </>
           }
@@ -193,8 +273,12 @@ export function PluginMenu({
       )}
       {confirmDelete && (
         <AlertDialog
-          title={`Delete ${plugin.manifest.name}?`}
-          description="Removes this plugin and its rollback history from Colmenis. You can install it again later."
+          title={intl.formatMessage(messages.pluginsMenuDeleteTitle, {
+            name: plugin.manifest.name,
+          })}
+          description={intl.formatMessage(
+            messages.pluginsMenuDeleteDescription,
+          )}
           pending={busy || deleting}
           finalFocus={deleteTrigger}
           initialFocus={cancelDelete}
@@ -206,7 +290,7 @@ export function PluginMenu({
                 disabled={busy || deleting}
                 onClick={() => setConfirmDelete(false)}
               >
-                Cancel
+                {intl.formatMessage(messages.pluginsMenuCancel)}
               </Button>
               <Button
                 variant="destructive"
@@ -222,14 +306,14 @@ export function PluginMenu({
                     } else
                       setDeleteError(
                         plugins.snapshot().error ??
-                          "Plugin deletion wasn’t confirmed. Try again.",
+                          intl.formatMessage(messages.pluginsMenuDeleteFailed),
                       );
                   } finally {
                     setDeleting(false);
                   }
                 }}
               >
-                Delete plugin
+                {intl.formatMessage(messages.pluginsMenuDeletePlugin)}
               </Button>
             </>
           }

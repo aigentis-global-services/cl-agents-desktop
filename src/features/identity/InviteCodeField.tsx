@@ -2,6 +2,17 @@ import { useState } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Field } from "../../shared/design-system/ui/Field";
 import { Input } from "../../shared/design-system/ui/Input";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    code: { id: "onboarding.invite.code", defaultMessage: "Invite code" },
+    joining: { id: "onboarding.invite.joining", defaultMessage: "Joining…" },
+    join: { id: "onboarding.invite.join", defaultMessage: "Join" },
+  }),
+);
 
 /**
  * The invite page's code field with its Join button. A refusal shows under
@@ -21,6 +32,7 @@ export function InviteCodeField({
   pending: boolean;
   onSubmit: (code: string) => void;
 }) {
+  const intl = activeIntl();
   const [code, setCode] = useState("");
   const [edited, setEdited] = useState(false);
   const shown = edited ? undefined : error;
@@ -34,7 +46,11 @@ export function InviteCodeField({
     <div className="flex flex-col gap-1">
       <div className="flex flex-col gap-12">
         <div className="min-w-0 flex-1">
-          <Field label="Invite code" error={shown} disabled={busy}>
+          <Field
+            label={intl.formatMessage(messages.code)}
+            error={shown}
+            disabled={busy}
+          >
             <Input
               autoComplete="off"
               autoCapitalize="none"
@@ -61,7 +77,7 @@ export function InviteCodeField({
           disabled={busy || !value}
           onClick={submit}
         >
-          {pending ? "Joining…" : "Join"}
+          {intl.formatMessage(pending ? messages.joining : messages.join)}
         </Button>
       </div>
     </div>

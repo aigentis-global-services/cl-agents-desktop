@@ -1,5 +1,28 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { check, Update } from "@tauri-apps/plugin-updater";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    unsupported: {
+      id: "updates.channel.unsupported",
+      defaultMessage:
+        "Your saved update channel is no longer supported. Choose a channel to resume updates.",
+    },
+    unreadable: {
+      id: "updates.channel.unreadable",
+      defaultMessage:
+        "Your update channel could not be read. Choose a channel to resume updates.",
+    },
+    saveFailed: {
+      id: "updates.channel.saveFailed",
+      defaultMessage:
+        "The update channel could not be saved. Try again. Your channel has not changed.",
+    },
+  }),
+);
 
 export type UpdateChannel = { id: string; label: string };
 export type UpdateChannelConfig = {
@@ -188,11 +211,13 @@ export function createUpdates(
             if (config.channels.some((channel) => channel.id === saved))
               channelState.selected = saved;
             else
-              channelState.error =
-                "Your saved update channel is no longer supported. Choose a channel to resume updates.";
+              channelState.error = activeIntl().formatMessage(
+                messages.unsupported,
+              );
           } catch {
-            channelState.error =
-              "Your update channel could not be read. Choose a channel to resume updates.";
+            channelState.error = activeIntl().formatMessage(
+              messages.unreadable,
+            );
           }
           notify();
         }
@@ -255,8 +280,7 @@ export function createUpdates(
       } catch {
         channelState = {
           ...channelState,
-          error:
-            "The update channel could not be saved. Try again. Your channel has not changed.",
+          error: activeIntl().formatMessage(messages.saveFailed),
         };
         notify();
         return;

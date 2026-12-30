@@ -7,6 +7,7 @@ import { PreferenceRow } from "../shared/design-system/ui/PreferenceRow";
 import { Select } from "../shared/design-system/ui/Select";
 import { UnreadIndicatorSettings } from "./UnreadIndicatorSettings";
 import { usePermissionCheck } from "./usePermissionCheck";
+import { useActiveLocale } from "../i18n/locale";
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import type { NotificationsService } from "../features/notifications/service";
 import type { NotificationCategory } from "../features/notifications/preferences";
@@ -19,6 +20,105 @@ import {
   createNotificationSoundPlayback,
 } from "../features/notifications/sound";
 import styles from "./NotificationSettings.module.css";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    settingsNotificationsSilent: {
+      id: "settings.notifications.silent",
+      defaultMessage: "Silent",
+    },
+    settingsNotificationsRecommended: {
+      id: "settings.notifications.recommended",
+      defaultMessage: "{name} rec.",
+    },
+    settingsNotificationsDevPaused: {
+      id: "settings.notifications.devPaused",
+      defaultMessage:
+        "Notifications are paused by your local development setting. Remove COLMENIS_DEV_NOTIFICATIONS=0 from .env.local and restart the dev server to resume normal behavior. Your saved alert choices are unchanged.",
+    },
+    settingsNotificationsWaiting: {
+      id: "settings.notifications.waiting",
+      defaultMessage: "Waiting for system permission…",
+    },
+    settingsNotificationsDenied: {
+      id: "settings.notifications.denied",
+      defaultMessage:
+        "Notifications are off. Turn them on in your browser or system settings.",
+    },
+    settingsNotificationsUnsupported: {
+      id: "settings.notifications.unsupported",
+      defaultMessage: "This build can’t show system notifications.",
+    },
+    settingsNotificationsAllowPrompt: {
+      id: "settings.notifications.allowPrompt",
+      defaultMessage: "Allow notifications to receive alerts.",
+    },
+    settingsNotificationsTitle: {
+      id: "settings.notifications.title",
+      defaultMessage: "Notifications",
+    },
+    settingsNotificationsNotifyAbout: {
+      id: "settings.notifications.notifyAbout",
+      defaultMessage: "Notify me about",
+    },
+    settingsNotificationsDeliveryLabel: {
+      id: "settings.notifications.deliveryLabel",
+      defaultMessage: "Desktop delivery",
+    },
+    settingsNotificationsDelivery: {
+      id: "settings.notifications.delivery",
+      defaultMessage: "Delivery",
+    },
+    settingsNotificationsDesktopAlerts: {
+      id: "settings.notifications.desktopAlerts",
+      defaultMessage: "Desktop alerts",
+    },
+    settingsNotificationsAllow: {
+      id: "settings.notifications.allow",
+      defaultMessage: "Allow notifications",
+    },
+    settingsNotificationsCheck: {
+      id: "settings.notifications.check",
+      defaultMessage: "Check permission",
+    },
+    settingsNotificationsViewing: {
+      id: "settings.notifications.viewing",
+      defaultMessage: "Notify while viewing",
+    },
+    settingsNotificationsViewingDescription: {
+      id: "settings.notifications.viewingDescription",
+      defaultMessage:
+        "Include direct messages in the conversation you’re viewing.",
+    },
+    settingsNotificationsSound: {
+      id: "settings.notifications.sound",
+      defaultMessage: "Sound",
+    },
+    settingsNotificationsSoundDescription: {
+      id: "settings.notifications.soundDescription",
+      defaultMessage: "Choose a sound to preview it.",
+    },
+    settingsNotificationsUnsaved: {
+      id: "settings.notifications.unsaved",
+      defaultMessage: "Notification choices weren’t saved",
+    },
+    settingsNotificationsRetry: {
+      id: "settings.notifications.retry",
+      defaultMessage: "Retry saving choices",
+    },
+    settingsNotificationsReload: {
+      id: "settings.notifications.reload",
+      defaultMessage: "Reload saved choices",
+    },
+    settingsNotificationsSendFailed: {
+      id: "settings.notifications.sendFailed",
+      defaultMessage: "Colmenis couldn’t send the notification",
+    },
+  }),
+);
 
 // Reference row order: direct messages, mentions, thread replies.
 const SOUND_ROWS: readonly NotificationCategory[] = [
@@ -39,6 +139,7 @@ function AlertSoundRow({
   disabled: boolean;
   onChange: (next: SoundName) => void;
 }) {
+  const intl = activeIntl();
   const recommended = RECOMMENDED_SOUND_BY_CATEGORY[category];
 
   const names = [
@@ -56,7 +157,11 @@ function AlertSoundRow({
           variant="compact"
           disabled={disabled}
           value={value}
-          valueLabel={value === "silent" ? "Silent" : value}
+          valueLabel={
+            value === "silent"
+              ? intl.formatMessage(messages.settingsNotificationsSilent)
+              : value
+          }
           groups={[
             {
               label: "",
@@ -64,9 +169,12 @@ function AlertSoundRow({
                 value: name,
                 label:
                   name === "silent"
-                    ? "Silent"
+                    ? intl.formatMessage(messages.settingsNotificationsSilent)
                     : name === recommended
-                      ? `${name} rec.`
+                      ? intl.formatMessage(
+                          messages.settingsNotificationsRecommended,
+                          { name },
+                        )
                       : name,
               })),
             },
@@ -85,6 +193,8 @@ export function NotificationSettings({
   notifications: NotificationsService;
   active?: boolean;
 }) {
+  useActiveLocale();
+  const intl = activeIntl();
   const state = useSyncExternalStore(
     notifications.subscribe,
     notifications.snapshot,
@@ -132,27 +242,32 @@ export function NotificationSettings({
   }, [active, preferences, stopPreview]);
   const desktopAlertsEnabled = !state.developmentPaused && preferences.enabled;
   const permissionStatus = state.developmentPaused
-    ? "Notifications are paused by your local development setting. Remove COLMENIS_DEV_NOTIFICATIONS=0 from .env.local and restart the dev server to resume normal behavior. Your saved alert choices are unchanged."
+    ? intl.formatMessage(messages.settingsNotificationsDevPaused)
     : state.requesting
-      ? "Waiting for system permission…"
+      ? intl.formatMessage(messages.settingsNotificationsWaiting)
       : permission === "denied"
-        ? "Notifications are off. Turn them on in your browser or system settings."
+        ? intl.formatMessage(messages.settingsNotificationsDenied)
         : permission === "unsupported"
-          ? "This build can’t show system notifications."
+          ? intl.formatMessage(messages.settingsNotificationsUnsupported)
           : permission === "default"
-            ? "Allow notifications to receive alerts."
+            ? intl.formatMessage(messages.settingsNotificationsAllowPrompt)
             : null;
   return (
     <section
       className={styles.root}
       aria-labelledby="notification-settings-title"
     >
-      <Header id="notification-settings-title" title="Notifications" />
+      <Header
+        id="notification-settings-title"
+        title={intl.formatMessage(messages.settingsNotificationsTitle)}
+      />
       <div className="grid grid-cols-1 gap-section-gap">
         <section aria-labelledby="notification-categories-title">
           <InlineHeader
             id="notification-categories-title"
-            title="Notify me about"
+            title={intl.formatMessage(
+              messages.settingsNotificationsNotifyAbout,
+            )}
           />
           <SettingsGroup>
             {state.categories.map(({ key, label }) => (
@@ -169,11 +284,20 @@ export function NotificationSettings({
             ))}
           </SettingsGroup>
         </section>
-        <section id="setting-delivery" aria-label="Desktop delivery">
-          <InlineHeader title="Delivery" />
+        <section
+          id="setting-delivery"
+          aria-label={intl.formatMessage(
+            messages.settingsNotificationsDeliveryLabel,
+          )}
+        >
+          <InlineHeader
+            title={intl.formatMessage(messages.settingsNotificationsDelivery)}
+          />
           <SettingsGroup>
             <SwitchPreferenceRow
-              label="Desktop alerts"
+              label={intl.formatMessage(
+                messages.settingsNotificationsDesktopAlerts,
+              )}
               checked={desktopAlertsEnabled}
               disabled={state.developmentPaused}
               onCheckedChange={(enabled) =>
@@ -208,7 +332,9 @@ export function NotificationSettings({
                           disabled={state.requesting}
                           onClick={() => void notifications.requestPermission()}
                         >
-                          Allow notifications
+                          {intl.formatMessage(
+                            messages.settingsNotificationsAllow,
+                          )}
                         </Button>
                       )}
                       <Button
@@ -219,7 +345,9 @@ export function NotificationSettings({
                         loading={checking}
                         onClick={checkPermission}
                       >
-                        Check permission
+                        {intl.formatMessage(
+                          messages.settingsNotificationsCheck,
+                        )}
                       </Button>
                     </div>
                   )}
@@ -229,8 +357,12 @@ export function NotificationSettings({
               <div className={styles.nestedPreferences}>
                 <SwitchPreferenceRow
                   id="setting-viewing"
-                  label="Notify while viewing"
-                  description="Include direct messages in the conversation you’re viewing."
+                  label={intl.formatMessage(
+                    messages.settingsNotificationsViewing,
+                  )}
+                  description={intl.formatMessage(
+                    messages.settingsNotificationsViewingDescription,
+                  )}
                   checked={preferences.notifyWhileViewing}
                   onCheckedChange={(notifyWhileViewing) =>
                     notifications.updatePreferences({ notifyWhileViewing })
@@ -238,8 +370,12 @@ export function NotificationSettings({
                 />
                 <SwitchPreferenceRow
                   id="setting-sound"
-                  label="Sound"
-                  description="Choose a sound to preview it."
+                  label={intl.formatMessage(
+                    messages.settingsNotificationsSound,
+                  )}
+                  description={intl.formatMessage(
+                    messages.settingsNotificationsSoundDescription,
+                  )}
                   checked={preferences.sound}
                   onCheckedChange={(sound) =>
                     notifications.updatePreferences({ sound })
@@ -277,7 +413,7 @@ export function NotificationSettings({
         />
         {active && state.preferencesError && (
           <ToastNotice
-            title="Notification choices weren’t saved"
+            title={intl.formatMessage(messages.settingsNotificationsUnsaved)}
             description={state.preferencesError}
           >
             <Button
@@ -285,20 +421,20 @@ export function NotificationSettings({
               size="sm"
               onClick={() => notifications.updatePreferences({})}
             >
-              Retry saving choices
+              {intl.formatMessage(messages.settingsNotificationsRetry)}
             </Button>{" "}
             <Button
               type="button"
               size="sm"
               onClick={() => notifications.reloadPreferences()}
             >
-              Reload saved choices
+              {intl.formatMessage(messages.settingsNotificationsReload)}
             </Button>
           </ToastNotice>
         )}
         {active && state.error && (
           <ToastNotice
-            title="Colmenis couldn’t send the notification"
+            title={intl.formatMessage(messages.settingsNotificationsSendFailed)}
             description={state.error}
           />
         )}

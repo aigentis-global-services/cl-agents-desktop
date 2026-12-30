@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { richMessage } from "../identity/rich-message";
 import { flushSync } from "react-dom";
 import { Dialog, type DialogProps } from "../../shared/design-system/ui/Dialog";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
@@ -28,12 +29,128 @@ import { OnboardingBack } from "../identity/OnboardingBack";
 import { OnboardingScreen } from "../identity/OnboardingScreen";
 import styles from "./Communities.module.css";
 import { isDefaultRelayName } from "./relay-identity";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    enterAddress: {
+      id: "onboarding.communityUrl.invalid",
+      defaultMessage: "Enter a community address or invite link.",
+    },
+    unreachable: {
+      id: "onboarding.dialog.unreachable",
+      defaultMessage: "Couldn’t reach {name}. Check the address, or try again.",
+    },
+    chooseFirst: {
+      id: "onboarding.dialog.chooseFirst",
+      defaultMessage: "Choose a community first",
+    },
+    continue: { id: "onboarding.dialog.continue", defaultMessage: "Continue" },
+    connecting: {
+      id: "onboarding.dialog.connecting",
+      defaultMessage: "Connecting…",
+    },
+    joining: { id: "onboarding.dialog.joining", defaultMessage: "Joining…" },
+    saveProfile: {
+      id: "onboarding.dialog.saveProfile",
+      defaultMessage: "Save profile",
+    },
+    saving: { id: "onboarding.dialog.saving", defaultMessage: "Saving…" },
+    publish: {
+      id: "onboarding.dialog.publish",
+      defaultMessage: "Publish profile & open",
+    },
+    publishing: {
+      id: "onboarding.dialog.publishing",
+      defaultMessage: "Publishing…",
+    },
+    editDescription: {
+      id: "onboarding.dialog.editDescription",
+      defaultMessage:
+        "Enter a wss:// or https:// relay address without a path. Changing the connection URL does not rename or move this community.",
+    },
+    joinDescription: {
+      id: "onboarding.dialog.joinDescription",
+      defaultMessage:
+        "Use your identity across communities. Your profile and conversations stay separate in each one.",
+    },
+    profileDefault: {
+      id: "onboarding.dialog.profileDefault",
+      defaultMessage:
+        "Your local default. Use it when joining communities; saving here does not publish changes to them.",
+    },
+    profileStart: {
+      id: "onboarding.dialog.profileStart",
+      defaultMessage:
+        "Start with your local profile, or choose how you appear in this community.",
+    },
+    cancel: { id: "onboarding.dialog.cancel", defaultMessage: "Cancel" },
+    back: { id: "onboarding.dialog.back", defaultMessage: "Back" },
+    yourProfile: {
+      id: "onboarding.dialog.yourProfile",
+      defaultMessage: "Your profile",
+    },
+    editConnection: {
+      id: "onboarding.dialog.editConnection",
+      defaultMessage: "Edit connection",
+    },
+    joinTitle: {
+      id: "onboarding.dialog.joinTitle",
+      defaultMessage: "Join a community",
+    },
+    opening: {
+      id: "onboarding.dialog.opening",
+      defaultMessage: "Opening your local identity…",
+    },
+    notAvailable: {
+      id: "onboarding.dialog.notAvailable",
+      defaultMessage:
+        "Your identity is ready, but connecting to communities is not available in this build yet. You can manage your local profile and identity in Settings.",
+    },
+    finding: {
+      id: "onboarding.dialog.finding",
+      defaultMessage: "Finding your community…",
+    },
+    urlLabel: {
+      id: "onboarding.dialog.urlLabel",
+      defaultMessage: "Community URL",
+    },
+    urlHint: {
+      id: "onboarding.dialog.urlHint",
+      defaultMessage:
+        "Paste your community link. Continue shares your Colmenis identity with the community so you can preview it before joining.",
+    },
+    inviteCode: {
+      id: "onboarding.dialog.inviteCode",
+      defaultMessage: "Invite code",
+    },
+    agree: {
+      id: "onboarding.find.agree",
+      defaultMessage:
+        "{which, select, both {I agree to this community’s {terms} and {privacy}.} terms {I agree to this community’s {terms}.} other {I agree to this community’s {privacy}.}}",
+    },
+    terms: { id: "onboarding.find.terms", defaultMessage: "Terms of Service" },
+    privacy: {
+      id: "onboarding.find.privacy",
+      defaultMessage: "Privacy Notice",
+    },
+    adult: {
+      id: "onboarding.find.adult",
+      defaultMessage: "I confirm that I am at least 18 years old.",
+    },
+  }),
+);
 
 /** What the join dialog reports to the app that owns its visit. */
 export type JoinReports = {
   onWritingChange?: ((writing: boolean) => void) | undefined;
   onFormChange?: ((form: JoinForm) => void) | undefined;
 };
+
+/** The address format shown as a hint; a protocol identifier, not text. */
+const RELAY_PLACEHOLDER = "wss://relay.colmenis.ai";
 
 export function CommunityDialog({
   communities,
@@ -83,6 +200,7 @@ export function CommunityDialog({
   const client = communities.snapshot();
   const unavailable =
     client.status !== "ready" || (mode === "join" && !client.relayAvailable);
+  const intl = activeIntl();
   const [journal] = useState(() =>
     mode === "join" && nativeIdentityEnabled() && client.viewer
       ? createJoinJournal(client.viewer)
@@ -224,6 +342,12 @@ export function CommunityDialog({
     void submit();
   });
   const policy = info?.policy;
+  const agreeWhich =
+    policy?.terms_markdown && policy.privacy_markdown
+      ? "both"
+      : policy?.terms_markdown
+        ? "terms"
+        : "privacy";
   // The signed-in account's consent covers a community its server hosts, so
   // the access step asks for none.
   const consentGiven =
@@ -290,7 +414,7 @@ export function CommunityDialog({
         const entered = parsePastedInvite(url);
         if (!entered)
           throw new Error(
-            pastedInviteError(url, "Enter a community address or invite link."),
+            pastedInviteError(url, intl.formatMessage(messages.enterAddress)),
           );
         const next = communityDestination(entered.community);
         // A pasted invite link carries its code the way an opened invite does.
@@ -309,7 +433,7 @@ export function CommunityDialog({
         const explained = (reason: unknown) =>
           isTransientFailure(reason)
             ? new Error(
-                `Couldn’t reach ${next.name}. Check the address, or try again.`,
+                intl.formatMessage(messages.unreachable, { name: next.name }),
               )
             : reason;
         const value = await communityRequest<CommunityInfo>(
@@ -381,7 +505,7 @@ export function CommunityDialog({
           communities.saveProfile({ ...profile, name: profile.name.trim() });
         else {
           if (!destination || !original)
-            throw new Error("Choose a community first");
+            throw new Error(intl.formatMessage(messages.chooseFirst));
           await askAgain(destination.url);
           const done = await completeJoin({
             community: id,
@@ -423,14 +547,29 @@ export function CommunityDialog({
   // While busy, the primary action names the operation its step started.
   const [action, actionPending] =
     step === "destination"
-      ? ["Continue", "Connecting…"]
+      ? [
+          intl.formatMessage(messages.continue),
+          intl.formatMessage(messages.connecting),
+        ]
       : step === "access"
-        ? ["Continue", "Joining…"]
+        ? [
+            intl.formatMessage(messages.continue),
+            intl.formatMessage(messages.joining),
+          ]
         : mode === "profile"
-          ? ["Save profile", "Saving…"]
+          ? [
+              intl.formatMessage(messages.saveProfile),
+              intl.formatMessage(messages.saving),
+            ]
           : keepsProfile
-            ? ["Continue", "Joining…"]
-            : ["Publish profile & open", "Publishing…"];
+            ? [
+                intl.formatMessage(messages.continue),
+                intl.formatMessage(messages.joining),
+              ]
+            : [
+                intl.formatMessage(messages.publish),
+                intl.formatMessage(messages.publishing),
+              ];
 
   return (
     <JoinSurface
@@ -462,8 +601,8 @@ export function CommunityDialog({
           ? undefined
           : step === "destination"
             ? connectionFrom
-              ? "Enter a wss:// or https:// relay address without a path. Changing the connection URL does not rename or move this community."
-              : "Use your identity across communities. Your profile and conversations stay separate in each one."
+              ? intl.formatMessage(messages.editDescription)
+              : intl.formatMessage(messages.joinDescription)
             : step === "access"
               ? destination && (
                   <span className="flex items-center gap-3 rounded-[var(--radius-row)] bg-surface-inset p-4">
@@ -485,10 +624,10 @@ export function CommunityDialog({
                   </span>
                 )
               : mode === "profile"
-                ? "Your local default. Use it when joining communities; saving here does not publish changes to them."
+                ? intl.formatMessage(messages.profileDefault)
                 : original?.exists
                   ? undefined
-                  : "Start with your local profile, or choose how you appear in this community."
+                  : intl.formatMessage(messages.profileStart)
       }
       leadingActions={
         !unavailable && (
@@ -516,7 +655,9 @@ export function CommunityDialog({
               }
             }}
           >
-            {onboarding ? undefined : looking ? "Cancel" : "Back"}
+            {onboarding
+              ? undefined
+              : intl.formatMessage(looking ? messages.cancel : messages.back)}
           </BackControl>
         )
       }
@@ -543,12 +684,12 @@ export function CommunityDialog({
       }
       title={
         mode === "profile"
-          ? "Your profile"
+          ? intl.formatMessage(messages.yourProfile)
           : step === "profile"
-            ? "Your profile"
+            ? intl.formatMessage(messages.yourProfile)
             : connectionFrom
-              ? "Edit connection"
-              : "Join a community"
+              ? intl.formatMessage(messages.editConnection)
+              : intl.formatMessage(messages.joinTitle)
       }
     >
       <form
@@ -563,24 +704,24 @@ export function CommunityDialog({
         {unavailable ? (
           <p>
             {client.status === "loading"
-              ? "Opening your local identity…"
+              ? intl.formatMessage(messages.opening)
               : client.status === "ready"
-                ? "Your identity is ready, but connecting to communities is not available in this build yet. You can manage your local profile and identity in Settings."
+                ? intl.formatMessage(messages.notAvailable)
                 : "Live identity access is unavailable. For development, set COLMENIS_DEV_VIEWER to your Colmenis public key in .env.local, then restart just web or just desktop. See CONTRIBUTING.md for requirements."}
           </p>
         ) : (
           <>
             {step === "destination" && submitted && busy ? (
-              <p role="status">Finding your community…</p>
+              <p role="status">{intl.formatMessage(messages.finding)}</p>
             ) : (
               step === "destination" && (
                 <Field
-                  label="Community URL"
+                  label={intl.formatMessage(messages.urlLabel)}
                   error={(!explained && error) || undefined}
                   description={
                     connectionFrom
                       ? undefined
-                      : "Paste your community link. Continue shares your Colmenis identity with the community so you can preview it before joining."
+                      : intl.formatMessage(messages.urlHint)
                   }
                 >
                   <Input
@@ -590,7 +731,7 @@ export function CommunityDialog({
                     autoComplete="url"
                     autoCapitalize="none"
                     spellCheck={false}
-                    placeholder="wss://relay.colmenis.ai"
+                    placeholder={RELAY_PLACEHOLDER}
                     maxLength={2048}
                     disabled={busy}
                     value={url}
@@ -614,7 +755,7 @@ export function CommunityDialog({
             {step === "access" && (
               <>
                 {needsInvite && (
-                  <Field label="Invite code">
+                  <Field label={intl.formatMessage(messages.inviteCode)}>
                     <Input
                       disabled={busy}
                       value={code}
@@ -628,44 +769,46 @@ export function CommunityDialog({
                     {(policy.terms_markdown || policy.privacy_markdown) && (
                       <Checkbox
                         checked={agreed}
-                        aria-label={`I agree to this community’s ${[policy.terms_markdown && "Terms of Service", policy.privacy_markdown && "Privacy Notice"].filter(Boolean).join(" and ")}.`}
+                        aria-label={intl.formatMessage(messages.agree, {
+                          which: agreeWhich,
+                          terms: intl.formatMessage(messages.terms),
+                          privacy: intl.formatMessage(messages.privacy),
+                        })}
                         onCheckedChange={setAgreed}
-                        label={
-                          <>
-                            I agree to this community’s{" "}
-                            {policy.terms_markdown && (
+                        label={richMessage(
+                          intl,
+                          messages.agree,
+                          {
+                            terms: (
                               <a
                                 className="underline"
                                 href={`${destination?.url}/api/join-policy/terms`}
                                 target="_blank"
                                 rel="noreferrer"
                               >
-                                Terms of Service
+                                {intl.formatMessage(messages.terms)}
                               </a>
-                            )}
-                            {policy.terms_markdown &&
-                              policy.privacy_markdown &&
-                              " and "}
-                            {policy.privacy_markdown && (
+                            ),
+                            privacy: (
                               <a
                                 className="underline"
                                 href={`${destination?.url}/api/join-policy/privacy`}
                                 target="_blank"
                                 rel="noreferrer"
                               >
-                                Privacy Notice
+                                {intl.formatMessage(messages.privacy)}
                               </a>
-                            )}
-                            .
-                          </>
-                        }
+                            ),
+                          },
+                          { which: agreeWhich },
+                        )}
                       />
                     )}
                     {policy.age_attestation_required && (
                       <Checkbox
                         checked={adult}
                         onCheckedChange={setAdult}
-                        label="I confirm that I am at least 18 years old."
+                        label={intl.formatMessage(messages.adult)}
                       />
                     )}
                   </div>

@@ -1,3 +1,4 @@
+import { formatList } from "../../i18n/format";
 import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { FederatedIdentity, SessionSnapshot } from "./service";
 import type { Membership } from "../communities/service";
@@ -6,30 +7,195 @@ import { serverName, useSignInCommunities } from "./community-servers";
 import { Button } from "../../shared/design-system/ui/Button";
 import { ToastNotice } from "../../shared/design-system/ui/Toast";
 import type { CommunityRefusal } from "../relay/http-admission";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    timedOut: {
+      id: "auth.signIn.timedOut",
+      defaultMessage: "Sign-in timed out. Try again.",
+    },
+    storageBusy: {
+      id: "auth.signIn.storageBusy",
+      defaultMessage:
+        "Secure storage is busy. Close another Colmenis instance and try again.",
+    },
+    storageCorrupt: {
+      id: "auth.signIn.storageCorrupt",
+      defaultMessage:
+        "Colmenis can’t read its saved sign-in for this server, and signing in again may not replace it. If this keeps happening, contact support.",
+    },
+    storageAccess: {
+      id: "auth.signIn.storageAccess",
+      defaultMessage:
+        "Sign-in could not access secure storage. Check your system’s credential permissions and try again.",
+    },
+    accessDenied: {
+      id: "auth.signIn.accessDenied",
+      defaultMessage:
+        "Your account doesn’t have access. Contact your administrator.",
+    },
+    canceled: {
+      id: "auth.signIn.canceled",
+      defaultMessage: "Sign-in was canceled. Sign in when you’re ready.",
+    },
+    linkUnavailable: {
+      id: "auth.signIn.linkUnavailable",
+      defaultMessage: "Couldn’t copy the sign-in link. Try again.",
+    },
+    expired: {
+      id: "auth.signIn.expired",
+      defaultMessage: "Your sign-in has expired. Sign in again to continue.",
+    },
+    unfinished: {
+      id: "auth.signIn.unfinished",
+      defaultMessage: "Sign-in did not finish. Try again.",
+    },
+    clockHint: {
+      id: "auth.signIn.clockHint",
+      defaultMessage:
+        "Your computer’s clock looks about {minutes, plural, one {# minute} other {# minutes}} off, which can cause this. Check your date and time settings.",
+    },
+    mismatch: {
+      id: "auth.signIn.mismatch",
+      defaultMessage:
+        "This account is linked to a different Colmenis identity. Keep this key until you have reviewed the identity link.",
+    },
+    noAccess: {
+      id: "auth.signIn.noAccess",
+      defaultMessage:
+        "Your account does not have access to this community. Contact its administrator.",
+    },
+    clockSkew: {
+      id: "auth.signIn.clockSkew",
+      defaultMessage:
+        "Your computer’s date and time look wrong. Check them in System Settings, then try again.",
+    },
+    issuerRefused: {
+      id: "auth.signIn.issuerRefused",
+      defaultMessage:
+        "Colmenis couldn’t confirm your organization sign-in for this community. {asksAgain, select, true {Try again.} other {Restart Colmenis to try again.}} If it keeps happening, contact your administrator.",
+    },
+    requires: {
+      id: "auth.signIn.requires",
+      defaultMessage: "This community requires {server} sign-in.",
+    },
+    unavailable: {
+      id: "auth.signIn.unavailable",
+      defaultMessage: "Sign-in unavailable",
+    },
+    cancelSignIn: {
+      id: "auth.signIn.cancelSignIn",
+      defaultMessage: "Cancel sign-in",
+    },
+    signInWith: {
+      id: "auth.signIn.signInWith",
+      defaultMessage: "Sign in with {server}",
+    },
+    alsoUses: {
+      id: "auth.signIn.alsoUses",
+      defaultMessage:
+        "{names} also {count, plural, one {uses} other {use}} this account. Switching may change your access there.",
+    },
+    yourOrgAccount: {
+      id: "auth.signIn.yourOrgAccount",
+      defaultMessage: "your organization account",
+    },
+    linkedElsewhere: {
+      id: "auth.signIn.linkedElsewhere",
+      defaultMessage:
+        "Your {server} account (signed in as {account}) is linked to a different Colmenis identity. Keep this key until you have reviewed the link at {host}, or switch to another {server} account.",
+    },
+    notAccepted: {
+      id: "auth.signIn.notAccepted",
+      defaultMessage:
+        "This community didn’t accept your {server} account (signed in as {account}).",
+    },
+    switchAccount: {
+      id: "auth.signIn.switchAccount",
+      defaultMessage: "Switch account",
+    },
+    notNow: { id: "auth.signIn.notNow", defaultMessage: "Not now" },
+    switchFailed: {
+      id: "auth.signIn.switchFailed",
+      defaultMessage: "Couldn’t switch your {server} account. {reason}",
+    },
+    signIn: { id: "auth.signIn.signIn", defaultMessage: "Sign in" },
+    retry: { id: "auth.signIn.retry", defaultMessage: "Try again" },
+    switching: {
+      id: "auth.signIn.switching",
+      defaultMessage: "Switching your {server} account…",
+    },
+    noAccessTitle: {
+      id: "auth.signIn.noAccessTitle",
+      defaultMessage: "You don’t have access to this community",
+    },
+    signInTitle: {
+      id: "auth.signIn.signInTitle",
+      defaultMessage: "Sign in to open this community",
+    },
+    checkAgain: { id: "auth.signIn.checkAgain", defaultMessage: "Check again" },
+    unsupportedTitle: {
+      id: "auth.signIn.unsupportedTitle",
+      defaultMessage:
+        "This community needs a sign-in Colmenis doesn’t support yet",
+    },
+    unsupportedHint: {
+      id: "auth.signIn.unsupportedHint",
+      defaultMessage:
+        "Ask the community’s admin which Colmenis version or server to use.",
+    },
+    addYou: {
+      id: "auth.signIn.addYou",
+      defaultMessage: "Ask the community’s admin to add you.",
+    },
+    signInAgain: {
+      id: "auth.signIn.signInAgain",
+      defaultMessage: "Sign in again",
+    },
+    needsSignIn: {
+      id: "auth.signIn.needsSignIn",
+      defaultMessage: "This community needs your {server} sign-in.",
+    },
+    didntAccept: {
+      id: "auth.signIn.didntAccept",
+      defaultMessage:
+        "This community didn’t accept {hasEmail, select, true {{email}} other {your {server} account}}.",
+    },
+  }),
+);
 
 /** Native's rejection when the browser step outlasts its wait (`oauth_callback::TIMED_OUT`). */
 export const SIGN_IN_TIMED_OUT = "Sign-in timed out. Try again.";
 
+/** The timeout text in the UI language. */
+const timedOutMessage = () => activeIntl().formatMessage(messages.timedOut);
+
+/** Whether `error` is the sign-in timeout, native's English text or the UI's. */
+export const isSignInTimedOut = (error: string | undefined) =>
+  error === SIGN_IN_TIMED_OUT || error === timedOutMessage();
+
 export function recoveryMessage(code: string) {
-  if (code === "sign-in-timed-out") return SIGN_IN_TIMED_OUT;
-  if (code === "storage-busy")
-    return "Secure storage is busy. Close another Colmenis instance and try again.";
+  const intl = activeIntl();
+  if (code === "sign-in-timed-out") return timedOutMessage();
+  if (code === "storage-busy") return intl.formatMessage(messages.storageBusy);
   // A record native can't decode, or (on Linux) duplicate keyring items: no
   // sign-in can compare and replace it. Sign out of Colmenis deletes a damaged
   // record without reading it, but not duplicates, so it isn't offered here.
   if (code === "storage-corrupt")
-    return "Colmenis can’t read its saved sign-in for this server, and signing in again may not replace it. If this keeps happening, contact support.";
+    return intl.formatMessage(messages.storageCorrupt);
   if (code.startsWith("storage-"))
-    return "Sign-in could not access secure storage. Check your system’s credential permissions and try again.";
+    return intl.formatMessage(messages.storageAccess);
   if (code === "access-denied")
-    return "Your account doesn’t have access. Contact your administrator.";
-  if (code === "sign-in-canceled")
-    return "Sign-in was canceled. Sign in when you’re ready.";
+    return intl.formatMessage(messages.accessDenied);
+  if (code === "sign-in-canceled") return intl.formatMessage(messages.canceled);
   if (code === "sign-in-link-unavailable")
-    return "Couldn’t copy the sign-in link. Try again.";
+    return intl.formatMessage(messages.linkUnavailable);
   if (code === "reauthentication-required")
-    return "Your sign-in has expired. Sign in again to continue.";
-  return "Sign-in did not finish. Try again.";
+    return intl.formatMessage(messages.expired);
+  return intl.formatMessage(messages.unfinished);
 }
 
 /** Issuer refusals native keeps for the session revision (`refused()` in
@@ -141,9 +307,7 @@ function ClockHint({
   const minutes = Math.max(1, Math.round(Math.abs(offset) / 60));
   return (
     <p className="text-body-sm text-danger">
-      Your computer’s clock looks about {minutes}{" "}
-      {minutes === 1 ? "minute" : "minutes"} off, which can cause this. Check
-      your date and time settings.
+      {activeIntl().formatMessage(messages.clockHint, { minutes })}
     </p>
   );
 }
@@ -201,6 +365,7 @@ function Explanation({
       />
     );
   if (!explains(state, error)) return null;
+  const intl = activeIntl();
   const refusal = error || state.failure || "";
   const mismatch = /binding[-_]mismatch/.test(refusal);
   if (mismatch || /authorization[-_]denied/.test(refusal)) {
@@ -209,8 +374,8 @@ function Explanation({
       return (
         <p role="alert" className="text-body-sm text-danger">
           {mismatch
-            ? "This account is linked to a different Colmenis identity. Keep this key until you have reviewed the identity link."
-            : "Your account does not have access to this community. Contact its administrator."}
+            ? intl.formatMessage(messages.mismatch)
+            : intl.formatMessage(messages.noAccess)}
         </p>
       );
     return (
@@ -237,16 +402,15 @@ function Explanation({
   if (refusal === "clock-skew")
     return (
       <p role="alert" className="text-body-sm text-danger">
-        Your computer’s date and time look wrong. Check them in System Settings,
-        then try again.
+        {intl.formatMessage(messages.clockSkew)}
       </p>
     );
   if (ISSUER_REFUSALS.has(refusal))
     return (
       <p role="alert" className="text-body-sm text-danger">
-        Colmenis couldn’t confirm your organization sign-in for this community.{" "}
-        {asksAgain ? "Try again." : "Restart Colmenis to try again."} If it
-        keeps happening, contact your administrator.
+        {intl.formatMessage(messages.issuerRefused, {
+          asksAgain: String(asksAgain),
+        })}
       </p>
     );
   // What remains is a sign-in the community requires.
@@ -254,7 +418,9 @@ function Explanation({
   return (
     <>
       <p className="text-body-sm">
-        This community requires {serverName(state.authority)} sign-in.
+        {intl.formatMessage(messages.requires, {
+          server: serverName(state.authority),
+        })}
       </p>
       <SignInButton identity={identity} state={state} retry={retry} />
     </>
@@ -272,6 +438,7 @@ function SignInButton({
   state: SessionSnapshot;
   retry: () => void;
 }) {
+  const intl = activeIntl();
   const [failure, setFailure] = useState("");
   if (!state.authority) return null;
   const server = serverName(state.authority);
@@ -288,14 +455,16 @@ function SignInButton({
                 });
           void operation.catch((error: unknown) =>
             setFailure(
-              error instanceof Error ? error.message : "Sign-in unavailable",
+              error instanceof Error
+                ? error.message
+                : intl.formatMessage(messages.unavailable),
             ),
           );
         }}
       >
         {state.status === "signing-in"
-          ? "Cancel sign-in"
-          : `Sign in with ${server}`}
+          ? intl.formatMessage(messages.cancelSignIn)
+          : intl.formatMessage(messages.signInWith, { server })}
       </Button>
       {(failure || state.failure) && (
         <p role="alert" className="text-body-sm text-danger">
@@ -329,12 +498,13 @@ function SwitchAffects({
     ),
   );
   if (others.length === 0) return null;
-  const names = new Intl.ListFormat(undefined, { type: "conjunction" }).format(
-    others,
-  );
+  const names = formatList(others);
   return (
     <p className="text-body-sm">
-      {`${names} also ${others.length === 1 ? "uses" : "use"} this account. Switching may change your access there.`}
+      {activeIntl().formatMessage(messages.alsoUses, {
+        names,
+        count: others.length,
+      })}
     </p>
   );
 }
@@ -354,21 +524,30 @@ function SwitchAccount({
   affects: ReactNode;
   onSwitch: (authority: Authority) => void;
 }) {
+  const intl = activeIntl();
   const [dismissed, setDismissed] = useState(false);
   if (dismissed) return null;
   const server = serverName(authority);
-  const account = state.email ?? "your organization account";
+  const account = state.email ?? intl.formatMessage(messages.yourOrgAccount);
   return (
     <>
       <p role="alert" className="text-body-sm text-danger">
         {mismatch
-          ? `Your ${server} account (signed in as ${account}) is linked to a different Colmenis identity. Keep this key until you have reviewed the link at ${new URL(authority.identityOrigin).host}, or switch to another ${server} account.`
-          : `This community didn’t accept your ${server} account (signed in as ${account}).`}
+          ? intl.formatMessage(messages.linkedElsewhere, {
+              server,
+              account,
+              host: new URL(authority.identityOrigin).host,
+            })
+          : intl.formatMessage(messages.notAccepted, { server, account })}
       </p>
       {affects}
-      <Button onClick={() => onSwitch(authority)}>Switch account</Button>
+      <Button onClick={() => onSwitch(authority)}>
+        {intl.formatMessage(messages.switchAccount)}
+      </Button>
       {/* Closes the prompt; the session and the refusal stay as they are. */}
-      <Button onClick={() => setDismissed(true)}>Not now</Button>
+      <Button onClick={() => setDismissed(true)}>
+        {intl.formatMessage(messages.notNow)}
+      </Button>
     </>
   );
 }
@@ -384,7 +563,9 @@ type Switching = Readonly<{
 }>;
 
 const message = (error: unknown) =>
-  error instanceof Error ? error.message : "Sign-in unavailable";
+  error instanceof Error
+    ? error.message
+    : activeIntl().formatMessage(messages.unavailable);
 
 /** Runs the switch from `step`: signs out of this server only, then in
  * again. Sign-in starts only after a sign-out native finished, so a retry
@@ -442,6 +623,7 @@ function SwitchProgress({
   onChange: (next: Switching | null) => void;
   retry: () => void;
 }) {
+  const intl = activeIntl();
   const server = serverName(authority);
   if (failed) {
     // Canceling is not a failure: the account is signed out, so offer Sign in.
@@ -454,7 +636,10 @@ function SwitchProgress({
           </p>
         ) : (
           <p role="alert" className="text-body-sm text-danger">
-            {`Couldn’t switch your ${server} account. ${recoveryMessage(failure)}`}
+            {intl.formatMessage(messages.switchFailed, {
+              server,
+              reason: recoveryMessage(failure),
+            })}
           </p>
         )}
         <Button
@@ -462,7 +647,7 @@ function SwitchProgress({
             onChange(runSwitch(identity, authority, step, onChange, retry))
           }
         >
-          {canceled ? "Sign in" : "Try again"}
+          {intl.formatMessage(canceled ? messages.signIn : messages.retry)}
         </Button>
       </>
     );
@@ -470,7 +655,7 @@ function SwitchProgress({
   return (
     <>
       <p role="status" className="text-body-sm">
-        {`Switching your ${server} account…`}
+        {intl.formatMessage(messages.switching, { server })}
       </p>
       {state.status === "signing-in" && (
         <Button
@@ -485,7 +670,7 @@ function SwitchProgress({
             )
           }
         >
-          Cancel sign-in
+          {intl.formatMessage(messages.cancelSignIn)}
         </Button>
       )}
     </>
@@ -493,11 +678,11 @@ function SwitchProgress({
 }
 
 const noSubscription = () => () => {};
-const NO_ACCESS = "You don’t have access to this community";
-const SIGN_IN = "Sign in to open this community";
+const noAccessTitle = () => activeIntl().formatMessage(messages.noAccessTitle);
+const signInTitle = () => activeIntl().formatMessage(messages.signInTitle);
 /** What a page that the refusal left empty says; its notice says what fixes it. */
 export const communityRefusalTitle = (refusal?: CommunityRefusal) =>
-  refusal === "sign-in" ? SIGN_IN : NO_ACCESS;
+  refusal === "sign-in" ? signInTitle() : noAccessTitle();
 
 /** The one report of a community's refusal, in the toast stack on every page.
  * The relay's reason and this device's sign-in for the community decide what
@@ -524,17 +709,20 @@ export function CommunityRefusalNotice({
   // As in `Action`: sign-out ends the state that offered the switch.
   const [switching, setSwitching] = useState<Switching | null>(null);
   const authority = state?.authority;
-  const checkAgain = <Button onClick={retry}>Check again</Button>;
+  const intl = activeIntl();
+  const checkAgain = (
+    <Button onClick={retry}>{intl.formatMessage(messages.checkAgain)}</Button>
+  );
   if (!identity || !state || !authority)
     return refusal === "sign-in" ? (
       <ToastNotice
-        title="This community needs a sign-in Colmenis doesn’t support yet"
-        description="Ask the community’s admin which Colmenis version or server to use."
+        title={intl.formatMessage(messages.unsupportedTitle)}
+        description={intl.formatMessage(messages.unsupportedHint)}
       />
     ) : (
       <ToastNotice
-        title={NO_ACCESS}
-        description="Ask the community’s admin to add you."
+        title={noAccessTitle()}
+        description={intl.formatMessage(messages.addYou)}
       >
         {checkAgain}
       </ToastNotice>
@@ -546,8 +734,8 @@ export function CommunityRefusalNotice({
   if (refusal === "access" && !signedIn && !switching)
     return (
       <ToastNotice
-        title={NO_ACCESS}
-        description="Ask the community’s admin to add you."
+        title={noAccessTitle()}
+        description={intl.formatMessage(messages.addYou)}
       >
         {checkAgain}
       </ToastNotice>
@@ -581,22 +769,28 @@ export function CommunityRefusalNotice({
           )
         }
       >
-        {refusal === "sign-in" ? "Sign in again" : "Switch account"}
+        {intl.formatMessage(
+          refusal === "sign-in" ? messages.signInAgain : messages.switchAccount,
+        )}
       </Button>
       {refusal === "access" && checkAgain}
     </>
   );
   return refusal === "sign-in" ? (
     <ToastNotice
-      title={SIGN_IN}
-      description={`This community needs your ${server} sign-in.`}
+      title={signInTitle()}
+      description={intl.formatMessage(messages.needsSignIn, { server })}
     >
       {action}
     </ToastNotice>
   ) : (
     <ToastNotice
-      title={NO_ACCESS}
-      description={`This community didn’t accept ${state.email ?? `your ${server} account`}.`}
+      title={noAccessTitle()}
+      description={intl.formatMessage(messages.didntAccept, {
+        hasEmail: String(!!state.email),
+        email: state.email ?? "",
+        server,
+      })}
     >
       {action}
     </ToastNotice>

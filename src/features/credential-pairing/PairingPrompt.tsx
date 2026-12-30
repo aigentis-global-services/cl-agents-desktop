@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { richMessage } from "../identity/rich-message";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
 import { Button } from "../../shared/design-system/ui/Button";
 import {
@@ -8,6 +9,37 @@ import {
   setPairingPrompt,
   type PairRequest,
 } from "./service";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    title: {
+      id: "auth.pairing.title",
+      defaultMessage: "{client} wants to use Colmenis as you on {relay}",
+    },
+    description: {
+      id: "auth.pairing.description",
+      defaultMessage:
+        "It can post and read as you. It can’t change your profile, contacts or memberships.",
+    },
+    deny: { id: "auth.pairing.deny", defaultMessage: "Deny" },
+    allow: { id: "auth.pairing.allow", defaultMessage: "Allow" },
+    requestedBy: {
+      id: "auth.pairing.requestedBy",
+      defaultMessage: "Requested by {process}",
+    },
+    requestedUnknown: {
+      id: "auth.pairing.requestedUnknown",
+      defaultMessage: "Requested by an unknown process",
+    },
+    expires: {
+      id: "auth.pairing.expires",
+      defaultMessage: "Expires in {left} s",
+    },
+  }),
+);
 
 /** Asks the person to approve a command-line tool acting as them. Native
  * code declines a community not saved here without asking. */
@@ -19,6 +51,7 @@ export function PairingPrompt({
   /** The community open here, which a tool naming none pairs for. */
   active: string | null;
 }) {
+  const intl = activeIntl();
   const [request, setRequest] = useState<PairRequest | null>(null);
   const [left, setLeft] = useState(0);
   const deny = useRef<HTMLButtonElement>(null);
@@ -85,22 +118,20 @@ export function PairingPrompt({
   };
   return (
     <AlertDialog
-      title={
-        <>
-          <strong>{request.client}</strong> wants to use Colmenis as you on{" "}
-          <strong>{request.relay}</strong>
-        </>
-      }
-      description="It can post and read as you. It can’t change your profile, contacts or memberships."
+      title={richMessage(intl, messages.title, {
+        client: <strong>{request.client}</strong>,
+        relay: <strong>{request.relay}</strong>,
+      })}
+      description={intl.formatMessage(messages.description)}
       initialFocus={deny}
       onClose={() => answer(false)}
       actions={
         <>
           <Button ref={deny} onClick={() => answer(false)}>
-            Deny
+            {intl.formatMessage(messages.deny)}
           </Button>
           <Button variant="prominent" onClick={() => answer(true)}>
-            Allow
+            {intl.formatMessage(messages.allow)}
           </Button>
         </>
       }
@@ -108,11 +139,13 @@ export function PairingPrompt({
       <div className="min-w-0 space-y-2 text-body-sm">
         <p className="text-muted">
           {request.process
-            ? `Requested by ${request.process}`
-            : "Requested by an unknown process"}
+            ? intl.formatMessage(messages.requestedBy, {
+                process: request.process,
+              })
+            : intl.formatMessage(messages.requestedUnknown)}
         </p>
         <p className="text-muted" role="timer" aria-live="off">
-          Expires in {left} s
+          {intl.formatMessage(messages.expires, { left })}
         </p>
       </div>
     </AlertDialog>

@@ -1,6 +1,31 @@
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { OnboardingBack } from "./OnboardingBack";
 import { Button } from "../../shared/design-system/ui/Button";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    title: {
+      id: "onboarding.connectChoice.title",
+      defaultMessage: "Connect to your community",
+    },
+    intro: {
+      id: "onboarding.connectChoice.intro",
+      defaultMessage:
+        "Sign in to your Builderlab account with email, or use an existing private key to continue.",
+    },
+    signIn: {
+      id: "onboarding.connectChoice.signIn",
+      defaultMessage: "Sign in with Builderlab",
+    },
+    useKey: {
+      id: "onboarding.connectChoice.useKey",
+      defaultMessage: "Use an existing key",
+    },
+  }),
+);
 
 /**
  * Pause on a found community that this build's Builderlab does not host (one
@@ -25,6 +50,7 @@ export function ConnectChoice({
   /** Return to the landing with the address kept. */
   onBack: () => void;
 }) {
+  const intl = activeIntl();
   return (
     <>
       <div>
@@ -33,11 +59,10 @@ export function ConnectChoice({
           tabIndex={-1}
           className="text-heading text-standard"
         >
-          Connect to your community
+          {intl.formatMessage(messages.title)}
         </h1>
         <p className="mt-2 text-body text-subtle">
-          Sign in to your Builderlab account with email, or use an existing
-          private key to continue.
+          {intl.formatMessage(messages.intro)}
         </p>
       </div>
       <div
@@ -54,10 +79,10 @@ export function ConnectChoice({
       </div>
       <div className="flex flex-col gap-2">
         <Button variant="prominent" size="lg" onClick={onConnect}>
-          Sign in with Builderlab
+          {intl.formatMessage(messages.signIn)}
         </Button>
         <Button size="lg" data-return-focus="import" onClick={onImport}>
-          Use an existing key
+          {intl.formatMessage(messages.useKey)}
         </Button>
       </div>
       <div data-onboarding-actions="">

@@ -18,6 +18,35 @@ import type {
 } from "../federated-identity/service";
 import { federatedBuilderlabAccount } from "./builderlab-account";
 import type { Identity } from "./service";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    title: {
+      id: "onboarding.linkedKey.title",
+      defaultMessage: "Your account uses a different key",
+    },
+    yourAccount: {
+      id: "onboarding.linkedKey.yourAccount",
+      defaultMessage: "Your Builderlab account",
+    },
+    restorable: {
+      id: "onboarding.linkedKey.restorable",
+      defaultMessage:
+        "{account} is linked to a different key than the one on this computer, and Builderlab has a backup of it. Replacing removes this computer’s key and restarts Colmenis to restore your account’s key. {backedUp, select, true {This computer’s key was backed up in Builderlab: sign in to its account to restore it.} other {This computer’s key may not be backed up: copy its private key from Settings → Identity first, or you could lose it.}}",
+    },
+    elsewhere: {
+      id: "onboarding.linkedKey.elsewhere",
+      defaultMessage:
+        "{account} is linked to a key that lives on another device, and Builderlab has no backup of it. Colmenis keeps using this computer’s key. To use your account’s key here, turn on Identity sync in Settings → Identity on that device, or bring its private key here.",
+    },
+    notNow: { id: "onboarding.linkedKey.notNow", defaultMessage: "Not now" },
+    replace: { id: "onboarding.linkedKey.replace", defaultMessage: "Replace" },
+    ok: { id: "onboarding.linkedKey.ok", defaultMessage: "OK" },
+  }),
+);
 
 type Session = Pick<FederatedIdentity, "snapshot" | "subscribe" | "request">;
 
@@ -88,6 +117,7 @@ export function LinkedKeyCheck({
   /** Rendered throughout, told whether this check is asking. */
   children?: (asking: boolean) => ReactNode;
 }) {
+  const intl = activeIntl();
   const session = useSession(federated);
   const revision =
     session?.status === "signed-in" && session.authority
@@ -155,31 +185,34 @@ export function LinkedKeyCheck({
     rememberDismissed(question);
     setFound(undefined);
   };
-  const account = session?.email ?? "Your Builderlab account";
+  const account = session?.email ?? intl.formatMessage(messages.yourAccount);
   const prompt = found.restorable ? (
     <AlertDialog
-      title="Your account uses a different key"
-      description={`${account} is linked to a different key than the one on this computer, and Builderlab has a backup of it. Replacing removes this computer’s key and restarts Colmenis to restore your account’s key. ${
-        found.backedUp
-          ? "This computer’s key was backed up in Builderlab: sign in to its account to restore it."
-          : "This computer’s key may not be backed up: copy its private key from Settings → Identity first, or you could lose it."
-      }`}
+      title={intl.formatMessage(messages.title)}
+      description={intl.formatMessage(messages.restorable, {
+        account,
+        backedUp: String(found.backedUp),
+      })}
       onClose={dismiss}
       actions={
         <>
-          <Button onClick={dismiss}>Not now</Button>
+          <Button onClick={dismiss}>
+            {intl.formatMessage(messages.notNow)}
+          </Button>
           <Button variant="destructive" onClick={() => onReplace(found.linked)}>
-            Replace
+            {intl.formatMessage(messages.replace)}
           </Button>
         </>
       }
     />
   ) : (
     <AlertDialog
-      title="Your account uses a different key"
-      description={`${account} is linked to a key that lives on another device, and Builderlab has no backup of it. Colmenis keeps using this computer’s key. To use your account’s key here, turn on Identity sync in Settings → Identity on that device, or bring its private key here.`}
+      title={intl.formatMessage(messages.title)}
+      description={intl.formatMessage(messages.elsewhere, { account })}
       onClose={dismiss}
-      actions={<Button onClick={dismiss}>OK</Button>}
+      actions={
+        <Button onClick={dismiss}>{intl.formatMessage(messages.ok)}</Button>
+      }
     />
   );
   return (

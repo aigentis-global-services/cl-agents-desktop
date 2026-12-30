@@ -3,6 +3,36 @@ import { motion, useReducedMotion } from "motion/react";
 import { BuilderlabLogoIcon } from "../../../shared/design-system/icons";
 import { Button } from "../../../shared/design-system/ui/Button";
 import type { BuilderlabSession } from "../session";
+import { richMessage } from "../../../features/identity/rich-message";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../../i18n/intl";
+import { plain } from "../../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    open: {
+      id: "auth.identityRow.open",
+      defaultMessage: "Open Builderlab settings",
+    },
+    title: {
+      id: "auth.identityRow.title",
+      defaultMessage:
+        "Builderlab uses your {provider} sign-in. Manage remote agents and hosted communities in its settings.",
+    },
+    connected: {
+      id: "auth.identityRow.connected",
+      defaultMessage: "Connected to {logo} Builderlab",
+    },
+    connect: {
+      id: "auth.identityRow.connect",
+      defaultMessage: "Connect to {logo} Builderlab",
+    },
+    attention: {
+      id: "auth.identityRow.attention",
+      defaultMessage: "Needs attention",
+    },
+  }),
+);
 
 /** Observe the existing session; Identity never starts a second account read. */
 export function BuilderlabIdentityRow({
@@ -15,6 +45,7 @@ export function BuilderlabIdentityRow({
   openSettings(): void;
 }) {
   const state = useSyncExternalStore(session.subscribe, session.snapshot);
+  const intl = activeIntl();
   const reducedMotion = useReducedMotion();
   if (state.status === "pending") return null;
   return (
@@ -32,24 +63,34 @@ export function BuilderlabIdentityRow({
           size="inline"
           variant="link"
           style={{ maxWidth: "100%" }}
-          aria-label="Open Builderlab settings"
-          title={`Builderlab uses your ${session.providerName ?? "Builderlab"} sign-in. Manage remote agents and hosted communities in its settings.`}
+          aria-label={intl.formatMessage(messages.open)}
+          title={intl.formatMessage(messages.title, {
+            provider: session.providerName ?? "Builderlab",
+          })}
           onClick={() => {
             if (active()) openSettings();
           }}
         >
           <span className="whitespace-normal">
-            {state.status === "signed-in" ? "Connected to" : "Connect to"}{" "}
-            <BuilderlabLogoIcon
-              className="inline-block size-3 align-middle"
-              aria-hidden="true"
-            />{" "}
-            Builderlab
+            {richMessage(
+              intl,
+              state.status === "signed-in"
+                ? messages.connected
+                : messages.connect,
+              {
+                logo: (
+                  <BuilderlabLogoIcon
+                    className="inline-block size-3 align-middle"
+                    aria-hidden="true"
+                  />
+                ),
+              },
+            )}
           </span>
         </Button>
         {state.error && (
           <span role="status" className="text-caption text-subtle">
-            Needs attention
+            {intl.formatMessage(messages.attention)}
           </span>
         )}
       </span>

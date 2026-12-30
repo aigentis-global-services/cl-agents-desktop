@@ -25,7 +25,82 @@ import { Header, InlineHeader } from "../shared/design-system/ui/Header";
 import { Radio, RadioGroup } from "../shared/design-system/ui/RadioGroup";
 
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
+import { richMessage } from "../features/settings/rich-text";
+import { useActiveLocale } from "../i18n/locale";
 import { Select } from "../shared/design-system/ui/Select";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    settingsDecisionsTitle: {
+      id: "settings.decisions.title",
+      defaultMessage: "Decisions API",
+    },
+    settingsDecisionsSubtitle: {
+      id: "settings.decisions.subtitle",
+      defaultMessage:
+        "<b>Agents</b>, <b>plugins</b> and features like <b>Attention</b> can use this API for quick, inexpensive judgments, such as whether a watched event should wake your agent. Your chosen provider handles these questions and receives the message text sent with them, which may come from private channels.",
+    },
+    settingsDecisionsNoProvider: {
+      id: "settings.decisions.noProvider",
+      defaultMessage: "No decision provider is turned on. Turn one on in",
+    },
+    settingsDecisionsManagePlugins: {
+      id: "settings.decisions.managePlugins",
+      defaultMessage: "Manage plugins",
+    },
+    settingsDecisionsProvider: {
+      id: "settings.decisions.provider",
+      defaultMessage: "Decisions API Provider",
+    },
+    settingsDecisionsProviderSelect: {
+      id: "settings.decisions.providerSelect",
+      defaultMessage: "Decision provider",
+    },
+    settingsDecisionsAccountUnavailable: {
+      id: "settings.decisions.accountUnavailable",
+      defaultMessage: "Unavailable for this account",
+    },
+    settingsDecisionsProviders: {
+      id: "settings.decisions.providers",
+      defaultMessage: "Providers",
+    },
+    settingsDecisionsNeedsSetup: {
+      id: "settings.decisions.needsSetup",
+      defaultMessage:
+        "Decisions API isn’t available for this Builderlab account. Use your own TypeSafe key or contact your account administrator.",
+    },
+    settingsDecisionsTypesafeUnavailable: {
+      id: "settings.decisions.typesafeUnavailable",
+      defaultMessage: "TypeSafe settings are unavailable.",
+    },
+    settingsDecisionsSettingsUnavailable: {
+      id: "settings.decisions.settingsUnavailable",
+      defaultMessage:
+        "{label} settings are unavailable. You can turn its plugin off in",
+    },
+    settingsDecisionsConnectTypesafe: {
+      id: "settings.decisions.connectTypesafe",
+      defaultMessage: "Connect TypeSafe",
+    },
+    settingsDecisionsSetupBuilderlab: {
+      id: "settings.decisions.setupBuilderlab",
+      defaultMessage: "Set up Builderlab",
+    },
+    settingsDecisionsCompleteSetup: {
+      id: "settings.decisions.completeSetup",
+      defaultMessage:
+        "Complete account setup to use Builderlab for decision requests.",
+    },
+    settingsDecisionsCreateKey: {
+      id: "settings.decisions.createKey",
+      defaultMessage:
+        "Create an API key at <link>console.typesafe.ai</link> and paste it below.",
+    },
+  }),
+);
 
 /** Chooses the provider that answers decisions on this device and shows the
  * selected provider's own settings. Providers are plugins. One picked before
@@ -45,6 +120,8 @@ export function DecisionsSettings({
   active(): boolean;
   onSection?: ((section: string) => void) | undefined;
 }) {
+  useActiveLocale();
+  const intl = activeIntl();
   const backend = useSyncExternalStore(
     decisions.subscribe,
     decisions.backend,
@@ -140,22 +217,16 @@ export function DecisionsSettings({
     >
       <Header
         id="decisions-settings-title"
-        title="Decisions API"
-        subtitle={
-          <>
-            <strong>Agents</strong>, <strong>plugins</strong> and features like{" "}
-            <strong>Attention</strong> can use this API for quick, inexpensive
-            judgments, such as whether a watched event should wake your agent.
-            Your chosen provider handles these questions and receives the
-            message text sent with them, which may come from private channels.
-          </>
-        }
+        title={intl.formatMessage(messages.settingsDecisionsTitle)}
+        subtitle={richMessage(messages.settingsDecisionsSubtitle, {
+          b: (chunks) => <strong>{chunks}</strong>,
+        })}
       />
       {providers.length === 0 ? (
         <p role="status" className="mt-4 text-body-sm text-secondary">
-          No decision provider is turned on. Turn one on in{" "}
+          {intl.formatMessage(messages.settingsDecisionsNoProvider)}{" "}
           <SettingsSectionLink section="plugins" open={onSection}>
-            Manage plugins
+            {intl.formatMessage(messages.settingsDecisionsManagePlugins)}
           </SettingsSectionLink>
           .
         </p>
@@ -166,14 +237,18 @@ export function DecisionsSettings({
         >
           {choosable && !combined && (
             <div className="w-full max-w-md">
-              <InlineHeader title="Decisions API Provider" />
+              <InlineHeader
+                title={intl.formatMessage(messages.settingsDecisionsProvider)}
+              />
               <Field
-                label="Decisions API Provider"
+                label={intl.formatMessage(messages.settingsDecisionsProvider)}
                 labelVisibility="hidden"
                 nativeLabel={false}
               >
                 <RadioGroup
-                  aria-label="Decisions API Provider"
+                  aria-label={intl.formatMessage(
+                    messages.settingsDecisionsProvider,
+                  )}
                   value={shown?.key ?? ""}
                   onValueChange={choose}
                 >
@@ -194,7 +269,9 @@ export function DecisionsSettings({
             <div className="w-full">
               <SettingsGroup>
                 <Select
-                  label="Decision provider"
+                  label={intl.formatMessage(
+                    messages.settingsDecisionsProviderSelect,
+                  )}
                   leading={
                     shown?.key === builderlab.key ? (
                       <BuilderlabLogoIcon size={20} aria-hidden="true" />
@@ -220,7 +297,9 @@ export function DecisionsSettings({
                       <WarningCircleIcon
                         size={16}
                         className="ml-2 text-danger"
-                        aria-label="Unavailable for this account"
+                        aria-label={intl.formatMessage(
+                          messages.settingsDecisionsAccountUnavailable,
+                        )}
                       />
                     ) : undefined
                   }
@@ -230,14 +309,18 @@ export function DecisionsSettings({
                   onValueChange={choose}
                   groups={[
                     {
-                      label: "Providers",
+                      label: intl.formatMessage(
+                        messages.settingsDecisionsProviders,
+                      ),
                       options: [
                         {
                           value: builderlab.key,
                           label: "Builderlab",
                           description:
                             builderlabStatus === "needs-setup"
-                              ? "Unavailable for this account"
+                              ? intl.formatMessage(
+                                  messages.settingsDecisionsAccountUnavailable,
+                                )
                               : undefined,
                           leading:
                             builderlabStatus === "needs-setup" ? (
@@ -282,9 +365,7 @@ export function DecisionsSettings({
                       role="status"
                       className="m-0 py-4 text-body-sm text-secondary"
                     >
-                      Decisions API isn’t available for this Builderlab account.
-                      Use your own TypeSafe key or contact your account
-                      administrator.
+                      {intl.formatMessage(messages.settingsDecisionsNeedsSetup)}
                     </p>
                   )}
                 {shown?.key === ownKey.key && shown.Settings && (
@@ -293,7 +374,11 @@ export function DecisionsSettings({
                       entry={shown}
                       registry={{ snapshot: decisions.providers }}
                       fallback={
-                        <p role="alert">TypeSafe settings are unavailable.</p>
+                        <p role="alert">
+                          {intl.formatMessage(
+                            messages.settingsDecisionsTypesafeUnavailable,
+                          )}
+                        </p>
                       }
                     >
                       {(entry, owned) => {
@@ -326,10 +411,14 @@ export function DecisionsSettings({
                   registry={{ snapshot: decisions.providers }}
                   fallback={
                     <p role="alert" className="text-body-sm text-secondary">
-                      {shown.label} settings are unavailable. You can turn its
-                      plugin off in{" "}
+                      {intl.formatMessage(
+                        messages.settingsDecisionsSettingsUnavailable,
+                        { label: shown.label },
+                      )}{" "}
                       <SettingsSectionLink section="plugins" open={onSection}>
-                        Manage plugins
+                        {intl.formatMessage(
+                          messages.settingsDecisionsManagePlugins,
+                        )}
                       </SettingsSectionLink>
                       .
                     </p>
@@ -355,33 +444,31 @@ export function DecisionsSettings({
           visit
           title={
             selected.key === ownKey.key
-              ? "Connect TypeSafe"
-              : "Set up Builderlab"
+              ? intl.formatMessage(messages.settingsDecisionsConnectTypesafe)
+              : intl.formatMessage(messages.settingsDecisionsSetupBuilderlab)
           }
           description={
-            selected.key === ownKey.key ? (
-              <>
-                Create an API key at{" "}
-                <Button
-                  variant="link"
-                  size="text"
-                  nativeButton={false}
-                  role="link"
-                  render={
-                    <a
-                      href="https://console.typesafe.ai/keys"
-                      target="_blank"
-                      rel="noreferrer"
-                    />
-                  }
-                >
-                  console.typesafe.ai
-                </Button>{" "}
-                and paste it below.
-              </>
-            ) : (
-              "Complete account setup to use Builderlab for decision requests."
-            )
+            selected.key === ownKey.key
+              ? richMessage(messages.settingsDecisionsCreateKey, {
+                  link: (chunks) => (
+                    <Button
+                      variant="link"
+                      size="text"
+                      nativeButton={false}
+                      role="link"
+                      render={
+                        <a
+                          href="https://console.typesafe.ai/keys"
+                          target="_blank"
+                          rel="noreferrer"
+                        />
+                      }
+                    >
+                      {chunks}
+                    </Button>
+                  ),
+                })
+              : intl.formatMessage(messages.settingsDecisionsCompleteSetup)
           }
           dismissOnOutsideClick
           onOpenChange={(open) => !open && setPicked(undefined)}
@@ -402,7 +489,13 @@ export function DecisionsSettings({
             <OwnedContribution
               entry={selected}
               registry={{ snapshot: decisions.providers }}
-              fallback={<p role="alert">TypeSafe settings are unavailable.</p>}
+              fallback={
+                <p role="alert">
+                  {intl.formatMessage(
+                    messages.settingsDecisionsTypesafeUnavailable,
+                  )}
+                </p>
+              }
             >
               {(entry, owned) => {
                 const Settings = entry.Settings;

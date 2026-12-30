@@ -17,6 +17,23 @@ import type {
 import { SPEECH_FAILURES, isCallSeconds } from "../../features/speech/listen";
 import { Login } from "./login/Login";
 import type { BuilderlabSession, Credential } from "./session";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    settingsBuilderlabSpeechUnavailable: {
+      id: "settings.builderlab.speechUnavailable",
+      defaultMessage:
+        "Builderlab speech to text is unavailable for this account.",
+    },
+    settingsBuilderlabSpeechDescription: {
+      id: "settings.builderlab.speechDescription",
+      defaultMessage: "Use your Builderlab account. Billed to the community.",
+    },
+  }),
+);
 
 /** Native `speech_connect` on Builderlab, as the sign-in `credential`. */
 export type BuilderlabSpeechConnect = (
@@ -85,7 +102,11 @@ export function builderlabSpeechProvider(
   return {
     id: "builderlab",
     label: "Builderlab",
-    description: "Use your Builderlab account. Billed to the community.",
+    get description() {
+      return activeIntl().formatMessage(
+        messages.settingsBuilderlabSpeechDescription,
+      );
+    },
     status: (): SpeechProviderStatus => {
       const state = session.snapshot();
       const credential = signedIn();
@@ -147,7 +168,9 @@ export function builderlabSpeechProvider(
             !state.checkingPermissions &&
             !state.account?.canUseHostedTranscription && (
               <p role="status" className="text-body-sm text-secondary">
-                Builderlab speech to text is unavailable for this account.
+                {activeIntl().formatMessage(
+                  messages.settingsBuilderlabSpeechUnavailable,
+                )}
               </p>
             )}
         </>

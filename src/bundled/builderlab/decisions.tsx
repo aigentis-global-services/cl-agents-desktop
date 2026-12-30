@@ -15,6 +15,22 @@ import type {
 } from "../../features/decisions/service";
 import { Login } from "./login/Login";
 import type { BuilderlabSession, Credential } from "./session";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    settingsBuilderlabDecisionsUnavailable: {
+      id: "settings.builderlab.decisionsUnavailable",
+      defaultMessage: "Builderlab decisions are unavailable for this account.",
+    },
+    settingsBuilderlabDecisionsDescription: {
+      id: "settings.builderlab.decisionsDescription",
+      defaultMessage: "Use your Builderlab account.",
+    },
+  }),
+);
 
 /** Native `decide` on Builderlab, as the sign-in `credential`. */
 export type BuilderlabDecide = (
@@ -85,7 +101,11 @@ export function builderlabProvider(
   return {
     id: "builderlab",
     label: "Builderlab",
-    description: "Use your Builderlab account.",
+    get description() {
+      return activeIntl().formatMessage(
+        messages.settingsBuilderlabDecisionsDescription,
+      );
+    },
     // A sign-in in progress cannot answer yet. Permissions being re-read
     // are waited for only when the cached ones refuse: a grant may be new.
     status: (): DecisionProviderStatus => {
@@ -157,7 +177,9 @@ export function builderlabProvider(
             !state.checkingPermissions &&
             !state.account?.canUseBuilderlabDecisions && (
               <p role="status" className="text-body-sm text-secondary">
-                Builderlab decisions are unavailable for this account.
+                {activeIntl().formatMessage(
+                  messages.settingsBuilderlabDecisionsUnavailable,
+                )}
               </p>
             )}
         </>

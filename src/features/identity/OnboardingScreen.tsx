@@ -10,6 +10,9 @@ import { OnboardingBees } from "./OnboardingBees";
 import { useWelcomeIntro } from "./useWelcomeIntro";
 import styles from "./IdentitySetup.module.css";
 
+/** The product name; a brand, not translated. */
+const PRODUCT_NAME = "Colmenis";
+
 /** The branded full-window surface shown before someone reaches the app shell. */
 export function OnboardingScreen({
   labelledBy,
@@ -51,7 +54,7 @@ export function OnboardingScreen({
           <img
             className={styles.cornerMark}
             src="/welcome-bee.svg"
-            alt="Colmenis"
+            alt={PRODUCT_NAME}
             draggable={false}
           />
         )}

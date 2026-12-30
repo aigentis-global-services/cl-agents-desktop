@@ -1,3 +1,4 @@
+import { useActiveLocale } from "../../i18n/locale";
 import {
   type ComponentProps,
   useEffect,
@@ -9,17 +10,58 @@ import type { BuilderlabPhone } from "../../features/identity/builderlab-account
 import { QrCode, renderQrCode, useQrVariant } from "../../shared/QrCode";
 import { LoadingRegion } from "../../shared/design-system/ui/LoadingRegion";
 import { PairingSettings } from "./PairingSettings";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    pairingMobileStoreApple: {
+      id: "pairing.mobile.storeApple",
+      defaultMessage: "the App Store",
+    },
+    pairingMobileStoreGoogle: {
+      id: "pairing.mobile.storeGoogle",
+      defaultMessage: "Google Play",
+    },
+    pairingMobileChecking: {
+      id: "pairing.mobile.checking",
+      defaultMessage: "Checking your Builderlab account…",
+    },
+    pairingMobileTitle: {
+      id: "pairing.mobile.title",
+      defaultMessage: "Mobile app",
+    },
+    pairingMobileGet: {
+      id: "pairing.mobile.get",
+      defaultMessage: "Get Colmenis on your phone",
+    },
+    pairingMobileInstall: {
+      id: "pairing.mobile.install",
+      defaultMessage:
+        "Install Colmenis on your phone{fromStore, select, yes {} other { from its app store}}, then sign in with Builderlab{hasEmail, select, yes { as {email}} other {}}.",
+    },
+    pairingMobileScan: {
+      id: "pairing.mobile.scan",
+      defaultMessage: "Scan with your phone to get Colmenis from {store}",
+    },
+    pairingMobileGetIt: {
+      id: "pairing.mobile.getIt",
+      defaultMessage: "Get it on {store}",
+    },
+  }),
+);
 
 /** The build's mobile app listings (`COLMENIS_MOBILE_APP_IOS_URL`,
  * `COLMENIS_MOBILE_APP_ANDROID_URL`); a store the build doesn't set is left out. */
 export const mobileAppStores = () =>
   [
     {
-      name: "the App Store",
+      name: activeIntl().formatMessage(messages.pairingMobileStoreApple),
       url: import.meta.env.VITE_COLMENIS_MOBILE_APP_IOS_URL,
     },
     {
-      name: "Google Play",
+      name: activeIntl().formatMessage(messages.pairingMobileStoreGoogle),
       url: import.meta.env.VITE_COLMENIS_MOBILE_APP_ANDROID_URL,
     },
   ].filter((store): store is Store => !!store.url);
@@ -47,6 +89,8 @@ export function MobileSettings({
   phone?: BuilderlabPhone | undefined;
   stores?: readonly Store[];
 }) {
+  useActiveLocale();
+  const intl = activeIntl();
   const session = useSyncExternalStore(
     federatedIdentity?.subscribe ?? noSubscription,
     () => federatedIdentity?.snapshot(),
@@ -120,10 +164,13 @@ export function MobileSettings({
   // Pairing starts a session as it mounts, so it waits for the answer; the
   // card's heading holds its place meanwhile.
   return (
-    <LoadingRegion pending label="Checking your Builderlab account…">
+    <LoadingRegion
+      pending
+      label={intl.formatMessage(messages.pairingMobileChecking)}
+    >
       <section aria-labelledby="mobile-app-title" className="min-w-0">
         <h2 id="mobile-app-title" className="mt-0 mb-2 text-label">
-          Mobile app
+          {intl.formatMessage(messages.pairingMobileTitle)}
         </h2>
       </section>
     </LoadingRegion>
@@ -142,13 +189,18 @@ function GetTheApp({
   email: string | null;
   stores: readonly Store[];
 }) {
+  const intl = activeIntl();
   return (
     <section aria-labelledby="mobile-app-title" className="min-w-0">
       <h2 id="mobile-app-title" className="mt-0 mb-2 text-label">
-        Get Colmenis on your phone
+        {intl.formatMessage(messages.pairingMobileGet)}
       </h2>
       <p className="mt-0 mb-6 text-body-sm text-muted">
-        {`Install Colmenis on your phone${stores.length ? "" : " from its app store"}, then sign in with Builderlab${email ? ` as ${email}` : ""}.`}
+        {intl.formatMessage(messages.pairingMobileInstall, {
+          fromStore: stores.length ? "yes" : "no",
+          hasEmail: email ? "yes" : "no",
+          email: email ?? "",
+        })}
       </p>
       {stores.length > 0 && (
         <ul className="m-0 flex list-none flex-wrap gap-6 p-0">
@@ -166,6 +218,7 @@ function GetTheApp({
  * while it renders. Without the native renderer (the browser host) only the
  * link shows. */
 function StoreCode({ store }: { store: Store }) {
+  const intl = activeIntl();
   const variant = useQrVariant();
   const key = `${variant}:${store.url}`;
   const [drawn, setDrawn] = useState<{ key: string; svg?: string }>();
@@ -185,7 +238,9 @@ function StoreCode({ store }: { store: Store }) {
       {code?.svg ? (
         <QrCode
           svg={code.svg}
-          alt={`Scan with your phone to get Colmenis from ${store.name}`}
+          alt={intl.formatMessage(messages.pairingMobileScan, {
+            store: store.name,
+          })}
         />
       ) : (
         !code && (
@@ -201,7 +256,7 @@ function StoreCode({ store }: { store: Store }) {
         target="_blank"
         rel="noreferrer"
       >
-        {`Get it on ${store.name}`}
+        {intl.formatMessage(messages.pairingMobileGetIt, { store: store.name })}
       </a>
     </li>
   );

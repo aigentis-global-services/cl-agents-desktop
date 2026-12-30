@@ -13,9 +13,73 @@ import {
   type RelayFetch,
 } from "./find-community";
 
+import { richMessage } from "../identity/rich-message";
 import { ACCOUNT_CONSENT } from "./account-consent";
 import { consentAsked } from "./join-policy";
 import { communityName } from "./community-name";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    unreachable: {
+      id: "onboarding.find.unreachable",
+      defaultMessage:
+        "Could not reach the relay. Check your connection and try again.",
+    },
+    notColmenis: {
+      id: "onboarding.find.notColmenis",
+      defaultMessage: "This address isn’t a Colmenis community.",
+    },
+    noCommunity: {
+      id: "onboarding.find.noCommunity",
+      defaultMessage: "No community is set up at this address.",
+    },
+    joiningTitle: {
+      id: "onboarding.find.joiningTitle",
+      defaultMessage: "Joining community",
+    },
+    findingTitle: {
+      id: "onboarding.find.findingTitle",
+      defaultMessage: "Finding community",
+    },
+    joiningHost: {
+      id: "onboarding.find.joiningHost",
+      defaultMessage: "Joining {host}…",
+    },
+    lookingUp: {
+      id: "onboarding.find.lookingUp",
+      defaultMessage: "Looking up {host}…",
+    },
+    cancel: { id: "onboarding.find.cancel", defaultMessage: "Cancel" },
+    notFound: {
+      id: "onboarding.find.notFound",
+      defaultMessage: "Couldn’t find community",
+    },
+    retry: { id: "onboarding.find.retry", defaultMessage: "Retry" },
+    joinTitle: {
+      id: "onboarding.find.joinTitle",
+      defaultMessage: "Join Community",
+    },
+    adult: {
+      id: "onboarding.find.adult",
+      defaultMessage: "I confirm that I am at least 18 years old.",
+    },
+    agree: {
+      id: "onboarding.find.agree",
+      defaultMessage:
+        "{which, select, both {I agree to this community’s {terms} and {privacy}.} terms {I agree to this community’s {terms}.} other {I agree to this community’s {privacy}.}}",
+    },
+    terms: { id: "onboarding.find.terms", defaultMessage: "Terms of Service" },
+    privacy: {
+      id: "onboarding.find.privacy",
+      defaultMessage: "Privacy Notice",
+    },
+    joining: { id: "onboarding.find.joining", defaultMessage: "Joining…" },
+    join: { id: "onboarding.find.join", defaultMessage: "Join" },
+  }),
+);
 
 type State =
   | { status: "finding" }
@@ -26,19 +90,24 @@ type State =
 export type JoinConsent = Readonly<{ adult: boolean; agreed: boolean }>;
 
 /** Classified copy; raw transport errors are never shown. */
-const FAILURES: Record<FindFailure, { message: string; retry: boolean }> = {
-  unreachable: {
-    message: "Could not reach the relay. Check your connection and try again.",
-    retry: true,
-  },
-  "not-colmenis": {
-    message: "This address isn’t a Colmenis community.",
-    retry: false,
-  },
-  "no-community": {
-    message: "No community is set up at this address.",
-    retry: false,
-  },
+const failureOf = (
+  failure: FindFailure,
+): { message: string; retry: boolean } => {
+  const intl = activeIntl();
+  switch (failure) {
+    case "unreachable":
+      return { message: intl.formatMessage(messages.unreachable), retry: true };
+    case "not-colmenis":
+      return {
+        message: intl.formatMessage(messages.notColmenis),
+        retry: false,
+      };
+    case "no-community":
+      return {
+        message: intl.formatMessage(messages.noCommunity),
+        retry: false,
+      };
+  }
 };
 
 /**
@@ -144,6 +213,7 @@ export function FindCommunity({
     );
     return () => controller.abort();
   }, [url, request, state.status]);
+  const intl = activeIntl();
   const cancel = () => {
     // Nothing from this lookup may land after leaving, even if we stay mounted.
     inFlight.current?.abort();
@@ -158,11 +228,18 @@ export function FindCommunity({
   if (state.status === "finding" || joining === "auto")
     return (
       <>
-        {heading(joining ? "Joining community" : "Finding community")}
+        {heading(
+          intl.formatMessage(
+            joining ? messages.joiningTitle : messages.findingTitle,
+          ),
+        )}
         {/* An initial read: its status waits a second, the hostname and Cancel do not. */}
         <LoadingRegion
           pending
-          label={joining ? `Joining ${host}…` : `Looking up ${host}…`}
+          label={intl.formatMessage(
+            joining ? messages.joiningHost : messages.lookingUp,
+            { host },
+          )}
         >
           <div className="flex flex-col gap-6">
             <p className="m-0 font-mono text-body text-subtle">{host}</p>
@@ -172,7 +249,7 @@ export function FindCommunity({
                 onClick={cancel}
                 disabled={Boolean(joining)}
               >
-                Cancel
+                {intl.formatMessage(messages.cancel)}
               </Button>
             </div>
           </div>
@@ -181,10 +258,10 @@ export function FindCommunity({
     );
   // Action rows follow the design system's footer order: secondary first, primary last.
   if (state.status === "failed") {
-    const { message, retry } = FAILURES[state.failure];
+    const { message, retry } = failureOf(state.failure);
     return (
       <>
-        {heading("Couldn’t find community")}
+        {heading(intl.formatMessage(messages.notFound))}
         <p role="alert" className="text-body text-danger">
           {message}
         </p>
@@ -193,7 +270,7 @@ export function FindCommunity({
           data-onboarding-actions={onboarding ? "" : undefined}
         >
           <Button size={onboarding ? "lg" : "md"} onClick={cancel}>
-            Cancel
+            {intl.formatMessage(messages.cancel)}
           </Button>
           {retry && (
             <Button
@@ -201,7 +278,7 @@ export function FindCommunity({
               size={onboarding ? "lg" : "md"}
               onClick={() => setState({ status: "finding" })}
             >
-              Retry
+              {intl.formatMessage(messages.retry)}
             </Button>
           )}
         </div>
@@ -218,7 +295,7 @@ export function FindCommunity({
   const consented = (!needsAge || adult) && (!needsAgreement || agreed);
   return (
     <>
-      {heading("Join Community")}
+      {heading(intl.formatMessage(messages.joinTitle))}
       <div className="flex items-center gap-3 rounded-[var(--radius-row)] bg-surface-inset p-4">
         <Avatar
           alt=""
@@ -239,30 +316,37 @@ export function FindCommunity({
             <Checkbox
               checked={adult}
               onCheckedChange={setAdult}
-              label="I confirm that I am at least 18 years old."
+              label={intl.formatMessage(messages.adult)}
             />
           )}
           {needsAgreement && (
             <Checkbox
               checked={agreed}
               onCheckedChange={setAgreed}
-              label={
-                <>
-                  I agree to this community’s{" "}
-                  {policy?.terms_markdown && (
+              label={richMessage(
+                intl,
+                messages.agree,
+                {
+                  terms: (
                     <PolicyLink url={url} document="terms">
-                      Terms of Service
+                      {intl.formatMessage(messages.terms)}
                     </PolicyLink>
-                  )}
-                  {policy?.terms_markdown && policy.privacy_markdown && " and "}
-                  {policy?.privacy_markdown && (
+                  ),
+                  privacy: (
                     <PolicyLink url={url} document="privacy">
-                      Privacy Notice
+                      {intl.formatMessage(messages.privacy)}
                     </PolicyLink>
-                  )}
-                  .
-                </>
-              }
+                  ),
+                },
+                {
+                  which:
+                    policy?.terms_markdown && policy.privacy_markdown
+                      ? "both"
+                      : policy?.terms_markdown
+                        ? "terms"
+                        : "privacy",
+                },
+              )}
             />
           )}
         </div>
@@ -277,7 +361,7 @@ export function FindCommunity({
             aria-hidden="true"
             className="motion-safe:animate-spin"
           />
-          Joining…
+          {intl.formatMessage(messages.joining)}
         </p>
       )}
       <div
@@ -289,7 +373,7 @@ export function FindCommunity({
           onClick={cancel}
           disabled={Boolean(joining)}
         >
-          Cancel
+          {intl.formatMessage(messages.cancel)}
         </Button>
         <Button
           variant="prominent"
@@ -303,7 +387,7 @@ export function FindCommunity({
             )
           }
         >
-          Join
+          {intl.formatMessage(messages.join)}
         </Button>
       </div>
     </>

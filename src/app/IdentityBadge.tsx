@@ -24,6 +24,57 @@ import {
 import styles from "./IdentityBadge.module.css";
 import { IdentityReflection } from "./IdentityReflection";
 import { useIdentityTilt } from "./useIdentityTilt";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    builderlabAccount: {
+      id: "app.identityBadge.builderlabAccount",
+      defaultMessage: "your Builderlab account",
+    },
+    panel: {
+      id: "app.identityBadge.panel",
+      defaultMessage: "Your Colmenis ID",
+    },
+    back: { id: "app.identityBadge.back", defaultMessage: "Back" },
+    more: { id: "app.identityBadge.more", defaultMessage: "More options" },
+    avatarIn: {
+      id: "app.identityBadge.avatarIn",
+      defaultMessage: "Your avatar in {context}",
+    },
+    shared: {
+      id: "app.identityBadge.shared",
+      defaultMessage: "Your ID is shared across communities.",
+    },
+    avatar: { id: "app.identityBadge.avatar", defaultMessage: "Your avatar" },
+    id: { id: "app.identityBadge.id", defaultMessage: "Colmenis ID" },
+    saved: {
+      id: "app.identityBadge.saved",
+      defaultMessage:
+        "Your private key is saved on this device and backed up with {account}.",
+    },
+    backedUp: { id: "app.identityBadge.backedUp", defaultMessage: "Backed up" },
+    check: { id: "app.identityBadge.check", defaultMessage: "Check backup" },
+    running: {
+      id: "app.identityBadge.running",
+      defaultMessage: "Backing up your key",
+    },
+    copyFull: {
+      id: "app.identityBadge.copyFull",
+      defaultMessage: "Copy full Colmenis ID",
+    },
+    copyId: {
+      id: "app.identityBadge.copyId",
+      defaultMessage: "Copy Colmenis ID",
+    },
+    details: {
+      id: "app.identityBadge.details",
+      defaultMessage: "Identity details",
+    },
+  }),
+);
 
 const barcodeBars =
   "M10 0h2v24h-2zM13 0h1v24h-1zM16 0h1v24h-1zM21 0h1v24h-1zM25 0h1v24h-1zM27 0h2v24h-2zM32 0h2v24h-2zM35 0h3v24h-3zM39 0h3v24h-3zM43 0h3v24h-3zM47 0h2v24h-2zM52 0h1v24h-1zM54 0h3v24h-3zM58 0h2v24h-2zM63 0h1v24h-1zM65 0h1v24h-1zM69 0h1v24h-1zM71 0h2v24h-2zM76 0h2v24h-2zM79 0h3v24h-3zM83 0h3v24h-3zM87 0h3v24h-3zM91 0h2v24h-2zM96 0h1v24h-1zM98 0h3v24h-3zM102 0h2v24h-2zM107 0h1v24h-1zM109 0h2v24h-2zM112 0h3v24h-3zM116 0h1v24h-1zM120 0h2v24h-2zM125 0h3v24h-3zM129 0h1v24h-1zM131 0h2v24h-2z";
@@ -35,7 +86,7 @@ export function IdentityBadge({
   picture,
   photoContext,
   backup,
-  backupAccount = "your Builderlab account",
+  backupAccount,
   onCopy,
   children,
 }: {
@@ -54,6 +105,9 @@ export function IdentityBadge({
     action: RefObject<HTMLButtonElement | null>,
   ): ReactNode;
 }) {
+  const intl = activeIntl();
+  const account =
+    backupAccount ?? intl.formatMessage(messages.builderlabAccount);
   const { copied, copy, status } = useCopyFeedback();
   const [back, setBack] = useState(false);
   const [loaded, setLoaded] = useState<string>();
@@ -78,15 +132,19 @@ export function IdentityBadge({
   const tilt = useIdentityTilt();
   const { x: pointerX, y: pointerY, reducedMotion } = tilt;
   return (
-    <Panel aria-label="Your Colmenis ID">
+    <Panel aria-label={intl.formatMessage(messages.panel)}>
       <div className={styles.badge}>
         <div className={styles.actions}>
-          <Tooltip content={back ? "Back" : "More options"}>
+          <Tooltip
+            content={intl.formatMessage(back ? messages.back : messages.more)}
+          >
             <IconButton
               ref={action}
               variant={back ? "ghost" : "subtle"}
               size="sm"
-              aria-label={back ? "Back" : "More options"}
+              aria-label={intl.formatMessage(
+                back ? messages.back : messages.more,
+              )}
               aria-controls={faceId}
               aria-pressed={back}
               icon={
@@ -145,8 +203,10 @@ export function IdentityBadge({
                     <Tooltip
                       content={
                         photoContext
-                          ? `Your avatar in ${photoContext}`
-                          : "Your ID is shared across communities."
+                          ? intl.formatMessage(messages.avatarIn, {
+                              context: photoContext,
+                            })
+                          : intl.formatMessage(messages.shared)
                       }
                     >
                       <span
@@ -154,8 +214,10 @@ export function IdentityBadge({
                         className={styles.photoHint}
                         aria-label={
                           photoContext
-                            ? `Your avatar in ${photoContext}`
-                            : "Your avatar"
+                            ? intl.formatMessage(messages.avatarIn, {
+                                context: photoContext,
+                              })
+                            : intl.formatMessage(messages.avatar)
                         }
                       >
                         <Avatar
@@ -167,14 +229,16 @@ export function IdentityBadge({
                       </span>
                     </Tooltip>
                     <strong className="dark text-heading font-bold text-standard break-normal">
-                      Colmenis ID
+                      {intl.formatMessage(messages.id)}
                     </strong>
                   </div>
                   {backup && (
                     <div className={styles.backupCaption}>
                       {backup === "confirmed" ? (
                         <Tooltip
-                          content={`Your private key is saved on this device and backed up with ${backupAccount}.`}
+                          content={intl.formatMessage(messages.saved, {
+                            account,
+                          })}
                         >
                           <span
                             // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users focus this informational pill to read its destination tooltip.
@@ -182,7 +246,7 @@ export function IdentityBadge({
                             className={`${styles.backupPill} text-label-sm`}
                           >
                             <CheckIcon size={14} aria-hidden="true" />
-                            Backed up
+                            {intl.formatMessage(messages.backedUp)}
                           </span>
                         </Tooltip>
                       ) : backup === "attention" ? (
@@ -196,13 +260,13 @@ export function IdentityBadge({
                               setBack(true);
                             }}
                           >
-                            Check backup
+                            {intl.formatMessage(messages.check)}
                           </Button>
                         </span>
                       ) : backup === "running" ? (
                         <span
                           role="status"
-                          aria-label="Backing up your key"
+                          aria-label={intl.formatMessage(messages.running)}
                           className={styles.backupPill}
                         >
                           <CircleNotchIcon
@@ -219,7 +283,7 @@ export function IdentityBadge({
                   <span
                     className={`${styles.keyLabel} text-caption text-subtle`}
                   >
-                    Colmenis ID
+                    {intl.formatMessage(messages.id)}
                   </span>
                   {/* Code 128-B: fixed public word COLMENISCOLMENIS, checksum 51; no key data. */}
                   <div className={`dark ${styles.barcodeSticker}`}>
@@ -245,9 +309,12 @@ export function IdentityBadge({
                       {abbreviatedPublicKey(viewer)}
                     </code>
                     <span className={styles.copyAction}>
-                      <Tooltip content="Copy full Colmenis ID" hint="familiar">
+                      <Tooltip
+                        content={intl.formatMessage(messages.copyFull)}
+                        hint="familiar"
+                      >
                         <IconButton
-                          aria-label="Copy Colmenis ID"
+                          aria-label={intl.formatMessage(messages.copyId)}
                           size="xs"
                           icon={
                             copied ? (
@@ -282,7 +349,11 @@ export function IdentityBadge({
                 <section
                   ref={details}
                   className={styles.details}
-                  aria-label={overflowing ? "Identity details" : undefined}
+                  aria-label={
+                    overflowing
+                      ? intl.formatMessage(messages.details)
+                      : undefined
+                  }
                   tabIndex={overflowing ? 0 : undefined}
                 >
                   {children(back, action)}

@@ -9,6 +9,8 @@ import {
   useSyncExternalStore,
 } from "react";
 import { motion } from "motion/react";
+import { formatDate } from "../i18n/format";
+import { useActiveLocale } from "../i18n/locale";
 import { npubEncode } from "nostr-tools/nip19";
 import type {
   IdentityManagement,
@@ -64,6 +66,242 @@ import { useAvatarPreview } from "../features/profiles/use-avatar-preview";
 import { communityDestination } from "../features/communities/destination";
 import { communityName } from "../features/communities/names";
 import type { Profile } from "../features/relay/contracts";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    settingsIdentityBackupAccount: {
+      id: "settings.identity.backupAccount",
+      defaultMessage:
+        "{owner, select, own {your {location} account} other {a {location} account}}",
+    },
+    settingsIdentityTitle: {
+      id: "settings.identity.title",
+      defaultMessage: "Identity",
+    },
+    settingsIdentitySubtitle: {
+      id: "settings.identity.subtitle",
+      defaultMessage: "Your identity is shared across communities.",
+    },
+    settingsIdentityUnavailable: {
+      id: "settings.identity.unavailable",
+      defaultMessage:
+        "Your identity is unavailable. Connect your identity to manage it.",
+    },
+    settingsIdentityYourId: {
+      id: "settings.identity.yourId",
+      defaultMessage: "Your Colmenis ID",
+    },
+    settingsIdentityPrivateKey: {
+      id: "settings.identity.privateKey",
+      defaultMessage: "Your private key",
+    },
+    settingsIdentityKeyStored: {
+      id: "settings.identity.keyStored",
+      defaultMessage: "This key is stored securely on this device.",
+    },
+    settingsIdentityBackupSaved: {
+      id: "settings.identity.backupSaved",
+      defaultMessage: "A backup is saved with {account}.",
+    },
+    settingsIdentitySaveCopy: {
+      id: "settings.identity.saveCopy",
+      defaultMessage:
+        "Save a copy from the private key menu to use this ID on another device. Lose every copy and you lose this ID.",
+    },
+    settingsIdentityOnThisDevice: {
+      id: "settings.identity.onThisDevice",
+      defaultMessage: "On this device",
+    },
+    settingsIdentityOnThisDeviceDescription: {
+      id: "settings.identity.onThisDeviceDescription",
+      defaultMessage:
+        "Your private key is kept in this device’s secure storage. It proves this Colmenis ID is yours.",
+    },
+    settingsIdentityOnNewDevice: {
+      id: "settings.identity.onNewDevice",
+      defaultMessage: "On a new device",
+    },
+    settingsIdentityOnNewDeviceDescription: {
+      id: "settings.identity.onNewDeviceDescription",
+      defaultMessage:
+        "Use a saved copy of your private key to restore this ID. Keep it somewhere safe. If you lose every copy, you can’t recover this ID.",
+    },
+    settingsIdentityRemove: {
+      id: "settings.identity.remove",
+      defaultMessage: "Remove from device",
+    },
+    settingsIdentitySignIns: {
+      id: "settings.identity.signIns",
+      defaultMessage: "Community sign-ins",
+    },
+    settingsIdentitySignInsSubtitle: {
+      id: "settings.identity.signInsSubtitle",
+      defaultMessage:
+        "Accounts you use to verify who you are and access your communities.",
+    },
+    settingsIdentityFullId: {
+      id: "settings.identity.fullId",
+      defaultMessage: "Full Colmenis ID:",
+    },
+    settingsIdentityBackedUpLinked: {
+      id: "settings.identity.backedUpLinked",
+      defaultMessage: "Backed-up key · Linked",
+    },
+    settingsIdentityNotCopied: {
+      id: "settings.identity.notCopied",
+      defaultMessage: "Identity wasn’t copied",
+    },
+    settingsIdentityNotCopiedDescription: {
+      id: "settings.identity.notCopiedDescription",
+      defaultMessage: "Couldn’t copy colmenis id. Select it and copy manually.",
+    },
+    settingsIdentitySignOutFailed: {
+      id: "settings.identity.signOutFailed",
+      defaultMessage: "Couldn’t sign out of {server}. {recovery}",
+    },
+    settingsIdentityTryAgain: {
+      id: "settings.identity.tryAgain",
+      defaultMessage: "Try again",
+    },
+    settingsIdentityAccounts: {
+      id: "settings.identity.accounts",
+      defaultMessage: "Accounts",
+    },
+    settingsIdentityNeedsAttention: {
+      id: "settings.identity.needsAttention",
+      defaultMessage: "Needs attention",
+    },
+    settingsIdentitySignedIn: {
+      id: "settings.identity.signedIn",
+      defaultMessage: "Signed in",
+    },
+    settingsIdentityChecking: {
+      id: "settings.identity.checking",
+      defaultMessage: "Checking sign-in…",
+    },
+    settingsIdentitySigningIn: {
+      id: "settings.identity.signingIn",
+      defaultMessage: "Signing in…",
+    },
+    settingsIdentityNotSignedIn: {
+      id: "settings.identity.notSignedIn",
+      defaultMessage: "Not signed in",
+    },
+    settingsIdentitySignedInAs: {
+      id: "settings.identity.signedInAs",
+      defaultMessage: "Signed in as",
+    },
+    settingsIdentityOrgAccount: {
+      id: "settings.identity.orgAccount",
+      defaultMessage: "your organization account",
+    },
+    settingsIdentityExpiresAt: {
+      id: "settings.identity.expiresAt",
+      defaultMessage: "Expires at {time}",
+    },
+    settingsIdentitySavedCommunities: {
+      id: "settings.identity.savedCommunities",
+      defaultMessage: "Saved communities for this host",
+    },
+    settingsIdentityUsedToAccess: {
+      id: "settings.identity.usedToAccess",
+      defaultMessage: "Used to access",
+    },
+    settingsIdentitySignInToAccess: {
+      id: "settings.identity.signInToAccess",
+      defaultMessage: "Sign in to access",
+    },
+    settingsIdentityUnavailableFailure: {
+      id: "settings.identity.unavailableFailure",
+      defaultMessage:
+        "Colmenis couldn’t check your saved sign-in. Check your connection, then choose Check again.",
+    },
+    settingsIdentityCheckAgain: {
+      id: "settings.identity.checkAgain",
+      defaultMessage: "Check again",
+    },
+    settingsIdentitySignOutOf: {
+      id: "settings.identity.signOutOf",
+      defaultMessage: "Sign out of {host}",
+    },
+    settingsIdentitySignOutOrg: {
+      id: "settings.identity.signOutOrg",
+      defaultMessage: "Sign out of organization",
+    },
+    settingsIdentitySignInUnavailable: {
+      id: "settings.identity.signInUnavailable",
+      defaultMessage: "Sign-in unavailable",
+    },
+    settingsIdentityFinishBrowser: {
+      id: "settings.identity.finishBrowser",
+      defaultMessage: "Finish in your browser",
+    },
+    settingsIdentityCancel: {
+      id: "settings.identity.cancel",
+      defaultMessage: "Cancel",
+    },
+    settingsIdentityMoreActions: {
+      id: "settings.identity.moreActions",
+      defaultMessage: "More actions for {organization}",
+    },
+    settingsIdentitySignOut: {
+      id: "settings.identity.signOut",
+      defaultMessage: "Sign out",
+    },
+    settingsIdentityRenew: {
+      id: "settings.identity.renew",
+      defaultMessage: "Renew sign-in",
+    },
+    settingsIdentityCancelSignIn: {
+      id: "settings.identity.cancelSignIn",
+      defaultMessage: "Cancel sign-in",
+    },
+    settingsIdentitySignIn: {
+      id: "settings.identity.signIn",
+      defaultMessage: "Sign in",
+    },
+    settingsIdentityErrorLabel: {
+      id: "settings.identity.errorLabel",
+      defaultMessage: "Account sign-in error",
+    },
+    settingsIdentitySignOutTitle: {
+      id: "settings.identity.signOutTitle",
+      defaultMessage: "Sign out of {organization}?",
+    },
+    settingsIdentitySignOutDescription: {
+      id: "settings.identity.signOutDescription",
+      defaultMessage:
+        "Your Colmenis identity stays on this device. You and your agents can’t reconnect to communities that require your {organization} login until you sign back in.",
+    },
+    settingsIdentityBackUpToBuilderlab: {
+      id: "settings.identity.backUpToBuilderlab",
+      defaultMessage: "Back up this key to Builderlab",
+    },
+    settingsIdentityBackupUnknown: {
+      id: "settings.identity.backupUnknown",
+      defaultMessage: "Backup status unknown",
+    },
+    settingsIdentitySignInToBuilderlab: {
+      id: "settings.identity.signInToBuilderlab",
+      defaultMessage: "Sign in to Builderlab to back up your key",
+    },
+    settingsIdentityBackupStartFailed: {
+      id: "settings.identity.backupStartFailed",
+      defaultMessage: "Couldn’t start the backup. Try signing in again.",
+    },
+    settingsIdentityBackUpKey: {
+      id: "settings.identity.backUpKey",
+      defaultMessage: "Back up key",
+    },
+    settingsIdentityRetryBackup: {
+      id: "settings.identity.retryBackup",
+      defaultMessage: "Retry backup",
+    },
+  }),
+);
 
 const emptyProfiles = new Map<string, Profile>();
 const emptyProfileSnapshot = () => emptyProfiles;
@@ -160,6 +398,8 @@ export function IdentitySettings({
   /** The visit that opened Identity at Community sign-ins. */
   landing?: string | undefined;
 }) {
+  useActiveLocale();
+  const intl = activeIntl();
   const land = useLanding(landing, "#community-sign-ins-title");
   const [signingOut, setSigningOut] = useState(false);
   const [offered, setOffered] = useState(false);
@@ -198,9 +438,16 @@ export function IdentitySettings({
     : "Builderlab";
   // The receipt counts for any account: only a finished pass for this account,
   // or this account's read of this key, makes the backup this account's.
-  const backupAccount = `${
-    status?.status === "complete" || accountBackup.key === viewer ? "your" : "a"
-  } ${backupLocation} account`;
+  const backupAccount = intl.formatMessage(
+    messages.settingsIdentityBackupAccount,
+    {
+      owner:
+        status?.status === "complete" || accountBackup.key === viewer
+          ? "own"
+          : "other",
+      location: backupLocation,
+    },
+  );
   useEffect(() => {
     if (keyScope.current !== viewer) setSigningOut(false);
     keyScope.current = viewer;
@@ -275,11 +522,11 @@ export function IdentitySettings({
     >
       <Header
         id="identity-settings-title"
-        title="Identity"
-        subtitle="Your identity is shared across communities."
+        title={intl.formatMessage(messages.settingsIdentityTitle)}
+        subtitle={intl.formatMessage(messages.settingsIdentitySubtitle)}
       />
       {!viewer && (
-        <p>Your identity is unavailable. Connect your identity to manage it.</p>
+        <p>{intl.formatMessage(messages.settingsIdentityUnavailable)}</p>
       )}
       {viewer && (
         <>
@@ -290,7 +537,7 @@ export function IdentitySettings({
               name={
                 profile && !profile.nameIsFallback
                   ? profile.name
-                  : "Your Colmenis ID"
+                  : intl.formatMessage(messages.settingsIdentityYourId)
               }
               picture={picture}
               photoContext={community ? communityName(community) : undefined}
@@ -330,17 +577,29 @@ export function IdentitySettings({
                             {input}
                           </div>
                           <div className={styles.keyNotice}>
-                            <p className="text-label-sm">Your private key</p>
-                            <p className="text-body-sm text-secondary">
-                              This key is stored securely on this device.
-                              {status?.builderlab && backupConfirmed && (
-                                <> A backup is saved with {backupAccount}.</>
+                            <p className="text-label-sm">
+                              {intl.formatMessage(
+                                messages.settingsIdentityPrivateKey,
                               )}
                             </p>
                             <p className="text-body-sm text-secondary">
-                              Save a copy from the private key menu to use this
-                              ID on another device. Lose every copy and you lose
-                              this ID.
+                              {intl.formatMessage(
+                                messages.settingsIdentityKeyStored,
+                              )}
+                              {status?.builderlab && backupConfirmed && (
+                                <>
+                                  {" "}
+                                  {intl.formatMessage(
+                                    messages.settingsIdentityBackupSaved,
+                                    { account: backupAccount },
+                                  )}
+                                </>
+                              )}
+                            </p>
+                            <p className="text-body-sm text-secondary">
+                              {intl.formatMessage(
+                                messages.settingsIdentitySaveCopy,
+                              )}
                             </p>
                             <div className={styles.keyWarning}>{warning}</div>
                             {feedback}
@@ -351,18 +610,27 @@ export function IdentitySettings({
                   ) : (
                     <>
                       <div>
-                        <p className="text-label-sm">On this device</p>
+                        <p className="text-label-sm">
+                          {intl.formatMessage(
+                            messages.settingsIdentityOnThisDevice,
+                          )}
+                        </p>
                         <p className="text-body-sm text-secondary">
-                          Your private key is kept in this device’s secure
-                          storage. It proves this Colmenis ID is yours.
+                          {intl.formatMessage(
+                            messages.settingsIdentityOnThisDeviceDescription,
+                          )}
                         </p>
                       </div>
                       <div>
-                        <p className="text-label-sm">On a new device</p>
+                        <p className="text-label-sm">
+                          {intl.formatMessage(
+                            messages.settingsIdentityOnNewDevice,
+                          )}
+                        </p>
                         <p className="text-body-sm text-secondary">
-                          Use a saved copy of your private key to restore this
-                          ID. Keep it somewhere safe. If you lose every copy,
-                          you can’t recover this ID.
+                          {intl.formatMessage(
+                            messages.settingsIdentityOnNewDeviceDescription,
+                          )}
                         </p>
                       </div>
                     </>
@@ -393,7 +661,7 @@ export function IdentitySettings({
                         variant="destructive"
                         onClick={() => setSigningOut(true)}
                       >
-                        Remove from device
+                        {intl.formatMessage(messages.settingsIdentityRemove)}
                       </Button>
                     </div>
                   )}
@@ -409,8 +677,10 @@ export function IdentitySettings({
                 <Header
                   id="community-sign-ins-title"
                   level={3}
-                  title="Community sign-ins"
-                  subtitle="Accounts you use to verify who you are and access your communities."
+                  title={intl.formatMessage(messages.settingsIdentitySignIns)}
+                  subtitle={intl.formatMessage(
+                    messages.settingsIdentitySignInsSubtitle,
+                  )}
                 />
                 <OrganizationSignIns
                   identity={federatedIdentity}
@@ -423,7 +693,7 @@ export function IdentitySettings({
           </div>
           {copyFailed && (
             <p className="text-body-sm">
-              Full Colmenis ID:{" "}
+              {intl.formatMessage(messages.settingsIdentityFullId)}{" "}
               <code className={`text-mono ${styles.identityValue}`}>
                 {npub}
               </code>
@@ -434,7 +704,9 @@ export function IdentitySettings({
               {accountBackup.key && accountBackup.key !== viewer && (
                 <SettingsGroup>
                   <PreferenceRow
-                    title="Backed-up key · Linked"
+                    title={intl.formatMessage(
+                      messages.settingsIdentityBackedUpLinked,
+                    )}
                     subtitle={
                       <code className={`text-mono ${styles.identityValue}`}>
                         {npubEncode(accountBackup.key)}
@@ -453,8 +725,10 @@ export function IdentitySettings({
           )}
           {copyFailed && (
             <ToastNotice
-              title="Identity wasn’t copied"
-              description="Couldn’t copy colmenis id. Select it and copy manually."
+              title={intl.formatMessage(messages.settingsIdentityNotCopied)}
+              description={intl.formatMessage(
+                messages.settingsIdentityNotCopiedDescription,
+              )}
               tone="error"
               timeout={0}
               onDismiss={() => setCopyFailed(false)}
@@ -503,6 +777,7 @@ function OrganizationSignIns({
   accountRows?: ReactNode;
   memberships: readonly Membership[];
 }) {
+  const intl = activeIntl();
   const [ids, setIds] = useState<readonly string[]>([]);
   useEffect(() => {
     let active = true;
@@ -561,10 +836,13 @@ function OrganizationSignIns({
   const problems = [...unfinished].map(([session, { authority, failure }]) => (
     <div key={authority.id}>
       <p role="alert" className="text-body-sm text-danger">
-        {`Couldn’t sign out of ${serverName(authority)}. ${recoveryMessage(failure)}`}
+        {intl.formatMessage(messages.settingsIdentitySignOutFailed, {
+          server: serverName(authority),
+          recovery: recoveryMessage(failure),
+        })}
       </p>
       <Button type="button" onClick={() => signOut(session)}>
-        Try again
+        {intl.formatMessage(messages.settingsIdentityTryAgain)}
       </Button>
     </div>
   ));
@@ -594,7 +872,10 @@ function OrganizationSignIns({
       </>
     );
   return (
-    <section className={styles.accounts} aria-label="Accounts">
+    <section
+      className={styles.accounts}
+      aria-label={intl.formatMessage(messages.settingsIdentityAccounts)}
+    >
       <div className={styles.accountList}>
         {sessions.map((session, index) => {
           const state = states[index];
@@ -661,6 +942,7 @@ function AccountCard({
   endnote?: ReactNode;
   memberships: readonly Membership[];
 }) {
+  const intl = activeIntl();
   const tilt = useIdentityTilt();
   const communityArtwork = useRef<HTMLDivElement>(null);
   const reflectionRegions = useCallback(
@@ -688,14 +970,14 @@ function AccountCard({
   const name = serverTitle(authority);
   const signedIn = state.status === "signed-in";
   const status = state.failure
-    ? "Needs attention"
+    ? intl.formatMessage(messages.settingsIdentityNeedsAttention)
     : signedIn
-      ? "Signed in"
+      ? intl.formatMessage(messages.settingsIdentitySignedIn)
       : state.status === "restoring"
-        ? "Checking sign-in…"
+        ? intl.formatMessage(messages.settingsIdentityChecking)
         : state.status === "signing-in"
-          ? "Signing in…"
-          : "Not signed in";
+          ? intl.formatMessage(messages.settingsIdentitySigningIn)
+          : intl.formatMessage(messages.settingsIdentityNotSignedIn);
   return (
     <article
       className={styles.accountEntry}
@@ -713,9 +995,10 @@ function AccountCard({
           <h4 className="m-0 text-body-lg">{name}</h4>
           {signedIn && (
             <p className="m-0 text-body-sm text-secondary">
-              Signed in as{" "}
+              {intl.formatMessage(messages.settingsIdentitySignedInAs)}{" "}
               <span className="text-label-sm text-standard">
-                {state.email ?? "your organization account"}
+                {state.email ??
+                  intl.formatMessage(messages.settingsIdentityOrgAccount)}
               </span>
             </p>
           )}
@@ -731,20 +1014,25 @@ function AccountCard({
         </div>
         {needsRenewal(state) && state.expiresAt && (
           <p className="m-0 text-caption text-secondary">
-            Expires at{" "}
-            {new Date(state.expiresAt).toLocaleString(undefined, {
-              dateStyle: "medium",
-              timeStyle: "short",
+            {intl.formatMessage(messages.settingsIdentityExpiresAt, {
+              time: formatDate(new Date(state.expiresAt).getTime(), {
+                dateStyle: "medium",
+                timeStyle: "short",
+              }),
             })}
           </p>
         )}
         {communities.length > 0 && (
           <section
-            aria-label="Saved communities for this host"
+            aria-label={intl.formatMessage(
+              messages.settingsIdentitySavedCommunities,
+            )}
             className="grid gap-2"
           >
             <p className="m-0 text-caption text-secondary">
-              {signedIn ? "Used to access" : "Sign in to access"}
+              {signedIn
+                ? intl.formatMessage(messages.settingsIdentityUsedToAccess)
+                : intl.formatMessage(messages.settingsIdentitySignInToAccess)}
             </p>
             <div className={styles.communityAssets} ref={communityArtwork}>
               <span className={styles.communityIcons}>
@@ -815,6 +1103,7 @@ function OrganizationSignIn({
   memberships?: readonly Membership[];
   onSignOut?: () => void;
 }) {
+  const intl = activeIntl();
   const state = useSyncExternalStore(
     identity.subscribe,
     identity.snapshot,
@@ -867,7 +1156,7 @@ function OrganizationSignIn({
     (state.status === "unavailable" &&
     identity.recheck &&
     /^network-(unavailable|timeout)$/.test(problem)
-      ? "Colmenis couldn’t check your saved sign-in. Check your connection, then choose Check again."
+      ? intl.formatMessage(messages.settingsIdentityUnavailableFailure)
       : recoveryMessage(problem));
   const recheck = state.status === "unavailable" && identity.recheck && (
     <Button
@@ -875,7 +1164,7 @@ function OrganizationSignIn({
       type="button"
       onClick={() => run(() => identity.recheck?.())}
     >
-      Check again
+      {intl.formatMessage(messages.settingsIdentityCheckAgain)}
     </Button>
   );
   if (state.status === "unavailable" && !listed)
@@ -896,8 +1185,10 @@ function OrganizationSignIn({
   const signingIn = state.status === "signing-in";
   const renewing = needsRenewal(state);
   const signOutLabel = listed
-    ? `Sign out of ${new URL(state.authority.identityOrigin).host}`
-    : "Sign out of organization";
+    ? intl.formatMessage(messages.settingsIdentitySignOutOf, {
+        host: new URL(state.authority.identityOrigin).host,
+      })
+    : intl.formatMessage(messages.settingsIdentitySignOutOrg);
   function run(operation: () => Promise<unknown> | undefined) {
     setFailure(null);
     setErrorOpen(false);
@@ -911,7 +1202,9 @@ function OrganizationSignIn({
         setFailure({
           revision: state.revision,
           message:
-            error instanceof Error ? error.message : "Sign-in unavailable",
+            error instanceof Error
+              ? error.message
+              : intl.formatMessage(messages.settingsIdentitySignInUnavailable),
         });
         setErrorOpen(true);
       });
@@ -963,7 +1256,7 @@ function OrganizationSignIn({
           {signedIn && (state.renewing || renewal === state.revision) ? (
             <span className="flex items-center gap-3">
               <span className="text-body-sm text-subtle" role="status">
-                Finish in your browser
+                {intl.formatMessage(messages.settingsIdentityFinishBrowser)}
               </span>
               <Button
                 variant="subtle"
@@ -974,7 +1267,7 @@ function OrganizationSignIn({
                   else setCancelPending(state.revision);
                 }}
               >
-                Cancel
+                {intl.formatMessage(messages.settingsIdentityCancel)}
               </Button>
             </span>
           ) : renewing ? (
@@ -982,14 +1275,17 @@ function OrganizationSignIn({
               variant="prominent"
               size="sm"
               onClick={renew}
-              menuLabel={`More actions for ${organization}`}
+              menuLabel={intl.formatMessage(
+                messages.settingsIdentityMoreActions,
+                { organization },
+              )}
               menu={
                 <MenuItem onClick={() => setConfirmRevision(state.revision)}>
-                  Sign out
+                  {intl.formatMessage(messages.settingsIdentitySignOut)}
                 </MenuItem>
               }
             >
-              Renew sign-in
+              {intl.formatMessage(messages.settingsIdentityRenew)}
             </SplitButton>
           ) : state.status === "unavailable" ? (
             recheck
@@ -1012,11 +1308,13 @@ function OrganizationSignIn({
                 >
                   {signedIn
                     ? listed
-                      ? "Sign out"
-                      : "Sign out of organization"
+                      ? intl.formatMessage(messages.settingsIdentitySignOut)
+                      : intl.formatMessage(messages.settingsIdentitySignOutOrg)
                     : signingIn
-                      ? "Cancel sign-in"
-                      : "Sign in"}
+                      ? intl.formatMessage(
+                          messages.settingsIdentityCancelSignIn,
+                        )
+                      : intl.formatMessage(messages.settingsIdentitySignIn)}
                 </Button>
               }
             />
@@ -1033,7 +1331,7 @@ function OrganizationSignIn({
           align="end"
           size="compact"
           finalFocus={trigger}
-          aria-label="Account sign-in error"
+          aria-label={intl.formatMessage(messages.settingsIdentityErrorLabel)}
         >
           <p role="alert" className="m-0 text-body-sm">
             {explanation}
@@ -1042,13 +1340,20 @@ function OrganizationSignIn({
       </PopoverRoot>
       {signedIn && confirmRevision === state.revision && (
         <AlertDialog
-          title={`Sign out of ${organization}?`}
-          description={`Your Colmenis identity stays on this device. You and your agents can’t reconnect to communities that require your ${organization} login until you sign back in.`}
+          title={intl.formatMessage(messages.settingsIdentitySignOutTitle, {
+            organization,
+          })}
+          description={intl.formatMessage(
+            messages.settingsIdentitySignOutDescription,
+            { organization },
+          )}
           finalFocus={trigger}
           onClose={() => setConfirmRevision(null)}
           actions={
             <>
-              <Button onClick={() => setConfirmRevision(null)}>Cancel</Button>
+              <Button onClick={() => setConfirmRevision(null)}>
+                {intl.formatMessage(messages.settingsIdentityCancel)}
+              </Button>
               <Button
                 variant="prominent"
                 onClick={() => {
@@ -1064,7 +1369,7 @@ function OrganizationSignIn({
                   });
                 }}
               >
-                Sign out
+                {intl.formatMessage(messages.settingsIdentitySignOut)}
               </Button>
             </>
           }
@@ -1075,7 +1380,10 @@ function OrganizationSignIn({
   return listed ? (
     content
   ) : (
-    <section className={styles.accounts} aria-label="Accounts">
+    <section
+      className={styles.accounts}
+      aria-label={intl.formatMessage(messages.settingsIdentityAccounts)}
+    >
       <div className={styles.accountList}>
         <AccountCard
           state={state}
@@ -1120,6 +1428,7 @@ function BackupRecovery({
   onRetry(): void;
   finalFocus(): HTMLButtonElement | null;
 }) {
+  const intl = activeIntl();
   const { backup } = identity;
   const [asking, setAsking] = useState(false);
   const action = useRef<HTMLButtonElement>(null);
@@ -1154,12 +1463,12 @@ function BackupRecovery({
   const problem =
     status?.status === "failed" ? BACKUP_FAILURES[status.kind] : undefined;
   const feedback = waiting
-    ? "Back up this key to Builderlab"
+    ? intl.formatMessage(messages.settingsIdentityBackUpToBuilderlab)
     : statusError || accountProblem
-      ? "Backup status unknown"
+      ? intl.formatMessage(messages.settingsIdentityBackupUnknown)
       : status?.status === "waiting"
         ? status.reason === "no_session"
-          ? "Sign in to Builderlab to back up your key"
+          ? intl.formatMessage(messages.settingsIdentitySignInToBuilderlab)
           : BACKUP_FAILURES.not_linked.message.replace(/\.$/, "")
         : problem &&
           ("cause" in problem ? problem.cause : problem.message).replace(
@@ -1263,7 +1572,7 @@ function BackupRecovery({
       )}
       {failure && (
         <p role="alert" className="m-0 text-body-sm text-danger">
-          Couldn’t start the backup. Try signing in again.
+          {intl.formatMessage(messages.settingsIdentityBackupStartFailed)}
         </p>
       )}
       {waiting ? (
@@ -1272,7 +1581,7 @@ function BackupRecovery({
           variant="prominent"
           onClick={() => setAsking(true)}
         >
-          Back up key
+          {intl.formatMessage(messages.settingsIdentityBackUpKey)}
         </Button>
       ) : (
         (busy || retryable) && (
@@ -1282,7 +1591,7 @@ function BackupRecovery({
             disabled={busy}
             onClick={() => void retry()}
           >
-            Retry backup
+            {intl.formatMessage(messages.settingsIdentityRetryBackup)}
           </Button>
         )
       )}

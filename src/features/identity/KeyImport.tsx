@@ -1,4 +1,5 @@
 import { OnboardingBack } from "./OnboardingBack";
+import { richMessage } from "./rich-message";
 import { useId, useRef, useState } from "react";
 import { npubEncode } from "nostr-tools/nip19";
 import { useFileDrop } from "../messages/use-file-drop";
@@ -12,6 +13,85 @@ import styles from "./IdentitySetup.module.css";
 import { classifyKeyImport, readKeyFile } from "./key-import";
 import { OnboardingScreen } from "./OnboardingScreen";
 import { SetupProgress } from "./SetupProgress";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    readFail: {
+      id: "onboarding.keyImport.readFail",
+      defaultMessage: "Couldn’t read that file.",
+    },
+    importFail: {
+      id: "onboarding.keyImport.importFail",
+      defaultMessage: "Couldn’t import this key.",
+    },
+    mismatch: {
+      id: "onboarding.keyImport.mismatch",
+      defaultMessage:
+        "That isn’t the key linked to this account. It expects {key} (the key on your other device).",
+    },
+    encrypted: {
+      id: "onboarding.keyImport.encrypted",
+      defaultMessage:
+        "Password-protected backups aren’t supported here yet. Paste the nsec1 key itself.",
+    },
+    invalid: {
+      id: "onboarding.keyImport.invalid",
+      defaultMessage:
+        "That doesn’t look like a valid nsec. Paste an nsec1 key.",
+    },
+    importing: {
+      id: "onboarding.keyImport.importing",
+      defaultMessage: "Importing your key…",
+    },
+    title: {
+      id: "onboarding.keyImport.title",
+      defaultMessage: "Enter your private key",
+    },
+    intro: {
+      id: "onboarding.keyImport.intro",
+      defaultMessage:
+        "Paste your private key to sign in to Colmenis. You can also select or drop a text file with your key.",
+    },
+    sync: {
+      id: "onboarding.keyImport.sync",
+      defaultMessage:
+        "Colmenis will automatically sync this key with your Builderlab account{kept, select, kept { unless you chose to manage it yourself} other {}}. Block can use that copy to restore your identity, including anywhere else you use it.",
+    },
+    label: {
+      id: "onboarding.keyImport.label",
+      defaultMessage: "Private key (nsec)",
+    },
+    publicIdentity: {
+      id: "onboarding.keyImport.publicIdentity",
+      defaultMessage: "Public identity: {npub}",
+    },
+    hide: {
+      id: "onboarding.keyImport.hide",
+      defaultMessage: "Hide private key",
+    },
+    reveal: {
+      id: "onboarding.keyImport.reveal",
+      defaultMessage: "Reveal private key",
+    },
+    browse: { id: "onboarding.keyImport.browse", defaultMessage: "Browse" },
+    drop: {
+      id: "onboarding.keyImport.drop",
+      defaultMessage: "Drop to use this file.",
+    },
+    lost: { id: "onboarding.keyImport.lost", defaultMessage: "I lost my key" },
+    file: { id: "onboarding.keyImport.file", defaultMessage: "Key file" },
+    submit: {
+      id: "onboarding.keyImport.submit",
+      defaultMessage: "Continue with this key",
+    },
+  }),
+);
+
+/** The key format shown as a hint; a protocol identifier, not text. */
+const NSEC_PLACEHOLDER = "nsec1…";
 
 /**
  * Pause for a key the user already has: paste or type an `nsec1…` key, or
@@ -40,6 +120,7 @@ export function KeyImport({
   /** Rejects with the native refusal, shown under the field. */
   onImport: (nsec: string) => Promise<void>;
 }) {
+  const intl = activeIntl();
   const [text, setText] = useState("");
   const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -63,7 +144,9 @@ export function KeyImport({
       change(await readKeyFile(file));
     } catch (error) {
       setFailure(
-        error instanceof Error ? error.message : "Couldn’t read that file.",
+        error instanceof Error
+          ? error.message
+          : intl.formatMessage(messages.readFail),
       );
     }
   };
@@ -76,7 +159,9 @@ export function KeyImport({
       await onImport(input.nsec);
     } catch (error) {
       setFailure(
-        error instanceof Error ? error.message : "Couldn’t import this key.",
+        error instanceof Error
+          ? error.message
+          : intl.formatMessage(messages.importFail),
       );
     } finally {
       setBusy(false);
@@ -84,26 +169,26 @@ export function KeyImport({
   };
   const message =
     failure ??
-    (mismatch ? (
-      <>
-        That isn’t the key linked to this account. It expects{" "}
-        <code className="select-text break-all font-mono text-mono">
-          {expected}
-        </code>{" "}
-        (the key on your other device).
-      </>
-    ) : input.kind === "encrypted" ? (
-      "Password-protected backups aren’t supported here yet. Paste the nsec1 key itself."
-    ) : input.kind === "invalid" ? (
-      "That doesn’t look like a valid nsec. Paste an nsec1 key."
-    ) : undefined);
+    (mismatch
+      ? richMessage(intl, messages.mismatch, {
+          key: (
+            <code className="select-text break-all font-mono text-mono">
+              {expected}
+            </code>
+          ),
+        })
+      : input.kind === "encrypted"
+        ? intl.formatMessage(messages.encrypted)
+        : input.kind === "invalid"
+          ? intl.formatMessage(messages.invalid)
+          : undefined);
   return (
     <OnboardingScreen
       labelledBy="welcome-title"
       intro={
         busy ? (
           <div className={`${styles.importContent} items-center`}>
-            <SetupProgress label="Importing your key…" />
+            <SetupProgress label={intl.formatMessage(messages.importing)} />
           </div>
         ) : (
           <>
@@ -122,35 +207,31 @@ export function KeyImport({
                 tabIndex={-1}
                 className="text-heading text-standard"
               >
-                Enter your private key
+                {intl.formatMessage(messages.title)}
               </h1>
               <p className="text-body text-subtle">
-                Paste your private key to sign in to Colmenis. You can also
-                select or drop a text file with your key.
+                {intl.formatMessage(messages.intro)}
               </p>
               {automaticBackup && (
                 <p className="text-body-sm text-subtle">
-                  Colmenis will automatically sync this key with your Builderlab
-                  account
-                  {automaticBackup === "kept" &&
-                    " unless you chose to manage it yourself"}
-                  . Block can use that copy to restore your identity, including
-                  anywhere else you use it.
+                  {intl.formatMessage(messages.sync, {
+                    kept: automaticBackup === "kept" ? "kept" : "other",
+                  })}
                 </p>
               )}
               <div className={styles.importForm}>
                 <Field
-                  label="Private key (nsec)"
+                  label={intl.formatMessage(messages.label)}
                   error={message}
                   description={
-                    input.kind === "nsec" && (
-                      <>
-                        Public identity:{" "}
+                    input.kind === "nsec" &&
+                    richMessage(intl, messages.publicIdentity, {
+                      npub: (
                         <code className="select-text break-all font-mono text-mono">
                           {input.npub}
                         </code>
-                      </>
-                    )
+                      ),
+                    })
                   }
                 >
                   <div className="flex items-center gap-3">
@@ -159,11 +240,9 @@ export function KeyImport({
                         trailing={
                           <IconButton
                             type="button"
-                            aria-label={
-                              revealed
-                                ? "Hide private key"
-                                : "Reveal private key"
-                            }
+                            aria-label={intl.formatMessage(
+                              revealed ? messages.hide : messages.reveal,
+                            )}
                             icon={revealed ? <EyeSlashIcon /> : <EyeIcon />}
                             onClick={() => setRevealed(!revealed)}
                           />
@@ -175,7 +254,7 @@ export function KeyImport({
                           autoCorrect="off"
                           autoCapitalize="off"
                           spellCheck={false}
-                          placeholder="nsec1…"
+                          placeholder={NSEC_PLACEHOLDER}
                           value={text}
                           onValueChange={change}
                           autoFocus
@@ -188,21 +267,21 @@ export function KeyImport({
                         size="md"
                         onClick={() => picker.current?.click()}
                       >
-                        Browse
+                        {intl.formatMessage(messages.browse)}
                       </Button>
                     </div>
                   </div>
                 </Field>
                 {dragging && (
                   <p className="m-0 text-body-sm text-subtle">
-                    Drop to use this file.
+                    {intl.formatMessage(messages.drop)}
                   </p>
                 )}
               </div>
               {onLost && (
                 <div className="flex justify-start">
                   <Button variant="link" onClick={onLost}>
-                    I lost my key
+                    {intl.formatMessage(messages.lost)}
                   </Button>
                 </div>
               )}
@@ -213,7 +292,7 @@ export function KeyImport({
               type="file"
               className="sr-only"
               tabIndex={-1}
-              aria-label="Key file"
+              aria-label={intl.formatMessage(messages.file)}
               accept=".txt,.key,text/plain"
               onChange={(event) => {
                 const file = event.target.files?.[0];
@@ -234,7 +313,7 @@ export function KeyImport({
             variant="prominent"
             disabled={!ready}
           >
-            Continue with this key
+            {intl.formatMessage(messages.submit)}
           </Button>
           <OnboardingBack type="button" onClick={onBack} />
         </>

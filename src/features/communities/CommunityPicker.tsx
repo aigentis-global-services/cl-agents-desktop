@@ -68,6 +68,61 @@ import type {
   CommunityUnread,
   CommunityUnreads,
 } from "../notifications/community-unread";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    nav: { id: "onboarding.picker.nav", defaultMessage: "Communities" },
+    personal: {
+      id: "onboarding.picker.personal",
+      defaultMessage: "Personal space",
+    },
+    switcher: {
+      id: "onboarding.picker.switcher",
+      defaultMessage:
+        "Community switcher: {current}{elsewhere, select, true {, unread in other communities} other {}}",
+    },
+    switchCommunity: {
+      id: "onboarding.picker.switchCommunity",
+      defaultMessage: "Switch community",
+    },
+    join: { id: "onboarding.picker.join", defaultMessage: "Join a community" },
+    create: {
+      id: "onboarding.picker.create",
+      defaultMessage: "Create community",
+    },
+    leaveTitle: {
+      id: "onboarding.picker.leaveTitle",
+      defaultMessage: "Leave {name}?",
+    },
+    leaveFailedTitle: {
+      id: "onboarding.picker.leaveFailedTitle",
+      defaultMessage: "Couldn’t leave {name}",
+    },
+    leaveDescription: {
+      id: "onboarding.picker.leaveDescription",
+      defaultMessage:
+        "This sends a leave request to the community’s relay, then removes {name} from this device along with its saved drafts and reading positions. Rejoining may need a new invite.",
+    },
+    removeDescription: {
+      id: "onboarding.picker.removeDescription",
+      defaultMessage:
+        "Its relay didn’t confirm the leave, so you may still be a member. You can remove {name} from this device instead, along with its saved drafts and reading positions. This doesn’t change your membership.",
+    },
+    cancel: { id: "onboarding.picker.cancel", defaultMessage: "Cancel" },
+    leave: { id: "onboarding.picker.leave", defaultMessage: "Leave community" },
+    removeDevice: {
+      id: "onboarding.picker.removeDevice",
+      defaultMessage: "Remove from this device",
+    },
+    shownAs: {
+      id: "onboarding.picker.shownAs",
+      defaultMessage: "Shown as {name} on this device",
+    },
+  }),
+);
 
 const noUnreads: ReadonlyMap<string, CommunityUnread> = new Map();
 
@@ -264,6 +319,7 @@ export function CommunityPicker({
     notify(...departedText(communityActionLabel(membership), result));
     setLeaving(null);
   };
+  const intl = activeIntl();
   const scope = useSyncExternalStore(
     scopes?.subscribe ?? noSubscription,
     () => scopes?.snapshot()[0],
@@ -311,7 +367,10 @@ export function CommunityPicker({
   );
   return (
     <>
-      <nav aria-label="Communities" className={styles.picker}>
+      <nav
+        aria-label={intl.formatMessage(messages.nav)}
+        className={styles.picker}
+      >
         <PopoverRoot
           open={switcherOpen}
           onOpenChange={(next, details) => {
@@ -328,13 +387,20 @@ export function CommunityPicker({
                 size="md"
                 variant="avatar"
                 shape="round"
-                aria-label={`Community switcher: ${active ? communityName(active) : client.memberships.length === 0 ? "Communities" : "Personal space"}${elsewhere ? ", unread in other communities" : ""}`}
+                aria-label={intl.formatMessage(messages.switcher, {
+                  current: active
+                    ? communityName(active)
+                    : client.memberships.length === 0
+                      ? intl.formatMessage(messages.nav)
+                      : intl.formatMessage(messages.personal),
+                  elsewhere: String(elsewhere),
+                })}
                 title={
                   active
                     ? communityName(active)
                     : client.memberships.length === 0
-                      ? "Communities"
-                      : "Personal space"
+                      ? intl.formatMessage(messages.nav)
+                      : intl.formatMessage(messages.personal)
                 }
                 icon={
                   <span className={styles.trigger}>
@@ -359,7 +425,7 @@ export function CommunityPicker({
           />
           <PopoverPopup
             ref={popupRef}
-            aria-label="Switch community"
+            aria-label={intl.formatMessage(messages.switchCommunity)}
             onKeyDown={(event) => {
               if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key))
                 return;
@@ -414,7 +480,7 @@ export function CommunityPicker({
               </section>
             )}
             <NavigationItem
-              label="Personal space"
+              label={intl.formatMessage(messages.personal)}
               selected={client.selected === null}
               aria-current={client.selected === null ? "true" : undefined}
               icon={<GlobeIcon size={20} />}
@@ -520,7 +586,7 @@ export function CommunityPicker({
               )}
             </DndContext>
             <NavigationItem
-              label="Join a community"
+              label={intl.formatMessage(messages.join)}
               icon={<UsersPlusIcon size={20} />}
               onClick={() => {
                 setSwitcherOpen(false);
@@ -530,7 +596,7 @@ export function CommunityPicker({
             />
             {onOpenTarget && hostedAvailable && (
               <NavigationItem
-                label="Create community"
+                label={intl.formatMessage(messages.create)}
                 icon={<PlusIcon size={20} />}
                 onClick={() => {
                   navigated.current = true;
@@ -568,13 +634,21 @@ export function CommunityPicker({
         <AlertDialog
           title={
             leaving.intent === "leave"
-              ? `Leave ${communityDefaultName(leaving.membership)}?`
-              : `Couldn’t leave ${communityDefaultName(leaving.membership)}`
+              ? intl.formatMessage(messages.leaveTitle, {
+                  name: communityDefaultName(leaving.membership),
+                })
+              : intl.formatMessage(messages.leaveFailedTitle, {
+                  name: communityDefaultName(leaving.membership),
+                })
           }
           description={
             leaving.intent === "leave"
-              ? `This sends a leave request to the community’s relay, then removes ${communityDefaultName(leaving.membership)} from this device along with its saved drafts and reading positions. Rejoining may need a new invite.`
-              : `Its relay didn’t confirm the leave, so you may still be a member. You can remove ${communityDefaultName(leaving.membership)} from this device instead, along with its saved drafts and reading positions. This doesn’t change your membership.`
+              ? intl.formatMessage(messages.leaveDescription, {
+                  name: communityDefaultName(leaving.membership),
+                })
+              : intl.formatMessage(messages.removeDescription, {
+                  name: communityDefaultName(leaving.membership),
+                })
           }
           pending={leaving.pending}
           onClose={() => setLeaving(null)}
@@ -587,7 +661,7 @@ export function CommunityPicker({
                 disabled={leaving.pending}
                 onClick={() => setLeaving(null)}
               >
-                Cancel
+                {intl.formatMessage(messages.cancel)}
               </Button>
               <Button
                 variant={
@@ -597,8 +671,8 @@ export function CommunityPicker({
                 onClick={() => void depart()}
               >
                 {leaving.intent === "leave"
-                  ? "Leave community"
-                  : "Remove from this device"}
+                  ? intl.formatMessage(messages.leave)
+                  : intl.formatMessage(messages.removeDevice)}
               </Button>
             </>
           }
@@ -608,7 +682,9 @@ export function CommunityPicker({
               leaving.membership.localName !==
                 communityDefaultName(leaving.membership) && (
                 <p className="text-muted">
-                  Shown as {leaving.membership.localName} on this device
+                  {intl.formatMessage(messages.shownAs, {
+                    name: leaving.membership.localName,
+                  })}
                 </p>
               )}
             <p className="break-all">

@@ -1,6 +1,80 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { BACKUP_FAILURES, type BackupFailureKind } from "./backup-failure";
 import type { Identity } from "./service";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../../i18n/intl";
+import { plain } from "../../i18n/descriptors";
+
+const messages = plain(
+  defineMessages({
+    unavailable: {
+      id: "identity.backupFailure.unavailable",
+      defaultMessage:
+        "Key backup isn’t configured for this build. You can continue without a backup.",
+    },
+    busy: {
+      id: "identity.backupFailure.busy",
+      defaultMessage:
+        "Another backup of this key is in progress. Try again in a moment.",
+    },
+    interrupted: {
+      id: "identity.backupFailure.interrupted",
+      defaultMessage: "The backup was interrupted. Try again.",
+    },
+    timeout: {
+      id: "identity.backupFailure.timeout",
+      defaultMessage:
+        "Builderlab is taking too long to confirm your backup. Try again.",
+    },
+    signed_out: {
+      id: "identity.backupFailure.signedOut",
+      defaultMessage:
+        "Your Builderlab sign-in is no longer valid, so your key wasn’t backed up.",
+    },
+    not_offered: {
+      id: "identity.backupFailure.notOffered",
+      defaultMessage:
+        "Builderlab doesn’t offer key backup for this account yet.",
+    },
+    not_linked: {
+      id: "identity.backupFailure.notLinked",
+      defaultMessage:
+        "This key isn’t linked to your Builderlab account yet, so it can’t be backed up.",
+    },
+    other_key_linked: {
+      id: "identity.backupFailure.otherKeyLinked",
+      defaultMessage:
+        "Your Builderlab account is linked to a different key, so this one can’t be backed up. This key may also be refused when you use this Builderlab account to sign in to a community.",
+    },
+    invalid_service: {
+      id: "identity.backupFailure.invalidService",
+      defaultMessage:
+        "Colmenis couldn’t verify Builderlab’s backup service, so your key wasn’t sent.",
+    },
+    refused: {
+      id: "identity.backupFailure.refused",
+      defaultMessage: "Builderlab refused this backup.",
+    },
+    unreachable: {
+      id: "identity.backupFailure.unreachable",
+      defaultMessage:
+        "Couldn’t reach Builderlab to back up your key. Check your connection and try again.",
+    },
+    unconfirmed: {
+      id: "identity.backupFailure.unconfirmed",
+      defaultMessage: "Builderlab couldn’t confirm your backup. Try again.",
+    },
+    storage: {
+      id: "identity.backupFailure.storage",
+      defaultMessage:
+        "Colmenis couldn’t save backup progress on this device. Try again.",
+    },
+    unknown: {
+      id: "identity.backupFailure.unknown",
+      defaultMessage: "Your key wasn’t backed up.",
+    },
+  }),
+);
 
 type Send = <T>(command: string, args?: Record<string, unknown>) => Promise<T>;
 
@@ -110,6 +184,10 @@ export function createBackupStatus(send: Send = invoke) {
   };
 }
 
+/** The table's copy for `kind` in the UI language. */
+const failureMessage = (kind: BackupFailureKind) =>
+  activeIntl().formatMessage(messages[kind]);
+
 /** A first-run backup that did not complete, with the table's copy as its
  * message. `retryable` is the table's unless the step's own Try again does
  * more than repeat the pass, as signing in again does. */
@@ -120,7 +198,7 @@ export class BackupError extends Error {
     kind: BackupFailureKind,
     retryable: boolean = BACKUP_FAILURES[kind].retryable,
   ) {
-    super(BACKUP_FAILURES[kind].message);
+    super(failureMessage(kind));
     this.name = "BackupError";
     this.kind = kind;
     this.retryable = retryable;

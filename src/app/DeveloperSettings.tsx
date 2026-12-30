@@ -1,4 +1,6 @@
 import styles from "./DeveloperSettings.module.css";
+import { formatNumber } from "../i18n/format";
+import { useActiveLocale } from "../i18n/locale";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
 import { Header, InlineHeader } from "../shared/design-system/ui/Header";
 import { PreferenceRow } from "../shared/design-system/ui/PreferenceRow";
@@ -20,14 +22,143 @@ import {
   subscribeImportScenario,
   type ImportScenario,
 } from "../features/developer/agent-import-scenario";
+import { defineMessages } from "react-intl";
+import { activeIntl } from "../i18n/intl";
+import { plain } from "../i18n/descriptors";
 
-const IMPORT_SCENARIOS: readonly { value: ImportScenario; label: string }[] = [
-  { value: "off", label: "Real data" },
-  { value: "none", label: "Nothing to import" },
-  { value: "both", label: "Other communities and old Colmenis" },
-  { value: "communities", label: "Other communities only" },
-  { value: "old", label: "Colmenis (Legacy) only" },
-];
+const messages = plain(
+  defineMessages({
+    settingsDeveloperReal: {
+      id: "settings.developer.real",
+      defaultMessage: "Real data",
+    },
+    settingsDeveloperNone: {
+      id: "settings.developer.none",
+      defaultMessage: "Nothing to import",
+    },
+    settingsDeveloperBoth: {
+      id: "settings.developer.both",
+      defaultMessage: "Other communities and old Colmenis",
+    },
+    settingsDeveloperCommunities: {
+      id: "settings.developer.communities",
+      defaultMessage: "Other communities only",
+    },
+    settingsDeveloperOld: {
+      id: "settings.developer.old",
+      defaultMessage: "Colmenis (Legacy) only",
+    },
+    settingsDeveloperRuntimeRequires: {
+      id: "settings.developer.runtimeRequires",
+      defaultMessage: "Runtime settings require the local development server.",
+    },
+    settingsDeveloperLevelFailed: {
+      id: "settings.developer.levelFailed",
+      defaultMessage: "Log level wasn’t saved. Try again.",
+    },
+    settingsDeveloperTitle: {
+      id: "settings.developer.title",
+      defaultMessage: "Developer",
+    },
+    settingsDeveloperSubtitle: {
+      id: "settings.developer.subtitle",
+      defaultMessage: "Activity and diagnostics for this session.",
+    },
+    settingsDeveloperBroker: {
+      id: "settings.developer.broker",
+      defaultMessage: "Broker activity",
+    },
+    settingsDeveloperBrokerSubtitle: {
+      id: "settings.developer.brokerSubtitle",
+      defaultMessage:
+        "Running totals from the local relay broker. Updates every 5 seconds.",
+    },
+    settingsDeveloperQueries: {
+      id: "settings.developer.queries",
+      defaultMessage: "Queries",
+    },
+    settingsDeveloperErrors: {
+      id: "settings.developer.errors",
+      defaultMessage: "Errors",
+    },
+    settingsDeveloperMedia: {
+      id: "settings.developer.media",
+      defaultMessage: "Media",
+    },
+    settingsDeveloperConnections: {
+      id: "settings.developer.connections",
+      defaultMessage: "Connections",
+    },
+    settingsDeveloperBrokerUnavailable: {
+      id: "settings.developer.brokerUnavailable",
+      defaultMessage:
+        "Broker stats aren’t available. Start the development relay broker on this origin to view them.",
+    },
+    settingsDeveloperRuntime: {
+      id: "settings.developer.runtime",
+      defaultMessage: "Runtime settings",
+    },
+    settingsDeveloperLogLevel: {
+      id: "settings.developer.logLevel",
+      defaultMessage: "Log level",
+    },
+    settingsDeveloperLogLevelDescription: {
+      id: "settings.developer.logLevelDescription",
+      defaultMessage:
+        "Saved for this worktree, including browser relay diagnostics.",
+    },
+    settingsDeveloperLevels: {
+      id: "settings.developer.levels",
+      defaultMessage:
+        "Info shows lifecycle messages; Debug shows every broker HTTP request and relay WebSocket frame; Trace adds safe protocol metadata. Message bodies and credentials are never included.",
+    },
+    settingsDeveloperImport: {
+      id: "settings.developer.import",
+      defaultMessage: "Agent import",
+    },
+    settingsDeveloperImportSubtitle: {
+      id: "settings.developer.importSubtitle",
+      defaultMessage:
+        "Simulated findings leave agents unchanged. Real data uses actual imports, even when shown as a new community.",
+    },
+    settingsDeveloperImportFinds: {
+      id: "settings.developer.importFinds",
+      defaultMessage: "What Import finds",
+    },
+    settingsDeveloperNewCommunity: {
+      id: "settings.developer.newCommunity",
+      defaultMessage: "Show as a new community",
+    },
+    settingsDeveloperNewCommunityDescription: {
+      id: "settings.developer.newCommunityDescription",
+      defaultMessage:
+        "The Agents page shows no agents or teams here, as a first visit would.",
+    },
+  }),
+);
+
+const importScenarios = (): readonly {
+  value: ImportScenario;
+  label: string;
+}[] => {
+  const intl = activeIntl();
+  return [
+    { value: "off", label: intl.formatMessage(messages.settingsDeveloperReal) },
+    {
+      value: "none",
+      label: intl.formatMessage(messages.settingsDeveloperNone),
+    },
+    {
+      value: "both",
+      label: intl.formatMessage(messages.settingsDeveloperBoth),
+    },
+    {
+      value: "communities",
+      label: intl.formatMessage(messages.settingsDeveloperCommunities),
+    },
+    { value: "old", label: intl.formatMessage(messages.settingsDeveloperOld) },
+  ];
+};
 
 type BrokerStats = {
   queries: number;
@@ -51,6 +182,8 @@ async function fetchStats(): Promise<BrokerStats | undefined> {
 }
 
 export function DeveloperSettings() {
+  useActiveLocale();
+  const intl = activeIntl();
   const level = useSyncExternalStore(subscribeLogLevel, logLevel);
   const scenario = useSyncExternalStore(
     subscribeImportScenario,
@@ -68,7 +201,9 @@ export function DeveloperSettings() {
       .catch(() => {
         if (alive)
           setSettingsError(
-            "Runtime settings require the local development server.",
+            activeIntl().formatMessage(
+              messages.settingsDeveloperRuntimeRequires,
+            ),
           );
       });
     return () => {
@@ -82,7 +217,9 @@ export function DeveloperSettings() {
     try {
       await developerSettings(value);
     } catch {
-      setSettingsError("Log level wasn’t saved. Try again.");
+      setSettingsError(
+        intl.formatMessage(messages.settingsDeveloperLevelFailed),
+      );
     } finally {
       setSaving(false);
     }
@@ -109,40 +246,57 @@ export function DeveloperSettings() {
     <section aria-labelledby="developer-settings-title">
       <Header
         id="developer-settings-title"
-        title="Developer"
-        subtitle="Activity and diagnostics for this session."
+        title={intl.formatMessage(messages.settingsDeveloperTitle)}
+        subtitle={intl.formatMessage(messages.settingsDeveloperSubtitle)}
       />
       <div className="grid grid-cols-1 gap-section-gap">
         {brokerAvailable && (
           <section aria-labelledby="broker-activity-title">
             <InlineHeader
               id="broker-activity-title"
-              title="Broker activity"
-              subtitle="Running totals from the local relay broker. Updates every 5 seconds."
+              title={intl.formatMessage(messages.settingsDeveloperBroker)}
+              subtitle={intl.formatMessage(
+                messages.settingsDeveloperBrokerSubtitle,
+              )}
             />
             <SettingsGroup layout="form">
               {stats ? (
                 <dl className={styles.metrics}>
                   {(
                     [
-                      ["Queries", stats.queries],
-                      ["Errors", stats.errors],
-                      ["Media", stats.media],
-                      ["Connections", stats.connects],
+                      [
+                        intl.formatMessage(messages.settingsDeveloperQueries),
+                        stats.queries,
+                      ],
+                      [
+                        intl.formatMessage(messages.settingsDeveloperErrors),
+                        stats.errors,
+                      ],
+                      [
+                        intl.formatMessage(messages.settingsDeveloperMedia),
+                        stats.media,
+                      ],
+                      [
+                        intl.formatMessage(
+                          messages.settingsDeveloperConnections,
+                        ),
+                        stats.connects,
+                      ],
                     ] as const
                   ).map(([label, value]) => (
                     <div key={label}>
                       <dt className="text-body-sm text-muted">{label}</dt>
                       <dd className="m-0 text-heading tabular-nums">
-                        {Number.isFinite(value) ? value.toLocaleString() : "–"}
+                        {Number.isFinite(value) ? formatNumber(value) : "–"}
                       </dd>
                     </div>
                   ))}
                 </dl>
               ) : (
                 <p role="status" className="m-0 text-body-sm text-muted">
-                  Broker stats aren’t available. Start the development relay
-                  broker on this origin to view them.
+                  {intl.formatMessage(
+                    messages.settingsDeveloperBrokerUnavailable,
+                  )}
                 </p>
               )}
             </SettingsGroup>
@@ -150,14 +304,18 @@ export function DeveloperSettings() {
         )}
         {clientMetrics.enabled && <ClientMetricsPanel />}
         <div className="space-y-2">
-          <InlineHeader title="Runtime settings" />
+          <InlineHeader
+            title={intl.formatMessage(messages.settingsDeveloperRuntime)}
+          />
           <SettingsGroup layout="form">
             <PreferenceRow
-              title="Log level"
-              subtitle="Saved for this worktree, including browser relay diagnostics."
+              title={intl.formatMessage(messages.settingsDeveloperLogLevel)}
+              subtitle={intl.formatMessage(
+                messages.settingsDeveloperLogLevelDescription,
+              )}
               trailing={
                 <Select
-                  label="Log level"
+                  label={intl.formatMessage(messages.settingsDeveloperLogLevel)}
                   variant="compact"
                   value={level}
                   disabled={!settingsReady || saving}
@@ -175,9 +333,7 @@ export function DeveloperSettings() {
               }
             />
             <p className="m-0 text-body-sm text-subtle">
-              Info shows lifecycle messages; Debug shows every broker HTTP
-              request and relay WebSocket frame; Trace adds safe protocol
-              metadata. Message bodies and credentials are never included.
+              {intl.formatMessage(messages.settingsDeveloperLevels)}
             </p>
             {settingsError && (
               <p role="alert" className="m-0 text-body-sm text-muted">
@@ -188,30 +344,36 @@ export function DeveloperSettings() {
         </div>
         <div className="space-y-2">
           <InlineHeader
-            title="Agent import"
-            subtitle="Simulated findings leave agents unchanged. Real data uses actual imports, even when shown as a new community."
+            title={intl.formatMessage(messages.settingsDeveloperImport)}
+            subtitle={intl.formatMessage(
+              messages.settingsDeveloperImportSubtitle,
+            )}
           />
           <SettingsGroup layout="form">
             <PreferenceRow
-              title="What Import finds"
+              title={intl.formatMessage(messages.settingsDeveloperImportFinds)}
               trailing={
                 <Select
-                  label="What Import finds"
+                  label={intl.formatMessage(
+                    messages.settingsDeveloperImportFinds,
+                  )}
                   variant="compact"
                   value={scenario.scenario}
                   onValueChange={(value) => {
-                    const next = IMPORT_SCENARIOS.find(
+                    const next = importScenarios().find(
                       (item) => item.value === value,
                     );
                     if (next) setImportScenario({ scenario: next.value });
                   }}
-                  groups={[{ label: "", options: [...IMPORT_SCENARIOS] }]}
+                  groups={[{ label: "", options: [...importScenarios()] }]}
                 />
               }
             />
             <SwitchPreferenceRow
-              label="Show as a new community"
-              description="The Agents page shows no agents or teams here, as a first visit would."
+              label={intl.formatMessage(messages.settingsDeveloperNewCommunity)}
+              description={intl.formatMessage(
+                messages.settingsDeveloperNewCommunityDescription,
+              )}
               checked={scenario.empty}
               onCheckedChange={(empty) => setImportScenario({ empty })}
             />
