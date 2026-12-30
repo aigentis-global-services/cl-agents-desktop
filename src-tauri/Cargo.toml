@@ -127,7 +127,7 @@ windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Globali
 [target.'cfg(target_os = "linux")'.dependencies]
 # Deep-link 2.6.2 requires rust-ini's two-field ParseOption from 0.21.1.
 rust-ini = "=0.21.1"
-zbus = { version = "=5.19.0", default-features = false, features = ["async-io"] }
+zbus = { version = "=5.19.2", default-features = false, features = ["async-io"] }
 futures-lite = "=2.6.1"
 gtk = "0.18"
 webkit2gtk = "=2.0.2"
