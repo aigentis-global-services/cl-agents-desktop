@@ -38,11 +38,6 @@ ignore = [
     # or keychain access until restart. We ship macOS and Windows only. Ported
     # from upstream 36a31b81e. Remove when zbus >= 6.9 is adopted.
     { id = "RUSTSEC-2026-0724", reason = "zbus 5 Linux session-bus denial of service; Linux not shipped; remove when zbus >= 6.9 is adopted" },
-    # zbus 5.19 / zvariant 5.15 (2026-12-29): a D-Bus peer can exhaust memory or
-    # drop the bus connection. Same Linux-only path as RUSTSEC-2026-0724; we ship
-    # macOS and Windows only. Remove when zbus and zvariant are bumped.
-    { id = "RUSTSEC-2026-0740", reason = "zbus 5 D-Bus message handling; Linux only, not shipped; remove when zbus is bumped" },
-    { id = "RUSTSEC-2026-0741", reason = "zvariant 5 Value deserialization; Linux D-Bus only, not shipped; remove when zvariant >= 5.15.2" },
     # mach 0.1.2/0.3.2 — unmaintained, not vulnerable. macOS only: user-idle 0.6
     # → mach, and user-idle → IOKit-sys/CoreFoundation-sys → mach.
     # Remove when user-idle moves to mach2 or colmenis-app replaces user-idle.
