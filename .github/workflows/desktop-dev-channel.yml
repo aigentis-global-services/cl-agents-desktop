@@ -51,7 +51,7 @@ env:
   COLMENIS_NSEC_BACKUP_NAMESPACE: buzz
   COLMENIS_NSEC_BACKUP_CONSENT: managed
   COLMENIS_KEYCHAIN_PREFIX: com.colmenis.desktop.pilot
-  # The language choice is on in dev builds until the core flows are translated.
+  # Spanish and the language choice ship in every build (COL-499, ADR D116).
   COLMENIS_LOCALIZATION: "1"
   CARGO_TERM_COLOR: always
   CI: "true"

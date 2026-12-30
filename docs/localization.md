@@ -8,7 +8,8 @@ Spanish is a translation. The UI language is a per-device setting.
 The **Language** setting (System, Español, English) and following the device
 language are off unless the build sets `COLMENIS_LOCALIZATION=1` (see
 [configuration](configuration.md)). Off, the UI is English and offers no choice,
-as before. The dev channel builds turn it on. To try it locally, put
+as before. Every release, candidate and dev channel build turns it on; tests
+and local runs keep it off unless set. To try it locally, put
 `COLMENIS_LOCALIZATION=1` in `.env.local` and restart the dev server.
 
 System resolves the device languages in order: the first one that is Spanish or
