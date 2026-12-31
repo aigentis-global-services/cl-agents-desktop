@@ -124,7 +124,8 @@ const messages = plain(
     },
     deletionDisabled: {
       id: "builderlabAgents.client.deletionDisabled",
-      defaultMessage: "Agent deletion is disabled on this server.",
+      defaultMessage:
+        "This agent is suspended. Ask your organization administrator to delete it.",
     },
     deletionNotConfirmed: {
       id: "builderlabAgents.client.deletionNotConfirmed",
@@ -136,7 +137,8 @@ const messages = plain(
     },
     creationDisabled: {
       id: "builderlabAgents.client.creationDisabled",
-      defaultMessage: "Agent creation is disabled on this server.",
+      defaultMessage:
+        "Agents can't be created in this community right now. Check that the right community is selected, or ask your administrator.",
     },
     finishSetupFirst: {
       id: "builderlabAgents.client.finishSetupFirst",
@@ -145,12 +147,13 @@ const messages = plain(
     },
     limitReached: {
       id: "builderlabAgents.client.limitReached",
-      defaultMessage: "Your remote agent limit has been reached.",
+      defaultMessage:
+        "Your organization's or community's agent limit has been reached.",
     },
     nameConflict: {
       id: "builderlabAgents.client.nameConflict",
       defaultMessage:
-        "This creation request conflicts with another agent name.",
+        "You already have an agent with that name in this community. Choose another name.",
     },
     creationNotConfirmed: {
       id: "builderlabAgents.client.creationNotConfirmed",
@@ -179,6 +182,49 @@ const messages = plain(
       id: "builderlabAgents.client.pubkeyAlreadyBound",
       defaultMessage:
         "This Colmenis identity is linked to a different Builderlab account.",
+    },
+    refusedBindingMismatch: {
+      id: "builderlabAgents.client.refusedBindingMismatch",
+      defaultMessage:
+        "Your Colmenis identity isn't the one linked to your Builderlab account.",
+    },
+    refusedCommunityMismatch: {
+      id: "builderlabAgents.client.refusedCommunityMismatch",
+      defaultMessage: "This agent is set up in another community.",
+    },
+    refusedInvalidProof: {
+      id: "builderlabAgents.client.refusedInvalidProof",
+      defaultMessage:
+        "Builderlab couldn't verify your authorization for this agent. Retry setup.",
+    },
+    refusedInvalidRequest: {
+      id: "builderlabAgents.client.refusedInvalidRequest",
+      defaultMessage:
+        "Builderlab didn't accept the request. Check the values and try again.",
+    },
+    refusedInvalidState: {
+      id: "builderlabAgents.client.refusedInvalidState",
+      defaultMessage:
+        "This can't be done while the agent is in its current state.",
+    },
+    refusedNotFound: {
+      id: "builderlabAgents.client.refusedNotFound",
+      defaultMessage: "This agent no longer exists in your Builderlab account.",
+    },
+    refusedOwner: {
+      id: "builderlabAgents.client.refusedOwner",
+      defaultMessage:
+        "Builderlab refused to give this agent access on your behalf. Ask your administrator, then retry setup.",
+    },
+    refusedRequestReused: {
+      id: "builderlabAgents.client.refusedRequestReused",
+      defaultMessage:
+        "This creation request was already used with other details. Try again.",
+    },
+    refusedSharingDisabled: {
+      id: "builderlabAgents.client.refusedSharingDisabled",
+      defaultMessage:
+        "Sharing agents with others is turned off on this server.",
     },
     requestFailed: {
       id: "builderlabAgents.client.requestFailed",
@@ -415,6 +461,37 @@ const linkError = (code: string): string | undefined => {
   return undefined;
 };
 
+/** Why the runtime refused a remote agent request (400, 404 or 409), by
+ * `error.code`. The server's own text is never shown: it may name internals. */
+const agentError = (code: string): string | undefined => {
+  const intl = activeIntl();
+  switch (code) {
+    case "invalid_request":
+      return intl.formatMessage(messages.refusedInvalidRequest);
+    case "invalid_proof":
+      return intl.formatMessage(messages.refusedInvalidProof);
+    case "not_found":
+      return intl.formatMessage(messages.refusedNotFound);
+    case "idempotency_key_reused":
+      return intl.formatMessage(messages.refusedRequestReused);
+    case "binding_mismatch":
+      return intl.formatMessage(messages.refusedBindingMismatch);
+    case "owner_refused":
+      return intl.formatMessage(messages.refusedOwner);
+    case "community_mismatch":
+      return intl.formatMessage(messages.refusedCommunityMismatch);
+    case "invalid_state":
+      return intl.formatMessage(messages.refusedInvalidState);
+    case "sharing_disabled":
+      return intl.formatMessage(messages.refusedSharingDisabled);
+    case "model_not_offered":
+    case "name_conflict":
+      return draftErrorMessage(409, code);
+    default:
+      return undefined;
+  }
+};
+
 // Sign-in and the activation guard can overlap, also through different clients
 // of one sign-in; they share one binding attempt.
 const linking = new WeakMap<Credential, Promise<void>>();
@@ -582,15 +659,20 @@ export function createAgentClient(
         ...(code ? { code } : {}),
       });
     }
-    if (response.status < 200 || response.status >= 300)
+    if (response.status < 200 || response.status >= 300) {
+      const code = [400, 404, 409].includes(response.status)
+        ? errorCode(response.body)
+        : undefined;
       throw Object.assign(
         new Error(
-          activeIntl().formatMessage(messages.requestFailed, {
-            status: response.status,
-          }),
+          (code && agentError(code)) ||
+            activeIntl().formatMessage(messages.requestFailed, {
+              status: response.status,
+            }),
         ),
-        { status: response.status },
+        { status: response.status, ...(code ? { code } : {}) },
       );
+    }
     try {
       const result = JSON.parse(response.body);
       if (!result || typeof result !== "object" || Array.isArray(result))

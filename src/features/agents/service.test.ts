@@ -16442,17 +16442,18 @@ it("deletes an unfinished setup with no profile without archiving it, but not on
   expect(service.find(hostedKey)).toBeUndefined();
 });
 
-it("never skips the archive of a finished hosted agent with no profile", async () => {
+it("deletes a finished hosted agent whose profile isn't published yet", async () => {
   const { service, plugin, archives } = await setup();
   const { type, remote } = cloud();
   plugin.agents.register(type);
   await service.create({ type: "example/cloud", name: "Sky" });
-  archives.request.mockRejectedValueOnce(new UnattestedProfile(true));
-  await expect(service.remove(hostedKey)).rejects.toThrow(
-    "Sky wasn't deleted: this community archives it only when its profile names you as its owner",
-  );
-  expect(remote.remove).not.toHaveBeenCalled();
-  expect(service.find(hostedKey)?.place).toBe("hosted");
+  // Once before its provider removes it, once before its record goes.
+  archives.request
+    .mockRejectedValueOnce(new UnattestedProfile(true))
+    .mockRejectedValueOnce(new UnattestedProfile(true));
+  await service.remove(hostedKey);
+  expect(remote.remove).toHaveBeenCalledTimes(1);
+  expect(service.find(hostedKey)).toBeUndefined();
 });
 
 it("deletes a hosted agent from its provider, then from its community", async () => {
@@ -16499,7 +16500,7 @@ it("deletes a hosted agent from its provider, then from its community", async ()
     hostedKey,
     expect.any(AbortSignal),
     { issue: authorize },
-    false,
+    true,
   );
   expect(archives.refresh).toHaveBeenCalled();
   expect(archives.request).not.toHaveBeenCalled();

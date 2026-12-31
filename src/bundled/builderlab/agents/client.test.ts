@@ -359,6 +359,42 @@ it.each([401, 403, 500])(
     expect(h.session.snapshot().status).toBe("signed-in");
   },
 );
+it.each([
+  [400, "invalid_proof", "couldn't verify your authorization"],
+  [404, "not_found", "no longer exists"],
+  [409, "owner_refused", "refused to give this agent access"],
+  [409, "model_not_offered", "does not offer"],
+  [409, "name_conflict", "already has this name"],
+  [409, "invalid_state", "current state"],
+  [409, "a_code_from_the_future", "HTTP 409"],
+])(
+  "explains a %s %s refusal without the server's text",
+  async (status, code, text) => {
+    const h = await fixture();
+    vi.mocked(h.host.request).mockResolvedValueOnce(
+      response({ error: { code, message: "private-secret" } }, status),
+    );
+    const error = await h.client
+      .updateProfile(
+        { pubkey: row.agent_pubkey, community: "wss://a", name: "Helper" },
+        h.signal,
+      )
+      .catch((error: Error) => error);
+    expect(error).toMatchObject({
+      status,
+      code,
+      message: expect.stringContaining(text),
+    });
+    expect(String(error)).not.toContain("private-secret");
+  },
+);
+it("says a suspended agent is for an administrator to delete", async () => {
+  const h = await fixture();
+  vi.mocked(h.host.request).mockResolvedValueOnce(response({ status: 2 }));
+  await expect(h.client.delete({ id: "agent-1" }, h.signal)).rejects.toThrow(
+    "administrator",
+  );
+});
 it.each(["sign-out", "new-login", "cancel", "dispose"])(
   "discards a held result after %s",
   async (action) => {
@@ -609,7 +645,7 @@ it("deletes through the configured authenticated host", async () => {
 });
 it.each([
   [3, undefined],
-  ["DELETE_AGENT_STATUS_DISABLED", "disabled"],
+  ["DELETE_AGENT_STATUS_DISABLED", "suspended"],
   [0, "not confirmed"],
 ])("handles deletion status %s", async (status, error) => {
   const h = await fixture();
@@ -958,7 +994,7 @@ it.each([2, 3, 4, 5, "REGISTER_AGENT_STATUS_TOO_MANY_AGENTS"])(
     vi.mocked(h.host.request).mockResolvedValueOnce(response({ status }));
     await expect(
       h.client.register("Helper", h.signal, h.retain),
-    ).rejects.toThrow(/disabled|setup|limit|conflicts/);
+    ).rejects.toThrow(/can't be created|setup|limit|already have/);
     vi.mocked(h.host.request).mockResolvedValueOnce(
       response({
         status: 1,
