@@ -119,6 +119,12 @@ export async function buildApp(
           : {}),
         ...(developmentReact ? { "import.meta.env.DEV": "true" } : {}),
         "import.meta.env.VITE_COLMENIS_LIVE": '"1"',
+        // The screenshot capture (tests/screenshots) offers the Spanish UI.
+        // An environment switch: specs that declare this build's options
+        // themselves need no new one.
+        ...(process.env.COLMENIS_FIXTURE_LOCALIZATION === "1"
+          ? { "import.meta.env.VITE_COLMENIS_LOCALIZATION": '"1"' }
+          : {}),
         // Journeys exercise local harnesses, which a build leaves off by default.
         "import.meta.env.VITE_COLMENIS_LOCAL_AGENTS": '"1"',
         "import.meta.env.VITE_COLMENIS_TEST_DIAGNOSTICS": diagnostics

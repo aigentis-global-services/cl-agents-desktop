@@ -58,6 +58,8 @@ const inheritedModel = new URLSearchParams(location.search).get(
 const saveFooter = new URLSearchParams(location.search).has("saveFooter");
 const instructions = new URLSearchParams(location.search).get("instructions");
 const memoryLabel = new URLSearchParams(location.search).get("memoryLabel");
+const agentNames = new URLSearchParams(location.search).get("names");
+const typeTitle = new URLSearchParams(location.search).get("typeTitle");
 
 function Settings({
   agent,
@@ -100,8 +102,8 @@ const type: RegisteredAgentType = {
   pluginId: "fixture",
   revision: "1",
   id: "agent",
-  title: "Fixture",
-  description: "Fixture agent",
+  title: typeTitle ?? "Fixture",
+  description: typeTitle ?? "Fixture agent",
   defaults: () => ({ config: {} }),
   ...(saveFooter || new URLSearchParams(location.search).has("settingsRecovery")
     ? {
@@ -333,7 +335,7 @@ let snapshot = {
         },
       ]
     : [],
-  agents: ["Ada", "Bo", "Cy"].map(
+  agents: (agentNames?.split(",") ?? ["Ada", "Bo", "Cy"]).map(
     (name, index) =>
       ({
         pubkey: String(index + 1).repeat(64),

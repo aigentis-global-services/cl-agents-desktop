@@ -103,6 +103,8 @@ export const test = base.extend({
   // Saved communities. Each connected one holds a live stream, and this
   // harness serves them all over one HTTP/1.1 origin; the native app does not.
   savedCommunities: [["primary", "secondary"], { option: true }],
+  // The viewer's published name.
+  viewerName: ["Fixture Reader", { option: true }],
   dmLabels: [false, { option: true }],
   // DM id -> its other members: indexes into the peer keys, or hex pubkeys.
   dmMembers: [{}, { option: true }],
@@ -204,6 +206,7 @@ export const test = base.extend({
       largeSidebar,
       iconCongestion,
       savedCommunities,
+      viewerName,
       dmLabels,
       dmMembers,
       agentPeers,
@@ -297,7 +300,7 @@ export const test = base.extend({
           0,
           [],
           JSON.stringify({
-            name: "Fixture Reader",
+            name: viewerName,
             picture: profilePicture,
             ...(profileTimeZone === null ? {} : { tz: profileTimeZone }),
           }),
@@ -2938,6 +2941,26 @@ export const test = base.extend({
           };
         },
         presenceThread,
+        // Serve `replies` as the thread of `root`, with its relay summary.
+        seedThread(channel, root, replies) {
+          threadReplies.set(root.id, replies);
+          threadSummaries.push(
+            sign(
+              39005,
+              [
+                ["h", channel],
+                ["e", root.id],
+                ["d", root.id],
+              ],
+              JSON.stringify({
+                reply_count: replies.length,
+                participants: [...new Set(replies.map((r) => r.pubkey))],
+              }),
+              relayKey,
+              root.created_at,
+            ),
+          );
+        },
         inboxWindow,
         inboxDmAnchor,
         deleteInboxAnchor(event) {
