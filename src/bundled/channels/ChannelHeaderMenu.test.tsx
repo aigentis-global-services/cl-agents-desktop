@@ -14,6 +14,8 @@ import {
   type ChannelMenuSurface,
 } from "../../features/channel-navigation/ChannelNavigationState";
 import { MenuItem } from "../../shared/design-system/ui/Menu";
+import { ChannelLinksContext } from "../../features/channel-links/react";
+import type { RegisteredChannelLinkSource } from "../../features/channel-links/service";
 import type { RegisteredPanel } from "../../features/panels/service";
 import type { RelayData } from "../../features/relay/service";
 
@@ -405,3 +407,48 @@ it.each([true, false])(
     expect(h.run).not.toHaveBeenCalled();
   },
 );
+
+it("offers to share a channel with another community to its owner, where links are served", async () => {
+  const source = {
+    id: "test",
+    key: "test/test",
+    pluginId: "test",
+    revision: "1",
+    subscribe: () => () => {},
+    available: () => true,
+    RequestLink: ({ communityUrl, channelId }) => (
+      <div role="dialog">
+        {communityUrl} {channelId}
+      </div>
+    ),
+  } satisfies RegisteredChannelLinkSource;
+  const service = { snapshot: () => sources, subscribe: () => () => {} };
+  const sources = [source];
+  const trigger = createRef<HTMLButtonElement>();
+  render(
+    <ChannelLinksContext.Provider value={service}>
+      <ChannelHeaderMenu
+        channel={channel}
+        session={
+          {
+            scope: `https://acme.relay.example:${viewer}`,
+            viewer,
+          } as unknown as RelaySession
+        }
+        trigger={trigger}
+        openDetails={() => {}}
+      />
+    </ChannelLinksContext.Provider>,
+  );
+  await userEvent.click(
+    screen.getByRole("button", { name: "Channel actions" }),
+  );
+  await userEvent.click(
+    await screen.findByRole("menuitem", {
+      name: "Share with another community…",
+    }),
+  );
+  expect(await screen.findByRole("dialog")).toHaveTextContent(
+    `https://acme.relay.example ${channel.id}`,
+  );
+});

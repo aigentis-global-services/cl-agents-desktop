@@ -9,7 +9,15 @@ import {
   useChannelNavigation,
   type ChannelMenuSurface,
 } from "../../features/channel-navigation/ChannelNavigationState";
-import { DotsThreeIcon, InfoIcon } from "../../shared/design-system/icons";
+import {
+  DotsThreeIcon,
+  InfoIcon,
+  LinkIcon,
+} from "../../shared/design-system/icons";
+import { useChannelLinkSource } from "../../features/channel-links/react";
+import { shareText } from "../../features/channel-links/menu-text";
+import { splitPartition } from "../../features/relay/partition";
+import { activeIntl } from "../../i18n/intl";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import {
   MenuRoot,
@@ -56,6 +64,18 @@ export function ChannelHeaderMenu({
   const [open, setOpen] = useState(false);
   const finalFocus = useRef<(() => HTMLElement | false) | undefined>(undefined);
   const handoff = useChannelNavigation();
+  // A channel owner or admin may ask another community to join it, where
+  // the channel can be linked.
+  const links = useChannelLinkSource();
+  const [sharing, setSharing] = useState(false);
+  const community = links && splitPartition(session.scope ?? "");
+  const shareable =
+    !!community &&
+    !!channel &&
+    (channel.channelType === "stream" || channel.channelType === "forum") &&
+    (channel.viewerRole === "owner" || channel.viewerRole === "admin") &&
+    !channel.archived &&
+    !channel.cached;
   const readAction = useChannelReadAction();
   const origin = trigger.current;
   const surface: ChannelMenuSurface = {
@@ -109,6 +129,14 @@ export function ChannelHeaderMenu({
         </MenuIcon>
         {t(m["headerMenu.details"])}
       </MenuItem>
+      {shareable && (
+        <MenuItem onClick={() => setSharing(true)}>
+          <MenuIcon>
+            <LinkIcon size={16} />
+          </MenuIcon>
+          {activeIntl().formatMessage(shareText.menu)}
+        </MenuItem>
+      )}
       {afterDetails?.(surface.close)}
       {menuPanels?.map((panel) => (
         <MenuItem key={panel.key} onClick={() => openMenuPanel?.(panel)}>
@@ -128,7 +156,15 @@ export function ChannelHeaderMenu({
       {lifecycle}
     </MenuPopup>
   );
-  return (
+  const dialog = sharing && shareable && links && community && channel && (
+    <links.RequestLink
+      communityUrl={community.communityOrigin}
+      channelId={channel.id}
+      channelName={channel.name}
+      onClose={() => setSharing(false)}
+    />
+  );
+  const menu = (
     <MenuRoot
       open={open}
       onOpenChange={(next) => {
@@ -174,6 +210,12 @@ export function ChannelHeaderMenu({
         ) : null,
       )}
     </MenuRoot>
+  );
+  return (
+    <>
+      {menu}
+      {dialog}
+    </>
   );
 }
 

@@ -47,6 +47,10 @@ const messages = plain(
       id: "errors.channel_mismatch",
       defaultMessage: "That channel doesn’t belong to this community.",
     },
+    channel_not_linkable: {
+      id: "errors.channel_not_linkable",
+      defaultMessage: "This channel can’t be shared with another community.",
+    },
     community_archived: {
       id: "errors.community_archived",
       defaultMessage: "This community is archived.",
@@ -224,6 +228,19 @@ const messages = plain(
       id: "errors.limit_reached.max_agents_per_member",
       defaultMessage:
         "You’ve reached the limit of {limit, plural, one {# agent} other {# agents}}.",
+    },
+    "limit_reached.links_per_channel": {
+      id: "errors.limit_reached.links_per_channel",
+      defaultMessage: "The channel already has the maximum of {limit} links.",
+    },
+    "limit_reached.links_per_community": {
+      id: "errors.limit_reached.links_per_community",
+      defaultMessage:
+        "The community already has the maximum of {limit} channel links.",
+    },
+    link_exists: {
+      id: "errors.link_exists",
+      defaultMessage: "This channel already has a link with that community.",
     },
     member_owns_agents: {
       id: "errors.member_owns_agents",

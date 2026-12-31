@@ -13,6 +13,7 @@
         "backups_unavailable",
         "binding_mismatch",
         "challenge_expired",
+        "channel_not_linkable",
         "community_archived",
         "community_not_allowed",
         "community_not_empty",
@@ -39,6 +40,7 @@
         "issuance_unavailable",
         "last_owner",
         "limit_reached",
+        "link_exists",
         "missing_mapping",
         "must_archive",
         "name_taken",
@@ -75,7 +77,28 @@
         "unsupported_grant_type"
       ],
       "verbatim_message_codes": ["invalid_request", "not_community_member"],
-      "reasons": []
+      "reasons": [
+        {
+          "code": "limit_reached",
+          "status": 409,
+          "reason": "links_per_channel",
+          "fields": ["limit"],
+          "message": {
+            "es": "El canal ya tiene el máximo de {limit} enlaces.",
+            "en": "The channel already has the maximum of {limit} links."
+          }
+        },
+        {
+          "code": "limit_reached",
+          "status": 409,
+          "reason": "links_per_community",
+          "fields": ["limit"],
+          "message": {
+            "es": "La comunidad ya tiene el máximo de {limit} enlaces de canal.",
+            "en": "The community already has the maximum of {limit} channel links."
+          }
+        }
+      ]
     },
     "runtime": {
       "source": "projects/cl-agents-runtime/src/adapters/inbound/error_text.rs",

@@ -36,6 +36,7 @@ import {
 } from "../features/notifications/messages";
 import { AccountActionsService } from "../features/account-actions/service";
 import { CommunityScopesService } from "../features/communities/scopes";
+import { ChannelLinksService } from "../features/channel-links/service";
 import { ShortcutsService } from "../features/shortcuts/service";
 import { DecisionsService } from "../features/decisions/service";
 import { SpeechService } from "../features/speech/service";
@@ -138,6 +139,7 @@ export function createServices() {
   ctx.provide("ui", pluginUi);
   const accountActions = new AccountActionsService(ctx);
   const communityScopes = new CommunityScopesService(ctx);
+  const channelLinks = new ChannelLinksService(ctx);
   const conversation = new ConversationService(ctx);
   const settingsCards = new SettingsCardsService(ctx);
   const identityNames = new IdentityNamesService(ctx, localAgents.agents);
@@ -459,6 +461,7 @@ export function createServices() {
     agents,
     accountActions,
     communityScopes,
+    channelLinks,
     shortcutBindings,
     conversation,
     artifactStorage,
