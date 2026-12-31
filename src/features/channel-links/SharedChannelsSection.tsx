@@ -33,9 +33,11 @@ export function SharedChannelsSection({
   onJoin(): void;
 }) {
   const source = useChannelLinkSource();
+  const listed = () => source?.shared() ?? none;
   const channels = useSyncExternalStore(
     source?.subscribe ?? idle,
-    () => source?.shared() ?? none,
+    listed,
+    listed,
   );
   if (!source || !channels.length) return null;
   const intl = activeIntl();

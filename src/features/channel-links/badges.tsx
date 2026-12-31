@@ -45,10 +45,14 @@ export function ExternalBadge({
   useEffect(() => {
     if (source && community) source.loadParticipants(community, channelId);
   }, [source, community, channelId]);
-  const organization = useSyncExternalStore(source?.subscribe ?? idle, () =>
+  const external = () =>
     source && community
       ? source.participants(community, channelId).get(pubkey)
-      : undefined,
+      : undefined;
+  const organization = useSyncExternalStore(
+    source?.subscribe ?? idle,
+    external,
+    external,
   );
   if (!organization) return null;
   return (

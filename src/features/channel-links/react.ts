@@ -17,12 +17,9 @@ export function useChannelLinkSource():
   | RegisteredChannelLinkSource
   | undefined {
   const service = useContext(ChannelLinksContext);
-  const sources = useSyncExternalStore(
-    service?.subscribe ?? idle,
-    service?.snapshot ?? (() => none),
-  );
+  const all = service?.snapshot ?? (() => none);
+  const sources = useSyncExternalStore(service?.subscribe ?? idle, all, all);
   const source = sources[0];
-  return useSyncExternalStore(source?.subscribe ?? idle, () =>
-    source?.available() ? source : undefined,
-  );
+  const served = () => (source?.available() ? source : undefined);
+  return useSyncExternalStore(source?.subscribe ?? idle, served, served);
 }
