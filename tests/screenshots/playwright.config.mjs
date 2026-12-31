@@ -2,6 +2,9 @@
 // dispatch-only UI screenshots workflow, never by CI.
 import { defineConfig } from "@playwright/test";
 
+// Read by the fixture's app build; workers load this config too.
+process.env.COLMENIS_FIXTURE_LOCALIZATION = "1";
+
 export default defineConfig({
   testDir: ".",
   testMatch: "*.shots.mjs",

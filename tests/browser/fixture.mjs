@@ -149,8 +149,6 @@ export const test = base.extend({
   companionFixture: [false, { option: true, scope: "worker" }],
   // Off builds the production channel settings, without Diagnostics.
   diagnostics: [true, { option: true, scope: "worker" }],
-  // A build that offers the Spanish UI (COLMENIS_LOCALIZATION).
-  localization: [false, { option: true, scope: "worker" }],
   compiledApp: [buildApp, { scope: "worker" }],
   app: async (
     {

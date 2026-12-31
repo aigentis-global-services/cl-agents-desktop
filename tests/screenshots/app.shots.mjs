@@ -21,7 +21,6 @@ const test = base;
 // Sample data only: no real people, customers or keys.
 test.use({
   productionBroker: true,
-  localization: true,
   developmentReact: false,
   diagnostics: false,
   viewerName: "Mariana López",
@@ -286,10 +285,7 @@ for (const language of ["es", "en"]) {
     if (!all) return;
 
     await section("dms", "direct-messages", async () => {
-      await page
-        .getByRole("button", { name: /Ana Torres/ })
-        .first()
-        .click();
+      await h.row(/Ana Torres/).click();
       await view("dm-one-to-one", "direct-messages", "/dm/ana");
       await h.row(/Carlos|Lucía/).click();
       await view("dm-group", "direct-messages", "/dm/group");
