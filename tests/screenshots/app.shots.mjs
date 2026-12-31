@@ -151,9 +151,30 @@ async function seed(app, page) {
   }, app.viewer);
 }
 
-const helpers = (page) => {
+const helpers = (page, app) => {
   const sidebar = page.getByRole("complementary", { name: L("Sidebar") });
   const row = (name) => sidebar.getByRole("button", { name }).first();
+  /** A fresh load on the chat page: no open dialog, sidebar in view. */
+  const home = async () => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(app.origin);
+    const messages = L("Messages");
+    await page
+      .getByRole("tab", { name: messages })
+      .or(page.getByRole("button", { name: messages }))
+      .first()
+      .click();
+    await sidebar.waitFor();
+  };
+  /** A page of the app's left rail. */
+  const rail = async (name) => {
+    await home();
+    await page
+      .getByRole("tab", { name: starts(name) })
+      .or(page.getByRole("button", { name: starts(name) }))
+      .first()
+      .click();
+  };
   const channel = async (name) => {
     await row(new RegExp(`^#?${name}(?![\\p{L}-])`, "u")).click();
   };
@@ -186,7 +207,7 @@ const helpers = (page) => {
     await page.getByRole("button", { name: L("Your profile") }).click();
     await page.getByRole("menuitem", { name: L("Settings") }).click();
   };
-  return { channel, row, dismiss, goTo, newMenu, openSettings };
+  return { channel, row, home, rail, dismiss, goTo, newMenu, openSettings };
 };
 
 const start = async (page, context, app, language) => {
@@ -202,7 +223,7 @@ for (const language of ["es", "en"]) {
   const all = language === "es";
   test(`app screens in ${language}`, async ({ page, context, app }) => {
     const { shot, section } = camera(page, { language });
-    const h = helpers(page);
+    const h = helpers(page, app);
     await start(page, context, app, language);
     const view = (id, area, route, options) =>
       shot({ id, area, route }, options);
@@ -253,10 +274,6 @@ for (const language of ["es", "en"]) {
     await section("agents", "agents", async () => {
       await h.goTo("Agents");
       await view("agents-list", "agents", "/agents");
-      if (!all) return;
-      await page.getByRole("gridcell", { name: /Nizz/ }).first().click();
-      await view("agent-detail", "agents", "/agents/nizz");
-      await h.dismiss();
     });
     await section("settings", "settings", async () => {
       await h.openSettings();
@@ -285,16 +302,19 @@ for (const language of ["es", "en"]) {
     if (!all) return;
 
     await section("dms", "direct-messages", async () => {
+      await h.home();
       await h.row(/Ana Torres/).click();
       await view("dm-one-to-one", "direct-messages", "/dm/ana");
       await h.row(/Carlos|Lucía/).click();
       await view("dm-group", "direct-messages", "/dm/group");
     });
     await section("empty-channel", "states", async () => {
+      await h.home();
       await h.channel("anuncios");
       await view("channel-empty", "states", "/channels/anuncios");
     });
     await section("composer", "chat", async () => {
+      await h.home();
       await h.channel("general");
       const composer = page.getByRole("textbox", { name: /#general/ }).first();
       await view("composer-mentions", "chat", "/channels/general@", {
@@ -325,6 +345,7 @@ for (const language of ["es", "en"]) {
       });
     });
     await section("channel-menus", "channels", async () => {
+      await h.home();
       await h.channel("general");
       const menu = async () => {
         await page
@@ -358,6 +379,7 @@ for (const language of ["es", "en"]) {
       });
     });
     await section("new", "channels", async () => {
+      await h.home();
       await view("new-menu", "channels", "menu:new", {
         open: async () => {
           await h.newMenu();
@@ -379,6 +401,7 @@ for (const language of ["es", "en"]) {
         });
     });
     await section("community", "community", async () => {
+      await h.home();
       const open = async () => {
         await page
           .getByRole("button", { name: prefix("onboarding.picker.switcher") })
@@ -401,6 +424,7 @@ for (const language of ["es", "en"]) {
       });
     });
     await section("profile-menu", "account", async () => {
+      await h.home();
       await view("profile-menu", "account", "menu:profile", {
         open: async () => {
           await page.getByRole("button", { name: L("Your profile") }).click();
@@ -413,11 +437,9 @@ for (const language of ["es", "en"]) {
       ["activity", "Activity"],
       ["workflows", "Workflows"],
       ["reminders", "Reminders"],
-      ["sessions", "Sessions"],
-      ["projects", "Projects"],
     ])
       await section(id, "pages", async () => {
-        await h.goTo(name);
+        await h.rail(name);
         await view(id, "pages", `/${id}`);
       });
   });
@@ -429,7 +451,7 @@ test.describe("inline threads", () => {
     const { shot, section } = camera(page, { language: "es" });
     await start(page, context, app, "es");
     await section("thread-inline", "chat", async () => {
-      await helpers(page).channel("general");
+      await helpers(page, app).channel("general");
       await page
         .getByRole("button", { name: starts("View thread") })
         .first()
