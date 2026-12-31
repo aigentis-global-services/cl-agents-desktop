@@ -203,8 +203,13 @@ export const apply: PluginModule["apply"] = (ctx) => {
     ? ctx.reflect.get("channelLinks")
     : undefined;
   const linksClient = createChannelLinksClient(session);
+  const linksOrganizations = createOrganizationsClient(session);
   const linksStore = channelLinks
-    ? createChannelLinksStore({ client: linksClient, session })
+    ? createChannelLinksStore({
+        client: linksClient,
+        session,
+        organizations: linksOrganizations,
+      })
     : undefined;
   if (channelLinks && linksStore) {
     ctx.effect(() => () => linksStore.dispose());
@@ -212,7 +217,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
       channelLinkSource({
         client: linksClient,
         store: linksStore,
-        organizations: createOrganizationsClient(session),
+        organizations: linksOrganizations,
+        join: (relayUrl) => void ctx.communityJoin?.open(relayUrl),
       }),
     );
   }

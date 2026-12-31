@@ -15,7 +15,7 @@ import {
   LinkIcon,
 } from "../../shared/design-system/icons";
 import { useChannelLinkSource } from "../../features/channel-links/react";
-import { shareText } from "../../features/channel-links/menu-text";
+import { shareText } from "../../features/channel-links/text";
 import { splitPartition } from "../../features/relay/partition";
 import { activeIntl } from "../../i18n/intl";
 import { IconButton } from "../../shared/design-system/ui/IconButton";

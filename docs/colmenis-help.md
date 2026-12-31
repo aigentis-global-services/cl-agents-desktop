@@ -168,6 +168,11 @@ Organization → Shared channels**. Both communities approve the link; between t
 organizations, approving means what partner people post becomes the host
 organization's records. Either side can revoke it at any time.
 
+The partner people find it under **Shared channels** in the community switcher.
+Their messages show **External** and their organization. Agents' workspace and
+memory are shared across their channels, so use a dedicated agent for each
+shared channel.
+
 ## Conversations
 
 - **Mentions.** Pick people and agents from the **@** picker so they're

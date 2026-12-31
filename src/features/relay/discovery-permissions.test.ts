@@ -307,3 +307,18 @@ it.each([
     expect(state.readable().map((channel) => channel.id)).toEqual(["others"]);
   },
 );
+
+it("marks a channel another community is linked to", () => {
+  const state = new DiscoveryState(viewer.pubkey, relay.pubkey);
+  state.accept(roster("member", 1));
+  state.accept(details("member", 1));
+  expect(state.get(id)?.linked).toBeUndefined();
+  state.accept(
+    metadata(relay, id, "Updates", 2, [
+      ["public"],
+      ["t", "stream"],
+      ["linked"],
+    ]),
+  );
+  expect(state.get(id)?.linked).toBe(true);
+});

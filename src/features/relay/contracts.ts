@@ -57,6 +57,8 @@ export type ChannelSummary = Readonly<{
   private?: true;
   /** Relay-advertised default: the relay joins new community members here. */
   autoJoin?: true;
+  /** Relay-published: another community takes part through a channel link. */
+  linked?: true;
   /** Presentation-only parent from signed channel metadata; never grants access. */
   parentChannelId?: string | undefined;
   /** Marked Huddle room; presented through its parent conversation, not the sidebar. */

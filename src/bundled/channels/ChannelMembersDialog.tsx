@@ -1,4 +1,8 @@
 import { formatList } from "../../i18n/format";
+import {
+  ExternalBadge,
+  SharedAgentWarning,
+} from "../../features/channel-links/badges";
 import type { MessageDescriptor } from "react-intl";
 import { m, t } from "./messages";
 import { ChannelHeaderIdentity, memberAccess } from "./ChannelHeaderIdentity";
@@ -361,6 +365,11 @@ const MemberIdentityRow = memo(function MemberIdentityRow({
               {name}
               {pubkey === session.viewer ? t(m["members.you"]) : ""}
             </span>
+            <ExternalBadge
+              session={session}
+              channelId={channelId}
+              pubkey={pubkey}
+            />
             {otherName && (
               <span className="min-w-0 truncate text-caption text-subtle">
                 {otherName}
@@ -2591,7 +2600,10 @@ export function ChannelMembersDialog({
         )
       ) : (
         <div className={styles.layout}>
-          <div className={styles.searchControls}>{searchField}</div>
+          <div className={styles.searchControls}>
+            {searchField}
+            {canAdd && channel?.linked && <SharedAgentWarning />}
+          </div>
           {(administrationError ||
             rosterError ||
             nameError ||

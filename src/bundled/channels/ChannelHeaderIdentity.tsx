@@ -6,6 +6,10 @@ import { SurfaceButton } from "../../shared/design-system/ui/SurfaceButton";
 import { SoloChatTitle } from "../../features/solo/SoloChatTitle";
 import { ChannelMemberAvatars } from "./ChannelMemberAvatars";
 import styles from "./ChannelHeaderIdentity.module.css";
+import { Badge } from "../../shared/design-system/ui/Badge";
+import { useLinkedChannel } from "../../features/channel-links/badges";
+import { shareText } from "../../features/channel-links/text";
+import { activeIntl } from "../../i18n/intl";
 
 type AccessChannel = Pick<
   ChannelSummary,
@@ -71,10 +75,13 @@ export function ChannelHeaderIdentity({
   /** From `memberAccess`, so the name matches the dialog it opens. */
   access: ReturnType<typeof memberAccess>;
 }) {
+  const linked = useLinkedChannel(session, channelId)
+    ? activeIntl().formatMessage(shareText.linked)
+    : undefined;
   return (
     <SurfaceButton
       {...props}
-      aria-label={`${access.label(name)}${detail ? `, ${detail}` : ""}`}
+      aria-label={`${access.label(name)}${detail ? `, ${detail}` : ""}${linked ? `, ${linked}` : ""}`}
       title={detail ?? access.title}
       aria-haspopup="dialog"
       className={styles.identity}
@@ -99,6 +106,7 @@ export function ChannelHeaderIdentity({
             name
           )}
         </span>
+        {linked && <Badge>{linked}</Badge>}
       </span>
     </SurfaceButton>
   );

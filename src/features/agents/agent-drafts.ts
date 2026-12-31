@@ -465,4 +465,6 @@ export type DraftChannel = Readonly<{
   name: string;
   /** Whether the person may add agents to it. */
   canAdd: boolean;
+  /** Another community takes part in it through a channel link. */
+  linked?: true;
 }>;

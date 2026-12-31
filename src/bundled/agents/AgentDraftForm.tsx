@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { defineMessages } from "react-intl";
 import { plain } from "../../i18n/descriptors";
+import { SharedAgentWarning } from "../../features/channel-links/badges";
 import { activeIntl } from "../../i18n/intl";
 import {
   draftChanges,
@@ -8,6 +9,7 @@ import {
   recommendationUnavailableText,
   validateDraftForm,
   type AgentDraft,
+  type DraftChannel,
   type DraftForm,
   type RemoteAgentModel,
   type RemoteAgentModelCatalog,
@@ -293,7 +295,7 @@ export function AgentDraftForm({
     });
 
   const known = new Set(channels.map((channel) => channel.id));
-  const listed = [
+  const listed: readonly DraftChannel[] = [
     ...channels,
     ...form.channelIds
       .filter((id) => !known.has(id))
@@ -437,6 +439,9 @@ export function AgentDraftForm({
               {intl.formatMessage(messages.noChannels)}
             </p>
           )}
+          {listed.some(
+            (channel) => channel.linked && form.channelIds.includes(channel.id),
+          ) && <SharedAgentWarning />}
           {errors.channels && (
             <p role="alert" className="m-0 text-body-sm text-danger">
               {errors.channels}

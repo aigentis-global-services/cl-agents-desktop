@@ -9,6 +9,7 @@ import { Dialog } from "../../shared/design-system/ui/Dialog";
 import { Button } from "../../shared/design-system/ui/Button";
 import { defineMessages } from "react-intl";
 import { plain } from "../../i18n/descriptors";
+import { SharedAgentWarning } from "../channel-links/badges";
 import { activeIntl } from "../../i18n/intl";
 
 const uiText = plain(
@@ -254,6 +255,7 @@ export function useBringAgents(
           </>
         }
       >
+        {channel?.linked && !pending?.reviewed && <SharedAgentWarning />}
         {pending?.progress.notes.length ? (
           <p role="status">{pending.progress.notes.join(" ")}</p>
         ) : null}

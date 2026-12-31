@@ -6,6 +6,8 @@ import { Dialog } from "../../shared/design-system/ui/Dialog";
 import { Button } from "../../shared/design-system/ui/Button";
 import { defineMessages } from "react-intl";
 import { plain } from "../../i18n/descriptors";
+import { SharedAgentWarning } from "../channel-links/badges";
+import { knownAgentPubkeys } from "../agents/known";
 import { activeIntl } from "../../i18n/intl";
 
 const uiText = plain(
@@ -72,6 +74,17 @@ export function useNonmemberMentions(
     .list()
     .channels.find((item) => item.id === channelId);
   const canAdd = !!channel && canAddMembers(session, channel);
+  // Inviting an agent into a shared channel carries its memory across.
+  const agentKeys =
+    pending && channel?.linked && canAdd
+      ? knownAgentPubkeys(
+          session.profiles.snapshot(),
+          session.agentChoices.snapshot(),
+        )
+      : undefined;
+  const warnsAgent = !!pending?.people.some((person) =>
+    agentKeys?.has(person.pubkey),
+  );
   async function add() {
     if (!pending || adding.current || !canAdd) return;
     adding.current = true;
@@ -168,6 +181,7 @@ export function useNonmemberMentions(
           </>
         }
       >
+        {warnsAgent && <SharedAgentWarning />}
         {pending?.error ? (
           <p role="alert">
             {activeIntl().formatMessage(uiText.errorKept, {

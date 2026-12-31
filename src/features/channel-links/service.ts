@@ -5,6 +5,18 @@ import {
   type Contribution,
 } from "../../plugins/contributions";
 
+/** A channel of another community the account takes part in through a link. */
+export type SharedChannel = Readonly<{
+  linkId: string;
+  /** The host community (`https://host`) and where to join it. */
+  communityUrl: string;
+  relayUrl: string;
+  channelId: string;
+  channelName: string;
+  communityName: string;
+  organizationName: string;
+}>;
+
 export type RequestLinkProps = Readonly<{
   /** The community (`https://host`) and channel to share. */
   communityUrl: string;
@@ -24,6 +36,18 @@ export type ChannelLinkSource = Readonly<{
   available(): boolean;
   /** The dialog that asks another community to join a channel. */
   RequestLink: ComponentType<RequestLinkProps>;
+  /** Linked channels of other communities; the same array until it changes. */
+  shared(): readonly SharedChannel[];
+  /** Offers to join a community the app does not hold yet. */
+  join(relayUrl: string): void;
+  /** Reads who is from a partner organization in a linked channel. */
+  loadParticipants(communityUrl: string, channelId: string): void;
+  /** Partner people by key to their organization; the same map until it
+   * changes. */
+  participants(
+    communityUrl: string,
+    channelId: string,
+  ): ReadonlyMap<string, string>;
 }>;
 export type RegisteredChannelLinkSource = Contribution<ChannelLinkSource>;
 

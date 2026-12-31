@@ -534,6 +534,9 @@ export class DiscoveryState {
       ...(this.hidden(id) ? { hidden: true } : {}),
       ...(this.isPrivate(id) ? { private: true } : {}),
       ...(this.autoJoin(id) ? { autoJoin: true } : {}),
+      ...(event?.tags.some(([name]) => name === "linked")
+        ? { linked: true }
+        : {}),
       ...(channelType ? { channelType } : {}),
       ...(channelType === "solo" && event
         ? { updatedAt: event.created_at }
