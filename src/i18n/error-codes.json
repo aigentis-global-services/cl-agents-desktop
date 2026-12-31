@@ -1,10 +1,7 @@
 {
   "$comment": "Every error.code and error.reason cl-agents-server (BuilderLab) and cl-agents-runtime return under /api/goose (localization ADR D111). Codes and reasons are stable; error.message is a localized fallback (es by default, en with Accept-Language: en). Statuses and when each code applies are in server-contract.md and admin-api-contract.md. Each service keeps the same list in the source file named below, where a unit test checks every code has its Spanish text; a change that adds a code updates both.",
   "version": 1,
-  "locales": [
-    "es",
-    "en"
-  ],
+  "locales": ["es", "en"],
   "default_locale": "es",
   "services": {
     "builderlab": {
@@ -79,18 +76,13 @@
         "unsupported_acknowledgement_version",
         "unsupported_grant_type"
       ],
-      "verbatim_message_codes": [
-        "invalid_request",
-        "not_community_member"
-      ],
+      "verbatim_message_codes": ["invalid_request", "not_community_member"],
       "reasons": [
         {
           "code": "limit_reached",
           "status": 409,
           "reason": "links_per_channel",
-          "fields": [
-            "limit"
-          ],
+          "fields": ["limit"],
           "message": {
             "es": "El canal ya tiene el máximo de {limit} enlaces.",
             "en": "The channel already has the maximum of {limit} links."
@@ -100,9 +92,7 @@
           "code": "limit_reached",
           "status": 409,
           "reason": "links_per_community",
-          "fields": [
-            "limit"
-          ],
+          "fields": ["limit"],
           "message": {
             "es": "La comunidad ya tiene el máximo de {limit} enlaces de canal.",
             "en": "The community already has the maximum of {limit} channel links."
@@ -201,9 +191,7 @@
           "code": "limit_reached",
           "status": 409,
           "reason": "max_agents_per_member",
-          "fields": [
-            "limit"
-          ],
+          "fields": ["limit"],
           "message": {
             "es": "Llegaste al límite de {limit} agentes.",
             "en": "You reached the limit of {limit} agents."
