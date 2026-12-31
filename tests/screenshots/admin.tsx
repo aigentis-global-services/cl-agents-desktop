@@ -164,7 +164,10 @@ createRoot(root).render(
   <ToastProvider>
     <AdminPanel
       client={h.client}
-      communities={{ list: async () => communities }}
+      // Without a communities source the panel manages workspaces.
+      communities={
+        params.has("workspaces") ? undefined : { list: async () => communities }
+      }
       links={{
         client: links,
         channelsOf: () => [{ id: "c9", name: "proyecto-alfa" }],

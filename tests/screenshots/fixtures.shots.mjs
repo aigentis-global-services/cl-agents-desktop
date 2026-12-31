@@ -126,14 +126,15 @@ for (const language of ["es", "en"]) {
   }) => {
     const { shot, section } = await setup(page, context, language);
     const url = `${origin}/tests/screenshots/admin.html?bedrock`;
-    const tab = async (name) => {
-      await visit(page, url);
+    const tab = async (name, query = "") => {
+      await visit(page, `${url}${query}`);
       await page.getByRole("tab", { name: starts(name) }).click();
       await page.waitForLoadState("networkidle");
     };
-    for (const [id, name] of [
+    for (const [id, name, query] of [
       ["organization", "Organization"],
-      ["communities", "Communities"],
+      ["community-settings", "Community settings"],
+      ["communities", "Communities", "&workspaces"],
       ["users", "Users"],
       ["agents", "Agents"],
       ["agent-requests", "Agent requests"],
@@ -145,7 +146,7 @@ for (const language of ["es", "en"]) {
     ]) {
       if (!all && !["organization", "agents", "usage"].includes(id)) continue;
       await section(`admin-${id}`, "admin", async () => {
-        await tab(name);
+        await tab(name, query);
         await shot(
           { id: `admin-${id}`, area: "admin", route: `/admin/${id}` },
           { fullPage: true },
@@ -159,7 +160,7 @@ for (const language of ["es", "en"]) {
       ["connect-odoo", "Integrations", "Connect Odoo"],
     ])
       await section(`admin-${id}`, "admin", async () => {
-        await tab(name);
+        await tab(name, name === "Communities" ? "&workspaces" : "");
         // Catalog names with a value in them are matched by their lead.
         const lead =
           button === "Members of"
