@@ -21,10 +21,12 @@ export function channelLinkSource({
   client,
   store,
   organizations,
+  join,
 }: {
   client: ChannelLinksClient;
   store: ChannelLinksStore;
   organizations: Pick<OrganizationsClient, "joined">;
+  join(relayUrl: string): void;
 }): ChannelLinkSource {
   /** The dialog opened from a channel: Builderlab names the community by its
    * id, found among the account's communities. */
@@ -87,5 +89,9 @@ export function channelLinkSource({
     subscribe: store.subscribe,
     available: store.available,
     RequestLink,
+    shared: store.shared,
+    join,
+    loadParticipants: store.loadParticipants,
+    participants: store.participants,
   };
 }

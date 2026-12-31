@@ -416,6 +416,10 @@ it("offers to share a channel with another community to its owner, where links a
     revision: "1",
     subscribe: () => () => {},
     available: () => true,
+    shared: () => [],
+    join: () => {},
+    loadParticipants: () => {},
+    participants: () => new Map(),
     RequestLink: ({ communityUrl, channelId }) => (
       <div role="dialog">
         {communityUrl} {channelId}

@@ -74,6 +74,7 @@ import {
   type SyntheticEvent,
 } from "react";
 import { useListedChannel } from "../relay/listed-channel";
+import { ExternalBadge } from "../channel-links/badges";
 import type { RelaySession } from "../relay/session";
 import type { UnreadCapability } from "../relay/unread";
 import type { MediaPlayback } from "./MediaAttachment";
@@ -1661,6 +1662,13 @@ function MessageRowContent({
                         authorName
                       )}
                     </strong>
+                    {!stackPrevious && (
+                      <ExternalBadge
+                        session={session}
+                        channelId={row.channelId}
+                        pubkey={row.authorId}
+                      />
+                    )}
                     {session && !stackPrevious && (
                       <UserStatusDisplay
                         session={session}

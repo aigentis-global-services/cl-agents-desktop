@@ -45,6 +45,7 @@ import type { FederatedIdentity } from "../federated-identity/service";
 import type { JoinRequest } from "./invite-intent";
 import { CommunityPickerItem, MEMBERSHIP_SECTION } from "./CommunityPickerItem";
 import { communityDestination } from "./destination";
+import { SharedChannelsSection } from "../channel-links/SharedChannelsSection";
 import {
   hiddenByScope,
   NO_SCOPE_STATE,
@@ -585,6 +586,19 @@ export function CommunityPicker({
                 document.body,
               )}
             </DndContext>
+            <SharedChannelsSection
+              memberships={client.memberships}
+              viewer={client.viewer}
+              onOpen={
+                onOpenTarget &&
+                ((target) => {
+                  setSwitcherOpen(false);
+                  navigated.current = true;
+                  onOpenTarget(target);
+                })
+              }
+              onJoin={() => setSwitcherOpen(false)}
+            />
             <NavigationItem
               label={intl.formatMessage(messages.join)}
               icon={<UsersPlusIcon size={20} />}

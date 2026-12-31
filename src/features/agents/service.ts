@@ -6501,6 +6501,7 @@ export class AgentsService extends Service implements Agents {
         id: channel.id,
         name: channel.name,
         canAdd: canAddMembers(session, channel),
+        ...(channel.linked ? { linked: true as const } : {}),
       }));
   }
   /** Adds the new agent to each channel its person may add members to, and
