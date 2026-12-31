@@ -42,6 +42,7 @@ export async function buildApp(
     startupFailureFixture,
     diagnostics,
     installOnlyRecommendations,
+    localization,
   },
   use,
 ) {
@@ -119,6 +120,9 @@ export async function buildApp(
           : {}),
         ...(developmentReact ? { "import.meta.env.DEV": "true" } : {}),
         "import.meta.env.VITE_COLMENIS_LIVE": '"1"',
+        ...(localization
+          ? { "import.meta.env.VITE_COLMENIS_LOCALIZATION": '"1"' }
+          : {}),
         // Journeys exercise local harnesses, which a build leaves off by default.
         "import.meta.env.VITE_COLMENIS_LOCAL_AGENTS": '"1"',
         "import.meta.env.VITE_COLMENIS_TEST_DIAGNOSTICS": diagnostics
