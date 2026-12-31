@@ -105,6 +105,7 @@ import { NewMenu } from "./shell/NewMenu";
 import { PrimarySidebar } from "./shell/PrimarySidebar";
 import { sidebarTarget } from "../features/channel-navigation/routes";
 import { ChannelNavigationProvider } from "../features/channel-navigation/ChannelNavigationState";
+import { ChannelLinksContext } from "../features/channel-links/react";
 import { AgentsContext } from "../features/agents/react";
 import { ToastProvider } from "../shared/design-system/ui/Toast";
 import { AlertDialog } from "../shared/design-system/ui/AlertDialog";
@@ -251,14 +252,16 @@ function ConnectedApp({ services }: { services: AppServices }) {
     >
       <AgentCompletionNotifications services={services} />
       <AgentsContext.Provider value={services.agents}>
-        <PluginUpdates
-          plugins={services.plugins}
-          relay={services.relay}
-          installRequests={services.pluginInstallRequests}
-          navigation={services.navigation}
-        >
-          <ConnectedAppContent services={services} />
-        </PluginUpdates>
+        <ChannelLinksContext.Provider value={services.channelLinks}>
+          <PluginUpdates
+            plugins={services.plugins}
+            relay={services.relay}
+            installRequests={services.pluginInstallRequests}
+            navigation={services.navigation}
+          >
+            <ConnectedAppContent services={services} />
+          </PluginUpdates>
+        </ChannelLinksContext.Provider>
       </AgentsContext.Provider>
     </ToastProvider>
   );

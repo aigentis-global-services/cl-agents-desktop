@@ -159,6 +159,15 @@ if that desktop app is up and running.
 - **Phone.** **Settings → Mobile app** signs the phone in with the same account,
   or pairs it with a QR code.
 
+## Shared channels
+
+Where the organization's Builderlab serves them, a channel can be shared with one
+other community. Its owner or admin opens the channel menu and chooses **Share
+with another community…**, or an administrator uses **Settings → Builderlab →
+Organization → Shared channels**. Both communities approve the link; between two
+organizations, approving means what partner people post becomes the host
+organization's records. Either side can revoke it at any time.
+
 ## Conversations
 
 - **Mentions.** Pick people and agents from the **@** picker so they're

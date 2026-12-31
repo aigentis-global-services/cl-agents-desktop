@@ -327,6 +327,10 @@ workspace) authorizes every call. Nothing is read until the section is opened.
   contract's code, and the words shown come from this client, never from the
   server's message. A 404 without the runtime's code, or from `orgs/list`, means
   the API is not served yet and the panel says so instead of showing data.
+- Shared channels (server contract §6 "Channel links") show only when
+  `channel-links/mine` answers: an Organization section per community lists,
+  requests, approves and revokes links, and a channel's owner or admin can ask
+  another community from the channel menu.
 - Each community row has an "Agent creation" action (COL-446, D93) that reads
   and sets, in Builderlab (not the admin API), who may create agents there:
   everyone, selected members (picked from `communities/members/list`) or

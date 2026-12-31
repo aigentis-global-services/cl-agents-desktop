@@ -45,6 +45,10 @@ import { applyApps } from "./apps";
 import { createOrganizationsClient } from "./organizations/client";
 import { createOrganizationContext } from "./organizations/context";
 import { createOnboardingClient } from "./onboarding/client";
+import { createChannelLinksClient } from "./channel-links/client";
+import { createChannelLinksStore } from "./channel-links/store";
+import { channelLinkSource } from "./channel-links/source";
+import { communityHost } from "../../features/messages/community-host";
 import { communityHostSuffix } from "./onboarding/model";
 import { OrganizationOnboarding } from "./onboarding/OrganizationOnboarding";
 import { useAccountStatus } from "./onboarding/use-account-status";
@@ -194,6 +198,38 @@ export const apply: PluginModule["apply"] = (ctx) => {
     ctx.effect(() => () => organizations.dispose());
     scopes.register(organizations.scope);
   }
+  // Shared channels, where Builderlab serves them.
+  const channelLinks = loginAvailable
+    ? ctx.reflect.get("channelLinks")
+    : undefined;
+  const linksClient = createChannelLinksClient(session);
+  const linksStore = channelLinks
+    ? createChannelLinksStore({ client: linksClient, session })
+    : undefined;
+  if (channelLinks && linksStore) {
+    ctx.effect(() => () => linksStore.dispose());
+    channelLinks.register(
+      channelLinkSource({
+        client: linksClient,
+        store: linksStore,
+        organizations: createOrganizationsClient(session),
+      }),
+    );
+  }
+  /** The channels of a community the app is connected to, to share one. */
+  const channelsOf = (host: string) => {
+    const { session: relay, origin } = ctx.relay.snapshot();
+    if (!origin || communityHost(origin) !== host) return undefined;
+    return relay.channels
+      .list()
+      .channels.filter(
+        (channel) =>
+          (channel.channelType === "stream" ||
+            channel.channelType === "forum") &&
+          !channel.archived,
+      )
+      .map((channel) => ({ id: channel.id, name: channel.name }));
+  };
   const onboardingClient = createOnboardingClient(session);
   // An account in no organization is told once per sign-in where to create one.
   const notices = loginAvailable ? ctx.reflect.get("notices") : undefined;
@@ -469,6 +505,10 @@ export const apply: PluginModule["apply"] = (ctx) => {
       state.status === "signed-in" && !state.account?.canAdministerOrganization,
     );
     const saved = useAgentsSnapshot(agentService);
+    const linksServed = useSyncExternalStore(
+      linksStore?.subscribe ?? noSubscription,
+      () => linksStore?.available() ?? false,
+    );
     const [communityOverview, setCommunityOverview] =
       useState<OverviewSnapshot>({ kind: "pending" });
     const [agentOverview, setAgentOverview] = useState<OverviewSnapshot>({
@@ -541,6 +581,11 @@ export const apply: PluginModule["apply"] = (ctx) => {
                   preferredOrgId={activeOrganization}
                   navigation={back}
                   uploader={hostUploader()}
+                  links={
+                    linksServed
+                      ? { client: linksClient, channelsOf }
+                      : undefined
+                  }
                 />
               )
             : undefined

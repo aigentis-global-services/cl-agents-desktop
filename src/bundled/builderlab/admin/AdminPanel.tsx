@@ -30,7 +30,11 @@ import { IntegrationsView } from "./IntegrationsView";
 import { KnowledgeView } from "./KnowledgeView";
 import type { ObjectUploader } from "./upload";
 import { commonText } from "./common-text";
+import { linkText } from "../channel-links/text";
 import { LoadFailure } from "./parts";
+import { ChannelLinksView } from "../channel-links/ChannelLinksView";
+import type { ChannelLinksClient } from "../channel-links/client";
+import type { LinkableChannel } from "../channel-links/RequestLinkDialog";
 import { useLoad } from "./use-load";
 import { UsageView } from "./UsageView";
 import { UsersView } from "./UsersView";
@@ -136,7 +140,14 @@ type Tab =
   | "usage"
   | "connections"
   | "knowledge"
-  | "integrations";
+  | "integrations"
+  | "links";
+
+/** Shared channels, where Builderlab serves them. */
+export type AdminLinks = Readonly<{
+  client: ChannelLinksClient;
+  channelsOf(host: string): readonly LinkableChannel[] | undefined;
+}>;
 
 /**
  * The organization admin panel. Offered only to an account whose capability
@@ -149,8 +160,10 @@ export function AdminPanel({
   preferredOrgId,
   navigation,
   uploader,
+  links,
 }: {
   client: AdminClient;
+  links?: AdminLinks | undefined;
   /** Sends a knowledge file's bytes to its presigned URL; the page's own
    * `fetch` when absent. */
   uploader?: ObjectUploader | undefined;
@@ -269,6 +282,7 @@ export function AdminPanel({
         tab={tab}
         onTab={setTab}
         uploader={uploader}
+        links={links}
       />
     </div>
   );
@@ -289,6 +303,7 @@ const COMMUNITY_SECTIONS: readonly Tab[] = [
   "usage",
   "knowledge",
   "integrations",
+  "links",
 ];
 
 /** The organization's sections. Where Builderlab says which organization each
@@ -306,8 +321,10 @@ function OrganizationTabs({
   tab,
   onTab,
   uploader,
+  links,
 }: {
   client: AdminClient;
+  links: AdminLinks | undefined;
   org: OrganizationSummary;
   communities: CommunitiesSource | undefined;
   tab: Tab;
@@ -342,8 +359,11 @@ function OrganizationTabs({
     orgId,
   );
   const requests = waiting.state.kind === "ready" ? waiting.state.value : 0;
+  // Channel links belong to a community, so they need the communities.
+  const linksShown = !!links && !!byCommunity?.length;
   const visible = (value: string) =>
-    !restricted || (COMMUNITY_SECTIONS as readonly string[]).includes(value);
+    (value !== "links" || linksShown) &&
+    (!restricted || (COMMUNITY_SECTIONS as readonly string[]).includes(value));
   const shown: Tab = visible(tab) ? tab : "workspaces";
   // What the person may manage decides which sections exist: wait for it.
   if (communities && found.state.kind === "loading")
@@ -418,6 +438,11 @@ function OrganizationTabs({
     {
       value: "integrations",
       label: intl.formatMessage(panelText.tabIntegrations),
+      icon: <LinkIcon size={16} />,
+    },
+    {
+      value: "links",
+      label: intl.formatMessage(linkText.title),
       icon: <LinkIcon size={16} />,
     },
   ];
@@ -526,6 +551,14 @@ function OrganizationTabs({
                 communities={byCommunity}
                 readOnly={restricted}
                 {...(uploader ? { uploader } : {})}
+              />
+            ) : value === "links" && links && byCommunity ? (
+              <ChannelLinksView
+                key={orgId}
+                client={links.client}
+                communities={byCommunity}
+                community={selected}
+                channelsOf={links.channelsOf}
               />
             ) : (
               <ConnectionsView key={orgId} client={client} orgId={orgId} />

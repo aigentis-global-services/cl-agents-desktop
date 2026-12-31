@@ -465,6 +465,14 @@ const BUILDERLAB_FI_ROUTES: &[&str] = &[
     "v1/colmenis/communities/delete",
     "v1/colmenis/communities/transfer",
     "v1/colmenis/communities/joined",
+    // Channels shared with other communities (linked channels ADR D130-D137).
+    "v1/colmenis/channel-links/approve",
+    "v1/colmenis/channel-links/list",
+    "v1/colmenis/channel-links/mine",
+    "v1/colmenis/channel-links/participants",
+    "v1/colmenis/channel-links/request",
+    "v1/colmenis/channel-links/revoke",
+    "v1/colmenis/channel-links/update",
     // Who may create agents in a community, and the members to pick from.
     "v1/colmenis/communities/agent-creation/get",
     "v1/colmenis/communities/agent-creation/update",
